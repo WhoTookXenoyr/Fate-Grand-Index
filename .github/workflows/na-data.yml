@@ -10,6 +10,9 @@ name: NA data
 #   data lost servants or Craft Essences (a partial export), and tools/build.py if the data could break the page.
 # Nothing is committed when the page's data comes out the same. Servants NA has now leave data/atlas/upcoming.json,
 # so their pages use NA's own text from then on.
+# 0.62.0 (the two regions): JP's data comes with it (tools/fetch_jp.py, into data/atlas/jp/; tools/gen_atlas.py
+# --region jp makes src/data/atlas_jp.json, the file the page loads for the JP Chaldea). Same schedule, same pull
+# request, same approval click. A JP download that fails doesn't stop NA's.
 # It can also be run from the Actions tab ("Run workflow"). GitHub turns off schedules in a public repo after 60 days
 # without a commit; "Run workflow" turns this one on again.
 on:
@@ -27,7 +30,7 @@ on:
         default: false
   push:
     branches-ignore: [main, na-data]
-    paths: [tools/fetch_na.py, .github/workflows/na-data.yml]
+    paths: [tools/fetch_na.py, tools/fetch_jp.py, .github/workflows/na-data.yml]
 
 permissions:
   contents: write
@@ -43,7 +46,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,23 +61,31 @@ jobs:
         # a push of this file is its first run on that branch: always download
         run: python tools/fetch_na.py ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }}
 
+      - name: Download JP's data if it changed
+        id: fetchjp
+        continue-on-error: true
+        run: python tools/fetch_jp.py ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }}
+
       - name: Rebuild the page
-        if: steps.fetch.outputs.changed == 'true'
+        id: rebuild
+        if: steps.fetch.outputs.changed == 'true' || steps.fetchjp.outputs.jp_changed == 'true'
         run: |
           cp src/data/atlas_data.js /tmp/atlas_data_before.js
           python tools/gen_atlas.py
+          # (JP's page data failing to build keeps the JP data the page had, and doesn't hold up NA's)
+          if [ -f data/atlas/jp/servants.json.gz ]; then python tools/gen_atlas.py --region jp || echo "::warning::JP's page data couldn't be made from the new download: the page keeps the JP data it had."; fi
           python tools/check_data.py /tmp/atlas_data_before.js
           python tools/build.py
           python tools/build.py --check
           python tools/fetch_na.py --summary /tmp/atlas_data_before.js
 
       - name: Commit, or open the pull request
-        if: steps.fetch.outputs.changed == 'true'
+        if: steps.rebuild.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # on main, a pull request only when the page's data changed; on another branch, the downloaded files too
-          if git diff --quiet -- src/data/atlas_data.js server/upcoming_data.js; then
+          if git diff --quiet -- src/data/atlas_data.js server/upcoming_data.js && [ -z "$(git status --porcelain -- src/data/atlas_jp.json)" ]; then
             if [ "$GITHUB_REF_NAME" = "main" ] || [ -z "$(git status --porcelain -- data/atlas)" ]; then
               echo "The page's data came out the same: nothing to commit." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -86,14 +97,18 @@ jobs:
           # someone approves its tests (GitHub, since June 2026). "Run workflow" on a branch still commits.
           # (25 Nov: the branch against main, from GitHub's compare. The push's own list of commits was empty for a new
           # branch, so a new branch's first push never committed, and it lists 20 commits at most.)
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && ! gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq '[.files[].filename] | index("tools/fetch_na.py")' | grep -q '^[0-9]'; then
-            echo "A test run on $GITHUB_REF_NAME: the branch doesn't change tools/fetch_na.py, so NA's data was downloaded and built, and nothing is committed." | tee -a "$GITHUB_STEP_SUMMARY"
+          # (0.62.0: or tools/fetch_jp.py)
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && ! gh api "repos/$GITHUB_REPOSITORY/compare/main...$GITHUB_SHA" --jq '[.files[].filename] | (index("tools/fetch_na.py") // index("tools/fetch_jp.py"))' | grep -q '^[0-9]'; then
+            echo "A test run on $GITHUB_REF_NAME: the branch doesn't change tools/fetch_na.py or tools/fetch_jp.py, so the data was downloaded and built, and nothing is committed." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # what changed on each side (NA's lines, then JP's when JP's data changed)
+          [ -f na_summary.md ] || echo "NA's game data hasn't changed." > na_summary.md
+          if [ -f jp_summary.md ]; then { echo; cat jp_summary.md; } >> na_summary.md; fi
           { echo "NA data: $(date -u +'%d %b %Y') (tools/fetch_na.py)"; echo; cat na_summary.md; } > /tmp/na_msg.txt
           { cat na_summary.md; echo; echo "Data only, made by the NA data job (.github/workflows/na-data.yml) from Atlas Academy's NA export. It's rebuilt on top of main whenever NA's data changes again, until it's merged. The version isn't changed: that's yours to decide when you release."; echo; echo "**To merge it:** GitHub holds the tests on a pull request from the bot until someone with write access approves them. Click **Awaiting approval** (top right), then **Approve workflows to run**. It merges itself once the tests pass. Each time the job updates it, it needs that click again. (The job also starts a test run by itself, under Actions → Build and test, for a quick result; GitHub doesn't count that one for the merge.)"; } > /tmp/na_body.md
           cat na_summary.md >> "$GITHUB_STEP_SUMMARY"
-          tools/bot_commit.sh na-data "NA data: $(date -u +'%d %b %Y')" /tmp/na_msg.txt /tmp/na_body.md data/atlas src/data/atlas_data.js server/upcoming_data.js dist site
+          tools/bot_commit.sh na-data "NA data: $(date -u +'%d %b %Y')" /tmp/na_msg.txt /tmp/na_body.md data/atlas src/data/atlas_data.js $(ls src/data/atlas_jp.json 2>/dev/null) server/upcoming_data.js dist site
 
       # 22 Nov 2026: a heartbeat that can be read without GitHub's API (git ls-remote / git fetch origin bot-status), for
       # the daily security check, which can't see the Actions tab: the branch bot-status holds a single commit with

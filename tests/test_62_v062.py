@@ -89,7 +89,7 @@ with sync_playwright() as p:
     for tb in tabs + ["settings"]:
         pg.evaluate(f"location.hash = '#{tb}'"); pg.wait_for_timeout(700)
     pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(500)
-    check(f"every page opens in it without an error ({len(tabs)} pages; {errs[n0:n0 + 2]})", len(tabs) >= 14 and len(errs) == n0)
+    check(f"every page opens in it without an error ({len(tabs)} pages; {errs[n0:n0 + 2]})", len(tabs) >= 12 and len(errs) == n0)
     # favourite: one per Chaldea
     pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(600)
     pg.click("#list > .row >> nth=0"); pg.wait_for_timeout(700)

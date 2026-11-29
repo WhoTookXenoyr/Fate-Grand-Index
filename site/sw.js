@@ -5,7 +5,7 @@
    0.62.0: JP's data (data/jp-<hash>.json, only fetched by a browser that opens the JP Chaldea) is kept with it, and a
    new version that finds it in the old one's cache fetches its own JP data before it takes over, so the JP Chaldea
    still opens offline after an update. */
-const V = "fgi-1339c7d37b82", JP = "data/jp-a403eb34d327.json";
+const V = "fgi-264fa7ea4604", JP = "data/jp-a403eb34d327.json";
 const SHELL = ["./", "manifest.webmanifest", "icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const usedJP = async () => {
   for (const k of await caches.keys()) {

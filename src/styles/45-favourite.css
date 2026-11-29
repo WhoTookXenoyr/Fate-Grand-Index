@@ -87,7 +87,7 @@
 .fv-band { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; overflow: hidden; display: block;
   -webkit-mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
   transform: translateX(calc(var(--w) * -.4)); animation: fvBand 6.5s cubic-bezier(.45, 0, .3, 1) infinite; will-change: transform; }
-.fv-txt { position: absolute; top: 0; left: 0; display: block; margin: 0; color: transparent; white-space: normal;
+.fv-txt { position: absolute; top: 0; left: 0; display: block; margin: 0; color: transparent; white-space: pre;
   background: linear-gradient(100deg, var(--p2) 0%, color-mix(in srgb, var(--p3) 45%, #fff) 50%, var(--p2) 100%); -webkit-background-clip: text; background-clip: text;
   transform: translateX(calc(var(--w) * .4)); animation: fvBandText 6.5s cubic-bezier(.45, 0, .3, 1) infinite; will-change: transform; }
 @keyframes fvBand { 0% { transform: translateX(calc(var(--w) * -.4)); } 24%, 100% { transform: translateX(var(--w)); } }

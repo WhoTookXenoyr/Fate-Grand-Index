@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.60.1-beta";
+const APP_VER = "0.61.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.61.0-beta", d: "29 Nov 2026", t: "The menu across the top, and a living favourite", i: [
+    "<b>Menu across the top:</b> on a computer, Settings → Menu now lets you pick the sidebar or a bar across the top of the page. The bar has the logo, your pages, your account and Settings; the pages that don't fit go into a <b>More</b> menu at its end, and a gold line slides under the page you're on.",
+    "Phones keep their sliding menu, and the Classic look keeps its own header.",
+    "<b>Your favourite servant's page comes alive:</b> petals drift down across it, swaying and turning, and sparkles twinkle here and there, all in the colours of their picture.",
+    "A soft light now glows and slowly turns behind their picture, and a gleam sweeps across their name every few seconds.",
+    "The ring, the glow and the bursts where you click are still there. It's all light on the graphics card, follows the frame-rate switch, and stays still with reduced motion."
+  ]},
   {v: "0.60.1-beta", d: "28 Nov 2026", t: "Stars inside the card", i: [
     "The star row on card frames sat too high, so the tips of the top stars were cut off by the card's top edge. It's a little lower now, with the stars inside the card.",
     "The grailed, Lv 100 and Lv 120 rows moved down the same amount, so their stars stay level with the plain row and the grail's rays show."

@@ -260,6 +260,24 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.61.0-beta: the menu across the top, and a living favourite
+- **The menu across the top** (`src/app/71-top-menu.js`, `src/styles/46-top-menu.css`).
+  - Noyr (29 Nov 2026): "add for PC the topside menu too so people can switch for having either the sidebar or the top menu".
+  - Settings → Menu: Sidebar | Top. It's kept with the look in `spirit-origin-list:v1:ui` as `{nav: "top"}`.
+  - Top is the same menu that 51-ui.js builds, laid out as a fixed bar 60 px tall across the top (`html.side-top`: `--side-w: 0`, `--top-h: 60px`, body `padding-top`). It holds the logo and version, the pages, a More menu, and the account and cog.
+  - **More menu:** `uiTopFit` measures the pages, and from the first one that doesn't fit, it and every page after it go into the menu, so the order stays the same. A ResizeObserver, a MutationObserver and `fonts.ready` keep it fitted.
+  - **More menu keyboard:** Enter opens it on its first page, the arrow keys move, and Escape closes it back on More.
+  - **Marker:** the gold marker runs along the bottom of the bar, and sits under More when the page you're on is in it.
+  - **Sticky parts:** what sticks to the top while you scroll (the servant's panel, Home's side column, the Event and Story strips, the Saint Graph view, the friend bar) sticks below the bar.
+  - The sidebar's own "only icons" choice is hidden while the menu is on top. Phones and Classic are unchanged.
+- **A living favourite** (`70-favourite.js`, `45-favourite.css`).
+  - Noyr found the halo "bland" with only the edge and the clicks, and picked "a living page".
+  - **Petals and sparkles:** `.fv-drift`, inside the halo layer and cut to the page's shape (`--fv-out`, `--fv-r`). Twelve petals fall across the whole page, swaying and turning; they're placed with container units (`cqw`, `cqh`) in their keyframes. Ten four-point sparkles twinkle at fixed places.
+  - **Light behind the picture:** `.fv-aura` sits in `.scene .art` under the card, centred on the picture by `favAuraPlace`. It's a glow in the picture's colours that breathes, and a ring of rays turning once every 48 s.
+  - **Gleam across the name:** `.fv-shine` holds a copy of the name in the picture's colours. A band (`.fv-band`) and the copy inside it move in opposite directions by transform, so the light stays on the letters as it sweeps. The copy takes each font property from the name, because the `font` shorthand reads back empty.
+  - **Cost:** only transform and opacity move. With reduced motion there are no petals and no gleam, and the light stays still.
+- `tests/test_61_v061.py`. `test_60` checks the living parts.
+
 ## 0.60.1-beta: stars inside the card
 - Noyr (28 Nov 2026, with a screenshot of a ★5 card): the star row was "too high", and its top was clipped by the card; the grail versions too.
 - The rows (`29-card-frames.css`) are 10 px lower, out of the frame's 875 (checked on the PR's preview with the real sprites):

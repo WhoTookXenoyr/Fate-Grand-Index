@@ -33,6 +33,13 @@ with sync_playwright() as p:
     f, d = frame(pg), dossier(pg)
     check(f"the halo sits around the page, just outside it ({f}, {d})", not f["hidden"] and abs(f["x"] - (d["x"] - 7)) < 1.5 and abs(f["w"] - (d["w"] + 14)) < 1.5 and abs(f["y"] - (d["y"] - 7)) < 1.5)
     check(f"its ring, glow and motes are moving ({anims(pg, '.fav-frame .fv-ring > b, .fav-frame .fv-glow, .fav-frame .fv-motes > s')})", anims(pg, ".fav-frame .fv-ring > b, .fav-frame .fv-glow, .fav-frame .fv-motes > s") >= 10)
+    # 0.61.0: a living page: petals and sparkles across it, a light behind the picture, a gleam across the name
+    live = pg.evaluate("""(() => { const d = document.getElementById('dossier'), h = d.querySelector('.d-head h2'), sh = d.querySelector('.fv-shine'), t = sh && sh.querySelector('.fv-txt');
+      return {drift: document.querySelectorAll('.fav-frame .fv-drift > b').length, aura: d.querySelectorAll('.fv-aura').length, txt: t && t.textContent, name: h.textContent,
+        fs: t && getComputedStyle(t).fontSize, hfs: getComputedStyle(h).fontSize, w: sh && Math.round(sh.getBoundingClientRect().width), hw: Math.round(h.getBoundingClientRect().width)}; })()""")
+    check(f"petals and sparkles drift across the page ({live['drift']}, {anims(pg, '.fav-frame .fv-drift > b')} moving)", live["drift"] == 22 and anims(pg, ".fav-frame .fv-drift > b") == 22)
+    check(f"a light glows behind the picture ({live['aura']}, {anims(pg, '#dossier .fv-aura > b')} moving)", live["aura"] == 1 and anims(pg, "#dossier .fv-aura > b") == 2)
+    check(f"the name gets a gleam: a copy of it, the same size, over it ({live})", live["txt"] == live["name"] and live["fs"] == live["hfs"] and abs(live["w"] - live["hw"]) <= 1 and anims(pg, "#dossier .fv-band, #dossier .fv-txt") == 2)
     col = pg.evaluate("[getComputedStyle(document.documentElement).getPropertyValue('--p2').trim(), getComputedStyle(document.querySelector('.fv-burst, .fv-ring')).backgroundImage.slice(0, 60)]")
     check(f"in the colours of the servant's picture (--p1..3) ({col})", col[0] != "" and "gradient" in col[1])
     check("their roster row has a heart, and says so to screen readers", pg.locator(f'#list .row.is-fav[data-id="{A}"] .fav-mark').count() == 1 and "your favourite" in pg.locator(f'#list .row[data-id="{A}"]').inner_text())
@@ -48,6 +55,7 @@ with sync_playwright() as p:
     # another servant: no halo; and making them the favourite moves it
     pg.click(f'#list [data-id="{B}"]'); pg.wait_for_timeout(700)
     check("another servant's page has no halo", frame(pg)["hidden"] and pg.locator("#dossier .fav-btn").get_attribute("aria-pressed") == "false")
+    check("and no petals, light or gleam on it", pg.locator("#dossier .fv-aura, #dossier .fv-shine").count() == 0)
     pg.mouse.click(h["x"] + 10, h["y"] + 10); pg.wait_for_timeout(60)
     check("and clicking it makes no burst", pg.locator(".fv-burst").count() == 0)
     pg.click("#dossier .fav-btn"); pg.wait_for_timeout(400)
@@ -90,6 +98,8 @@ with sync_playwright() as p:
     h = rm.locator("#dossier h2").bounding_box(); rm.mouse.click(h["x"] + 10, h["y"] + 10); rm.wait_for_timeout(60)
     check("reduced motion: the halo is there, still, without motes or bursts", not frame(rm)["hidden"] and anims(rm, ".fav-frame .fv-ring > b, .fav-frame .fv-glow") == 0
           and rm.evaluate("getComputedStyle(document.querySelector('.fv-motes')).display") == "none" and rm.locator(".fv-burst").count() == 0)
+    check("reduced motion: no petals or gleam, and the light behind the picture stays still", rm.evaluate("getComputedStyle(document.querySelector('.fav-frame .fv-drift')).display") == "none"
+          and rm.evaluate("getComputedStyle(document.querySelector('#dossier .fv-shine')).display") == "none" and anims(rm, "#dossier .fv-aura > b") == 0)
     check(f"no page errors ({errs[:2]})", not errs)
     b.close()
 

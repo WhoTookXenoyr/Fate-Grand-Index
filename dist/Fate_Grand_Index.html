@@ -5936,9 +5936,8 @@ html.side-mini .side .rg-pill button { min-width: 0; padding: 0 6px; border-radi
 }
 
 /* Settings */
-.set-rg .set-c { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.set-rg .rg-counts { color: var(--muted); font-size: 12.5px; text-align: right; }
-@media (max-width: 640px) { .set-rg .set-c { align-items: flex-start; } .set-rg .rg-counts { text-align: left; } }
+/* (each Chaldea's count, under the words: the open one first) */
+.set-rg .set-l .rg-counts { display: block; margin-top: 6px; color: var(--ink); font-weight: 600; }
 
 /* switching: the page fades out to the other Chaldea's letters while it reloads */
 .rg-going { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 92%, transparent); opacity: 0; transition: opacity .22s ease; }
@@ -27654,8 +27653,8 @@ const REDUCED = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motio
 (() => {
   const grid = document.querySelector("#view-settings .set-grid"); if (!grid) return;
   grid.insertAdjacentHTML("afterbegin", `<section class="set-card set-region" aria-labelledby="set-h-region"><h3 id="set-h-region">Region</h3>
-    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea in this browser. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small></div>
-      <div class="set-c" data-set="region"><div class="seg set-seg" role="group" aria-label="Game region"><button type="button" data-action="rg-set" data-v="na">NA</button><button type="button" data-action="rg-set" data-v="jp">JP</button></div><small class="rg-counts"></small></div></div></section>`);
+    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea in this browser. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small><small class="rg-counts"></small></div>
+      <div class="set-c" data-set="region"><div class="seg set-seg" role="group" aria-label="Game region"><button type="button" data-action="rg-set" data-v="na">NA</button><button type="button" data-action="rg-set" data-v="jp">JP</button></div></div></div></section>`);
 })();
 
 document.addEventListener("click", (e) => {

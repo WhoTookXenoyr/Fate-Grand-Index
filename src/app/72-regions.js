@@ -61,8 +61,8 @@ const REDUCED = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motio
 (() => {
   const grid = document.querySelector("#view-settings .set-grid"); if (!grid) return;
   grid.insertAdjacentHTML("afterbegin", `<section class="set-card set-region" aria-labelledby="set-h-region"><h3 id="set-h-region">Region</h3>
-    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea in this browser. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small></div>
-      <div class="set-c" data-set="region"><div class="seg set-seg" role="group" aria-label="Game region"><button type="button" data-action="rg-set" data-v="na">NA</button><button type="button" data-action="rg-set" data-v="jp">JP</button></div><small class="rg-counts"></small></div></div></section>`);
+    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea in this browser. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small><small class="rg-counts"></small></div>
+      <div class="set-c" data-set="region"><div class="seg set-seg" role="group" aria-label="Game region"><button type="button" data-action="rg-set" data-v="na">NA</button><button type="button" data-action="rg-set" data-v="jp">JP</button></div></div></div></section>`);
 })();
 
 document.addEventListener("click", (e) => {

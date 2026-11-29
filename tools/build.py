@@ -29,6 +29,7 @@ SITE_SEEDED = os.path.join(ROOT, "build", "site-seeded")
 SEEDED = os.path.join(ROOT, "build", "seeded.html")
 SAMPLE = os.path.join(ROOT, "tests", "fixtures", "sample-roster.json")
 EMPTY = {"servants": [], "parties": [], "guests": []}
+JP_DATA = os.path.join(SRC, "data", "atlas_jp.json")
 MIME = {"webp": "image/webp", "png": "image/png", "ico": "image/x-icon", "jpg": "image/jpeg", "gif": "image/gif", "svg": "image/svg+xml"}
 
 
@@ -52,16 +53,38 @@ def seed_js(data):
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "\\u003c!--")
 
 
+def jp_data():
+    """0.62.0: JP's data for the JP Chaldea (src/data/atlas_jp.json from tools/gen_atlas.py --region jp), as
+    (published path, bytes), or (None, None) when this build has none (the page then offers only NA). The name has the
+    file's hash in it, so a browser or the service worker never mixes one build's page with another's data."""
+    import hashlib
+    if not os.path.exists(JP_DATA): return None, None
+    with open(JP_DATA, "rb") as f: data = f.read()
+    try: keys = set(json.loads(data))
+    except ValueError: raise SystemExit("src/data/atlas_jp.json isn't JSON: run python3 tools/gen_atlas.py --region jp")
+    need = set(re.findall(r"^const ATLAS_(\w+) = ", read("data", "atlas_data.js"), re.M)) | {"MC"}
+    if need - keys: raise SystemExit("src/data/atlas_jp.json lacks %s: run python3 tools/gen_atlas.py --region jp" % ", ".join(sorted(need - keys)))
+    return "data/jp-%s.json" % hashlib.sha256(data).hexdigest()[:12], data
+
+
 def page(seed):
     styles, app = joined("styles", ".css"), joined("app", ".js")
     used = set()
     def asset(m): used.add(m.group(1)); return data_url(m.group(1))
-    def include(m): return read(*m.group(1).split("/")).rstrip("\n")
+    def include(m):
+        text = read(*m.group(1).split("/")).rstrip("\n")
+        # 0.62.0: in the JP Chaldea, JP's data stands in for NA's (src/boot.js loads it; RG.data has the same names)
+        if m.group(1) == "data/atlas_data.js": text = re.sub(r"^const ATLAS_(\w+) = ", lambda q: "const ATLAS_%s = RG.data ? RG.data.%s : " % (q.group(1), q.group(1)), text, flags=re.M)
+        return text
     styles = re.sub(r"@@asset:([\w.-]+)@@", asset, styles)
     app = re.sub(r"@@asset:([\w.-]+)@@", asset, app)
     app = re.sub(r"@@include:([\w./-]+)@@", include, app)
     if app.count("@@seed@@") != 1: raise SystemExit("src/app must have exactly one @@seed@@")
     app = app.replace("@@seed@@", seed_js(seed))
+    # 0.62.0: the app runs inside src/boot.js, which picks the region first
+    boot = read("boot.js")
+    if boot.count("/*@@app@@*/") != 1 or boot.count("@@jpdata@@") != 1: raise SystemExit("src/boot.js must have exactly one /*@@app@@*/ and one @@jpdata@@")
+    app = boot.replace("@@jpdata@@", jp_data()[0] or "").replace("/*@@app@@*/", app)
     # The script goes into the page as one <script> block, and site_files() puts a hash of every <script> block it finds
     # into the CSP. So text that ends the script early ("</script") would let whatever follows run as allowed script on
     # the site, and "<!--" changes how the browser reads the rest. The game data comes from outside (Atlas Academy, by a
@@ -102,8 +125,12 @@ def site_files(html):
     index = html.replace("</head>", head + "</head>")
     version = hashlib.sha256(index.encode()).hexdigest()[:12]
     sw = read("site", "sw.js")
-    if sw.count("@@version@@") != 1: raise SystemExit("src/site/sw.js must have exactly one @@version@@")
-    out = {"index.html": index.encode(), "sw.js": sw.replace("@@version@@", version).encode()}
+    if sw.count("@@version@@") != 1 or sw.count("@@jpdata@@") != 1: raise SystemExit("src/site/sw.js must have exactly one @@version@@ and one @@jpdata@@")
+    jp_path, jp_bytes = jp_data()
+    out = {"index.html": index.encode(), "sw.js": sw.replace("@@version@@", version).replace("@@jpdata@@", jp_path or "").encode()}
+    # JP's data (0.62.0): under its hashed name for this build's page, and as data/jp.json for the downloaded page
+    # (dist/), which asks the site for it and may be older than the site
+    if jp_path: out[jp_path] = jp_bytes; out["data/jp.json"] = jp_bytes
     for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html"): out[name] = read("site", name).encode()
     # the page's two scripts are allowed by their hashes, and nothing else runs: a name or note from someone else's
     # roster can't carry a script (friends' rosters and shared links show other people's data on this page)

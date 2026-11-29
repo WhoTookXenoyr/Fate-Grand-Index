@@ -4,7 +4,7 @@ const ICON_LIST = [["Artsdamageup","Arts damage up"],["Artsdmgboostup","Arts dam
 const ICON_IDX = {}; ICON_LIST.forEach((x, i) => { ICON_IDX[x[0]] = i; });
 // icons straight from the game's data (filled in by Past Chaldea): "B:300" is buff icon 300, "K:00300" skill icon 00300
 const GAME_ICONS = new Map();
-const GAME_ICON_BASE = "https://static.atlasacademy.io/NA/";
+const GAME_ICON_BASE = "https://static.atlasacademy.io/" + RGN + "/";  // (0.62.0: JP's in the JP Chaldea, which has icons NA doesn't yet)
 const gameIconUrl = (k) => GAME_ICON_BASE + (k[0] === "B" ? "BuffIcons/bufficon_" : "SkillIcons/skill_") + k.slice(2) + ".png";
 const iconKnown = (k) => !!k && (ICON_IDX[k] != null || GAME_ICONS.has(k));
 const ICON_LABEL = (k) => ICON_IDX[k] != null ? ICON_LIST[ICON_IDX[k]][1] : GAME_ICONS.has(k) ? GAME_ICONS.get(k)[0] : k;

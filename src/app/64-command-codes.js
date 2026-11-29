@@ -295,7 +295,7 @@ function ccPageHTML() {
   list = list.slice().sort(sort === "r" ? (a, b) => b.r - a.r || a.no - b.no : sort === "n" ? (a, b) => a.n.localeCompare(b.n) : sort === "mine" ? (a, b) => (where.has(b.no) - where.has(a.no)) || a.no - b.no : (a, b) => a.no - b.no);
   const mine = Object.values(ccState().s).reduce((t, a) => t + (Array.isArray(a) ? a.filter((x) => CC_BY.has(num(x))).length : 0), 0);
   return `<section class="d-sec cc-head">
-      <p class="cc-lead">All ${CC_ALL.length} of NA's Command Codes. Engrave them on your servants' cards from a servant's page, under Deck: what they add shows there, and the cards fight with them in the Battle simulator.${mine ? ` You have ${mine} engraved.` : ""}</p>
+      <p class="cc-lead">All ${CC_ALL.length} of ${RGN}'s Command Codes. Engrave them on your servants' cards from a servant's page, under Deck: what they add shows there, and the cards fight with them in the Battle simulator.${mine ? ` You have ${mine} engraved.` : ""}</p>
       <div class="cc-ctl">
         <label class="cc-f grow"><span>Find</span><input type="search" data-ccp-q value="${esc(f.q || "")}" placeholder="A name or an effect" autocomplete="off"></label>
         <label class="cc-f"><span>For</span><select data-ccp-k>${CC_KINDS.map((x) => `<option value="${x[0]}"${x[0] === k ? " selected" : ""}>${esc(x[1])}</option>`).join("")}</select></label>

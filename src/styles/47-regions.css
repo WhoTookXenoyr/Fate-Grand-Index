@@ -1,0 +1,54 @@
+/* ================= 0.62.0: the two regions (72-regions.js, src/boot.js) ================= */
+/* a JP page waits for JP's data before it shows (a moment, the first time; the service worker keeps it after) */
+html.rg-wait body > * { visibility: hidden; }
+html.rg-wait body::after { content: "Opening your JP Chaldea…"; position: fixed; inset: 0; display: grid; place-items: center; visibility: visible;
+  font: 600 15px/1.4 var(--f-body, system-ui, sans-serif); letter-spacing: .02em; color: var(--muted, #8a7f70); }
+
+/* the switch: two letters, the open Chaldea in gold */
+.rg-pill { display: inline-flex; align-self: flex-start; order: 3; gap: 2px; padding: 2px; margin: 2px 0 0 2px; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.rg-pill button { min-width: 34px; min-height: 24px; padding: 0 9px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer;
+  font: 700 11.5px/1 var(--f-body, inherit); letter-spacing: .08em; transition: color .15s ease, background-color .15s ease; }
+.rg-pill button:hover { color: var(--ink); }
+.rg-pill button[aria-pressed="true"] { color: #2a1d06; background: linear-gradient(180deg, #f4dc9a, #d6aa4c); box-shadow: inset 0 0 0 1px rgba(120, 80, 10, .35); cursor: default; }
+.rg-pill button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* in Classic's header, among the buttons */
+.mast-actions > .rg-pill { align-self: center; margin: 0; }
+/* the sidebar folded to icons: the two letters stacked */
+html.side-mini .side .rg-pill { flex-direction: column; align-self: center; border-radius: 12px; margin: 4px 0 0; }
+html.side-mini .side .rg-pill button { min-width: 0; padding: 0 6px; border-radius: 9px; }
+/* across the top: beside the logo */
+@media (min-width: 901px) { html.side-top .side .rg-pill { align-self: center; margin: 0; } }
+
+/* a phone's bar says which Chaldea is open */
+.rg-badge { display: none; }
+@media (max-width: 900px) {
+  .masthead .top-bar .rg-badge { display: inline-grid; place-items: center; flex: none; margin-left: auto; min-width: 30px; height: 22px; padding: 0 7px; border-radius: 999px;
+    font: 700 11px/1 var(--f-body, inherit); letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); }
+  html.rg-jp .masthead .top-bar .rg-badge { color: #2a1d06; border-color: transparent; background: linear-gradient(180deg, #f4dc9a, #d6aa4c); }
+}
+
+/* Settings */
+.set-rg .set-c { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.set-rg .rg-counts { color: var(--muted); font-size: 12.5px; text-align: right; }
+@media (max-width: 640px) { .set-rg .set-c { align-items: flex-start; } .set-rg .rg-counts { text-align: left; } }
+
+/* switching: the page fades out to the other Chaldea's letters while it reloads */
+.rg-going { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 92%, transparent); opacity: 0; transition: opacity .22s ease; }
+.rg-going.on { opacity: 1; }
+.rg-going > div { display: grid; justify-items: center; gap: 10px; transform: translateY(6px); transition: transform .3s cubic-bezier(.3, .7, .2, 1); }
+.rg-going.on > div { transform: none; }
+.rg-going b { font: 800 56px/1 var(--f-display, inherit); letter-spacing: .06em; color: var(--gold); }
+.rg-going span { color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .rg-going, .rg-going > div { transition: none; } }
+
+/* Home: what the JP Chaldea is (until it's hidden), or why JP didn't open */
+.rg-hello { position: relative; margin: 0 0 16px; padding: 14px 44px 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent); }
+.rg-hello > b { display: block; margin-bottom: 4px; font-size: 15px; }
+.rg-hello p { margin: 0; max-width: 72ch; line-height: 1.5; }
+.rg-hello .rg-hello-small { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.rg-hello-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+.rg-hello-x:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.rg-hello-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rg-hello.rg-err { border-left-color: var(--buster, #d4463a); padding-right: 16px; }

@@ -200,19 +200,19 @@ function pcReviewHTML() {
   const rows = list.map((s) => {
     const a = atlasOf(s), fixed = Object.prototype.hasOwnProperty.call(atlasLinks, s.id);
     const pool = ATLAS_S.filter((x) => !s.cls || x.c === s.cls).concat(s.cls ? ATLAS_S.filter((x) => x.c !== s.cls) : []);
-    const opts = `<option value="">${a && !fixed ? "Automatic: " + esc(a.n) : "Automatic"}</option><option value="0"${fixed && !atlasLinks[s.id] ? " selected" : ""}>Not on the NA list</option>` +
+    const opts = `<option value="">${a && !fixed ? "Automatic: " + esc(a.n) : "Automatic"}</option><option value="0"${fixed && !atlasLinks[s.id] ? " selected" : ""}>Not on the ${RGN} list</option>` +
       `<optgroup label="${esc(s.cls || "All classes")}">${pool.filter((x) => !s.cls || x.c === s.cls).map((x) => `<option value="${x.no}"${fixed && num(atlasLinks[s.id]) === x.no ? " selected" : ""}>${esc(x.n)} · ${stars(x.r)} · No. ${x.no}</option>`).join("")}</optgroup>` +
       (s.cls ? `<optgroup label="Other classes">${pool.filter((x) => x.c !== s.cls).map((x) => `<option value="${x.no}"${fixed && num(atlasLinks[s.id]) === x.no ? " selected" : ""}>${esc(x.n)} (${esc(x.c)}) · No. ${x.no}</option>`).join("")}</optgroup>` : "");
     return `<li class="pcr-row">${miniAva(s)}<span class="pcr-n"><b>${nmHTML(s)}</b><small>${esc([s.cls, s.wish ? "Guest" : "Roster"].filter(Boolean).join(" · "))}</small></span><select data-pc-link="${esc(s.id)}" aria-label="NA servant for ${esc(s.name)}">${opts}</select></li>`;
   }).join("");
-  return `<div class="pcr"><div class="pcr-h"><p>${PC.all ? "Every servant on your list and the NA servant it counts as." : "These couldn't be matched to an NA servant by name. Pick the right one, or say they aren't on the NA list."} Your choice is kept in this browser; your servants themselves aren't changed.</p>
+  return `<div class="pcr"><div class="pcr-h"><p>${PC.all ? "Every servant on your list and the " + RGN + " servant it counts as." : "These couldn't be matched to " + (RGN === "NA" ? "an NA" : "a JP") + " servant by name. Pick the right one, or say they aren't on the " + RGN + " list."} Your choice is kept in this browser; your servants themselves aren't changed.</p>
     <label class="pcr-all"><input type="checkbox" data-pc-all${PC.all ? " checked" : ""}> Show all my servants</label></div>${rows ? `<ul class="pcr-list">${rows}</ul>` : `<p class="tr-none">Everyone on your list is matched.</p>`}</div>`;
 }
 function pcHeadHTML() {
   const mine = mineMap(), um = unmatched();
   const nRoster = S.servants.filter((s) => !s.wish && atlasOf(s)).length, nGuest = S.servants.filter((s) => s.wish && atlasOf(s)).length;
   return `<div class="pc-head">
-    <div class="pc-intro"><h2>Past Chaldea</h2><p>Every servant and Craft Essence on the NA server. The servants you haven't summoned wait here; ${S.readOnly ? "open one to read their skills and Noble Phantasm." : "open one to read their skills and Noble Phantasm, and add them to your Guests when you want them."}</p></div>
+    <div class="pc-intro"><h2>Past Chaldea</h2><p>Every servant and Craft Essence on the ${RGN} server. The servants you haven't summoned wait here; ${S.readOnly ? "open one to read their skills and Noble Phantasm." : "open one to read their skills and Noble Phantasm, and add them to your Guests when you want them."}</p></div>
     <div class="seg pc-view" role="group" aria-label="Show"><button data-action="pc-view" data-v="servants" aria-pressed="${PC.view === "servants"}">Servants <small>${ATLAS_S.length - mine.size}</small></button><button data-action="pc-view" data-v="ces" aria-pressed="${PC.view === "ces"}">Craft Essences <small>${ATLAS_C.length}</small></button></div>
   </div>
   ${PC.view === "servants" ? `<p class="pc-note">${plural(nRoster, "roster servant")} and ${plural(nGuest, "Guest")} of yours ${PC.mine ? "are marked" : "are left out"}.${um.length ? ` <b>${plural(um.length, "servant")} of yours couldn't be matched</b> (${esc(um.slice(0, 3).map((s) => s.name).join(", "))}${um.length > 3 ? "…" : ""}).` : ""} <button type="button" class="btn ghost sm" data-action="pc-review" aria-expanded="${PC.review}">${PC.review ? "Done" : um.length ? "Match them" : "Check the matches"}</button></p>${pcReviewHTML()}` : ""}`;
@@ -224,7 +224,7 @@ function pcToolsHTML() {
     <select data-pc-f="cf" aria-label="Kind"><option value="">All kinds</option>${opt2(Object.keys(CE_TYPE).map((k) => [k, CE_TYPE[k]]), PC.cf)}</select>
     <select data-pc-f="csort" aria-label="Sort">${opt2([["no", "Collection order"], ["new", "Newest first"], ["rarity", "Rarity"], ["name", "Name"]], PC.csort)}</select></div>`;
   return `<div class="toolbar pc-tools">
-    <input class="grow" type="search" data-pc-q="q" value="${esc(PC.q)}" placeholder="Search names, NPs or traits" aria-label="Search NA servants by name, Noble Phantasm, attribute, alignment or trait">
+    <input class="grow" type="search" data-pc-q="q" value="${esc(PC.q)}" placeholder="Search names, NPs or traits" aria-label="Search ${RGN} servants by name, Noble Phantasm, attribute, alignment or trait">
     <select data-pc-f="cls" aria-label="Class"><option value="">All classes</option>${opt2(CLASSES.map((c) => [c, c]), PC.cls)}</select>
     <select data-pc-f="r" aria-label="Rarity"><option value="">All rarities</option>${opt2([[5, "★5"], [4, "★4"], [3, "★3"], [2, "★2"], [1, "★1"], [0, "★0"]], PC.r)}</select>
     <div class="seg" role="group" aria-label="NP card">${[["", "All"], ["B", "Buster"], ["A", "Arts"], ["Q", "Quick"]].map((c) => `<button data-action="pc-card" data-card="${c[0]}" aria-pressed="${PC.card === c[0]}">${c[0] && CARD_IMG[CARD_OF[c[0]]] ? `<img class="seg-card" src="${CARD_IMG[CARD_OF[c[0]]]}" alt="">` : ""}${c[1]}</button>`).join("")}</div>
@@ -327,7 +327,7 @@ function pcDetailHTML(x) {
         <p class="pcd-kick">No. ${x.no} · ${esc(x.c)}${x.h ? " · story only" : ""}</p>
         <h2 id="pcd-title" class="pcd-name">${CLASS_LOGO[x.c] ? `<img src="${CLASS_LOGO[x.c]}" alt="">` : ""}${esc(x.n)}</h2>
         <p class="pcd-stars" aria-label="${x.r} stars">${stars(x.r)}</p>
-        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/NA/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="https://fategrandorder.fandom.com/wiki/${encodeURIComponent(x.n.replace(/ /g, "_"))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
+        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="https://fategrandorder.fandom.com/wiki/${encodeURIComponent(x.n.replace(/ /g, "_"))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
         <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
         <p class="pcd-facts">${[x.sa != null ? "Star absorption " + x.sa : "", x.sg != null ? "Star generation " + (x.sg / 10) + "%" : "", x.dt != null ? "Death rate " + (x.dt / 10) + "%" : ""].filter(Boolean).map(esc).join(" · ")}</p>
@@ -338,7 +338,7 @@ function pcDetailHTML(x) {
     <section class="d-sec"><h3>Skills</h3><div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
     ${pcNpHTML(x)}
-    <p class="pcd-src">Data from Atlas Academy's NA export. Skill numbers show Lv 1 → Lv 10; NP rows show NP1 → NP5 and Overcharge 100% → 500%.</p>
+    <p class="pcd-src">Data from Atlas Academy's ${RGN} export${RGN === "JP" ? ", in English where it has it (NA's own words where NA has the same skill)" : ""}. Skill numbers show Lv 1 → Lv 10; NP rows show NP1 → NP5 and Overcharge 100% → 500%.</p>
   </div>`;
 }
 function pcRenderDetail() {
@@ -379,7 +379,7 @@ function ceDetailHTML(c) {
           ${c.x ? `<h3>Max Limit Break</h3><div class="effect">${iconLinesHTML(null, c.x.map((t) => t.replace(/\s*\[MAX\]/g, "")).join("\n"), true)}</div>` : ""}</div>
         <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Max</th></tr></thead><tbody><tr><th>HP</th><td>${fmt(c.hp[0])}</td><td>${fmt(c.hp[1])}</td></tr><tr><th>ATK</th><td>${fmt(c.atk[0])}</td><td>${fmt(c.atk[1])}</td></tr></tbody></table>
         ${owner ? `<p class="pcd-facts">Bond Craft Essence of <button type="button" class="linkish" data-action="pc-open" data-no="${owner.no}">${esc(owner.n)}</button>.</p>` : ""}
-        <div class="pcd-act"><a class="btn ghost sm" href="https://apps.atlasacademy.io/db/NA/craft-essence/${c.no}" target="_blank" rel="noopener">Atlas Academy ↗</a></div>
+        <div class="pcd-act"><a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/craft-essence/${c.no}" target="_blank" rel="noopener">Atlas Academy ↗</a></div>
       </div>
     </div>
   </div>`;
@@ -428,7 +428,7 @@ document.addEventListener("change", (e) => {
     if (v === "") delete atlasLinks[id]; else atlasLinks[id] = Number(v);
     saveLinks(); renderPast();
     const s = S.servants.find((x) => x.id === id), a = s ? atlasOf(s) : null;
-    toast(s ? (a ? s.name + " counts as " + a.n + " (No. " + a.no + ")." : v === "0" ? s.name + " is kept off the NA list." : s.name + " is matched automatically again.") : "Saved.");
+    toast(s ? (a ? s.name + " counts as " + a.n + " (No. " + a.no + ")." : v === "0" ? s.name + " is kept off the " + RGN + " list." : s.name + " is matched automatically again.") : "Saved.");
     return;
   }
   if (t.dataset.pcLinkme != null && t.value) {

@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ATLAS = os.path.join(ROOT, "data", "atlas")
 _open = lambda p: open(p, encoding="utf-8") if os.path.exists(p) else gzip.open(p + ".gz", "rt", encoding="utf-8")
 _has = lambda p: os.path.exists(p) or os.path.exists(p + ".gz")
+JP_TEXT = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 REGION = sys.argv[sys.argv.index("--region") + 1] if "--region" in sys.argv else "na"
 if REGION not in ("na", "jp"): sys.exit("--region is na or jp")
 JPR = REGION == "jp"
@@ -51,6 +52,84 @@ for _x in NA_S:
     for _n in _x.get("noblePhantasms") or []:
         if _n.get("detail") and _n.get("name", "").strip() not in ("", "???"): NA_NP[_n["id"]] = _n["detail"]; NA_NPN[_n["id"]] = (_n["name"], _n.get("ruby") or "")
 NA_CE = {c["id"]: c for c in NA_C} if JPR else {}
+NA_BUFF, NA_NPT = {}, {}
+if JPR:
+    def _walk_na(o):
+        if isinstance(o, dict):
+            for _b in o.get("buffs") or []:
+                if isinstance(_b, dict) and _b.get("id") and _b.get("name"): NA_BUFF.setdefault(_b["id"], _b["name"].strip())
+            for _v in o.values():
+                if isinstance(_v, (dict, list)): _walk_na(_v)
+        elif isinstance(o, list):
+            for _v in o: _walk_na(_v)
+    _walk_na(NA_S); _walk_na(NA_C)
+    for _x in NA_S:
+        for _n in _x.get("noblePhantasms") or []: NA_NPT[_n["id"]] = _n.get("type") or ""
+# a JP-only buff Atlas hasn't named in English yet: its type, in words ("downDefenceCriticaldamage" → "Down defence criticaldamage")
+def words(s): return re.sub(r"([a-z])([A-Z])", r"\1 \2", s or "").capitalize()
+BUFF_EN = {"downDefenceCriticaldamage": "Critical Damage Resist Down", "upCommandall": "Card Up", "downDefence": "DEF Down", "upDefence": "DEF Up",
+           "delayFunction": "Delayed effect", "upDamageIndividuality": "Special Attack", "upDamageIndividualityActiveonly": "Special Attack",
+           "downTolerance": "Debuff Resist Down", "upTolerance": "Debuff Resist Up", "functionedFunction": "Triggered effect", "upGrantInstantdeath": "Death Chance Up",
+           "upDefenceNpdamage": "NP Damage Taken Down", "downDefenceNpdamage": "NP Damage Taken Up", "multiGutsBeforeFunction": "Effect on Guts",
+           "gutsBeforeFunction": "Effect on Guts", "lastSelfturnprogressFunction": "Effect at the end of the turn", "selfturnendFunction": "Effect at the end of the turn",
+           "attackAfterFunction": "Effect after attacking", "attackAfterFunctionMainOnly": "Effect after attacking", "attackBeforeFunction": "Effect before attacking",
+           "addIndividuality": "Trait added", "treasureDevicePostAfterFunction": "Effect after the NP", "treasureDeviceAfterFunction": "Effect after the NP",
+           "treasureDeviceBeforeFunction": "Effect before the NP", "deadFunction": "Effect on defeat", "entryFunction": "Effect on entry", "damageFunction": "Effect on taking damage",
+           "upNpdamage": "NP Strength Up", "upCriticaldamage": "Critical Strength Up", "upAtk": "ATK Up", "downAtk": "ATK Down", "upDropnp": "NP Gain Up",
+           "upCriticalpoint": "C. Star Drop Rate Up", "upStarweight": "C. Star Gather Rate Up", "upGrantstate": "Buff Success Rate Up", "upChagetd": "Overcharge Up"}
+def buff_name(b):
+    n = (b.get("name") or "").replace("\n", " ").strip()
+    if JPR and (not n or JP_TEXT.search(n)): n = NA_BUFF.get(b.get("id")) or BUFF_EN.get(b.get("type")) or words(b.get("type"))
+    return n
+# Names Atlas Academy hasn't put into English yet (the newest servants' skills, the Grand Score's signs, new
+# materials): looked up among the names it has, Japanese to English ("対魔力 A" → "Magic Resistance A", so a new
+# servant's "対魔力 B" reads "Magic Resistance B"), NA's own where NA has the thing, and a few of the game's patterns
+# ("…（剣）" → "… (Saber)"). What can't be put into English stays as the game has it.
+TM = {}
+RANK_RX = re.compile(r"^(.*?\S)(\s+(?:EX|[A-E](?:[+\-]{1,3})?(?:[～~][A-E][+\-]*)?|\?+))$")
+def _tm_add(jp, en):
+    if not jp or not en or JP_TEXT.search(en) or not JP_TEXT.search(jp): return
+    jp, en = jp.replace("\xa0", " ").strip(), en.replace("\xa0", " ").strip()
+    TM.setdefault(jp, en)
+    a, b = RANK_RX.match(jp), RANK_RX.match(en)
+    if a and b and a.group(2).strip() == b.group(2).strip(): TM.setdefault(a.group(1), b.group(1))
+if JPR:
+    def _tm_walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("originalName"), str) and isinstance(o.get("name"), str):
+                # (NA's own name first, where NA has the very thing)
+                na = NA_SKN.get(o.get("id")) if "coolDown" in o else NA_NPN.get(o.get("id"), [None])[0] if "npDistribution" in o else NA_BUFF.get(o.get("id")) if "vals" in o or "tvals" in o else None
+                _tm_add(o["originalName"], na or o["name"])
+            for v in o.values():
+                if isinstance(v, (dict, list)): _tm_walk(v)
+        elif isinstance(o, list):
+            for v in o: _tm_walk(v)
+    _tm_walk(S); _tm_walk(C)
+KANA_CLS = {"セイバー": "Saber", "アーチャー": "Archer", "ランサー": "Lancer", "ライダー": "Rider", "キャスター": "Caster", "アサシン": "Assassin", "バーサーカー": "Berserker",
+            "エクストラⅠ": "Extra I", "エクストラⅡ": "Extra II", "エクストラI": "Extra I", "エクストラII": "Extra II", "エクストラ": "Extra"}
+KAN_CLS = {"剣": "Saber", "弓": "Archer", "槍": "Lancer", "騎": "Rider", "術": "Caster", "殺": "Assassin", "狂": "Berserker", "盾": "Shielder"}
+TM_X = {"マスタースキルチャージ速度アップ": "Master Skill Charge Speed Up", "星冠の結晶": "Stellar Crown Crystal", "守勢の構え": "Defensive Stance"}
+CHAIN_JP = {"クイック": "Quick", "アーツ": "Arts", "バスター": "Buster", "マイティ": "Mighty"}
+def en_name(s):
+    if not JPR or not isinstance(s, str) or not JP_TEXT.search(s): return s
+    s0 = s.replace("\xa0", " ").strip()
+    if s0 in TM: return TM[s0]
+    if s0 in TM_X: return TM_X[s0]
+    m = RANK_RX.match(s0)
+    if m and not JP_TEXT.search(en_name(m.group(1))): return en_name(m.group(1)) + m.group(2)
+    m = re.match(r"^(.+)（(.)）$", s0)
+    if m and m.group(2) in KAN_CLS and not JP_TEXT.search(en_name(m.group(1))): return "%s (%s)" % (en_name(m.group(1)), KAN_CLS[m.group(2)])
+    m = re.match(r"^(.+)〔(.+)〕$", s0)
+    if m and m.group(2) in KANA_CLS and not JP_TEXT.search(en_name(m.group(1))): return "%s (%s)" % (en_name(m.group(1)), KANA_CLS[m.group(2)])
+    m = re.match(r"^(Quick|Arts|Buster|Extra Attack)カード性能アップ$", s0)
+    if m: return m.group(1) + " Card Effectiveness Up"
+    m = re.match(r"^(クイック|アーツ|バスター|マイティ)チェイン成立時発動効果$", s0)
+    if m: return CHAIN_JP[m.group(1)] + " Chain Bonus"
+    return s
+# NP types (JP's are in Japanese): the common ones, and "対X宝具" as "Anti-X"
+NPT_EN = {"対人宝具": "Anti-Unit", "対軍宝具": "Anti-Army", "対城宝具": "Anti-Fortress", "対界宝具": "Anti-World", "結界宝具": "Barrier", "対神宝具": "Anti-Divine",
+          "対人理宝具": "Anti-Humanity", "対悪宝具": "Anti-Evil", "対国宝具": "Anti-Country", "対星宝具": "Anti-Planet", "対山宝具": "Anti-Mountain", "対魔宝具": "Anti-Magic",
+          "対竜宝具": "Anti-Dragon", "対都市宝具": "Anti-City", "対己宝具": "Anti-Self", "対心宝具": "Anti-Heart", "対獣宝具": "Anti-Beast", "対英霊宝具": "Anti-Heroic Spirit"}
 NA_ITEM = {}
 if JPR:
     for _x in NA_S:
@@ -151,8 +230,9 @@ def lines_en(k, np=False, vals=False):
         if f.get("funcType") in ("none", "subFieldBuff") or (f.get("funcType") or "").startswith("event"): continue
         b = (f.get("buffs") or [{}])[0]
         if b.get("type") in SKIP_BUFF: continue
-        n = (b.get("name") or f.get("funcPopupText") or "").replace("\n", " ").strip()
+        n = (buff_name(b) if b.get("type") else "") or (f.get("funcPopupText") or "").replace("\n", " ").strip()
         ft = f.get("funcType") or ""
+        if ft.startswith("damageNp") and not f.get("buffs"): n = "Deals damage"
         if ft == "hastenNpturn" and not (f.get("funcTargetType") or "").startswith("enemy"): continue
         if ft in ("addState", "addStateShort", "addFieldChangeToField") and not b.get("name"): continue
         if ft in FUNC_EN and not f.get("buffs"): n = FUNC_EN[ft]
@@ -170,7 +250,7 @@ def lines_en(k, np=False, vals=False):
     return (out, []) if np else out
 JP_TEXT = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 NA_LINES = {}
-for _x in S:
+for _x in NA_S:
     for _k in _x["skills"] + _x.get("classPassive", []) + [a["skill"] for a in _x.get("appendPassive") or []]:
         if _k.get("name") and _k["name"].strip() != "???" and _k.get("detail") and _k["name"] not in NA_LINES: NA_LINES[_k["name"]] = _k["detail"]
 FUNC_EN = {"gainNp": "NP charge", "gainStar": "Gain critical stars", "lossStar": "Lose critical stars", "hastenNpturn": "Charge gauge up", "delayNpturn": "Charge gauge down",
@@ -238,9 +318,11 @@ def label_of(f):
     if b and BLABEL.get(b["type"]): return BLABEL[b["type"]]
     t = (f.get("funcPopupText") or "").replace("\n", " ").strip()
     if ft in LABEL: return LABEL[ft]
-    if t and t != "None": return re.sub(r"\s+", " ", t)
-    if b: return b["name"]
-    return ft
+    # (JP's popup words are in Japanese: the buff's English name instead)
+    if t and t != "None" and not JP_TEXT.search(t): return re.sub(r"\s+", " ", t)
+    if b: return buff_name(b)
+    if ft.startswith("damageNp"): return "Damage"
+    return words(ft) if JP_TEXT.search(t) else ft
 def num(v, div):
     x = v / div
     return int(x) if abs(x - round(x)) < 1e-9 else round(x, 2)
@@ -294,9 +376,7 @@ def en_sentence(k):
         elif bt == "addDamage": parts.append("Damage Plus %s%s%s" % (num(v, 1), cond, tail))
         elif bt == "guts": parts.append("Apply Guts (%s HP)%s%s" % (num(v, 1), who, tail))
         else:
-            n = (b.get("name") or "").replace("\n", " ").strip()
-            if not n or JP_TEXT.search(n): n = re.sub(r"([a-z])([A-Z])", r"\1 \2", bt).capitalize()
-            parts.append("Apply %s%s%s%s" % (n, who, cond, tail))
+            parts.append("Apply %s%s%s%s" % (buff_name(b) or words(bt), who, cond, tail))
     return " & ".join(dict.fromkeys(parts)) or "No effect"
 def skill_vals(k):
     rows, seen = [], set()
@@ -432,8 +512,8 @@ def walk_icons(k):
     names = []
     for f in k.get("functions", []):
         for b in f.get("buffs", []):
-            if b.get("icon"): ICN[icon_key(b["icon"])][b.get("name", "").strip()] += 1
-            names.append(b.get("name", "").strip())
+            if b.get("icon"): ICN[icon_key(b["icon"])][buff_name(b)] += 1
+            names.append(buff_name(b))
         if f.get("funcPopupIcon"): ICN[icon_key(f["funcPopupIcon"])][(f.get("funcPopupText") or "").replace("\n", " ").strip()] += 1
         if not f.get("buffs"): names.append((f.get("funcPopupText") or "").replace("\n", " ").strip())
     if k.get("icon"):
@@ -443,7 +523,7 @@ for x in S:
     for n in x["noblePhantasms"]:
         for f in n.get("functions", []):
             for b in f.get("buffs", []):
-                if b.get("icon"): ICN[icon_key(b["icon"])][b.get("name", "").strip()] += 1
+                if b.get("icon"): ICN[icon_key(b["icon"])][buff_name(b)] += 1
 for c in C:
     for k in c["skills"]: walk_icons(k)
 def walk_any(o):
@@ -453,6 +533,7 @@ def walk_any(o):
             v = o.get(kk)
             if isinstance(v, str) and ("BuffIcons" in v or "SkillIcons" in v):
                 key = icon_key(v); nm = (o.get("funcPopupText") if kk == "funcPopupIcon" else o.get("name")) or ""
+                if JP_TEXT.search(str(nm)): nm = ""
                 if key and not ICN[key]: ICN[key][str(nm).replace("\n", " ").strip()] += 1
         for v in o.values(): walk_any(v)
     elif isinstance(o, list):
@@ -461,7 +542,8 @@ walk_any(S); walk_any(C)
 icons = []
 for key, cnt in ICN.items():
     if not key: continue
-    names = [n for n, _ in cnt.most_common() if n and n != "None"]
+    names = [en_name(n) for n, _ in cnt.most_common() if n and n != "None"]
+    names = list(dict.fromkeys(n for n in names if not JP_TEXT.search(n)))
     if not names: names = ["Skill icon" if key.startswith("K:") else "Buff icon"]
     icons.append([key, names[0], " ".join(dict.fromkeys(names[1:8]))])
 icons.sort(key=lambda r: (r[0][0] != "B", int(re.sub(r"\D", "", r[0]) or 0)))
@@ -480,7 +562,7 @@ def mats(levels):
             # 0.57.0 (the Materials page): its tier, as the game colours it (b, s, g; x for a servant's own ascension item),
             # and the game's order
             tier = "x" if i.get("type") == "eventItem" else {"bronze": "b", "silver": "s", "gold": "g"}.get(i.get("background"), "")
-            if i["id"] not in MATS: MATS[i["id"]] = [i["id"], NA_ITEM.get(i["id"], i["name"]), p(i.get("icon", "")), tier, i.get("priority") or i["id"]]
+            if i["id"] not in MATS: MATS[i["id"]] = [i["id"], NA_ITEM.get(i["id"], en_name(i["name"])), p(i.get("icon", "")), tier, i.get("priority") or i["id"]]
             row += [i["id"], it["amount"]]
         rows.append(row)
     return rows
@@ -490,6 +572,9 @@ _eg = _co.Counter(json.dumps(x.get("expGrowth") or []) for x in S if x["type"] i
 EXPS = [json.loads(_eg.most_common(1)[0][0])]; EXP_IX = {_eg.most_common(1)[0][0]: 0}
 UP_NOS = {x["collectionNo"] for x in U}
 BONDS, BOND_IX = [], {}
+# (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, is a Beast here until the page has the class)
+for x in S:
+    if x.get("className") and x["className"] not in CLS and re.match(r"(?:un)?beast", x["className"], re.I): CLS[x["className"]] = "Beast"
 for x in S + U:
     if x["type"] not in ("normal", "heroine") or x["className"] not in CLS or not x["collectionNo"]: continue
     tr = all_traits(x)
@@ -503,7 +588,7 @@ for x in S + U:
     hg, ag = x["hpGrowth"], x["atkGrowth"]
     at = lambda arr, lv: arr[lv - 1] if len(arr) >= lv else None
     sk = []
-    one = lambda k: {"n": NA_SKN.get(k["id"], k["name"]) if JPR else k["name"], "e": lines_of(k), "cd": (k.get("coolDown") or [None])[0], "v": skill_vals(k), "ic": icon_key(k.get("icon"))}
+    one = lambda k: {"n": NA_SKN.get(k["id"], en_name(k["name"])) if JPR else k["name"], "e": lines_of(k), "cd": (k.get("coolDown") or [None])[0], "v": skill_vals(k), "ic": icon_key(k.get("icon"))}
     slots = [k for k in x["skills"] if k["num"] in (1, 2, 3)]
     for k in pick(slots):
         o = one(k); o["up"] = 1 if k.get("strengthStatus") == 99 else 0
@@ -514,7 +599,7 @@ for x in S + U:
         chain = sorted(same, key=lambda c: c.get("priority", 0)) if any(c.get("strengthStatus") in (1, 2, 99) or c.get("condQuestId") for c in same) else []
         if len(chain) > 1 and chain[-1]["id"] == k["id"]: o["u"] = [one(c) for c in chain[:-1]]
         sk.append(o)
-    ps = [{"n": NA_SKN.get(c["id"], c["name"]) if JPR else c["name"], "e": lines_of(c), "ic": icon_key(c.get("icon"))} for c in x["classPassive"] if c.get("name")]
+    ps = [{"n": NA_SKN.get(c["id"], en_name(c["name"])) if JPR else c["name"], "e": lines_of(c), "ic": icon_key(c.get("icon"))} for c in x["classPassive"] if c.get("name")]
     nps = [n for n in x["noblePhantasms"] if n.get("functions")]
     npo = None
     def np_obj(n):
@@ -522,7 +607,12 @@ for x in S + U:
         rows, ocr = np_table(n)
         dist = n.get("npDistribution") or []
         nn, ru = NA_NPN.get(n["id"], (n["name"], n.get("ruby") or "")) if JPR else (n["name"], n.get("ruby") or "")
-        return {"n": nn, "k": n.get("rank", ""), "ty": n.get("type", ""), "cd": CARD.get(str(n["card"]), ""), "tg": target(n), "h": len(dist),
+        ty = n.get("type", "")
+        if JPR:
+            nn = en_name(nn)
+            if JP_TEXT.search(ru): ru = ""
+            ty = NA_NPT.get(n["id"]) or NPT_EN.get(ty) or (re.sub(r"^対(.+)宝具$", lambda q: "Anti-" + q.group(1), ty) if not JP_TEXT.search(re.sub(r"^対|宝具$", "", ty)) else "") or ("" if JP_TEXT.search(ty) else ty)
+        return {"n": nn, "k": "" if JPR and n.get("rank") == "なし" else n.get("rank", ""), "ty": ty, "cd": CARD.get(str(n["card"]), ""), "tg": target(n), "h": len(dist),
                 "ph": ", ".join(f"{v}%" for v in dist), "e": e, "oc": oc, "r": rows, "o": ocr, "ru": ru.strip(), "up": 1 if n.get("strengthStatus") == 99 else 0}
     if nps:
         main = [n for n in nps if n.get("npNum", 1) in (1, 2)]
@@ -555,7 +645,7 @@ for x in S + U:
         lore = {str(c[0]): c for c in COSTUMES.get(str(x["id"]), [])}
         missing = [k for k in cos if k not in lore]
         if missing: print("no costume name for", x["collectionNo"], missing, "- fetch data/atlas/costumes.json again", file=sys.stderr)
-        rec["csn"] = [(lore[k][3] if k in lore else "").strip() for k in sorted(cos, key=int)]
+        rec["csn"] = [en_name((lore[k][3] if k in lore else "").strip()) for k in sorted(cos, key=int)]
     am, sm = x.get("ascensionMaterials") or {}, x.get("skillMaterials") or {}
     rec["ma"] = mats([am.get(str(k)) for k in range(4)]); rec["ms"] = mats([sm.get(str(k)) for k in range(1, 10)])
     # 0.24.0: QP per ascension and skill level, append skills (the same few for everyone, kept once in ATLAS_APPENDS), their
@@ -636,7 +726,7 @@ for c in C:
     eb, em = by(base), by(mx)
     cg = ((c["extraAssets"].get("charaGraph") or {}).get("equip") or {})
     fc = ((c["extraAssets"].get("faces") or {}).get("equip") or {})
-    rec = {"no": c["collectionNo"], "n": name, "r": c["rarity"], "f": FLAG.get(c["flag"], "U"), "e": eb,
+    rec = {"no": c["collectionNo"], "n": en_name(name), "r": c["rarity"], "f": FLAG.get(c["flag"], "U"), "e": eb,
            "hp": [c["hpBase"], c["hpMax"]], "atk": [c["atkBase"], c["atkMax"]], "im": p(next(iter(cg.values()), "")), "fc": p(next(iter(fc.values()), ""))}
     if em and em != eb: rec["x"] = em
     if c.get("bondEquipOwner"): rec["b"] = id2no.get(c["bondEquipOwner"])
@@ -704,7 +794,7 @@ for c in CCS:
     ea = c.get("extraAssets") or {}
     face = next(iter(((ea.get("faces") or {}).get("cc") or {}).values()), "")
     pic = next(iter(((ea.get("charaGraph") or {}).get("cc") or {}).values()), "")
-    rec = {"no": c["collectionNo"], "id": c["id"], "n": nm, "r": c.get("rarity", 0), "f": p(face), "im": p(pic), "e": clean(nk.get("detail") or ""), "x": cc_rows(dict(k, detail=nk.get("detail")))}
+    rec = {"no": c["collectionNo"], "id": c["id"], "n": en_name(nm), "r": c.get("rarity", 0), "f": p(face), "im": p(pic), "e": clean(nk.get("detail") or ""), "x": cc_rows(dict(k, detail=nk.get("detail")))}
     if c.get("illustrator"): rec["il"] = c["illustrator"].strip()
     ccs.append(rec)
 ccs.sort(key=lambda r: r["no"])
@@ -726,10 +816,11 @@ if JPR and _has(os.path.join(ATLAS, "class_boards.json")):
             for _it in (_q.get("items") or []) + ((_q.get("lock") or {}).get("items") or []): NA_CBX["it"][_it["item"]["id"]] = _it["item"].get("name") or ""
 CB_CARD = {"cardBuster": "B", "cardArts": "A", "cardQuick": "Q", "cardExtra": "E"}
 cb = {"boards": [], "sk": {}, "cs": {}, "items": {}}
+if JPR: cb["grand"] = []
 def cb_items(lst):
     out = []
     for it in lst or []:
-        i = it["item"]; cb["items"].setdefault(str(i["id"]), [NA_CBX["it"].get(i["id"]) or i.get("name") or "", p(i.get("icon") or "")]); out.append([i["id"], it["amount"]])
+        i = it["item"]; cb["items"].setdefault(str(i["id"]), [NA_CBX["it"].get(i["id"]) or en_name(i.get("name")) or "", p(i.get("icon") or "")]); out.append([i["id"], it["amount"]])
     return out
 for x in sorted(CB_RAW, key=lambda r: r["id"]):
     sq = []
@@ -740,7 +831,7 @@ for x in sorted(CB_RAW, key=lambda r: r["id"]):
             if str(ref) not in cb["sk"]:
                 f = (ts.get("functions") or [{}])[0]; bf = (f.get("buffs") or [{}])[0]
                 card = next((CB_CARD[t["name"]] for t in bf.get("tvals") or [] if t.get("name") in CB_CARD), "")
-                cb["sk"][str(ref)] = {"n": NA_CBX["sk"].get(ref) or ts.get("name") or "", "b": bf.get("type") or "", "c": card, "v": [round((v.get("Value") or 0) / 10, 2) for v in f.get("svals") or []]}
+                cb["sk"][str(ref)] = {"n": NA_CBX["sk"].get(ref) or en_name(ts.get("name")) or "", "b": bf.get("type") or "", "c": card, "v": [round((v.get("Value") or 0) / 10, 2) for v in f.get("svals") or []]}
         elif tc:
             kind, ref = "c", tc["id"]
             if str(ref) not in cb["cs"]:
@@ -757,7 +848,8 @@ for x in sorted(CB_RAW, key=lambda r: r["id"]):
     for c in x.get("classes") or []:
         n = CLS.get(c.get("className"), c.get("className") or "")
         if n and n not in cls: cls.append(n)
-    cb["boards"].append({"id": x["id"], "n": NA_CBX["b"].get(x["id"]) or x.get("name") or "", "cls": cls, "ic": p(x.get("icon") or ""), "sq": sq, "ln": [[l["prevSquareId"], l["nextSquareId"]] for l in x.get("lines") or []]})
+    # (0.62.0: JP's Grand Score boards, 10001 on, wait in "grand" for the Grand Graph update; the Class Score page shows "boards")
+    cb["grand" if x["id"] >= 10000 else "boards"].append({"id": x["id"], "n": NA_CBX["b"].get(x["id"]) or x.get("name") or "", "cls": cls, "ic": p(x.get("icon") or ""), "sq": sq, "ln": [[l["prevSquareId"], l["nextSquareId"]] for l in x.get("lines") or []]})
 # HP and ATK at any level follow one of a few shared curves: stat = base + floor((max - base) * curve[lv] / 1000)
 CURVES = {}
 for x in S:
@@ -840,13 +932,20 @@ if JPR:
             if JP_TEXT.search(det): det = en_sentence(s)
             icon = int((re.search(r"skill_0*(\d+)", s.get("icon") or "") or [0, 0])[1] or 0)
             cd = s.get("coolDown") or [0]
-            sks.append([nas[0] if nas else s.get("name") or "", det, icon, cd[0], cd[-1], fx])
-        mcs.append([m["id"], na[1] if na else re.sub(r"^Mystic Code: ", "", m.get("name") or ""), sks])
+            sks.append([nas[0] if nas else en_name(s.get("name") or ""), det, icon, cd[0], cd[-1], fx])
+        mcs.append([m["id"], na[1] if na else en_name(re.sub(r"^Mystic Code: ", "", m.get("name") or "")), sks])
     # the page's data, as one JSON file (the names in it are the ones above without ATLAS_)
     data = {}
     for mm in re.finditer(r"^const ATLAS_(\w+) = (.*?);?$", js, re.M): data[mm.group(1)] = json.loads(mm.group(2).rstrip(";").replace("<\\/", "</").replace("\\u003c!--", "<!--"))
     data["MC"] = mcs
     out_path = os.path.join(ROOT, "src", "data", "atlas_jp.json")
+    # (like tools/check_data.py for NA: a partial export from Atlas Academy mustn't take servants, Craft Essences or
+    # Command Codes away from the JP Chaldea; the job then keeps the JP data the page had)
+    if os.path.exists(out_path) and "--allow-loss" not in sys.argv:
+        old = json.load(open(out_path, encoding="utf-8"))
+        for k, what in (("S", "servants"), ("C", "Craft Essences"), ("CC", "Command Codes")):
+            gone = sorted({x["no"] for x in old.get(k, [])} - {x["no"] for x in data[k]})
+            if gone: sys.exit("JP's new data lost %d %s (No. %s): not written. Run with --allow-loss if that's right." % (len(gone), what, ", ".join(map(str, gone[:20]))))
     with open(out_path, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, separators=(",", ":")); f.write("\n")
     skipped = sorted({x["className"] for x in S if x.get("collectionNo") and x.get("type") in ("normal", "heroine") and x["className"] not in CLS})
     if skipped: print("classes left out (not in CLS):", ", ".join(skipped), file=sys.stderr)

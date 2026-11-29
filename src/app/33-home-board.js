@@ -173,6 +173,7 @@ function hbCard(x, up, i) {
   </article>`;
 }
 function hbBoardHTML() {
+  if (RG.id !== "na") return `<section class="hb-events off"><h3 class="hb-h">Events</h3><p class="tr-none">JP's events and summoning campaigns come in a later update. Your NA Chaldea shows NA's.</p></section>`;
   if (!liveOn()) return `<section class="hb-events off"><h3 class="hb-h">Events</h3><p class="tr-none">Turn on live updates to see NA's events, upcoming events and summoning campaigns here.</p><div><button type="button" class="btn sm" data-action="live-on">Turn on live updates</button></div></section>`;
   const evs = hbEvents(), camps = hbCampaigns(evs), now = Date.now() / 1000;
   const empty = (t) => `<p class="tr-none hb-empty">${t}</p>`;

@@ -32,6 +32,8 @@ def prepare():
         if html.count(LIVE_ON) != 1: raise SystemExit("can't find the live-updates default in " + src)
         with open(dst, "w", encoding="utf-8", newline="") as f: f.write(html.replace(LIVE_ON, LIVE_ON.replace("true", "false")))
     shutil.copy(os.path.join(ROOT, "src", "data", "atlas_data.js"), os.path.join(WORK, "atlas_data.js"))
+    # 0.62.0: JP's data, where the page asks for it (data/jp-<hash>.json, beside the page)
+    if os.path.isdir(os.path.join(ROOT, "site", "data")): shutil.copytree(os.path.join(ROOT, "site", "data"), os.path.join(WORK, "data"))
     for n in os.listdir(os.path.join(HERE, "fixtures")):
         if n.startswith("ph_"): shutil.copy(os.path.join(HERE, "fixtures", n), WORK)
 

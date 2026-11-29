@@ -1,6 +1,9 @@
 
 (function () {
 "use strict";
+// 0.62.0: the Chaldea this page opened (src/boot.js picked it before this ran): RG.id "na" or "jp"; RGN, its name in
+// the page's words ("NA", "JP"); RG.data, JP's data in the JP Chaldea (it stands in for ATLAS_* in 14-past-chaldea.js)
+const RGN = RG.id === "jp" ? "JP" : "NA";
 const CAPS = {1: 60, 2: 65, 3: 70, 4: 80, 5: 90};
 const CLASSES = ["Saber","Archer","Lancer","Rider","Caster","Assassin","Berserker","Ruler","Avenger","Moon Cancer","Alter Ego","Foreigner","Pretender","Shielder","Beast"];
 const ABBR = {Saber:"SAB",Archer:"ARC",Lancer:"LAN",Rider:"RID",Caster:"CAS",Assassin:"ASN",Berserker:"BER",Ruler:"RUL",Avenger:"AVG","Moon Cancer":"MCN","Alter Ego":"AEG",Foreigner:"FOR",Pretender:"PRT",Shielder:"SHI",Beast:"BST"};
@@ -151,7 +154,8 @@ const SEED = @@seed@@;
 const LS_KEY = "spirit-origin-list:v1";
 function loadState() {
   try { const raw = localStorage.getItem(LS_KEY); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.servants)) return {servants: d.servants, parties: d.parties || [], guests: d.guests || []}; } } catch (e) {}
-  return JSON.parse(JSON.stringify(SEED));
+  // (0.62.0: the JP Chaldea starts empty, whatever the page was built with)
+  return RG.id === "jp" ? {servants: [], parties: [], guests: []} : JSON.parse(JSON.stringify(SEED));
 }
 const store = loadState();
 const listeners = {servants: [], parties: [], guests: []};

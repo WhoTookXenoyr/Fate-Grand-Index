@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.61.0-beta";
+const APP_VER = "0.62.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.62.0-beta", d: "29 Nov 2026", t: "Two regions: your NA and JP Chaldea", i: [
+    "<b>NA | JP:</b> a switch under the logo (beside it with the menu across the top, and in Settings → Region) opens your <b>JP Chaldea</b>. Switching back opens your NA Chaldea, exactly as you left it: each region keeps its own servants, Guests, parties, plans, materials, Class Score and favourite, and switching never changes the other one.",
+    "The JP Chaldea starts empty and has JP's data: all of JP's servants, Craft Essences, Command Codes and Mystic Codes, in Past Chaldea, on servant pages, in the calculators, the Battle simulator, Class Score and Materials.",
+    "It's in English where Atlas Academy has it. Wherever NA has the same skill, Noble Phantasm or Craft Essence, NA's own words are used; JP's own are described from what they do, so the calculators count them too. A few of the newest names are still in Japanese until Atlas Academy translates them.",
+    "How the page looks (light or dark, fonts, the menu, frame rate) is the same in both.",
+    "Not in the JP Chaldea yet: syncing it to your account (it's kept in this browser for now), and JP's events and summon banners. Those come next. Backups from it are named <i>…-jp-backup-…</i>."
+  ]},
   {v: "0.61.0-beta", d: "29 Nov 2026", t: "The menu across the top, and a living favourite", i: [
     "<b>Menu across the top:</b> on a computer, Settings → Menu now lets you pick the sidebar or a bar across the top of the page. The bar has the logo, your pages, your account and Settings; the pages that don't fit go into a <b>More</b> menu at its end, and a gold line slides under the page you're on.",
     "Phones keep their sliding menu, and the Classic look keeps its own header.",

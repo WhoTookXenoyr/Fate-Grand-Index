@@ -19,14 +19,14 @@ function mcNorm(raw) {
     fx: (s[5] || []).filter((f) => !(f[0] === "stars" && !f[2] && !f[3])).map((f) => ({k: f[0] === "immune" && f[1] === "e" ? "nullbuff" : f[0], tg: f[1], v1: num(f[2]) || 0, v10: num(f[3]) || 0, d: num(f[4]) || 0, n: num(f[5]) || 0,
       card: MC_CARD[String(f[6] || "").split(",")[0]] || ""}))}))})).filter((m) => m.id && m.sk.length);
 }
-let MC_LIST = mcNorm(MC_NA);
+let MC_LIST = mcNorm(RG.data && Array.isArray(RG.data.MC) && RG.data.MC.length ? RG.data.MC : MC_NA);  // (0.62.0: JP's own in the JP Chaldea)
 let mcPrefs = (() => { try { const v = JSON.parse(lsGet(MC_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } })();
 const mcSave = () => lsSet(MC_KEY, JSON.stringify(mcPrefs));
 const mcLv = () => clamp(num(mcPrefs.lv) || 10, 1, 10);
 const mcById = (id) => MC_LIST.find((m) => m.id === num(id)) || null;
 const mcOn = () => mcById(mcPrefs.id);
 function mcSet(o) { Object.assign(mcPrefs, o); if (!mcById(mcPrefs.id)) delete mcPrefs.id; mcSave(); mcChanged(); }
-const MC_IMG = "https://static.atlasacademy.io/NA/";
+const MC_IMG = "https://static.atlasacademy.io/" + RGN + "/";
 const mcPic = (m, g) => MC_IMG + "Items/masterequip" + String(m.id === 1 ? (g === "m" ? 1 : 2) : m.id + (g === "m" ? 1 : 2)).padStart(5, "0") + ".png";
 const mcSkPic = (ic) => MC_IMG + "SkillIcons/skill_" + String(ic).padStart(5, "0") + ".png";
 const mcG = () => mcPrefs.g === "m" ? "m" : "f";
@@ -97,7 +97,7 @@ function mcPageHTML() {
   const top = key ? list.filter((m) => mcTot(m, lv)[key] > 0) : [];
   const best = key ? (top.length ? `<p class="mc-best">Most ${esc(MC_SORT_T[key])} at Lv ${lv}: ${top.slice(0, 3).map((m, i) => `<b>${esc(m.n)}</b> (+${Math.round(mcTot(m, lv)[key] * 100) / 100}%${key === "charge" && mcTot(m, lv).chargeAll === mcTot(m, lv).charge ? ", to all allies" : ""})`).join(", then ")}.${key === "charge" ? " Charge counts what one servant can get from all three skills." : ""}</p>` : `<p class="mc-best">No Mystic Code gives ${esc(MC_SORT_T[key])}.</p>`) : "";
   return `<section class="d-sec mc-head">
-      <p class="mc-lead">All ${MC_LIST.length} of NA's Master outfits and their three skills, at the level you pick. The one you equip counts in the NP calculator on a servant's page, in the damage under a skill in the Workshop, and in the Battle simulator.</p>
+      <p class="mc-lead">All ${MC_LIST.length} of ${RGN}'s Master outfits and their three skills, at the level you pick. The one you equip counts in the NP calculator on a servant's page, in the damage under a skill in the Workshop, and in the Battle simulator.</p>
       <div class="mc-ctl">
         <label class="mc-f"><span>Level</span><select data-mc-lv>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `<option value="${i}"${i === lv ? " selected" : ""}>Lv ${i}</option>`).join("")}</select></label>
         <label class="mc-f"><span>Sort by</span><select data-mc-sort>${MC_SORT.map((s) => `<option value="${s[0]}"${s[0] === key ? " selected" : ""}>${esc(s[1])}</option>`).join("")}</select></label>

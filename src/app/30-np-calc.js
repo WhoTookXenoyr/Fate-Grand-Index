@@ -142,7 +142,7 @@ function npcSupSel(i, cur) {
     ${guestsForSup().length ? `<optgroup label="Your Guests">${guestsForSup().map((g) => o(g.key, g.n + (g.cls ? " · " + g.cls : ""))).join("")}</optgroup>` : ""}
     <optgroup label="Often borrowed">${pop.map((a) => o("a:" + a.no, a.n + " · " + a.c)).join("")}</optgroup>
     ${mine.length ? `<optgroup label="Your servants">${mine.map((x) => o("r:" + x.id, nmText(x))).join("")}</optgroup>` : ""}
-    <optgroup label="Every NA servant">${ATLAS_S.slice().sort((a, b) => a.n.localeCompare(b.n)).map((a) => o("a:" + a.no, a.n + " · " + a.c)).join("")}</optgroup></select></label>`;
+    <optgroup label="Every ${RGN} servant">${ATLAS_S.slice().sort((a, b) => a.n.localeCompare(b.n)).map((a) => o("a:" + a.no, a.n + " · " + a.c)).join("")}</optgroup></select></label>`;
 }
 function npcTeamHTML(s, np, I) {
   const me = calcKitOf(s), sup = (npcPrefs.sup || []).slice(0, 2);
@@ -154,9 +154,9 @@ function npcTeamHTML(s, np, I) {
   };
   const face = (a) => a && a.f ? `<img class="npc-face" src="${esc(aimg(a.f))}" alt="" loading="lazy">` : "";
   return `<div class="npc-who"><div class="npc-wh">${face(me)}<b>${nmHTML(s)}</b><small>own skills</small></div>
-      ${me ? list("me:" + s.id, me, skLevels(s), true, s.name) : `<p class="npc-none">Fill in ${esc(s.name)} from NA to use its skills here.</p>`}</div>
+      ${me ? list("me:" + s.id, me, skLevels(s), true, s.name) : `<p class="npc-none">Fill in ${esc(s.name)} from ${RGN} to use its skills here.</p>`}</div>
     ${[0, 1].map((i) => { const src = npcSrc(sup[i]);
-      return `<div class="npc-who sup"><div class="npc-wh">${src ? face(src.a) : ""}${npcSupSel(i, src ? src.key : "")}</div>${src ? (src.a ? list(src.key, src.a, src.lv, false, src.n) : `<p class="npc-none">${esc(src.n)} isn't in NA's data here.</p>`) : ""}</div>`; }).join("")}`;
+      return `<div class="npc-who sup"><div class="npc-wh">${src ? face(src.a) : ""}${npcSupSel(i, src ? src.key : "")}</div>${src ? (src.a ? list(src.key, src.a, src.lv, false, src.n) : `<p class="npc-none">${esc(src.n)} isn't in ${RGN}'s data here.</p>`) : ""}</div>`; }).join("")}`;
 }
 function npcTeamText(T, card) {
   const bits = [];
@@ -209,7 +209,7 @@ function npcHTML(s) {
   const sel = (k, opts, v, label) => `<label class="npc-f"><span>${label}</span><select data-npc="${k}">${opts.map((o) => `<option value="${esc(o[0])}"${String(o[0]) === String(v) ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
   const inp = (k, label, unit) => `<label class="npc-f npc-b"><span>${label}</span><span class="npc-in"><input type="number" step="1" inputmode="decimal" data-npc="${k}" value="${I[k] || ""}" placeholder="0" aria-label="${esc(label)}">${unit ? `<i>${unit}</i>` : ""}</span></label>`;
   const body = np.none ? `<p class="tr-none">This NP has no Damage row, so there's nothing to work out. If it does damage, add a "Damage" row to the NP table with its % for each NP level.</p>`
-    : npcBaseAtk(s) == null ? `<p class="tr-none">Fill in ${esc(s.name)}'s ATK first (Fill in from NA, or Edit details).</p>`
+    : npcBaseAtk(s) == null ? `<p class="tr-none">Fill in ${esc(s.name)}'s ATK first (Fill in from ${RGN}, or Edit details).</p>`
     : `<div class="npc-grid">
         ${sel("lv", [1, 2, 3, 4, 5].map((n) => [n, "NP" + n + (n === num(s.npLevel) ? " (yours)" : "")]), I.lv, "NP level")}
         ${sel("oc", [1, 2, 3, 4, 5].map((n) => [n, n * 100 + "%"]), I.oc, "Overcharge")}

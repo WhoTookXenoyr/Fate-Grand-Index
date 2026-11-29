@@ -50,7 +50,8 @@ const kv = (() => {
 })();
 const LIVE_DV = 2; // how Home's summary is made; a newer one is made again from Atlas Academy at the next check
 let live = (() => { try { const v = JSON.parse(localStorage.getItem(LIVE_KEY)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } })();
-const liveOn = () => live.on === undefined ? LIVE_DEFAULT : !!live.on;
+// (0.62.0: NA's live news is for the NA Chaldea; the JP Chaldea doesn't show NA's events, banners or campaigns)
+const liveOn = () => RG.id === "na" && (live.on === undefined ? LIVE_DEFAULT : !!live.on);
 function liveSave() { try { localStorage.setItem(LIVE_KEY, JSON.stringify(live)); } catch (e) {} }
 let liveBusy = false, liveErr = "";
 const liveMore = new Set();
@@ -160,6 +161,9 @@ function liveList(key, title, items, row, empty) {
 }
 function liveHTML() {
   const head = (small, act) => `<h3>On NA now <small>${small}</small>${act ? `<span class="lv-act">${act}</span>` : ""}</h3>`;
+  // (0.62.0: the JP Chaldea: NA's news isn't JP's)
+  if (RG.id !== "na") return `<section class="d-sec hm-block hm-b-live off">${head("NA's news", "")}
+    <p class="tr-none">This is your JP Chaldea, so NA's events, campaigns and banners aren't shown here. JP's come in a later update. Your NA Chaldea still has NA's.</p></section>`;
   if (!liveOn()) return `<section class="d-sec hm-block hm-b-live off">${head("live updates are off", "")}
     <p class="tr-none">Turn them on to see NA's events, summoning campaigns, login bonuses, other campaigns and newest servants here, straight from Atlas Academy.</p>
     <div><button type="button" class="btn sm" data-action="live-on">Turn on live updates</button></div></section>`;

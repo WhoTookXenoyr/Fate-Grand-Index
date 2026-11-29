@@ -81,7 +81,7 @@ async function fillMany(list) {
   const undo = [];
   for (const x of list) { const keep = fillServant(x.s, x.a, x.m); undo.push([x.s, keep]); await writeDoc("servants", x.s); }
   renderAll(); if (!pcDlg.hidden) pcClose();
-  toastAction(list.length === 1 ? list[0].s.name + " is filled in from " + list[0].a.n + "." : plural(list.length, "servant") + " filled in from the NA data.", "Undo", async () => {
+  toastAction(list.length === 1 ? list[0].s.name + " is filled in from " + list[0].a.n + "." : plural(list.length, "servant") + " filled in from the " + RGN + " data.", "Undo", async () => {
     for (const u of undo) { restore(u[0], u[1]); await writeDoc("servants", u[0]); }
     renderAll(); toast("Put back as they were.");
   });
@@ -100,7 +100,7 @@ function renderFillNote() {
   let dismissed = ""; try { dismissed = localStorage.getItem(FILL_KEY) || ""; } catch (e) {}
   if (!blank.length || sig === dismissed) { fillNote.hidden = true; return; }
   fillNote.hidden = false;
-  fillNote.innerHTML = `<p><b>${plural(blank.length, "servant")} on your list ${blank.length === 1 ? "has" : "have"} empty parts</b>: ${esc(blank.slice(0, 6).map((x) => x.s.name).join(", "))}${blank.length > 6 ? "…" : ""}. The NA data can fill in their pictures, skills, passives, deck, NP and traits.</p>
+  fillNote.innerHTML = `<p><b>${plural(blank.length, "servant")} on your list ${blank.length === 1 ? "has" : "have"} empty parts</b>: ${esc(blank.slice(0, 6).map((x) => x.s.name).join(", "))}${blank.length > 6 ? "…" : ""}. The ${RGN} data can fill in their pictures, skills, passives, deck, NP and traits.</p>
     <button type="button" class="btn primary sm" data-action="fill-open">Fill them in</button><button type="button" class="btn ghost sm" data-action="fill-later">Not now</button>`;
 }
 
@@ -113,15 +113,15 @@ function fillPanelHTML() {
   const row = (x) => `<li class="fill-row"><label><input type="checkbox" data-fill="${esc(x.s.id)}"${fillSel.has(x.s.id) ? " checked" : ""}>
       <span class="fill-face"><img src="${esc(aimg(x.a.f))}" alt="" loading="lazy"></span>
       <span class="fill-main"><b>${esc(x.s.name)}${x.s.wish ? ` <small>Guest</small>` : ""}</b><small>as ${esc(x.a.n)} · No. ${x.a.no} · ${esc(x.a.c)} ${"★".repeat(x.a.r)}</small><span class="fill-what">Fills in ${esc(missingText(x.m, x.a))}</span></span></label>
-      <button type="button" class="btn ghost sm" data-action="pc-open" data-no="${x.a.no}" title="See the NA data">View</button></li>`;
+      <button type="button" class="btn ghost sm" data-action="pc-open" data-no="${x.a.no}" title="See the ${RGN} data">View</button></li>`;
   const n = all.filter((x) => fillSel.has(x.s.id)).length;
   return `<div class="pcd-panel fill-panel" tabindex="-1">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
-    <h2 id="pcd-title" class="pcd-name">Fill in from the NA data</h2>
+    <h2 id="pcd-title" class="pcd-name">Fill in from the ${RGN} data</h2>
     <p class="fill-intro">Only the empty parts get filled in: pictures, skills, passive skills, deck, NP, traits, class, rarity and the wiki link when they're blank, and HP / ATK for the level you set. Levels, skill levels, NP level, Fou, notes and everything you typed stay as they are, and you can undo it right after.</p>
     ${blank.length ? `<section class="d-sec"><h3>Your roster <small>${blank.length}</small></h3><ul class="fill-list">${blank.map(row).join("")}</ul></section>` : ""}
     ${part.length ? `<section class="d-sec"><h3>Guests <small>${part.length}</small></h3><ul class="fill-list">${part.map(row).join("")}</ul></section>` : ""}
-    ${um.length ? `<p class="fill-um">Couldn't match ${esc(um.map((s) => s.name).join(", "))} to an NA servant. <button type="button" class="linkish" data-action="fill-match">Match them in Past Chaldea</button>, then come back here.</p>` : ""}
+    ${um.length ? `<p class="fill-um">Couldn't match ${esc(um.map((s) => s.name).join(", "))} to ${RGN === "NA" ? "an NA" : "a JP"} servant. <button type="button" class="linkish" data-action="fill-match">Match them in Past Chaldea</button>, then come back here.</p>` : ""}
     ${!all.length ? `<p class="tr-none">Nothing is empty: every servant on your list is filled in.</p>` : ""}
     <div class="fill-act"><button type="button" class="btn primary" data-action="fill-go"${n ? "" : " disabled"}>Fill in ${plural(n, "servant")}</button><button type="button" class="btn ghost" data-action="pc-close">Cancel</button></div>
   </div>`;
@@ -151,7 +151,7 @@ renderDossier = function (force) {
     const x = missingOf(S.servants.find((v) => v.id === shownId()));
     if (x && !d.querySelector(".fill-one") && !fill1Off().has(x.s.id + "|" + missingText(x.m, x.a))) {
       const el = document.createElement("div"); el.className = "fill-one";
-      el.innerHTML = `<p>Missing ${esc(missingText(x.m, x.a))}. The NA data for <b>${esc(x.a.n)}</b> has them.</p><button type="button" class="btn sm primary" data-action="fill-one" data-id="${esc(x.s.id)}">Fill in</button><button type="button" class="btn ghost sm" data-action="fill-one-no" data-k="${esc(x.s.id + "|" + missingText(x.m, x.a))}">Not now</button>`;
+      el.innerHTML = `<p>Missing ${esc(missingText(x.m, x.a))}. The ${RGN} data for <b>${esc(x.a.n)}</b> has them.</p><button type="button" class="btn sm primary" data-action="fill-one" data-id="${esc(x.s.id)}">Fill in</button><button type="button" class="btn ghost sm" data-action="fill-one-no" data-k="${esc(x.s.id + "|" + missingText(x.m, x.a))}">Not now</button>`;
       const first = d.querySelector(".d-sec"); if (first) first.parentNode.insertBefore(el, first); else d.appendChild(el);
     }
   }

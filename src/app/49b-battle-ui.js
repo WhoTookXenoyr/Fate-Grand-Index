@@ -99,7 +99,7 @@ function btSlotOptions(cur) {
   return o("", "Empty") + (mine.length ? `<optgroup label="Your servants">${mine.map((s) => o("r:" + s.id, nmText(s) + " · " + (s.cls || "") + (s.level ? " · Lv " + s.level : ""))).join("")}</optgroup>` : "")
     + (guests.length ? `<optgroup label="Your Guests">${guests.map((s) => o("r:" + s.id, nmText(s) + " · " + (s.cls || ""))).join("")}</optgroup>` : "")
     + `<optgroup label="Borrow a support (max level, skills 10/10/10)">${pop.map((a) => o("a:" + a.no, a.n + " · " + a.c)).join("")}</optgroup>`
-    + `<optgroup label="Any NA servant">${ATLAS_S.slice().sort((a, b) => a.n.localeCompare(b.n)).map((a) => o("a:" + a.no, a.n + " · " + a.c)).join("")}</optgroup>`;
+    + `<optgroup label="Any ${RGN} servant">${ATLAS_S.slice().sort((a, b) => a.n.localeCompare(b.n)).map((a) => o("a:" + a.no, a.n + " · " + a.c)).join("")}</optgroup>`;
 }
 function btSlotHTML(i, key) {
   const t = key ? btFighter(key) : null, P = btPrefs;

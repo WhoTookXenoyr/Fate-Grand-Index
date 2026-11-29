@@ -933,8 +933,8 @@ async function exportBackup() {
   S.servants.forEach((s) => Object.values(s.art || {}).forEach((id) => { if (typeof id === "string") ids.add(id); }));
   const images = {};
   try { const all = await imgStore.all(); for (const id of ids) { const v = all[id]; if (v) images[id] = typeof v === "string" ? v : await blobToDataURL(v); } } catch (e) {}
-  const data = JSON.stringify({app: "spirit-origin-list", version: 1, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have}}, null, 1);
-  await localDownloads.save({filename: "spirit-origin-list-backup-" + new Date().toISOString().slice(0, 10) + ".json", data: data});
+  const data = JSON.stringify({app: "spirit-origin-list", version: 1, region: RG.id, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have}}, null, 1);
+  await localDownloads.save({filename: "spirit-origin-list-" + (RG.id === "jp" ? "jp-" : "") + "backup-" + new Date().toISOString().slice(0, 10) + ".json", data: data});
   try { localStorage.setItem(LS_KEY + ":lastBackup", new Date().toISOString()); } catch (e) {}
   renderBackupNote();
   toast("Backup saved to your downloads" + (Object.keys(images).length ? ", with " + Object.keys(images).length + " images." : "."));

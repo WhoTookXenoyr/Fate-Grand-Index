@@ -20,10 +20,11 @@ const SYNC = {state: "off", last: 0, err: "", pics: "", remote: null, timer: 0, 
 const stSet = Storage.prototype.setItem, stDel = Storage.prototype.removeItem;
 function syncState() { try { return JSON.parse(localStorage.getItem(SYNCK) || "null") || {}; } catch (e) { return {}; } }
 function syncSave(st) { try { stSet.call(localStorage, SYNCK, JSON.stringify(st)); } catch (e) {} }
-const syncOn = () => !!(API.on && API.user && !API.offline);
+// 0.62.0: the account holds the NA Chaldea; the JP Chaldea stays in this browser (it never sends or takes anything)
+const syncOn = () => RG.id === "na" && !!(API.on && API.user && !API.offline);
 let markN = 0;
 function syncMark(col, id) {
-  if (VIEWING()) return;
+  if (VIEWING() || RG.id !== "na") return;
   const st = syncState(); if (!st.uid) return;
   (st.out || (st.out = {}))[col + "/" + id] = ++markN + Date.now() * 1000;
   syncSave(st); syncPaint();
@@ -61,6 +62,7 @@ Storage.prototype.removeItem = function (k) { stDel.call(this, k); if (this === 
 function syncWords(long) {
   const st = syncState(), n = Object.keys(st.out || {}).length;
   if (!API.user) return "";
+  if (RG.id !== "na") return long ? "Your account syncs your NA Chaldea. This JP Chaldea is kept in this browser for now." : "JP Chaldea: kept in this browser";
   if (API.offline) return "Offline: changes are saved here and sync when you're back online" + (n ? " (" + plural(n, "change") + " waiting)." : ".");
   if (SYNC.state === "wait") return "Waiting for you to choose how to sync this browser.";
   if (SYNC.state === "busy") return "Syncing…";
@@ -247,6 +249,7 @@ window.__fgiSync = {now: (loud) => syncNow(loud), words: () => syncWords()};
 /* ---------- the first time this browser syncs with an account ---------- */
 async function syncStart(fresh) {
   const u = API.user; if (!u) return;
+  if (RG.id !== "na") { SYNC.state = "off"; syncPaint(); return; }
   let st = syncState();
   if (st.uid !== u.id) { st = {uid: u.id, rev: 0, out: {}, up: {}, ready: false}; }
   st.user = {id: u.id, name: u.name}; syncSave(st);

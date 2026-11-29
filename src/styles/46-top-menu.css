@@ -1,0 +1,68 @@
+/* 0.61.0: the menu across the top, on a computer (71-top-menu.js). The same parts as the sidebar (32-ui.css), laid out
+   in a row: the logo and version, the pages, a More menu for those that don't fit, then the account and the cog. The
+   bar is fixed to the top of the screen, so the parts of the page that stick to the top while you scroll (the servant's
+   panel, Home's side column, the Event and Story strips) stick below it instead. */
+@media (min-width: 901px) {
+  html.side-top { --side-w: 0px; --top-h: 60px; }
+  html.side-top body { padding-left: 0; padding-top: calc(var(--top-h) * var(--ui-z, 1)); }
+  html.side-top .side { right: 0; bottom: auto; width: auto; height: var(--top-h); flex-direction: row; align-items: center; gap: 18px; padding: 0 16px 0 20px;
+    overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+  html[data-ui="beta"].side-top .side { border-right: 0; border-bottom: 1px solid var(--sd-line); }
+  /* the thin gold trim runs along the bottom */
+  html[data-ui="beta"].side-top .side::after { position: absolute; top: auto; bottom: 3px; left: 0; right: 0; width: auto; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--sd-trim) 12%, var(--sd-trim) 88%, transparent); }
+  /* the logo, small, with the version beside it */
+  html.side-top .side-top { flex-direction: row; align-items: center; gap: 10px; padding: 0; flex: none; }
+  html.side-top .side .brand-logo { width: auto; height: 40px; }
+  html.side-top .side .eyebrow .ver-chip { margin: 0; }
+  html.side-top .side .story-plate-btn { margin: 0; }
+  html.side-top .side-gem { display: none; }
+  html.side-top .side .brand { display: block; }
+  /* the pages in a row */
+  html.side-top .side-nav { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 2px; }
+  html.side-top .side .tabs { flex: 0 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; gap: 2px; align-self: auto; }
+  html.side-top .side .tab { flex: none; width: auto; min-height: 38px; padding: 6px 11px; gap: 7px; font-size: 14px; white-space: nowrap; }
+  html.side-top .side .tab.nav-over { display: none; }
+  html.side-top .side .tab-ic { width: 20px; height: 20px; }
+  html.side-top .side .tab-ic svg { width: 19px; height: 19px; }
+  html.side-top .side .tab[aria-selected="true"] { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 3%, transparent), color-mix(in srgb, var(--gold) 22%, transparent)); }
+  /* the gold marker glides along the bottom of the bar */
+  html.side-top .side-mark { left: 0; top: auto; bottom: 0; width: 40px; height: 3px; border-radius: 3px 3px 0 0;
+    transition: transform .38s cubic-bezier(.3, .7, .2, 1), width .38s ease, opacity .2s ease; }
+  /* the account and the cog at the end */
+  html.side-top .side-tools { flex: none; margin: 0 0 0 auto; padding: 0; border-top: 0; }
+  html.side-top .side .mast-actions > .acct-btn { max-width: 220px; }
+  html.side-top .side:not(.has-acct) .side-cog { flex: none; }
+  /* the Settings page: the sidebar's own choice (names or only icons) waits while the menu is on top */
+  html.side-top .set-row.set-menu { display: none; }
+  /* what sticks to the top of the screen sticks below the bar */
+  html.side-top .dossier { top: calc(var(--top-h) + 16px); max-height: calc(100dvh / var(--ui-z, 1) - var(--top-h) - 32px); }
+  html.side-top .hb-side { top: calc(var(--top-h) + 12px); }
+  html.side-top .ev-tabs, html.side-top .st-strip, html.side-top .sg-view { top: var(--top-h); }
+  html.side-top .fv-bar { top: calc(var(--top-h) + 8px); }
+}
+/* the More menu (only ever shown with the bar) */
+.side-more { position: relative; flex: none; }
+.side-more[hidden] { display: none; }
+.side-more-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 6px 10px 6px 12px; border: 0; border-radius: 10px; background: none;
+  color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: color .18s ease, background-color .18s ease; }
+.side-more-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.side-more-btn:hover, .side-more-btn[aria-expanded="true"] { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.side-more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.side-more-btn.has-cur { color: var(--ink); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 3%, transparent), color-mix(in srgb, var(--gold) 22%, transparent)); }
+.side-more-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.side-more-menu { position: absolute; z-index: 50; top: calc(100% + 12px); right: 0; min-width: 220px; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, var(--sd-bg1, var(--panel)), var(--sd-bg2, var(--panel)));
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55); animation: uiMoreIn .18s ease-out both; }
+.side-more-menu[hidden] { display: none; }
+.side-more-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: none;
+  color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.side-more-menu button:hover, .side-more-menu button:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); outline: none; }
+.side-more-menu button[aria-current="page"] { color: var(--ink); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 24%, transparent), color-mix(in srgb, var(--gold) 3%, transparent)); }
+.side-more-menu .tab-ic { display: grid; place-items: center; flex: none; width: 22px; height: 22px; }
+.side-more-menu .tab-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.side-more-menu button[aria-current="page"] .tab-ic { color: var(--gold); }
+@keyframes uiMoreIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* phones: the choice is a computer's */
+@media (max-width: 900px) { .set-row.set-nav { display: none; } .side-more { display: none; } }
+@media (prefers-reduced-motion: reduce) { .side-more-menu { animation: none; } .side-more-btn svg { transition: none; } }

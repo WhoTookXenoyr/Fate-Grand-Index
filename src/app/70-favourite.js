@@ -36,6 +36,7 @@ function favDecor() {
     }
   }
   if (d) d.classList.toggle("is-fav", !!(s && favServant() === s));
+  favLiving(d, !!(s && favServant() === s));
   favMarkList(); queueFav();
 }
 function favMarkList() {
@@ -65,6 +66,48 @@ function favPop(b) {
   h.animate([{transform: "scale(1)"}, {transform: "scale(1.45)", offset: 0.35}, {transform: "scale(.92)", offset: 0.7}, {transform: "scale(1)"}], {duration: 520, easing: "ease-out"});
 }
 
+/* ---------- 0.61.0: inside the page, a light behind the art and a shine across the name ---------- */
+// The light sits behind the servant's picture (in .art, under the card), so it scrolls with the page: a soft glow in the
+// picture's colours that breathes, and slow rays turning behind it. The name gets a gleam that sweeps across it every
+// few seconds: a copy of the name in light, seen through a band that moves over it (the band and the copy move in
+// opposite directions, so the copy stays on the letters; both by transform).
+function favLiving(d, on) {
+  if (!d) return;
+  const art = d.querySelector(".scene .art"), h = d.querySelector(".d-head h2");
+  d.querySelectorAll(".fv-aura").forEach((a) => { if (!on || a.parentNode !== art) a.remove(); });
+  if (on && art && !art.querySelector(":scope > .fv-aura")) art.insertAdjacentHTML("afterbegin", `<i class="fv-aura" aria-hidden="true"><b></b><b></b></i>`);
+  if (on && art) favAuraPlace(art);
+  const old = d.querySelector(".fv-shine");
+  if (!on || !h) { if (old) old.remove(); return; }
+  const host = h.parentNode;
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  let sh = old && old.parentNode === host ? old : null;
+  if (old && !sh) old.remove();
+  if (!sh) { host.insertAdjacentHTML("beforeend", `<span class="fv-shine" aria-hidden="true"><span class="fv-band"><span class="fv-txt"></span></span></span>`); sh = host.querySelector(":scope > .fv-shine"); }
+  const t = sh.querySelector(".fv-txt"); if (t.textContent !== h.textContent) t.textContent = h.textContent;
+  favShinePlace(h, sh);
+}
+// the light is centred on the picture itself (the stage beside it, with the other pictures, shares its box)
+function favAuraPlace(art) {
+  const a = art.querySelector(":scope > .fv-aura"), f = art.querySelector(".art-frame"); if (!a || !f) return;
+  const w = f.offsetWidth, h = f.offsetHeight, s = Math.max(w, h) * 1.35, st = a.style;
+  st.left = (f.offsetLeft + w / 2 - s / 2) + "px"; st.top = (f.offsetTop + h / 2 - s / 2) + "px"; st.width = st.height = s + "px";
+}
+// the copy of the name lies exactly over it (same font, same width, so it wraps the same)
+function favShinePlace(h, sh) {
+  const cs = getComputedStyle(h), st = sh.style, t = sh.querySelector(".fv-txt").style;
+  st.left = h.offsetLeft + "px"; st.top = h.offsetTop + "px"; st.width = h.offsetWidth + "px"; st.height = h.offsetHeight + "px";
+  st.setProperty("--w", h.offsetWidth + "px");
+  // (each part of the font: the "font" shorthand reads back empty when it can't be written as one)
+  ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "fontVariationSettings", "letterSpacing", "wordSpacing", "lineHeight", "textTransform", "textAlign"].forEach((k) => { t[k] = cs[k]; });
+  t.width = h.offsetWidth + "px";
+}
+window.addEventListener("resize", () => {
+  const d = document.getElementById("dossier"), h = d && d.querySelector(".d-head h2"), sh = d && d.querySelector(".fv-shine"), art = d && d.querySelector(".scene .art");
+  if (h && sh) favShinePlace(h, sh);
+  if (art) favAuraPlace(art);
+});
+
 /* ---------- the halo: a layer laid over the page, where the page is ---------- */
 const favFrame = document.createElement("div");
 favFrame.className = "fav-frame"; favFrame.hidden = true; favFrame.setAttribute("aria-hidden", "true");
@@ -76,7 +119,17 @@ const FAV_MOTES = Array.from({length: 16}, (_, i) => {
   const dx = side === "l" ? -(4 + g * 14) : side === "r" ? 4 + g * 14 : (g - 0.5) * 30, dy = -(90 + f * 170);
   return `<s class="${i % 3 === 1 ? "sp" : ""}" style="--x:${x};--y:${y};--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(0)}px;--s:${(i % 3 === 1 ? 9 : 4) + g * 4}px;--t:${(5.5 + f * 4).toFixed(2)}s;--d:${(-(i * 0.73) % 9).toFixed(2)}s;--c:var(--p${1 + i % 3});--o:${(0.55 + g * 0.4).toFixed(2)}"></s>`;
 }).join("");
-favFrame.innerHTML = `<i class="fv-glow"></i><i class="fv-ring"><b></b></i><i class="fv-flash"></i><i class="fv-motes">${FAV_MOTES}</i><i class="fv-bursts"></i>`;
+// 0.61.0 (Noyr, 29 Nov: with only the edge and the clicks it was "bland"; Noyr picked "a living page"): petals drifting
+// down across the whole page, swaying and turning, and sparkles twinkling here and there on it. They sit in the same
+// layer, cut to the page's shape, and move by transform and opacity only.
+const FAV_DRIFT = Array.from({length: 12}, (_, i) => {
+  const f = ((i * 41) % 12) / 12, g = ((i * 29) % 11) / 11;
+  return `<b class="pt" style="--x:${(4 + f * 88).toFixed(1)};--dx:${((g - 0.5) * 26).toFixed(1)};--s:${(9 + g * 8).toFixed(1)}px;--r:${(160 + g * 300).toFixed(0)}deg;--t:${(11 + f * 9).toFixed(1)}s;--d:${(-(i * 1.7) % 20).toFixed(1)}s;--c:var(--p${1 + i % 3});--o:${(0.55 + g * 0.35).toFixed(2)}"></b>`;
+}).join("") + Array.from({length: 10}, (_, i) => {
+  const f = ((i * 37) % 10) / 10, g = ((i * 53) % 9) / 9;
+  return `<b class="tw" style="left:${(6 + f * 86).toFixed(1)}%;top:${(8 + g * 84).toFixed(1)}%;--s:${(10 + g * 10).toFixed(1)}px;--t:${(3.2 + f * 2.6).toFixed(2)}s;--d:${(-(i * 0.9)).toFixed(2)}s;--c:var(--p${1 + (i + 1) % 3})"></b>`;
+}).join("");
+favFrame.innerHTML = `<i class="fv-glow"></i><i class="fv-drift">${FAV_DRIFT}</i><i class="fv-ring"><b></b></i><i class="fv-flash"></i><i class="fv-motes">${FAV_MOTES}</i><i class="fv-bursts"></i>`;
 (() => { const d = document.getElementById("dossier"); if (d && d.parentNode) d.parentNode.insertBefore(favFrame, d.nextSibling); else document.body.appendChild(favFrame); })();
 let favRaf = 0, favTimer = 0;
 function placeFav() {
@@ -95,6 +148,7 @@ function placeFav() {
   st.zIndex = zi === "auto" ? "" : zi;
   st.left = (r.left / z - out) + "px"; st.top = (r.top / z - out) + "px"; st.width = (r.width / z + out * 2) + "px"; st.height = (r.height / z + out * 2) + "px";
   st.borderRadius = (parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0) + Math.max(0, out) + "px";
+  st.setProperty("--fv-out", out + "px"); st.setProperty("--fv-r", (parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0) + "px");
 }
 const queueFav = () => { if (!favRaf) favRaf = requestAnimationFrame(placeFav); clearTimeout(favTimer); favTimer = setTimeout(() => { if (!favRaf) favRaf = requestAnimationFrame(placeFav); }, 260); };
 window.addEventListener("scroll", () => { if (!favFrame.hidden && !favRaf) favRaf = requestAnimationFrame(placeFav); }, {passive: true});

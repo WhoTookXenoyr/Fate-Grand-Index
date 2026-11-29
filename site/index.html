@@ -5770,6 +5770,51 @@ html:not([data-theme="dark"]) .brand-logo, html:not([data-theme="dark"]) .sf-log
   78% { opacity: var(--o); }
   100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg); opacity: 0; }
 }
+/* 0.61.0: a living page. Petals drift down across the whole page, swaying and turning, and sparkles twinkle on it; the
+   layer is cut to the page's own shape (--fv-out: where the page's edge is in the halo's box) */
+.fav-frame > .fv-drift { inset: var(--fv-out, 7px); border-radius: var(--fv-r, 16px); overflow: hidden; container-type: size; }
+.fv-drift > b { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+.fv-drift > .pt { left: 0; top: 0; width: var(--s); height: calc(var(--s) * .72); border-radius: 80% 0 80% 0; opacity: 0;
+  background: linear-gradient(135deg, #fff 0%, color-mix(in srgb, var(--c) 80%, #fff) 35%, var(--c) 100%);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c) 55%, transparent); animation: fvFall var(--t) linear var(--d) infinite; }
+@keyframes fvFall {
+  0% { transform: translate(calc(var(--x) * 1cqw), -6cqh) rotate(0deg); opacity: 0; }
+  8% { opacity: var(--o); }
+  25% { transform: translate(calc((var(--x) + var(--dx) * .6) * 1cqw), 22cqh) rotate(calc(var(--r) * .25)); }
+  50% { transform: translate(calc((var(--x) - var(--dx) * .3) * 1cqw), 50cqh) rotate(calc(var(--r) * .5)); }
+  75% { transform: translate(calc((var(--x) + var(--dx)) * 1cqw), 78cqh) rotate(calc(var(--r) * .75)); }
+  92% { opacity: var(--o); }
+  100% { transform: translate(calc((var(--x) + var(--dx) * .4) * 1cqw), 104cqh) rotate(var(--r)); opacity: 0; }
+}
+.fv-drift > .tw { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0; transform: scale(.2) rotate(0deg);
+  background: radial-gradient(circle, #fff 0 12%, transparent 13%), linear-gradient(160deg, #fff, var(--c) 70%);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: fvTwinkle var(--t) ease-in-out var(--d) infinite; }
+@keyframes fvTwinkle { 0%, 60%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 75% { opacity: .95; transform: scale(1) rotate(45deg); } 88% { opacity: 0; transform: scale(.5) rotate(90deg); } }
+
+/* behind the picture: a glow in its colours that breathes, and slow rays turning (inside .art, under the card, so it
+   scrolls with the page; the stage around it clips what reaches past it) */
+.art > .fv-aura { position: absolute; z-index: -1; display: block; pointer-events: none; }
+.fv-aura > b { position: absolute; inset: 0; display: block; border-radius: 50%; will-change: transform, opacity; }
+.fv-aura > b:nth-child(1) { background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 85%, #fff), color-mix(in srgb, var(--p2) 55%, transparent) 50%, color-mix(in srgb, var(--p1) 25%, transparent) 75%, transparent 100%);
+  animation: fvBreathe 5.6s ease-in-out infinite; }
+.fv-aura > b:nth-child(2) { inset: 2%; border-radius: 50%; opacity: .6;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--p3) 70%, transparent) 0deg 5deg, transparent 5deg 20deg);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%); mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  animation: fvRays 48s linear infinite; }
+@keyframes fvRays { to { transform: rotate(1turn); } }
+
+/* the name's gleam: a band moves across the name, and the copy of the name inside it moves back the same way, so the light
+   copy stays on the letters while the band passes over them */
+.fv-shine { position: absolute; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.fv-band { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; overflow: hidden; display: block;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  transform: translateX(calc(var(--w) * -.4)); animation: fvBand 6.5s cubic-bezier(.45, 0, .3, 1) infinite; will-change: transform; }
+.fv-txt { position: absolute; top: 0; left: 0; display: block; margin: 0; color: transparent; white-space: normal;
+  background: linear-gradient(100deg, var(--p2) 0%, color-mix(in srgb, var(--p3) 45%, #fff) 50%, var(--p2) 100%); -webkit-background-clip: text; background-clip: text;
+  transform: translateX(calc(var(--w) * .4)); animation: fvBandText 6.5s cubic-bezier(.45, 0, .3, 1) infinite; will-change: transform; }
+@keyframes fvBand { 0% { transform: translateX(calc(var(--w) * -.4)); } 24%, 100% { transform: translateX(var(--w)); } }
+@keyframes fvBandText { 0% { transform: translateX(calc(var(--w) * .4)); } 24%, 100% { transform: translateX(calc(var(--w) * -1)); } }
+
 /* a burst where you click */
 .fv-bursts { overflow: visible; }
 .fv-burst { position: absolute; width: 0; height: 0; }
@@ -5789,8 +5834,77 @@ html:not([data-theme="dark"]) .brand-logo, html:not([data-theme="dark"]) .sf-log
   .fv-glow, .fv-ring > b { animation: none !important; }
   .fv-glow { opacity: .5; }
   .fv-ring > b { transform: translate(-50%, -50%) rotate(.6turn); }
-  .fav-frame > .fv-motes, .fav-frame > .fv-bursts { display: none; }
+  .fav-frame > .fv-motes, .fav-frame > .fv-bursts, .fav-frame > .fv-drift, .fv-shine { display: none; }
+  .fv-aura > b { animation: none !important; }
 }
+/* 0.61.0: the menu across the top, on a computer (71-top-menu.js). The same parts as the sidebar (32-ui.css), laid out
+   in a row: the logo and version, the pages, a More menu for those that don't fit, then the account and the cog. The
+   bar is fixed to the top of the screen, so the parts of the page that stick to the top while you scroll (the servant's
+   panel, Home's side column, the Event and Story strips) stick below it instead. */
+@media (min-width: 901px) {
+  html.side-top { --side-w: 0px; --top-h: 60px; }
+  html.side-top body { padding-left: 0; padding-top: calc(var(--top-h) * var(--ui-z, 1)); }
+  html.side-top .side { right: 0; bottom: auto; width: auto; height: var(--top-h); flex-direction: row; align-items: center; gap: 18px; padding: 0 16px 0 20px;
+    overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+  html[data-ui="beta"].side-top .side { border-right: 0; border-bottom: 1px solid var(--sd-line); }
+  /* the thin gold trim runs along the bottom */
+  html[data-ui="beta"].side-top .side::after { position: absolute; top: auto; bottom: 3px; left: 0; right: 0; width: auto; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--sd-trim) 12%, var(--sd-trim) 88%, transparent); }
+  /* the logo, small, with the version beside it */
+  html.side-top .side-top { flex-direction: row; align-items: center; gap: 10px; padding: 0; flex: none; }
+  html.side-top .side .brand-logo { width: auto; height: 40px; }
+  html.side-top .side .eyebrow .ver-chip { margin: 0; }
+  html.side-top .side .story-plate-btn { margin: 0; }
+  html.side-top .side-gem { display: none; }
+  html.side-top .side .brand { display: block; }
+  /* the pages in a row */
+  html.side-top .side-nav { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 2px; }
+  html.side-top .side .tabs { flex: 0 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; gap: 2px; align-self: auto; }
+  html.side-top .side .tab { flex: none; width: auto; min-height: 38px; padding: 6px 11px; gap: 7px; font-size: 14px; white-space: nowrap; }
+  html.side-top .side .tab.nav-over { display: none; }
+  html.side-top .side .tab-ic { width: 20px; height: 20px; }
+  html.side-top .side .tab-ic svg { width: 19px; height: 19px; }
+  html.side-top .side .tab[aria-selected="true"] { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 3%, transparent), color-mix(in srgb, var(--gold) 22%, transparent)); }
+  /* the gold marker glides along the bottom of the bar */
+  html.side-top .side-mark { left: 0; top: auto; bottom: 0; width: 40px; height: 3px; border-radius: 3px 3px 0 0;
+    transition: transform .38s cubic-bezier(.3, .7, .2, 1), width .38s ease, opacity .2s ease; }
+  /* the account and the cog at the end */
+  html.side-top .side-tools { flex: none; margin: 0 0 0 auto; padding: 0; border-top: 0; }
+  html.side-top .side .mast-actions > .acct-btn { max-width: 220px; }
+  html.side-top .side:not(.has-acct) .side-cog { flex: none; }
+  /* the Settings page: the sidebar's own choice (names or only icons) waits while the menu is on top */
+  html.side-top .set-row.set-menu { display: none; }
+  /* what sticks to the top of the screen sticks below the bar */
+  html.side-top .dossier { top: calc(var(--top-h) + 16px); max-height: calc(100dvh / var(--ui-z, 1) - var(--top-h) - 32px); }
+  html.side-top .hb-side { top: calc(var(--top-h) + 12px); }
+  html.side-top .ev-tabs, html.side-top .st-strip, html.side-top .sg-view { top: var(--top-h); }
+  html.side-top .fv-bar { top: calc(var(--top-h) + 8px); }
+}
+/* the More menu (only ever shown with the bar) */
+.side-more { position: relative; flex: none; }
+.side-more[hidden] { display: none; }
+.side-more-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 6px 10px 6px 12px; border: 0; border-radius: 10px; background: none;
+  color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: color .18s ease, background-color .18s ease; }
+.side-more-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.side-more-btn:hover, .side-more-btn[aria-expanded="true"] { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.side-more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.side-more-btn.has-cur { color: var(--ink); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 3%, transparent), color-mix(in srgb, var(--gold) 22%, transparent)); }
+.side-more-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.side-more-menu { position: absolute; z-index: 50; top: calc(100% + 12px); right: 0; min-width: 220px; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, var(--sd-bg1, var(--panel)), var(--sd-bg2, var(--panel)));
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55); animation: uiMoreIn .18s ease-out both; }
+.side-more-menu[hidden] { display: none; }
+.side-more-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: none;
+  color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.side-more-menu button:hover, .side-more-menu button:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); outline: none; }
+.side-more-menu button[aria-current="page"] { color: var(--ink); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 24%, transparent), color-mix(in srgb, var(--gold) 3%, transparent)); }
+.side-more-menu .tab-ic { display: grid; place-items: center; flex: none; width: 22px; height: 22px; }
+.side-more-menu .tab-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.side-more-menu button[aria-current="page"] .tab-ic { color: var(--gold); }
+@keyframes uiMoreIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* phones: the choice is a computer's */
+@media (max-width: 900px) { .set-row.set-nav { display: none; } .side-more { display: none; } }
+@media (prefers-reduced-motion: reduce) { .side-more-menu { animation: none; } .side-more-btn svg { transition: none; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -12383,7 +12497,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.60.1-beta";
+const APP_VER = "0.61.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -12546,6 +12660,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.61.0-beta", d: "29 Nov 2026", t: "The menu across the top, and a living favourite", i: [
+    "<b>Menu across the top:</b> on a computer, Settings → Menu now lets you pick the sidebar or a bar across the top of the page. The bar has the logo, your pages, your account and Settings; the pages that don't fit go into a <b>More</b> menu at its end, and a gold line slides under the page you're on.",
+    "Phones keep their sliding menu, and the Classic look keeps its own header.",
+    "<b>Your favourite servant's page comes alive:</b> petals drift down across it, swaying and turning, and sparkles twinkle here and there, all in the colours of their picture.",
+    "A soft light now glows and slowly turns behind their picture, and a gleam sweeps across their name every few seconds.",
+    "The ring, the glow and the bursts where you click are still there. It's all light on the graphics card, follows the frame-rate switch, and stays still with reduced motion."
+  ]},
   {v: "0.60.1-beta", d: "28 Nov 2026", t: "Stars inside the card", i: [
     "The star row on card frames sat too high, so the tips of the top stars were cut off by the card's top edge. It's a little lower now, with the stars inside the card.",
     "The grailed, Lv 100 and Lv 120 rows moved down the same amount, so their stars stay level with the plain row and the grail's rays show."
@@ -27083,6 +27204,7 @@ function favDecor() {
     }
   }
   if (d) d.classList.toggle("is-fav", !!(s && favServant() === s));
+  favLiving(d, !!(s && favServant() === s));
   favMarkList(); queueFav();
 }
 function favMarkList() {
@@ -27112,6 +27234,48 @@ function favPop(b) {
   h.animate([{transform: "scale(1)"}, {transform: "scale(1.45)", offset: 0.35}, {transform: "scale(.92)", offset: 0.7}, {transform: "scale(1)"}], {duration: 520, easing: "ease-out"});
 }
 
+/* ---------- 0.61.0: inside the page, a light behind the art and a shine across the name ---------- */
+// The light sits behind the servant's picture (in .art, under the card), so it scrolls with the page: a soft glow in the
+// picture's colours that breathes, and slow rays turning behind it. The name gets a gleam that sweeps across it every
+// few seconds: a copy of the name in light, seen through a band that moves over it (the band and the copy move in
+// opposite directions, so the copy stays on the letters; both by transform).
+function favLiving(d, on) {
+  if (!d) return;
+  const art = d.querySelector(".scene .art"), h = d.querySelector(".d-head h2");
+  d.querySelectorAll(".fv-aura").forEach((a) => { if (!on || a.parentNode !== art) a.remove(); });
+  if (on && art && !art.querySelector(":scope > .fv-aura")) art.insertAdjacentHTML("afterbegin", `<i class="fv-aura" aria-hidden="true"><b></b><b></b></i>`);
+  if (on && art) favAuraPlace(art);
+  const old = d.querySelector(".fv-shine");
+  if (!on || !h) { if (old) old.remove(); return; }
+  const host = h.parentNode;
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  let sh = old && old.parentNode === host ? old : null;
+  if (old && !sh) old.remove();
+  if (!sh) { host.insertAdjacentHTML("beforeend", `<span class="fv-shine" aria-hidden="true"><span class="fv-band"><span class="fv-txt"></span></span></span>`); sh = host.querySelector(":scope > .fv-shine"); }
+  const t = sh.querySelector(".fv-txt"); if (t.textContent !== h.textContent) t.textContent = h.textContent;
+  favShinePlace(h, sh);
+}
+// the light is centred on the picture itself (the stage beside it, with the other pictures, shares its box)
+function favAuraPlace(art) {
+  const a = art.querySelector(":scope > .fv-aura"), f = art.querySelector(".art-frame"); if (!a || !f) return;
+  const w = f.offsetWidth, h = f.offsetHeight, s = Math.max(w, h) * 1.35, st = a.style;
+  st.left = (f.offsetLeft + w / 2 - s / 2) + "px"; st.top = (f.offsetTop + h / 2 - s / 2) + "px"; st.width = st.height = s + "px";
+}
+// the copy of the name lies exactly over it (same font, same width, so it wraps the same)
+function favShinePlace(h, sh) {
+  const cs = getComputedStyle(h), st = sh.style, t = sh.querySelector(".fv-txt").style;
+  st.left = h.offsetLeft + "px"; st.top = h.offsetTop + "px"; st.width = h.offsetWidth + "px"; st.height = h.offsetHeight + "px";
+  st.setProperty("--w", h.offsetWidth + "px");
+  // (each part of the font: the "font" shorthand reads back empty when it can't be written as one)
+  ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "fontVariationSettings", "letterSpacing", "wordSpacing", "lineHeight", "textTransform", "textAlign"].forEach((k) => { t[k] = cs[k]; });
+  t.width = h.offsetWidth + "px";
+}
+window.addEventListener("resize", () => {
+  const d = document.getElementById("dossier"), h = d && d.querySelector(".d-head h2"), sh = d && d.querySelector(".fv-shine"), art = d && d.querySelector(".scene .art");
+  if (h && sh) favShinePlace(h, sh);
+  if (art) favAuraPlace(art);
+});
+
 /* ---------- the halo: a layer laid over the page, where the page is ---------- */
 const favFrame = document.createElement("div");
 favFrame.className = "fav-frame"; favFrame.hidden = true; favFrame.setAttribute("aria-hidden", "true");
@@ -27123,7 +27287,17 @@ const FAV_MOTES = Array.from({length: 16}, (_, i) => {
   const dx = side === "l" ? -(4 + g * 14) : side === "r" ? 4 + g * 14 : (g - 0.5) * 30, dy = -(90 + f * 170);
   return `<s class="${i % 3 === 1 ? "sp" : ""}" style="--x:${x};--y:${y};--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(0)}px;--s:${(i % 3 === 1 ? 9 : 4) + g * 4}px;--t:${(5.5 + f * 4).toFixed(2)}s;--d:${(-(i * 0.73) % 9).toFixed(2)}s;--c:var(--p${1 + i % 3});--o:${(0.55 + g * 0.4).toFixed(2)}"></s>`;
 }).join("");
-favFrame.innerHTML = `<i class="fv-glow"></i><i class="fv-ring"><b></b></i><i class="fv-flash"></i><i class="fv-motes">${FAV_MOTES}</i><i class="fv-bursts"></i>`;
+// 0.61.0 (Noyr, 29 Nov: with only the edge and the clicks it was "bland"; Noyr picked "a living page"): petals drifting
+// down across the whole page, swaying and turning, and sparkles twinkling here and there on it. They sit in the same
+// layer, cut to the page's shape, and move by transform and opacity only.
+const FAV_DRIFT = Array.from({length: 12}, (_, i) => {
+  const f = ((i * 41) % 12) / 12, g = ((i * 29) % 11) / 11;
+  return `<b class="pt" style="--x:${(4 + f * 88).toFixed(1)};--dx:${((g - 0.5) * 26).toFixed(1)};--s:${(9 + g * 8).toFixed(1)}px;--r:${(160 + g * 300).toFixed(0)}deg;--t:${(11 + f * 9).toFixed(1)}s;--d:${(-(i * 1.7) % 20).toFixed(1)}s;--c:var(--p${1 + i % 3});--o:${(0.55 + g * 0.35).toFixed(2)}"></b>`;
+}).join("") + Array.from({length: 10}, (_, i) => {
+  const f = ((i * 37) % 10) / 10, g = ((i * 53) % 9) / 9;
+  return `<b class="tw" style="left:${(6 + f * 86).toFixed(1)}%;top:${(8 + g * 84).toFixed(1)}%;--s:${(10 + g * 10).toFixed(1)}px;--t:${(3.2 + f * 2.6).toFixed(2)}s;--d:${(-(i * 0.9)).toFixed(2)}s;--c:var(--p${1 + (i + 1) % 3})"></b>`;
+}).join("");
+favFrame.innerHTML = `<i class="fv-glow"></i><i class="fv-drift">${FAV_DRIFT}</i><i class="fv-ring"><b></b></i><i class="fv-flash"></i><i class="fv-motes">${FAV_MOTES}</i><i class="fv-bursts"></i>`;
 (() => { const d = document.getElementById("dossier"); if (d && d.parentNode) d.parentNode.insertBefore(favFrame, d.nextSibling); else document.body.appendChild(favFrame); })();
 let favRaf = 0, favTimer = 0;
 function placeFav() {
@@ -27142,6 +27316,7 @@ function placeFav() {
   st.zIndex = zi === "auto" ? "" : zi;
   st.left = (r.left / z - out) + "px"; st.top = (r.top / z - out) + "px"; st.width = (r.width / z + out * 2) + "px"; st.height = (r.height / z + out * 2) + "px";
   st.borderRadius = (parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0) + Math.max(0, out) + "px";
+  st.setProperty("--fv-out", out + "px"); st.setProperty("--fv-r", (parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0) + "px");
 }
 const queueFav = () => { if (!favRaf) favRaf = requestAnimationFrame(placeFav); clearTimeout(favTimer); favTimer = setTimeout(() => { if (!favRaf) favRaf = requestAnimationFrame(placeFav); }, 260); };
 window.addEventListener("scroll", () => { if (!favFrame.hidden && !favRaf) favRaf = requestAnimationFrame(placeFav); }, {passive: true});
@@ -27184,6 +27359,148 @@ document.addEventListener("pointerdown", (e) => {
   favFrame.querySelector(".fv-flash").animate([{opacity: 0}, {opacity: 0.85, offset: 0.2}, {opacity: 0}], {duration: 700, easing: "ease-out"});
   Promise.all(sparks.map((a) => a.finished)).then(() => b.remove(), () => b.remove());
 }, {passive: true});
+/* ================= 0.61.0: the menu across the top (computers) ================= */
+// Noyr (29 Nov 2026): "add for PC the topside menu too so people can switch for having either the sidebar or the top
+// menu". Settings → Menu: Sidebar (as before) or Top. Top is the same menu, the logo, the pages, the account and the cog,
+// laid out as a bar across the top of the screen (51-ui.js builds it; this only changes where it sits). The pages that
+// don't fit go into a More menu at the end of the bar, from the last one back, so the bar never wraps or scrolls.
+// Kept with the look in spirit-origin-list:v1:ui ({nav: "top"}). Phones keep their sliding menu either way, and Classic
+// keeps its own header.
+const uiNavTop = () => uiPrefs().nav === "top";
+const uiTopOn = () => uiLook() === "beta" && uiNavTop() && !UI_PHONE.matches;
+
+// Settings: the choice, above the sidebar's own (which is hidden while the menu is on top)
+(() => {
+  const row = document.querySelector("#view-settings .set-row.set-menu"); if (!row) return;
+  row.insertAdjacentHTML("beforebegin", `<div class="set-row set-nav"><div class="set-l"><b>Menu</b><small>A sidebar on the left, or a bar across the top of the page.</small></div>
+    <div class="set-c" data-set="nav"><div class="seg set-seg" role="group" aria-label="Menu"><button type="button" data-action="ui-nav" data-v="side">Sidebar</button><button type="button" data-action="ui-nav" data-v="top">Top</button></div></div></div>`);
+})();
+
+/* ---------- the More menu ---------- */
+const UI_MORE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg>';
+function uiTopBuild() {
+  const nav = document.querySelector("#side .side-nav"); if (!nav || nav.querySelector(".side-more")) return;
+  nav.insertAdjacentHTML("beforeend", `<div class="side-more" hidden><button type="button" class="side-more-btn" data-action="ui-more" aria-haspopup="true" aria-expanded="false" aria-controls="side-more-menu"><span>More</span>${UI_MORE_IC}</button>
+    <div class="side-more-menu" id="side-more-menu" role="menu" aria-label="More pages" hidden></div></div>`);
+}
+function uiMoreOpen(focusFirst) {
+  const b = document.querySelector(".side-more-btn"), m = document.getElementById("side-more-menu"); if (!b || !m) return;
+  m.hidden = false; b.setAttribute("aria-expanded", "true");
+  if (focusFirst) { const f = m.querySelector('[aria-current="page"]') || m.querySelector("button"); if (f) f.focus({preventScroll: true}); }
+}
+function uiMoreClose(back) {
+  const b = document.querySelector(".side-more-btn"), m = document.getElementById("side-more-menu"); if (!b || !m || m.hidden) return;
+  m.hidden = true; b.setAttribute("aria-expanded", "false");
+  if (back) b.focus({preventScroll: true});
+}
+
+/* ---------- fitting the pages into the bar ---------- */
+let uiFitRaf = 0;
+function uiTopFit() {
+  uiFitRaf = 0;
+  const root = document.documentElement, nav = document.querySelector("#side .side-nav"), tabs = nav && nav.querySelector("nav.tabs");
+  const more = nav && nav.querySelector(".side-more"); if (!tabs || !more) return;
+  const all = Array.from(tabs.querySelectorAll(".tab"));
+  all.forEach((t) => t.classList.remove("nav-over"));
+  if (!root.classList.contains("side-top")) { more.hidden = true; uiMoreClose(); return; }
+  const vis = all.filter((t) => !t.hidden && t.offsetWidth > 0), gap = parseFloat(getComputedStyle(tabs).columnGap) || 0;
+  const room = nav.clientWidth, need = vis.reduce((a, t) => a + t.offsetWidth + gap, 0);
+  const over = [];
+  if (need > room) {
+    more.hidden = false;
+    const left = room - more.offsetWidth - 8;
+    let used = 0, full = false;
+    vis.forEach((t) => { const w = t.offsetWidth + gap; if (full || used + w > left) { full = true; over.push(t); } else used += w; });
+  } else more.hidden = true;
+  over.forEach((t) => t.classList.add("nav-over"));
+  const m = document.getElementById("side-more-menu"), cur = over.some((t) => t.getAttribute("aria-selected") === "true");
+  if (m) m.innerHTML = over.map((t) => {
+    const name = (t.querySelector(".tab-t") || t).textContent.trim(), on = t.getAttribute("aria-selected") === "true";
+    return `<button type="button" role="menuitem" data-action="tab" data-tab="${esc(t.dataset.tab)}"${on ? ' aria-current="page"' : ""}><i class="tab-ic">${uiIcon(t.dataset.tab)}</i><span>${esc(name)}</span></button>`;
+  }).join("");
+  const mb = more.querySelector(".side-more-btn"); if (mb) mb.classList.toggle("has-cur", cur);
+  if (!over.length) uiMoreClose();
+  uiMark();
+}
+const uiTopFitSoon = () => { if (!uiFitRaf) uiFitRaf = requestAnimationFrame(uiTopFit); };
+
+/* ---------- switching, and the marker under the page you're on ---------- */
+const uiApply71 = uiApply;
+uiApply = function () {
+  const root = document.documentElement, top = uiTopOn();
+  root.classList.toggle("side-top", top);
+  const r = uiApply71.apply(this, arguments);
+  if (top) root.classList.remove("side-mini");
+  uiTopBuild(); uiTopFit();
+  return r;
+};
+const uiMark71 = uiMark;
+uiMark = function () {
+  const nav = document.querySelector(".side-nav"), m = nav && nav.querySelector(".side-mark");
+  if (!document.documentElement.classList.contains("side-top")) { if (m) m.style.width = ""; return uiMark71(); }
+  if (!m) return;
+  let t = nav.querySelector('.tab[aria-selected="true"]'), x = t ? t.offsetLeft : 0;
+  // (a page in the More menu: the marker sits under More, whose button is placed inside its own box)
+  if (t && t.classList.contains("nav-over")) { const w = nav.querySelector(".side-more:not([hidden])"); t = w && w.querySelector(".side-more-btn"); x = t ? w.offsetLeft + t.offsetLeft : 0; }
+  if (!t || !t.offsetWidth) { m.style.opacity = "0"; return; }
+  m.style.opacity = "1"; m.style.height = ""; m.style.width = t.offsetWidth + "px"; m.style.transform = `translateX(${x}px)`;
+};
+const uiSync71 = uiSync;
+uiSync = function () {
+  const r = uiSync71.apply(this, arguments);
+  document.querySelectorAll('#view-settings [data-action="ui-nav"]').forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "top") === uiNavTop())));
+  // the More button lights up while the page you're on is in it
+  const m = document.getElementById("side-more-menu");
+  if (m && document.documentElement.classList.contains("side-top")) {
+    m.querySelectorAll("button").forEach((b) => { if (b.dataset.tab === S.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    const mb = document.querySelector(".side-more-btn"); if (mb) mb.classList.toggle("has-cur", !!m.querySelector('[aria-current="page"]'));
+  }
+  return r;
+};
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest('[data-action="ui-nav"], [data-action="ui-more"]');
+  if (b && b.dataset.action === "ui-nav") {
+    const v = b.dataset.v === "top"; if (v === uiNavTop()) return;
+    const was = uiNavTop(); uiPrefs().nav = v ? "top" : "side"; uiSave(); uiApply(); renderChrome(); uiSync();
+    const back = () => { uiPrefs().nav = was ? "top" : "side"; uiSave(); uiApply(); renderChrome(); uiSync(); };
+    toastAction(v ? (UI_PHONE.matches ? "The menu goes across the top on a computer. A phone keeps its sliding menu." : "The menu is across the top now.") : "The menu is back at the side.", "Undo", back);
+    return;
+  }
+  if (b) { e.preventDefault(); const m = document.getElementById("side-more-menu"); if (m && m.hidden) uiMoreOpen(e.detail === 0); else uiMoreClose(); return; }
+  // a page picked from it, or a click anywhere else, closes it
+  if (!e.target.closest || !e.target.closest(".side-more-menu")) uiMoreClose();
+  else if (e.target.closest('[data-action="tab"]')) setTimeout(() => uiMoreClose(), 0);
+});
+document.addEventListener("keydown", (e) => {
+  const m = document.getElementById("side-more-menu"); if (!m || m.hidden) return;
+  if (e.key === "Escape") { e.stopPropagation(); uiMoreClose(true); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const items = Array.from(m.querySelectorAll("button")), i = items.indexOf(document.activeElement);
+    if (!items.length) return;
+    e.preventDefault();
+    const n = e.key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+    items[n].focus({preventScroll: true});
+  }
+}, true);
+// Tab out of the menu closes it
+document.addEventListener("focusin", (e) => { const w = document.querySelector(".side-more"); if (w && !w.contains(e.target)) uiMoreClose(); });
+
+// the bar refits when the window changes size, when the fonts arrive, and when a page shows up or goes (Friends with an
+// account, say)
+window.addEventListener("resize", () => { uiMoreClose(); uiTopFitSoon(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(uiTopFitSoon, () => {});
+(() => {
+  const tabs = document.querySelector("nav.tabs");
+  if (tabs && window.MutationObserver) new MutationObserver(uiTopFitSoon).observe(tabs, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"]});
+  const tools = document.querySelector("#side .side-tools");
+  if (tools && window.ResizeObserver) new ResizeObserver(uiTopFitSoon).observe(tools);
+})();
+
+// (51-ui.js laid the menu out at the side already; with the menu on top, it's laid out again now, before the first paint)
+uiTopBuild();
+if (uiTopOn()) uiApply();
+uiSync();
 // Where the page is scrolled when it opens (0.23.1):
 // - While the page builds itself, the browser's scroll anchoring followed the footer down as the views filled in, so a
 //   reload on a phone ended at the bottom. Anchoring is off until the page has settled.

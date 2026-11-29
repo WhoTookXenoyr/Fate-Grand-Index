@@ -48,6 +48,51 @@
   78% { opacity: var(--o); }
   100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg); opacity: 0; }
 }
+/* 0.61.0: a living page. Petals drift down across the whole page, swaying and turning, and sparkles twinkle on it; the
+   layer is cut to the page's own shape (--fv-out: where the page's edge is in the halo's box) */
+.fav-frame > .fv-drift { inset: var(--fv-out, 7px); border-radius: var(--fv-r, 16px); overflow: hidden; container-type: size; }
+.fv-drift > b { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+.fv-drift > .pt { left: 0; top: 0; width: var(--s); height: calc(var(--s) * .72); border-radius: 80% 0 80% 0; opacity: 0;
+  background: linear-gradient(135deg, #fff 0%, color-mix(in srgb, var(--c) 80%, #fff) 35%, var(--c) 100%);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c) 55%, transparent); animation: fvFall var(--t) linear var(--d) infinite; }
+@keyframes fvFall {
+  0% { transform: translate(calc(var(--x) * 1cqw), -6cqh) rotate(0deg); opacity: 0; }
+  8% { opacity: var(--o); }
+  25% { transform: translate(calc((var(--x) + var(--dx) * .6) * 1cqw), 22cqh) rotate(calc(var(--r) * .25)); }
+  50% { transform: translate(calc((var(--x) - var(--dx) * .3) * 1cqw), 50cqh) rotate(calc(var(--r) * .5)); }
+  75% { transform: translate(calc((var(--x) + var(--dx)) * 1cqw), 78cqh) rotate(calc(var(--r) * .75)); }
+  92% { opacity: var(--o); }
+  100% { transform: translate(calc((var(--x) + var(--dx) * .4) * 1cqw), 104cqh) rotate(var(--r)); opacity: 0; }
+}
+.fv-drift > .tw { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0; transform: scale(.2) rotate(0deg);
+  background: radial-gradient(circle, #fff 0 12%, transparent 13%), linear-gradient(160deg, #fff, var(--c) 70%);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: fvTwinkle var(--t) ease-in-out var(--d) infinite; }
+@keyframes fvTwinkle { 0%, 60%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 75% { opacity: .95; transform: scale(1) rotate(45deg); } 88% { opacity: 0; transform: scale(.5) rotate(90deg); } }
+
+/* behind the picture: a glow in its colours that breathes, and slow rays turning (inside .art, under the card, so it
+   scrolls with the page; the stage around it clips what reaches past it) */
+.art > .fv-aura { position: absolute; z-index: -1; display: block; pointer-events: none; }
+.fv-aura > b { position: absolute; inset: 0; display: block; border-radius: 50%; will-change: transform, opacity; }
+.fv-aura > b:nth-child(1) { background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 85%, #fff), color-mix(in srgb, var(--p2) 55%, transparent) 50%, color-mix(in srgb, var(--p1) 25%, transparent) 75%, transparent 100%);
+  animation: fvBreathe 5.6s ease-in-out infinite; }
+.fv-aura > b:nth-child(2) { inset: 2%; border-radius: 50%; opacity: .6;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--p3) 70%, transparent) 0deg 5deg, transparent 5deg 20deg);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%); mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  animation: fvRays 48s linear infinite; }
+@keyframes fvRays { to { transform: rotate(1turn); } }
+
+/* the name's gleam: a band moves across the name, and the copy of the name inside it moves back the same way, so the light
+   copy stays on the letters while the band passes over them */
+.fv-shine { position: absolute; z-index: 1; overflow: hidden; pointer-events: none; user-select: none; }
+.fv-band { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; overflow: hidden; display: block;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  transform: translateX(calc(var(--w) * -.4)); animation: fvBand 6.5s cubic-bezier(.45, 0, .3, 1) infinite; will-change: transform; }
+.fv-txt { position: absolute; top: 0; left: 0; display: block; margin: 0; color: transparent; white-space: normal;
+  background: linear-gradient(100deg, var(--p2) 0%, color-mix(in srgb, var(--p3) 45%, #fff) 50%, var(--p2) 100%); -webkit-background-clip: text; background-clip: text;
+  transform: translateX(calc(var(--w) * .4)); animation: fvBandText 6.5s cubic-bezier(.45, 0, .3, 1) infinite; will-change: transform; }
+@keyframes fvBand { 0% { transform: translateX(calc(var(--w) * -.4)); } 24%, 100% { transform: translateX(var(--w)); } }
+@keyframes fvBandText { 0% { transform: translateX(calc(var(--w) * .4)); } 24%, 100% { transform: translateX(calc(var(--w) * -1)); } }
+
 /* a burst where you click */
 .fv-bursts { overflow: visible; }
 .fv-burst { position: absolute; width: 0; height: 0; }
@@ -67,5 +112,6 @@
   .fv-glow, .fv-ring > b { animation: none !important; }
   .fv-glow { opacity: .5; }
   .fv-ring > b { transform: translate(-50%, -50%) rotate(.6turn); }
-  .fav-frame > .fv-motes, .fav-frame > .fv-bursts { display: none; }
+  .fav-frame > .fv-motes, .fav-frame > .fv-bursts, .fav-frame > .fv-drift, .fv-shine { display: none; }
+  .fv-aura > b { animation: none !important; }
 }

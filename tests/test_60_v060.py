@@ -16,6 +16,20 @@ def frame(pg): return pg.evaluate("(() => { const f = document.querySelector('.f
 def dossier(pg): return pg.evaluate("(() => { const r = document.getElementById('dossier').getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; })()")
 def anims(pg, sel): return pg.evaluate(f"Array.from(document.querySelectorAll('{sel}')).reduce((n, e) => n + e.getAnimations().filter((a) => a.playState === 'running' || a.playState === 'paused').length, 0)")
 
+# each letter's box in the name and in its light copy (the copy's include where the animation has moved it, paused here
+# part-way), the copy's lines, and whether the light's box holds every letter whole
+GLEAM = """(() => {
+  const d = document.getElementById('dossier'), h = d.querySelector('.d-head h2'), t = d.querySelector('.fv-txt'), sh = d.querySelector('.fv-shine');
+  document.getAnimations().forEach((a) => { const el = a.effect && a.effect.target; if (el && el.closest && el.closest('.fv-shine')) { a.pause(); a.currentTime = 700; } });
+  const r = document.createRange(), boxes = (el) => { const o = []; el.childNodes.forEach((n) => { if (n.nodeType !== 3) return;
+    for (let i = 0; i < n.length; i++) { if (/\\s/.test(n.data[i])) continue; r.setStart(n, i); r.setEnd(n, i + 1); o.push(r.getBoundingClientRect()); } }); return o; };
+  const a = boxes(h), b = boxes(t), s = sh.getBoundingClientRect(); let worst = a.length === b.length ? 0 : 999;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) worst = Math.max(worst, Math.abs(a[i].x - b[i].x), Math.abs(a[i].y - b[i].y));
+  document.getAnimations().forEach((x) => { const el = x.effect && x.effect.target; if (el && el.closest && el.closest('.fv-shine')) x.play(); });
+  return {n: a.length, worst: Math.round(worst * 10) / 10, lines: new Set(a.map((x) => Math.round(x.y))).size,
+    inside: a.every((x) => x.top >= s.top - .5 && x.bottom <= s.bottom + .5 && x.left >= s.left - .5 && x.right <= s.right + .5)};
+})()"""
+
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1360, "height": 900}); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script(INIT); pg.route("https://**", lambda r: r.abort())
@@ -39,7 +53,15 @@ with sync_playwright() as p:
         fs: t && getComputedStyle(t).fontSize, hfs: getComputedStyle(h).fontSize, w: sh && Math.round(sh.getBoundingClientRect().width), hw: Math.round(h.getBoundingClientRect().width)}; })()""")
     check(f"petals and sparkles drift across the page ({live['drift']}, {anims(pg, '.fav-frame .fv-drift > b')} moving)", live["drift"] == 22 and anims(pg, ".fav-frame .fv-drift > b") == 22)
     check(f"a light glows behind the picture ({live['aura']}, {anims(pg, '#dossier .fv-aura > b')} moving)", live["aura"] == 1 and anims(pg, "#dossier .fv-aura > b") == 2)
-    check(f"the name gets a gleam: a copy of it, the same size, over it ({live})", live["txt"] == live["name"] and live["fs"] == live["hfs"] and abs(live["w"] - live["hw"]) <= 1 and anims(pg, "#dossier .fv-band, #dossier .fv-txt") == 2)
+    nows = lambda s: "".join((s or "").split())
+    check(f"the name gets a gleam: a copy of it, the same size, over it, reaching past it ({live})", nows(live["txt"]) == nows(live["name"]) and live["fs"] == live["hfs"]
+          and live["w"] > live["hw"] and anims(pg, "#dossier .fv-band, #dossier .fv-txt") == 2)
+    # 0.62.1: every letter of the light copy lies on the same letter of the name, on a name of one line and of three, and the
+    # light reaches the tops and tails of the letters (Noyr saw the gleam go wrong)
+    def gleam_fit():
+        return pg.evaluate(GLEAM)
+    g1 = gleam_fit()
+    check(f"the gleam's letters lie on the name's, and the light reaches every part of them ({g1})", g1["n"] > 0 and g1["worst"] <= 1 and g1["inside"])
     col = pg.evaluate("[getComputedStyle(document.documentElement).getPropertyValue('--p2').trim(), getComputedStyle(document.querySelector('.fv-burst, .fv-ring')).backgroundImage.slice(0, 60)]")
     check(f"in the colours of the servant's picture (--p1..3) ({col})", col[0] != "" and "gradient" in col[1])
     check("their roster row has a heart, and says so to screen readers", pg.locator(f'#list .row.is-fav[data-id="{A}"] .fav-mark').count() == 1 and "your favourite" in pg.locator(f'#list .row[data-id="{A}"]').inner_text())
@@ -64,6 +86,14 @@ with sync_playwright() as p:
           and pg.locator("#list .row.is-fav").count() == 1 and pg.locator(f'#list .row.is-fav[data-id="{B}"]').count() == 1 and not frame(pg)["hidden"])
     pg.locator("#toast .toast-btn").click(); pg.wait_for_timeout(400)
     check("Undo gives the heart back to the one before", pg.evaluate(f"localStorage.getItem('{KEY}:favourite')") == A and frame(pg)["hidden"] and pg.locator(f'#list .row.is-fav[data-id="{A}"]').count() == 1)
+    # a name on several lines (balanced by the heading): the light copy breaks where the name breaks
+    long_id = pg.evaluate("(() => { const r = Array.from(document.querySelectorAll('#list > .row')).find((x) => /Mysterious Heroine X Alter/.test(x.textContent)); return r && r.dataset.id; })()")
+    pg.evaluate(f"localStorage.setItem('{KEY}:favourite', '{long_id}')"); pg.reload(); pg.wait_for_timeout(1500)
+    pg.click(f'#list [data-id="{long_id}"]'); pg.wait_for_timeout(700)
+    g2 = gleam_fit()
+    check(f"on a name of three lines too ({g2})", g2["lines"] >= 2 and g2["worst"] <= 1 and g2["inside"])
+    pg.evaluate(f"localStorage.setItem('{KEY}:favourite', '{A}')"); pg.reload(); pg.wait_for_timeout(1500)
+    pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(300)
     # other pages: no halo
     pg.click(f'#list [data-id="{A}"]'); pg.wait_for_timeout(500)
     check("back on the favourite: the halo again", not frame(pg)["hidden"])

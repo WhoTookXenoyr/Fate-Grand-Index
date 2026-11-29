@@ -84,7 +84,6 @@ function favLiving(d, on) {
   let sh = old && old.parentNode === host ? old : null;
   if (old && !sh) old.remove();
   if (!sh) { host.insertAdjacentHTML("beforeend", `<span class="fv-shine" aria-hidden="true"><span class="fv-band"><span class="fv-txt"></span></span></span>`); sh = host.querySelector(":scope > .fv-shine"); }
-  const t = sh.querySelector(".fv-txt"); if (t.textContent !== h.textContent) t.textContent = h.textContent;
   favShinePlace(h, sh);
 }
 // the light is centred on the picture itself (the stage beside it, with the other pictures, shares its box)
@@ -93,15 +92,48 @@ function favAuraPlace(art) {
   const w = f.offsetWidth, h = f.offsetHeight, s = Math.max(w, h) * 1.35, st = a.style;
   st.left = (f.offsetLeft + w / 2 - s / 2) + "px"; st.top = (f.offsetTop + h / 2 - s / 2) + "px"; st.width = st.height = s + "px";
 }
-// the copy of the name lies exactly over it (same font, same width, so it wraps the same)
-function favShinePlace(h, sh) {
-  const cs = getComputedStyle(h), st = sh.style, t = sh.querySelector(".fv-txt").style;
-  st.left = h.offsetLeft + "px"; st.top = h.offsetTop + "px"; st.width = h.offsetWidth + "px"; st.height = h.offsetHeight + "px";
-  st.setProperty("--w", h.offsetWidth + "px");
-  // (each part of the font: the "font" shorthand reads back empty when it can't be written as one)
-  ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "fontVariationSettings", "letterSpacing", "wordSpacing", "lineHeight", "textTransform", "textAlign"].forEach((k) => { t[k] = cs[k]; });
-  t.width = h.offsetWidth + "px";
+// The copy of the name lies exactly over it. 0.62.1 (Noyr saw the gleam go wrong): a name on two or three lines is
+// balanced by the heading (text-wrap: balance) but wrapped greedily by the copy, so the copy's letters landed up to
+// 140 px from the real ones; the copy now breaks its lines where the name's own lines break, read from the letters'
+// boxes. And the letters are taller than the heading's line height (42 px in a 37 px line), so the copy's box was
+// cutting the light off the tops and tails of letters like k, h and g; the box now reaches past the line on every side.
+function favNameLines(h) {
+  const n = Array.from(h.childNodes).length === 1 && h.firstChild.nodeType === 3 ? h.firstChild : null;
+  const text = h.textContent;
+  if (!n || !text) return null;
+  const r = document.createRange(), lines = []; let cur = "", y = null;
+  for (let i = 0; i < n.length; i++) {
+    r.setStart(n, i); r.setEnd(n, i + 1);
+    const b = r.getClientRects()[0], c = text[i];
+    // (a space where a line ends has no box of its own on the next line: it stays with the line it ends)
+    if (b && y !== null && Math.abs(b.top - y) > b.height / 2 && !/\s/.test(c)) { lines.push(cur); cur = ""; }
+    if (b && !/\s/.test(c)) y = b.top;
+    cur += c;
+  }
+  lines.push(cur);
+  return lines.map((s) => s.replace(/\s+$/, "").replace(/^\s+/, ""));
 }
+function favShinePlace(h, sh) {
+  const cs = getComputedStyle(h), st = sh.style, tx = sh.querySelector(".fv-txt"), t = tx.style;
+  const fs = parseFloat(cs.fontSize) || 16, py = Math.ceil(fs * 0.35), px = Math.ceil(fs * 0.15);
+  st.left = (h.offsetLeft - px) + "px"; st.top = (h.offsetTop - py) + "px";
+  st.width = (h.offsetWidth + px * 2) + "px"; st.height = (h.offsetHeight + py * 2) + "px";
+  st.setProperty("--w", (h.offsetWidth + px * 2) + "px");
+  // (each part of the font: the "font" shorthand reads back empty when it can't be written as one)
+  ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "fontVariationSettings", "fontFeatureSettings", "fontKerning", "fontOpticalSizing",
+   "letterSpacing", "wordSpacing", "lineHeight", "textTransform", "textAlign", "textRendering"].forEach((k) => { if (k in cs) t[k] = cs[k]; });
+  t.left = px + "px"; t.top = py + "px"; t.width = h.offsetWidth + "px";
+  // the same lines as the name, each kept whole
+  // (a name with more than plain text in it: the copy wraps by itself, balanced like the name)
+  const own = favNameLines(h), lines = own || [h.textContent], key = lines.join("\n");
+  if (own) t.whiteSpace = "pre"; else { t.whiteSpace = "normal"; if ("textWrap" in cs) t.textWrap = cs.textWrap; }
+  if (tx.dataset.lines !== key) { tx.dataset.lines = key; tx.textContent = ""; lines.forEach((s, i) => { if (i) tx.appendChild(document.createElement("br")); tx.appendChild(document.createTextNode(s)); }); }
+}
+// (the name's lines can change when its font arrives)
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => {
+  const d = document.getElementById("dossier"), h = d && d.querySelector(".d-head h2"), sh = d && d.querySelector(".fv-shine");
+  if (h && sh) favShinePlace(h, sh);
+});
 window.addEventListener("resize", () => {
   const d = document.getElementById("dossier"), h = d && d.querySelector(".d-head h2"), sh = d && d.querySelector(".fv-shine"), art = d && d.querySelector(".scene .art");
   if (h && sh) favShinePlace(h, sh);

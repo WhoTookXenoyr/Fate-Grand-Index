@@ -262,6 +262,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.62.1-beta: the favourite's gleam, on the letters
+- Noyr saw the colour sweep across the favourite's name go wrong. Two causes, both in `favShinePlace` (70-favourite.js):
+  - The name's heading has `text-wrap: balance`; the light copy wrapped greedily, so on a name of two or three lines the copy's letters landed up to 140 px from the real ones. The copy now breaks where the name's own lines break (`favNameLines` reads each letter's box), with `white-space: pre`; a name that isn't plain text falls back to wrapping like the name.
+  - The letters are taller than the heading's line height (42 px in a 37 px line), so the copy's box clipped the light off ascenders and descenders. The shine's box now reaches 0.35 em past the line above and below and 0.15 em on each side, with the copy placed inside it to match.
+  - The font's feature settings, kerning, optical sizing and text rendering are copied too, and the copy is placed again when a font finishes loading.
+- `tests/test_60_v060.py` checks every letter of the copy against the name's (paused part-way through the sweep) on a one-line name and on Mysterious Heroine X Alter's three lines, and that the light's box holds every letter whole.
+
 ## 0.62.0-beta: two regions, your NA and JP Chaldea
 - Noyr (25 Nov 2026): 1.0 is "a full index with the latest updates, with a switch between your NA and JP Chaldea"; the JP Chaldea starts empty. 29 Nov: "you can start making the two regions now". This is the first part: the switch, the JP Chaldea and JP's data.
 - **Data** (`tools/fetch_jp.py`, `tools/gen_atlas.py --region jp`).

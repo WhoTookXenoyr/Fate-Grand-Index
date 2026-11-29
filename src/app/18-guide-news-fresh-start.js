@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.62.0-beta";
+const APP_VER = "0.62.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.62.1-beta", d: "29 Nov 2026", t: "The favourite's name gleams on the letters", i: [
+    "The gleam that sweeps across your favourite's name now lies exactly on its letters. On a name that takes two or three lines (Mysterious Heroine X Alter, say), the light was wrapping its lines differently from the name and landed beside the letters.",
+    "The light also reaches the tops and tails of tall letters now (k, h, y, g), where it used to stop short."
+  ]},
   {v: "0.62.0-beta", d: "29 Nov 2026", t: "Two regions: your NA and JP Chaldea", i: [
     "<b>NA | JP:</b> a switch under the logo (beside it with the menu across the top, and in Settings → Region) opens your <b>JP Chaldea</b>. Switching back opens your NA Chaldea, exactly as you left it: each region keeps its own servants, Guests, parties, plans, materials, Class Score and favourite, and switching never changes the other one.",
     "The JP Chaldea starts empty and has JP's data: all of JP's servants, Craft Essences, Command Codes and Mystic Codes, in Past Chaldea, on servant pages, in the calculators, the Battle simulator, Class Score and Materials.",

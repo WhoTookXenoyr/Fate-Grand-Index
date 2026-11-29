@@ -239,7 +239,8 @@ def lines_en(k, np=False, vals=False):
         if not n or JP_TEXT.search(n): n = FUNC_EN.get(ft) or re.sub(r"([a-z])([A-Z])", r"\1 \2", ft).capitalize()
         if n.lower() in ("add state", "add state short", "add field change to field"): continue
         sv = (f.get("svals") or [{}])[0]
-        rest = [x for x in (("%d turns" % sv["Turn"]) if sv.get("Turn", -1) > 0 else "", ("%d times" % sv["Count"]) if sv.get("Count", -1) > 0 else "") if x]
+        rest = [x for x in (("%d turn%s" % (sv["Turn"], "s" * (sv["Turn"] != 1))) if sv.get("Turn", -1) > 0 else "",
+                            ("%d time%s" % (sv["Count"], "s" * (sv["Count"] != 1))) if sv.get("Count", -1) > 0 else "") if x]
         amt = ""
         if vals:
             kind, div, unit = unit_of(f)

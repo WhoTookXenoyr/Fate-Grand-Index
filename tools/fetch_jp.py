@@ -11,7 +11,8 @@ the rest from the effects' English names (the way Coming to NA's pages were made
 - ces.json.gz             the "nice" JP Craft Essence export
 - command_codes.json.gz   the "nice" JP Command Code export
 - mystic_codes.json.gz    the "nice" JP Mystic Code export
-- class_boards.json.gz    the "nice" JP class boards (Class Score)
+- class_boards.json.gz    the "nice" JP class boards (Class Score and, since 0.63.0, the Grand Score)
+- grand_graph.json.gz     the Grand Graph: its slots, which classes each takes, their boards (0.63.0)
 - costumes.json.gz        costume names: NA's where NA has the costume, else from the servant's JP lore (lang=en)
 - info.json               Atlas Academy's info.json for JP at the time, so the next run knows whether anything changed
 and, beside the repo's root, jp_summary.md: what changed, in a few lines, for the commit and the pull request.
@@ -90,6 +91,9 @@ mcs, _ = get_en("nice_mystic_code")
 # (a job that can't get them still updates the rest; the page then keeps the boards it had)
 try: boards, _ = get_en("nice_class_board")
 except Exception as e: boards = None; print("no class boards in the export:", e)
+# 0.63.0: the Grand Graph (its slots, their classes and boards; small)
+try: grand = get(EXPORT + "nice_grand_graph.json")
+except Exception as e: grand = None; print("no Grand Graph in the export:", e)
 if not en_s or not en_c: sys.exit("JP's servants or Craft Essences came without English names: stopping, so the page doesn't get Japanese names")
 print("servants", len(servants), "Craft Essences", len(ces), "Command Codes", len(ccs), "Mystic Codes", len(mcs), "class boards", len(boards or []))
 
@@ -125,6 +129,7 @@ save_gz("ces.json.gz", ces)
 save_gz("command_codes.json.gz", ccs)
 save_gz("mystic_codes.json.gz", mcs)
 if boards: save_gz("class_boards.json.gz", boards)
+if grand: save_gz("grand_graph.json.gz", grand)
 save_gz("costumes.json.gz", costumes, ensure_ascii=False)
 with open(info_path, "w") as f: json.dump(info, f, indent=2); f.write("\n")
 

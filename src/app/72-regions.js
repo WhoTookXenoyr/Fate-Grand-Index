@@ -5,8 +5,8 @@
    - Switching keeps the page you're on and reloads into the other Chaldea. Nothing is copied or changed: the NA
      Chaldea's servants stay exactly as they are, under the keys they always had.
    - The JP Chaldea has JP's data: every servant, Craft Essence, Command Code and Mystic Code JP has, in English where
-     Atlas Academy has it. It isn't synced to your account yet (the account holds the NA Chaldea), and NA's news
-     (events, banners, Coming to NA) isn't shown in it; those come in a later update.
+     Atlas Academy has it. Since 0.63.0 it syncs to the account in collections of its own (42-sync.js), and Home shows
+     JP's events, campaigns and banners (24-live-na.js, 33-home-board.js). Coming to NA isn't in it: JP has them all.
    - Start fresh in the JP Chaldea empties only the JP Chaldea. */
 const RG_WORD = {na: "NA", jp: "JP"};
 const rgRaw = (k) => { try { return RG.raw ? RG.raw.get(k) : localStorage.getItem(k); } catch (e) { return null; } };
@@ -61,7 +61,7 @@ const REDUCED = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motio
 (() => {
   const grid = document.querySelector("#view-settings .set-grid"); if (!grid) return;
   grid.insertAdjacentHTML("afterbegin", `<section class="set-card set-region" aria-labelledby="set-h-region"><h3 id="set-h-region">Region</h3>
-    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea in this browser. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small><small class="rg-counts"></small></div>
+    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea, and each syncs on its own when you're signed in. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small><small class="rg-counts"></small></div>
       <div class="set-c" data-set="region"><div class="seg set-seg" role="group" aria-label="Game region"><button type="button" data-action="rg-set" data-v="na">NA</button><button type="button" data-action="rg-set" data-v="jp">JP</button></div></div></div></section>`);
 })();
 

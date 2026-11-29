@@ -262,6 +262,39 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.63.0-beta: the Grand Graph, and JP's events and sync
+- Noyr (29 Nov 2026): merge the old 0.63.0 (two regions, part 2) and 0.64.0 (the Grand Graph) into one 0.63.0. 30 Nov: "Go", done unattended.
+- **Data** (`tools/fetch_jp.py`, `tools/gen_atlas.py --region jp`).
+  - `fetch_jp.py` also downloads `nice_grand_graph.json` into `data/atlas/jp/grand_graph.json.gz`.
+  - `atlas_jp.json` gets `GG`: one record per Grand slot, `{id, n, b, cls, lv, sk, hp, atk}`. `n` is the class, or "Extra 1" to "Extra 4"; `b` is its Grand Score board; `cls` is the page's classes it takes. Details with a `closedMessage` (Beasts: "can't be crowned") are left out. `lv`, `sk`, `hp` and `atk` are the requirements and the bonus (100, 10, +1,000, +1,000).
+  - Grand Score skills: `regainNp` values are in hundredths (×100); effects that are functions of their own (`confirmCommandFunction`, `treasureDeviceAfterFunctionMainOnly`, `shortenUserEquipSkill`, …) get `x: 1` and no values, so the board reads them as an effect of their own instead of "+0%".
+  - U-Olga Marie's `unBeastOlgaMarie` is the page's `UnBeast` class in JP.
+- **JP's caps** (`00-core.js`, `20-…`, `65-bond-calc.js`): `BOND_TOP` is 16 in JP, 15 in NA. Bond gems, the Max Bond milestone and the Bond calculator follow it. `bondPart` is scaled to `bondSum(BOND_TOP)`, which leaves NA's numbers as they were. In JP, `FOU_CAP` (what Raised counts) is 3,000.
+- **UnBeast** (JP only): `CLASSES`, `AFF_CLASSES`, abbreviation UBS, a colour, Beast's logo and mark, NP rate 0.8, a class background (calamity) and a card-frame slot. Affinities: it hits Berserker, Moon Cancer and Foreigner ×2 and Avenger ×0.5. Knights, Cavalry and Moon Cancer hit it ×0.5, Berserker ×1.5, and Avenger and Foreigner ×2.
+- **The Grand Graph** (`src/app/73-grand-graph.js`, `src/styles/48-grand-graph.css`).
+  - It shows only when JP's data has `GG`. Class Score gets a Class Score | Grand Graph switch (`.gg-mode`).
+  - **Slots:** eleven `.gg-slot` cards. The picker lists the servants of the slot's classes, ready or not (`ggReady`: Lv and the three skills, with what's missing).
+  - **State:** `spirit-origin-list:v1:grand`, the JP Chaldea's own key, `{s: {slotId: servantId}, battle}`. It syncs as `extras/grand` and never touches the servants.
+  - **Crowning:** Crown and Uncrown come with Undo toasts. A servant holds one slot at most.
+  - **Bonus:** `ggBonus` gives +1,000 ATK and HP. It's applied to the NP calculator's base ATK (`npcBaseAtk`) and to Battle's servant (`btFromServant`).
+  - **Grand battles** (`battle`): `ggMods` gives the card effectiveness from the slot's Grand Score board (Class Score's `csMods` on that board), and Battle starts the servant's NP at +50%.
+  - **Boards:** Grand Score boards join `CSB_BY` (`GSB`) and are drawn by Class Score's own `csBoardHTML`, with a "for <servant>" header. Materials counts their Stellar Crown Crystals (`csGrandBoards`).
+  - **Servant page and list:** a gold `.gg-badge`, the "+1,000 ATK and +1,000 HP" line and a Crown button when ready (`.gg-can`). Crowned rows get a small crown at the picture's corner (`.gg-mark`).
+- **JP's live updates** (`24-live-na.js`, `25-event-page.js`, `33-home-board.js`, `26`, `62`, `66`, `67`).
+  - `liveOn` no longer stops in JP. `live` (`spirit-origin-list:v1:live`) is the Chaldea's own key, so JP's summary never shows in NA.
+  - **Lists:** `LIVE_API` and `LIVE_DB` are the region's. `liveFile` asks for JP's `*_lang_en.json` lists (servants, Craft Essences, events, summons, items, Mystic Codes, `basic_svt`).
+  - **Event pages:** `nice/JP/{event,war,quest}/…?lang=en`. The wiki parts (Home's wiki headers, Latest NA update, the Event page's wiki tabs, NA's login bonuses and App Store notes) stay NA-only.
+  - **Cache:** `kv` (IndexedDB `fate-grand-index-cache`) prefixes the JP Chaldea's keys with `jp:`.
+  - **Board cards:** a JP event's card tries `static.atlasacademy.io/JP/Banner/event_war_<id>.png`. A picture that fails gives its place to the name (a capture `error` listener on `img[data-hb-ph]`).
+  - **Calendar:** files are `fgo-jp-events.ics` with `fgi-jp-…` ids.
+- **JP's sync** (`server/sync.js`, `42-sync.js`, `72-regions.js`).
+  - **Server:** `COLS` takes `jp:servants`, `jp:parties`, `jp:guests` and `jp:extras`. Friends' views and the activity feed read only the NA ones.
+  - **Client:** each Chaldea has its own sync state (`spirit-origin-list:v1:sync` is a Chaldea's own key). `syncChange` prefixes the open Chaldea's collections, and `syncPullAll` keeps only its own and strips the prefix (`syncOwn`), so the rest of sync works unchanged. The account's change numbers are shared, so each Chaldea skips the other's.
+  - **Start fresh:** signed in, Start fresh in either Chaldea empties that Chaldea's collections in the account first (`syncEmpty`).
+- Grand Score boards don't show "0 of 0 locks". The trait check, stage pictures, banners, story, the support picker and custom servants say the open Chaldea's data.
+- `tests/test_63_v063.py` (the Grand Graph, caps, UnBeast, JP's live updates from a stand-in Atlas Academy). `tests/api/test_api.py` and `test_hosted_ui.py` check the JP collections.
+- Not yet: the Grand card frame and its emblems. JP's story is 0.65.0.
+
 ## 0.62.1-beta: the favourite's gleam, on the letters
 - Noyr saw the colour sweep across the favourite's name go wrong. Two causes, both in `favShinePlace` (70-favourite.js):
   - The name's heading has `text-wrap: balance`; the light copy wrapped greedily, so on a name of two or three lines the copy's letters landed up to 140 px from the real ones. The copy now breaks where the name's own lines break (`favNameLines` reads each letter's box), with `white-space: pre`; a name that isn't plain text falls back to wrapping like the name.

@@ -4,6 +4,8 @@ import os
 # - UnBeast (JP): U-Olga Marie's own class, with its affinities.
 # - The Grand Graph (73-grand-graph.js): Class Score | Grand Graph; eleven slots; who can be crowned (Lv 100, skills
 #   10/10/10); +1,000 ATK and HP; the Grand Score boards; Grand battles in the calculators; Materials counts the crystals.
+# - JP's events, campaigns and banners in the JP Chaldea (live updates): JP's English lists, Event pages from nice/JP,
+#   a cache of its own; the NA Chaldea's untouched.
 import sys, json
 from playwright.sync_api import sync_playwright
 sp = sys.argv[1]; URL = os.environ.get("FGI_URL") or "file://" + sp
@@ -128,6 +130,67 @@ with sync_playwright() as p:
     s2 = next(s for s in json.loads(raw(q, KEY))["servants"] if s["id"] == "space-ishtar")
     check(f"the NA Chaldea stops at Bond 15 ({s2.get('bond')})", s2.get("bond") == 15)
     q.close()
+
+    # ---------- JP's events, campaigns and banners (live updates in the JP Chaldea), from a stand-in Atlas Academy ----------
+    import time
+    NOW = int(time.time()); D = 86400
+    IMG = "https://static.atlasacademy.io/JP/"
+    svts = [{"id": 100100, "collectionNo": 2, "name": "Altria Pendragon", "type": "normal", "flag": "normal", "className": "saber", "rarity": 5, "atkMax": 11221, "hpMax": 15150, "face": IMG + "Faces/f_1001000.png"},
+            {"id": 9990100, "collectionNo": 9001, "name": "Test JP Arrival", "type": "normal", "flag": "normal", "className": "caster", "rarity": 5, "atkMax": 11000, "hpMax": 15000, "face": IMG + "Faces/f_9990100.png"}]
+    ev = lambda i, t, n, s0, e0, a0=None: {"id": i, "type": t, "name": n, "noticeAt": a0 if a0 is not None else s0, "startedAt": s0, "endedAt": e0, "finishedAt": e0, "materialOpenedAt": e0, "warIds": []}
+    FILES = {"basic_servant_lang_en.json": svts, "basic_equip_lang_en.json": [], "nice_item_lang_en.json": [],
+             "basic_event_lang_en.json": [ev(80900, "eventQuest", "Test JP Festival", NOW - 2 * D, NOW + 5 * D, NOW - 3 * D), ev(80901, "eventQuest", "Test JP Coming Event", NOW + 3 * D, NOW + 10 * D, NOW - 3600),
+                                          ev(80902, "questCampaign", "AP Cost 1/2", NOW - D, NOW + 4 * D)],
+             "nice_gacha_lang_en.json": [{"id": 501, "name": "Test JP Pickup Summon", "type": "payGacha", "openedAt": NOW - D, "closedAt": NOW + 6 * D, "gachaSubs": [], "featuredSvtIds": [9990100]}]}
+    NICE = {"80900": {"id": 80900, "type": "eventQuest", "name": "Test JP Festival", "detail": "", "startedAt": NOW - 2 * D, "endedAt": NOW + 5 * D, "banner": IMG + "Banner/event_war_80900.png",
+                      "warIds": [], "shop": [], "missions": [], "rewards": [], "pointGroups": [], "lotteries": [], "svts": []}}
+    hits, wiki = [], []
+    def atlas(r):
+        u = r.request.url; hits.append(u); name = u.split("?")[0].rsplit("/", 1)[-1]
+        cors = {"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}
+        if "/export/JP/" in u:
+            body = {"hash": "jp1", "timestamp": NOW - 3600} if name == "info.json" else FILES.get(name)
+        elif "/nice/JP/event/" in u and "lang=en" in u: body = NICE.get(name)
+        else: body = None
+        if body is None: return r.fulfill(status=404, body="{}", headers=cors)
+        r.fulfill(status=200, body=json.dumps(body), headers=cors)
+    def pic(r):
+        if "event_war_80901" in r.request.url: return r.fulfill(status=404, body="")
+        r.fulfill(path=f"{sp}/ph_face.png", content_type="image/png")
+    c2 = b.new_context(viewport={"width": 1360, "height": 900})
+    c2.add_init_script(INIT)
+    c2.route("https://**", lambda r: r.abort())
+    c2.route("https://api.atlasacademy.io/**", atlas); c2.route("https://static.atlasacademy.io/**", pic)
+    c2.route("https://fategrandorder.fandom.com/**", lambda r: (wiki.append(r.request.url), r.abort()))
+    h = c2.new_page(); h.on("pageerror", lambda e: errs.append(str(e)))
+    h.goto(SEEDED + "#home"); h.wait_for_timeout(400)
+    h.evaluate(f"localStorage.setItem('{KEY}:region', 'jp'); localStorage['{KEY}:jp'] = {json.dumps(json.dumps(jp))}; localStorage['{KEY}:jp:live'] = JSON.stringify({{on: true}});")
+    h.reload(); ready(h, 3500)
+    board = h.locator("#home .hb-events").inner_text()
+    check(f"Home's board: JP's events from JP's data ({board[:120]!r})", h.locator("#home .hb-events .hb-h small").first.text_content() == "JP" and "Test JP Festival" in board and "Test JP Coming Event" in board)
+    arts = h.evaluate("[...document.querySelectorAll('#home .hb-ev')].map((c) => [c.querySelector('.hb-n').textContent, (c.querySelector('.hb-art img') || {}).src || '', !!c.querySelector('.hb-ph')])")
+    check(f"a JP event's card tries the game's banner; a missing one shows the name ({arts})", any(a0[0] == "Test JP Festival" and a0[1].endswith("event_war_80900.png") for a0 in arts)
+          and any(a0[0] == "Test JP Coming Event" and a0[2] for a0 in arts))
+    camps = h.locator("#home .hb-camps").inner_text()
+    check(f"and JP's summoning campaigns ({camps[:90]!r})", "Test JP Pickup Summon" in camps)
+    lv = h.locator("#home .hm-b-live").inner_text()
+    check(f"On JP now: campaigns and the newest servants, the new one marked ({lv[:100]!r})", "On JP now" in lv and "AP Cost 1/2" in lv and h.locator("#home .hm-b-live .lv-new").count() >= 1)
+    check("the calendar works for JP's too", h.locator("#home .hb-events .cal-btn").count() == 1)
+    got = [u for u in hits if "/export/" in u]
+    check(f"from JP's English lists, never NA's ({sorted(set(u.rsplit('/', 1)[-1] for u in got))})", got and all("/export/JP/" in u for u in got)
+          and all(u.endswith("_lang_en.json") or u.endswith("info.json") for u in got))
+    # its Event page
+    h.click('#home .hb-ev [data-ev="80900"]'); h.wait_for_timeout(1500)
+    check(f"the Event page: JP's, from nice/JP with lang=en ({h.locator('#event .ev-kick').text_content() if h.locator('#event .ev-kick').count() else ''})",
+          h.locator("#event .ev-kick").text_content() == "JP event" and h.locator('#event a[href="https://apps.atlasacademy.io/db/JP/event/80900"]').count() == 1
+          and any("/nice/JP/event/80900?lang=en" in u for u in hits))
+    check(f"no NA wiki for JP's events ({len(wiki)})", not wiki)
+    keys = h.evaluate("""new Promise((res) => { const r = indexedDB.open("fate-grand-index-cache", 1); r.onsuccess = () => { const t = r.result.transaction("kv", "readonly").objectStore("kv").getAllKeys(); t.onsuccess = () => res(t.result.map(String)); }; r.onerror = () => res([]); })""")
+    check(f"JP's cache keys of its own ({sorted(keys)[:6]})", "jp:names" in keys and "jp:ev:80900" in keys and "names" not in keys and "ev:80900" not in keys)
+    check("the NA Chaldea's live updates weren't touched", raw(h, KEY + ":live") is None and "jp1" in (raw(h, KEY + ":jp:live") or ""))
+    h.evaluate("location.hash = '#home'"); h.wait_for_timeout(600)
+    h.screenshot(path=f"{sp}/out/v63-jp-home.png")
+    h.close()
     check(f"no page errors ({errs[:2]})", not errs)
     b.close()
 

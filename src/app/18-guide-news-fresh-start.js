@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.62.1-beta";
+const APP_VER = "0.63.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,16 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.63.0-beta", d: "30 Nov 2026", t: "The Grand Graph, and JP's events and sync", i: [
+    "<b>Grand Graph:</b> in the JP Chaldea, Class Score has a second view with the game's eleven Grand slots, one for each of the seven classes and four for the Extra classes. A servant at Lv 100 with skills 10/10/10 can be crowned, and the slot says what the others still need. You can undo a crowning right after.",
+    "A Grand Servant gets +1,000 ATK and +1,000 HP wherever the page counts their stats, and a crown on their page and in your list.",
+    "Each slot has its <b>Grand Score</b> board, drawn the way Class Score's are. The Stellar Crown Crystals the boards cost are on Materials. With <b>Grand battles</b> on, the NP calculator and Battle add the board of the servant's slot and start their NP gauge at 50%.",
+    "<b>JP's events on Home:</b> with live updates on, the JP Chaldea shows JP's events, summoning campaigns, other campaigns and newest servants, from Atlas Academy's JP data in English. Event pages, the calendar, the banner simulator and the Saint Quartz planner use them too. A JP event's card shows the game's own banner where there is one.",
+    "<b>Sync:</b> signed in, the JP Chaldea now syncs to your account too, kept apart from your NA Chaldea. The first time, an account with no JP Chaldea gets this browser's, and when both have one you choose which to keep.",
+    "<b>JP's limits:</b> in the JP Chaldea, Bond goes up to 16 and the Raised ranking counts Fou up to 3,000. NA keeps 15 and 2,000.",
+    "<b>UnBeast:</b> U-Olga Marie is an UnBeast, a class of its own with its own affinities, in the JP Chaldea.",
+    "Grand Score boards don't say \"0 of 0 locks\" any more, and the JP Chaldea's messages name JP's data where they used to say NA's."
+  ]},
   {v: "0.62.1-beta", d: "29 Nov 2026", t: "The favourite's name gleams on the letters", i: [
     "The gleam that sweeps across your favourite's name now lies exactly on its letters. On a name that takes two or three lines (Mysterious Heroine X Alter, say), the light was wrapping its lines differently from the name and landed beside the letters.",
     "The light also reaches the tops and tails of tall letters now (k, h, y, g), where it used to stop short."

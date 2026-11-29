@@ -39,6 +39,8 @@ const CB_THEME = {
   "Alter Ego": {k: "datasea", c: ["#44dbff", "#0a2733", "#d6fbff"]}, Foreigner: {k: "void", c: ["#40e2ca", "#071d22", "#cbaaff"]},
   Pretender: {k: "net", c: ["#5ee9a4", "#0c2a1c", "#e8ffd6"]}, Shielder: {k: "hex", c: ["#6eaaff", "#101c38", "#e6efff"]},
   Beast: {k: "calamity", c: ["#ff5cb6", "#2a0518", "#ffd36a"]},
+  // (0.63.0: UnBeast, JP's: Beast's storm in moonlight)
+  UnBeast: {k: "calamity", c: ["#b8c4ff", "#0c0e24", "#f2f4ff"]},
   Draco: {k: "draco", c: ["#e8223f", "#2a0308", "#f6c75c"], sig: 0.55}, Speresh: {k: "speresh", c: ["#ff52a0", "#120428", "#a2eaff"], sig: 0.5}
 };
 const cbKey = (s) => !s ? "" : s.cls === "Beast" && /draco|sodom/i.test(s.name || "") ? "Draco" : s.cls === "Beast" && /space ereshkigal|speresh/i.test(s.name || "") ? "Speresh" : CB_THEME[s.cls] ? s.cls : "";

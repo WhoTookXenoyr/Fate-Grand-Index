@@ -105,7 +105,7 @@ smCardHTML = function (x, i) {
 };
 const smPullItem22 = smPullItem;
 smPullItem = function (x) {
-  if (x.k === "s" && x.pc && !ATLAS_BY_NO.has(x.pc) && x.nn) return {_item: true, k: "s", r: x.r, name: x.nn, sub: "New on NA", art: x.nf || "", logo: "", mark: ""};
+  if (x.k === "s" && x.pc && !ATLAS_BY_NO.has(x.pc) && x.nn) return {_item: true, k: "s", r: x.r, name: x.nn, sub: "New on " + RGN, art: x.nf || "", logo: "", mark: ""};
   return smPullItem22(x);
 };
 const smSetupHTML22 = smSetupHTML;
@@ -117,7 +117,7 @@ smSetupHTML = function () {
     const each = (ce ? SM_CE_FEAT[r] : SM_FEAT[r]) / f.length;
     return `<li><span class="smb-k">★${r} ${ce ? "Craft Essence" : "servant"}${f.length > 1 ? "s" : ""} <small>${smPct(each)} each summon${f.length > 1 ? " each" : ""}</small></span><span class="lv-faces">${f.map((x) => liveFace(x, true)).join("")}</span></li>`;
   }).join("")).join("");
-  return `<section class="d-sec smb sm-setup sm-ban"><h3>Banner <small>from NA</small></h3>
+  return `<section class="d-sec smb sm-setup sm-ban"><h3>Banner <small>from ${RGN}</small></h3>
     <p class="smb-n"><b>${esc(b.n)}</b><small>${b.e ? (b.e > now ? "closes " + esc(liveWhen(b.e)) : "closed " + esc(liveWhen(b.e))) : ""}</small></p>
     <ul class="smb-ft">${rows}</ul>
     <p class="sms-note">One rate-up at a rarity gets 0.8% (★5), 1.5% (★4) or 4% (★3) for servants and 2.8% / 4% / 8% for Craft Essences, from the <a href="https://fategrandorder.fandom.com/wiki/Summoning" target="_blank" rel="noopener">wiki's Summoning page ↗</a>. Two or more at one rarity share it evenly here; the wiki doesn't say how the game splits it. ${banFt(5, false).length > 1 ? "With two or more featured ★5 servants the " + SM_PITY + "-summon guarantee isn't simulated." : banFt(5, false).length ? "The " + SM_PITY + "-summon guarantee is on." : ""} Everyone else who can answer: ${SM.pool === "all" ? "every NA servant" : "your list"}.</p>
@@ -125,7 +125,7 @@ smSetupHTML = function () {
   </section>`;
 };
 function banSimulate(id) {
-  const b = live.data && (live.data.ba || []).find((x) => x.id === Number(id)); if (!b) { toast("That banner isn't in NA's data any more."); return; }
+  const b = live.data && (live.data.ba || []).find((x) => x.id === Number(id)); if (!b) { toast("That banner isn't in " + RGN + "'s data any more."); return; }
   const before = JSON.parse(JSON.stringify(SM));
   if (!SM.ban) SM.banPrev = {f5: SM.f5, f4: SM.f4, f3: SM.f3};
   SM.ban = {id: b.id, n: liveText(b.n), s: b.s, e: b.e, ft: b.ft.map((x) => Object.assign({}, x))};

@@ -108,13 +108,13 @@ function qpHTML() {
   return `<section class="d-sec smb qp" aria-labelledby="qp-h"><h3 id="qp-h">Saint Quartz planner <small>how much you'll have, and your chance</small></h3>
     <div class="qp-in">${nf("sq", "Saint Quartz now", "0", true)}${nf("tix", "Summon tickets now", "0")}${nf("week", "Saint Quartz you get a week", "your guess")}${nf("extra", "Extra before then (events)", "0")}</div>
     <div class="qp-in">
-      <label class="qp-f wide"><span>Saving for</span><select data-qp="t">${bans.length ? `<optgroup label="NA summoning campaigns">${bans.map(opt).join("")}</optgroup>` : ""}${ups.length ? `<optgroup label="Coming to NA">${ups.map(opt).join("")}</optgroup>` : ""}<option value="d"${cur === "d" ? " selected" : ""}>A day I pick</option></select></label>
+      <label class="qp-f wide"><span>Saving for</span><select data-qp="t">${bans.length ? `<optgroup label="${RGN} summoning campaigns">${bans.map(opt).join("")}</optgroup>` : ""}${ups.length ? `<optgroup label="Coming to NA">${ups.map(opt).join("")}</optgroup>` : ""}<option value="d"${cur === "d" ? " selected" : ""}>A day I pick</option></select></label>
       ${cur === "d" ? `<label class="qp-f"><span>The day</span><input type="date" data-qp="date" value="${esc(st.date || "")}"></label>` : ft.length > 1 ? `<label class="qp-f"><span>Who you want</span><select data-qp="who">${ft.slice().sort((a, b) => b.r - a.r).map((x) => `<option value="${esc(String(x.no || x.n))}"${String(x.no || x.n) === String(st.who) ? " selected" : ""}>${esc(x.n)} (★${x.r})</option>`).join("")}</select></label>` : ""}
       ${cur === "d" ? `<label class="qp-f"><span>Rarity</span><select data-qp="r">${[5, 4, 3].map((r) => `<option value="${r}"${(num(st.r) || 5) === r ? " selected" : ""}>★${r} rate-up</option>`).join("")}</select></label>` : ""}
       <label class="qp-f"><span>Copies</span><select data-qp="copies">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}"${(qpN(st.copies) || 1) === n ? " selected" : ""}>${n === 1 ? "1 (NP1)" : n + " (NP" + n + ")"}</option>`).join("")}</select></label>
     </div>
     <div class="qp-out" data-qp-out aria-live="polite">${qpOutHTML()}</div>
-    <p class="sms-note">${bans.length ? "Banners come from NA's data and the wiki" : typeof liveOn === "function" && !liveOn() ? "Turn on live updates to plan for NA's banners" : "NA's banners show here once they're announced"}; Coming to NA dates are expected ones until NA announces them. 11 summons for 30 Saint Quartz.</p></section>`;
+    <p class="sms-note">${bans.length ? (RG.id === "na" ? "Banners come from NA's data and the wiki" : "Banners come from JP's data") : typeof liveOn === "function" && !liveOn() ? `Turn on live updates to plan for ${RGN}'s banners` : `${RGN}'s banners show here once they're announced`}${RG.id === "na" ? "; Coming to NA dates are expected ones until NA announces them" : ""}. 11 summons for 30 Saint Quartz.</p></section>`;
 }
 const renderSummon66 = renderSummon;
 renderSummon = function () {

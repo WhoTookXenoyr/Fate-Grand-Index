@@ -83,13 +83,15 @@ async function hbLoad(force) {
   if (!HB.wiki) { const c = await kv.get("hb:wiki"); if (c && c.v === HB_V) HB.wiki = c; }
   if (!HB.app) { const c = await kv.get("hb:app"); if (c && c.v === HB_V) HB.app = c; }
   const old = (x) => !x || Date.now() - x.at > HB_FRESH;
-  if (!liveOn() || (!force && !old(HB.wiki) && !old(HB.app))) { hbPaint(); return; }
+  if (!liveOn() || (!force && (RG.id !== "na" || !old(HB.wiki)) && !old(HB.app))) { hbPaint(); return; }
   HB.busy = true; HB.err = ""; hbPaint();
   try {
-    const [w, a] = await Promise.all([force || old(HB.wiki) ? hbWikiLoad().catch(() => null) : null, force || old(HB.app) ? hbAppLoad().catch(() => null) : null]);
+    // (0.63.0: the wiki's Current and Upcoming Event (US) pages are NA's; the JP Chaldea's board is Atlas Academy's JP data alone)
+    const wk = RG.id === "na";
+    const [w, a] = await Promise.all([wk && (force || old(HB.wiki)) ? hbWikiLoad().catch(() => null) : null, force || old(HB.app) ? hbAppLoad().catch(() => null) : null]);
     if (w) { HB.wiki = w; await kv.set("hb:wiki", w); }
     if (a) { HB.app = a; await kv.set("hb:app", a); }
-    if (!w && (force || !HB.wiki)) HB.err = navigator.onLine === false ? "You're offline." : "The wiki didn't answer.";
+    if (wk && !w && (force || !HB.wiki)) HB.err = navigator.onLine === false ? "You're offline." : "The wiki didn't answer.";
   } finally { HB.busy = false; hbPaint(); }
 }
 
@@ -119,7 +121,8 @@ function hbEvents() {
     if (!m) EV_WIKI_EVS.set(id, {t: w.t, n: w.n, s: w.s, e: w.e, img: w.url || "", req: w.req, story: w.story, pick: w.pick});
     out.push({n: w.n, s: w.s || (m && m.s), e: w.e || (m && m.e), img: w.url, req: w.req, story: w.story, pick: w.pick, wiki: w.t, id: id, own: !m});
   });
-  at.forEach((x) => { if (!used.has(x.id) && !/^(recollection quest|.*download.*campaign)$/i.test(x.n)) out.push({n: x.n, s: x.s, e: x.e, img: "", req: "", story: "", pick: [], wiki: "", id: x.id}); });
+  // (0.63.0: JP's events have no wiki header, so their card tries the game's own event banner; a missing one becomes the name)
+  at.forEach((x) => { if (!used.has(x.id) && !/^(recollection quest|.*download.*campaign)$/i.test(x.n)) out.push({n: x.n, s: x.s, e: x.e, img: RG.id === "jp" && x.id > 0 ? "https://static.atlasacademy.io/JP/Banner/event_war_" + x.id + ".png" : "", req: "", story: "", pick: [], wiki: "", id: x.id}); });
   const cur = out.filter((x) => x.s <= now).sort((a, b) => a.e - b.e), up = out.filter((x) => x.s > now).sort((a, b) => a.s - b.s);
   return {cur: cur, up: up};
 }
@@ -160,7 +163,7 @@ function hbCard(x, up, i) {
   const open = x.id ? `data-action="ev-open" data-ev="${x.id}"` : "";
   return `<article class="hb-ev${up ? " up" : " now"}${soon ? " soon" : ""}${x.img ? "" : " noimg"}" style="--i:${i};--p:${p.toFixed(3)}">
     <button type="button" class="hb-hit" ${open} aria-label="${esc(x.n)}${x.id ? ": open the Event page" : ""}"${open ? "" : " disabled"}>
-      <span class="hb-art">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async">` : `<span class="hb-ph" aria-hidden="true">${esc(x.n)}</span>`}<i class="hb-shine" aria-hidden="true"></i>
+      <span class="hb-art">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" data-hb-ph="${esc(x.n)}">` : `<span class="hb-ph" aria-hidden="true">${esc(x.n)}</span>`}<i class="hb-shine" aria-hidden="true"></i>
         <span class="hb-badge">${up ? (soon ? "Soon" : "Upcoming") : "<b class=\"hb-dot\"></b>Now on"}</span></span>
       <span class="hb-body"><b class="hb-n">${esc(x.n)}</b>
         <span class="hb-when"><time>${esc(hbWhen(x.s, true))}</time> → <time>${esc(hbWhen(x.e, true))}</time></span>
@@ -173,26 +176,25 @@ function hbCard(x, up, i) {
   </article>`;
 }
 function hbBoardHTML() {
-  if (RG.id !== "na") return `<section class="hb-events off"><h3 class="hb-h">Events</h3><p class="tr-none">JP's events and summoning campaigns come in a later update. Your NA Chaldea shows NA's.</p></section>`;
-  if (!liveOn()) return `<section class="hb-events off"><h3 class="hb-h">Events</h3><p class="tr-none">Turn on live updates to see NA's events, upcoming events and summoning campaigns here.</p><div><button type="button" class="btn sm" data-action="live-on">Turn on live updates</button></div></section>`;
+  if (!liveOn()) return `<section class="hb-events off"><h3 class="hb-h">Events</h3><p class="tr-none">Turn on live updates to see ${RGN}'s events, upcoming events and summoning campaigns here.</p><div><button type="button" class="btn sm" data-action="live-on">Turn on live updates</button></div></section>`;
   const evs = hbEvents(), camps = hbCampaigns(evs), now = Date.now() / 1000;
   const empty = (t) => `<p class="tr-none hb-empty">${t}</p>`;
-  const wait = HB.busy && !HB.wiki ? "Getting the events from the wiki…" : "";
+  const wait = HB.busy && !HB.wiki && RG.id === "na" ? "Getting the events from the wiki…" : !live.data && liveBusy ? "Getting the events from Atlas Academy…" : "";
   // featured servants open in Past Chaldea (or on Atlas Academy when they're new on NA)
   const cface = (x) => x.no && x.f ? liveFace(Object.assign({r: 0}, x), true) : hbFace(x);
   const camp = (b) => `<li class="hb-camp${b.s > now ? " up" : ""}"><span class="hb-cf">${b.ft.slice(0, 4).map(cface).join("") || `<i class="hb-noface">?</i>`}</span>
       <span class="hb-cm"><b>${esc(liveText(b.n))}</b><span class="hb-ctag ${b.ev ? "ev" : "oth"}">${b.ev ? "Event campaign" : "Other campaign"}</span><small>${b.s > now ? "starts in " : "ends in "}<b data-hb-t="${b.s > now ? b.s : b.e}">${esc(hbLeft(b.s > now ? b.s : b.e))}</b>${b.src === "wiki" ? " · announced on the wiki" : ""}</small></span>
       ${b.id && b.e > now && b.ft.some((x) => x.no && !x.ce) ? `<button type="button" class="btn sm ghost" data-action="ev-sim" data-g="${b.id}">Simulate</button>` : ""}</li>`;
   return `<section class="hb-events" aria-label="Events">
-    <div class="hb-hrow"><h3 class="hb-h">Events <small>NA</small></h3>${HB.err ? `<span class="hb-err">${esc(HB.err)}</span>` : ""}</div>
+    <div class="hb-hrow"><h3 class="hb-h">Events <small>${RGN}</small></h3>${HB.err ? `<span class="hb-err">${esc(HB.err)}</span>` : ""}</div>
     <h4 class="hb-sub">Now on</h4>
     <div class="hb-grid">${evs.cur.map((x, i) => hbCard(x, false, i)).join("") || empty(wait || "No event running right now.")}</div>
     <h4 class="hb-sub">Coming up</h4>
-    <div class="hb-grid up">${evs.up.map((x, i) => hbCard(x, true, i)).join("") || empty(wait || "Nothing announced for NA yet.")}</div>
+    <div class="hb-grid up">${evs.up.map((x, i) => hbCard(x, true, i)).join("") || empty(wait || "Nothing announced for " + RGN + " yet.")}</div>
   </section>
   <section class="hb-camps" aria-label="Summoning campaigns">
     <h3 class="hb-h">Summoning campaigns <small>now and coming</small></h3>
-    ${camps.length ? `<ul class="hb-clist">${camps.map(camp).join("")}</ul>` : empty(live.data ? "No limited summoning campaign right now." : "Waiting for NA's data…")}
+    ${camps.length ? `<ul class="hb-clist">${camps.map(camp).join("")}</ul>` : empty(live.data ? "No limited summoning campaign right now." : "Waiting for " + RGN + "'s data…")}
   </section>`;
 }
 function hbClockHTML() {
@@ -203,13 +205,13 @@ function hbClockHTML() {
 }
 function hbVersionHTML() {
   const a = HB.app, dv = /@(\d+)/.exec(live.ver || ""), row = (k, t) => { const x = a && a[k]; return `<div><dt>${t}</dt><dd>${x ? `<b>${esc(x.v)}</b><small>since ${esc(hbDate(x.at))}</small>` : `<b>—</b>`}</dd></div>`; };
-  const notes = a && a.na && a.na.notes ? a.na.notes.replace(/^\s*\[?ver[\d.]+\]?\s*update contents\s*/i, "").replace(/thank you for (playing|your continuous support)[^.]*\.\s*/gi, "").trim() : "";
+  const notes = RG.id === "na" && a && a.na && a.na.notes ? a.na.notes.replace(/^\s*\[?ver[\d.]+\]?\s*update contents\s*/i, "").replace(/thank you for (playing|your continuous support)[^.]*\.\s*/gi, "").trim() : "";
   return `<section class="hb-side-b hb-ver"><h3 class="hb-h">Game version</h3>
     ${liveOn() ? `<dl>${row("na", "NA")}${row("jp", "JP")}</dl>${notes ? `<details class="hb-notes"><summary>What NA's update changed</summary><p>${esc(notes).replace(/\n+/g, "<br>")}</p></details>` : ""}
-    ${dv ? `<p class="hb-small">NA's game data last changed ${esc(hbWhen(+dv[1], true))} (Atlas Academy).</p>` : ""}<p class="hb-small">From the App Store.</p>` : `<p class="tr-none">Shown with live updates on.</p>`}</section>`;
+    ${dv ? `<p class="hb-small">${RGN}'s game data last changed ${esc(hbWhen(+dv[1], true))} (Atlas Academy).</p>` : ""}<p class="hb-small">From the App Store.</p>` : `<p class="tr-none">Shown with live updates on.</p>`}</section>`;
 }
 function hbUpdatesHTML() {
-  const u = HB.wiki && HB.wiki.upd; if (!liveOn()) return "";
+  const u = HB.wiki && HB.wiki.upd; if (!liveOn() || RG.id !== "na") return "";
   if (!u) return `<section class="hb-side-b hb-upd"><h3 class="hb-h">Latest NA update</h3><p class="tr-none">${HB.busy ? "Loading…" : "Not loaded yet."}</p></section>`;
   const sv = (x) => { const a = hbAtlas(x.n); return `<li>${a && ATLAS_BY_NO.has(a.no) ? `<button type="button" class="hb-u" data-action="pc-open" data-no="${a.no}">${hbFace({no: a.no, n: a.n})}<span>${esc(a.n)}</span>${x.k ? `<i>${esc(x.k)}</i>` : ""}</button>` : `<span class="hb-u">${hbFace({n: x.n})}<span>${esc(x.n)}</span>${x.k ? `<i>${esc(x.k)}</i>` : ""}</span>`}</li>`; };
   const ce = (x) => { const c = CE_BY_NO.get(x.no); return `<li>${c ? `<button type="button" class="hb-u" data-action="ce-open" data-no="${c.no}"><img src="${esc(ceFace(c))}" alt="" loading="lazy"><span>${esc(c.n)}</span></button>` : `<span class="hb-u"><i class="hb-noface">CE</i><span>${esc(x.n)}</span></span>`}</li>`; };
@@ -251,6 +253,12 @@ function hbClock() {
   hbClock.done = true;
 }
 setInterval(hbClock, 1000);
+// a banner picture that can't be loaded gives its place to the event's name (0.63.0)
+document.addEventListener("error", (e) => {
+  const t = e.target; if (!t || t.tagName !== "IMG" || !t.dataset || t.dataset.hbPh == null) return;
+  const ph = document.createElement("span"); ph.className = "hb-ph"; ph.setAttribute("aria-hidden", "true"); ph.textContent = t.dataset.hbPh;
+  const card = t.closest(".hb-ev"); if (card) card.classList.add("noimg"); t.replaceWith(ph);
+}, true);
 const renderHome24b = renderHome;
 renderHome = function () {
   const r = renderHome24b.apply(this, arguments);

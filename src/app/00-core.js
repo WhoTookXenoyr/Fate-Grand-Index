@@ -4,9 +4,13 @@
 // 0.62.0: the Chaldea this page opened (src/boot.js picked it before this ran): RG.id "na" or "jp"; RGN, its name in
 // the page's words ("NA", "JP"); RG.data, JP's data in the JP Chaldea (it stands in for ATLAS_* in 14-past-chaldea.js)
 const RGN = RG.id === "jp" ? "JP" : "NA";
+// 0.63.0: what the region allows. JP: Bond up to 16 (Aug 2026) and Fou up to 3,000 on HP and ATK (Aug 2026); NA: 15 and 2,000
+const BOND_TOP = RG.id === "jp" ? 16 : 15;
 const CAPS = {1: 60, 2: 65, 3: 70, 4: 80, 5: 90};
 const CLASSES = ["Saber","Archer","Lancer","Rider","Caster","Assassin","Berserker","Ruler","Avenger","Moon Cancer","Alter Ego","Foreigner","Pretender","Shielder","Beast"];
-const ABBR = {Saber:"SAB",Archer:"ARC",Lancer:"LAN",Rider:"RID",Caster:"CAS",Assassin:"ASN",Berserker:"BER",Ruler:"RUL",Avenger:"AVG","Moon Cancer":"MCN","Alter Ego":"AEG",Foreigner:"FOR",Pretender:"PRT",Shielder:"SHI",Beast:"BST"};
+// (0.63.0: JP's UnBeast, U-Olga Marie's class, is a class of its own in the JP Chaldea)
+if (RG.id === "jp") CLASSES.push("UnBeast");
+const ABBR = {UnBeast:"UBS",Saber:"SAB",Archer:"ARC",Lancer:"LAN",Rider:"RID",Caster:"CAS",Assassin:"ASN",Berserker:"BER",Ruler:"RUL",Avenger:"AVG","Moon Cancer":"MCN","Alter Ego":"AEG",Foreigner:"FOR",Pretender:"PRT",Shielder:"SHI",Beast:"BST"};
 const CARDS = ["Buster","Arts","Quick"];
 const TARGETS = ["Single Target","AoE","Support"];
 const ROLES = ["Main DPS","Sub DPS","NP Battery","Buffer","Debuffer","Healer","Tank","Farmer","Hybrid"];
@@ -404,7 +408,7 @@ async function useNaArt(id, slot) {
   if (!s || !u || artOf(s, slot) || S.readOnly) return;
   s.art = Object.assign({}, s.art || {}, {[slot]: u}); if (!artOf(s, s.artStage)) s.artStage = slot;
   S.viewStage[id] = slot;
-  if (await saveNow("servants", s)) { renderList(); renderDossier(); renderParties(); toast(slotLabel(s, slot) + " picture is back from NA's data."); }
+  if (await saveNow("servants", s)) { renderList(); renderDossier(); renderParties(); toast(slotLabel(s, slot) + " picture is back from " + RGN + "'s data."); }
 }
 
 function artHTML(s) {
@@ -514,7 +518,7 @@ function toneOf(hex, L, dark, vivid) {
 }
 function vividHex(hex) { const hsl = rgbToHsl(hexToRgb(hex)); return toHex(hslToRgb(hsl[0], hsl[1] < 0.06 ? hsl[1] : clamp(hsl[1] * 1.5 + 0.15, 0, 1), clamp(hsl[2], 0.26, 0.66))); }
 // Extra classes get a signature accent, richer colours and harder-hitting effects
-const EXTRA_ACC = {Ruler: [255, 200, 70], Avenger: [228, 32, 62], "Moon Cancer": [236, 80, 204], "Alter Ego": [64, 222, 255], Foreigner: [70, 230, 210], Pretender: [92, 232, 160], Shielder: [104, 160, 255], Beast: [255, 120, 200]};
+const EXTRA_ACC = {Ruler: [255, 200, 70], Avenger: [228, 32, 62], "Moon Cancer": [236, 80, 204], "Alter Ego": [64, 222, 255], Foreigner: [70, 230, 210], Pretender: [92, 232, 160], Shielder: [104, 160, 255], Beast: [255, 120, 200], UnBeast: [176, 196, 255]};
 const PAGE_L = {light: [0.80, 0.72, 0.86], dark: [0.21, 0.15, 0.27]};
 const PAGE_LX = {light: [0.77, 0.70, 0.83], dark: [0.24, 0.16, 0.30]};
 let curPal = DEFAULT_PAL, curExtra = null;
@@ -586,7 +590,7 @@ function setClassWord(s, x) {
 }
 
 /* one engine, two canvases: the banner behind the art and the whole page behind everything */
-const KIND = {Saber: "slash", Archer: "rain", Lancer: "volley", Rider: "charge", Caster: "circle", Assassin: "shade", Berserker: "pulse", Ruler: "beams", Avenger: "embers", "Moon Cancer": "moon", "Alter Ego": "glitch", Foreigner: "abyss", Pretender: "petals", Shielder: "hex", Beast: "rainbow"};
+const KIND = {Saber: "slash", Archer: "rain", Lancer: "volley", Rider: "charge", Caster: "circle", Assassin: "shade", Berserker: "pulse", Ruler: "beams", Avenger: "embers", "Moon Cancer": "moon", "Alter Ego": "glitch", Foreigner: "abyss", Pretender: "petals", Shielder: "hex", Beast: "rainbow", UnBeast: "rainbow"};
 const STAR_COL = {5: [255, 196, 40], 4: [230, 208, 162], 3: [214, 156, 98], 2: [196, 196, 196], 1: [196, 196, 196]};
 const FOR_COL = {dark: [[80, 232, 214], [160, 112, 255], [255, 132, 206]], light: [[0, 138, 130], [104, 58, 214], [190, 50, 136]]};
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -596,6 +600,7 @@ const SCENE = fxNew(false), PAGE = fxNew(true);
 const GRAIL_IMG = new Image(); GRAIL_IMG.src = "@@asset:grail.webp@@";
 const CLASS_LOGO = {"Saber": "@@asset:class-logo-saber.webp@@", "Archer": "@@asset:class-logo-archer.webp@@", "Lancer": "@@asset:class-logo-lancer.webp@@", "Rider": "@@asset:class-logo-rider.webp@@", "Caster": "@@asset:class-logo-caster.webp@@", "Assassin": "@@asset:class-logo-assassin.webp@@", "Berserker": "@@asset:class-logo-berserker.webp@@", "Ruler": "@@asset:class-logo-ruler.webp@@", "Avenger": "@@asset:class-logo-avenger.webp@@", "Moon Cancer": "@@asset:class-logo-moon-cancer.webp@@", "Alter Ego": "@@asset:class-logo-alter-ego.webp@@", "Foreigner": "@@asset:class-logo-foreigner.webp@@", "Pretender": "@@asset:class-logo-pretender.webp@@", "Shielder": "@@asset:class-logo-shielder.webp@@", "Beast": "@@asset:class-logo-beast.webp@@"};
 const CLASS_MARK = {"Saber": "@@asset:class-mark-saber.webp@@", "Archer": "@@asset:class-mark-archer.webp@@", "Lancer": "@@asset:class-mark-lancer.webp@@", "Rider": "@@asset:class-mark-rider.webp@@", "Caster": "@@asset:class-mark-caster.webp@@", "Assassin": "@@asset:class-mark-assassin.webp@@", "Berserker": "@@asset:class-mark-berserker.webp@@", "Ruler": "@@asset:class-mark-ruler.webp@@", "Avenger": "@@asset:class-mark-avenger.webp@@", "Moon Cancer": "@@asset:class-mark-moon-cancer.webp@@", "Alter Ego": "@@asset:class-mark-alter-ego.webp@@", "Foreigner": "@@asset:class-mark-foreigner.webp@@", "Pretender": "@@asset:class-mark-pretender.webp@@", "Shielder": "@@asset:class-mark-shielder.webp@@", "Beast": "@@asset:class-mark-beast.webp@@"};
+CLASS_LOGO.UnBeast = CLASS_LOGO.Beast; CLASS_MARK.UnBeast = CLASS_MARK.Beast; // (0.63.0: Beast's emblem until the page has UnBeast's own)
 const CARD_IMG = {"Quick": "@@asset:card-quick.webp@@", "Arts": "@@asset:card-arts.webp@@", "Buster": "@@asset:card-buster.webp@@"};
 let fxRaf = 0;
 
@@ -1009,7 +1014,7 @@ const RM_KEY = "spirit-origin-list:v1:rankMode";
 function rankMode() { try { return localStorage.getItem(RM_KEY) === "power" ? "power" : "raised"; } catch (e) { return "raised"; } }
 function setRankMode(m) { try { if (m === "power") localStorage.setItem(RM_KEY, "power"); else localStorage.removeItem(RM_KEY); } catch (e) {} }
 const RANK_NAME = {raised: "Raised", power: "Power"};
-const FOU_CAP = 2000;  // NA's Fou cap for ATK and for HP (JP's is 3000; it moves with the NA/JP switch)
+const FOU_CAP = RG.id === "jp" ? 3000 : 2000;  // the Fou cap for ATK and for HP: NA's 2,000, JP's 3,000 (0.63.0)
 // NP level. Raised: the game's damage steps, NP1 0 → NP5 1 (a ★5 single-target NP goes 600/800/900/950/1000%, so NP2 is
 // the big one). Power: the NP's strength against its own NP5.
 const NP_RAISED = [0, 0, 0.5, 0.75, 0.875, 1], NP_POW = [0, 0.6, 0.8, 0.9, 0.95, 1];
@@ -1021,8 +1026,10 @@ function skillPower(v) {
 }
 // Bond (10 of 100 in Raised, since 0.23.0): each level is worth more than the one before, the way each takes longer to earn.
 // Bond 1-5 add 0.3 each, 6-10 add 0.6 each, 11-14 add 1 each, and 14 -> 15 adds the most, 1.5.
-const BOND_STEP = [0, 0.3, 0.3, 0.3, 0.3, 0.3, 0.6, 0.6, 0.6, 0.6, 0.6, 1, 1, 1, 1, 1.5];
-const bondPart = (b) => BOND_STEP.slice(1, clamp(Math.floor(num(b) || 0), 0, 15) + 1).reduce((a, x) => a + x, 0);
+// (0.63.0: JP's Bond 16 adds 2 more, and the whole is scaled back to 10, so Bond 15 is 8.3 there)
+const BOND_STEP = [0, 0.3, 0.3, 0.3, 0.3, 0.3, 0.6, 0.6, 0.6, 0.6, 0.6, 1, 1, 1, 1, 1.5, 2];
+const bondSum = (b) => BOND_STEP.slice(1, clamp(Math.floor(num(b) || 0), 0, BOND_TOP) + 1).reduce((a, x) => a + x, 0);
+const bondPart = (b) => bondSum(b) * 10 / bondSum(BOND_TOP);
 // a servant's own max level: NA's data when they're matched to it, else by rarity (a ★0's is 65)
 function capOf(s) { const a = atlasOf(s), r = num(s.rarity); return (a && num(a.lv)) || CAPS[r] || (r === 0 ? 65 : 90); }
 // Level and grails (20 of 100 in Raised): 10 for reaching the servant's own max level, 6 more on the way to Lv 100 and
@@ -1546,6 +1553,7 @@ function skFormName(k) {
 
 /* ---------- class affinity: how hard each class hits every other class ---------- */
 const AFF_CLASSES = ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker", "Shielder", "Ruler", "Avenger", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender", "Beast"];
+if (RG.id === "jp") AFF_CLASSES.push("UnBeast");
 const AFF_KEY = "spirit-origin-list:v1:affinity";
 const AFF_STEPS = [2, 1.5, 1, 0.5];
 // The standard chart, attacker > defender. Anything not listed is 1x.
@@ -1567,6 +1575,12 @@ const AFF_BASE = (() => {
   // Beast changes from one Beast to the next; this follows Space Ereshkigal's page on the wiki
   ["Ruler", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender"].forEach((d) => { set("Beast", d, 1.5); set(d, "Beast", 0.5); });
   set("Avenger", "Beast", 2); set("Beast", "Avenger", 0.5);
+  // 0.63.0: UnBeast (JP; Atlas Academy's class relations for unBeastOlgaMarie): it hits Berserker, Moon Cancer and
+  // Foreigner for 2x and Avenger for 0.5x; the knight and cavalry classes and Moon Cancer hit it for 0.5x, Berserker for
+  // 1.5x, Avenger and Foreigner for 2x
+  ["Berserker", "Moon Cancer", "Foreigner"].forEach((d) => set("UnBeast", d, 2)); set("UnBeast", "Avenger", 0.5);
+  ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Moon Cancer"].forEach((a) => set(a, "UnBeast", 0.5));
+  set("Berserker", "UnBeast", 1.5); set("Avenger", "UnBeast", 2); set("Foreigner", "UnBeast", 2);
   return m;
 })();
 const affBase = (a, d) => AFF_BASE[a + ">" + d] || 1;

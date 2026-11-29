@@ -7,13 +7,15 @@
 // bonuses, the other campaigns and the newest servants and Craft Essences. Atlas's NA data has no login bonuses, so since
 // 0.28.1 NA's come with the page, from NA's news (NA_LOGIN in 47-announcements.js).
 const LIVE_KEY = "spirit-origin-list:v1:live";
-const LIVE_API = "https://api.atlasacademy.io/export/NA/";
-const LIVE_DB = "https://apps.atlasacademy.io/db/NA/";
+// (0.63.0: the JP Chaldea has JP's: its lists in English where Atlas Academy has translated them, the *_lang_en files)
+const LIVE_API = "https://api.atlasacademy.io/export/" + RGN + "/";
+const LIVE_DB = "https://apps.atlasacademy.io/db/" + RGN + "/";
+const liveFile = (n) => RG.id === "jp" && /\.json$/.test(n) && n !== "info.json" ? n.replace(/\.json$/, "_lang_en.json") : n;
 const LIVE_DEFAULT = true; // tests/run.py turns this off in its copies, so a test only calls Atlas Academy (its stand-in) on purpose
 const LIVE_EVERY = 6 * 3600e3, LIVE_RETRY = 30 * 60e3, LIVE_LONG = 120 * 86400;
 const LIVE_CLS = {saber: "Saber", archer: "Archer", lancer: "Lancer", rider: "Rider", caster: "Caster", assassin: "Assassin", berserker: "Berserker",
   shielder: "Shielder", ruler: "Ruler", avenger: "Avenger", moonCancer: "Moon Cancer", alterEgo: "Alter Ego", foreigner: "Foreigner", pretender: "Pretender", beast: "Beast"};
-const liveCls = (c) => LIVE_CLS[c] || (/^beast/i.test(c || "") ? "Beast" : String(c || "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (m) => m.toUpperCase()));
+const liveCls = (c) => LIVE_CLS[c] || (/^unbeast/i.test(c || "") ? (RG.id === "jp" ? "UnBeast" : "Beast") : /^beast/i.test(c || "") ? "Beast" : String(c || "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (m) => m.toUpperCase()));
 // what kind of entry an Atlas event is; unknown kinds are sorted by their name, so a new kind still shows up somewhere
 const LIVE_KINDS = {eventQuest: "event", raidBoss: "event", point: "event", boxGacha: "event", boxGachaPoint: "event", warBoard: "event", pvp: "event", bank: "event",
   loginBonus: "login", loginCampaign: "login", loginCampaignRepeat: "login", loginCampaignStrict: "login", totalLogin: "login", comebackCampaign: "login",
@@ -32,8 +34,9 @@ const liveText = (t) => String(t || "").replace(/\[(?:[0-9a-f]{6}|-|\/?(?:b|i|u|
 
 // A small key-value store in this browser's IndexedDB for things too big for localStorage (0.22.0): the names of
 // every NA servant and Craft Essence, item names, and the Event pages. A separate database from your pictures.
+// (0.63.0: the JP Chaldea's keys start "jp:", so JP's names and events never mix with NA's)
 const kv = (() => {
-  const mem = new Map(); let dbp = null;
+  const mem = new Map(); let dbp = null; const K = (k) => RG.id === "jp" ? "jp:" + k : k;
   const open = () => dbp || (dbp = new Promise((res) => {
     try { const r = indexedDB.open("fate-grand-index-cache", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null); }
     catch (e) { res(null); }
@@ -43,15 +46,15 @@ const kv = (() => {
     return new Promise((res) => { try { const t = db.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => res(undefined); } catch (e) { res(undefined); } });
   };
   return {
-    async get(k) { if (mem.has(k)) return mem.get(k); const v = await run("readonly", (st) => st.get(k)); if (v !== undefined) mem.set(k, v); return v; },
-    async set(k, v) { mem.set(k, v); await run("readwrite", (st) => st.put(v, k)); },
-    async del(k) { mem.delete(k); await run("readwrite", (st) => st.delete(k)); }
+    async get(k) { k = K(k); if (mem.has(k)) return mem.get(k); const v = await run("readonly", (st) => st.get(k)); if (v !== undefined) mem.set(k, v); return v; },
+    async set(k, v) { k = K(k); mem.set(k, v); await run("readwrite", (st) => st.put(v, k)); },
+    async del(k) { k = K(k); mem.delete(k); await run("readwrite", (st) => st.delete(k)); }
   };
 })();
 const LIVE_DV = 2; // how Home's summary is made; a newer one is made again from Atlas Academy at the next check
 let live = (() => { try { const v = JSON.parse(localStorage.getItem(LIVE_KEY)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } })();
-// (0.62.0: NA's live news is for the NA Chaldea; the JP Chaldea doesn't show NA's events, banners or campaigns)
-const liveOn = () => RG.id === "na" && (live.on === undefined ? LIVE_DEFAULT : !!live.on);
+// (each Chaldea has its own: live.on and the summary are under the Chaldea's own key, so JP's never shows in NA)
+const liveOn = () => (live.on === undefined ? LIVE_DEFAULT : !!live.on);
 function liveSave() { try { localStorage.setItem(LIVE_KEY, JSON.stringify(live)); } catch (e) {} }
 let liveBusy = false, liveErr = "";
 const liveMore = new Set();
@@ -59,7 +62,7 @@ const liveMore = new Set();
 async function liveJSON(name, fresh) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
   try {
-    const r = await fetch(LIVE_API + name, fresh ? {signal: ac.signal, cache: "no-cache"} : {signal: ac.signal});
+    const r = await fetch(LIVE_API + liveFile(name), fresh ? {signal: ac.signal, cache: "no-cache"} : {signal: ac.signal});
     if (!r.ok) throw new Error("HTTP " + r.status);
     return await r.json();
   } finally { clearTimeout(t); }
@@ -146,7 +149,7 @@ function liveFace(x, small) {
   const own = (x.ce ? CE_BY_NO : ATLAS_BY_NO).get(x.no), inFile = !!own;
   if (own) x = Object.assign({}, x, {n: own.n || x.n, c: own.c || x.c});
   const sub = x.ce ? [stars(x.r), [x.atk ? "ATK " + fmt(x.atk) : "", x.hp ? "HP " + fmt(x.hp) : ""].filter(Boolean).join(" ")] : [x.c, stars(x.r)];
-  const label = x.n + (inFile ? "" : " (new on NA)") + ", " + sub.filter(Boolean).join(", ");
+  const label = x.n + (inFile ? "" : " (new on " + RGN + ")") + ", " + sub.filter(Boolean).join(", ");
   const inner = `<span class="lv-img"><img src="${esc(aimg(x.f))}" alt="" loading="lazy">${inFile ? "" : `<i class="lv-new">NEW</i>`}</span>${small ? "" : `<span class="lv-n">${esc(x.n)}</span>`}`;
   const cls = `lv-face r${clamp(x.r, 1, 5)}${small ? " sm" : ""}`;
   return inFile
@@ -160,23 +163,20 @@ function liveList(key, title, items, row, empty) {
     ? `<button type="button" class="linkish lv-more" data-action="live-more" data-k="${key}" aria-expanded="${open}">${open ? "Show fewer" : "Show all " + items.length}</button>` : ""}`;
 }
 function liveHTML() {
-  const head = (small, act) => `<h3>On NA now <small>${small}</small>${act ? `<span class="lv-act">${act}</span>` : ""}</h3>`;
-  // (0.62.0: the JP Chaldea: NA's news isn't JP's)
-  if (RG.id !== "na") return `<section class="d-sec hm-block hm-b-live off">${head("NA's news", "")}
-    <p class="tr-none">This is your JP Chaldea, so NA's events, campaigns and banners aren't shown here. JP's come in a later update. Your NA Chaldea still has NA's.</p></section>`;
+  const head = (small, act) => `<h3>On ${RGN} now <small>${small}</small>${act ? `<span class="lv-act">${act}</span>` : ""}</h3>`;
   if (!liveOn()) return `<section class="d-sec hm-block hm-b-live off">${head("live updates are off", "")}
-    <p class="tr-none">Turn them on to see NA's events, summoning campaigns, login bonuses, other campaigns and newest servants here, straight from Atlas Academy.</p>
+    <p class="tr-none">Turn them on to see ${RGN}'s events, summoning campaigns, login bonuses, other campaigns and newest servants here, straight from Atlas Academy.</p>
     <div><button type="button" class="btn sm" data-action="live-on">Turn on live updates</button></div></section>`;
   const d = live.data, now = Date.now() / 1000;
   const checked = liveBusy ? "checking Atlas Academy…" : live.checkedAt ? "from Atlas Academy · checked " + ago(live.checkedAt) : "from Atlas Academy";
   const btn = `<button type="button" class="btn ghost sm" data-action="live-check"${liveBusy ? " disabled" : ""}>Check now</button>`;
   const live1 = (x) => x.e > now && (x.s <= now || x.a <= now), order = (a, b) => (a.s > now) - (b.s > now) || (a.s > now ? a.s - b.s : a.e - b.e);
   // NA's login bonuses aren't in Atlas Academy's data; they come with the page, from NA's news (0.28.1, 47-announcements.js)
-  let naL = [], naK = ""; try { naL = naLogin(now).filter(live1); naK = naLoginKey(now); } catch (e) {}
+  let naL = [], naK = ""; if (RG.id === "na") try { naL = naLogin(now).filter(live1); naK = naLoginKey(now); } catch (e) {}
   // (theirs link to their announcement and say what they give)
   const naRow = (x) => `<li class="lv-ev lv-na${x.s > now ? " up" : x.e - now < 86400 ? " soon" : ""}"><b><a class="lv-go" href="${esc(x.url)}" target="_blank" rel="noopener" title="Opens NA's announcement">${esc(x.n)}</a></b>${liveTime(x)}${x.what ? `<small>${esc(x.what)}</small>` : ""}</li>`;
   if (!d) return `<section class="d-sec hm-block hm-b-live" data-lv-k="${esc(naK)}">${head(esc(checked), btn)}
-    <p class="tr-none">${liveBusy ? "Getting NA's campaigns and newest servants…" : esc(liveErr || "Nothing loaded yet.") + (liveErr ? " Home shows NA's news here once it can reach Atlas Academy." : "")}</p>
+    <p class="tr-none">${liveBusy ? `Getting ${RGN}'s campaigns and newest servants…` : esc(liveErr || "Nothing loaded yet.") + (liveErr ? ` Home shows ${RGN}'s news here once it can reach Atlas Academy.` : "")}</p>
     ${naL.length ? `<div class="lv-col lv-only">${liveList("login", "Login bonuses", naL.sort(order), naRow, "")}</div>` : ""}</section>`;
   const evs = d.ev.filter(live1), pick = (k) => evs.filter((x) => x.k === k).sort(order);
   // a campaign or login bonus on the same dates as an event (or ending with the only event that ends then) belongs to it
@@ -193,7 +193,7 @@ function liveHTML() {
       <div class="lv-col lv-rel"><h4>Newest servants</h4><div class="lv-grid">${d.sv.map((x) => liveFace(x)).join("")}</div></div>
       <div class="lv-col lv-rel"><h4>Newest Craft Essences</h4><div class="lv-grid">${d.ce.map((x) => liveFace(x)).join("")}</div></div>
     </div>
-    <p class="lv-foot">Times are in your time zone. Login bonuses come from NA's news (Atlas Academy's data doesn't have them) and open their announcement. <b>NEW</b> means it isn't in this file's NA data yet; it opens on Atlas Academy. <button type="button" class="linkish" data-action="live-off">Turn off live updates</button></p>
+    <p class="lv-foot">Times are in your time zone. ${RG.id === "na" ? "Login bonuses come from NA's news (Atlas Academy's data doesn't have them) and open their announcement. " : "Names are Atlas Academy's English translations of JP's. "}<b>NEW</b> means it isn't in this file's ${RGN} data yet; it opens on Atlas Academy. <button type="button" class="linkish" data-action="live-off">Turn off live updates</button></p>
   </section>`;
 }
 function liveRefresh() {
@@ -214,7 +214,7 @@ document.addEventListener("click", (e) => {
   const a = b.dataset.action;
   if (a === "live-check") liveCheck(true);
   else if (a === "live-on") { live.on = true; liveSave(); liveRefresh(); liveCheck(true); }
-  else if (a === "live-off") { live.on = false; liveSave(); liveRefresh(); toast("Live NA updates are off. Turn them back on from Home."); }
+  else if (a === "live-off") { live.on = false; liveSave(); liveRefresh(); toast("Live " + RGN + " updates are off. Turn them back on from Home."); }
   else if (a === "live-more") { const k = b.dataset.k; if (liveMore.has(k)) liveMore.delete(k); else liveMore.add(k); liveRefresh(); }
 });
 // countdowns stay right while Home is open, and a stale summary is refreshed when you come back to the page

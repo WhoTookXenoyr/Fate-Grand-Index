@@ -310,7 +310,7 @@ function storyHTML() {
   if (v) {
     const c = STORY_BY.get(v.w), war = ST.wars[v.w], k = "story:war:" + v.w;
     if (!war) body = ST.err[k] ? `<div class="st-msg"><p>${ST.err[k] === "offline" ? "You're offline, and this chapter isn't saved in this browser yet." : "Atlas Academy didn't answer for this chapter."}</p><button type="button" class="btn sm" data-action="st-retry">Try again</button></div>` : `<div class="skeleton" style="height:260px"></div>`;
-    else if (!war.q.length) body = `<p class="tr-none">${esc(c.n)} has no story sections in NA's data yet.</p>`;
+    else if (!war.q.length) body = `<p class="tr-none">${esc(c.n)} has no story sections in ${RGN}'s data yet.</p>`;
     else {
       const qi = Math.max(0, war.q.findIndex((x) => x.id === v.q)), q = war.q[qi], here = !!(P && P.w === v.w);
       const posQi = here ? war.q.findIndex((x) => x.id === P.q) : chDone(v.w) ? war.q.length : -1;

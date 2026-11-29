@@ -33,11 +33,11 @@ const CAL_REM_T = {PT1H: "1 hour", P1D: "1 day", P3D: "3 days"};
 // items: [{k: "event" | "banner", id, n, s, e, url, d}]
 function icsText(items, o) {
   o = o || {};
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fate Grand Index//NA events//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Fate/Grand Order NA"];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fate Grand Index//" + RGN + " events//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Fate/Grand Order " + RGN];
   const stamp = icsTime(Date.now() / 1000), now = Date.now() / 1000;
   items.forEach((x) => {
     if (!(x.s > 0) || !(x.e > x.s)) return;
-    const uid = "fgi-" + x.k + "-" + (x.id > 0 ? x.id : calSlug(x.n)) + "-" + Math.round(x.s) + "@fategrandindex.com";
+    const uid = "fgi-" + (RG.id === "jp" ? "jp-" : "") + x.k + "-" + (x.id > 0 ? x.id : calSlug(x.n)) + "-" + Math.round(x.s) + "@fategrandindex.com";
     L.push("BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp, "DTSTART:" + icsTime(x.s), "DTEND:" + icsTime(x.e), "SUMMARY:" + icsEsc(x.n), "TRANSP:TRANSPARENT");
     if (x.d) L.push("DESCRIPTION:" + icsEsc(x.d));
     if (x.url) L.push("URL:" + x.url);
@@ -68,13 +68,13 @@ function calItems() {
     if (!(x.s > 0 && x.e > now)) return;
     const url = x.id > 0 && calHere() ? calHere() + "#event/" + x.id : x.wiki ? WIKI + "/wiki/" + encodeURIComponent(x.wiki.replace(/ /g, "_")) : "";
     out.push({key: "e:" + (x.id || calSlug(x.n)) + ":" + Math.round(x.s), k: "event", id: x.id > 0 ? x.id : 0, n: x.n, s: x.s, e: x.e, url: url,
-      d: [x.req ? "Needs " + x.req + " cleared." : "", x.story ? "Story after " + x.story + "." : "", "NA's times, in your time zone. From Fate/Grand Index."].filter(Boolean).join(" ")});
+      d: [x.req ? "Needs " + x.req + " cleared." : "", x.story ? "Story after " + x.story + "." : "", RGN + "'s times, in your time zone. From Fate/Grand Index."].filter(Boolean).join(" ")});
   });
   camps.forEach((b) => {
     if (!(b.s > 0 && b.e > now)) return;
     const who = (b.ft || []).filter((x) => !x.ce && x.n).map((x) => x.n + (x.r ? " (★" + x.r + ")" : ""));
     out.push({key: "b:" + (b.id || calSlug(b.n)) + ":" + Math.round(b.s), k: "banner", id: b.id > 0 ? b.id : 0, n: liveText(b.n), s: b.s, e: b.e, url: "",
-      d: (who.length ? "Rate-up: " + who.join(", ") + ". " : "") + "NA's times, in your time zone. From Fate/Grand Index."});
+      d: (who.length ? "Rate-up: " + who.join(", ") + ". " : "") + RGN + "'s times, in your time zone. From Fate/Grand Index."});
   });
   return out;
 }
@@ -90,13 +90,13 @@ function calPanelHTML() {
       <label class="cal-chk"><input type="checkbox" data-cal="last"${p.last ? " checked" : ""}> Each one's last day as an event of its own</label></div>
     <div class="cal-acts"><button type="button" class="btn sm primary" data-action="cal-get"${n ? "" : " disabled"}>Download ${n === 1 ? "1 event" : n + " events"} (.ics)</button><button type="button" class="btn ghost sm" data-action="cal-close">Close</button></div>
     <p class="cal-note">Open the file and your calendar app adds them. Importing a newer file updates the ones already there in calendars that match them by their id. Google Calendar leaves out reminders from a file: the last-day events get its own notification.</p>`
-    : `<p class="cal-note">Nothing to add yet: NA's events show here once their data or the wiki has them.</p><div class="cal-acts"><button type="button" class="btn ghost sm" data-action="cal-close">Close</button></div>`}</div>`;
+    : `<p class="cal-note">Nothing to add yet: ${RGN}'s events show here once their data${RG.id === "na" ? " or the wiki" : ""} has them.</p><div class="cal-acts"><button type="button" class="btn ghost sm" data-action="cal-close">Close</button></div>`}</div>`;
 }
 const hbBoardHTML67 = hbBoardHTML;
 hbBoardHTML = function () {
   const h = hbBoardHTML67.apply(this, arguments);
   if (typeof liveOn === "function" && !liveOn()) return h;
-  const at = '<h3 class="hb-h">Events <small>NA</small></h3>';
+  const at = '<h3 class="hb-h">Events <small>' + RGN + '</small></h3>';
   if (!h.includes(at)) return h;
   const btn = `<button type="button" class="btn ghost sm cal-btn" data-action="${CAL.open ? "cal-close" : "cal-open"}" aria-expanded="${CAL.open}">Add to calendar</button>`;
   return h.replace(at, at + btn).replace('<h4 class="hb-sub">Now on</h4>', (CAL.open ? calPanelHTML() : "") + '<h4 class="hb-sub">Now on</h4>');
@@ -113,12 +113,13 @@ document.addEventListener("click", (e) => {
   else if (a === "cal-get") {
     const off = new Set(calPrefs().off || []), items = calItems().filter((x) => !off.has(x.key));
     if (!items.length) return;
-    calDownload(items, "fgo-na-events.ics");
-    toast(plural(items.length, "event") + " in fgo-na-events.ics. Open it to add them to your calendar.");
+    const fn = "fgo-" + RG.id + "-events.ics";
+    calDownload(items, fn);
+    toast(plural(items.length, "event") + " in " + fn + ". Open it to add them to your calendar.");
   } else if (a === "cal-ev") {
     const m = typeof EV !== "undefined" && EV.m; if (!m || !(m.e > Date.now() / 1000)) return;
     const url = m.id > 0 && calHere() ? calHere() + "#event/" + m.id : m.wt ? wikiURL(m.wt) : "";
-    calDownload([{k: "event", id: m.id > 0 ? m.id : 0, n: m.n, s: m.s, e: m.e, url: url, d: "NA's times, in your time zone. From Fate/Grand Index."}], calSlug(m.n) + ".ics");
+    calDownload([{k: "event", id: m.id > 0 ? m.id : 0, n: m.n, s: m.s, e: m.e, url: url, d: RGN + "'s times, in your time zone. From Fate/Grand Index."}], calSlug(m.n) + ".ics");
     toast(m.n + " is in " + calSlug(m.n) + ".ics. Open it to add it to your calendar.");
   }
 });

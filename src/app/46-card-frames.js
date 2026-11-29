@@ -38,7 +38,7 @@ const CF_AA = "https://static.atlasacademy.io/JP/CharaGraphOption/";
 const CF_BARE = {bronze: "@@asset:cardframe-f0.webp@@", silver: "@@asset:cardframe-s0.webp@@", gold: "@@asset:cardframe-g0.webp@@"};
 const CF_METAL_N = {bronze: 1, silver: 2, gold: 3};
 // the game's class ids for the emblems (the ones with all three metals)
-const CF_CLS_ID = {Saber: 1, Archer: 2, Lancer: 3, Rider: 4, Caster: 5, Assassin: 6, Berserker: 7, Shielder: 8, Ruler: 9, "Alter Ego": 10, Avenger: 11, "Moon Cancer": 23, Foreigner: 25, Pretender: 28, Beast: 33};
+const CF_CLS_ID = {Saber: 1, Archer: 2, Lancer: 3, Rider: 4, Caster: 5, Assassin: 6, Berserker: 7, Shielder: 8, Ruler: 9, "Alter Ego": 10, Avenger: 11, "Moon Cancer": 23, Foreigner: 25, Pretender: 28, Beast: 33, UnBeast: 40};  // (0.63.0: UnBeast, Atlas's class 40; a missing sprite falls back as always)
 function cfStarsOf(k, g, L) {
   let n = L >= 120 ? 3 : L >= 100 ? 2 : g > 0 ? 1 : 0;
   if (k === 0) n += 1;

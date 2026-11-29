@@ -20,11 +20,16 @@ const SYNC = {state: "off", last: 0, err: "", pics: "", remote: null, timer: 0, 
 const stSet = Storage.prototype.setItem, stDel = Storage.prototype.removeItem;
 function syncState() { try { return JSON.parse(localStorage.getItem(SYNCK) || "null") || {}; } catch (e) { return {}; } }
 function syncSave(st) { try { stSet.call(localStorage, SYNCK, JSON.stringify(st)); } catch (e) {} }
-// 0.62.0: the account holds the NA Chaldea; the JP Chaldea stays in this browser (it never sends or takes anything)
-const syncOn = () => RG.id === "na" && !!(API.on && API.user && !API.offline);
+// 0.63.0: the JP Chaldea syncs too, into collections of its own on the account ("jp:servants", "jp:parties", "jp:guests",
+// "jp:extras"), never mixed with the NA Chaldea's. Each Chaldea has its own sync state (SYNCK is a Chaldea's own key), so
+// each one only sends its own and only takes its own; the account numbers both in one row, so each skips the other's.
+const SYNC_PRE = RG.id === "jp" ? "jp:" : "";
+const syncMine = (d) => !!d && typeof d.col === "string" && (SYNC_PRE ? d.col.startsWith(SYNC_PRE) : !d.col.startsWith("jp:"));
+const syncOwn = (docs) => docs.filter(syncMine).map((d) => SYNC_PRE ? Object.assign({}, d, {col: d.col.slice(SYNC_PRE.length)}) : d);
+const syncOn = () => !!(API.on && API.user && !API.offline);
 let markN = 0;
 function syncMark(col, id) {
-  if (VIEWING() || RG.id !== "na") return;
+  if (VIEWING()) return;
   const st = syncState(); if (!st.uid) return;
   (st.out || (st.out = {}))[col + "/" + id] = ++markN + Date.now() * 1000;
   syncSave(st); syncPaint();
@@ -62,7 +67,6 @@ Storage.prototype.removeItem = function (k) { stDel.call(this, k); if (this === 
 function syncWords(long) {
   const st = syncState(), n = Object.keys(st.out || {}).length;
   if (!API.user) return "";
-  if (RG.id !== "na") return long ? "Your account syncs your NA Chaldea. This JP Chaldea is kept in this browser for now." : "JP Chaldea: kept in this browser";
   if (API.offline) return "Offline: changes are saved here and sync when you're back online" + (n ? " (" + plural(n, "change") + " waiting)." : ".");
   if (SYNC.state === "wait") return "Waiting for you to choose how to sync this browser.";
   if (SYNC.state === "busy") return "Syncing…";
@@ -115,7 +119,7 @@ function syncApply(d, st, uid) {
 async function syncPullAll(since) {
   let docs = [], rev = since;
   for (;;) { const j = await api("GET", "sync?since=" + rev); docs = docs.concat(j.docs); rev = j.rev; if (!j.more) break; }
-  return {docs: docs, rev: rev};
+  return {docs: syncOwn(docs), rev: rev};
 }
 async function syncPull() {
   let st = syncState();
@@ -131,9 +135,9 @@ async function syncPull() {
 /* ---------- sending ---------- */
 function syncChange(key) {
   const i = key.indexOf("/"), col = key.slice(0, i), id = key.slice(i + 1);
-  if (col === "extras") { const k = EXTRA_KEYS[id], v = k ? localStorage.getItem(k) : null; return {col: col, id: id, data: v == null ? null : {v: v}}; }
+  if (col === "extras") { const k = EXTRA_KEYS[id], v = k ? localStorage.getItem(k) : null; return {col: SYNC_PRE + col, id: id, data: v == null ? null : {v: v}}; }
   const d = (store[col] || []).find((x) => x.id === id);
-  return {col: col, id: id, data: d ? bodyOf(d) : null};
+  return {col: SYNC_PRE + col, id: id, data: d ? bodyOf(d) : null};
 }
 async function syncPush() {
   let st = syncState();
@@ -249,7 +253,6 @@ window.__fgiSync = {now: (loud) => syncNow(loud), words: () => syncWords()};
 /* ---------- the first time this browser syncs with an account ---------- */
 async function syncStart(fresh) {
   const u = API.user; if (!u) return;
-  if (RG.id !== "na") { SYNC.state = "off"; syncPaint(); return; }
   let st = syncState();
   if (st.uid !== u.id) { st = {uid: u.id, rev: 0, out: {}, up: {}, ready: false}; }
   st.user = {id: u.id, name: u.name}; syncSave(st);
@@ -275,7 +278,7 @@ async function syncFirst() {
     // an empty account: this browser's roster goes up
     syncMarkAll(st, []); st.rev = got.rev; st.ready = true; st.pushed = false; syncSave(st);
     await syncNow();
-    if (lN) toast("Your roster is in your account now. Sign in on another device to have it there too.");
+    if (lN) toast(RG.id === "jp" ? "Your JP Chaldea is in your account now, beside your NA one. Sign in on another device to have it there too." : "Your roster is in your account now. Sign in on another device to have it there too.");
     return;
   }
   if (!lN) return syncTake(got, "account");
@@ -312,7 +315,7 @@ function syncMergeHTML() {
     return plural(n("servants"), "servant") + ", " + plural(n("parties"), "party", "parties") + ", " + plural(list.filter((d) => d.col === "servants" && d.data && d.data.wish).length + n("guests"), "Guest"); };
   const mine = cnt(COLS.reduce((a, c) => a.concat(store[c].map((d) => ({col: c, data: d}))), []));
   const opt = (k, t, d) => `<label class="acct-radio"><input type="radio" name="sync-use" value="${k}"${k === "account" ? " checked" : ""}><span><b>${t}</b><small>${d}</small></span></label>`;
-  return `<p class="acct-lead">This browser and your account both have a roster. Which one should this browser sync?</p>
+  return `<p class="acct-lead">${RG.id === "jp" ? "This browser and your account both have a JP Chaldea. Which one should this browser sync? (Your NA Chaldea isn't part of this.)" : "This browser and your account both have a roster. Which one should this browser sync?"}</p>
     <ul class="sync-two"><li><b>Your account</b>${esc(cnt(got.docs))}</li><li><b>This browser</b>${esc(mine)}</li></ul>
     <div class="acct-vis" role="radiogroup" aria-label="Which roster">${opt("account", "Use my account's roster", "This browser's list is replaced by the account's.")}${opt("browser", "Keep this browser's roster", "The account's list is replaced by this one, on every device.")}${opt("both", "Combine them", "Everything from both. Where both have the same entry, the account's version stays.")}</div>
     <label class="acct-chk"><input type="checkbox" data-sync-backup checked> Download a backup of this browser's list first</label>
@@ -335,17 +338,21 @@ freshHTML = function () {
   if (!syncOn() || !syncState().ready) return h;
   return h.replace("<b>in this browser</b>", "<b>in this browser and in your account</b> (so on every device you sync)").replace("Delete everything in this browser", "Delete everything here and in my account");
 };
+// (0.63.0: the Chaldea that's open; the JP Chaldea's Start fresh, in 72-regions.js, asks this first too)
+async function syncEmpty() {
+  const st = syncState();
+  if (!syncOn() || !st.ready) return true;
+  try {
+    const ch = [];
+    COLS.forEach((c) => store[c].forEach((d) => ch.push({col: SYNC_PRE + c, id: d.id, data: null})));
+    Object.keys(EXTRA_KEYS).forEach((n) => ch.push({col: SYNC_PRE + "extras", id: n, data: null}));
+    for (let i = 0; i < ch.length; i += 60) await api("POST", "sync", {changes: ch.slice(i, i + 60), first: true});
+    return true;
+  } catch (e) { toast("Couldn't empty your account (" + (e.message || "no connection") + "). Nothing was deleted."); return false; }
+}
 const startFresh26 = startFresh;
 startFresh = async function (prefs) {
-  const st = syncState();
-  if (syncOn() && st.ready) {
-    try {
-      const ch = [];
-      COLS.forEach((c) => store[c].forEach((d) => ch.push({col: c, id: d.id, data: null})));
-      Object.keys(EXTRA_KEYS).forEach((n) => ch.push({col: "extras", id: n, data: null}));
-      for (let i = 0; i < ch.length; i += 60) await api("POST", "sync", {changes: ch.slice(i, i + 60), first: true});
-    } catch (e) { toast("Couldn't empty your account (" + (e.message || "no connection") + "). Nothing was deleted."); return; }
-  }
+  if (!(await syncEmpty())) return;
   return startFresh26.apply(this, arguments);
 };
 

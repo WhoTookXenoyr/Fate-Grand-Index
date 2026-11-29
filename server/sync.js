@@ -10,7 +10,8 @@ import {fail, json, now, body, clean} from "./util.js";
 import {needUser, throttle} from "./auth.js";
 import {room, noteSize} from "./space.js";
 
-export const COLS = new Set(["servants", "parties", "guests", "extras"]);
+// (0.63.0: and the JP Chaldea's, apart from the NA one's; friends' views and the activity feed read only the NA ones)
+export const COLS = new Set(["servants", "parties", "guests", "extras", "jp:servants", "jp:parties", "jp:guests", "jp:extras"]);
 const MAX_DOC = 300000, MAX_PUSH = 1200000, PAGE_BYTES = 1500000;
 /* 0.54.1 (the daily security check, 25 Nov): every account shares one D1 database, and D1 has a size limit per
    database, so a roster gets its share of it, like pictures do, and a pace.

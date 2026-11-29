@@ -85,7 +85,7 @@ function rgHelloHTML() {
   const n = Array.isArray(ATLAS_S) ? ATLAS_S.length : 0;
   return `<section class="rg-hello" aria-label="Your JP Chaldea"><button type="button" class="rg-hello-x" data-action="rg-hello-x" aria-label="Hide this">×</button>
     <b>Your JP Chaldea</b><p>It starts empty: add servants from <button type="button" class="linkish" data-action="tab" data-tab="past">Past Chaldea</button>, which has all ${n} of JP's servants, or with <b>Add a servant</b>. Your NA Chaldea is untouched; the <b>NA</b> switch by the logo takes you back.</p>
-    <p class="rg-hello-small">Not here yet: syncing the JP Chaldea to your account (it's kept in this browser), and JP's events and banners. A few of JP's newest names are still in Japanese until Atlas Academy translates them.</p></section>`;
+    <p class="rg-hello-small">Signed in, it syncs to your account beside your NA Chaldea, and Home shows JP's events and summoning campaigns with live updates on. A few of JP's newest names are still in Japanese until Atlas Academy translates them.</p></section>`;
 }
 function rgHelloPaint() {
   const home = document.getElementById("view-home") || document.querySelector('[data-view="home"]');
@@ -101,6 +101,8 @@ function rgHelloPaint() {
 const startFresh62 = startFresh;
 startFresh = async function (prefs) {
   if (RG.id !== "jp" || !RG.raw) return startFresh62.apply(this, arguments);
+  // (0.63.0: signed in, the account's JP Chaldea is emptied first, or the next sync would bring it all back)
+  if (typeof syncEmpty === "function" && !(await syncEmpty())) return;
   S.readOnly = true;
   const pics = (list) => { const o = new Set(); (list || []).forEach((s) => Object.values((s && s.art) || {}).forEach((v) => { if (typeof v === "string" && /^img_/.test(v)) o.add(v); })); return o; };
   let naPics = new Set(); try { const d = JSON.parse(RG.raw.get(RG.na) || "null"); naPics = pics(d && d.servants); } catch (e) {}
@@ -125,6 +127,7 @@ freshHTML = function () {
   const h = freshHTML62.apply(this, arguments);
   if (RG.id !== "jp") return h;
   return h.replace("This empties your Spirit Origin List <b>in this browser</b>", "This empties your <b>JP Chaldea</b> in this browser")
+    .replace("This empties your Spirit Origin List <b>in this browser and in your account</b>", "This empties your <b>JP Chaldea</b> in this browser and in your account")
     .replace("<p class=\"sf-safe\">", "<p class=\"sf-safe\">Your NA Chaldea isn't touched. ");
 };
 

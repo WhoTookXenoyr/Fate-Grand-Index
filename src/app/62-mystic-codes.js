@@ -227,7 +227,7 @@ async function mcFetch() {
   if (kept && Date.now() - (kept.at || 0) < 7 * 86400e3) return;
   mcFetching = true;
   try {
-    const r = await fetch(LIVE_API + "nice_mystic_code.json", {cache: "no-cache"}); if (!r.ok) throw new Error(r.status);
+    const r = await fetch(LIVE_API + liveFile("nice_mystic_code.json"), {cache: "no-cache"}); if (!r.ok) throw new Error(r.status);
     const list = mcFromNice(await r.json());
     if (list.length >= MC_NA.length) { await kv.set("mystic-codes", {at: Date.now(), list: list}); MC_LIST = mcNorm(list); if (S.tab === "mystic") mcRender(); }
   } catch (e) { /* offline or Atlas down: the list in the page stands */ }

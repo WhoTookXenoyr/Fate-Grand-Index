@@ -11,6 +11,8 @@
 //   hover text), and its tabs become tabs here. Servants, Noble Phantasms and Craft Essences open in Past Chaldea.
 // Everything is kept in this browser's IndexedDB, so an event opened once also works offline.
 const EV_API = "https://api.atlasacademy.io/";
+// (0.63.0: the JP Chaldea's events are JP's, in Atlas Academy's English where it has translated them)
+const EV_NICE = EV_API + "nice/" + RGN + "/", EV_LANG = RG.id === "jp" ? "?lang=en" : "";
 const WIKI = "https://fategrandorder.fandom.com";
 const EV_KEY = "spirit-origin-list:v1:event"; // calculator settings: skill target, materials and currency you have, drop bonuses
 const EV_MV = 2; // how an event is made from Atlas Academy's data; an older copy is made again
@@ -39,7 +41,7 @@ async function evItems() {
   const c = await kv.get("items");
   if (c && c.map && (!live.ver || c.ver === live.ver)) return c.map;
   try {
-    const list = await evJSON(LIVE_API + "nice_item.json"), map = {};
+    const list = await evJSON(LIVE_API + liveFile("nice_item.json")), map = {};
     for (const it of Array.isArray(list) ? list : []) if (it && it.id) map[it.id] = [liveText(it.name), String(it.icon || ""), String(it.type || "")];
     await kv.set("items", {ver: live.ver || "", map: map}); return map;
   } catch (e) { if (c && c.map) return c.map; throw e; }
@@ -48,7 +50,7 @@ async function evNames(need) {
   const c = await kv.get("names");
   let map = c && c.map ? c.map : null;
   if (!map) {
-    const [a, b] = await Promise.all(["basic_servant.json", "basic_equip.json"].map((n) => evJSON(LIVE_API + n)));
+    const [a, b] = await Promise.all(["basic_servant.json", "basic_equip.json"].map((n) => evJSON(LIVE_API + liveFile(n))));
     map = liveNames(a, b); await kv.set("names", {ver: live.ver || "", map: map});
   }
   // embers, Fou and the like aren't servants or Craft Essences: their names come from the list of everything, once
@@ -56,7 +58,7 @@ async function evNames(need) {
     let all = await kv.get("svtall");
     if (!all || !all.map) {
       try {
-        const list = await evJSON(LIVE_API + "basic_svt.json"), m2 = {};
+        const list = await evJSON(LIVE_API + liveFile("basic_svt.json")), m2 = {};
         for (const x of Array.isArray(list) ? list : []) if (x && x.id) m2[x.id] = [x.collectionNo | 0, liveText(x.name), x.rarity | 0, String(x.face || ""), x.type === "servantEquip" ? "ce" : x.type === "normal" || x.type === "heroine" ? liveCls(x.className) : "x"];
         all = {map: m2}; await kv.set("svtall", all);
       } catch (e) { all = null; }
@@ -152,8 +154,8 @@ async function evLoad(id, force) {
     const c = force ? null : await kv.get("ev:" + id);
     if (c && c.m && c.v === EV_MV && Date.now() - c.at < EV_FRESH) m = c.m;
     else {
-      const [e, items] = await Promise.all([evJSON(EV_API + "nice/NA/event/" + id), evItems()]);
-      const wars = (await Promise.all((e.warIds || []).slice(0, 4).map((w) => evJSON(EV_API + "nice/NA/war/" + w).catch(() => null)))).filter(Boolean);
+      const [e, items] = await Promise.all([evJSON(EV_NICE + "event/" + id + EV_LANG), evItems()]);
+      const wars = (await Promise.all((e.warIds || []).slice(0, 4).map((w) => evJSON(EV_NICE + "war/" + w + EV_LANG).catch(() => null)))).filter(Boolean);
       const ids = [];
       const walkG = (gs) => (gs || []).forEach((g) => { if (g && (g.type === "servant" || g.type === "equip")) ids.push(g.objectId); });
       (e.missions || []).forEach((x) => walkG(x.gifts)); (e.rewards || []).forEach((x) => walkG(x.gifts)); (e.shop || []).forEach((x) => { walkG(x.gifts); if (x.purchaseType === "servant") ids.push(...(x.targetIds || [])); });
@@ -218,7 +220,7 @@ async function evDropsLoad(id) {
     const items = await evItems().catch(() => ({})), names = await evNames().catch(() => ({}));
     for (let i = 0; i < todo.length && EV.id === id; i += 3) {
       await Promise.all(todo.slice(i, i + 3).map(async (q) => {
-        try { const d = await evJSON(EV_API + "nice/NA/quest/" + q.id + "/" + q.ph); m.drops[q.id] = evDrops(d.drops, items, names); } catch (e) { /* tried again next time */ }
+        try { const d = await evJSON(EV_NICE + "quest/" + q.id + "/" + q.ph + EV_LANG); m.drops[q.id] = evDrops(d.drops, items, names); } catch (e) { /* tried again next time */ }
       }));
     }
     // a Refresh while these were loading made a newer copy: that one is kept, and gets its own drops
@@ -425,6 +427,7 @@ function wikiSplit(html) {
 }
 async function evWikiLoad(id, force) {
   const m = EV.m; if (!m || m.id !== id || EV.wikiBusy) return;
+  if (RG.id !== "na") return; // (the wiki's event pages are NA's: a JP event's page is made from JP's data alone)
   EV.wikiBusy = id; if (EV.id === id) evPaint();
   let w = null;
   const c = await kv.get("wiki:" + id);
@@ -677,7 +680,7 @@ function evSummonHTML(m, t) {
     ${b.ft.length ? `<div class="ev-faces">${b.ft.map((x) => liveFace(x, true)).join("")}</div>` : ""}
     ${b.id && b.ft.some((x) => !x.ce) && b.e > now ? `<button type="button" class="btn sm" data-action="ev-sim" data-g="${b.id}">Simulate this banner</button>` : ""}</li>`;
   const ours = show.length ? `<ul class="ev-bans">${show.map(row).join("")}</ul>${!mine ? `<p class="tr-none">None of these is named after the event; they're the banners open at the same time.</p>` : ""}`
-    : `<p class="tr-none">${!liveOn() ? `Live NA updates are off, so the summon banners aren't loaded. <button type="button" class="linkish" data-action="live-on">Turn them on</button>` : d ? "No summon banner that's open or coming up runs with this event." : "Banners show up here once On NA now has checked Atlas Academy."}</p>`;
+    : `<p class="tr-none">${!liveOn() ? `Live ${RGN} updates are off, so the summon banners aren't loaded. <button type="button" class="linkish" data-action="live-on">Turn them on</button>` : d ? "No summon banner that's open or coming up runs with this event." : `Banners show up here once On ${RGN} now has checked Atlas Academy.`}</p>`;
   return ours + (t && t.wiki ? `<h4 class="ev-h">Featured and schedule <small>from the wiki</small></h4>` + evWikiPane(t) : "");
 }
 function evPointsHTML(m, t) {
@@ -724,9 +727,9 @@ function evHTML() {
   const search = `<a href="${WIKI}/wiki/Special:Search?search=${encodeURIComponent(m.n)}" target="_blank" rel="noopener">Search the wiki ↗</a>`;
   const wikiNote = EV.wikiBusy === m.id && !w ? "Finding this event on the Fate/Grand Order wiki…" : !w ? "" : w.fail ? `Couldn't reach the Fate/Grand Order wiki. ${search}`
     : w.none ? `The wiki doesn't seem to have a page for this one yet. ${search}` : `Tabs and text from the wiki page ${evWikiLink(w.title)}${w.stale ? " (an older copy; the wiki couldn't be reached)" : ""}.${m.id < 0 ? " NA's game data doesn't have this event yet, so the shop, missions and calculator come once it does." : ""}`;
-  const src = m.id > 0 ? `<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/NA/event/${m.id}" target="_blank" rel="noopener">Atlas Academy ↗</a>` : m.wt ? `<a class="btn ghost sm" href="${esc(wikiURL(m.wt))}" target="_blank" rel="noopener">Wiki ↗</a>` : "";
+  const src = m.id > 0 ? `<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/event/${m.id}" target="_blank" rel="noopener">Atlas Academy ↗</a>` : m.wt ? `<a class="btn ghost sm" href="${esc(wikiURL(m.wt))}" target="_blank" rel="noopener">Wiki ↗</a>` : "";
   return `<div class="ev-top">${back}<span class="ev-act">${src}<button type="button" class="btn ghost sm" data-action="ev-reload"${busy ? " disabled" : ""}>Refresh</button></span></div>
-    <header class="ev-head">${m.bn ? `<img class="ev-bn" src="${esc(m.bn)}" alt="" loading="lazy">` : ""}<div class="ev-hb"><p class="ev-kick">${m.id > 0 ? "NA event" : "NA event · from the wiki"}</p><h2 class="ev-title">${esc(m.n)}</h2>
+    <header class="ev-head">${m.bn ? `<img class="ev-bn" src="${esc(m.bn)}" alt="" loading="lazy">` : ""}<div class="ev-hb"><p class="ev-kick">${m.id > 0 ? RGN + " event" : RGN + " event · from the wiki"}</p><h2 class="ev-title">${esc(m.n)}</h2>
       <p class="ev-status${now >= m.s && now < m.e && m.e - now < 86400 ? " soon" : ""}">${esc(status)}</p><p class="ev-src">${wikiNote}</p>${EV.err ? `<p class="lv-warn">${esc(EV.err)}</p>` : ""}</div></header>
     <nav class="ev-tabs" aria-label="Event sections"><div class="ev-tl" role="tablist">${tabs.map((x) => `<button type="button" role="tab" class="ev-tab" id="evt-${esc(x.k)}" data-action="ev-tab" data-k="${esc(x.k)}" aria-selected="${x === t}" aria-controls="ev-pane" tabindex="${x === t ? 0 : -1}">${esc(x.h)}</button>`).join("")}</div></nav>
     <section class="ev-pane" id="ev-pane" role="tabpanel" aria-labelledby="evt-${esc(t.k)}" data-kind="${t.kind}"><h3 class="ev-ph">${esc(t.h)}</h3>${evPaneHTML(m, t)}</section>

@@ -262,7 +262,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
-## 0.64.0-beta: Grand Servants in blue and gold
+## 0.64.0-beta: Grand Servants look Grand
 - Noyr (30 Nov 2026): "when I make a servant a grand servant, the background turns blue and the servant page turns a blue and gold colour too". The card frame, its back and the icons wait for his HD files.
 - `src/app/74-grand-look.js`, `src/styles/49-grand-look.css`.
 - **The colours:** while a Grand Servant's page is open, `applyTheme` (wrapped) sets `GG_LOOK` (light blue, royal blue, gold) as `--p1..3` in place of the picture's.
@@ -287,7 +287,19 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **How it's drawn:** `ggFrameDecor` (after `cfDossier`) lays them over the card's own frame, which stays underneath but hidden (`.cf-grand > .cf-img`). It removes the Lv 100/120 rainbow, since the Grand frame has none.
 - **Emblem:** the class becomes `class3_<10000 + class id>`, centred in the frame's star at 93.37%.
 - **Fallbacks:** a Grand piece that fails to load puts the card's own frame back. A Grand emblem that fails falls back to `class3_<id>`, then to the badge.
-- **Test:** `tests/test_64_v064.py` (the look, the frame and its fallbacks, with stand-ins for Atlas).
+- **Noyr's Grand cards and icons** (`src/grand/`, 30 Nov):
+  - nine cards (512 × 875: the seven classes, Extra I and Extra II) re-encoded at WebP q80, about 170 KB each;
+  - fifteen emblems cut to 256 × 256: Saber, Archer, Lancer, Rider, Caster, Assassin, Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast, plus the eight-pointed one, which is used for the Extra slots.
+  - None for Berserker yet; it keeps the game's emblem.
+- **How they're served:** they're too big to go inside the page. `tools/build.py` (`grand_files`) publishes them as `data/grand/<name>-<hash>.webp` and puts the map into the app (`@@grandfiles@@` → `GG_FILES`). The page opened as a file asks fategrandindex.com. `_headers` marks them immutable, and `sw.js` keeps them once they've been fetched.
+- **On the card:** Noyr's emblem is the whole star, laid over the frame's own star (`.cf-cls.gg-hd`: 21.5% wide, centred at 92.5%). If it can't load, the emblem falls back to the game's Grand emblem, then the class's gold emblem, then the badge (`data-gsteps`).
+- **The card's back:**
+  - On a Grand Servant's page, `.gg-turn` turns the card over to their Grand class's card. The card is picked by their slot's board, so the Extra slots show Extra I's or Extra II's.
+  - The turn is a `rotateY` keyframe on the box, and the content swaps at the halfway point. With reduced motion it swaps straight away.
+  - It also works without the card frame. A card that can't load takes the button away.
+- **Grand Graph slots:** each slot shows the top of its card as a banner (`.gg-art`, dimmed until someone's crowned) and Noyr's emblem by the slot name (`.gg-si`). The gold badge on a Grand Servant's page carries the emblem too (`.gg-bi`).
+- **U-Olga Marie** (`63-class-bg.js`, Noyr asked): UnBeast gets the `unbeast` shader. It's an armillary sphere: four orbits in one tilted plane around a pale four-pointed star, a planet on each, the meridian turning about its axis, a faint nebula and stars. The colours are lilac, indigo and pale gold. Before this, UnBeast used Beast's storm.
+- **Test:** `tests/test_64_v064.py` (the look, the frame and its fallbacks with stand-ins for Atlas, Noyr's emblem and its fallback, the card's back, the slots). `test_52` checks that UnBeast has a background of its own.
 
 ## 0.63.0-beta: the Grand Graph, and JP's events and sync
 - Noyr (29 Nov 2026): merge the old 0.63.0 (two regions, part 2) and 0.64.0 (the Grand Graph) into one 0.63.0. 30 Nov: "Go", done unattended.

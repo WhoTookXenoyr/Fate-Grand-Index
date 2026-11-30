@@ -27,3 +27,6 @@
   Cache-Control: no-cache
 /data/jp-*
   Cache-Control: public, max-age=31536000, immutable
+# 0.64.0: the Grand Servants' cards and icons, hashed by build like JP's data
+/data/grand/*
+  Cache-Control: public, max-age=31536000, immutable

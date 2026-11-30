@@ -103,13 +103,19 @@ function ggFrameDecor() {
   under.insertAdjacentHTML("afterend", `<span class="cf-gf" data-f="${id}" aria-hidden="true">${["T", "B", "L", "R"].map((p) => `<img class="cf-gf-${p.toLowerCase()}" src="${CF_AA}${id}${p}.png" alt="" draggable="false">`).join("")}</span>`);
   // the game's Grand frame has no rainbow: the Lv 100 and Lv 120 colours are for the usual frames
   box.querySelectorAll(":scope > .cf-rb, :scope > .cf-rs, :scope > .cf-cls .cf-cls-rb").forEach((e) => e.remove());
-  // the Grand emblem in the star
-  const cid = CF_CLS_ID[s.cls], cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img");
-  if (img && cid) {
-    img.removeAttribute("data-fb"); cls.classList.add("aa");
-    img.dataset.gfb = CF_AA + "class3_" + cid + ".png"; img.dataset.gfb2 = CLASS_LOGO[s.cls] || "";
-    img.src = CF_AA + "class3_" + (10000 + cid) + ".png";
+  // the Grand emblem in the star: Noyr's own where he drew the class (it's the whole star, laid over the frame's), else
+  // the game's (the class over the frame's star), then the class's gold emblem, then the badge
+  const cid = CF_CLS_ID[s.cls], cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
+  if (img && (cid || hd)) {
+    img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.toggle("gg-hd", !!hd);
+    // what to try next if a picture can't be loaded; the badge after them all
+    const next = [];
+    if (hd && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");
+    if (cid) next.push(CF_AA + "class3_" + cid + ".png");
+    img.dataset.gsteps = JSON.stringify(next); img.dataset.gfb2 = CLASS_LOGO[s.cls] || "";
+    img.src = hd || CF_AA + "class3_" + (10000 + cid) + ".png";
   }
+  ggBackDecor(box, s);
 }
 const cfDossier74 = cfDossier;
 cfDossier = function () { const r = cfDossier74.apply(this, arguments); try { ggFrameDecor(); } catch (e) { console.error(e); } return r; };
@@ -118,7 +124,18 @@ document.addEventListener("error", (e) => {
   const t = e.target; if (!t || t.tagName !== "IMG") return;
   const gf = t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("cf-gf") ? t.parentNode : null;
   if (gf) { const box = gf.parentNode; gf.remove(); if (box && box.classList) box.classList.remove("cf-grand"); return; }
-  if (t.dataset && t.dataset.gfb) { const n = t.dataset.gfb; delete t.dataset.gfb; t.src = n; return; }
+  // Noyr's pictures that can't be loaded (offline, say): the card doesn't turn over, the slot has no banner, the crown again
+  const back = t.closest && t.closest(".gg-back");
+  if (back) { const box = back.parentNode; back.remove(); if (box) { box.classList.remove("gg-flipped"); const b = box.querySelector(":scope > .gg-turn"); if (b) b.remove(); } return; }
+  if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("gg-art")) { t.parentNode.remove(); return; }
+  if (t.classList.contains("gg-bi")) { t.outerHTML = GG_CROWN; return; }
+  if (t.classList.contains("gg-si")) { t.outerHTML = `<i class="gg-ex">${GG_CROWN}</i>`; return; }
+  if (t.dataset && t.dataset.gsteps) {
+    let next = []; try { next = JSON.parse(t.dataset.gsteps); } catch (err) {}
+    const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd");
+    if (next.length) { const n = next.shift(); t.dataset.gsteps = JSON.stringify(next); t.src = n; return; }
+    delete t.dataset.gsteps;
+  }
   if (t.dataset && t.dataset.gfb2 != null) {
     const n = t.dataset.gfb2; delete t.dataset.gfb2; const c = t.parentNode;
     if (c && c.classList) c.classList.remove("aa");
@@ -129,7 +146,79 @@ document.addEventListener("error", (e) => {
 const ggLookRefresh74 = ggLookRefresh;
 ggLookRefresh = function () { const r = ggLookRefresh74.apply(this, arguments); try { if (typeof cfDossier === "function") cfDossier(); } catch (e) { console.error(e); } return r; };
 
+/* ---------- Noyr's Grand cards and icons (30 Nov) ----------
+   His own HD files (src/grand/): a card for each Grand class (the seven, Extra I and Extra II), with the crowned figure
+   of the class under the star, and the Grand emblem of each class drawn whole (the star with the class in it). Too big
+   for the page itself, they're files beside it (data/grand/<name>-<hash>.webp, tools/build.py), fetched by the JP
+   Chaldea when it shows one, and kept by the service worker once seen. The page opened as a file asks the site.
+   - The emblem on a Grand Servant's card is his, laid over the frame's own star (21.5% wide, centred at 92.5%: the two
+     stars meet). A class he hasn't drawn yet keeps the game's.
+   - The card's back: a Grand Servant's card turns over (the button in its corner, or the back itself to turn it again)
+     to the card of their Grand class (by their slot's board, so the Extra slots show Extra I's or Extra II's). The turn
+     is the card scaling through its edge, a transform only; with reduced motion it simply changes.
+   - The Grand Graph's slots: the top of their card as a banner (dimmed while the slot is empty), his emblem by the name;
+     the gold badge on a Grand Servant's page carries the emblem too. */
+const GG_FILES = @@grandfiles@@;
+const ggFile = (n) => GG_FILES[n] ? (location.protocol === "file:" ? "https://fategrandindex.com/" + GG_FILES[n] : GG_FILES[n]) : "";
+const GG_ICON = {Saber: "saber", Archer: "archer", Lancer: "lancer", Rider: "rider", Caster: "caster", Assassin: "assassin", Shielder: "shielder", Ruler: "ruler", "Alter Ego": "alterego",
+  Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender", Beast: "beast"};
+const GG_CARD = {10001: "saber", 10002: "archer", 10003: "lancer", 10004: "rider", 10005: "caster", 10006: "assassin", 10007: "berserker", 10008: "extra1", 10009: "extra2"};
+function ggIcon(cls) { return GG_ICON[cls] ? ggFile("icon-" + GG_ICON[cls]) : ""; }
+function ggSlotIcon(g) { return g.cls.length === 1 ? ggIcon(g.cls[0]) : ggFile("icon-extra"); }
+function ggCard(g) { return g && GG_CARD[g.b] ? ggFile("card-" + GG_CARD[g.b]) : ""; }
+const GG_TURN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>';
+const ggTurned = new Set();
+function ggBackDecor(box, s) {
+  box.querySelectorAll(":scope > .gg-back, :scope > .gg-turn").forEach((e) => e.remove());
+  box.classList.remove("gg-flipped", "gg-turning");
+  const g = s && ggSlotOf(s), src = ggCard(g); if (!src) return;
+  const on = ggTurned.has(s.id);
+  box.insertAdjacentHTML("beforeend", `<button type="button" class="gg-back" data-action="gg-turn" tabindex="-1" aria-hidden="${!on}" title="Turn back to ${esc(s.name)}"><img src="${esc(src)}" alt="The card of the ${esc(ggName(g))}" draggable="false"></button>
+    <button type="button" class="gg-turn" data-action="gg-turn" aria-pressed="${on}" aria-label="${on ? "Turn back to " + esc(s.name) : "Turn the card over: the " + esc(ggName(g)) + "'s card"}" title="${on ? "Turn back" : "Turn the card over"}">${GG_TURN}</button>`);
+  box.classList.toggle("gg-flipped", on);
+}
+function ggTurn(box) {
+  const id = shownId(), s = S.servants.find((x) => x.id === id); if (!box || !s) return;
+  const on = !ggTurned.has(id); if (on) ggTurned.add(id); else ggTurned.delete(id);
+  const set = () => {
+    box.classList.toggle("gg-flipped", on);
+    const b = box.querySelector(":scope > .gg-turn"), back = box.querySelector(":scope > .gg-back"), g = ggSlotOf(s);
+    if (b) { b.setAttribute("aria-pressed", String(on)); b.title = on ? "Turn back" : "Turn the card over"; b.setAttribute("aria-label", on ? "Turn back to " + s.name : "Turn the card over: the " + ggName(g) + "'s card"); }
+    if (back) back.setAttribute("aria-hidden", String(!on));
+  };
+  if (RM.matches) { set(); return; }
+  box.classList.remove("gg-turning"); void box.offsetWidth; box.classList.add("gg-turning");
+  setTimeout(set, 210); setTimeout(() => box.classList.remove("gg-turning"), 440);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest('[data-action="gg-turn"]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation(); ggTurn(t.closest(".art-frame"));
+}, true);
+// a Grand Servant's page without the card frame still turns over (the card is the picture's box then)
+const ggDecor74 = ggDecor;
+ggDecor = function () {
+  const r = ggDecor74.apply(this, arguments);
+  try {
+    const d = document.getElementById("dossier"), s = d && S.servants.find((x) => x.id === shownId()), g = s && ggSlotOf(s);
+    const badge = d && d.querySelector(".gg-badge"), ic = g && ggIcon(s.cls);
+    if (badge && ic) { const sv = badge.querySelector("svg"); if (sv) sv.outerHTML = `<img class="gg-bi" src="${esc(ic)}" alt="" draggable="false">`; }
+    const box = d && d.querySelector(".art-frame");
+    if (box && s && !box.classList.contains("cf-f") && box.querySelector("img[data-art]")) { if (ggLookFor(s)) ggBackDecor(box, s); else box.querySelectorAll(":scope > .gg-back, :scope > .gg-turn").forEach((x) => x.remove()); }
+  } catch (e) { console.error(e); }
+  return r;
+};
+// the Grand Graph's slots: their card's top as a banner, and the emblem by the name
+const ggSlotHTML74 = ggSlotHTML;
+ggSlotHTML = function (g) {
+  let h = ggSlotHTML74.apply(this, arguments);
+  const ic = ggSlotIcon(g), card = ggCard(g);
+  if (ic) h = h.replace(/<p class="gg-sn">(<img[^>]*>|<i class="gg-ex">[\s\S]*?<\/i>)/, `<p class="gg-sn"><img class="gg-si" src="${esc(ic)}" alt="" draggable="false">`);
+  if (card) h = h.replace(/^(\s*<li class="gg-slot[^"]*">)/, `$1<span class="gg-art" aria-hidden="true"><img src="${esc(card)}" alt="" loading="lazy" draggable="false"></span>`);
+  return h;
+};
+
 // for the tests
+window.__fgiGrand.files = () => Object.assign({}, GG_FILES);
 window.__fgiGrand.look = () => {
   // (the colours as set: the computed ones glide over a moment)
   const st = document.documentElement.style, t = cbTheme();

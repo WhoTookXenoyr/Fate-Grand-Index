@@ -104,6 +104,9 @@ with sync_playwright() as p:
     c2 = b.new_context(viewport={"width": 1360, "height": 900})
     c2.add_init_script(INIT + "localStorage.setItem('spirit-origin-list:v1:cardframe', JSON.stringify({mine: true}));")
     c2.route("https://**", lambda r: r.abort()); c2.route("https://static.atlasacademy.io/**", aa)
+    # (Noyr's pictures are files beside the page; one can be made to fail)
+    lfail = set()
+    c2.route("**/data/grand/**", lambda r: r.fulfill(status=404, body="") if any(f in r.request.url for f in lfail) else r.continue_())
     q = c2.new_page(); q.on("pageerror", lambda e: errs.append(str(e)))
     jp2 = {"servants": [dict(x, art={"1": "gg-art"}, artStage="1") if x["id"] in ("miyamoto-musashi", "ivan-the-terrible") else x for x in jp["servants"]], "parties": [], "guests": []}
     q.goto(SEEDED + "#servants"); ready(q)
@@ -119,8 +122,23 @@ with sync_playwright() as p:
     cd = q.evaluate(CARD)
     check(f"a Grand Servant's card: the game's Grand frame, in four pieces ({cd})", cd and cd["cf"] and cd["grand"] and cd["f"] == "frame10000"
           and cd["parts"] == [AA + "frame10000" + x + ".png" for x in "TBLR"] and cd["under"] == "hidden")
-    check(f"the Grand emblem in its star, and no rainbow at Lv 100 ({cd['emb']}, {cd['rb']})", cd["emb"] == AA + "class3_10001.png" and cd["rb"] == 0)
+    files = q.evaluate("window.__fgiGrand.files()")
+    check(f"Noyr's cards and icons, as files beside the page ({len(files)})", len(files) == 24 and all(v.startswith("data/grand/" + k + "-") and v.endswith(".webp") for k, v in files.items())
+          and {"card-saber", "card-extra1", "card-extra2", "icon-saber", "icon-extra"} <= set(files))
+    check(f"Noyr's Grand Saber emblem in the star, and no rainbow at Lv 100 ({cd['emb']}, {cd['rb']})", cd["emb"] == files["icon-saber"] and cd["rb"] == 0
+          and q.evaluate("document.querySelector('#dossier .art-frame > .cf-cls').classList.contains('gg-hd') && document.querySelector('#dossier .art-frame > .cf-cls img').naturalWidth > 0"))
     q.screenshot(path=f"{sp}/out/v64-grand-card.png")
+    # the card's back: the Grand Saber's card
+    BACK = "() => { const b = document.querySelector('#dossier .art-frame'), k = b.querySelector(':scope > .gg-back'), t = b.querySelector(':scope > .gg-turn'); return {flipped: b.classList.contains('gg-flipped'), src: k ? k.querySelector('img').getAttribute('src') : null, shown: k ? getComputedStyle(k).display : null, pressed: t ? t.getAttribute('aria-pressed') : null}; }"
+    bk = q.evaluate(BACK)
+    check(f"the card can be turned over ({bk})", bk["src"] == files["card-saber"] and not bk["flipped"] and bk["shown"] == "none" and bk["pressed"] == "false")
+    q.click("#dossier .art-frame > .gg-turn"); q.wait_for_timeout(700); bk = q.evaluate(BACK)
+    check(f"turned: the Grand Saber's card ({bk})", bk["flipped"] and bk["shown"] == "block" and bk["pressed"] == "true"
+          and q.evaluate("document.querySelector('#dossier .art-frame > .gg-back img').naturalWidth") == 512)
+    q.screenshot(path=f"{sp}/out/v64-grand-back.png")
+    q.click("#dossier .art-frame > .gg-back"); q.wait_for_timeout(700); bk = q.evaluate(BACK)
+    check(f"and back to their picture ({bk})", not bk["flipped"] and bk["shown"] == "none" and bk["pressed"] == "false")
+    check("the gold badge carries the emblem", q.evaluate(f"(document.querySelector('#dossier .gg-badge .gg-bi') || {{}}).getAttribute && document.querySelector('#dossier .gg-badge .gg-bi').getAttribute('src') === {json.dumps(files['icon-saber'])}"))
     open_q = lambda sid: (q.click(f'#list [data-id="{sid}"]'), q.wait_for_timeout(800))
     open_q("ivan-the-terrible"); cd = q.evaluate(CARD)
     check(f"another servant's card: their usual frame ({cd})", cd and cd["cf"] and not cd["grand"] and not cd["parts"] and cd["under"] == "visible")
@@ -129,13 +147,20 @@ with sync_playwright() as p:
     q.reload(); ready(q, 2500); open_q("miyamoto-musashi"); cd = q.evaluate(CARD)
     check(f"grailed past Lv 100: frame10001 ({cd['f']})", cd["grand"] and cd["f"] == "frame10001")
     # a piece that can't be loaded: the card's own frame again; a missing Grand emblem: the class's gold one
-    fail.update({"frame10001B.png", "class3_10001.png"}); q.reload(); ready(q, 2500); open_q("miyamoto-musashi"); q.wait_for_timeout(600); cd = q.evaluate(CARD)
+    lfail.add("icon-saber"); q.reload(); ready(q, 2500); open_q("miyamoto-musashi"); q.wait_for_timeout(600); cd = q.evaluate(CARD)
+    check(f"Noyr's emblem can't be loaded: the game's Grand one ({cd['emb']})", cd["grand"] and cd["emb"] == AA + "class3_10001.png")
+    fail.update({"frame10001B.png", "class3_10001.png"}); lfail.add("card-saber"); q.reload(); ready(q, 2500); open_q("miyamoto-musashi"); q.wait_for_timeout(600); cd = q.evaluate(CARD)
     check(f"offline pieces: back to the usual frame, the class's gold emblem ({cd})", cd and not cd["grand"] and not cd["parts"] and cd["under"] == "visible" and cd["emb"] == AA + "class3_1.png")
-    fail.clear()
+    check("and a card that can't be loaded doesn't turn over", q.evaluate("!document.querySelector('#dossier .art-frame > .gg-turn') && !document.querySelector('#dossier .art-frame > .gg-back')"))
+    fail.clear(); lfail.clear()
     # stepping down: the card follows at once
     q.reload(); ready(q, 2500); open_q("miyamoto-musashi")
     q.evaluate("location.hash = '#classscore'"); q.wait_for_timeout(500)
     if q.locator('#classscore [data-action="gg-mode"][data-v="grand"][aria-pressed="false"]').count(): q.click('#classscore [data-action="gg-mode"][data-v="grand"]'); q.wait_for_timeout(400)
+    sl = q.evaluate("[...document.querySelectorAll('#classscore .gg-slot')].map((li) => [!!li.querySelector('.gg-art img'), (li.querySelector('.gg-si') || {}).src || '', li.classList.contains('on')])")
+    check(f"the Grand Graph's slots: their card on top, Noyr's emblems by the names ({sum(1 for x in sl if x[0])} cards, {sum(1 for x in sl if x[1])} emblems)",
+          len(sl) == 11 and all(x[0] for x in sl) and sum(1 for x in sl if x[1]) == 10 and sl[0][1].endswith(files["icon-saber"]) and sl[7][1].endswith(files["icon-extra"]) and sl[0][2])
+    q.screenshot(path=f"{sp}/out/v64-grand-slots.png", full_page=False)
     q.click('#classscore [data-action="gg-off"][data-g="10001"]'); q.wait_for_timeout(300)
     q.evaluate("location.hash = '#servants'"); q.wait_for_timeout(600); open_q("miyamoto-musashi"); cd = q.evaluate(CARD)
     check(f"stepped down: their usual frame ({cd['f']})", cd and not cd["grand"])

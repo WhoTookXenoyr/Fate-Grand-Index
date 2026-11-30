@@ -54,9 +54,9 @@ with sync_playwright() as p:
     check(f"Draco and Space Ereshkigal have their own; other Beasts the Beast's; every class its own ({keys})",
           keys == ["Draco", "Draco", "Speresh", "Speresh", "Beast", "Ruler", "Shielder", "Foreigner", "Saber", ""])
     themes = pg.evaluate("window.__fgiCls.themes()")
-    # (0.63.0: and JP's UnBeast, which has Beast's storm in colours of its own)
-    check(f"all 15 classes, Draco, Space Ereshkigal and UnBeast have a background ({len(themes)})", len(themes) == 18 and len({t["k"] for t in themes.values()}) == 17
-          and themes.get("UnBeast", {}).get("k") == themes.get("Beast", {}).get("k") and themes["UnBeast"]["c"] != themes["Beast"]["c"])
+    # (and JP's UnBeast, U-Olga Marie: 0.63.0 had Beast's storm, 0.64.0 gives her a sky of her own, like Draco's and Space Ereshkigal's)
+    check(f"all 15 classes, Draco, Space Ereshkigal and UnBeast have a background ({len(themes)})", len(themes) == 18 and len({t["k"] for t in themes.values()}) == 18
+          and themes.get("UnBeast", {}).get("k") == "unbeast")
     seen = []
     for sid, kind in OPEN:
         awake(pg); pg.click(f'#list [data-id="{sid}"]')

@@ -1,0 +1,33 @@
+/* ================= 0.64.0: a Grand Servant's page in blue and gold (74-grand-look.js) =================
+   The page's own colours come from GG_LOOK (blue, royal blue, gold) while a Grand Servant's page is open; this adds the
+   gold edges and the blue glow. Colour only: nothing here moves. */
+html.gg-look { --gg-ink: #7d5a10; --gg-gold: #b8902e; --gg-blue: #2f6fd6; --gg-btn: #1f5fc4; --gg-on-btn: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  html.gg-look:not([data-theme="light"]) { --gg-ink: #f0cd72; --gg-gold: #f0cd72; --gg-blue: #5aa8ff; --gg-btn: #5aa8ff; --gg-on-btn: #071a3a; }
+}
+html.gg-look[data-theme="dark"] { --gg-ink: #f0cd72; --gg-gold: #f0cd72; --gg-blue: #5aa8ff; --gg-btn: #5aa8ff; --gg-on-btn: #071a3a; }
+
+/* the page: a gold edge, a blue light falling from the top, a blue glow under it */
+html.gg-look .dossier {
+  border-color: color-mix(in srgb, var(--gg-gold) 55%, var(--line));
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--gg-blue) 13%, transparent), transparent 260px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gg-gold) 28%, transparent), 0 26px 70px -30px color-mix(in srgb, var(--gg-blue) 75%, transparent), var(--shadow);
+}
+html.gg-look .dossier .d-head { box-shadow: 0 1px 0 color-mix(in srgb, var(--gg-gold) 40%, transparent); }
+html.gg-look .dossier .d-head h2, html.gg-look .dossier .d-sec h3 { color: var(--gg-ink); }
+html.gg-look .dossier .stat { border-color: color-mix(in srgb, var(--gg-gold) 38%, var(--line)); background: color-mix(in srgb, var(--gg-blue) 8%, transparent); }
+html.gg-look .dossier .btn.primary, html.gg-look .dossier .gg-can .btn { background: var(--gg-btn); border-color: color-mix(in srgb, var(--gg-gold) 70%, var(--gg-btn)); color: var(--gg-on-btn); }
+html.gg-look .dossier .gg-plus { color: var(--gg-ink); }
+
+/* their picture: a gold ring and a blue glow; the class badge in gold */
+html.gg-look .scene {
+  border-color: color-mix(in srgb, var(--gg-gold) 70%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gg-gold) 50%, transparent), 0 0 38px -10px color-mix(in srgb, var(--gg-blue) 80%, transparent);
+}
+html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, transparent); box-shadow: 0 0 18px -4px color-mix(in srgb, var(--gg-gold) 80%, transparent); }
+
+/* the light behind the page: blue, with one gold light among it (the aura's lights keep their own pace) */
+.aura.grand .a3 { background: var(--acc); opacity: calc(var(--aura-op) * .3); }
+
+/* the switch on the Grand Graph page */
+.gg-look-on { margin-top: 4px; }

@@ -262,6 +262,24 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.64.0-beta: Grand Servants in blue and gold
+- Noyr (30 Nov 2026): "when I make a servant a grand servant, the background turns blue and the servant page turns a blue and gold colour too". The card frame, its back and the icons wait for his HD files.
+- `src/app/74-grand-look.js`, `src/styles/49-grand-look.css`.
+- **The colours:** while a Grand Servant's page is open, `applyTheme` (wrapped) sets `GG_LOOK` (light blue, royal blue, gold) as `--p1..3` in place of the picture's.
+  - The page's own light is `GG_PAGE`, all blue (`curPal`, so `--g1..3` and the aura), and `--acc` is gold. `paintPage` is wrapped, because it takes `--acc` away.
+  - `.aura.grand` makes one of the aura's lights gold.
+  - It goes by the servant open now, not the one `applyTheme` was called for, since a picture's palette can arrive after you've moved on.
+- **The class's 3D background:** `cbTheme` (wrapped) keeps the class's effect, coloured from `GG_LOOK_BG` (blue on navy, gold light).
+- **`html.gg-look`:**
+  - the dossier gets a gold edge, a blue light from the top, a blue glow, and a gold rule under the head;
+  - the name and section headings are gold (dark gold on cream);
+  - stat boxes and buttons are blue;
+  - the picture (`.scene`) gets a gold ring with a blue glow, and the class badge glows gold.
+  - It's colour only, with no new animation.
+- **Changes show at once:** crowning, stepping down and Undo go through `ggPaintAll`, which is wrapped to clear `themeKey9` and call `applyTheme` again.
+- **Switch:** "Show a Grand Servant's page in blue and gold", on the Grand Graph page. `look: false` in `spirit-origin-list:v1:jp:grand` turns it off; it's on by default.
+- **Test:** `tests/test_64_v064.py`.
+
 ## 0.63.0-beta: the Grand Graph, and JP's events and sync
 - Noyr (29 Nov 2026): merge the old 0.63.0 (two regions, part 2) and 0.64.0 (the Grand Graph) into one 0.63.0. 30 Nov: "Go", done unattended.
 - **Data** (`tools/fetch_jp.py`, `tools/gen_atlas.py --region jp`).

@@ -123,7 +123,7 @@ with sync_playwright() as p:
     check(f"a Grand Servant's card: the game's Grand frame, in four pieces ({cd})", cd and cd["cf"] and cd["grand"] and cd["f"] == "frame10000"
           and cd["parts"] == [AA + "frame10000" + x + ".png" for x in "TBLR"] and cd["under"] == "hidden")
     files = q.evaluate("window.__fgiGrand.files()")
-    check(f"Noyr's cards and icons, as files beside the page ({len(files)})", len(files) == 24 and all(v.startswith("data/grand/" + k + "-") and v.endswith(".webp") for k, v in files.items())
+    check(f"Noyr's cards and icons, as files beside the page ({len(files)})", len(files) == 25 and all(v.startswith("data/grand/" + k + "-") and v.endswith(".webp") for k, v in files.items())
           and {"card-saber", "card-extra1", "card-extra2", "icon-saber", "icon-extra"} <= set(files))
     check(f"Noyr's Grand Saber emblem in the star, and no rainbow at Lv 100 ({cd['emb']}, {cd['rb']})", cd["emb"] == files["icon-saber"] and cd["rb"] == 0
           and q.evaluate("document.querySelector('#dossier .art-frame > .cf-cls').classList.contains('gg-hd') && document.querySelector('#dossier .art-frame > .cf-cls img').naturalWidth > 0"))
@@ -159,7 +159,7 @@ with sync_playwright() as p:
     if q.locator('#classscore [data-action="gg-mode"][data-v="grand"][aria-pressed="false"]').count(): q.click('#classscore [data-action="gg-mode"][data-v="grand"]'); q.wait_for_timeout(400)
     sl = q.evaluate("[...document.querySelectorAll('#classscore .gg-slot')].map((li) => [!!li.querySelector('.gg-art img'), (li.querySelector('.gg-si') || {}).src || '', li.classList.contains('on')])")
     check(f"the Grand Graph's slots: their card on top, Noyr's emblems by the names ({sum(1 for x in sl if x[0])} cards, {sum(1 for x in sl if x[1])} emblems)",
-          len(sl) == 11 and all(x[0] for x in sl) and sum(1 for x in sl if x[1]) == 10 and sl[0][1].endswith(files["icon-saber"]) and sl[7][1].endswith(files["icon-extra"]) and sl[0][2])
+          len(sl) == 11 and all(x[0] for x in sl) and sum(1 for x in sl if x[1]) == 11 and sl[0][1].endswith(files["icon-saber"]) and sl[7][1].endswith(files["icon-extra"]) and sl[0][2])
     q.screenshot(path=f"{sp}/out/v64-grand-slots.png", full_page=False)
     q.click('#classscore [data-action="gg-off"][data-g="10001"]'); q.wait_for_timeout(300)
     q.evaluate("location.hash = '#servants'"); q.wait_for_timeout(600); open_q("miyamoto-musashi"); cd = q.evaluate(CARD)

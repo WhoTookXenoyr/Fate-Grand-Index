@@ -160,7 +160,7 @@ ggLookRefresh = function () { const r = ggLookRefresh74.apply(this, arguments); 
      the gold badge on a Grand Servant's page carries the emblem too. */
 const GG_FILES = @@grandfiles@@;
 const ggFile = (n) => GG_FILES[n] ? (location.protocol === "file:" ? "https://fategrandindex.com/" + GG_FILES[n] : GG_FILES[n]) : "";
-const GG_ICON = {Saber: "saber", Archer: "archer", Lancer: "lancer", Rider: "rider", Caster: "caster", Assassin: "assassin", Shielder: "shielder", Ruler: "ruler", "Alter Ego": "alterego",
+const GG_ICON = {Saber: "saber", Archer: "archer", Lancer: "lancer", Rider: "rider", Caster: "caster", Assassin: "assassin", Berserker: "berserker", Shielder: "shielder", Ruler: "ruler", "Alter Ego": "alterego",
   Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender", Beast: "beast"};
 const GG_CARD = {10001: "saber", 10002: "archer", 10003: "lancer", 10004: "rider", 10005: "caster", 10006: "assassin", 10007: "berserker", 10008: "extra1", 10009: "extra2"};
 function ggIcon(cls) { return GG_ICON[cls] ? ggFile("icon-" + GG_ICON[cls]) : ""; }

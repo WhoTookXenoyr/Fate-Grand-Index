@@ -289,8 +289,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Fallbacks:** a Grand piece that fails to load puts the card's own frame back. A Grand emblem that fails falls back to `class3_<id>`, then to the badge.
 - **Noyr's Grand cards and icons** (`src/grand/`, 30 Nov):
   - nine cards (512 × 875: the seven classes, Extra I and Extra II) re-encoded at WebP q80, about 170 KB each;
-  - fifteen emblems cut to 256 × 256: Saber, Archer, Lancer, Rider, Caster, Assassin, Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast, plus the eight-pointed one, which is used for the Extra slots.
-  - None for Berserker yet; it keeps the game's emblem.
+  - sixteen emblems cut to 256 × 256: Saber, Archer, Lancer, Rider, Caster, Assassin, Berserker, Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast, plus the eight-pointed one, which is used for the Extra slots. A class without one (UnBeast) keeps the game's emblem.
 - **How they're served:** they're too big to go inside the page. `tools/build.py` (`grand_files`) publishes them as `data/grand/<name>-<hash>.webp` and puts the map into the app (`@@grandfiles@@` → `GG_FILES`). The page opened as a file asks fategrandindex.com. `_headers` marks them immutable, and `sw.js` keeps them once they've been fetched.
 - **On the card:** Noyr's emblem is the whole star, laid over the frame's own star (`.cf-cls.gg-hd`: 21.5% wide, centred at 92.5%). If it can't load, the emblem falls back to the game's Grand emblem, then the class's gold emblem, then the badge (`data-gsteps`).
 - **The card's back:**

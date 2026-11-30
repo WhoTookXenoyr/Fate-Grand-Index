@@ -371,7 +371,7 @@ function syncGrowthForm(from) {
     follow(false); drawGrowthViz(null); return;
   }
   const rec = s.growth ? growthRec({growth: s.growth, rarity: s.rarity}) : null, M = maxLvOf(s.rarity);
-  if (!rec) { st.innerHTML = s.name ? `<b>${esc(s.name)}</b> isn't in NA's data. Fill in how they grow and HP and ATK follow the level.` : `Not in NA's data? Fill in how the servant grows and HP and ATK follow the level.`; follow(false); drawGrowthViz(null); return; }
+  if (!rec) { st.innerHTML = s.name ? `<b>${esc(s.name)}</b> isn't in ${RGN}'s data. Fill in how they grow and HP and ATK follow the level.` : `Not in NA's data? Fill in how the servant grows and HP and ATK follow the level.`; follow(false); drawGrowthViz(null); return; }
   const L = lv || 1, hp = statAt(rec, L, "hp"), atk = statAt(rec, L, "atk");
   st.innerHTML = `At <b>Lv ${L}</b>: HP <b>${fmt(hp)}</b>, ATK <b>${fmt(atk)}</b>${L > M ? ` <span class="gr-grail">grailed past Lv ${M}</span>` : ""}. Base HP and ATK above follow this.`;
   // the stats above take these numbers (they're what a save keeps anyway)

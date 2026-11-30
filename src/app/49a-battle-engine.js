@@ -22,7 +22,7 @@ const BT_STAR = {Q: [0.8, 1.3, 1.8], A: [0, 0, 0], B: [0.1, 0.15, 0.2], E: [1, 1
 const BT_HITS = {Q: 4, A: 3, B: 2, E: 5};
 // NP gained per hit, in %, the usual for each class (the page doesn't have each servant's own)
 const BT_NPRATE = {Saber: 0.84, Archer: 0.78, Lancer: 0.8, Rider: 0.86, Caster: 0.8, Assassin: 0.84, Berserker: 1.02, Shielder: 0.84, Ruler: 0.76, Avenger: 0.78,
-  "Moon Cancer": 0.8, "Alter Ego": 0.82, Foreigner: 0.8, Pretender: 0.8, Beast: 0.8};
+  "Moon Cancer": 0.8, "Alter Ego": 0.82, Foreigner: 0.8, Pretender: 0.8, Beast: 0.8, UnBeast: 0.8};
 // how much NP a hit on an enemy of each class gives (the game's server rate)
 const BT_TDRATE = {Rider: 1.1, Caster: 1.2, Assassin: 0.9, Berserker: 0.8, "Moon Cancer": 1.2};
 const BT_LETTER = {Buster: "B", Arts: "A", Quick: "Q", B: "B", A: "A", Q: "Q"};

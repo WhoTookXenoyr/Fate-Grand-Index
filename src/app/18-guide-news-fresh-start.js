@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.62.1-beta";
+const APP_VER = "0.63.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -125,7 +125,7 @@ async function fixMany(list) {
   const undo = [];
   for (const x of list) { undo.push([x.s, fixTraits(x)]); await writeDoc("servants", x.s); }
   renderAll(); if (!pcDlg.hidden) pcClose();
-  toastAction(list.length === 1 ? list[0].s.name + " now matches the NA data." : plural(list.length, "servant") + " now match the NA data.", "Undo", async () => {
+  toastAction(list.length === 1 ? list[0].s.name + " now matches " + RGN + "'s data." : plural(list.length, "servant") + " now match " + RGN + "'s data.", "Undo", async () => {
     for (const u of undo) { restore(u[0], u[1]); await writeDoc("servants", u[0]); }
     renderAll(); toast("Put back as they were.");
   });
@@ -138,7 +138,7 @@ function renderTraitNote() {
   const list = trCands(), sig = list.map((x) => x.sig).sort().join("~");
   if (!list.length || sig === lsGet(TRN_KEY)) { trNote.hidden = true; return; }
   trNote.hidden = false;
-  trNote.innerHTML = `<p><b>${plural(list.length, "servant")} ${list.length === 1 ? "has" : "have"} an attribute, alignment or traits that differ from the NA data</b>: ${esc(list.slice(0, 5).map((x) => x.s.name).join(", "))}${list.length > 5 ? "…" : ""}.</p>
+  trNote.innerHTML = `<p><b>${plural(list.length, "servant")} ${list.length === 1 ? "has" : "have"} an attribute, alignment or traits that differ from ${RGN}'s data</b>: ${esc(list.slice(0, 5).map((x) => x.s.name).join(", "))}${list.length > 5 ? "…" : ""}.</p>
     <button type="button" class="btn primary sm" data-action="tr-fixall">Fix ${list.length === 1 ? "it" : "them"}</button><button type="button" class="btn sm" data-action="tr-open">See what changes</button><button type="button" class="btn ghost sm" data-action="tr-later">Not now</button>`;
 }
 let trSel = null;
@@ -153,9 +153,9 @@ function traitPanelHTML() {
       <button type="button" class="btn ghost sm" data-action="tr-keep" data-k="${esc(x.sig)}" title="Keep yours and stop asking about this servant">Keep mine</button></li>`;
   return `<div class="pcd-panel fill-panel v15-panel" tabindex="-1">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
-    <h2 id="pcd-title" class="pcd-name">Check traits against the NA data</h2>
-    <p class="fill-intro">Attribute and alignment take the NA value. Traits the NA data has are added, and traits it knows but doesn't give this servant are removed. Traits it doesn't know about (like Pseudo-Servant) stay. You can undo it right after.</p>
-    ${list.length ? `<ul class="fill-list">${list.map(row).join("")}</ul>` : `<p class="tr-none">Every matched servant agrees with the NA data.</p>`}
+    <h2 id="pcd-title" class="pcd-name">Check traits against ${RGN}'s data</h2>
+    <p class="fill-intro">Attribute and alignment take ${RGN}'s value. Traits ${RGN}'s data has are added, and traits it knows but doesn't give this servant are removed. Traits it doesn't know about (like Pseudo-Servant) stay. You can undo it right after.</p>
+    ${list.length ? `<ul class="fill-list">${list.map(row).join("")}</ul>` : `<p class="tr-none">Every matched servant agrees with ${RGN}'s data.</p>`}
     <div class="fill-act"><button type="button" class="btn primary" data-action="tr-go"${n ? "" : " disabled"}>Fix ${plural(n, "servant")}</button><button type="button" class="btn ghost" data-action="pc-close">Cancel</button></div>
   </div>`;
 }
@@ -164,6 +164,16 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.63.0-beta", d: "30 Nov 2026", t: "The Grand Graph, and JP's events and sync", i: [
+    "<b>Grand Graph:</b> in the JP Chaldea, Class Score has a second view with the game's eleven Grand slots, one for each of the seven classes and four for the Extra classes. A servant at Lv 100 with skills 10/10/10 can be crowned, and the slot says what the others still need. You can undo a crowning right after.",
+    "A Grand Servant gets +1,000 ATK and +1,000 HP wherever the page counts their stats, and a crown on their page and in your list.",
+    "Each slot has its <b>Grand Score</b> board, drawn the way Class Score's are. The Stellar Crown Crystals the boards cost are on Materials. With <b>Grand battles</b> on, the NP calculator and Battle add the board of the servant's slot and start their NP gauge at 50%.",
+    "<b>JP's events on Home:</b> with live updates on, the JP Chaldea shows JP's events, summoning campaigns, other campaigns and newest servants, from Atlas Academy's JP data in English. Event pages, the calendar, the banner simulator and the Saint Quartz planner use them too. A JP event's card shows the game's own banner where there is one.",
+    "<b>Sync:</b> signed in, the JP Chaldea now syncs to your account too, kept apart from your NA Chaldea. The first time, an account with no JP Chaldea gets this browser's, and when both have one you choose which to keep.",
+    "<b>JP's limits:</b> in the JP Chaldea, Bond goes up to 16 and the Raised ranking counts Fou up to 3,000. NA keeps 15 and 2,000.",
+    "<b>UnBeast:</b> U-Olga Marie is an UnBeast, a class of its own with its own affinities, in the JP Chaldea.",
+    "Grand Score boards don't say \"0 of 0 locks\" any more, and the JP Chaldea's messages name JP's data where they used to say NA's."
+  ]},
   {v: "0.62.1-beta", d: "29 Nov 2026", t: "The favourite's name gleams on the letters", i: [
     "The gleam that sweeps across your favourite's name now lies exactly on its letters. On a name that takes two or three lines (Mysterious Heroine X Alter, say), the light was wrapping its lines differently from the name and landed beside the letters.",
     "The light also reaches the tops and tails of tall letters now (k, h, y, g), where it used to stop short."
@@ -518,7 +528,7 @@ const TOUR = [
   {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every NA servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
     ${S.servants.length ? `<p class="tour-aside">Got this file from a friend and see their servants? <button type="button" class="linkish" data-action="sf-open">Start fresh</button> gives you an empty list. It only clears this browser.</p>` : ""}`, art: ["Saber", "Caster", "Berserker"]},
   {t: "Find your servants in Past Chaldea", b: () => `<p>Every servant and Craft Essence on the NA server waits in <b>Past Chaldea</b>. Search by name, NP, class, attribute, alignment or trait.</p><p>Open one and press <b>Summon to roster</b> to add them, or <b>Add to Guests</b> for the ones you're still hoping for.</p>`, art: ["Archer", "Lancer", "Rider"]},
-  {t: "Keep each servant up to date", b: () => `<p>On a servant's page, <b>+</b> and <b>−</b> set level, NP and skills. <b>Quick set</b> jumps to Max level, Lv 100, Lv 120 or Skills 10/10/10, and HP and ATK follow.</p><p>Empty parts and traits can be filled in from the NA data in one press.</p>`, art: ["Ruler", "Avenger", "Moon Cancer"]},
+  {t: "Keep each servant up to date", b: () => `<p>On a servant's page, <b>+</b> and <b>−</b> set level, NP and skills. <b>Quick set</b> jumps to Max level, Lv 100, Lv 120 or Skills 10/10/10, and HP and ATK follow.</p><p>Empty parts and traits can be filled in from ${RGN}'s data in one press.</p>`, art: ["Ruler", "Avenger", "Moon Cancer"]},
   {t: "Plan, compare and dream", b: () => `<p><b>Parties</b> builds teams, <b>Ranking</b> and <b>Versus</b> weigh your servants against each other, and <b>Summoning</b> tries a banner with the real rates.</p><p><b>Home</b> sums it all up, with your recent progress and records.</p>`, art: ["Alter Ego", "Foreigner", "Pretender"]},
   {t: "Keep it safe", b: () => `<p>Your list lives in this browser on this computer. Use <b>Export ▾ → Full backup</b> now and then, and <b>Import</b> to bring it to another computer or browser.</p><p>The sun / moon switch picks light or dark, and the <b>fps</b> button slows animations down for older computers.</p>`, art: ["Shielder", "Assassin", "Beast"]},
 ];
@@ -612,7 +622,7 @@ renderDossier = function (force) {
       const x = traitDiff(s), trs = d.querySelector(".tr-sec");
       if (x && trs && !trs.querySelector(".tr-one") && !trKeep().has(x.sig)) {
         const el = document.createElement("div"); el.className = "fill-one tr-one";
-        el.innerHTML = `<p>Compared with the NA data for <b>${esc(x.a.n)}</b>: ${diffLines(x).map((l) => `<span class="tr-l"><i>${esc(l[0])}</i> ${esc(l[1])}</span>`).join(" ")}</p><button type="button" class="btn sm primary" data-action="tr-one" data-id="${esc(s.id)}">Fix</button><button type="button" class="btn ghost sm" data-action="tr-keep" data-k="${esc(x.sig)}">Keep mine</button>`;
+        el.innerHTML = `<p>Compared with ${RGN}'s data for <b>${esc(x.a.n)}</b>: ${diffLines(x).map((l) => `<span class="tr-l"><i>${esc(l[0])}</i> ${esc(l[1])}</span>`).join(" ")}</p><button type="button" class="btn sm primary" data-action="tr-one" data-id="${esc(s.id)}">Fix</button><button type="button" class="btn ghost sm" data-action="tr-keep" data-k="${esc(x.sig)}">Keep mine</button>`;
         const h = trs.querySelector(".sec-head"); if (h) h.insertAdjacentElement("afterend", el); else trs.prepend(el);
       }
     }

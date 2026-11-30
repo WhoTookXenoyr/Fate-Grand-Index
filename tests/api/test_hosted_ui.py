@@ -201,6 +201,24 @@ def run(base):
         c4, z = browser_ctx(b, 390, 844, True)
         z.goto(base + "/?roster=" + r["user"]["share"] + "#servants"); z.wait_for_timeout(3500)
         check(f"a shared link opens the roster for anyone ({rows(z)})", rows(z) == 3 and "shared link" in z.locator("#fv-bar").inner_text())
+        # ---------- 0.63.0: the JP Chaldea syncs to the account too, apart from the NA Chaldea ----------
+        JPSYNC = "(() => { const v = localStorage['spirit-origin-list:v1:jp:sync']; return v ? JSON.parse(v) : null; })()"
+        a.click("#tab-servants"); a.wait_for_timeout(400)
+        na_a = a.evaluate("localStorage['spirit-origin-list:v1']")
+        jp = {"servants": [dict(x, level=100) for x in a.evaluate(LS)["servants"][:2]], "parties": [], "guests": []}
+        a.evaluate("(j) => { localStorage['spirit-origin-list:v1:jp'] = j; localStorage.setItem('spirit-origin-list:v1:region', 'jp'); }", json.dumps(jp))
+        a.reload(); a.wait_for_timeout(7000)
+        st = a.evaluate(JPSYNC)
+        check(f"the JP Chaldea goes up to the account ({st and st.get('ready')}, {st and len(st.get('out') or {})} waiting)", a.evaluate("window.__fgiRegion.id()") == "jp" and rows(a) == 2
+              and st and st["ready"] and not st["out"])
+        check("and the NA Chaldea in this browser wasn't touched", a.evaluate("localStorage['spirit-origin-list:v1']") == na_a)
+        nd = rows(d)
+        d.evaluate("localStorage.setItem('spirit-origin-list:v1:region', 'jp')"); d.reload(); d.wait_for_timeout(8000)
+        check(f"the phone's JP Chaldea gets it from the account ({rows(d)} servants)", d.evaluate("window.__fgiRegion.id()") == "jp" and rows(d) == 2)
+        d.evaluate("localStorage.removeItem('spirit-origin-list:v1:region')"); d.reload(); d.wait_for_timeout(5000)
+        check(f"and its NA Chaldea is still its own ({rows(d)} of {nd})", d.evaluate("window.__fgiRegion.id()") == "na" and rows(d) == nd)
+        a.evaluate("localStorage.removeItem('spirit-origin-list:v1:region')"); a.reload(); a.wait_for_timeout(4000)
+        check(f"back on NA: the NA roster as it was ({rows(a)})", a.evaluate("window.__fgiRegion.id()") == "na" and rows(a) == n0 + 2)
         # ---------- offline, and signing out ----------
         a.click("#tab-servants"); a.wait_for_timeout(500)
         c1.set_offline(True); a.reload(); a.wait_for_timeout(3000)

@@ -83,7 +83,8 @@ function matNeeds() {
     const lv = num(s.level) || 1, p = {lv: Math.max(lv, lvMax(a)), sk: skLevels(s).map((v) => Math.max(v, to)), ap: apLevels(s)};
     fromCost(planCost(s, a, p), s.name);
   });
-  if (MAT_SET.cs && typeof CSB !== "undefined") CSB.boards.forEach((b) => {
+  // (0.63.0: the Grand Score's boards too, in the JP Chaldea)
+  if (MAT_SET.cs && typeof CSB !== "undefined") CSB.boards.concat(typeof window.csGrandBoards === "function" ? window.csGrandBoards() : []).forEach((b) => {
     const g = CSB_G.get(b.id), set = csSet(b.id), left = [...g.sq.values()].filter((q) => csTakes(q) && !set.has(q.id)).map((q) => q.id);
     csCost(b.id, left).forEach((c) => add(matKey(c[0]), c[1], "Class Score: " + b.n));
   });
@@ -144,7 +145,7 @@ function matPageHTML() {
       <p class="mt-lead">How many of each material you have. The Planner on your servants' pages, the Event page's shop calculator and Class Score count from these numbers, and the Planner's <b>Done</b> takes what it used out of them.</p>
       <div class="mt-tools">
         <label class="mt-to">Count what's needed for <select data-mt-to aria-label="Count what's needed for">${opt("plan", `your plans (${plans})`)}${opt(10, `every servant (${mine}): ascended, skills 10/10/10`)}${opt(9, `every servant (${mine}): ascended, skills 9/9/9`)}${opt("none", "nothing")}</select></label>
-        <label class="mt-cs"><input type="checkbox" data-mt-cs${MAT_SET.cs ? " checked" : ""}> and the rest of Class Score</label>
+        <label class="mt-cs"><input type="checkbox" data-mt-cs${MAT_SET.cs ? " checked" : ""}> and the rest of Class Score${typeof window.csGrandBoards === "function" && window.csGrandBoards().length ? " and the Grand Score" : ""}</label>
         <div class="mt-show" role="group" aria-label="Show">${seg("all", "All")}${seg("need", "Needed")}${seg("short", `Short${shortN ? " (" + shortN + ")" : ""}`)}</div>
         <input class="mt-find" type="search" data-mt-find value="${esc(MT.q)}" placeholder="Find a material" aria-label="Find a material">
       </div>

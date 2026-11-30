@@ -127,6 +127,14 @@ def run(base, mport, d1_pics):
     check("signed out: no roster", s == 401)
     s, r, _ = A.post("/api/sync", {"changes": [{"col": "servants", "id": "big", "data": {"x": "y" * 310000}}]})
     check("an entry over 300 KB is refused", s == 413)
+    # 0.63.0: the JP Chaldea syncs into collections of its own, apart from the NA Chaldea's
+    s, r, _ = A.post("/api/sync", {"changes": [{"col": "jp:servants", "id": "s1", "data": sv(1, level=100)}, {"col": "jp:extras", "id": "grand", "data": {"v": "{}"}}]})
+    check(f"the JP Chaldea's collections are taken ({s} {r.get('revs')})", s == 200 and r["revs"] == [8, 9])
+    s, r, _ = A.post("/api/sync", {"changes": [{"col": "kr:servants", "id": "x", "data": {}}]})
+    check("not a region that isn't there", s == 400)
+    s, r, _ = C2.get("/api/sync?since=7")
+    check(f"another device gets them under their own names ({[(d['col'], d['id']) for d in r.get('docs', [])]})", s == 200 and [(d["col"], d["id"]) for d in r["docs"]] == [("jp:servants", "s1"), ("jp:extras", "grand")]
+          and r["docs"][0]["data"]["level"] == 100)
 
     # ---------- pictures ----------
     png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")

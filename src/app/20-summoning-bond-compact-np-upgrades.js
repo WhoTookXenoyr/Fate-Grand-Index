@@ -44,20 +44,21 @@ function starClass(s) {
 // Bond 11 the ten fold into one rainbow gem and five more follow for 11-15, in the colours of Bond 1-5. Unreached
 // levels show the dark gem, as in the game. Pictures from the Fate/Grand Order wiki, built into the page.
 function bondGems(s) {
-  const b = clamp(Math.floor(num(s.bond) || 0), 0, 15), gem = (k) => `<i class="bg g${k}"></i>`;
+  // (0.63.0: JP's Bond 16 adds a sixth gem past the rainbow one, in Bond 6's colour)
+  const b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP), gem = (k) => `<i class="bg g${k}"></i>`;
   const row = b <= 10 ? [...Array(10).keys()].map((i) => gem(i < b ? i + 1 : 0)).join("")
-    : gem("all") + [...Array(5).keys()].map((i) => gem(10 + i < b ? i + 1 : 0)).join("");
-  return `<span class="bond-gems${b > 10 ? " over" : ""}" title="Bond ${b} of 15" aria-hidden="true">${row}</span>`;
+    : gem("all") + [...Array(BOND_TOP - 10).keys()].map((i) => gem(10 + i < b ? i + 1 : 0)).join("");
+  return `<span class="bond-gems${b > 10 ? " over" : ""}" title="Bond ${b} of ${BOND_TOP}" aria-hidden="true">${row}</span>`;
 }
 function bondNote(s) {
   const b = num(s.bond) || 0;
-  return b >= 15 ? `<span class="status grail">Max bond</span>` : b >= 10 ? `<span class="status cap">Bond CE</span>` : `<span class="status">${10 - b} to Bond 10</span>`;
+  return b >= BOND_TOP ? `<span class="status grail">Max bond</span>` : b >= 10 ? `<span class="status cap">Bond CE</span>` : `<span class="status">${10 - b} to Bond 10</span>`;
 }
 const bump17 = bump;
 bump = function (f, d) {
   if (f !== "bond") return bump17(f, d);
   const s = S.servants.find((x) => x.id === shownId()); if (!s || S.readOnly) return;
-  s.bond = clamp((num(s.bond) || 0) + d, 0, 15);
+  s.bond = clamp((num(s.bond) || 0) + d, 0, BOND_TOP);
   renderSummary(); renderList(); renderDossier(); renderRanking();
   scheduleWrite("servants", s);
 };
@@ -74,7 +75,7 @@ recordsOf = function (own) {
   const fou = own.reduce((m, s) => Math.max(m, Math.min(num(s.fouHp) || 0, num(s.fouAtk) || 0)), 0);
   R.push(
     {ic: "Bondsilver", t: "Bond 10", d: "A servant at Bond 10, with their Bond Craft Essence", v: Math.min(bond, 10), of: 10, show: bond ? "Highest Bond " + bond : "None yet"},
-    {ic: "Bondgold", t: "Max Bond", d: "A servant at Bond 15", v: Math.min(bond, 15), of: 15, show: bond ? "Highest Bond " + bond : "None yet"},
+    {ic: "Bondgold", t: "Max Bond", d: "A servant at Bond " + BOND_TOP, v: Math.min(bond, BOND_TOP), of: BOND_TOP, show: bond ? "Highest Bond " + bond : "None yet"},
     {ic: "Powerup", t: "EX Servant", d: "A servant in the EX tier of the Ranking", v: Math.min(ex, 1), of: 1, show: "None yet"},
     {ic: "Statusup", t: "Five S", d: "Five servants in tier S or higher", v: Math.min(sp, 5), of: 5},
     {ic: "Skillrankup", t: "Ten A", d: "Ten servants in tier A or higher", v: Math.min(ap, 10), of: 10},

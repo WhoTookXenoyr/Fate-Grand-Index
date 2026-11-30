@@ -5,8 +5,8 @@
    - Switching keeps the page you're on and reloads into the other Chaldea. Nothing is copied or changed: the NA
      Chaldea's servants stay exactly as they are, under the keys they always had.
    - The JP Chaldea has JP's data: every servant, Craft Essence, Command Code and Mystic Code JP has, in English where
-     Atlas Academy has it. It isn't synced to your account yet (the account holds the NA Chaldea), and NA's news
-     (events, banners, Coming to NA) isn't shown in it; those come in a later update.
+     Atlas Academy has it. Since 0.63.0 it syncs to the account in collections of its own (42-sync.js), and Home shows
+     JP's events, campaigns and banners (24-live-na.js, 33-home-board.js). Coming to NA isn't in it: JP has them all.
    - Start fresh in the JP Chaldea empties only the JP Chaldea. */
 const RG_WORD = {na: "NA", jp: "JP"};
 const rgRaw = (k) => { try { return RG.raw ? RG.raw.get(k) : localStorage.getItem(k); } catch (e) { return null; } };
@@ -61,7 +61,7 @@ const REDUCED = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motio
 (() => {
   const grid = document.querySelector("#view-settings .set-grid"); if (!grid) return;
   grid.insertAdjacentHTML("afterbegin", `<section class="set-card set-region" aria-labelledby="set-h-region"><h3 id="set-h-region">Region</h3>
-    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea in this browser. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small><small class="rg-counts"></small></div>
+    <div class="set-row set-rg"><div class="set-l"><b>Game region</b><small>Each region has its own Chaldea, and each syncs on its own when you're signed in. NA is the one you've always had. JP starts empty and has everything JP has, in English where Atlas Academy has it. Switching never changes either one.</small><small class="rg-counts"></small></div>
       <div class="set-c" data-set="region"><div class="seg set-seg" role="group" aria-label="Game region"><button type="button" data-action="rg-set" data-v="na">NA</button><button type="button" data-action="rg-set" data-v="jp">JP</button></div></div></div></section>`);
 })();
 
@@ -85,7 +85,7 @@ function rgHelloHTML() {
   const n = Array.isArray(ATLAS_S) ? ATLAS_S.length : 0;
   return `<section class="rg-hello" aria-label="Your JP Chaldea"><button type="button" class="rg-hello-x" data-action="rg-hello-x" aria-label="Hide this">×</button>
     <b>Your JP Chaldea</b><p>It starts empty: add servants from <button type="button" class="linkish" data-action="tab" data-tab="past">Past Chaldea</button>, which has all ${n} of JP's servants, or with <b>Add a servant</b>. Your NA Chaldea is untouched; the <b>NA</b> switch by the logo takes you back.</p>
-    <p class="rg-hello-small">Not here yet: syncing the JP Chaldea to your account (it's kept in this browser), and JP's events and banners. A few of JP's newest names are still in Japanese until Atlas Academy translates them.</p></section>`;
+    <p class="rg-hello-small">Signed in, it syncs to your account beside your NA Chaldea, and Home shows JP's events and summoning campaigns with live updates on. A few of JP's newest names are still in Japanese until Atlas Academy translates them.</p></section>`;
 }
 function rgHelloPaint() {
   const home = document.getElementById("view-home") || document.querySelector('[data-view="home"]');
@@ -101,6 +101,8 @@ function rgHelloPaint() {
 const startFresh62 = startFresh;
 startFresh = async function (prefs) {
   if (RG.id !== "jp" || !RG.raw) return startFresh62.apply(this, arguments);
+  // (0.63.0: signed in, the account's JP Chaldea is emptied first, or the next sync would bring it all back)
+  if (typeof syncEmpty === "function" && !(await syncEmpty())) return;
   S.readOnly = true;
   const pics = (list) => { const o = new Set(); (list || []).forEach((s) => Object.values((s && s.art) || {}).forEach((v) => { if (typeof v === "string" && /^img_/.test(v)) o.add(v); })); return o; };
   let naPics = new Set(); try { const d = JSON.parse(RG.raw.get(RG.na) || "null"); naPics = pics(d && d.servants); } catch (e) {}
@@ -125,6 +127,7 @@ freshHTML = function () {
   const h = freshHTML62.apply(this, arguments);
   if (RG.id !== "jp") return h;
   return h.replace("This empties your Spirit Origin List <b>in this browser</b>", "This empties your <b>JP Chaldea</b> in this browser")
+    .replace("This empties your Spirit Origin List <b>in this browser and in your account</b>", "This empties your <b>JP Chaldea</b> in this browser and in your account")
     .replace("<p class=\"sf-safe\">", "<p class=\"sf-safe\">Your NA Chaldea isn't touched. ");
 };
 

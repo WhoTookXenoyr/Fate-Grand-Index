@@ -18,14 +18,15 @@ const CSB_BY = new Map(CSB.boards.map((b) => [b.id, b]));
 const CSB_OF_CLS = new Map(); CSB.boards.forEach((b) => b.cls.forEach((c) => CSB_OF_CLS.set(c, b)));
 // each board's squares by id and who's next to whom
 const CSB_G = new Map();
-CSB.boards.forEach((b) => {
+function csGraph(b) {
   const sq = new Map(b.sq.map((q) => [q[0], {id: q[0], x: q[1], y: q[2], k: q[3], ref: q[4], ic: q[5], cost: q[6], start: !!q[7]}]));
   const nb = new Map([...sq.keys()].map((id) => [id, []]));
   b.ln.forEach((l) => { if (nb.has(l[0]) && nb.has(l[1])) { nb.get(l[0]).push(l[1]); nb.get(l[1]).push(l[0]); } });
   const xs = b.sq.map((q) => q[1]), ys = b.sq.map((q) => q[2]), pad = 70;
   CSB_G.set(b.id, {sq: sq, nb: nb, x0: Math.min(...xs) - pad, x1: Math.max(...xs) + pad, y0: Math.min(...ys) - pad, y1: Math.max(...ys) + pad,
     signs: b.sq.filter((q) => q[3] === "p" || q[3] === "c").length, locks: b.sq.filter((q) => q[3] === "l").length});
-});
+}
+CSB.boards.forEach(csGraph);
 const csTakes = (q) => q && q.k !== "b"; // squares you open (and pay for): signs and locks
 
 /* ---------- what's kept ---------- */
@@ -110,7 +111,7 @@ function csEffects(bid, set) {
   const L = csLevels(bid, set), out = [], by = new Map();
   Object.keys(L.max).forEach((ref) => {
     const sk = CSB.sk[ref]; if (!sk) return;
-    const k = sk.b + "|" + sk.c, e = by.get(k) || {ref: ref, n: csName(sk), v: 0, top: 0, lv: 0, max: 0, c: sk.c, b: sk.b};
+    const k = sk.x ? "x|" + ref : sk.b + "|" + sk.c, e = by.get(k) || {ref: ref, n: csName(sk), v: 0, top: 0, lv: 0, max: 0, c: sk.c, b: sk.b, x: !!sk.x};
     e.v += csVal(sk, L.lv[ref] || 0); e.top += csVal(sk, L.max[ref]); e.lv += L.lv[ref] || 0; e.max += L.max[ref];
     if (!by.has(k)) { by.set(k, e); out.push(e); }
   });
@@ -303,11 +304,12 @@ function csWire() {
 
 /* ---------- the page ---------- */
 const CSU = {sel: null, open: null, z: 1, anim: null, drag: null, dragged: false};
-const csBoard = () => { const st = csState(), b = CSB_BY.get(num(st.sel)); return b || CSB.boards[0] || null; };
+let csBoard = () => { const st = csState(), b = CSB_BY.get(num(st.sel)); return b || CSB.boards[0] || null; };
 const csPct = (v) => (Math.round(v * 100) / 100).toLocaleString("en-US") + "%";
 function csFxText(e) {
   const card = e.c && !e.n.startsWith(CS_CARD[e.c]) ? CS_CARD[e.c] + " " : "";
-  return card + e.n + " +" + csPct(e.v);
+  // (0.63.0: a sign that adds an effect of its own, like the Grand Score's chain bonuses, has no number)
+  return e.x ? e.n : card + e.n + " +" + csPct(e.v);
 }
 function csPickHTML(cur) {
   return `<div class="csx-pick" role="tablist" aria-label="Class boards">${CSB.boards.map((b) => {
@@ -361,7 +363,8 @@ function csSqHTML(b, set) {
   const on = set.has(q.id), can = csCan(b.id, q.id, set), path = on || can ? [] : csPath(b.id, q.id, set);
   const sk = q.k === "p" ? CSB.sk[q.ref] : null, sp = q.k === "c" ? CSB.cs[q.ref] : null, L = csLevels(b.id, set);
   let what;
-  if (sk) { const lv = L.lv[q.ref] || 0, mx = L.max[q.ref]; what = `<p class="csx-what"><b>${esc(csName(sk))} +${csPct(sk.v[0] || 0)}</b> a level. ${lv} of ${mx} open on this board: +${csPct(csVal(sk, lv))}, +${csPct(csVal(sk, mx))} with all.</p>`; }
+  if (sk && sk.x) what = `<p class="csx-what"><b>${esc(csName(sk))}</b>: an effect of its own, in Grand battles.</p>`;
+  else if (sk) { const lv = L.lv[q.ref] || 0, mx = L.max[q.ref]; what = `<p class="csx-what"><b>${esc(csName(sk))} +${csPct(sk.v[0] || 0)}</b> a level. ${lv} of ${mx} open on this board: +${csPct(csVal(sk, lv))}, +${csPct(csVal(sk, mx))} with all.</p>`; }
   else if (sp) what = `<p class="csx-what"><b>${esc(sp.n)}</b>: ATK and DEF +10% a level for a turn, for whoever you use a Command Spell on. ${L.cs} of ${L.csMax} open: +${csPct(sp.atk[L.cs - 1] || 0)}.</p>`;
   else what = `<p class="csx-what"><b>A lock.</b> Torches open it; the signs past it open from there.</p>`;
   const after = on ? set.size - csPrune(b.id, new Set([...set].filter((id) => id !== q.id))).size - 1 : 0;
@@ -388,14 +391,14 @@ function csBoardHTML(b) {
   }
   return `<section class="csx-board" aria-labelledby="csx-h">
     <header class="csx-bh"><h3 id="csx-h">${esc(b.n)} <small>for ${esc(b.cls.join(", ").replace(/, ([^,]*)$/, " and $1"))}</small></h3>
-      <p class="csx-count"><b>${signs}</b> of ${g.signs} signs · <b>${locks}</b> of ${g.locks} locks</p></header>
+      <p class="csx-count"><b>${signs}</b> of ${g.signs} signs${g.locks ? ` · <b>${locks}</b> of ${g.locks} locks` : ""}</p></header>
     <div class="csx-body">
       ${csMapHTML(b, set)}
       <div class="csx-side">
         <div class="csx-sel" aria-live="polite">${csSqHTML(b, set)}</div>
         <section class="csx-sum"><h4>What it adds</h4>
           ${fx.length || E.cs ? `<ul class="csx-fx">${fx.map((e) => `<li data-c="${e.c}"${upFx(e)}><span>${esc(csFxText(e))}</span><small>${e.lv}/${e.max}</small></li>`).join("")}${E.cs && E.spell ? `<li class="cs${upCs}"><span>Command Spell: ATK and DEF +${csPct(E.spell.atk[E.cs - 1] || 0)} for a turn</span><small>${E.cs}/${E.csMax}</small></li>` : ""}</ul>`
-            : `<p class="csx-none">Nothing yet. With every sign open: ${esc(all.map((e) => (e.c && !e.n.startsWith(CS_CARD[e.c]) ? CS_CARD[e.c] + " " : "") + e.n + " +" + csPct(e.top)).join(", "))}, and Command Spells giving ATK and DEF +50%.</p>`}
+            : `<p class="csx-none">Nothing yet. With every sign open: ${esc(all.map((e) => (e.c && !e.n.startsWith(CS_CARD[e.c]) ? CS_CARD[e.c] + " " : "") + e.n + (e.x ? "" : " +" + csPct(e.top))).join(", "))}${E.csMax ? ", and Command Spells giving ATK and DEF +50%" : ""}.</p>`}
         </section>
         <details class="csx-costs"><summary>Materials: what it cost, and what's left</summary>
           <h4>Spent on this board</h4>${csCostHTML(csCost(b.id, [...set]))}

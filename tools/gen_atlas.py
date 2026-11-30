@@ -573,7 +573,8 @@ _eg = _co.Counter(json.dumps(x.get("expGrowth") or []) for x in S if x["type"] i
 EXPS = [json.loads(_eg.most_common(1)[0][0])]; EXP_IX = {_eg.most_common(1)[0][0]: 0}
 UP_NOS = {x["collectionNo"] for x in U}
 BONDS, BOND_IX = [], {}
-# (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, is a Beast here until the page has the class)
+# (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, was a Beast here; 0.63.0: it's UnBeast, the page has it)
+if JPR: CLS["unBeastOlgaMarie"] = "UnBeast"
 for x in S:
     if x.get("className") and x["className"] not in CLS and re.match(r"(?:un)?beast", x["className"], re.I): CLS[x["className"]] = "Beast"
 for x in S + U:
@@ -832,7 +833,14 @@ for x in sorted(CB_RAW, key=lambda r: r["id"]):
             if str(ref) not in cb["sk"]:
                 f = (ts.get("functions") or [{}])[0]; bf = (f.get("buffs") or [{}])[0]
                 card = next((CB_CARD[t["name"]] for t in bf.get("tvals") or [] if t.get("name") in CB_CARD), "")
-                cb["sk"][str(ref)] = {"n": NA_CBX["sk"].get(ref) or en_name(ts.get("name")) or "", "b": bf.get("type") or "", "c": card, "v": [round((v.get("Value") or 0) / 10, 2) for v in f.get("svals") or []]}
+                bt = bf.get("type") or ""
+                # (0.63.0, the Grand Score's signs: NP each turn is in hundredths of a percent; the chain bonuses, Mana
+                # Burst and the like add an effect of their own (x: shown by name, no number), and so does the Master
+                # Skill charge)
+                dv = 100 if bt == "regainNp" else 10
+                rec_sk = {"n": NA_CBX["sk"].get(ref) or en_name(ts.get("name")) or "", "b": bt, "c": card, "v": [round((v.get("Value") or 0) / dv, 2) for v in f.get("svals") or []]}
+                if bt in ("confirmCommandFunction", "treasureDeviceAfterFunctionMainOnly", "shortenUserEquipSkill") or bt.endswith("Function"): rec_sk["v"] = []; rec_sk["x"] = 1
+                cb["sk"][str(ref)] = rec_sk
         elif tc:
             kind, ref = "c", tc["id"]
             if str(ref) not in cb["cs"]:
@@ -939,6 +947,27 @@ if JPR:
     data = {}
     for mm in re.finditer(r"^const ATLAS_(\w+) = (.*?);?$", js, re.M): data[mm.group(1)] = json.loads(mm.group(2).rstrip(";").replace("<\\/", "</").replace("\\u003c!--", "<!--"))
     data["MC"] = mcs
+    # 0.63.0: the Grand Graph (nice_grand_graph.json): one slot per class and four Extra slots, which classes each takes,
+    # its Grand Score board, and what a Grand Servant needs and gets. (The game's own when the download has it; the same
+    # as Atlas Academy had it on 30 Nov 2026 otherwise.)
+    GG_CLS = {"saber": "Saber", "archer": "Archer", "lancer": "Lancer", "rider": "Rider", "caster": "Caster", "assassin": "Assassin", "berserker": "Berserker",
+              "shielder": "Shielder", "ruler": "Ruler", "alterEgo": "Alter Ego", "avenger": "Avenger", "moonCancer": "Moon Cancer", "foreigner": "Foreigner", "pretender": "Pretender"}
+    gg_raw = json.load(_open(os.path.join(SRC, "grand_graph.json"))) if _has(os.path.join(SRC, "grand_graph.json")) else None
+    gg = []
+    if gg_raw:
+        for x in sorted(gg_raw, key=lambda x: x["id"]):
+            det = [d for d in x.get("details") or [] if d.get("baseClass") in GG_CLS and not d.get("closedMessage")]
+            gg.append({"id": x["id"], "n": x.get("nameShortEnglish") or "", "b": x.get("classBoardBaseId"), "cls": [GG_CLS[d["baseClass"]] for d in det],
+                       "lv": x.get("condSvtLv") or 100, "sk": x.get("condSkillLv") or 10, "hp": max([d.get("adjustHp") or 0 for d in det] or [1000]), "atk": max([d.get("adjustAtk") or 0 for d in det] or [1000])})
+    else:
+        ext = ["Shielder", "Ruler", "Alter Ego", "Avenger", "Moon Cancer", "Foreigner", "Pretender"]
+        gg = [{"id": 10000 + i, "n": c, "b": 10000 + i, "cls": [c], "lv": 100, "sk": 10, "hp": 1000, "atk": 1000} for i, c in enumerate(["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker"], 1)]
+        gg += [{"id": 10008 + i, "n": "Extra", "b": 10008 + i % 2, "cls": ext, "lv": 100, "sk": 10, "hp": 1000, "atk": 1000} for i in range(4)]
+    # (the four Extra slots are all "Extra" in the game; here they're Extra 1 to 4)
+    k = 0
+    for s in gg:
+        if s["n"] == "Extra" or len(s["cls"]) > 1: k += 1; s["n"] = "Extra %d" % k
+    data["GG"] = gg
     out_path = os.path.join(ROOT, "src", "data", "atlas_jp.json")
     # (like tools/check_data.py for NA: a partial export from Atlas Academy mustn't take servants, Craft Essences or
     # Command Codes away from the JP Chaldea; the job then keeps the JP data the page had)

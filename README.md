@@ -278,7 +278,16 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - It's colour only, with no new animation.
 - **Changes show at once:** crowning, stepping down and Undo go through `ggPaintAll`, which is wrapped to clear `themeKey9` and call `applyTheme` again.
 - **Switch:** "Show a Grand Servant's page in blue and gold", on the Grand Graph page. `look: false` in `spirit-origin-list:v1:jp:grand` turns it off; it's on by default.
-- **Test:** `tests/test_64_v064.py`.
+- **The Grand card frame** (Noyr: "you can get from the JP atlas academy assets"). The game's `UICharaGraphRender.BaseGrandFrameList` (decompiled in chaldea-center/fgo-pseudo) chooses the frame by the frame the card would have had:
+  - `frame10000`: bronze, silver and gold;
+  - `frame10001`: the gold-and-red frame that grails give past Lv 100;
+  - `frame10002`: ★0;
+  - `frame10003`: a grailed ★0.
+- **Pieces:** each frame is four sprites in Atlas Academy's JP `CharaGraphOption`, `<id>T` (512 × 100), `<id>B` (512 × 196), `<id>L` and `<id>R` (10 × 875), on the same 512 × 875 card as FGI's frames.
+- **How it's drawn:** `ggFrameDecor` (after `cfDossier`) lays them over the card's own frame, which stays underneath but hidden (`.cf-grand > .cf-img`). It removes the Lv 100/120 rainbow, since the Grand frame has none.
+- **Emblem:** the class becomes `class3_<10000 + class id>`, centred in the frame's star at 93.37%.
+- **Fallbacks:** a Grand piece that fails to load puts the card's own frame back. A Grand emblem that fails falls back to `class3_<id>`, then to the badge.
+- **Test:** `tests/test_64_v064.py` (the look, the frame and its fallbacks, with stand-ins for Atlas).
 
 ## 0.63.0-beta: the Grand Graph, and JP's events and sync
 - Noyr (29 Nov 2026): merge the old 0.63.0 (two regions, part 2) and 0.64.0 (the Grand Graph) into one 0.63.0. 30 Nov: "Go", done unattended.

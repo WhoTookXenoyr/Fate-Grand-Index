@@ -29,5 +29,17 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 /* the light behind the page: blue, with one gold light among it (the aura's lights keep their own pace) */
 .aura.grand .a3 { background: var(--acc); opacity: calc(var(--aura-op) * .3); }
 
+/* the Grand card frame: the game's four pieces (top, bottom, sides) on the 512 × 875 card, over the card's own frame,
+   which stays underneath (hidden) to come back if a piece can't be loaded */
+.cf.cf-grand > .cf-img { visibility: hidden; }
+.cf > .cf-gf { position: absolute; inset: 0; z-index: 3; pointer-events: none; user-select: none; }
+.cf > .cf-gf img { position: absolute; display: block; pointer-events: none; cursor: default; object-fit: fill; }
+.cf > .cf-gf .cf-gf-t { left: 0; top: 0; width: 100%; height: 11.429%; }
+.cf > .cf-gf .cf-gf-b { left: 0; bottom: 0; width: 100%; height: 22.4%; }
+.cf > .cf-gf .cf-gf-l { left: 0; top: 0; width: 1.953%; height: 100%; }
+.cf > .cf-gf .cf-gf-r { right: 0; top: 0; width: 1.953%; height: 100%; }
+/* the class sits in the middle of the frame's star (frame pixels 201–314 × 778–856: its centre is 817 of 875) */
+.cf-grand.cf-f > .cf-cls { top: 93.37%; }
+
 /* the switch on the Grand Graph page */
 .gg-look-on { margin-top: 4px; }

@@ -4,6 +4,7 @@ import os
 #   accent, a gold light in the aura, and the class's 3D background in blue and gold.
 # - Stepping down, Undo, another servant's page, or the switch on the Grand Graph page: back to the picture's colours.
 # - The NA Chaldea never shows it; the roster is never touched.
+# - The Grand card frame (the game's, in four pieces from Atlas Academy) and the Grand emblem, with their fallbacks.
 import sys, json
 from playwright.sync_api import sync_playwright
 sp = sys.argv[1]; URL = os.environ.get("FGI_URL") or "file://" + sp
@@ -91,6 +92,54 @@ with sync_playwright() as p:
     check("on again", look()["on"] and "look" not in json.loads(raw(pg, KEY + ":jp:grand")))
     lv = lambda d: sorted((s["id"], s.get("level"), s.get("skills")) for s in d["servants"])
     check("the roster's servants weren't touched (the NA Chaldea not at all)", raw(pg, KEY) == na_raw and lv(json.loads(raw(pg, KEY + ":jp"))) == lv(jp))
+
+    # ---------- the Grand card frame: the game's own, from Atlas Academy's JP CharaGraphOption (a stand-in here) ----------
+    AA = "https://static.atlasacademy.io/JP/CharaGraphOption/"
+    ART = "https://static.atlasacademy.io/NA/CharaGraph/1/1a.png"
+    fail, asked = set(), []
+    def aa(r):
+        u = r.request.url; asked.append(u)
+        if any(u.endswith(f) for f in fail): return r.fulfill(status=404, body="")
+        r.fulfill(path=f"{sp}/{'ph_art.png' if '/CharaGraph/' in u else 'ph_face.png'}", content_type="image/png")
+    c2 = b.new_context(viewport={"width": 1360, "height": 900})
+    c2.add_init_script(INIT + "localStorage.setItem('spirit-origin-list:v1:cardframe', JSON.stringify({mine: true}));")
+    c2.route("https://**", lambda r: r.abort()); c2.route("https://static.atlasacademy.io/**", aa)
+    q = c2.new_page(); q.on("pageerror", lambda e: errs.append(str(e)))
+    jp2 = {"servants": [dict(x, art={"1": "gg-art"}, artStage="1") if x["id"] in ("miyamoto-musashi", "ivan-the-terrible") else x for x in jp["servants"]], "parties": [], "guests": []}
+    q.goto(SEEDED + "#servants"); ready(q)
+    # (a picture in the pictures' store: a stage picture that's a link)
+    q.evaluate("""(u) => new Promise((res) => { const r = indexedDB.open('spirit-origin-list-images', 1); r.onupgradeneeded = () => r.result.createObjectStore('img');
+      r.onsuccess = () => { const t = r.result.transaction('img', 'readwrite'); t.objectStore('img').put(u, 'gg-art'); t.oncomplete = () => res(true); }; r.onerror = () => res(false); })""", ART)
+    q.evaluate(f"localStorage.setItem('{KEY}:region', 'jp'); localStorage['{KEY}:jp'] = {json.dumps(json.dumps(jp2))}; localStorage['{KEY}:jp:grand'] = JSON.stringify({{s: {{'10001': 'miyamoto-musashi'}}}});")
+    q.reload(); ready(q, 2500)
+    CARD = """() => { const b = document.querySelector('#dossier .art-frame'); if (!b) return null; const c = b.querySelector(':scope > .cf-cls img'), f = b.querySelector(':scope > .cf-img');
+      return {grand: b.classList.contains('cf-grand'), f: (b.querySelector(':scope > .cf-gf') || {dataset: {}}).dataset.f || null, parts: [...b.querySelectorAll(':scope > .cf-gf img')].map((i) => i.getAttribute('src')),
+        emb: c && c.getAttribute('src'), under: f ? getComputedStyle(f).visibility : null, rb: b.querySelectorAll(':scope > .cf-rb, :scope > .cf-rs').length, cf: b.classList.contains('cf-f')}; }"""
+    q.click('#list [data-id="miyamoto-musashi"]'); q.wait_for_timeout(900)
+    cd = q.evaluate(CARD)
+    check(f"a Grand Servant's card: the game's Grand frame, in four pieces ({cd})", cd and cd["cf"] and cd["grand"] and cd["f"] == "frame10000"
+          and cd["parts"] == [AA + "frame10000" + x + ".png" for x in "TBLR"] and cd["under"] == "hidden")
+    check(f"the Grand emblem in its star, and no rainbow at Lv 100 ({cd['emb']}, {cd['rb']})", cd["emb"] == AA + "class3_10001.png" and cd["rb"] == 0)
+    q.screenshot(path=f"{sp}/out/v64-grand-card.png")
+    open_q = lambda sid: (q.click(f'#list [data-id="{sid}"]'), q.wait_for_timeout(800))
+    open_q("ivan-the-terrible"); cd = q.evaluate(CARD)
+    check(f"another servant's card: their usual frame ({cd})", cd and cd["cf"] and not cd["grand"] and not cd["parts"] and cd["under"] == "visible")
+    # grailed past Lv 100: the gold-and-red frame's Grand one
+    q.evaluate(f"(() => {{ const d = JSON.parse(localStorage['{KEY}:jp']); d.servants.find((x) => x.id === 'miyamoto-musashi').level = 102; localStorage['{KEY}:jp'] = JSON.stringify(d); }})()")
+    q.reload(); ready(q, 2500); open_q("miyamoto-musashi"); cd = q.evaluate(CARD)
+    check(f"grailed past Lv 100: frame10001 ({cd['f']})", cd["grand"] and cd["f"] == "frame10001")
+    # a piece that can't be loaded: the card's own frame again; a missing Grand emblem: the class's gold one
+    fail.update({"frame10001B.png", "class3_10001.png"}); q.reload(); ready(q, 2500); open_q("miyamoto-musashi"); q.wait_for_timeout(600); cd = q.evaluate(CARD)
+    check(f"offline pieces: back to the usual frame, the class's gold emblem ({cd})", cd and not cd["grand"] and not cd["parts"] and cd["under"] == "visible" and cd["emb"] == AA + "class3_1.png")
+    fail.clear()
+    # stepping down: the card follows at once
+    q.reload(); ready(q, 2500); open_q("miyamoto-musashi")
+    q.evaluate("location.hash = '#classscore'"); q.wait_for_timeout(500)
+    if q.locator('#classscore [data-action="gg-mode"][data-v="grand"][aria-pressed="false"]').count(): q.click('#classscore [data-action="gg-mode"][data-v="grand"]'); q.wait_for_timeout(400)
+    q.click('#classscore [data-action="gg-off"][data-g="10001"]'); q.wait_for_timeout(300)
+    q.evaluate("location.hash = '#servants'"); q.wait_for_timeout(600); open_q("miyamoto-musashi"); cd = q.evaluate(CARD)
+    check(f"stepped down: their usual frame ({cd['f']})", cd and not cd["grand"])
+    q.close()
     check(f"no page errors ({errs[:2]})", not errs)
     b.close()
 print(("FAILED: " + str(len(fails))) if fails else "ALL PASSED")

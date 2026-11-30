@@ -9,7 +9,8 @@
      it's colour only, so it costs nothing on a slow computer.
    - The Grand Graph page has a switch for it (ggState().look === false turns it off; on by default). It's the JP
      Chaldea's, with the rest of the Grand Graph, and the NA Chaldea never shows it (no Grand Graph in NA's data yet).
-   The Grand card frame, its back and the gold class icons come later, from Noyr's own HD files, so they match his frames. */
+   - The card frame: the game's Grand frame and Grand emblem, from Atlas Academy (below). The card's back and HD icons
+     come from Noyr's own files, so they match his frames. */
 const GG_LOOK = ["#5aa8ff", "#163a86", "#f0cd72"]; // light blue, royal blue, gold: their picture's place (--p1..3)
 const GG_PAGE = ["#5aa8ff", "#163a86", "#7cc4ff"]; // the page's own light (--g1..3, the aura): all blue; .aura.grand adds the gold
 const GG_LOOK_BG = ["#4b9dff", "#061638", "#f3d27c"]; // the class's 3D background: blue on navy, with gold light
@@ -75,6 +76,58 @@ document.addEventListener("change", (e) => {
   ggState().look = t.checked ? undefined : false; ggSave(); ggLookRefresh();
   toast(t.checked ? "A Grand Servant's page is blue and gold now." : "A Grand Servant's page takes their picture's colours again.");
 });
+
+/* ---------- the Grand card frame ----------
+   Noyr (30 Nov): "The front card frame I don't have but you can get from the JP atlas academy assets". The game draws a
+   Grand Servant's Saint Graph in a frame of its own (UICharaGraphRender's BaseGrandFrameList, by the frame the card would
+   have had): frame10000 for bronze, silver and gold, frame10001 for the gold-and-red frame grails give past Lv 100,
+   frame10002 for a ★0, frame10003 for a grailed ★0. Each comes in four pieces in Atlas Academy's JP CharaGraphOption,
+   on the same 512 × 875 card as the page's own frames: a top (512 × 100), a bottom (512 × 196, the star that holds the
+   class), and the two sides (10 × 875). The class in the star is the Grand emblem (class3_100xx; one the game hasn't
+   got gives way to the class's gold emblem, then the badge). The star row stays the game's own.
+   Like 0.58.0's stars, they come from static.atlasacademy.io; while they load, the card shows the Grand pieces over a
+   hidden frame, and if one can't be loaded (offline, say) the card goes back to the frame it had. */
+function ggFrameId(fr) {
+  const k = fr && fr.stars ? fr.stars.k : 5;
+  if (k === 0) return fr.stars.n >= 2 ? "frame10003" : "frame10002";
+  return fr.red ? "frame10001" : "frame10000";
+}
+function ggFrameDecor() {
+  const d = document.getElementById("dossier"); if (!d || S.editing) return;
+  const box = d.querySelector(".art-frame"); if (!box) return;
+  box.querySelectorAll(":scope > .cf-gf").forEach((e) => e.remove()); box.classList.remove("cf-grand");
+  const s = S.servants.find((x) => x.id === shownId());
+  if (!s || !box.classList.contains("cf-f") || !ggLookFor(s)) return;
+  const fr = cfFrame(s.rarity, s.level), id = ggFrameId(fr), under = box.querySelector(":scope > .cf-img"); if (!under) return;
+  box.classList.add("cf-grand");
+  under.insertAdjacentHTML("afterend", `<span class="cf-gf" data-f="${id}" aria-hidden="true">${["T", "B", "L", "R"].map((p) => `<img class="cf-gf-${p.toLowerCase()}" src="${CF_AA}${id}${p}.png" alt="" draggable="false">`).join("")}</span>`);
+  // the game's Grand frame has no rainbow: the Lv 100 and Lv 120 colours are for the usual frames
+  box.querySelectorAll(":scope > .cf-rb, :scope > .cf-rs, :scope > .cf-cls .cf-cls-rb").forEach((e) => e.remove());
+  // the Grand emblem in the star
+  const cid = CF_CLS_ID[s.cls], cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img");
+  if (img && cid) {
+    img.removeAttribute("data-fb"); cls.classList.add("aa");
+    img.dataset.gfb = CF_AA + "class3_" + cid + ".png"; img.dataset.gfb2 = CLASS_LOGO[s.cls] || "";
+    img.src = CF_AA + "class3_" + (10000 + cid) + ".png";
+  }
+}
+const cfDossier74 = cfDossier;
+cfDossier = function () { const r = cfDossier74.apply(this, arguments); try { ggFrameDecor(); } catch (e) { console.error(e); } return r; };
+// a Grand piece that can't be loaded: the card's own frame again; a Grand emblem: the class's gold one, then the badge
+document.addEventListener("error", (e) => {
+  const t = e.target; if (!t || t.tagName !== "IMG") return;
+  const gf = t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("cf-gf") ? t.parentNode : null;
+  if (gf) { const box = gf.parentNode; gf.remove(); if (box && box.classList) box.classList.remove("cf-grand"); return; }
+  if (t.dataset && t.dataset.gfb) { const n = t.dataset.gfb; delete t.dataset.gfb; t.src = n; return; }
+  if (t.dataset && t.dataset.gfb2 != null) {
+    const n = t.dataset.gfb2; delete t.dataset.gfb2; const c = t.parentNode;
+    if (c && c.classList) c.classList.remove("aa");
+    if (n) t.src = n;
+  }
+}, true);
+// crowned or stepped down with the page open: the card follows
+const ggLookRefresh74 = ggLookRefresh;
+ggLookRefresh = function () { const r = ggLookRefresh74.apply(this, arguments); try { if (typeof cfDossier === "function") cfDossier(); } catch (e) { console.error(e); } return r; };
 
 // for the tests
 window.__fgiGrand.look = () => {

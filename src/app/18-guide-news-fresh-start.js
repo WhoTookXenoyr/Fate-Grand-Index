@@ -167,8 +167,8 @@ const CHANGES = [
   {v: "0.64.0-beta", d: "30 Nov 2026", t: "Grand Servants in blue and gold", i: [
     "A Grand Servant's page is blue and gold now, the way the game dresses them: the page turns blue, with one gold light, and their page gets gold edges, a gold name and headings, and a blue glow around their picture.",
     "Their class's background stays theirs, in blue with gold light. Crowning, stepping down and Undo change the page at once.",
-    "Grand Graph has a switch for it, if you'd rather keep their picture's colours.",
-    "The Grand card frame, its back and the gold class icons come next, made from HD files so they match the card frames."
+    "With the card frame on, a Grand Servant's card wears the game's Grand frame in light blue, with the Grand emblem of their class in its star. A grailed card past Lv 100 gets the brighter Grand frame, as in the game.",
+    "Grand Graph has a switch for the blue and gold, if you'd rather keep their picture's colours."
   ]},
   {v: "0.63.0-beta", d: "30 Nov 2026", t: "The Grand Graph, and JP's events and sync", i: [
     "<b>Grand Graph:</b> in the JP Chaldea, Class Score has a second view with the game's eleven Grand slots, one for each of the seven classes and four for the Extra classes. A servant at Lv 100 with skills 10/10/10 can be crowned, and the slot says what the others still need. You can undo a crowning right after.",

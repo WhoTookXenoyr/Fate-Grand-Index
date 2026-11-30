@@ -6005,6 +6005,76 @@ html.side-mini .side .rg-pill button { min-width: 0; padding: 0 6px; border-radi
 .row > .gg-mark { position: absolute; left: 4px; bottom: 4px; z-index: 3; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%;
   color: #2a1d06; background: linear-gradient(180deg, #f4dc9a, #d6aa4c); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); pointer-events: none; }
 .row > .gg-mark svg { width: 11px; height: 11px; }
+/* ================= 0.64.0: a Grand Servant's page in blue and gold (74-grand-look.js) =================
+   The page's own colours come from GG_LOOK (blue, royal blue, gold) while a Grand Servant's page is open; this adds the
+   gold edges and the blue glow. Colour only: nothing here moves. */
+html.gg-look { --gg-ink: #7d5a10; --gg-gold: #b8902e; --gg-blue: #2f6fd6; --gg-btn: #1f5fc4; --gg-on-btn: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  html.gg-look:not([data-theme="light"]) { --gg-ink: #f0cd72; --gg-gold: #f0cd72; --gg-blue: #5aa8ff; --gg-btn: #5aa8ff; --gg-on-btn: #071a3a; }
+}
+html.gg-look[data-theme="dark"] { --gg-ink: #f0cd72; --gg-gold: #f0cd72; --gg-blue: #5aa8ff; --gg-btn: #5aa8ff; --gg-on-btn: #071a3a; }
+
+/* the page: a gold edge, a blue light falling from the top, a blue glow under it */
+html.gg-look .dossier {
+  border-color: color-mix(in srgb, var(--gg-gold) 55%, var(--line));
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--gg-blue) 13%, transparent), transparent 260px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gg-gold) 28%, transparent), 0 26px 70px -30px color-mix(in srgb, var(--gg-blue) 75%, transparent), var(--shadow);
+}
+html.gg-look .dossier .d-head { box-shadow: 0 1px 0 color-mix(in srgb, var(--gg-gold) 40%, transparent); }
+html.gg-look .dossier .d-head h2, html.gg-look .dossier .d-sec h3 { color: var(--gg-ink); }
+html.gg-look .dossier .stat { border-color: color-mix(in srgb, var(--gg-gold) 38%, var(--line)); background: color-mix(in srgb, var(--gg-blue) 8%, transparent); }
+html.gg-look .dossier .btn.primary, html.gg-look .dossier .gg-can .btn { background: var(--gg-btn); border-color: color-mix(in srgb, var(--gg-gold) 70%, var(--gg-btn)); color: var(--gg-on-btn); }
+html.gg-look .dossier .gg-plus { color: var(--gg-ink); }
+
+/* their picture: a gold ring and a blue glow; the class badge in gold */
+html.gg-look .scene {
+  border-color: color-mix(in srgb, var(--gg-gold) 70%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gg-gold) 50%, transparent), 0 0 38px -10px color-mix(in srgb, var(--gg-blue) 80%, transparent);
+}
+html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, transparent); box-shadow: 0 0 18px -4px color-mix(in srgb, var(--gg-gold) 80%, transparent); }
+
+/* the light behind the page: blue, with one gold light among it (the aura's lights keep their own pace) */
+.aura.grand .a3 { background: var(--acc); opacity: calc(var(--aura-op) * .3); }
+
+/* the Grand card frame: the game's four pieces (top, bottom, sides) on the 512 × 875 card, over the card's own frame,
+   which stays underneath (hidden) to come back if a piece can't be loaded */
+.cf.cf-grand > .cf-img { visibility: hidden; }
+.cf > .cf-gf { position: absolute; inset: 0; z-index: 3; pointer-events: none; user-select: none; }
+.cf > .cf-gf img { position: absolute; display: block; pointer-events: none; cursor: default; object-fit: fill; }
+.cf > .cf-gf .cf-gf-t { left: 0; top: 0; width: 100%; height: 11.429%; }
+.cf > .cf-gf .cf-gf-b { left: 0; bottom: 0; width: 100%; height: 22.4%; }
+.cf > .cf-gf .cf-gf-l { left: 0; top: 0; width: 1.953%; height: 100%; }
+.cf > .cf-gf .cf-gf-r { right: 0; top: 0; width: 1.953%; height: 100%; }
+/* the class sits in the middle of the frame's star (frame pixels 201–314 × 778–856: its centre is 817 of 875) */
+.cf-grand.cf-f > .cf-cls { top: 93.37%; }
+
+/* Noyr's emblem is the whole star: laid over the frame's own, the two stars meet */
+.cf-grand.cf-f > .cf-cls.gg-hd { width: 21.5%; top: 92.5%; }
+
+/* the card's back: the Grand class's card, and the button that turns it over (the turn is a transform: the card turns
+   through its edge and the back is there when it comes round) */
+.art-frame > .gg-back { position: absolute; inset: 0; z-index: 8; display: none; margin: 0; padding: 0; border: 0; border-radius: inherit; background: #0b1d3f; cursor: pointer; }
+.art-frame > .gg-back img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+.art-frame.gg-flipped > .gg-back { display: block; }
+.art-frame > .gg-turn { position: absolute; z-index: 9; top: 7px; right: 7px; width: 32px; height: 32px; display: grid; place-items: center; margin: 0; padding: 0; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, #f0cd72 75%, transparent); background: color-mix(in srgb, #0b1d3f 74%, transparent); color: #f0cd72; cursor: pointer; opacity: .88; transition: opacity .15s, transform .15s; }
+.art-frame > .gg-turn:hover, .art-frame > .gg-turn:focus-visible { opacity: 1; transform: scale(1.07); }
+.art-frame > .gg-turn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.art-frame.gg-turning { animation: ggTurn .44s cubic-bezier(.45, .05, .55, .95); }
+@keyframes ggTurn { 0%, 100% { transform: perspective(1400px) rotateY(0deg); } 47%, 53% { transform: perspective(1400px) rotateY(90deg); } }
+@media (prefers-reduced-motion: reduce) { .art-frame.gg-turning { animation: none; } }
+
+/* the Grand Graph's slots: the top of their card, dimmed until someone's crowned; the emblem by the name */
+.gg-slot { overflow: hidden; }
+.gg-art { display: block; height: 118px; margin: -12px -12px 0; overflow: hidden; background: #0b1d3f; border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line)); }
+.gg-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; opacity: .5; filter: saturate(.55); transition: opacity .3s; }
+.gg-slot.on .gg-art img { opacity: 1; filter: none; }
+.gg-slot.on::before { z-index: 1; }
+.gg-sn img.gg-si { width: 30px; height: 30px; }
+.gg-badge .gg-bi { width: 19px; height: 19px; margin: -4px 0; object-fit: contain; }
+
+/* the switch on the Grand Graph page */
+.gg-look-on { margin-top: 4px; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -12639,7 +12709,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.63.0-beta";
+const APP_VER = "0.64.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -12802,6 +12872,15 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.64.0-beta", d: "30 Nov 2026", t: "Grand Servants look Grand", i: [
+    "A Grand Servant's page is blue and gold now, the way the game dresses them: the page turns blue, with one gold light, and their page gets gold edges, a gold name and headings, and a blue glow around their picture.",
+    "Their class's background stays theirs, in blue with gold light. Crowning, stepping down and Undo change the page at once.",
+    "With the card frame on, a Grand Servant's card wears the game's Grand frame in light blue, with the Grand emblem of their class in its star. A grailed card past Lv 100 gets the brighter Grand frame, as in the game.",
+    "The Grand emblems on the cards are Noyr's own HD ones, and a Grand Servant's card turns over (the button in its corner) to show the card of their Grand class.",
+    "Grand Graph shows each slot's Grand card along the top, dimmed until someone's crowned, with the class's Grand emblem by its name.",
+    "<b>U-Olga Marie</b> has a background of her own, like Draco and Space Ereshkigal: Animusphere's heavens, an armillary sphere turning around a pale star with a planet on each orbit.",
+    "Grand Graph has a switch for the blue and gold, if you'd rather keep their picture's colours."
+  ]},
   {v: "0.63.0-beta", d: "30 Nov 2026", t: "The Grand Graph, and JP's events and sync", i: [
     "<b>Grand Graph:</b> in the JP Chaldea, Class Score has a second view with the game's eleven Grand slots, one for each of the seven classes and four for the Extra classes. A servant at Lv 100 with skills 10/10/10 can be crowned, and the slot says what the others still need. You can undo a crowning right after.",
     "A Grand Servant gets +1,000 ATK and +1,000 HP wherever the page counts their stats, and a crown on their page and in your list.",
@@ -25372,6 +25451,8 @@ window.__fgiMc = {list: () => MC_LIST, tot: (id, lv) => mcTot(mcById(id), lv || 
    Beast      calamity     a storm, now and then a flash                                           (shader, our own)
    Draco      draco        a crimson vortex with gold petals falling: Sodom's Beast                (shader, our own)
    Space Ereshkigal speresh stars streaming past, and the ring of her underworld                   (shader, our own)
+   UnBeast    unbeast      U-Olga Marie (JP): Animusphere's heavens, an armillary sphere: orbits   (shader, our own)
+                           round a pale star, a planet on each, the meridian turning (0.64.0, Noyr asked)
 
    Our own are vanta effects: built on VANTA.VantaBase and registered with VANTA.register, so 59-bg3d.js starts, recolours,
    paces and stops them like vanta's own (frame rate, power saving, rest, size). Shaders take a few noise passes on
@@ -25379,7 +25460,7 @@ window.__fgiMc = {list: () => MC_LIST, tot: (id, lv) => mcTot(mcById(id), lv || 
    An effect that won't start in a browser gives way to haze, without switching 3D off. */
 const BG3D_CLS_KEY = "spirit-origin-list:v1:bg3d-cls"; // "off": the usual effect on servant pages too
 let bg3dCls = lsGet(BG3D_CLS_KEY) !== "off";
-Object.assign(BG3D_PX, {blades: 0.9, arrows: 0.9, thrust: 0.45, judgement: 0.4, flames: 0.4, void: 0.35, hex: 0.5, calamity: 0.35, draco: 0.38, speresh: 0.45, magecraft: 0.5, frenzy: 0.45, datasea: 0.45, birds: 0.7, dots: 0.9});
+Object.assign(BG3D_PX, {blades: 0.9, arrows: 0.9, thrust: 0.45, judgement: 0.4, flames: 0.4, void: 0.35, hex: 0.5, calamity: 0.35, draco: 0.38, speresh: 0.45, unbeast: 0.45, magecraft: 0.5, frenzy: 0.45, datasea: 0.45, birds: 0.7, dots: 0.9});
 
 /* ---------- each class: its effect and colours ([main, deep, light]) ---------- */
 const CB_THEME = {
@@ -25391,8 +25472,8 @@ const CB_THEME = {
   "Alter Ego": {k: "datasea", c: ["#44dbff", "#0a2733", "#d6fbff"]}, Foreigner: {k: "void", c: ["#40e2ca", "#071d22", "#cbaaff"]},
   Pretender: {k: "net", c: ["#5ee9a4", "#0c2a1c", "#e8ffd6"]}, Shielder: {k: "hex", c: ["#6eaaff", "#101c38", "#e6efff"]},
   Beast: {k: "calamity", c: ["#ff5cb6", "#2a0518", "#ffd36a"]},
-  // (0.63.0: UnBeast, JP's: Beast's storm in moonlight)
-  UnBeast: {k: "calamity", c: ["#b8c4ff", "#0c0e24", "#f2f4ff"]},
+  // (UnBeast, JP's: U-Olga Marie. 0.63.0 gave her Beast's storm in moonlight; 0.64.0 her own sky, like Draco's and Space Ereshkigal's)
+  UnBeast: {k: "unbeast", c: ["#c9c2ff", "#0b0a2a", "#ffe7a6"], sig: 0.5},
   Draco: {k: "draco", c: ["#e8223f", "#2a0308", "#f6c75c"], sig: 0.55}, Speresh: {k: "speresh", c: ["#ff52a0", "#120428", "#a2eaff"], sig: 0.5}
 };
 const cbKey = (s) => !s ? "" : s.cls === "Beast" && /draco|sodom/i.test(s.name || "") ? "Draco" : s.cls === "Beast" && /space ereshkigal|speresh/i.test(s.name || "") ? "Speresh" : CB_THEME[s.cls] ? s.cls : "";
@@ -25620,6 +25701,37 @@ const CB_FRAG = {
     vec2 id = floor(g); float rr = h21(id); float ro = rr * 6.28 + iTime * (0.5 + rr);
     vec2 fp = mat2(cos(ro), -sin(ro), sin(ro), cos(ro)) * (fract(g) - 0.5);
     col = mix(col, color3, smoothstep(0.11, 0.0, length(fp * vec2(1.0, 2.4))) * step(0.8, rr) * 0.9);
+    gl_FragColor = vec4(col, 1.0);
+  }`,
+  // U-Olga Marie, the UnBeast: Animusphere's heavens, an armillary sphere. Four orbits in one tilted plane round a pale
+  // four-pointed star, a planet on each (the inner ones quicker, the near half of each orbit brighter), and the sphere's
+  // meridian turning about its axis; a faint nebula and far stars breathe behind. (A handful of sums a pixel, one fbm.)
+  unbeast: `void main() {
+    vec2 c = vec2(0.64 + (uM.x - 0.5) * 0.05, 0.5 - (uM.y - 0.5) * 0.05);
+    vec2 p = (gl_FragCoord.xy / iResolution.xy - c) * vec2(iResolution.x / iResolution.y, 1.0);
+    float t = iTime, r = length(p);
+    vec3 col = mix(backgroundColor, color2, 0.55 * smoothstep(1.3, 0.0, r) * (0.55 + 0.45 * fbm(p * 2.4 + vec2(t * 0.02, -t * 0.015))));
+    vec2 g = gl_FragCoord.xy / iResolution.y * 24.0; vec2 id = floor(g); float rr = h21(id);
+    vec2 off = vec2(h21(id + 3.7), h21(id + 9.1)) - 0.5;
+    col = mix(col, color3, smoothstep(0.06, 0.0, length(fract(g) - 0.5 - off * 0.6)) * step(0.9, rr) * (0.35 + 0.65 * (0.5 + 0.5 * sin(t * 0.9 + rr * 50.0))) * (1.0 - light * 0.4));
+    float tl = -0.2 + 0.04 * sin(t * 0.05), ct = cos(tl), st = sin(tl);
+    vec2 q = vec2(ct * p.x + st * p.y, -st * p.x + ct * p.y);
+    float rings = 0.0, planets = 0.0;
+    for (int i = 0; i < 4; i++) {
+      float fi = float(i), A = 0.14 + fi * 0.11 + step(2.5, fi) * 0.05, B = A * 0.34;
+      float k = length(q / vec2(A, B)), d = abs(k - 1.0) * k / max(1e-4, length(vec2(q.x / (A * A), q.y / (B * B))));
+      rings += smoothstep(0.004, 0.0, d) * (0.4 + 0.6 * step(q.y, 0.0));
+      float th = t * 0.5 / (1.0 + fi * 1.3) + fi * 2.4, near = step(sin(th), 0.0);
+      float dp = length(q - vec2(A * cos(th), B * sin(th)));
+      planets += smoothstep(0.014 + 0.007 * near, 0.0, dp) + 0.3 * smoothstep(0.055, 0.0, dp);
+    }
+    float m = 0.52 * abs(cos(t * 0.06)) + 0.015, R = 0.52;
+    float km = length(q / vec2(m, R)), dm = abs(km - 1.0) * km / max(1e-4, length(vec2(q.x / (m * m), q.y / (R * R))));
+    rings += smoothstep(0.004, 0.0, dm) * 0.5;
+    col = mix(col, color, clamp(rings, 0.0, 1.0) * 0.85);
+    col = mix(col, color3, clamp(planets, 0.0, 1.0));
+    float rays = (smoothstep(0.005, 0.0, abs(q.x)) * smoothstep(0.24, 0.0, abs(q.y)) + smoothstep(0.005, 0.0, abs(q.y)) * smoothstep(0.24, 0.0, abs(q.x))) * (0.7 + 0.3 * sin(t * 0.8));
+    col = mix(col, color3, clamp(smoothstep(0.08, 0.0, r) * 0.8 + rays * 0.7, 0.0, 1.0));
     gl_FragColor = vec4(col, 1.0);
   }`,
   // Space Ereshkigal: stars streaming past, the ring of her underworld turning around a dark heart
@@ -28127,6 +28239,233 @@ window.__fgiGrand = {on: ggOn, slots: () => GG.map((g) => ({id: g.id, n: ggName(
   mods: (id) => { const s = S.servants.find((x) => x.id === id); const m = s && ggMods(s); return m ? {n: ggName(m.g), card: m.card} : null; },
   boards: () => GSB.map((b) => ({id: b.id, n: b.n, cls: b.cls, signs: CSB_G.get(b.id).signs, open: csSet(b.id).size})),
   npAtk: (id) => { const s = S.servants.find((x) => x.id === id); return s ? npcBaseAtk(s) : null; }, battle: (id) => { const s = S.servants.find((x) => x.id === id); const t = s && btFromServant(s); return t ? {atk: t.atk, hp: t.hp, np: t.npStart, cs: t.cs || null, grand: t.grand || ""} : null; }};
+/* ================= 0.64.0: a Grand Servant's page in blue and gold =================
+   Noyr (30 Nov): "when I make a servant a grand servant, the background turns blue and the servant page turns a blue
+   and gold colour too". The game dresses its Grand Servants in light blue and gold, so their page does too:
+   - The colours: while a Grand Servant's page is open, the page takes GG_LOOK in place of their picture's colours
+     (--p1..3), GG_PAGE for its own light (the gradient --g1..3 and the aura: all blue, so the page is blue), gold for
+     --acc, and one gold light in the aura.
+   - The class's 3D background (63-class-bg.js) keeps the class's own effect, in blue on navy with gold light.
+   - html.gg-look: gold edges and a blue glow on the page's panels, the name and headings in gold. Nothing new moves:
+     it's colour only, so it costs nothing on a slow computer.
+   - The Grand Graph page has a switch for it (ggState().look === false turns it off; on by default). It's the JP
+     Chaldea's, with the rest of the Grand Graph, and the NA Chaldea never shows it (no Grand Graph in NA's data yet).
+   - The card frame: the game's Grand frame and Grand emblem, from Atlas Academy (below). The card's back and HD icons
+     come from Noyr's own files, so they match his frames. */
+const GG_LOOK = ["#5aa8ff", "#163a86", "#f0cd72"]; // light blue, royal blue, gold: their picture's place (--p1..3)
+const GG_PAGE = ["#5aa8ff", "#163a86", "#7cc4ff"]; // the page's own light (--g1..3, the aura): all blue; .aura.grand adds the gold
+const GG_LOOK_BG = ["#4b9dff", "#061638", "#f3d27c"]; // the class's 3D background: blue on navy, with gold light
+const GG_GOLD = "#f0cd72";
+const ggLookOn = () => ggOn() && ggState().look !== false;
+const ggLookFor = (s) => !!s && !s.wish && ggLookOn() && !!ggSlotOf(s);
+const ggLookShown = () => document.documentElement.classList.contains("gg-look");
+
+// the page's colours: the picture's, as before, then the Grand look over them while a Grand Servant's page is open.
+// (It goes by the servant open now, not the one asked for: a picture's colours can arrive after you've moved on.)
+function ggLookPaint() {
+  const root = document.documentElement, s = pageActive() ? S.servants.find((x) => x.id === S.selected) : null, live = ggLookFor(s);
+  const was = ggLookShown();
+  root.classList.toggle("gg-look", live);
+  if (!live) { if (was) bg3dSoon(); return; }
+  const r = root.style;
+  GG_LOOK.forEach((c, i) => r.setProperty("--p" + (i + 1), c));
+  SCENE.pal = GG_LOOK.map(hexToRgb);
+  curPal = GG_PAGE; curExtra = null; PAGE.pal = GG_PAGE.map(hexToRgb); paintPage();
+  const a = document.querySelector(".aura");
+  if (a) { a.classList.remove("beast", "foreigner", "extra"); a.classList.add("grand"); }
+  bg3dSoon();
+}
+const applyTheme74 = applyTheme;
+applyTheme = async function (s) {
+  const r = await applyTheme74.apply(this, arguments);
+  try { const a = document.querySelector(".aura"); if (a) a.classList.remove("grand"); ggLookPaint(); } catch (e) { console.error(e); }
+  return r;
+};
+// gold for the accent (paintPage takes --acc away when the colours have no accent of their own)
+const paintPage74 = paintPage;
+paintPage = function () {
+  const r = paintPage74.apply(this, arguments);
+  if (ggLookShown()) document.documentElement.style.setProperty("--acc", GG_GOLD);
+  return r;
+};
+// the class's own background, in the Grand colours
+const cbTheme74 = cbTheme;
+cbTheme = function () {
+  const t = cbTheme74.apply(this, arguments);
+  if (!t || !ggLookShown()) return t;
+  const base = CB_THEME[t.cls]; if (!base) return t;
+  const dark = isDark(), C = cbCols({k: base.k, c: GG_LOOK_BG, sig: 1}, dark);
+  return Object.assign({}, t, {opts: cbOpts(t.kind, C, dark)});
+};
+// crowned, stepped down, undone, or the look switched: the open page takes it at once
+function ggLookRefresh() {
+  const s = pageActive() ? S.servants.find((x) => x.id === S.selected) : null;
+  themeKey9 = ""; applyTheme(s || null);
+}
+const ggPaintAll74 = ggPaintAll;
+ggPaintAll = function () { const r = ggPaintAll74.apply(this, arguments); try { ggLookRefresh(); } catch (e) { console.error(e); } return r; };
+
+// the switch, on the Grand Graph page (under "Count Grand battles")
+const ggPageHTML74 = ggPageHTML;
+ggPageHTML = function () {
+  const h = ggPageHTML74.apply(this, arguments);
+  return h.replace('<ul class="gg-slots">', `<label class="csx-on gg-look-on"><input type="checkbox" data-gg-look${ggLookOn() ? " checked" : ""}> Show a Grand Servant's page in blue and gold</label>
+      <ul class="gg-slots">`);
+};
+document.addEventListener("change", (e) => {
+  const t = e.target; if (!t || !t.matches || !t.matches("#classscore input[data-gg-look]")) return;
+  ggState().look = t.checked ? undefined : false; ggSave(); ggLookRefresh();
+  toast(t.checked ? "A Grand Servant's page is blue and gold now." : "A Grand Servant's page takes their picture's colours again.");
+});
+
+/* ---------- the Grand card frame ----------
+   Noyr (30 Nov): "The front card frame I don't have but you can get from the JP atlas academy assets". The game draws a
+   Grand Servant's Saint Graph in a frame of its own (UICharaGraphRender's BaseGrandFrameList, by the frame the card would
+   have had): frame10000 for bronze, silver and gold, frame10001 for the gold-and-red frame grails give past Lv 100,
+   frame10002 for a ★0, frame10003 for a grailed ★0. Each comes in four pieces in Atlas Academy's JP CharaGraphOption,
+   on the same 512 × 875 card as the page's own frames: a top (512 × 100), a bottom (512 × 196, the star that holds the
+   class), and the two sides (10 × 875). The class in the star is the Grand emblem (class3_100xx; one the game hasn't
+   got gives way to the class's gold emblem, then the badge). The star row stays the game's own.
+   Like 0.58.0's stars, they come from static.atlasacademy.io; while they load, the card shows the Grand pieces over a
+   hidden frame, and if one can't be loaded (offline, say) the card goes back to the frame it had. */
+function ggFrameId(fr) {
+  const k = fr && fr.stars ? fr.stars.k : 5;
+  if (k === 0) return fr.stars.n >= 2 ? "frame10003" : "frame10002";
+  return fr.red ? "frame10001" : "frame10000";
+}
+function ggFrameDecor() {
+  const d = document.getElementById("dossier"); if (!d || S.editing) return;
+  const box = d.querySelector(".art-frame"); if (!box) return;
+  box.querySelectorAll(":scope > .cf-gf").forEach((e) => e.remove()); box.classList.remove("cf-grand");
+  const s = S.servants.find((x) => x.id === shownId());
+  if (!s || !box.classList.contains("cf-f") || !ggLookFor(s)) return;
+  const fr = cfFrame(s.rarity, s.level), id = ggFrameId(fr), under = box.querySelector(":scope > .cf-img"); if (!under) return;
+  box.classList.add("cf-grand");
+  under.insertAdjacentHTML("afterend", `<span class="cf-gf" data-f="${id}" aria-hidden="true">${["T", "B", "L", "R"].map((p) => `<img class="cf-gf-${p.toLowerCase()}" src="${CF_AA}${id}${p}.png" alt="" draggable="false">`).join("")}</span>`);
+  // the game's Grand frame has no rainbow: the Lv 100 and Lv 120 colours are for the usual frames
+  box.querySelectorAll(":scope > .cf-rb, :scope > .cf-rs, :scope > .cf-cls .cf-cls-rb").forEach((e) => e.remove());
+  // the Grand emblem in the star: Noyr's own where he drew the class (it's the whole star, laid over the frame's), else
+  // the game's (the class over the frame's star), then the class's gold emblem, then the badge
+  const cid = CF_CLS_ID[s.cls], cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
+  if (img && (cid || hd)) {
+    img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.toggle("gg-hd", !!hd);
+    // what to try next if a picture can't be loaded; the badge after them all
+    const next = [];
+    if (hd && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");
+    if (cid) next.push(CF_AA + "class3_" + cid + ".png");
+    img.dataset.gsteps = JSON.stringify(next); img.dataset.gfb2 = CLASS_LOGO[s.cls] || "";
+    img.src = hd || CF_AA + "class3_" + (10000 + cid) + ".png";
+  }
+  ggBackDecor(box, s);
+}
+const cfDossier74 = cfDossier;
+cfDossier = function () { const r = cfDossier74.apply(this, arguments); try { ggFrameDecor(); } catch (e) { console.error(e); } return r; };
+// a Grand piece that can't be loaded: the card's own frame again; a Grand emblem: the class's gold one, then the badge
+document.addEventListener("error", (e) => {
+  const t = e.target; if (!t || t.tagName !== "IMG") return;
+  const gf = t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("cf-gf") ? t.parentNode : null;
+  if (gf) { const box = gf.parentNode; gf.remove(); if (box && box.classList) box.classList.remove("cf-grand"); return; }
+  // Noyr's pictures that can't be loaded (offline, say): the card doesn't turn over, the slot has no banner, the crown again
+  const back = t.closest && t.closest(".gg-back");
+  if (back) { const box = back.parentNode; back.remove(); if (box) { box.classList.remove("gg-flipped"); const b = box.querySelector(":scope > .gg-turn"); if (b) b.remove(); } return; }
+  if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("gg-art")) { t.parentNode.remove(); return; }
+  if (t.classList.contains("gg-bi")) { t.outerHTML = GG_CROWN; return; }
+  if (t.classList.contains("gg-si")) { t.outerHTML = `<i class="gg-ex">${GG_CROWN}</i>`; return; }
+  if (t.dataset && t.dataset.gsteps) {
+    let next = []; try { next = JSON.parse(t.dataset.gsteps); } catch (err) {}
+    const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd");
+    if (next.length) { const n = next.shift(); t.dataset.gsteps = JSON.stringify(next); t.src = n; return; }
+    delete t.dataset.gsteps;
+  }
+  if (t.dataset && t.dataset.gfb2 != null) {
+    const n = t.dataset.gfb2; delete t.dataset.gfb2; const c = t.parentNode;
+    if (c && c.classList) c.classList.remove("aa");
+    if (n) t.src = n;
+  }
+}, true);
+// crowned or stepped down with the page open: the card follows
+const ggLookRefresh74 = ggLookRefresh;
+ggLookRefresh = function () { const r = ggLookRefresh74.apply(this, arguments); try { if (typeof cfDossier === "function") cfDossier(); } catch (e) { console.error(e); } return r; };
+
+/* ---------- Noyr's Grand cards and icons (30 Nov) ----------
+   His own HD files (src/grand/): a card for each Grand class (the seven, Extra I and Extra II), with the crowned figure
+   of the class under the star, and the Grand emblem of each class drawn whole (the star with the class in it). Too big
+   for the page itself, they're files beside it (data/grand/<name>-<hash>.webp, tools/build.py), fetched by the JP
+   Chaldea when it shows one, and kept by the service worker once seen. The page opened as a file asks the site.
+   - The emblem on a Grand Servant's card is his, laid over the frame's own star (21.5% wide, centred at 92.5%: the two
+     stars meet). A class he hasn't drawn yet keeps the game's.
+   - The card's back: a Grand Servant's card turns over (the button in its corner, or the back itself to turn it again)
+     to the card of their Grand class (by their slot's board, so the Extra slots show Extra I's or Extra II's). The turn
+     is the card scaling through its edge, a transform only; with reduced motion it simply changes.
+   - The Grand Graph's slots: the top of their card as a banner (dimmed while the slot is empty), his emblem by the name;
+     the gold badge on a Grand Servant's page carries the emblem too. */
+const GG_FILES = {"card-archer": "data/grand/card-archer-23e9c8fe50.webp", "card-assassin": "data/grand/card-assassin-cb0edb28a8.webp", "card-berserker": "data/grand/card-berserker-0f916a55f4.webp", "card-caster": "data/grand/card-caster-590342d76f.webp", "card-extra1": "data/grand/card-extra1-0bd9bad444.webp", "card-extra2": "data/grand/card-extra2-940f91730a.webp", "card-lancer": "data/grand/card-lancer-a7cc08b01e.webp", "card-rider": "data/grand/card-rider-ddacfdf468.webp", "card-saber": "data/grand/card-saber-c7f128f9de.webp", "icon-alterego": "data/grand/icon-alterego-997766fb00.webp", "icon-archer": "data/grand/icon-archer-c6f30f436f.webp", "icon-assassin": "data/grand/icon-assassin-d8415e53f1.webp", "icon-avenger": "data/grand/icon-avenger-74a26ca47d.webp", "icon-beast": "data/grand/icon-beast-95303272a9.webp", "icon-berserker": "data/grand/icon-berserker-09d37e1ea0.webp", "icon-caster": "data/grand/icon-caster-09f55e5fea.webp", "icon-extra": "data/grand/icon-extra-ef4199abe1.webp", "icon-foreigner": "data/grand/icon-foreigner-ad4a13d5a4.webp", "icon-lancer": "data/grand/icon-lancer-e489ea1fd4.webp", "icon-mooncancer": "data/grand/icon-mooncancer-4e51a22dee.webp", "icon-pretender": "data/grand/icon-pretender-0b8d37195a.webp", "icon-rider": "data/grand/icon-rider-4b8bfe0f73.webp", "icon-ruler": "data/grand/icon-ruler-078cf3c422.webp", "icon-saber": "data/grand/icon-saber-3825f41249.webp", "icon-shielder": "data/grand/icon-shielder-d4ca7cd35c.webp"};
+const ggFile = (n) => GG_FILES[n] ? (location.protocol === "file:" ? "https://fategrandindex.com/" + GG_FILES[n] : GG_FILES[n]) : "";
+const GG_ICON = {Saber: "saber", Archer: "archer", Lancer: "lancer", Rider: "rider", Caster: "caster", Assassin: "assassin", Berserker: "berserker", Shielder: "shielder", Ruler: "ruler", "Alter Ego": "alterego",
+  Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender", Beast: "beast"};
+const GG_CARD = {10001: "saber", 10002: "archer", 10003: "lancer", 10004: "rider", 10005: "caster", 10006: "assassin", 10007: "berserker", 10008: "extra1", 10009: "extra2"};
+function ggIcon(cls) { return GG_ICON[cls] ? ggFile("icon-" + GG_ICON[cls]) : ""; }
+function ggSlotIcon(g) { return g.cls.length === 1 ? ggIcon(g.cls[0]) : ggFile("icon-extra"); }
+function ggCard(g) { return g && GG_CARD[g.b] ? ggFile("card-" + GG_CARD[g.b]) : ""; }
+const GG_TURN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>';
+const ggTurned = new Set();
+function ggBackDecor(box, s) {
+  box.querySelectorAll(":scope > .gg-back, :scope > .gg-turn").forEach((e) => e.remove());
+  box.classList.remove("gg-flipped", "gg-turning");
+  const g = s && ggSlotOf(s), src = ggCard(g); if (!src) return;
+  const on = ggTurned.has(s.id);
+  box.insertAdjacentHTML("beforeend", `<button type="button" class="gg-back" data-action="gg-turn" tabindex="-1" aria-hidden="${!on}" title="Turn back to ${esc(s.name)}"><img src="${esc(src)}" alt="The card of the ${esc(ggName(g))}" draggable="false"></button>
+    <button type="button" class="gg-turn" data-action="gg-turn" aria-pressed="${on}" aria-label="${on ? "Turn back to " + esc(s.name) : "Turn the card over: the " + esc(ggName(g)) + "'s card"}" title="${on ? "Turn back" : "Turn the card over"}">${GG_TURN}</button>`);
+  box.classList.toggle("gg-flipped", on);
+}
+function ggTurn(box) {
+  const id = shownId(), s = S.servants.find((x) => x.id === id); if (!box || !s) return;
+  const on = !ggTurned.has(id); if (on) ggTurned.add(id); else ggTurned.delete(id);
+  const set = () => {
+    box.classList.toggle("gg-flipped", on);
+    const b = box.querySelector(":scope > .gg-turn"), back = box.querySelector(":scope > .gg-back"), g = ggSlotOf(s);
+    if (b) { b.setAttribute("aria-pressed", String(on)); b.title = on ? "Turn back" : "Turn the card over"; b.setAttribute("aria-label", on ? "Turn back to " + s.name : "Turn the card over: the " + ggName(g) + "'s card"); }
+    if (back) back.setAttribute("aria-hidden", String(!on));
+  };
+  if (RM.matches) { set(); return; }
+  box.classList.remove("gg-turning"); void box.offsetWidth; box.classList.add("gg-turning");
+  setTimeout(set, 210); setTimeout(() => box.classList.remove("gg-turning"), 440);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest('[data-action="gg-turn"]'); if (!t) return;
+  e.preventDefault(); e.stopPropagation(); ggTurn(t.closest(".art-frame"));
+}, true);
+// a Grand Servant's page without the card frame still turns over (the card is the picture's box then)
+const ggDecor74 = ggDecor;
+ggDecor = function () {
+  const r = ggDecor74.apply(this, arguments);
+  try {
+    const d = document.getElementById("dossier"), s = d && S.servants.find((x) => x.id === shownId()), g = s && ggSlotOf(s);
+    const badge = d && d.querySelector(".gg-badge"), ic = g && ggIcon(s.cls);
+    if (badge && ic) { const sv = badge.querySelector("svg"); if (sv) sv.outerHTML = `<img class="gg-bi" src="${esc(ic)}" alt="" draggable="false">`; }
+    const box = d && d.querySelector(".art-frame");
+    if (box && s && !box.classList.contains("cf-f") && box.querySelector("img[data-art]")) { if (ggLookFor(s)) ggBackDecor(box, s); else box.querySelectorAll(":scope > .gg-back, :scope > .gg-turn").forEach((x) => x.remove()); }
+  } catch (e) { console.error(e); }
+  return r;
+};
+// the Grand Graph's slots: their card's top as a banner, and the emblem by the name
+const ggSlotHTML74 = ggSlotHTML;
+ggSlotHTML = function (g) {
+  let h = ggSlotHTML74.apply(this, arguments);
+  const ic = ggSlotIcon(g), card = ggCard(g);
+  if (ic) h = h.replace(/<p class="gg-sn">(<img[^>]*>|<i class="gg-ex">[\s\S]*?<\/i>)/, `<p class="gg-sn"><img class="gg-si" src="${esc(ic)}" alt="" draggable="false">`);
+  if (card) h = h.replace(/^(\s*<li class="gg-slot[^"]*">)/, `$1<span class="gg-art" aria-hidden="true"><img src="${esc(card)}" alt="" loading="lazy" draggable="false"></span>`);
+  return h;
+};
+
+// for the tests
+window.__fgiGrand.files = () => Object.assign({}, GG_FILES);
+window.__fgiGrand.look = () => {
+  // (the colours as set: the computed ones glide over a moment)
+  const st = document.documentElement.style, t = cbTheme();
+  return {on: ggLookShown(), p: [1, 2, 3].map((i) => st.getPropertyValue("--p" + i).trim().toLowerCase()), acc: st.getPropertyValue("--acc").trim().toLowerCase(),
+    aura: !!document.querySelector(".aura.grand"), bg: t ? {kind: t.kind, cls: t.cls, c: t.opts.color || t.opts.color1 || t.opts.baseColor || "", bg: t.opts.backgroundColor || t.opts.baseColor || ""} : null, setting: ggLookOn()};
+};
 // Where the page is scrolled when it opens (0.23.1):
 // - While the page builds itself, the browser's scroll anchoring followed the footer down as the views filled in, so a
 //   reload on a phone ended at the bottom. Anchoring is off until the page has settled.

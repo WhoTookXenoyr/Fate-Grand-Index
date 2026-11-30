@@ -67,6 +67,20 @@ def jp_data():
     return "data/jp-%s.json" % hashlib.sha256(data).hexdigest()[:12], data
 
 
+def grand_files():
+    """0.64.0: the Grand Servants' cards and icons (Noyr's own, src/grand/*.webp): {name: (published path, bytes)}. Too big
+    to go inside the page, so they're files next to it, fetched only by the JP Chaldea when it shows one; the hash in
+    the name keeps one build's page with its own pictures."""
+    import hashlib
+    folder, out = os.path.join(SRC, "grand"), {}
+    if not os.path.isdir(folder): return out
+    for n in sorted(os.listdir(folder)):
+        if not n.endswith(".webp"): continue
+        with open(os.path.join(folder, n), "rb") as f: data = f.read()
+        out[n[:-5]] = ("data/grand/%s-%s.webp" % (n[:-5], hashlib.sha256(data).hexdigest()[:10]), data)
+    return out
+
+
 def page(seed):
     styles, app = joined("styles", ".css"), joined("app", ".js")
     used = set()
@@ -79,6 +93,8 @@ def page(seed):
     styles = re.sub(r"@@asset:([\w.-]+)@@", asset, styles)
     app = re.sub(r"@@asset:([\w.-]+)@@", asset, app)
     app = re.sub(r"@@include:([\w./-]+)@@", include, app)
+    if app.count("@@grandfiles@@") != 1: raise SystemExit("src/app must have exactly one @@grandfiles@@")
+    app = app.replace("@@grandfiles@@", json.dumps({k: v[0] for k, v in grand_files().items()}, sort_keys=True))
     if app.count("@@seed@@") != 1: raise SystemExit("src/app must have exactly one @@seed@@")
     app = app.replace("@@seed@@", seed_js(seed))
     # 0.62.0: the app runs inside src/boot.js, which picks the region first
@@ -131,6 +147,7 @@ def site_files(html):
     # JP's data (0.62.0): under its hashed name for this build's page, and as data/jp.json for the downloaded page
     # (dist/), which asks the site for it and may be older than the site
     if jp_path: out[jp_path] = jp_bytes; out["data/jp.json"] = jp_bytes
+    for path, data in grand_files().values(): out[path] = data
     for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html"): out[name] = read("site", name).encode()
     # the page's two scripts are allowed by their hashes, and nothing else runs: a name or note from someone else's
     # roster can't carry a script (friends' rosters and shared links show other people's data on this page)

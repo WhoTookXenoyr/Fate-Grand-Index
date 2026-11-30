@@ -4,8 +4,8 @@
    reload into the new version (40-app.js). /api/ never comes from the cache: the roster syncs itself.
    0.62.0: JP's data (data/jp-<hash>.json, only fetched by a browser that opens the JP Chaldea) is kept with it, and a
    new version that finds it in the old one's cache fetches its own JP data before it takes over, so the JP Chaldea
-   still opens offline after an update. */
-const V = "fgi-a180d2119b6c", JP = "data/jp-059056b705e2.json";
+   still opens offline after an update. 0.64.0: a Grand Servant's card and icon (data/grand/…), once shown, are kept too. */
+const V = "fgi-bdf515ba7c81", JP = "data/jp-059056b705e2.json";
 const SHELL = ["./", "manifest.webmanifest", "icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const usedJP = async () => {
   for (const k of await caches.keys()) {
@@ -37,7 +37,7 @@ self.addEventListener("fetch", (e) => {
     if (hit) return hit;
     try {
       const res = await fetch(r);
-      if (res.ok && !page && (SHELL.some((s) => u.pathname.endsWith(s.replace(/^\.\//, "/"))) || /\/data\/jp-[0-9a-f]+\.json$/.test(u.pathname))) c.put(r, res.clone());
+      if (res.ok && !page && (SHELL.some((s) => u.pathname.endsWith(s.replace(/^\.\//, "/"))) || /\/data\/(jp-[0-9a-f]+\.json|grand\/[\w-]+\.webp)$/.test(u.pathname))) c.put(r, res.clone());
       return res;
     } catch (err) {
       return page ? (await c.match("./", {ignoreSearch: true})) || Response.error() : Response.error();

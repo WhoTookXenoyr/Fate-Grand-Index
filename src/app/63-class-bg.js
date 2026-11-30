@@ -20,6 +20,8 @@
    Beast      calamity     a storm, now and then a flash                                           (shader, our own)
    Draco      draco        a crimson vortex with gold petals falling: Sodom's Beast                (shader, our own)
    Space Ereshkigal speresh stars streaming past, and the ring of her underworld                   (shader, our own)
+   UnBeast    unbeast      U-Olga Marie (JP): Animusphere's heavens, an armillary sphere: orbits   (shader, our own)
+                           round a pale star, a planet on each, the meridian turning (0.64.0, Noyr asked)
 
    Our own are vanta effects: built on VANTA.VantaBase and registered with VANTA.register, so 59-bg3d.js starts, recolours,
    paces and stops them like vanta's own (frame rate, power saving, rest, size). Shaders take a few noise passes on
@@ -27,7 +29,7 @@
    An effect that won't start in a browser gives way to haze, without switching 3D off. */
 const BG3D_CLS_KEY = "spirit-origin-list:v1:bg3d-cls"; // "off": the usual effect on servant pages too
 let bg3dCls = lsGet(BG3D_CLS_KEY) !== "off";
-Object.assign(BG3D_PX, {blades: 0.9, arrows: 0.9, thrust: 0.45, judgement: 0.4, flames: 0.4, void: 0.35, hex: 0.5, calamity: 0.35, draco: 0.38, speresh: 0.45, magecraft: 0.5, frenzy: 0.45, datasea: 0.45, birds: 0.7, dots: 0.9});
+Object.assign(BG3D_PX, {blades: 0.9, arrows: 0.9, thrust: 0.45, judgement: 0.4, flames: 0.4, void: 0.35, hex: 0.5, calamity: 0.35, draco: 0.38, speresh: 0.45, unbeast: 0.45, magecraft: 0.5, frenzy: 0.45, datasea: 0.45, birds: 0.7, dots: 0.9});
 
 /* ---------- each class: its effect and colours ([main, deep, light]) ---------- */
 const CB_THEME = {
@@ -39,8 +41,8 @@ const CB_THEME = {
   "Alter Ego": {k: "datasea", c: ["#44dbff", "#0a2733", "#d6fbff"]}, Foreigner: {k: "void", c: ["#40e2ca", "#071d22", "#cbaaff"]},
   Pretender: {k: "net", c: ["#5ee9a4", "#0c2a1c", "#e8ffd6"]}, Shielder: {k: "hex", c: ["#6eaaff", "#101c38", "#e6efff"]},
   Beast: {k: "calamity", c: ["#ff5cb6", "#2a0518", "#ffd36a"]},
-  // (0.63.0: UnBeast, JP's: Beast's storm in moonlight)
-  UnBeast: {k: "calamity", c: ["#b8c4ff", "#0c0e24", "#f2f4ff"]},
+  // (UnBeast, JP's: U-Olga Marie. 0.63.0 gave her Beast's storm in moonlight; 0.64.0 her own sky, like Draco's and Space Ereshkigal's)
+  UnBeast: {k: "unbeast", c: ["#c9c2ff", "#0b0a2a", "#ffe7a6"], sig: 0.5},
   Draco: {k: "draco", c: ["#e8223f", "#2a0308", "#f6c75c"], sig: 0.55}, Speresh: {k: "speresh", c: ["#ff52a0", "#120428", "#a2eaff"], sig: 0.5}
 };
 const cbKey = (s) => !s ? "" : s.cls === "Beast" && /draco|sodom/i.test(s.name || "") ? "Draco" : s.cls === "Beast" && /space ereshkigal|speresh/i.test(s.name || "") ? "Speresh" : CB_THEME[s.cls] ? s.cls : "";
@@ -268,6 +270,37 @@ const CB_FRAG = {
     vec2 id = floor(g); float rr = h21(id); float ro = rr * 6.28 + iTime * (0.5 + rr);
     vec2 fp = mat2(cos(ro), -sin(ro), sin(ro), cos(ro)) * (fract(g) - 0.5);
     col = mix(col, color3, smoothstep(0.11, 0.0, length(fp * vec2(1.0, 2.4))) * step(0.8, rr) * 0.9);
+    gl_FragColor = vec4(col, 1.0);
+  }`,
+  // U-Olga Marie, the UnBeast: Animusphere's heavens, an armillary sphere. Four orbits in one tilted plane round a pale
+  // four-pointed star, a planet on each (the inner ones quicker, the near half of each orbit brighter), and the sphere's
+  // meridian turning about its axis; a faint nebula and far stars breathe behind. (A handful of sums a pixel, one fbm.)
+  unbeast: `void main() {
+    vec2 c = vec2(0.64 + (uM.x - 0.5) * 0.05, 0.5 - (uM.y - 0.5) * 0.05);
+    vec2 p = (gl_FragCoord.xy / iResolution.xy - c) * vec2(iResolution.x / iResolution.y, 1.0);
+    float t = iTime, r = length(p);
+    vec3 col = mix(backgroundColor, color2, 0.55 * smoothstep(1.3, 0.0, r) * (0.55 + 0.45 * fbm(p * 2.4 + vec2(t * 0.02, -t * 0.015))));
+    vec2 g = gl_FragCoord.xy / iResolution.y * 24.0; vec2 id = floor(g); float rr = h21(id);
+    vec2 off = vec2(h21(id + 3.7), h21(id + 9.1)) - 0.5;
+    col = mix(col, color3, smoothstep(0.06, 0.0, length(fract(g) - 0.5 - off * 0.6)) * step(0.9, rr) * (0.35 + 0.65 * (0.5 + 0.5 * sin(t * 0.9 + rr * 50.0))) * (1.0 - light * 0.4));
+    float tl = -0.2 + 0.04 * sin(t * 0.05), ct = cos(tl), st = sin(tl);
+    vec2 q = vec2(ct * p.x + st * p.y, -st * p.x + ct * p.y);
+    float rings = 0.0, planets = 0.0;
+    for (int i = 0; i < 4; i++) {
+      float fi = float(i), A = 0.14 + fi * 0.11 + step(2.5, fi) * 0.05, B = A * 0.34;
+      float k = length(q / vec2(A, B)), d = abs(k - 1.0) * k / max(1e-4, length(vec2(q.x / (A * A), q.y / (B * B))));
+      rings += smoothstep(0.004, 0.0, d) * (0.4 + 0.6 * step(q.y, 0.0));
+      float th = t * 0.5 / (1.0 + fi * 1.3) + fi * 2.4, near = step(sin(th), 0.0);
+      float dp = length(q - vec2(A * cos(th), B * sin(th)));
+      planets += smoothstep(0.014 + 0.007 * near, 0.0, dp) + 0.3 * smoothstep(0.055, 0.0, dp);
+    }
+    float m = 0.52 * abs(cos(t * 0.06)) + 0.015, R = 0.52;
+    float km = length(q / vec2(m, R)), dm = abs(km - 1.0) * km / max(1e-4, length(vec2(q.x / (m * m), q.y / (R * R))));
+    rings += smoothstep(0.004, 0.0, dm) * 0.5;
+    col = mix(col, color, clamp(rings, 0.0, 1.0) * 0.85);
+    col = mix(col, color3, clamp(planets, 0.0, 1.0));
+    float rays = (smoothstep(0.005, 0.0, abs(q.x)) * smoothstep(0.24, 0.0, abs(q.y)) + smoothstep(0.005, 0.0, abs(q.y)) * smoothstep(0.24, 0.0, abs(q.x))) * (0.7 + 0.3 * sin(t * 0.8));
+    col = mix(col, color3, clamp(smoothstep(0.08, 0.0, r) * 0.8 + rays * 0.7, 0.0, 1.0));
     gl_FragColor = vec4(col, 1.0);
   }`,
   // Space Ereshkigal: stars streaming past, the ring of her underworld turning around a dark heart

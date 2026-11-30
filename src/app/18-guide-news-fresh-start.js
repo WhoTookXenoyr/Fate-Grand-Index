@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.63.0-beta";
+const APP_VER = "0.64.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,15 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.64.0-beta", d: "30 Nov 2026", t: "Grand Servants look Grand", i: [
+    "A Grand Servant's page is blue and gold now, the way the game dresses them: the page turns blue, with one gold light, and their page gets gold edges, a gold name and headings, and a blue glow around their picture.",
+    "Their class's background stays theirs, in blue with gold light. Crowning, stepping down and Undo change the page at once.",
+    "With the card frame on, a Grand Servant's card wears the game's Grand frame in light blue, with the Grand emblem of their class in its star. A grailed card past Lv 100 gets the brighter Grand frame, as in the game.",
+    "The Grand emblems on the cards are Noyr's own HD ones, and a Grand Servant's card turns over (the button in its corner) to show the card of their Grand class.",
+    "Grand Graph shows each slot's Grand card along the top, dimmed until someone's crowned, with the class's Grand emblem by its name.",
+    "<b>U-Olga Marie</b> has a background of her own, like Draco and Space Ereshkigal: Animusphere's heavens, an armillary sphere turning around a pale star with a planet on each orbit.",
+    "Grand Graph has a switch for the blue and gold, if you'd rather keep their picture's colours."
+  ]},
   {v: "0.63.0-beta", d: "30 Nov 2026", t: "The Grand Graph, and JP's events and sync", i: [
     "<b>Grand Graph:</b> in the JP Chaldea, Class Score has a second view with the game's eleven Grand slots, one for each of the seven classes and four for the Extra classes. A servant at Lv 100 with skills 10/10/10 can be crowned, and the slot says what the others still need. You can undo a crowning right after.",
     "A Grand Servant gets +1,000 ATK and +1,000 HP wherever the page counts their stats, and a crown on their page and in your list.",

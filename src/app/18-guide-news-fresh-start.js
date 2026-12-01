@@ -170,7 +170,8 @@ const CHANGES = [
     "<b>Craft Essences:</b> a Grand Servant takes three, as in the game: any Craft Essence, their own Bond Craft Essence (for a 50% NP charge at the start or for its effect), and one from the Mana Prism shop. Their HP and ATK count them. In Grand battles, the calculators give the 50% NP charge only to a Grand Servant whose Bond slot is set to it.",
     "<b>Beasts can be crowned:</b> Draco, Space Ereshkigal and U-Olga Marie can take an Extra slot, which the game allows once Olga Marie's fourth quest in Ordeal Call is cleared.",
     "The Extra slots carry the game's Extra emblem (the cross), and U-Olga Marie's card carries the Grand Beast emblem, as in the game.",
-    "<b>U-Olga Marie</b> no longer has Space Ereshkigal's rainbow waves with the 3D background off: her page draws her own armillary sphere there too, with her own class name animation."
+    "<b>U-Olga Marie</b> no longer has Space Ereshkigal's rainbow waves with the 3D background off: her page draws her own armillary sphere there too, with her own class name animation.",
+    "<b>Fix:</b> the Saint Quartz planner dropped servants expected on NA this month (Louhi, Abigail Williams (Santa) and Phantasmoon, for December) on the 1st. They stay targets until the month ends now."
   ]},
   {v: "0.64.0-beta", d: "30 Nov 2026", t: "Grand Servants look Grand", i: [
     "A Grand Servant's page is blue and gold now, the way the game dresses them: the page turns blue, with one gold light, and their page gets gold edges, a gold name and headings, and a blue glow around their picture.",

@@ -295,6 +295,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - `KIND.UnBeast` was `"rainbow"`, the Beasts' waves made for Space Ereshkigal. That's what showed with the 3D background off.
   - It's `"orrery"` now, drawn on the 2D canvas the way 0.64.0's shader draws it: an armillary sphere (four orbits in a tilted plane, the near half brighter, a planet on each, the meridian turning) with twinkling stars, in lilac and pale gold.
   - The class name across the top has an orrery animation of its own: letters that come in like a Caster's and drift like the moon's.
+- **Fix, the Saint Quartz planner** (`66-quartz.js`, found when CI's `test_53` failed on 1 Dec): a servant coming to NA with only an estimated month (`up.eta`, "2026-12") was a target until the 1st of that month at 18:00 UTC, then dropped off, while NA was still waiting for them. Now the month's last day is the target once the month has begun.
 - **Test:** `tests/test_65_v065.py` (the stage, picking, Craft Essences and their filters, the Bond slot and the NP charge, HP and ATK, Beasts in Extra, emblems, the phone width, U-Olga Marie's 2D background). `test_63` and `test_64` follow the new slots.
 
 ## 0.64.0-beta: Grand Servants look Grand

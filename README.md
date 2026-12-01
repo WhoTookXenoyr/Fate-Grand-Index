@@ -262,6 +262,41 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.65.0-beta: the Grand Graph, as the game shows it
+- Noyr (1 Dec 2026), with two screenshots of the game's 冠位編成 (Grand Graph) screen: "For the grand servant selection. Make a place that it resembles like this. And U-Olga Marie still has the Speresh rainbow waves".
+- `src/app/75-grand-stage.js`, `src/styles/50-grand-stage.css`. 73-grand-graph.js lost its old slot cards (`ggSlotHTML`) and picker; `ggPageHTML` calls `gsStageHTML()` and `ggPickHTML()` from 75.
+- **The stage:** a blue sky (gradients and a static conic of light from the top: nothing moves), a pale panel (deep blue in dark mode), and one column per slot in the game's order. Eleven columns share the width on a wide screen and scroll sideways on a narrow one (112 px each on a phone); the page itself never scrolls sideways.
+- **Over each column:** the slot's emblem. It's Noyr's emblem, or the cross for the Extra slots. It's gold when someone's crowned and pale while the slot is empty.
+- **A crowned column:**
+  - their formation picture, the game's `NarrowFigure` (148 × 375, top-aligned), for the stage or costume their icon follows (`iconStage`), or their stage picture where the game has none;
+  - their class's emblem and name in the corner, their name, skills and NP;
+  - their three Craft Essences as strips of their faces, then Lv, their deck as five pips, and HP and ATK.
+- **An empty column:** the slot's Grand card (Noyr's), faint and in luminosity blend, with the emblem and the slot's name.
+- **Picking a column** (`gg-pick`, as before) opens the slot under the stage (`.gg-pick.gs-sheet`):
+  - who's crowned, with Open their page and Step down;
+  - their three Craft Essences and their HP and ATK;
+  - Who can be the Grand X (the 0.63.0 picker). Crowning keeps the slot open now, so the Craft Essences can follow.
+- **Craft Essences,** the game's three for a Grand Servant, are kept in the Grand Graph's own key: `ce: {slot id: {a, b, c}}` in `spirit-origin-list:v1:jp:grand`, synced with it. The roster is never touched.
+  - `a`: any Craft Essence except a Bond one;
+  - `b`: their own Bond Craft Essence, found by the CE's `b` (the servant's collection number) and needing Bond 10. The value is `"fx"` for its effect or `"off"` for nothing; without one, the slot gives the 50% NP charge;
+  - `c`: a Mana Prism Craft Essence (`f: "M"`).
+  - The picker (23-craft-essences.js) shows only what the slot takes (`CEP.only`, cleared when it closes).
+- **HP and ATK:** base and Fou, plus the slot's +1,000, plus the Craft Essences at their max level (like favourite Craft Essences).
+- **The calculators:** in Grand battles, the 50% NP charge now follows the Bond slot (`gsNpCharge`). It's on unless the slot is set to the effect or to nothing, so nothing changes for anyone who hasn't touched it.
+- **Beasts in the Extra slots:**
+  - The game's data lists the Beasts (`beast`, `beastEresh`) and `unBeastOlgaMarie` in every Extra slot, with a condition of their own. That condition is clearing quest 94146201 (Olga Marie's fourth quest in Ordeal Call) on top of the Extra slots' own (94148900). Until it's cleared, the game shows "can't be crowned".
+  - 0.63.0 read that as never. `gen_atlas.py` now keeps them and lists them in `lc`, and the picker says what they need.
+  - Extra II's board has them as `grandUnBeastDraco`, `grandUnBeastEresh` and `grandUnBeastUOlgaMarie`.
+- **Emblems:**
+  - The game's screen settles which of Noyr's emblems is which. The cross with four squares is the Extra slots' emblem; 0.64.0 had it as Beast's.
+  - The Grand Beast emblem (`class3_10033`, a ring of blue gems) is what U-Olga Marie wears, since the game has no `class3_10040` (`GG_GID`).
+  - `src/grand/icon-beast.webp` is `icon-extra.webp` now. The eight-rayed burst that was `icon-extra` is `icon-star.webp`, unused until Noyr says whose it is.
+- **U-Olga Marie's 2D background:**
+  - `KIND.UnBeast` was `"rainbow"`, the Beasts' waves made for Space Ereshkigal. That's what showed with the 3D background off.
+  - It's `"orrery"` now, drawn on the 2D canvas the way 0.64.0's shader draws it: an armillary sphere (four orbits in a tilted plane, the near half brighter, a planet on each, the meridian turning) with twinkling stars, in lilac and pale gold.
+  - The class name across the top has an orrery animation of its own: letters that come in like a Caster's and drift like the moon's.
+- **Test:** `tests/test_65_v065.py` (the stage, picking, Craft Essences and their filters, the Bond slot and the NP charge, HP and ATK, Beasts in Extra, emblems, the phone width, U-Olga Marie's 2D background). `test_63` and `test_64` follow the new slots.
+
 ## 0.64.0-beta: Grand Servants look Grand
 - Noyr (30 Nov 2026): "when I make a servant a grand servant, the background turns blue and the servant page turns a blue and gold colour too". The card frame, its back and the icons wait for his HD files.
 - `src/app/74-grand-look.js`, `src/styles/49-grand-look.css`.
@@ -289,14 +324,14 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Fallbacks:** a Grand piece that fails to load puts the card's own frame back. A Grand emblem that fails falls back to `class3_<id>`, then to the badge.
 - **Noyr's Grand cards and icons** (`src/grand/`, 30 Nov):
   - nine cards (512 × 875: the seven classes, Extra I and Extra II) re-encoded at WebP q80, about 170 KB each;
-  - sixteen emblems cut to 256 × 256: Saber, Archer, Lancer, Rider, Caster, Assassin, Berserker, Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast, plus the eight-pointed one, which is used for the Extra slots. A class without one (UnBeast) keeps the game's emblem.
+  - sixteen emblems cut to 256 × 256: Saber, Archer, Lancer, Rider, Caster, Assassin, Berserker, Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast, plus the eight-pointed one, which is used for the Extra slots. A class without one (UnBeast) keeps the game's emblem. (0.65.0: the one taken for Beast is the Extra slots' cross, and the eight-pointed one is set aside; see 0.65.0.)
 - **How they're served:** they're too big to go inside the page. `tools/build.py` (`grand_files`) publishes them as `data/grand/<name>-<hash>.webp` and puts the map into the app (`@@grandfiles@@` → `GG_FILES`). The page opened as a file asks fategrandindex.com. `_headers` marks them immutable, and `sw.js` keeps them once they've been fetched.
 - **On the card:** Noyr's emblem is the whole star, laid over the frame's own star (`.cf-cls.gg-hd`: 21.5% wide, centred at 92.5%). If it can't load, the emblem falls back to the game's Grand emblem, then the class's gold emblem, then the badge (`data-gsteps`).
 - **The card's back:**
   - On a Grand Servant's page, `.gg-turn` turns the card over to their Grand class's card. The card is picked by their slot's board, so the Extra slots show Extra I's or Extra II's.
   - The turn is a `rotateY` keyframe on the box, and the content swaps at the halfway point. With reduced motion it swaps straight away.
   - It also works without the card frame. A card that can't load takes the button away.
-- **Grand Graph slots:** each slot shows the top of its card as a banner (`.gg-art`, dimmed until someone's crowned) and Noyr's emblem by the slot name (`.gg-si`). The gold badge on a Grand Servant's page carries the emblem too (`.gg-bi`).
+- **Grand Graph slots:** each slot showed the top of its card as a banner and Noyr's emblem by the slot name (replaced by 0.65.0's stage). The gold badge on a Grand Servant's page carries the emblem too (`.gg-bi`).
 - **U-Olga Marie** (`63-class-bg.js`, Noyr asked): UnBeast gets the `unbeast` shader. It's an armillary sphere: four orbits in one tilted plane around a pale four-pointed star, a planet on each, the meridian turning about its axis, a faint nebula and stars. The colours are lilac, indigo and pale gold. Before this, UnBeast used Beast's storm.
 - **Test:** `tests/test_64_v064.py` (the look, the frame and its fallbacks with stand-ins for Atlas, Noyr's emblem and its fallback, the card's back, the slots). `test_52` checks that UnBeast has a background of its own.
 

@@ -943,6 +943,10 @@ button.fc:hover { transform: translateY(-3px); box-shadow: 0 18px 26px -14px rgb
 .pc-word.on[data-k="petals"] span { animation-name: pcPetalIn, pcFlip; animation-duration: 1.2s, 6.5s; animation-delay: calc(var(--i) * 80ms), calc(1.6s + var(--j) * 480ms); }
 .pc-word.on[data-k="hex"] span { animation-name: pcBarrierIn, none; animation-duration: 1s, 3.4s; animation-delay: calc(var(--i) * 50ms), 1.2s; }
 .pc-word.on[data-k="hex"] span::after { -webkit-text-stroke-color: var(--pc-edge); text-shadow: 0 0 .14em var(--pc-glow); animation: pcBarrierG 3.4s ease-in-out 1.2s infinite; }
+/* (0.65.0: UnBeast, U-Olga Marie: her letters come in like a Caster's and drift like the moon's, with a pale glow) */
+.pc-word[data-k="orrery"] { --pc-line: color-mix(in srgb, var(--pc-hi) 36%, transparent); --pc-fill: color-mix(in srgb, var(--pc-hi) 7%, transparent); }
+.pc-word.on[data-k="orrery"] span { animation-name: pcBlurIn, pcTide; animation-duration: 1.3s, 6s; animation-delay: calc(var(--i) * 80ms), calc(1.4s + var(--i) * 260ms); }
+.pc-word.on[data-k="orrery"] span::after { color: color-mix(in srgb, var(--pc-hi) 9%, transparent); text-shadow: 0 0 .12em var(--pc-glow); animation: pcArcaneG 6s ease-in-out calc(1.4s + var(--i) * 260ms) infinite; }
 .pc-word.on[data-k="rainbow"] span { animation-name: pcBurst, pcPrism; animation-duration: 1s, 6s; animation-timing-function: cubic-bezier(.2,.8,.2,1), linear; animation-delay: calc(var(--j) * 50ms), calc(var(--i) * -400ms); }
 /* how each class comes in (once) */
 @keyframes pcSlashIn { from { opacity: 0; transform: translateX(-.5em) skewX(-24deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
@@ -5964,22 +5968,9 @@ html.side-mini .side .rg-pill button { min-width: 0; padding: 0 6px; border-radi
 .gg-mode svg, .gg-badge svg, .gg-plus svg, .gg-can svg, .gg-tag svg, .gg-mark svg, .gg-ex svg { width: 15px; height: 15px; fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
 .gg-mode svg { width: 14px; height: 14px; }
 
-/* the eleven slots */
-.gg-slots { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-.gg-slot { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 90%, transparent); }
-.gg-slot.on { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--panel)), var(--panel) 60%); }
-.gg-slot.on::before { content: ""; position: absolute; inset: 0 12px auto; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-.gg-slot.picking { outline: 2px solid var(--gold); outline-offset: 1px; }
-.gg-sn { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; letter-spacing: .01em; }
-.gg-sn img { width: 24px; height: 24px; object-fit: contain; }
+/* (the eleven slots: 50-grand-stage.css since 0.65.0) */
 .gg-ex { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--gold); }
-.gg-who { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
-.gg-who span { display: flex; flex-direction: column; min-width: 0; }
-.gg-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gg-who small, .gg-pn small { color: var(--muted); font-size: 12.5px; }
-.gg-who:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.gg-none { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
-.gg-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; }
+.gg-pn small { color: var(--muted); font-size: 12.5px; }
 .gg-bd { align-self: flex-start; font-size: 12.5px; }
 
 /* choosing who */
@@ -6064,17 +6055,149 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 @keyframes ggTurn { 0%, 100% { transform: perspective(1400px) rotateY(0deg); } 47%, 53% { transform: perspective(1400px) rotateY(90deg); } }
 @media (prefers-reduced-motion: reduce) { .art-frame.gg-turning { animation: none; } }
 
-/* the Grand Graph's slots: the top of their card, dimmed until someone's crowned; the emblem by the name */
-.gg-slot { overflow: hidden; }
-.gg-art { display: block; height: 118px; margin: -12px -12px 0; overflow: hidden; background: #0b1d3f; border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line)); }
-.gg-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; opacity: .5; filter: saturate(.55); transition: opacity .3s; }
-.gg-slot.on .gg-art img { opacity: 1; filter: none; }
-.gg-slot.on::before { z-index: 1; }
-.gg-sn img.gg-si { width: 30px; height: 30px; }
+/* the emblem in the gold badge on a Grand Servant's page */
 .gg-badge .gg-bi { width: 19px; height: 19px; margin: -4px 0; object-fit: contain; }
 
 /* the switch on the Grand Graph page */
 .gg-look-on { margin-top: 4px; }
+/* ================= 0.65.0: the Grand Graph, laid out like the game's (75-grand-stage.js) =================
+   A blue sky with light falling from the top, a pale panel, a column per slot. The sky stays blue in light and dark
+   mode, as the game's does; the panel goes deep blue in dark mode. Nothing here moves on its own: the light is drawn
+   once, and only a picked column lifts (a transform). */
+.gs { --gs-night: #061a46; --gs-royal: #0e3f9f; --gs-sky: #2c86e6; --gs-ice: #a9dcff; --gs-frame: #5cb8ff; --gs-gold: #f0cd72;
+  --gs-panel: linear-gradient(180deg, #f7fbff, #e2eeff); --gs-pline: rgba(255, 255, 255, .85); --gs-void: #9cc3ef; --gs-vink: #2a5aa6;
+  position: relative; isolation: isolate; margin: 16px 0 0; padding: 12px 14px 14px; border-radius: 14px; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(90% 60% at 50% -14%, rgba(214, 240, 255, .75), transparent 62%),
+    repeating-conic-gradient(from -90deg at 50% -6%, rgba(255, 255, 255, .09) 0deg 1.6deg, transparent 1.6deg 6deg),
+    linear-gradient(180deg, var(--gs-sky) 0%, var(--gs-royal) 52%, var(--gs-night) 100%);
+  box-shadow: 0 18px 40px -26px rgba(6, 26, 70, .9), inset 0 0 0 1px rgba(169, 220, 255, .35); }
+/* a few fixed stars in the sky (drawn once) */
+.gs::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .7;
+  background-image: radial-gradient(1.5px 1.5px at 8% 30%, #fff, transparent), radial-gradient(1px 1px at 22% 78%, #fff, transparent), radial-gradient(1.5px 1.5px at 41% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 63% 88%, #fff, transparent), radial-gradient(1.5px 1.5px at 79% 22%, #fff, transparent), radial-gradient(1px 1px at 93% 64%, #fff, transparent),
+    radial-gradient(1px 1px at 3% 92%, #fff, transparent), radial-gradient(1.5px 1.5px at 97% 8%, #fff, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gs { --gs-panel: linear-gradient(180deg, rgba(10, 34, 86, .86), rgba(5, 18, 52, .9)); --gs-pline: rgba(169, 220, 255, .32); --gs-void: #173a78; --gs-vink: #a9dcff; } }
+:root[data-theme="dark"] .gs { --gs-panel: linear-gradient(180deg, rgba(10, 34, 86, .86), rgba(5, 18, 52, .9)); --gs-pline: rgba(169, 220, 255, .32); --gs-void: #173a78; --gs-vink: #a9dcff; }
+
+/* the head: how many are crowned, and the screen's name */
+.gs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 10px; }
+.gs-count { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 14px 4px 6px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  background: rgba(6, 26, 70, .55); box-shadow: inset 0 0 0 1px rgba(169, 220, 255, .45); font-size: 14px; }
+.gs-count svg { width: 22px; height: 22px; padding: 4px; border-radius: 50%; color: #2a1d06; background: linear-gradient(180deg, #f8e3a6, #d6aa4c); fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.gs-count b { font-size: 16px; }
+.gs-title { display: flex; flex-direction: column; align-items: flex-end; margin: 0; line-height: 1; text-shadow: 0 2px 0 rgba(6, 26, 70, .55); }
+.gs-title [lang="ja"] { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif; font-weight: 700; font-size: 26px; letter-spacing: .06em; }
+.gs-title span + span { margin-top: 4px; font-family: var(--f-display); font-size: 11px; font-weight: 600; letter-spacing: .32em; opacity: .85; }
+
+/* the panel and its columns: they share the width on a wide screen and scroll sideways on a narrow one */
+.gs-panel { padding: 10px 8px 6px; border-radius: 10px; background: var(--gs-panel); box-shadow: inset 0 0 0 1px var(--gs-pline); }
+.gs-cols { list-style: none; margin: 0; padding: 0 2px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(90px, 1fr); gap: 6px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(44, 134, 230, .55) transparent; }
+.gs-col { display: grid; grid-template-rows: auto 1fr; justify-items: center; min-width: 0; scroll-snap-align: start; }
+.gs-top { display: grid; place-items: center; height: 50px; margin-bottom: 2px; }
+.gs-emb { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(6, 26, 70, .35)); }
+.gs-empty .gs-emb { opacity: .55; filter: saturate(.35) brightness(1.1); }
+.gs-top .gg-ex, .gs-void .gg-ex { width: 40px; height: 40px; color: var(--gs-gold); }
+
+/* a column: the game's blue frame around everything in it */
+.gs-card { position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; border-radius: 10px 10px 7px 7px; overflow: hidden;
+  background: linear-gradient(180deg, #0d2f73, #0a2257); border: 2px solid var(--gs-frame);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45), 0 6px 14px -8px rgba(6, 26, 70, .8); transition: transform .18s ease, box-shadow .18s ease; }
+.gs-card::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: 9px; pointer-events: none;
+  background: linear-gradient(180deg, #d9f1ff, rgba(92, 184, 255, .85) 45%, transparent); }
+.gg-slot.picking .gs-card { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gs-gold), 0 12px 20px -10px rgba(6, 26, 70, .9); }
+.gs-main { all: unset; position: relative; display: block; cursor: pointer; }
+.gs-main:focus-visible, .gs-ce:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: -2px; }
+
+/* their picture, the class in its corner, their name, skills and NP */
+.gs-figbox { position: relative; display: block; aspect-ratio: 148 / 246; overflow: hidden; background: radial-gradient(80% 60% at 50% 30%, #2c86e6, #0a2257); }
+.gs-fig { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.gs-logo { position: absolute; inset: 0; display: grid; place-items: center; }
+.gs-logo img { width: 46%; opacity: .35; }
+.gs-badge { position: absolute; left: 2px; top: 5px; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 38px; pointer-events: none; }
+.gs-bemb { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+.gs-badge b { margin-top: -3px; font-family: var(--f-display); font-variation-settings: "wdth" 75; font-size: 8.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; white-space: nowrap;
+  color: #fff6da; text-shadow: 0 0 2px #3a2400, 0 1px 1px #3a2400, 0 0 1px #3a2400; }
+.gs-nm { position: absolute; left: 0; right: 0; bottom: 21px; z-index: 2; padding: 14px 5px 2px; font-size: 11px; font-weight: 700; line-height: 1.15; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(180deg, transparent, rgba(6, 26, 70, .82)); }
+.gs-sk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 4px; padding: 3px 6px; font-size: 11px; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: rgba(6, 26, 70, .82); border-top: 1px solid rgba(169, 220, 255, .35); }
+.gs-sk span:last-child:not(:first-child) { color: var(--gs-gold); }
+
+/* the three Craft Essences: strips of their pictures */
+.gs-ces { display: grid; gap: 2px; padding: 2px; background: #0a2257; }
+.gs-ce { all: unset; position: relative; display: grid; place-items: center; height: 25px; overflow: hidden; border-radius: 3px; cursor: pointer;
+  background: rgba(92, 184, 255, .14); box-shadow: inset 0 0 0 1px rgba(169, 220, 255, .28); }
+.gs-ce img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.gs-ce.none span { font-size: 9.5px; font-weight: 600; letter-spacing: .02em; color: rgba(214, 240, 255, .72); white-space: nowrap; }
+.gs-ce.none span::before { content: "+ "; }
+.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
+.gs-ce:disabled { cursor: default; }
+.gs-ce:disabled.none span::before { content: ""; }
+.gs-np { position: absolute; right: 2px; bottom: 2px; z-index: 1; padding: 0 3px; border-radius: 3px; font-size: 8.5px; font-weight: 800; line-height: 13px; color: #2a1d06; background: var(--gs-gold); }
+
+/* level, deck, HP and ATK */
+.gs-lv, .gs-st { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0; padding: 2px 6px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-lv { padding-top: 4px; }
+.gs-lv b { font-size: 13px; }
+.gs-st { padding-bottom: 1px; }
+.gs-st:last-child { padding-bottom: 5px; }
+.gs-st span { color: var(--gs-ice); font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.gs-st b { font-weight: 700; }
+.gs-deck { display: inline-flex; gap: 1.5px; }
+.gs-deck i { width: 6px; height: 9px; border-radius: 1.5px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
+.gs-deck i.b { background: #e5484d; } .gs-deck i.a { background: #3b82f6; } .gs-deck i.q { background: #22c55e; }
+
+/* an empty slot: its Grand card, faint, and its name */
+.gs-empty .gs-card { background: var(--gs-void); border-color: color-mix(in srgb, var(--gs-frame) 70%, #fff); }
+.gs-empty .gs-main { height: 100%; min-height: 300px; }
+.gs-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; opacity: .42; mix-blend-mode: luminosity; }
+.gs-void { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; text-align: center; color: var(--gs-vink); }
+.gs-vemb { width: 52px; height: 52px; object-fit: contain; opacity: .7; filter: saturate(.4); }
+.gs-void b { font-family: var(--f-display); font-size: 12.5px; font-weight: 800; line-height: 1.15; text-shadow: 0 0 6px rgba(255, 255, 255, .6); }
+.gs-void small { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: rgba(14, 63, 159, .72); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gs-void b { text-shadow: 0 0 6px rgba(6, 26, 70, .9); } }
+:root[data-theme="dark"] .gs-void b { text-shadow: 0 0 6px rgba(6, 26, 70, .9); }
+.gs-main:hover .gs-void small { background: var(--gs-royal); }
+
+@media (max-width: 640px) {
+  .gs { padding: 10px 8px 10px; }
+  .gs-title [lang="ja"] { font-size: 21px; }
+  .gs-cols { grid-auto-columns: 112px; }
+}
+@media (prefers-reduced-motion: reduce) { .gs-card { transition: none; } }
+
+/* the slot you picked, under the Grand Graph */
+.gs-sheet { border-color: color-mix(in srgb, #5cb8ff 55%, var(--line)); box-shadow: inset 0 3px 0 -1px color-mix(in srgb, #f0cd72 70%, transparent); }
+.gs-sh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.gs-sh h4 { margin: 0; font-size: 17px; }
+.gs-shemb { width: 34px; height: 34px; object-fit: contain; }
+.gs-done { margin-left: auto; }
+.gs-who { margin: 0 0 14px; padding: 12px; border-radius: 10px; background: color-mix(in srgb, #2c86e6 7%, var(--sunken)); }
+.gs-wh { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gs-whn { display: flex; flex-direction: column; flex: 1; min-width: 12em; margin: 0; }
+.gs-wh small { color: var(--muted); font-size: 12.5px; }
+.gs-wa { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.gs-cers { display: grid; gap: 8px; margin: 12px 0 0; }
+.gs-cer { display: grid; grid-template-columns: minmax(9em, 13em) minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 8px 10px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); }
+.gs-cek, .gs-cev { margin: 0; display: flex; min-width: 0; }
+.gs-cek { flex-direction: column; }
+.gs-cek small, .gs-cev small { color: var(--muted); font-size: 12px; }
+.gs-cev { align-items: center; gap: 10px; }
+.gs-cev img { width: 40px; height: 40px; flex: none; border-radius: 6px; object-fit: cover; }
+.gs-cev span { display: flex; flex-direction: column; min-width: 0; }
+.gs-cev small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-cer.none .gs-cev b { color: var(--muted); font-weight: 600; }
+.gs-cea { display: flex; gap: 6px; margin: 0; }
+.gs-bond button { padding: 5px 10px; font-size: 12.5px; }
+.gs-tot { margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+.gs-tot small { display: block; color: var(--muted); font-size: 12px; }
+.gs-h5 { margin: 0 0 8px; font-size: 14px; }
+@media (max-width: 720px) {
+  .gs-cer { grid-template-columns: minmax(0, 1fr); }
+  .gs-done { margin-left: 0; }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -6229,7 +6352,7 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
    Switching reloads the page (72-regions.js). */
 (function () {
 "use strict";
-const RG_KEY = "spirit-origin-list:v1:region", RG_FILE = "data/jp-059056b705e2.json", RG_SITE = "https://fategrandindex.com/";
+const RG_KEY = "spirit-origin-list:v1:region", RG_FILE = "data/jp-632066a5f4f2.json", RG_SITE = "https://fategrandindex.com/";
 const RG_NA = "spirit-origin-list:v1", RG_JP = RG_NA + ":jp";
 // the keys both Chaldeas share: how this browser shows the page, not what's in a Chaldea
 const RG_SHARED = new Set(["theme", "fonts", "fps", "ui", "layout", "bg3d", "bg3d-fx", "bg3d-q", "bg3d-cls", "cardframe", "icauto", "power", "scenecam",
@@ -6832,7 +6955,7 @@ function setClassWord(s, x) {
 }
 
 /* one engine, two canvases: the banner behind the art and the whole page behind everything */
-const KIND = {Saber: "slash", Archer: "rain", Lancer: "volley", Rider: "charge", Caster: "circle", Assassin: "shade", Berserker: "pulse", Ruler: "beams", Avenger: "embers", "Moon Cancer": "moon", "Alter Ego": "glitch", Foreigner: "abyss", Pretender: "petals", Shielder: "hex", Beast: "rainbow", UnBeast: "rainbow"};
+const KIND = {Saber: "slash", Archer: "rain", Lancer: "volley", Rider: "charge", Caster: "circle", Assassin: "shade", Berserker: "pulse", Ruler: "beams", Avenger: "embers", "Moon Cancer": "moon", "Alter Ego": "glitch", Foreigner: "abyss", Pretender: "petals", Shielder: "hex", Beast: "rainbow", UnBeast: "orrery"};
 const STAR_COL = {5: [255, 196, 40], 4: [230, 208, 162], 3: [214, 156, 98], 2: [196, 196, 196], 1: [196, 196, 196]};
 const FOR_COL = {dark: [[80, 232, 214], [160, 112, 255], [255, 132, 206]], light: [[0, 138, 130], [104, 58, 214], [190, 50, 136]]};
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -6901,6 +7024,7 @@ function fxSeed(F) {
     for (let i = 0; i < n(46); i++) P.push({t: "petal", ang: rnd(0, 6.3), rad: rnd(0.1, 0.75), va: rnd(0.35, 0.85) * (Math.random() < 0.8 ? 1 : -1), rot: rnd(0, 6.3), vr: rnd(-2, 2), r: rnd(4, 9), ph: rnd(0, 6.3)});
     for (let i = 0; i < n(16); i++) P.push({t: "fairy", ang: rnd(0, 6.3), rad: rnd(0.08, 0.5), va: rnd(0.6, 1.2), ph: rnd(0, 6.3), r: rnd(1.5, 3.2)});
   }
+  if (k === "orrery") for (let i = 0; i < (pg ? 90 : 46); i++) P.push({t: "ostar", x: Math.random(), y: Math.random(), r: rnd(0.6, 1.8), ph: rnd(0, 6.3), sp: rnd(0.6, 1.6)});
   if (k === "moon") for (let i = 0; i < n(26); i++) P.push({t: "pix", x: Math.random(), y: Math.random(), v: rnd(0.08, 0.25), s: rnd(2, 5), ph: rnd(0, 6.3)});
   if (k === "shade") for (let i = 0; i < (pg ? 6 : 4); i++) P.push({t: "band", y: rnd(0.06, 0.9), amp: rnd(0.02, 0.05), sp: rnd(0.12, 0.25) * (Math.random() < 0.5 ? -1 : 1), ph: rnd(0, 6.3), th: rnd(0.1, 0.2), a: rnd(0.1, 0.16), wl: rnd(0.25, 0.45)});
   if (k === "abyss") {
@@ -7124,6 +7248,32 @@ function fxFrame(F, now) {
   } else if (k === "rainbow") {
     // waves step 10 px at a time; the last step always lands on the right edge (0.20.1: they used to stop short and cut down at a slant)
     for (let j = 0; j < 5; j++) { c.beginPath(); c.moveTo(0, h); for (let x = 0; ; x = Math.min(x + 10, w)) { c.lineTo(x, h * (0.2 + j * 0.15) + Math.sin(x / (70 + j * 20) + t * (0.8 + j * 0.25) * sp) * h * 0.09); if (x >= w) break; } c.lineTo(w, h); c.closePath(); c.fillStyle = "hsla(" + ((hue + j * 72) % 360) + ",92%,62%,0.18)"; c.fill(); }
+  } else if (k === "orrery") {
+    // UnBeast, U-Olga Marie (0.65.0; she had the Beasts' rainbow waves here): Animusphere's heavens, as on her 3D
+    // background. An armillary sphere: four orbits in one tilted plane round a pale four-pointed star, a planet on each
+    // (brighter on the near side), the meridian turning about its axis, and stars twinkling around it.
+    const LIL = LT ? [92, 76, 190] : [201, 194, 255], GLD = LT ? [170, 122, 24] : [255, 231, 166], WH = LT ? GLD : [255, 255, 255];
+    for (const q of F.parts) if (q.t === "ostar") { c.fillStyle = rgba(q.r > 1.3 ? GLD : LIL, (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * q.sp + q.ph))) * ov); c.fillRect(q.x * w, q.y * h, q.r, q.r); }
+    const R = M * (pg ? 0.4 : 0.56), tilt = -0.3;
+    c.translate(pg ? w * 0.6 : fcx, pg ? h * 0.44 : fcy); c.lineWidth = pg ? 1.6 : 1.2;
+    c.strokeStyle = rgba(LIL, 0.3 * ov); c.beginPath(); c.arc(0, 0, R, 0, 6.283); c.stroke();
+    c.strokeStyle = rgba(LIL, 0.42 * ov); c.beginPath(); c.ellipse(0, 0, Math.max(0.5, R * Math.abs(Math.cos(t * 0.22 * sp))), R, 0, 0, 6.283); c.stroke();
+    c.rotate(tilt);
+    for (let i = 0; i < 4; i++) {
+      const A = R * (0.3 + i * 0.22), B = A * 0.34, a = t * sp * 0.5 / (1 + i * 0.6) + i * 1.7, px = Math.cos(a) * A, py = Math.sin(a) * B, near = py > 0, pr = (pg ? 4 : 3) * (near ? 1.25 : 0.8);
+      c.strokeStyle = rgba(LIL, 0.2 * ov); c.beginPath(); c.ellipse(0, 0, A, B, 0, Math.PI, 6.283); c.stroke();
+      c.strokeStyle = rgba(i % 2 ? GLD : LIL, 0.55 * ov); c.beginPath(); c.ellipse(0, 0, A, B, 0, 0, Math.PI); c.stroke();
+      const g = c.createRadialGradient(px, py, 0, px, py, pr * 3); g.addColorStop(0, rgba(GLD, (near ? 0.9 : 0.45) * ov)); g.addColorStop(1, rgba(GLD, 0));
+      c.fillStyle = g; c.fillRect(px - pr * 3, py - pr * 3, pr * 6, pr * 6);
+      c.fillStyle = rgba(WH, (near ? 0.95 : 0.5) * ov); c.beginPath(); c.arc(px, py, pr * 0.5, 0, 6.283); c.fill();
+    }
+    c.rotate(-tilt);
+    const s4 = R * (0.16 + 0.012 * Math.sin(t * 1.3)), g0 = c.createRadialGradient(0, 0, 0, 0, 0, s4 * 1.6);
+    g0.addColorStop(0, rgba(WH, 0.85 * ov)); g0.addColorStop(0.35, rgba(GLD, 0.4 * ov)); g0.addColorStop(1, rgba(GLD, 0));
+    c.fillStyle = g0; c.beginPath(); c.arc(0, 0, s4 * 1.6, 0, 6.283); c.fill();
+    c.fillStyle = rgba(LT ? GLD : [255, 250, 235], 0.85 * ov); c.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? s4 * 0.12 : s4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath(); c.fill();
   } else if (k === "abyss") {
     // Foreigner: an aurora over the void, stars turning around a sealed gate, tendrils reaching up from below
     const ts = t * (p.extra ? 1.35 : 1);
@@ -12709,7 +12859,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.64.0-beta";
+const APP_VER = "0.65.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -12872,6 +13022,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.65.0-beta", d: "1 Dec 2026", t: "The Grand Graph, as the game shows it", i: [
+    "<b>Grand Graph</b> opens on the game's own layout now: a blue sky and a column for each slot, with its Grand emblem over it. A crowned column shows their formation picture, their class, skills and NP, their three Craft Essences, their level and deck, and their HP and ATK as a Grand Servant.",
+    "An empty slot shows its Grand card, faint, with the slot's name. Pick any column to crown someone or change who it is.",
+    "<b>Craft Essences:</b> a Grand Servant takes three, as in the game: any Craft Essence, their own Bond Craft Essence (for a 50% NP charge at the start or for its effect), and one from the Mana Prism shop. Their HP and ATK count them. In Grand battles, the calculators give the 50% NP charge only to a Grand Servant whose Bond slot is set to it.",
+    "<b>Beasts can be crowned:</b> Draco, Space Ereshkigal and U-Olga Marie can take an Extra slot, which the game allows once Olga Marie's fourth quest in Ordeal Call is cleared.",
+    "The Extra slots carry the game's Extra emblem (the cross), and U-Olga Marie's card carries the Grand Beast emblem, as in the game.",
+    "<b>U-Olga Marie</b> no longer has Space Ereshkigal's rainbow waves with the 3D background off: her page draws her own armillary sphere there too, with her own class name animation."
+  ]},
   {v: "0.64.0-beta", d: "30 Nov 2026", t: "Grand Servants look Grand", i: [
     "A Grand Servant's page is blue and gold now, the way the game dresses them: the page turns blue, with one gold light, and their page gets gold edges, a gold name and headings, and a blue glow around their picture.",
     "Their class's background stays theirs, in blue with gold light. Crowning, stepping down and Undo change the page at once.",
@@ -27991,14 +28149,16 @@ window.__fgiRegion = {id: () => RG.id, want: () => RG.want, error: () => RG.erro
   ce: (no) => { const c = ATLAS_C.find((x) => x.no === no); return c ? {n: c.n, e: c.e} : null; }, mc: () => MC_LIST.length, cc: () => ATLAS_CC.length, boards: () => ATLAS_CB.boards.length};
 /* ================= 0.63.0: the Grand Graph and the Grand Score (JP) =================
    JP's Grand Graph (May 2025): one Grand Servant for each of the seven classes and four for the Extra classes (Shielder,
-   Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender; the Beasts and UnBeast can't be crowned). A servant can
+   Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender; since 0.65.0 the Beasts and UnBeast too, which the game
+   allows once Olga Marie's fourth quest in Ordeal Call is cleared: 0.63.0 had them as never). A servant can
    be crowned at Lv 100 with all three skills at 10. A Grand Servant gets +1,000 ATK and +1,000 HP in every quest, and in
    Grand battles their slot's Grand Score board counts, and they can start with a 50% NP charge in place of their Bond CE.
    The slots and their boards come with JP's data (RG.data.GG from Atlas Academy's nice_grand_graph.json; the boards in
    ATLAS_CB.grand). NA has no Grand Graph yet, so none of this shows in the NA Chaldea; when NA's data has it, it will.
 
    - The page: Class Score gets a second half, Grand Graph (Class Score | Grand Graph at the top): the eleven slots with
-     their Grand Servants, a picker of who can take each, and the nine Grand Score boards, drawn by Class Score's own
+     their Grand Servants (since 0.65.0 laid out as the game's own screen, 75-grand-stage.js), a picker of who can take
+     each, and the nine Grand Score boards, drawn by Class Score's own
      board (68-class-score.js), opened and kept the same way (in spirit-origin-list:v1:classscore, by board id).
    - Who's crowned is kept under its own key, GG_KEY ({s: {slot id: servant id}, battle}), per Chaldea, synced like the
      other remembered things; the roster is never touched.
@@ -28012,8 +28172,10 @@ const GG_BY = new Map(GG.map((g) => [g.id, g]));
 const ggOn = () => GG.length > 0;
 // the Grand Score's boards: built like Class Score's, their classes in the page's names (the Beasts can't be crowned)
 const GG_CLS = {grandSaber: "Saber", grandArcher: "Archer", grandLancer: "Lancer", grandRider: "Rider", grandCaster: "Caster", grandAssassin: "Assassin", grandBerserker: "Berserker",
-  grandShielder: "Shielder", grandRuler: "Ruler", grandAvenger: "Avenger", grandMoonCancer: "Moon Cancer", grandAlterego: "Alter Ego", grandForeigner: "Foreigner", grandPretender: "Pretender"};
-const GSB = (typeof ATLAS_CB !== "undefined" && ATLAS_CB && Array.isArray(ATLAS_CB.grand) ? ATLAS_CB.grand : []).map((b) => Object.assign({}, b, {cls: (b.cls || []).map((c) => GG_CLS[c]).filter(Boolean), grand: true}));
+  grandShielder: "Shielder", grandRuler: "Ruler", grandAvenger: "Avenger", grandMoonCancer: "Moon Cancer", grandAlterego: "Alter Ego", grandForeigner: "Foreigner", grandPretender: "Pretender",
+  // (0.65.0: a crowned Beast is a Grand UnBeast in the game, on Extra II's board)
+  grandUnBeastDraco: "Beast", grandUnBeastEresh: "Beast", grandUnBeastUOlgaMarie: "UnBeast"};
+const GSB = (typeof ATLAS_CB !== "undefined" && ATLAS_CB && Array.isArray(ATLAS_CB.grand) ? ATLAS_CB.grand : []).map((b) => Object.assign({}, b, {cls: [...new Set((b.cls || []).map((c) => GG_CLS[c]).filter(Boolean))], grand: true}));
 GSB.forEach((b) => { CSB_BY.set(b.id, b); csGraph(b); });
 const ggBoards = () => ggOn() ? GSB : [];
 
@@ -28085,27 +28247,7 @@ function ggModeHTML() {
   const g = ggMode();
   return `<div class="seg gg-mode" role="group" aria-label="Class Score or Grand Graph"><button type="button" data-action="gg-mode" data-v="cs" aria-pressed="${!g}">Class Score</button><button type="button" data-action="gg-mode" data-v="grand" aria-pressed="${g}">${GG_CROWN}<span>Grand Graph</span></button></div>`;
 }
-function ggSlotHTML(g) {
-  const s = ggWho(g), open = GGU.pick === g.id, logo = CLASS_LOGO[g.cls.length === 1 ? g.cls[0] : "Shielder"];
-  const b = CSB_BY.get(g.b), gr = CSB_G.get(g.b), n = b ? csSet(g.b).size : 0;
-  return `<li class="gg-slot${s ? " on" : ""}${open ? " picking" : ""}">
-    <p class="gg-sn">${logo && g.cls.length === 1 ? `<img src="${logo}" alt="">` : `<i class="gg-ex">${GG_CROWN}</i>`}<span>${esc(ggName(g))}</span></p>
-    ${s ? `<button type="button" class="gg-who" data-action="goto" data-id="${esc(s.id)}" title="Open ${esc(s.name)}">${miniAva(s)}<span><b>${nmHTML(s)}</b><small>${esc(s.cls)} · Lv ${esc(String(num(s.level) || "?"))}</small></span></button>`
-      : `<p class="gg-none">${g.cls.length === 1 ? "No Grand " + esc(g.cls[0]) + " yet." : "No one yet. " + esc(g.cls.join(", ").replace(/, ([^,]*)$/, " or $1")) + "."}</p>`}
-    <p class="gg-acts"><button type="button" class="btn sm${s ? " ghost" : ""}" data-action="gg-pick" data-g="${g.id}" aria-expanded="${open}">${s ? "Change" : "Choose"}</button>${s ? `<button type="button" class="btn ghost sm" data-action="gg-off" data-g="${g.id}">Step down</button>` : ""}</p>
-    ${b && gr ? `<button type="button" class="gg-bd linkish" data-action="csx-board" data-b="${g.b}">${esc(b.n)}: ${n} of ${gr.signs} signs</button>` : ""}</li>`;
-}
-function ggPickHTML() {
-  const g = GG_BY.get(GGU.pick); if (!g) return "";
-  const cur = ggWho(g), list = owned().filter((s) => g.cls.includes(s.cls)).map((s) => ({s: s, r: ggReady(s, g), at: ggSlotOf(s)}))
-    .sort((a, b) => (b.r.ok - a.r.ok) || (num(b.s.level) || 0) - (num(a.s.level) || 0) || String(a.s.name).localeCompare(String(b.s.name)));
-  return `<section class="gg-pick" aria-label="Choose the ${esc(ggName(g))}"><h4>Who can be the ${esc(ggName(g))}</h4>
-    ${list.length ? `<ul>${list.map((x) => `<li class="${x.r.ok ? "ok" : "not"}${cur && cur.id === x.s.id ? " cur" : ""}">${miniAva(x.s)}<span class="gg-pn"><b>${nmHTML(x.s)}</b><small>${esc(x.s.cls)} · ${x.r.ok ? "Lv " + esc(String(num(x.s.level))) + ", skills 10/10/10" : "needs " + esc(x.r.miss.join(" and "))}${x.at && x.at.id !== g.id ? " · the " + esc(ggName(x.at)) + " now" : ""}</small></span>
-      ${cur && cur.id === x.s.id ? `<span class="gg-tag">${GG_CROWN}Crowned</span>` : x.r.ok ? `<button type="button" class="btn sm" data-action="gg-crown" data-g="${g.id}" data-id="${esc(x.s.id)}">Crown</button>` : ""}</li>`).join("")}</ul>`
-      : `<p class="csx-none">No ${esc(g.cls.join(" or "))} on your roster yet.</p>`}
-    <p class="gg-note">A servant can be crowned at Lv 100 with all three skills at 10, as in the game. Append skills don't count.</p>
-    <button type="button" class="btn ghost sm" data-action="gg-pick" data-g="${g.id}">Done</button></section>`;
-}
+// (the slots and the picker: 75-grand-stage.js, gsStageHTML and ggPickHTML)
 function ggBoardPickHTML(cur) {
   return `<div class="csx-pick gg-bpick" role="tablist" aria-label="Grand Score boards">${GSB.map((b) => {
     const set = csSet(b.id), gr = CSB_G.get(b.id), n = set.size, on = cur && cur.id === b.id, logo = b.cls.length === 1 ? CLASS_LOGO[b.cls[0]] : "";
@@ -28116,10 +28258,10 @@ function ggBoardPickHTML(cur) {
 function ggPageHTML() {
   const b = csBoard(), crowned = GG.filter((g) => ggWho(g)).length;
   return `<section class="d-sec csx-head gg-head">${ggModeHTML()}
-      <p class="csx-lead">JP's Grand Graph: one Grand Servant for each class, and four for the Extra classes. A servant can be crowned at Lv 100 with all three skills at 10. A Grand Servant gets <b>+1,000 ATK and HP</b> in every quest; their slot's Grand Score board counts in Grand battles. <b>${crowned}</b> of ${GG.length} crowned.</p>
-      <label class="csx-on"><input type="checkbox" data-gg-battle${ggBattle() ? " checked" : ""}> Count Grand battles in the calculators (the Grand Score's card effectiveness, and a 50% NP charge at the start)</label>
-      <ul class="gg-slots">${GG.map(ggSlotHTML).join("")}</ul>
-      ${ggPickHTML()}</section>
+      <p class="csx-lead">JP's Grand Graph: one Grand Servant for each class, and four for the Extra classes. A servant can be crowned at Lv 100 with all three skills at 10. A Grand Servant gets <b>+1,000 ATK and HP</b> in every quest; their slot's Grand Score board counts in Grand battles. <b>${crowned}</b> of ${GG.length} crowned. Pick a slot to choose its Grand Servant and their Craft Essences.</p>
+      ${gsStageHTML()}
+      ${ggPickHTML()}
+      <div class="gg-opts"><label class="csx-on"><input type="checkbox" data-gg-battle${ggBattle() ? " checked" : ""}> Count Grand battles in the calculators (the Grand Score's card effectiveness, and a 50% NP charge at the start for a Grand Servant who takes it in place of their Bond Craft Essence's effect)</label></div></section>
     <section class="d-sec csx-head gg-score"><h3 class="gg-h">Grand Score</h3>
       <p class="csx-lead">Each Grand Servant's board, bought with Stellar Crown Crystals. It only counts in Grand battles. (In the game, the card signs grow with that class's Class Score, from +20% to +50%; the boards here count the +20% they start at.)</p>
       ${ggBoardPickHTML(b)}</section>
@@ -28152,7 +28294,7 @@ document.addEventListener("click", (e) => {
   if (act === "gg-mode") { csState().mode = t.dataset.v === "grand" ? "grand" : undefined; csState().sel = null; CSU.sel = null; CSU.z = 1; CSU.anim = null; csSave(); csRender(); return; }
   if (S.readOnly && act !== "gg-pick") return;
   if (act === "gg-pick" && g) { GGU.pick = GGU.pick === g.id ? null : g.id; csRender(); const p = document.querySelector(".gg-pick"); if (p && GGU.pick) p.scrollIntoView({block: "nearest", behavior: "smooth"}); return; }
-  if (act === "gg-crown" && g) { const s = S.servants.find((x) => x.id === t.dataset.id); if (!s || !ggReady(s, g).ok) return; GGU.pick = null; ggCrown(g, s); return; }
+  if (act === "gg-crown" && g) { const s = S.servants.find((x) => x.id === t.dataset.id); if (!s || !ggReady(s, g).ok) return; ggCrown(g, s); return; }
   if (act === "gg-off" && g) { ggUncrown(g); return; }
   if (act === "gg-me") {
     // from a servant's page: their class's slot (an Extra servant: the first empty Extra slot, else the first)
@@ -28221,7 +28363,8 @@ btFromServant = function (s) {
   t.atk += g.atk; t.hp += g.hp; t.grand = ggName(g.g);
   const m = ggMods(s);
   if (m) {
-    t.npStart = Math.min(300, (num(t.npStart) || 0) + 50);
+    // (0.65.0: the 50% NP charge is the Bond Craft Essence slot's, unless that slot is set to the Bond CE's effect or nothing)
+    if (gsNpCharge(m.g)) t.npStart = Math.min(300, (num(t.npStart) || 0) + 50);
     const cs = t.cs || {board: "", card: {B: 0, A: 0, Q: 0, E: 0}, crit: {B: 0, A: 0, Q: 0}, critAll: 0, np: 0, star: 0};
     ["B", "A", "Q", "E"].forEach((c) => { cs.card[c] = Math.round(((cs.card[c] || 0) + m.card[c]) * 100) / 100; });
     cs.board = (cs.board ? cs.board + " + " : "") + "Grand Score"; t.cs = cs;
@@ -28305,12 +28448,11 @@ function ggLookRefresh() {
 const ggPaintAll74 = ggPaintAll;
 ggPaintAll = function () { const r = ggPaintAll74.apply(this, arguments); try { ggLookRefresh(); } catch (e) { console.error(e); } return r; };
 
-// the switch, on the Grand Graph page (under "Count Grand battles")
+// the switch, on the Grand Graph page (with "Count Grand battles", under the Grand Graph)
 const ggPageHTML74 = ggPageHTML;
 ggPageHTML = function () {
   const h = ggPageHTML74.apply(this, arguments);
-  return h.replace('<ul class="gg-slots">', `<label class="csx-on gg-look-on"><input type="checkbox" data-gg-look${ggLookOn() ? " checked" : ""}> Show a Grand Servant's page in blue and gold</label>
-      <ul class="gg-slots">`);
+  return h.replace(/(<div class="gg-opts">[\s\S]*?)(<\/div>)/, (m, a, z) => `${a}<label class="csx-on gg-look-on"><input type="checkbox" data-gg-look${ggLookOn() ? " checked" : ""}> Show a Grand Servant's page in blue and gold</label>${z}`);
 };
 document.addEventListener("change", (e) => {
   const t = e.target; if (!t || !t.matches || !t.matches("#classscore input[data-gg-look]")) return;
@@ -28346,7 +28488,7 @@ function ggFrameDecor() {
   box.querySelectorAll(":scope > .cf-rb, :scope > .cf-rs, :scope > .cf-cls .cf-cls-rb").forEach((e) => e.remove());
   // the Grand emblem in the star: Noyr's own where he drew the class (it's the whole star, laid over the frame's), else
   // the game's (the class over the frame's star), then the class's gold emblem, then the badge
-  const cid = CF_CLS_ID[s.cls], cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
+  const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
   if (img && (cid || hd)) {
     img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.toggle("gg-hd", !!hd);
     // what to try next if a picture can't be loaded; the badge after them all
@@ -28365,12 +28507,10 @@ document.addEventListener("error", (e) => {
   const t = e.target; if (!t || t.tagName !== "IMG") return;
   const gf = t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("cf-gf") ? t.parentNode : null;
   if (gf) { const box = gf.parentNode; gf.remove(); if (box && box.classList) box.classList.remove("cf-grand"); return; }
-  // Noyr's pictures that can't be loaded (offline, say): the card doesn't turn over, the slot has no banner, the crown again
+  // Noyr's pictures that can't be loaded (offline, say): the card doesn't turn over, the badge has the crown again
   const back = t.closest && t.closest(".gg-back");
   if (back) { const box = back.parentNode; back.remove(); if (box) { box.classList.remove("gg-flipped"); const b = box.querySelector(":scope > .gg-turn"); if (b) b.remove(); } return; }
-  if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("gg-art")) { t.parentNode.remove(); return; }
   if (t.classList.contains("gg-bi")) { t.outerHTML = GG_CROWN; return; }
-  if (t.classList.contains("gg-si")) { t.outerHTML = `<i class="gg-ex">${GG_CROWN}</i>`; return; }
   if (t.dataset && t.dataset.gsteps) {
     let next = []; try { next = JSON.parse(t.dataset.gsteps); } catch (err) {}
     const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd");
@@ -28397,12 +28537,18 @@ ggLookRefresh = function () { const r = ggLookRefresh74.apply(this, arguments); 
    - The card's back: a Grand Servant's card turns over (the button in its corner, or the back itself to turn it again)
      to the card of their Grand class (by their slot's board, so the Extra slots show Extra I's or Extra II's). The turn
      is the card scaling through its edge, a transform only; with reduced motion it simply changes.
-   - The Grand Graph's slots: the top of their card as a banner (dimmed while the slot is empty), his emblem by the name;
-     the gold badge on a Grand Servant's page carries the emblem too. */
-const GG_FILES = {"card-archer": "data/grand/card-archer-23e9c8fe50.webp", "card-assassin": "data/grand/card-assassin-cb0edb28a8.webp", "card-berserker": "data/grand/card-berserker-0f916a55f4.webp", "card-caster": "data/grand/card-caster-590342d76f.webp", "card-extra1": "data/grand/card-extra1-0bd9bad444.webp", "card-extra2": "data/grand/card-extra2-940f91730a.webp", "card-lancer": "data/grand/card-lancer-a7cc08b01e.webp", "card-rider": "data/grand/card-rider-ddacfdf468.webp", "card-saber": "data/grand/card-saber-c7f128f9de.webp", "icon-alterego": "data/grand/icon-alterego-997766fb00.webp", "icon-archer": "data/grand/icon-archer-c6f30f436f.webp", "icon-assassin": "data/grand/icon-assassin-d8415e53f1.webp", "icon-avenger": "data/grand/icon-avenger-74a26ca47d.webp", "icon-beast": "data/grand/icon-beast-95303272a9.webp", "icon-berserker": "data/grand/icon-berserker-09d37e1ea0.webp", "icon-caster": "data/grand/icon-caster-09f55e5fea.webp", "icon-extra": "data/grand/icon-extra-ef4199abe1.webp", "icon-foreigner": "data/grand/icon-foreigner-ad4a13d5a4.webp", "icon-lancer": "data/grand/icon-lancer-e489ea1fd4.webp", "icon-mooncancer": "data/grand/icon-mooncancer-4e51a22dee.webp", "icon-pretender": "data/grand/icon-pretender-0b8d37195a.webp", "icon-rider": "data/grand/icon-rider-4b8bfe0f73.webp", "icon-ruler": "data/grand/icon-ruler-078cf3c422.webp", "icon-saber": "data/grand/icon-saber-3825f41249.webp", "icon-shielder": "data/grand/icon-shielder-d4ca7cd35c.webp"};
+   - The gold badge on a Grand Servant's page carries the emblem too. (0.64.0 also put the top of each card over the
+     Grand Graph's slots; since 0.65.0 the slots are the game's own layout, 75-grand-stage.js.)
+   - 0.65.0: the game's own Grand Graph screen showed which emblem is which: the cross with four squares is the Extra
+     slots' (0.64.0 had it as Beast's), and the Grand Beast emblem is the ring of blue gems, which U-Olga Marie's UnBeast
+     wears too (the game has no class3_10040). The eight-rayed burst (icon-star) waits for Noyr to say whose it is. */
+const GG_FILES = {"card-archer": "data/grand/card-archer-23e9c8fe50.webp", "card-assassin": "data/grand/card-assassin-cb0edb28a8.webp", "card-berserker": "data/grand/card-berserker-0f916a55f4.webp", "card-caster": "data/grand/card-caster-590342d76f.webp", "card-extra1": "data/grand/card-extra1-0bd9bad444.webp", "card-extra2": "data/grand/card-extra2-940f91730a.webp", "card-lancer": "data/grand/card-lancer-a7cc08b01e.webp", "card-rider": "data/grand/card-rider-ddacfdf468.webp", "card-saber": "data/grand/card-saber-c7f128f9de.webp", "icon-alterego": "data/grand/icon-alterego-997766fb00.webp", "icon-archer": "data/grand/icon-archer-c6f30f436f.webp", "icon-assassin": "data/grand/icon-assassin-d8415e53f1.webp", "icon-avenger": "data/grand/icon-avenger-74a26ca47d.webp", "icon-berserker": "data/grand/icon-berserker-09d37e1ea0.webp", "icon-caster": "data/grand/icon-caster-09f55e5fea.webp", "icon-extra": "data/grand/icon-extra-95303272a9.webp", "icon-foreigner": "data/grand/icon-foreigner-ad4a13d5a4.webp", "icon-lancer": "data/grand/icon-lancer-e489ea1fd4.webp", "icon-mooncancer": "data/grand/icon-mooncancer-4e51a22dee.webp", "icon-pretender": "data/grand/icon-pretender-0b8d37195a.webp", "icon-rider": "data/grand/icon-rider-4b8bfe0f73.webp", "icon-ruler": "data/grand/icon-ruler-078cf3c422.webp", "icon-saber": "data/grand/icon-saber-3825f41249.webp", "icon-shielder": "data/grand/icon-shielder-d4ca7cd35c.webp", "icon-star": "data/grand/icon-star-ef4199abe1.webp"};
 const ggFile = (n) => GG_FILES[n] ? (location.protocol === "file:" ? "https://fategrandindex.com/" + GG_FILES[n] : GG_FILES[n]) : "";
 const GG_ICON = {Saber: "saber", Archer: "archer", Lancer: "lancer", Rider: "rider", Caster: "caster", Assassin: "assassin", Berserker: "berserker", Shielder: "shielder", Ruler: "ruler", "Alter Ego": "alterego",
-  Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender", Beast: "beast"};
+  Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender"};
+// the game's Grand emblem (class3_100xx) for a class: UnBeast wears the Grand Beast's
+const GG_GID = {UnBeast: 33};
+const ggGid = (cls) => GG_GID[cls] || CF_CLS_ID[cls] || 0;
 const GG_CARD = {10001: "saber", 10002: "archer", 10003: "lancer", 10004: "rider", 10005: "caster", 10006: "assassin", 10007: "berserker", 10008: "extra1", 10009: "extra2"};
 function ggIcon(cls) { return GG_ICON[cls] ? ggFile("icon-" + GG_ICON[cls]) : ""; }
 function ggSlotIcon(g) { return g.cls.length === 1 ? ggIcon(g.cls[0]) : ggFile("icon-extra"); }
@@ -28448,16 +28594,6 @@ ggDecor = function () {
   } catch (e) { console.error(e); }
   return r;
 };
-// the Grand Graph's slots: their card's top as a banner, and the emblem by the name
-const ggSlotHTML74 = ggSlotHTML;
-ggSlotHTML = function (g) {
-  let h = ggSlotHTML74.apply(this, arguments);
-  const ic = ggSlotIcon(g), card = ggCard(g);
-  if (ic) h = h.replace(/<p class="gg-sn">(<img[^>]*>|<i class="gg-ex">[\s\S]*?<\/i>)/, `<p class="gg-sn"><img class="gg-si" src="${esc(ic)}" alt="" draggable="false">`);
-  if (card) h = h.replace(/^(\s*<li class="gg-slot[^"]*">)/, `$1<span class="gg-art" aria-hidden="true"><img src="${esc(card)}" alt="" loading="lazy" draggable="false"></span>`);
-  return h;
-};
-
 // for the tests
 window.__fgiGrand.files = () => Object.assign({}, GG_FILES);
 window.__fgiGrand.look = () => {
@@ -28466,6 +28602,205 @@ window.__fgiGrand.look = () => {
   return {on: ggLookShown(), p: [1, 2, 3].map((i) => st.getPropertyValue("--p" + i).trim().toLowerCase()), acc: st.getPropertyValue("--acc").trim().toLowerCase(),
     aura: !!document.querySelector(".aura.grand"), bg: t ? {kind: t.kind, cls: t.cls, c: t.opts.color || t.opts.color1 || t.opts.baseColor || "", bg: t.opts.backgroundColor || t.opts.baseColor || ""} : null, setting: ggLookOn()};
 };
+/* ================= 0.65.0: the Grand Graph, laid out like the game's =================
+   Noyr (1 Dec), with two screenshots of the game's 冠位編成 (Grand Graph) screen: "For the grand servant selection.
+   Make a place that it resembles like this." So the Grand Graph page opens on the game's own layout:
+   - A blue sky with light falling from the top, a pale panel, and one column per slot in the game's order: the seven
+     classes, then the four Extra slots. Over each column, the slot's emblem (Noyr's; the Extra slots have the cross),
+     gold once someone's crowned and pale while it's empty.
+   - A crowned column: their formation picture (the game's NarrowFigure for the stage or costume their icon follows;
+     their stage picture if the game has none), their class's emblem and name in the corner, skills and NP under it,
+     the three Craft Essences a Grand Servant takes, their level and deck, and their HP and ATK as a Grand Servant.
+   - An empty column: the slot's Grand card (Noyr's), faint, with the emblem and the slot's name.
+   - Picking a column opens the slot under the Grand Graph: who's crowned (their page, Step down), their three Craft
+     Essences, and everyone who could take the slot. The game's three Craft Essence slots for a Grand Servant:
+       a  any Craft Essence but a Bond one (a Bond CE only ever goes on its own servant, in the second slot)
+       b  their own Bond Craft Essence (from Bond 10), which gives either its effect or a 50% NP charge at the start
+       c  a Mana Prism Craft Essence (Chaldea Teatime, Bella Lisa and the rest of the shop's)
+     They're kept with the rest of the Grand Graph (GG_KEY's "ce": {slot id: {a: CE no, b: "fx" | "off", c: CE no}};
+     b is the NP charge unless it says otherwise, as the calculators had it since 0.63.0), so the roster is never touched.
+   - The HP and ATK: base and Fou, +1,000 as a Grand Servant, and the Craft Essences at their max level (the page has
+     no Craft Essence levels; favourite Craft Essences count them the same way).
+   Nothing in it moves on its own: the sky and its light are drawn once, and only the column you pick lifts a little. */
+const GS_CE = [
+  {k: "a", n: "Craft Essence", short: "Craft Essence", hint: "Any but a Bond Craft Essence"},
+  {k: "b", n: "Bond Craft Essence", short: "Bond CE", hint: "Their own, from Bond 10"},
+  {k: "c", n: "Mana Prism Craft Essence", short: "Mana Prism", hint: "One from the Mana Prism shop"}
+];
+const GS_ONLY = {a: (c) => c.f !== "B", c: (c) => c.f === "M"};
+function gsCe(g) { const st = ggState(), o = st.ce && typeof st.ce === "object" && !Array.isArray(st.ce) ? st.ce[g.id] : null; return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }
+function gsSetCe(g, k, v) {
+  const st = ggState(); if (!st.ce || typeof st.ce !== "object" || Array.isArray(st.ce)) st.ce = {};
+  const o = Object.assign({}, gsCe(g)); if (v == null) delete o[k]; else o[k] = v;
+  if (Object.keys(o).length) st.ce[g.id] = o; else delete st.ce[g.id];
+  if (!Object.keys(st.ce).length) delete st.ce;
+  ggSave();
+}
+// the Craft Essence in slot a or c (one the data still has, of the kind the slot takes)
+function gsCeAt(g, k) { const c = CE_BY_NO.get(num(gsCe(g)[k])); return c && (!GS_ONLY[k] || GS_ONLY[k](c)) ? c : null; }
+// their Bond Craft Essence, and whether it's in the slot: they need Bond 10, and the slot not set to nothing
+function gsBondCe(s) { const a = s && atlasOf(s); if (!a || !a.no) return null; return ATLAS_C.find((c) => c.f === "B" && c.b === a.no) || null; }
+const gsBondMode = (g) => ({fx: "fx", off: "off"})[gsCe(g).b] || "np";
+function gsBondOn(g, s) { const c = gsBondCe(s); return c && (num(s.bond) || 0) >= 10 && gsBondMode(g) !== "off" ? c : null; }
+// the calculators' 50% NP charge at the start of a Grand battle (73-grand-graph.js): the second slot's, as it's set
+function gsNpCharge(g) { return gsBondMode(g) === "np"; }
+function gsStats(g, s) {
+  const ces = [gsCeAt(g, "a"), gsBondOn(g, s), gsCeAt(g, "c")].filter(Boolean);
+  const one = (k) => { const b = total(s, k); return b == null ? null : b + (num(g[k]) || 1000) + ces.reduce((t, c) => t + ((c[k] && c[k][1]) || 0), 0); };
+  return {hp: one("hp"), atk: one("atk"), ces: ces.length};
+}
+
+/* ---------- pictures ---------- */
+// an emblem, with what to try if it can't be loaded (74-grand-look.js's error handler walks data-gsteps, then data-gfb2)
+function gsEmbHTML(cls, cl, src0) {
+  const cid = ggGid(cls), steps = [src0 || ggIcon(cls)];
+  if (cid) steps.push(CF_AA + "class3_" + (10000 + cid) + ".png", CF_AA + "class3_" + cid + ".png");
+  const all = steps.filter(Boolean), logo = CLASS_LOGO[cls] || "";
+  if (!all.length) return logo ? `<img class="${cl}" src="${logo}" alt="" draggable="false">` : `<i class="${cl} gg-ex">${GG_CROWN}</i>`;
+  return `<img class="${cl}" src="${esc(all[0])}" alt="" draggable="false" data-gsteps="${esc(JSON.stringify(all.slice(1)))}" data-gfb2="${esc(logo)}">`;
+}
+const gsSlotEmbHTML = (g, cl) => g.cls.length === 1 ? gsEmbHTML(g.cls[0], cl) : gsEmbHTML("Shielder", cl, ggFile("icon-extra"));
+// their formation picture: the game's tall one for their icon's stage or costume, else their stage picture
+function gsFig(s) {
+  const a = atlasOf(s), st = a && a.id ? iconStage(s, a) : null, k = iconSlot(s), art = k ? artSrc(artOf(s, k)) : "";
+  const fig = st ? aimg(atlasIcon(a, "formation", st)) : "";
+  return {src: fig || art, fb: fig ? art : ""};
+}
+function gsDeck(s) {
+  let d = deckOf(s).filter(Boolean);
+  if (d.length < 5) { const a = atlasOf(s); if (a && typeof a.d === "string" && a.d.length === 5) d = a.d.split("").map((c) => CARD_OF[c]).filter(Boolean); }
+  return d.length === 5 ? d : [];
+}
+const gsSk = (s) => [0, 1, 2].map((i) => { const v = (s.skills || [])[i]; return typeof v === "number" ? v : "–"; }).join("/");
+const gsUp = (s) => String(s || "").toUpperCase();
+
+/* ---------- the columns ---------- */
+function gsCeBtnHTML(g, s, x) {
+  const ro = S.readOnly, nm = esc(ggName(g));
+  let c = null, note = "";
+  if (x.k === "b") {
+    c = gsBondOn(g, s);
+    if (c && gsBondMode(g) === "np") note = `<span class="gs-np">NP 50%</span>`;
+  } else c = gsCeAt(g, x.k);
+  const lab = c ? `${nm}'s ${x.n}: ${c.n}${x.k === "b" && gsBondMode(g) === "np" ? ", for a 50% NP charge" : ""}. Change` : `${nm}'s ${x.n}: none. Choose one`;
+  return `<button type="button" class="gs-ce${c ? "" : " none"}" data-action="gs-ce" data-g="${g.id}" data-k="${x.k}"${ro ? " disabled" : ""} aria-label="${esc(lab)}" title="${esc(c ? c.n : x.n)}">
+    ${c ? `<img src="${esc(ceFace(c))}" alt="" loading="lazy" decoding="async" draggable="false">${note}` : `<span>${esc(x.short)}</span>`}</button>`;
+}
+function gsColHTML(g) {
+  const s = ggWho(g), pick = GGU.pick === g.id, nm = ggName(g);
+  if (!s) {
+    const card = ggCard(g);
+    return `<li class="gg-slot gs-col gs-empty${pick ? " picking" : ""}">
+      <span class="gs-top" aria-hidden="true">${gsSlotEmbHTML(g, "gs-emb")}</span>
+      <div class="gs-card"><button type="button" class="gs-main" data-action="gg-pick" data-g="${g.id}" aria-pressed="${pick}" aria-label="${esc(nm)}: no one yet. Choose">
+        ${card ? `<img class="gs-ghost" src="${esc(card)}" alt="" loading="lazy" draggable="false">` : ""}
+        <span class="gs-void">${gsSlotEmbHTML(g, "gs-vemb")}<b>${esc(nm).replace(/ (\d)$/, "&nbsp;$1")}</b><small>${S.readOnly ? "No one yet" : "Choose"}</small></span></button></div></li>`;
+  }
+  const f = gsFig(s), st = gsStats(g, s), deck = gsDeck(s), np = num(s.npLevel);
+  return `<li class="gg-slot gs-col on${pick ? " picking" : ""}">
+    <span class="gs-top" aria-hidden="true">${gsSlotEmbHTML(g, "gs-emb")}</span>
+    <div class="gs-card">
+      <button type="button" class="gs-main" data-action="gg-pick" data-g="${g.id}" aria-pressed="${pick}" aria-label="${esc(nm)}: ${esc(s.name)}, Lv ${esc(String(num(s.level) || "?"))}">
+        <span class="gs-figbox">${f.src ? `<img class="gs-fig" src="${esc(f.src)}"${f.fb ? ` data-fb="${esc(f.fb)}"` : ""} alt="" loading="lazy" draggable="false">` : ""}<span class="gs-logo" aria-hidden="true">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}</span></span>
+        <span class="gs-badge">${gsEmbHTML(s.cls, "gs-bemb")}<b>${esc(gsUp(s.cls))}</b></span>
+        <span class="gs-nm">${esc(s.name)}</span>
+        <span class="gs-sk"><span title="Skills">${esc(gsSk(s))}</span>${np ? `<span title="Noble Phantasm level">NP${np}</span>` : ""}</span>
+      </button>
+      <div class="gs-ces">${GS_CE.map((x) => gsCeBtnHTML(g, s, x)).join("")}</div>
+      <p class="gs-lv"><span>Lv <b>${esc(String(num(s.level) || "?"))}</b></span>${deck.length ? `<span class="gs-deck" title="${esc(deck.join(", "))}">${deck.map((c) => `<i class="${c[0].toLowerCase()}"></i>`).join("")}</span>` : ""}</p>
+      <p class="gs-st"><span>HP</span><b>${st.hp == null ? "–" : fmt(st.hp)}</b></p>
+      <p class="gs-st"><span>ATK</span><b>${st.atk == null ? "–" : fmt(st.atk)}</b></p>
+    </div></li>`;
+}
+function gsStageHTML() {
+  const crowned = GG.filter((g) => ggWho(g)).length;
+  return `<div class="gs" role="group" aria-label="The Grand Graph: ${crowned} of ${GG.length} crowned">
+    <div class="gs-head"><p class="gs-count">${GG_CROWN}<span><b>${crowned}</b> / ${GG.length}</span></p><p class="gs-title" aria-hidden="true"><span lang="ja">冠位編成</span><span>Grand Graph</span></p></div>
+    <div class="gs-panel"><ul class="gs-cols">${GG.map(gsColHTML).join("")}</ul></div></div>`;
+}
+
+/* ---------- the slot you picked ---------- */
+function gsCeRowHTML(g, s, x) {
+  const ro = S.readOnly;
+  if (x.k === "b") {
+    const bc = gsBondCe(s), bond = num(s.bond) || 0, mode = gsBondMode(g), has = bc && bond >= 10;
+    const why = !bc ? "The game's data has no Bond Craft Essence for them." : bond < 10 ? `Their Bond Craft Essence comes at Bond 10 (Bond ${bond} now).` : "";
+    return `<div class="gs-cer${has && mode !== "off" ? "" : " none"}"><p class="gs-cek"><b>${x.n}</b><small>${x.hint}</small></p>
+      <p class="gs-cev">${bc ? `<img src="${esc(ceFace(bc))}" alt="" loading="lazy">` : ""}<span><b>${bc ? esc(bc.n) : "None"}</b><small>${why || esc(mode === "off" ? "Not in the slot" : mode === "fx" ? (bc.e || [])[0] || "" : "A 50% NP charge at the start, in place of its effect")}</small></span></p>
+      ${has ? `<div class="seg gs-bond" role="group" aria-label="What their Bond Craft Essence gives">${[["np", "50% NP charge"], ["fx", "Its effect"], ["off", "Nothing"]].map(([v, t]) => `<button type="button" data-action="gs-bond" data-g="${g.id}" data-v="${v}" aria-pressed="${mode === v}"${ro ? " disabled" : ""}>${t}</button>`).join("")}</div>` : ""}</div>`;
+  }
+  const c = gsCeAt(g, x.k);
+  return `<div class="gs-cer${c ? "" : " none"}"><p class="gs-cek"><b>${x.n}</b><small>${x.hint}</small></p>
+    <p class="gs-cev">${c ? `<img src="${esc(ceFace(c))}" alt="" loading="lazy">` : ""}<span><b>${c ? esc(c.n) : "None"}</b>${c ? `<small>${stars(c.r)} · ${esc(ceStatsText(c))}</small>` : ""}</span></p>
+    ${ro ? "" : `<p class="gs-cea"><button type="button" class="btn sm${c ? " ghost" : ""}" data-action="gs-ce" data-g="${g.id}" data-k="${x.k}">${c ? "Change" : "Choose"}</button>${c ? `<button type="button" class="btn ghost sm" data-action="gs-ce-x" data-g="${g.id}" data-k="${x.k}">Remove</button>` : ""}</p>`}</div>`;
+}
+function ggPickHTML() {
+  const g = GG_BY.get(GGU.pick); if (!g) return "";
+  const cur = ggWho(g), b = CSB_BY.get(g.b), gr = CSB_G.get(g.b), n = b ? csSet(g.b).size : 0;
+  const list = owned().filter((s) => g.cls.includes(s.cls)).map((s) => ({s: s, r: ggReady(s, g), at: ggSlotOf(s)}))
+    .sort((x, y) => (y.r.ok - x.r.ok) || (num(y.s.level) || 0) - (num(x.s.level) || 0) || String(x.s.name).localeCompare(String(y.s.name)));
+  const st = cur ? gsStats(g, cur) : null, late = (g.lc || []).filter((c) => g.cls.includes(c));
+  return `<section class="gg-pick gs-sheet" aria-label="The ${esc(ggName(g))}">
+    <header class="gs-sh">${gsSlotEmbHTML(g, "gs-shemb")}<h4>${esc(ggName(g))}</h4>
+      ${b && gr ? `<button type="button" class="gg-bd linkish" data-action="csx-board" data-b="${g.b}">${esc(b.n)}: ${n} of ${gr.signs} signs</button>` : ""}
+      <button type="button" class="btn ghost sm gs-done" data-action="gg-pick" data-g="${g.id}">Done</button></header>
+    ${cur ? `<div class="gs-who"><div class="gs-wh">${miniAva(cur)}<p class="gs-whn"><b>${nmHTML(cur)}</b><small>${esc(cur.cls)} · Lv ${esc(String(num(cur.level) || "?"))} · skills ${esc(gsSk(cur))}${num(cur.npLevel) ? " · NP" + esc(String(num(cur.npLevel))) : ""}${num(cur.bond) != null ? " · Bond " + esc(String(num(cur.bond))) : ""}</small></p>
+        <p class="gs-wa"><button type="button" class="btn ghost sm" data-action="goto" data-id="${esc(cur.id)}">Open their page</button>${S.readOnly ? "" : `<button type="button" class="btn ghost sm" data-action="gg-off" data-g="${g.id}">Step down</button>`}</p></div>
+      <div class="gs-cers">${GS_CE.map((x) => gsCeRowHTML(g, cur, x)).join("")}</div>
+      <p class="gs-tot">HP <b>${st.hp == null ? "–" : fmt(st.hp)}</b> · ATK <b>${st.atk == null ? "–" : fmt(st.atk)}</b> <small>with Fou, +${fmt(num(g.hp) || 1000)} as the ${esc(ggName(g))}${st.ces ? " and these Craft Essences at their max level" : ""}</small></p></div>` : ""}
+    <h5 class="gs-h5">Who can be the ${esc(ggName(g))}</h5>
+    ${list.length ? `<ul>${list.map((x) => `<li class="${x.r.ok ? "ok" : "not"}${cur && cur.id === x.s.id ? " cur" : ""}">${miniAva(x.s)}<span class="gg-pn"><b>${nmHTML(x.s)}</b><small>${esc(x.s.cls)} · ${x.r.ok ? "Lv " + esc(String(num(x.s.level))) + ", skills 10/10/10" : "needs " + esc(x.r.miss.join(" and "))}${x.at && x.at.id !== g.id ? " · the " + esc(ggName(x.at)) + " now" : ""}</small></span>
+      ${cur && cur.id === x.s.id ? `<span class="gg-tag">${GG_CROWN}Crowned</span>` : x.r.ok && !S.readOnly ? `<button type="button" class="btn sm" data-action="gg-crown" data-g="${g.id}" data-id="${esc(x.s.id)}">Crown</button>` : ""}</li>`).join("")}</ul>`
+      : `<p class="csx-none">No ${esc(g.cls.join(" or "))} on your roster yet.</p>`}
+    <p class="gg-note">A servant can be crowned at Lv 100 with all three skills at 10, as in the game. Append skills don't count.${late.length ? ` ${late.length > 1 ? "A " + esc(late.join(" or an ")) : "A " + esc(late[0])} can take an Extra slot once Olga Marie's fourth quest in Ordeal Call is cleared, as in the game.` : ""}</p>
+  </section>`;
+}
+
+/* ---------- choosing ---------- */
+// the Craft Essence picker (23-craft-essences.js) shows only what the slot takes
+const cepList75 = cepList;
+cepList = function () { const l = cepList75.apply(this, arguments); return CEP.only ? l.filter(CEP.only) : l; };
+const closeCep75 = closeCep;
+closeCep = function () { const r = closeCep75.apply(this, arguments); CEP.only = null; return r; };
+function gsRender() { try { if (S.tab === "classscore") csRender(); } catch (e) { console.error(e); } }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest('[data-action^="gs-"]'); if (!t) return;
+  const g = GG_BY.get(num(t.dataset.g)), s = g && ggWho(g); if (!g || !s || S.readOnly) return;
+  const act = t.dataset.action, k = t.dataset.k, x = GS_CE.find((y) => y.k === k);
+  if (act === "gs-ce" && x) {
+    // the Bond slot is set from the slot's panel; the others open the picker
+    if (k === "b") { if (GGU.pick !== g.id) { GGU.pick = g.id; gsRender(); } const p = document.querySelector(".gs-sheet"); if (p) p.scrollIntoView({block: "nearest", behavior: RM.matches ? "auto" : "smooth"}); return; }
+    CEP.only = GS_ONLY[k]; CEP.r = "";
+    openCep(`${x.n} for the ${ggName(g)}`, (c) => {
+      if (!c || !GS_ONLY[k](c)) return;
+      gsSetCe(g, k, c.no); gsRender(); toast(`${c.n} is the ${ggName(g)}'s ${x.n.charAt(0).toLowerCase() + x.n.slice(1)} now.`);
+    });
+    return;
+  }
+  if (act === "gs-ce-x" && x) {
+    const was = gsCe(g)[k], c = gsCeAt(g, k); if (was == null) return;
+    gsSetCe(g, k, null); gsRender();
+    toastAction(`${c ? c.n : "The Craft Essence"} is off the ${ggName(g)}.`, "Undo", () => { gsSetCe(g, k, was); gsRender(); });
+    return;
+  }
+  if (act === "gs-bond") {
+    const v = t.dataset.v; if (!["np", "fx", "off"].includes(v)) return;
+    gsSetCe(g, "b", v === "np" ? null : v); gsRender();
+    toast(v === "np" ? `The ${ggName(g)} starts Grand battles with a 50% NP charge.` : v === "fx" ? `The ${ggName(g)}'s Bond Craft Essence gives its effect.` : `No Bond Craft Essence on the ${ggName(g)}.`);
+  }
+});
+// a formation picture the game hasn't got: their stage picture, then the class's emblem
+document.addEventListener("error", (e) => {
+  const t = e.target; if (!t || t.tagName !== "IMG" || !t.classList.contains("gs-fig")) return;
+  const fb = t.dataset.fb; delete t.dataset.fb;
+  if (fb) { t.src = fb; return; }
+  t.remove();
+}, true);
+
+// for the tests
+window.__fgiGrand.stage = () => GG.map((g) => { const s = ggWho(g), st = s ? gsStats(g, s) : null, bc = s && gsBondCe(s);
+  return {id: g.id, who: s ? s.id : null, cls: g.cls, ce: Object.assign({}, gsCe(g)), a: (gsCeAt(g, "a") || {}).no || null, c: (gsCeAt(g, "c") || {}).no || null,
+    bond: bc ? bc.no : null, bondOn: !!(s && gsBondOn(g, s)), np: gsNpCharge(g), hp: st ? st.hp : null, atk: st ? st.atk : null}; });
 // Where the page is scrolled when it opens (0.23.1):
 // - While the page builds itself, the browser's scroll anchoring followed the footer down as the views filled in, so a
 //   reload on a phone ended at the bottom. Anchoring is off until the page has settled.

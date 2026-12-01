@@ -932,6 +932,10 @@ button.fc:hover { transform: translateY(-3px); box-shadow: 0 18px 26px -14px rgb
 .pc-word.on[data-k="petals"] span { animation-name: pcPetalIn, pcFlip; animation-duration: 1.2s, 6.5s; animation-delay: calc(var(--i) * 80ms), calc(1.6s + var(--j) * 480ms); }
 .pc-word.on[data-k="hex"] span { animation-name: pcBarrierIn, none; animation-duration: 1s, 3.4s; animation-delay: calc(var(--i) * 50ms), 1.2s; }
 .pc-word.on[data-k="hex"] span::after { -webkit-text-stroke-color: var(--pc-edge); text-shadow: 0 0 .14em var(--pc-glow); animation: pcBarrierG 3.4s ease-in-out 1.2s infinite; }
+/* (0.65.0: UnBeast, U-Olga Marie: her letters come in like a Caster's and drift like the moon's, with a pale glow) */
+.pc-word[data-k="orrery"] { --pc-line: color-mix(in srgb, var(--pc-hi) 36%, transparent); --pc-fill: color-mix(in srgb, var(--pc-hi) 7%, transparent); }
+.pc-word.on[data-k="orrery"] span { animation-name: pcBlurIn, pcTide; animation-duration: 1.3s, 6s; animation-delay: calc(var(--i) * 80ms), calc(1.4s + var(--i) * 260ms); }
+.pc-word.on[data-k="orrery"] span::after { color: color-mix(in srgb, var(--pc-hi) 9%, transparent); text-shadow: 0 0 .12em var(--pc-glow); animation: pcArcaneG 6s ease-in-out calc(1.4s + var(--i) * 260ms) infinite; }
 .pc-word.on[data-k="rainbow"] span { animation-name: pcBurst, pcPrism; animation-duration: 1s, 6s; animation-timing-function: cubic-bezier(.2,.8,.2,1), linear; animation-delay: calc(var(--j) * 50ms), calc(var(--i) * -400ms); }
 /* how each class comes in (once) */
 @keyframes pcSlashIn { from { opacity: 0; transform: translateX(-.5em) skewX(-24deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }

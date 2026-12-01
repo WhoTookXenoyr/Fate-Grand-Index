@@ -64,12 +64,11 @@ function ggLookRefresh() {
 const ggPaintAll74 = ggPaintAll;
 ggPaintAll = function () { const r = ggPaintAll74.apply(this, arguments); try { ggLookRefresh(); } catch (e) { console.error(e); } return r; };
 
-// the switch, on the Grand Graph page (under "Count Grand battles")
+// the switch, on the Grand Graph page (with "Count Grand battles", under the Grand Graph)
 const ggPageHTML74 = ggPageHTML;
 ggPageHTML = function () {
   const h = ggPageHTML74.apply(this, arguments);
-  return h.replace('<ul class="gg-slots">', `<label class="csx-on gg-look-on"><input type="checkbox" data-gg-look${ggLookOn() ? " checked" : ""}> Show a Grand Servant's page in blue and gold</label>
-      <ul class="gg-slots">`);
+  return h.replace(/(<div class="gg-opts">[\s\S]*?)(<\/div>)/, (m, a, z) => `${a}<label class="csx-on gg-look-on"><input type="checkbox" data-gg-look${ggLookOn() ? " checked" : ""}> Show a Grand Servant's page in blue and gold</label>${z}`);
 };
 document.addEventListener("change", (e) => {
   const t = e.target; if (!t || !t.matches || !t.matches("#classscore input[data-gg-look]")) return;
@@ -105,7 +104,7 @@ function ggFrameDecor() {
   box.querySelectorAll(":scope > .cf-rb, :scope > .cf-rs, :scope > .cf-cls .cf-cls-rb").forEach((e) => e.remove());
   // the Grand emblem in the star: Noyr's own where he drew the class (it's the whole star, laid over the frame's), else
   // the game's (the class over the frame's star), then the class's gold emblem, then the badge
-  const cid = CF_CLS_ID[s.cls], cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
+  const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
   if (img && (cid || hd)) {
     img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.toggle("gg-hd", !!hd);
     // what to try next if a picture can't be loaded; the badge after them all
@@ -124,12 +123,10 @@ document.addEventListener("error", (e) => {
   const t = e.target; if (!t || t.tagName !== "IMG") return;
   const gf = t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("cf-gf") ? t.parentNode : null;
   if (gf) { const box = gf.parentNode; gf.remove(); if (box && box.classList) box.classList.remove("cf-grand"); return; }
-  // Noyr's pictures that can't be loaded (offline, say): the card doesn't turn over, the slot has no banner, the crown again
+  // Noyr's pictures that can't be loaded (offline, say): the card doesn't turn over, the badge has the crown again
   const back = t.closest && t.closest(".gg-back");
   if (back) { const box = back.parentNode; back.remove(); if (box) { box.classList.remove("gg-flipped"); const b = box.querySelector(":scope > .gg-turn"); if (b) b.remove(); } return; }
-  if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("gg-art")) { t.parentNode.remove(); return; }
   if (t.classList.contains("gg-bi")) { t.outerHTML = GG_CROWN; return; }
-  if (t.classList.contains("gg-si")) { t.outerHTML = `<i class="gg-ex">${GG_CROWN}</i>`; return; }
   if (t.dataset && t.dataset.gsteps) {
     let next = []; try { next = JSON.parse(t.dataset.gsteps); } catch (err) {}
     const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd");
@@ -156,12 +153,18 @@ ggLookRefresh = function () { const r = ggLookRefresh74.apply(this, arguments); 
    - The card's back: a Grand Servant's card turns over (the button in its corner, or the back itself to turn it again)
      to the card of their Grand class (by their slot's board, so the Extra slots show Extra I's or Extra II's). The turn
      is the card scaling through its edge, a transform only; with reduced motion it simply changes.
-   - The Grand Graph's slots: the top of their card as a banner (dimmed while the slot is empty), his emblem by the name;
-     the gold badge on a Grand Servant's page carries the emblem too. */
+   - The gold badge on a Grand Servant's page carries the emblem too. (0.64.0 also put the top of each card over the
+     Grand Graph's slots; since 0.65.0 the slots are the game's own layout, 75-grand-stage.js.)
+   - 0.65.0: the game's own Grand Graph screen showed which emblem is which: the cross with four squares is the Extra
+     slots' (0.64.0 had it as Beast's), and the Grand Beast emblem is the ring of blue gems, which U-Olga Marie's UnBeast
+     wears too (the game has no class3_10040). The eight-rayed burst (icon-star) waits for Noyr to say whose it is. */
 const GG_FILES = @@grandfiles@@;
 const ggFile = (n) => GG_FILES[n] ? (location.protocol === "file:" ? "https://fategrandindex.com/" + GG_FILES[n] : GG_FILES[n]) : "";
 const GG_ICON = {Saber: "saber", Archer: "archer", Lancer: "lancer", Rider: "rider", Caster: "caster", Assassin: "assassin", Berserker: "berserker", Shielder: "shielder", Ruler: "ruler", "Alter Ego": "alterego",
-  Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender", Beast: "beast"};
+  Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender"};
+// the game's Grand emblem (class3_100xx) for a class: UnBeast wears the Grand Beast's
+const GG_GID = {UnBeast: 33};
+const ggGid = (cls) => GG_GID[cls] || CF_CLS_ID[cls] || 0;
 const GG_CARD = {10001: "saber", 10002: "archer", 10003: "lancer", 10004: "rider", 10005: "caster", 10006: "assassin", 10007: "berserker", 10008: "extra1", 10009: "extra2"};
 function ggIcon(cls) { return GG_ICON[cls] ? ggFile("icon-" + GG_ICON[cls]) : ""; }
 function ggSlotIcon(g) { return g.cls.length === 1 ? ggIcon(g.cls[0]) : ggFile("icon-extra"); }
@@ -207,16 +210,6 @@ ggDecor = function () {
   } catch (e) { console.error(e); }
   return r;
 };
-// the Grand Graph's slots: their card's top as a banner, and the emblem by the name
-const ggSlotHTML74 = ggSlotHTML;
-ggSlotHTML = function (g) {
-  let h = ggSlotHTML74.apply(this, arguments);
-  const ic = ggSlotIcon(g), card = ggCard(g);
-  if (ic) h = h.replace(/<p class="gg-sn">(<img[^>]*>|<i class="gg-ex">[\s\S]*?<\/i>)/, `<p class="gg-sn"><img class="gg-si" src="${esc(ic)}" alt="" draggable="false">`);
-  if (card) h = h.replace(/^(\s*<li class="gg-slot[^"]*">)/, `$1<span class="gg-art" aria-hidden="true"><img src="${esc(card)}" alt="" loading="lazy" draggable="false"></span>`);
-  return h;
-};
-
 // for the tests
 window.__fgiGrand.files = () => Object.assign({}, GG_FILES);
 window.__fgiGrand.look = () => {

@@ -590,7 +590,7 @@ function setClassWord(s, x) {
 }
 
 /* one engine, two canvases: the banner behind the art and the whole page behind everything */
-const KIND = {Saber: "slash", Archer: "rain", Lancer: "volley", Rider: "charge", Caster: "circle", Assassin: "shade", Berserker: "pulse", Ruler: "beams", Avenger: "embers", "Moon Cancer": "moon", "Alter Ego": "glitch", Foreigner: "abyss", Pretender: "petals", Shielder: "hex", Beast: "rainbow", UnBeast: "rainbow"};
+const KIND = {Saber: "slash", Archer: "rain", Lancer: "volley", Rider: "charge", Caster: "circle", Assassin: "shade", Berserker: "pulse", Ruler: "beams", Avenger: "embers", "Moon Cancer": "moon", "Alter Ego": "glitch", Foreigner: "abyss", Pretender: "petals", Shielder: "hex", Beast: "rainbow", UnBeast: "orrery"};
 const STAR_COL = {5: [255, 196, 40], 4: [230, 208, 162], 3: [214, 156, 98], 2: [196, 196, 196], 1: [196, 196, 196]};
 const FOR_COL = {dark: [[80, 232, 214], [160, 112, 255], [255, 132, 206]], light: [[0, 138, 130], [104, 58, 214], [190, 50, 136]]};
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -659,6 +659,7 @@ function fxSeed(F) {
     for (let i = 0; i < n(46); i++) P.push({t: "petal", ang: rnd(0, 6.3), rad: rnd(0.1, 0.75), va: rnd(0.35, 0.85) * (Math.random() < 0.8 ? 1 : -1), rot: rnd(0, 6.3), vr: rnd(-2, 2), r: rnd(4, 9), ph: rnd(0, 6.3)});
     for (let i = 0; i < n(16); i++) P.push({t: "fairy", ang: rnd(0, 6.3), rad: rnd(0.08, 0.5), va: rnd(0.6, 1.2), ph: rnd(0, 6.3), r: rnd(1.5, 3.2)});
   }
+  if (k === "orrery") for (let i = 0; i < (pg ? 90 : 46); i++) P.push({t: "ostar", x: Math.random(), y: Math.random(), r: rnd(0.6, 1.8), ph: rnd(0, 6.3), sp: rnd(0.6, 1.6)});
   if (k === "moon") for (let i = 0; i < n(26); i++) P.push({t: "pix", x: Math.random(), y: Math.random(), v: rnd(0.08, 0.25), s: rnd(2, 5), ph: rnd(0, 6.3)});
   if (k === "shade") for (let i = 0; i < (pg ? 6 : 4); i++) P.push({t: "band", y: rnd(0.06, 0.9), amp: rnd(0.02, 0.05), sp: rnd(0.12, 0.25) * (Math.random() < 0.5 ? -1 : 1), ph: rnd(0, 6.3), th: rnd(0.1, 0.2), a: rnd(0.1, 0.16), wl: rnd(0.25, 0.45)});
   if (k === "abyss") {
@@ -882,6 +883,32 @@ function fxFrame(F, now) {
   } else if (k === "rainbow") {
     // waves step 10 px at a time; the last step always lands on the right edge (0.20.1: they used to stop short and cut down at a slant)
     for (let j = 0; j < 5; j++) { c.beginPath(); c.moveTo(0, h); for (let x = 0; ; x = Math.min(x + 10, w)) { c.lineTo(x, h * (0.2 + j * 0.15) + Math.sin(x / (70 + j * 20) + t * (0.8 + j * 0.25) * sp) * h * 0.09); if (x >= w) break; } c.lineTo(w, h); c.closePath(); c.fillStyle = "hsla(" + ((hue + j * 72) % 360) + ",92%,62%,0.18)"; c.fill(); }
+  } else if (k === "orrery") {
+    // UnBeast, U-Olga Marie (0.65.0; she had the Beasts' rainbow waves here): Animusphere's heavens, as on her 3D
+    // background. An armillary sphere: four orbits in one tilted plane round a pale four-pointed star, a planet on each
+    // (brighter on the near side), the meridian turning about its axis, and stars twinkling around it.
+    const LIL = LT ? [92, 76, 190] : [201, 194, 255], GLD = LT ? [170, 122, 24] : [255, 231, 166], WH = LT ? GLD : [255, 255, 255];
+    for (const q of F.parts) if (q.t === "ostar") { c.fillStyle = rgba(q.r > 1.3 ? GLD : LIL, (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * q.sp + q.ph))) * ov); c.fillRect(q.x * w, q.y * h, q.r, q.r); }
+    const R = M * (pg ? 0.4 : 0.56), tilt = -0.3;
+    c.translate(pg ? w * 0.6 : fcx, pg ? h * 0.44 : fcy); c.lineWidth = pg ? 1.6 : 1.2;
+    c.strokeStyle = rgba(LIL, 0.3 * ov); c.beginPath(); c.arc(0, 0, R, 0, 6.283); c.stroke();
+    c.strokeStyle = rgba(LIL, 0.42 * ov); c.beginPath(); c.ellipse(0, 0, Math.max(0.5, R * Math.abs(Math.cos(t * 0.22 * sp))), R, 0, 0, 6.283); c.stroke();
+    c.rotate(tilt);
+    for (let i = 0; i < 4; i++) {
+      const A = R * (0.3 + i * 0.22), B = A * 0.34, a = t * sp * 0.5 / (1 + i * 0.6) + i * 1.7, px = Math.cos(a) * A, py = Math.sin(a) * B, near = py > 0, pr = (pg ? 4 : 3) * (near ? 1.25 : 0.8);
+      c.strokeStyle = rgba(LIL, 0.2 * ov); c.beginPath(); c.ellipse(0, 0, A, B, 0, Math.PI, 6.283); c.stroke();
+      c.strokeStyle = rgba(i % 2 ? GLD : LIL, 0.55 * ov); c.beginPath(); c.ellipse(0, 0, A, B, 0, 0, Math.PI); c.stroke();
+      const g = c.createRadialGradient(px, py, 0, px, py, pr * 3); g.addColorStop(0, rgba(GLD, (near ? 0.9 : 0.45) * ov)); g.addColorStop(1, rgba(GLD, 0));
+      c.fillStyle = g; c.fillRect(px - pr * 3, py - pr * 3, pr * 6, pr * 6);
+      c.fillStyle = rgba(WH, (near ? 0.95 : 0.5) * ov); c.beginPath(); c.arc(px, py, pr * 0.5, 0, 6.283); c.fill();
+    }
+    c.rotate(-tilt);
+    const s4 = R * (0.16 + 0.012 * Math.sin(t * 1.3)), g0 = c.createRadialGradient(0, 0, 0, 0, 0, s4 * 1.6);
+    g0.addColorStop(0, rgba(WH, 0.85 * ov)); g0.addColorStop(0.35, rgba(GLD, 0.4 * ov)); g0.addColorStop(1, rgba(GLD, 0));
+    c.fillStyle = g0; c.beginPath(); c.arc(0, 0, s4 * 1.6, 0, 6.283); c.fill();
+    c.fillStyle = rgba(LT ? GLD : [255, 250, 235], 0.85 * ov); c.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? s4 * 0.12 : s4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath(); c.fill();
   } else if (k === "abyss") {
     // Foreigner: an aurora over the void, stars turning around a sealed gate, tendrils reaching up from below
     const ts = t * (p.extra ? 1.35 : 1);

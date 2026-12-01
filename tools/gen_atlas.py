@@ -950,19 +950,30 @@ if JPR:
     # 0.63.0: the Grand Graph (nice_grand_graph.json): one slot per class and four Extra slots, which classes each takes,
     # its Grand Score board, and what a Grand Servant needs and gets. (The game's own when the download has it; the same
     # as Atlas Academy had it on 30 Nov 2026 otherwise.)
+    # 0.65.0: the Beasts (Draco, Space Ereshkigal) and U-Olga Marie's UnBeast can take an Extra slot too, once the player
+    # has cleared Olga Marie's fourth quest in Ordeal Call: their line in the data has a condition of its own (and the
+    # "can't be crowned" message the game shows until then). "lc" lists the classes that need it.
     GG_CLS = {"saber": "Saber", "archer": "Archer", "lancer": "Lancer", "rider": "Rider", "caster": "Caster", "assassin": "Assassin", "berserker": "Berserker",
-              "shielder": "Shielder", "ruler": "Ruler", "alterEgo": "Alter Ego", "avenger": "Avenger", "moonCancer": "Moon Cancer", "foreigner": "Foreigner", "pretender": "Pretender"}
+              "shielder": "Shielder", "ruler": "Ruler", "alterEgo": "Alter Ego", "avenger": "Avenger", "moonCancer": "Moon Cancer", "foreigner": "Foreigner", "pretender": "Pretender",
+              "beast": "Beast", "beastEresh": "Beast", "unBeastOlgaMarie": "UnBeast"}
     gg_raw = json.load(_open(os.path.join(SRC, "grand_graph.json"))) if _has(os.path.join(SRC, "grand_graph.json")) else None
     gg = []
     if gg_raw:
         for x in sorted(gg_raw, key=lambda x: x["id"]):
-            det = [d for d in x.get("details") or [] if d.get("baseClass") in GG_CLS and not d.get("closedMessage")]
-            gg.append({"id": x["id"], "n": x.get("nameShortEnglish") or "", "b": x.get("classBoardBaseId"), "cls": [GG_CLS[d["baseClass"]] for d in det],
-                       "lv": x.get("condSvtLv") or 100, "sk": x.get("condSkillLv") or 10, "hp": max([d.get("adjustHp") or 0 for d in det] or [1000]), "atk": max([d.get("adjustAtk") or 0 for d in det] or [1000])})
+            det = [d for d in x.get("details") or [] if d.get("baseClass") in GG_CLS]
+            cls, late = [], []
+            for d in det:
+                c = GG_CLS[d["baseClass"]]
+                if c not in cls: cls.append(c)
+                if d.get("condTargetId") != x.get("condTargetId") and c not in late: late.append(c)
+            rec = {"id": x["id"], "n": x.get("nameShortEnglish") or "", "b": x.get("classBoardBaseId"), "cls": cls,
+                   "lv": x.get("condSvtLv") or 100, "sk": x.get("condSkillLv") or 10, "hp": max([d.get("adjustHp") or 0 for d in det] or [1000]), "atk": max([d.get("adjustAtk") or 0 for d in det] or [1000])}
+            if late: rec["lc"] = late
+            gg.append(rec)
     else:
-        ext = ["Shielder", "Ruler", "Alter Ego", "Avenger", "Moon Cancer", "Foreigner", "Pretender"]
+        ext = ["Shielder", "Ruler", "Alter Ego", "Avenger", "Moon Cancer", "Foreigner", "Pretender", "Beast", "UnBeast"]
         gg = [{"id": 10000 + i, "n": c, "b": 10000 + i, "cls": [c], "lv": 100, "sk": 10, "hp": 1000, "atk": 1000} for i, c in enumerate(["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker"], 1)]
-        gg += [{"id": 10008 + i, "n": "Extra", "b": 10008 + i % 2, "cls": ext, "lv": 100, "sk": 10, "hp": 1000, "atk": 1000} for i in range(4)]
+        gg += [{"id": 10008 + i, "n": "Extra", "b": 10008 + i % 2, "cls": ext, "lc": ["Beast", "UnBeast"], "lv": 100, "sk": 10, "hp": 1000, "atk": 1000} for i in range(4)]
     # (the four Extra slots are all "Extra" in the game; here they're Extra 1 to 4)
     k = 0
     for s in gg:

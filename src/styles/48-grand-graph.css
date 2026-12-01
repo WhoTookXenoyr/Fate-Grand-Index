@@ -4,22 +4,9 @@
 .gg-mode svg, .gg-badge svg, .gg-plus svg, .gg-can svg, .gg-tag svg, .gg-mark svg, .gg-ex svg { width: 15px; height: 15px; fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
 .gg-mode svg { width: 14px; height: 14px; }
 
-/* the eleven slots */
-.gg-slots { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-.gg-slot { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 90%, transparent); }
-.gg-slot.on { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--panel)), var(--panel) 60%); }
-.gg-slot.on::before { content: ""; position: absolute; inset: 0 12px auto; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-.gg-slot.picking { outline: 2px solid var(--gold); outline-offset: 1px; }
-.gg-sn { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; letter-spacing: .01em; }
-.gg-sn img { width: 24px; height: 24px; object-fit: contain; }
+/* (the eleven slots: 50-grand-stage.css since 0.65.0) */
 .gg-ex { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--gold); }
-.gg-who { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
-.gg-who span { display: flex; flex-direction: column; min-width: 0; }
-.gg-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gg-who small, .gg-pn small { color: var(--muted); font-size: 12.5px; }
-.gg-who:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.gg-none { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
-.gg-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 0; }
+.gg-pn small { color: var(--muted); font-size: 12.5px; }
 .gg-bd { align-self: flex-start; font-size: 12.5px; }
 
 /* choosing who */

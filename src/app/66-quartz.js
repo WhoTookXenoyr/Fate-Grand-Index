@@ -34,7 +34,10 @@ function qpTargets() {
   } catch (e) {}
   (typeof UP_ALL !== "undefined" ? UP_ALL : []).forEach((x) => {
     const at = typeof upAt === "function" ? upAt(x) / 1000 : 0, m = /^(\d{4})-(\d{2})/.exec((x.up && x.up.eta) || "");
-    const when = at > now ? at : m ? Date.UTC(+m[1], +m[2] - 1, 1, 18) / 1000 : 0;
+    // (0.65.0: a servant expected "in December" stays a target through December, by its last day: until now they
+    // dropped off the list on the 1st, while NA was still waiting for them)
+    const from = m ? Date.UTC(+m[1], +m[2] - 1, 1, 18) / 1000 : 0, to = m ? Date.UTC(+m[1], +m[2], 0, 18) / 1000 : 0;
+    const when = at > now ? at : from > now ? from : to > now ? to : 0;
     if (when > now) out.push({k: "u:" + x.no, n: x.n + " comes to NA" + (x.up && x.up.ev ? " (" + x.up.ev + ")" : ""), at: when, est: !(at > now), ft: [{n: x.n, r: x.r, no: x.no}]});
   });
   return out.sort((a, b) => a.at - b.at);

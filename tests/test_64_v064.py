@@ -157,11 +157,13 @@ with sync_playwright() as p:
     q.reload(); ready(q, 2500); open_q("miyamoto-musashi")
     q.evaluate("location.hash = '#classscore'"); q.wait_for_timeout(500)
     if q.locator('#classscore [data-action="gg-mode"][data-v="grand"][aria-pressed="false"]').count(): q.click('#classscore [data-action="gg-mode"][data-v="grand"]'); q.wait_for_timeout(400)
-    sl = q.evaluate("[...document.querySelectorAll('#classscore .gg-slot')].map((li) => [!!li.querySelector('.gg-art img'), (li.querySelector('.gg-si') || {}).src || '', li.classList.contains('on')])")
-    check(f"the Grand Graph's slots: their card on top, Noyr's emblems by the names ({sum(1 for x in sl if x[0])} cards, {sum(1 for x in sl if x[1])} emblems)",
-          len(sl) == 11 and all(x[0] for x in sl) and sum(1 for x in sl if x[1]) == 11 and sl[0][1].endswith(files["icon-saber"]) and sl[7][1].endswith(files["icon-extra"]) and sl[0][2])
+    # (0.65.0: the slots are the game's layout: Noyr's emblem over each column, his card behind each empty one)
+    sl = q.evaluate("[...document.querySelectorAll('#classscore .gg-slot')].map((li) => [!!li.querySelector('.gs-ghost'), (li.querySelector('.gs-top img') || {}).src || '', li.classList.contains('on')])")
+    check(f"the Grand Graph's slots: Noyr's emblems over them, his cards behind the empty ones ({sum(1 for x in sl if x[0])} cards, {sum(1 for x in sl if x[1])} emblems)",
+          len(sl) == 11 and sum(1 for x in sl if x[0]) == 10 and not sl[0][0] and sum(1 for x in sl if x[1]) == 11 and sl[0][1].endswith(files["icon-saber"]) and sl[7][1].endswith(files["icon-extra"]) and sl[0][2])
     q.screenshot(path=f"{sp}/out/v64-grand-slots.png", full_page=False)
-    q.click('#classscore [data-action="gg-off"][data-g="10001"]'); q.wait_for_timeout(300)
+    q.click('#classscore [data-action="gg-pick"][data-g="10001"]'); q.wait_for_timeout(300)
+    q.click('#classscore .gg-pick [data-action="gg-off"][data-g="10001"]'); q.wait_for_timeout(300)
     q.evaluate("location.hash = '#servants'"); q.wait_for_timeout(600); open_q("miyamoto-musashi"); cd = q.evaluate(CARD)
     check(f"stepped down: their usual frame ({cd['f']})", cd and not cd["grand"])
     q.close()

@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.64.0-beta";
+const APP_VER = "0.65.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,15 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.65.0-beta", d: "1 Dec 2026", t: "The Grand Graph, as the game shows it", i: [
+    "<b>Grand Graph</b> opens on the game's own layout now: a blue sky and a column for each slot, with its Grand emblem over it. A crowned column shows their formation picture, their class, skills and NP, their three Craft Essences, their level and deck, and their HP and ATK as a Grand Servant.",
+    "An empty slot shows its Grand card, faint, with the slot's name. Pick any column to crown someone or change who it is.",
+    "<b>Craft Essences:</b> a Grand Servant takes three, as in the game: any Craft Essence, their own Bond Craft Essence (for a 50% NP charge at the start or for its effect), and one from the Mana Prism shop. Their HP and ATK count them. In Grand battles, the calculators give the 50% NP charge only to a Grand Servant whose Bond slot is set to it.",
+    "<b>Beasts can be crowned:</b> Draco, Space Ereshkigal and U-Olga Marie can take an Extra slot, which the game allows once Olga Marie's fourth quest in Ordeal Call is cleared.",
+    "The Extra slots carry the game's Extra emblem (the cross), and U-Olga Marie's card carries the Grand Beast emblem, as in the game.",
+    "<b>U-Olga Marie</b> no longer has Space Ereshkigal's rainbow waves with the 3D background off: her page draws her own armillary sphere there too, with her own class name animation.",
+    "<b>Fix:</b> the Saint Quartz planner dropped servants expected on NA this month (Louhi, Abigail Williams (Santa) and Phantasmoon, for December) on the 1st. They stay targets until the month ends now."
+  ]},
   {v: "0.64.0-beta", d: "30 Nov 2026", t: "Grand Servants look Grand", i: [
     "A Grand Servant's page is blue and gold now, the way the game dresses them: the page turns blue, with one gold light, and their page gets gold edges, a gold name and headings, and a blue glow around their picture.",
     "Their class's background stays theirs, in blue with gold light. Crowning, stepping down and Undo change the page at once.",

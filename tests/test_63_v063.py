@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.click('#classscore [data-action="gg-mode"][data-v="grand"]'); pg.wait_for_timeout(500)
     slots = pg.evaluate("window.__fgiGrand.slots()")
     check(f"eleven slots: seven classes and four Extra ({[s['n'] for s in slots]})", len(slots) == 11 and slots[0]["n"] == "Grand Saber" and slots[-1]["n"] == "Grand Extra 4"
-          and pg.locator("#classscore .gg-slot").count() == 11 and "Moon Cancer" in slots[7]["cls"] and "Beast" not in slots[7]["cls"])
+          and pg.locator("#classscore .gg-slot").count() == 11 and "Moon Cancer" in slots[7]["cls"] and "Beast" in slots[7]["cls"] and "UnBeast" in slots[7]["cls"])  # (0.65.0: Beasts too, as in the game)
     check("nine Grand Score boards, 16 signs each", [bd["signs"] for bd in pg.evaluate("window.__fgiGrand.boards()")] == [16] * 9 and pg.locator("#classscore .gg-bpick .csx-tab").count() == 9)
     rd = pg.evaluate("[window.__fgiGrand.ready('miyamoto-musashi'), window.__fgiGrand.ready('ivan-the-terrible')]")
     check(f"who can be crowned: Lv 100 and skills 10/10/10 ({rd})", rd[0]["ok"] and not rd[1]["ok"] and "Lv 90 of 100" in rd[1]["miss"][0])
@@ -65,8 +65,8 @@ with sync_playwright() as p:
     check("the roster's servants weren't touched (the NA Chaldea not at all)", raw(pg, KEY) == na_raw and lv(json.loads(raw(pg, KEY + ":jp"))) == lv(jp))
     # an Extra slot: the Moon Cancer
     pg.click('#classscore [data-action="gg-pick"][data-g="10008"]'); pg.wait_for_timeout(300)
-    check("an Extra slot takes the Extra classes; a Beast isn't offered", pg.locator('#classscore .gg-pick [data-id="mysterious-executor-c-i-e-l"]').count() == 1
-          and pg.locator("#classscore .gg-pick li").count() == 2)  # C.I.E.L and Larva Tiamat (Alter Ego); Space Ereshkigal is a Beast
+    check("an Extra slot takes the Extra classes and, since 0.65.0, the Beasts", pg.locator('#classscore .gg-pick [data-id="mysterious-executor-c-i-e-l"]').count() == 1
+          and pg.locator("#classscore .gg-pick li").count() == 3)  # C.I.E.L and Larva Tiamat (Alter Ego), and Space Ereshkigal (a Beast)
     pg.click('#classscore .gg-pick [data-action="gg-crown"][data-id="mysterious-executor-c-i-e-l"]'); pg.wait_for_timeout(400)
     # what a Grand Servant gets
     bo = pg.evaluate("window.__fgiGrand.bonus('miyamoto-musashi')")

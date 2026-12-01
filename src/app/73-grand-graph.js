@@ -1,13 +1,15 @@
 /* ================= 0.63.0: the Grand Graph and the Grand Score (JP) =================
    JP's Grand Graph (May 2025): one Grand Servant for each of the seven classes and four for the Extra classes (Shielder,
-   Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender; the Beasts and UnBeast can't be crowned). A servant can
+   Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender; since 0.65.0 the Beasts and UnBeast too, which the game
+   allows once Olga Marie's fourth quest in Ordeal Call is cleared: 0.63.0 had them as never). A servant can
    be crowned at Lv 100 with all three skills at 10. A Grand Servant gets +1,000 ATK and +1,000 HP in every quest, and in
    Grand battles their slot's Grand Score board counts, and they can start with a 50% NP charge in place of their Bond CE.
    The slots and their boards come with JP's data (RG.data.GG from Atlas Academy's nice_grand_graph.json; the boards in
    ATLAS_CB.grand). NA has no Grand Graph yet, so none of this shows in the NA Chaldea; when NA's data has it, it will.
 
    - The page: Class Score gets a second half, Grand Graph (Class Score | Grand Graph at the top): the eleven slots with
-     their Grand Servants, a picker of who can take each, and the nine Grand Score boards, drawn by Class Score's own
+     their Grand Servants (since 0.65.0 laid out as the game's own screen, 75-grand-stage.js), a picker of who can take
+     each, and the nine Grand Score boards, drawn by Class Score's own
      board (68-class-score.js), opened and kept the same way (in spirit-origin-list:v1:classscore, by board id).
    - Who's crowned is kept under its own key, GG_KEY ({s: {slot id: servant id}, battle}), per Chaldea, synced like the
      other remembered things; the roster is never touched.
@@ -21,8 +23,10 @@ const GG_BY = new Map(GG.map((g) => [g.id, g]));
 const ggOn = () => GG.length > 0;
 // the Grand Score's boards: built like Class Score's, their classes in the page's names (the Beasts can't be crowned)
 const GG_CLS = {grandSaber: "Saber", grandArcher: "Archer", grandLancer: "Lancer", grandRider: "Rider", grandCaster: "Caster", grandAssassin: "Assassin", grandBerserker: "Berserker",
-  grandShielder: "Shielder", grandRuler: "Ruler", grandAvenger: "Avenger", grandMoonCancer: "Moon Cancer", grandAlterego: "Alter Ego", grandForeigner: "Foreigner", grandPretender: "Pretender"};
-const GSB = (typeof ATLAS_CB !== "undefined" && ATLAS_CB && Array.isArray(ATLAS_CB.grand) ? ATLAS_CB.grand : []).map((b) => Object.assign({}, b, {cls: (b.cls || []).map((c) => GG_CLS[c]).filter(Boolean), grand: true}));
+  grandShielder: "Shielder", grandRuler: "Ruler", grandAvenger: "Avenger", grandMoonCancer: "Moon Cancer", grandAlterego: "Alter Ego", grandForeigner: "Foreigner", grandPretender: "Pretender",
+  // (0.65.0: a crowned Beast is a Grand UnBeast in the game, on Extra II's board)
+  grandUnBeastDraco: "Beast", grandUnBeastEresh: "Beast", grandUnBeastUOlgaMarie: "UnBeast"};
+const GSB = (typeof ATLAS_CB !== "undefined" && ATLAS_CB && Array.isArray(ATLAS_CB.grand) ? ATLAS_CB.grand : []).map((b) => Object.assign({}, b, {cls: [...new Set((b.cls || []).map((c) => GG_CLS[c]).filter(Boolean))], grand: true}));
 GSB.forEach((b) => { CSB_BY.set(b.id, b); csGraph(b); });
 const ggBoards = () => ggOn() ? GSB : [];
 
@@ -94,27 +98,7 @@ function ggModeHTML() {
   const g = ggMode();
   return `<div class="seg gg-mode" role="group" aria-label="Class Score or Grand Graph"><button type="button" data-action="gg-mode" data-v="cs" aria-pressed="${!g}">Class Score</button><button type="button" data-action="gg-mode" data-v="grand" aria-pressed="${g}">${GG_CROWN}<span>Grand Graph</span></button></div>`;
 }
-function ggSlotHTML(g) {
-  const s = ggWho(g), open = GGU.pick === g.id, logo = CLASS_LOGO[g.cls.length === 1 ? g.cls[0] : "Shielder"];
-  const b = CSB_BY.get(g.b), gr = CSB_G.get(g.b), n = b ? csSet(g.b).size : 0;
-  return `<li class="gg-slot${s ? " on" : ""}${open ? " picking" : ""}">
-    <p class="gg-sn">${logo && g.cls.length === 1 ? `<img src="${logo}" alt="">` : `<i class="gg-ex">${GG_CROWN}</i>`}<span>${esc(ggName(g))}</span></p>
-    ${s ? `<button type="button" class="gg-who" data-action="goto" data-id="${esc(s.id)}" title="Open ${esc(s.name)}">${miniAva(s)}<span><b>${nmHTML(s)}</b><small>${esc(s.cls)} · Lv ${esc(String(num(s.level) || "?"))}</small></span></button>`
-      : `<p class="gg-none">${g.cls.length === 1 ? "No Grand " + esc(g.cls[0]) + " yet." : "No one yet. " + esc(g.cls.join(", ").replace(/, ([^,]*)$/, " or $1")) + "."}</p>`}
-    <p class="gg-acts"><button type="button" class="btn sm${s ? " ghost" : ""}" data-action="gg-pick" data-g="${g.id}" aria-expanded="${open}">${s ? "Change" : "Choose"}</button>${s ? `<button type="button" class="btn ghost sm" data-action="gg-off" data-g="${g.id}">Step down</button>` : ""}</p>
-    ${b && gr ? `<button type="button" class="gg-bd linkish" data-action="csx-board" data-b="${g.b}">${esc(b.n)}: ${n} of ${gr.signs} signs</button>` : ""}</li>`;
-}
-function ggPickHTML() {
-  const g = GG_BY.get(GGU.pick); if (!g) return "";
-  const cur = ggWho(g), list = owned().filter((s) => g.cls.includes(s.cls)).map((s) => ({s: s, r: ggReady(s, g), at: ggSlotOf(s)}))
-    .sort((a, b) => (b.r.ok - a.r.ok) || (num(b.s.level) || 0) - (num(a.s.level) || 0) || String(a.s.name).localeCompare(String(b.s.name)));
-  return `<section class="gg-pick" aria-label="Choose the ${esc(ggName(g))}"><h4>Who can be the ${esc(ggName(g))}</h4>
-    ${list.length ? `<ul>${list.map((x) => `<li class="${x.r.ok ? "ok" : "not"}${cur && cur.id === x.s.id ? " cur" : ""}">${miniAva(x.s)}<span class="gg-pn"><b>${nmHTML(x.s)}</b><small>${esc(x.s.cls)} · ${x.r.ok ? "Lv " + esc(String(num(x.s.level))) + ", skills 10/10/10" : "needs " + esc(x.r.miss.join(" and "))}${x.at && x.at.id !== g.id ? " · the " + esc(ggName(x.at)) + " now" : ""}</small></span>
-      ${cur && cur.id === x.s.id ? `<span class="gg-tag">${GG_CROWN}Crowned</span>` : x.r.ok ? `<button type="button" class="btn sm" data-action="gg-crown" data-g="${g.id}" data-id="${esc(x.s.id)}">Crown</button>` : ""}</li>`).join("")}</ul>`
-      : `<p class="csx-none">No ${esc(g.cls.join(" or "))} on your roster yet.</p>`}
-    <p class="gg-note">A servant can be crowned at Lv 100 with all three skills at 10, as in the game. Append skills don't count.</p>
-    <button type="button" class="btn ghost sm" data-action="gg-pick" data-g="${g.id}">Done</button></section>`;
-}
+// (the slots and the picker: 75-grand-stage.js, gsStageHTML and ggPickHTML)
 function ggBoardPickHTML(cur) {
   return `<div class="csx-pick gg-bpick" role="tablist" aria-label="Grand Score boards">${GSB.map((b) => {
     const set = csSet(b.id), gr = CSB_G.get(b.id), n = set.size, on = cur && cur.id === b.id, logo = b.cls.length === 1 ? CLASS_LOGO[b.cls[0]] : "";
@@ -125,10 +109,10 @@ function ggBoardPickHTML(cur) {
 function ggPageHTML() {
   const b = csBoard(), crowned = GG.filter((g) => ggWho(g)).length;
   return `<section class="d-sec csx-head gg-head">${ggModeHTML()}
-      <p class="csx-lead">JP's Grand Graph: one Grand Servant for each class, and four for the Extra classes. A servant can be crowned at Lv 100 with all three skills at 10. A Grand Servant gets <b>+1,000 ATK and HP</b> in every quest; their slot's Grand Score board counts in Grand battles. <b>${crowned}</b> of ${GG.length} crowned.</p>
-      <label class="csx-on"><input type="checkbox" data-gg-battle${ggBattle() ? " checked" : ""}> Count Grand battles in the calculators (the Grand Score's card effectiveness, and a 50% NP charge at the start)</label>
-      <ul class="gg-slots">${GG.map(ggSlotHTML).join("")}</ul>
-      ${ggPickHTML()}</section>
+      <p class="csx-lead">JP's Grand Graph: one Grand Servant for each class, and four for the Extra classes. A servant can be crowned at Lv 100 with all three skills at 10. A Grand Servant gets <b>+1,000 ATK and HP</b> in every quest; their slot's Grand Score board counts in Grand battles. <b>${crowned}</b> of ${GG.length} crowned. Pick a slot to choose its Grand Servant and their Craft Essences.</p>
+      ${gsStageHTML()}
+      ${ggPickHTML()}
+      <div class="gg-opts"><label class="csx-on"><input type="checkbox" data-gg-battle${ggBattle() ? " checked" : ""}> Count Grand battles in the calculators (the Grand Score's card effectiveness, and a 50% NP charge at the start for a Grand Servant who takes it in place of their Bond Craft Essence's effect)</label></div></section>
     <section class="d-sec csx-head gg-score"><h3 class="gg-h">Grand Score</h3>
       <p class="csx-lead">Each Grand Servant's board, bought with Stellar Crown Crystals. It only counts in Grand battles. (In the game, the card signs grow with that class's Class Score, from +20% to +50%; the boards here count the +20% they start at.)</p>
       ${ggBoardPickHTML(b)}</section>
@@ -161,7 +145,7 @@ document.addEventListener("click", (e) => {
   if (act === "gg-mode") { csState().mode = t.dataset.v === "grand" ? "grand" : undefined; csState().sel = null; CSU.sel = null; CSU.z = 1; CSU.anim = null; csSave(); csRender(); return; }
   if (S.readOnly && act !== "gg-pick") return;
   if (act === "gg-pick" && g) { GGU.pick = GGU.pick === g.id ? null : g.id; csRender(); const p = document.querySelector(".gg-pick"); if (p && GGU.pick) p.scrollIntoView({block: "nearest", behavior: "smooth"}); return; }
-  if (act === "gg-crown" && g) { const s = S.servants.find((x) => x.id === t.dataset.id); if (!s || !ggReady(s, g).ok) return; GGU.pick = null; ggCrown(g, s); return; }
+  if (act === "gg-crown" && g) { const s = S.servants.find((x) => x.id === t.dataset.id); if (!s || !ggReady(s, g).ok) return; ggCrown(g, s); return; }
   if (act === "gg-off" && g) { ggUncrown(g); return; }
   if (act === "gg-me") {
     // from a servant's page: their class's slot (an Extra servant: the first empty Extra slot, else the first)
@@ -230,7 +214,8 @@ btFromServant = function (s) {
   t.atk += g.atk; t.hp += g.hp; t.grand = ggName(g.g);
   const m = ggMods(s);
   if (m) {
-    t.npStart = Math.min(300, (num(t.npStart) || 0) + 50);
+    // (0.65.0: the 50% NP charge is the Bond Craft Essence slot's, unless that slot is set to the Bond CE's effect or nothing)
+    if (gsNpCharge(m.g)) t.npStart = Math.min(300, (num(t.npStart) || 0) + 50);
     const cs = t.cs || {board: "", card: {B: 0, A: 0, Q: 0, E: 0}, crit: {B: 0, A: 0, Q: 0}, critAll: 0, np: 0, star: 0};
     ["B", "A", "Q", "E"].forEach((c) => { cs.card[c] = Math.round(((cs.card[c] || 0) + m.card[c]) * 100) / 100; });
     cs.board = (cs.board ? cs.board + " + " : "") + "Grand Score"; t.cs = cs;

@@ -28983,7 +28983,7 @@ function supCe(x, s) {
 }
 // any Craft Essence but another servant's Bond one
 function supCeOk(c, s) { if (c.f !== "B") return true; const a = s && atlasOf(s); return !!(a && a.no === c.b); }
-function supStats(x, s) {
+function supColStats(x, s) {
   const c = supCe(x, s), add = (k) => (c && c[k] && c[k][1]) || 0;
   const one = (k) => { const b = total(s, k); return b == null ? null : b + add(k); };
   return {hp: one("hp"), atk: one("atk")};
@@ -28997,7 +28997,7 @@ function supColHTML(x) {
   const lab = `${x.t} support`;
   if (!s) return fmColHTML({li: "sup-col", metal: "gold", top: top, main: `data-action="sup-pick" data-k="${x.k}"`, disabled: ro, label: `${lab}: none. ${ro ? "" : "Choose one"}`,
     empty: {emb: logo ? `<img class="gs-vemb" src="${logo}" alt="">` : "", t: esc(x.t), sub: ro ? "Empty" : "Choose"}});
-  const c = supCe(x, s), st = supStats(x, s);
+  const c = supCe(x, s), st = supColStats(x, s);
   return fmColHTML({s: s, li: "sup-col", top: top, main: `data-action="sup-pick" data-k="${x.k}"`, label: `${lab}: ${s.name}, Lv ${num(s.level) || "?"}${ro ? "" : ". Change"}`,
     ces: fmCeHTML(c, ro ? {empty: "No Craft Essence"} : {act: `data-action="sup-ce" data-k="${x.k}"`, empty: "Craft Essence", label: c ? `${x.t} support's Craft Essence: ${c.n}. Change` : `Choose a Craft Essence for the ${x.t} support`})
       + (c && !ro ? `<button type="button" class="gs-cex" data-action="sup-ce-x" data-k="${x.k}" aria-label="Take ${esc(c.n)} off the ${esc(x.t)} support" title="Take it off">×</button>` : ""),
@@ -29088,7 +29088,7 @@ document.addEventListener("change", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.matches && e.target.matches("[data-sup-name]")) { e.preventDefault(); e.target.blur(); } });
 
 // for the tests
-window.__fgiSupport = {state: () => JSON.parse(JSON.stringify(supState())), cols: () => SUP_COLS.map((x) => { const s = supWho(x), c = s ? supCe(x, s) : null, st = s ? supStats(x, s) : null;
+window.__fgiSupport = {state: () => JSON.parse(JSON.stringify(supState())), cols: () => SUP_COLS.map((x) => { const s = supWho(x), c = s ? supCe(x, s) : null, st = s ? supColStats(x, s) : null;
   return {k: x.k, who: s ? s.id : null, ce: c ? c.no : null, hp: st ? st.hp : null, atk: st ? st.atk : null}; })};
 /* ================= 0.66.0: Parties, in the Grand Graph's layout =================
    Noyr (2 Dec): "revamp the Party page, it's lacking compared to other things because it was one of the first pages

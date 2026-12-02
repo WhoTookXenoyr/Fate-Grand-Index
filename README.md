@@ -303,6 +303,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - `boot.js` (`jpWikiNames`) puts the kept names into JP's data before the page reads it, so every part of the page uses the English name. The Japanese one is kept as `jn`.
   - The first time, the names change when the wiki answers, and Past Chaldea is drawn again.
   - A name Atlas has in English is never replaced, and the roster isn't renamed.
+- **Fix before release:** 77's first `supStats` had the same name as the Friends card's `supStats` (43). Every file in `src/app` shares one scope, so it replaced that one, and CI's hosted test caught friends' supports and Versus breaking. It's `supColStats` now, and `tools/build.py` stops the build when a top-level name is declared twice.
 - **Tests:** `tests/test_66_v066.py` covers the party stage and editor, the Support Setup (columns, filters, Craft Essence, Undo, names, sets, Normal/Event, per Chaldea), the Grand Graph's size and arrows, the wiki names (a stand-in wiki), the font, a phone and the roster untouched.
   - Updated for the new layouts: `test_01`, `test_06`, `test_15`, `test_35` and `test_65`. `test_63` lets the wiki's Servant List through.
 

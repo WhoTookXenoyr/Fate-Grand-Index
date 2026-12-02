@@ -93,7 +93,8 @@ with sync_playwright() as p:
           len(st["skillSets"]) == 2 and st["skillSets"][0]["info"][0]["name"] == "Shield of Chaldea" and [g["name"] for g in st["npTable"]["g"]] == ["", "Paladin"] and st["skillInfo"][0]["name"].strip("()") == base1)
     # ---- parties show logos
     go_tab(pg, "parties"); pg.wait_for_timeout(500)
-    check(f"party cards use class logos ({pg.locator('.fc-logo').count()})", pg.locator(".fc-logo").count() >= 50)
+    # (0.66.0: a party's members are formation columns with the class's emblem in the corner)
+    check(f"party cards use class logos ({pg.locator('#parties .gs-bemb').count()})", pg.locator("#parties .gs-bemb").count() >= 50)
     pg.locator(".party").first.screenshot(path=f"{sp}/v6-party.png")
     go_tab(pg, "servants"); pg.wait_for_timeout(300)
     # ---- every class: banner + page

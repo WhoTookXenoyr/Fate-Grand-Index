@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.65.0-beta";
+const APP_VER = "0.66.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.66.0-beta", d: "2 Dec 2026", t: "Teams the game's way: the Support Setup and Parties", i: [
+    "<b>Support Setup</b> (NA and JP): a second half of the Parties page, Parties | Support Setup, laid out like the game's. Normal and Event, ten sets of each with a name, and a support for every class column: All, Saber to Berserker, and Extra. Press a column to choose its servant and its strip for a Craft Essence.",
+    "<b>Parties</b> are rebuilt in the Grand Graph's layout: each party is a stage with its starting members (the support in the empty slot) and sub members, each with their Saint Graph, class, stars, skills, NP, Craft Essence, level and deck. Editing a party is the same stage: press a column to choose who goes there, or its strip for a Craft Essence.",
+    "HP, ATK and a party's totals count the Craft Essences at their max level now, as the game's formation does.",
+    "<b>The Grand Graph is bigger:</b> wider columns with their Saint Graph, bigger Craft Essence strips and smaller HP and ATK. When the columns don't all fit, they scroll sideways inside it, with arrows at the ends.",
+    "Names, classes, levels, HP and ATK on these columns use M PLUS 1p, the free font closest to the one FGO uses.",
+    "<b>JP servants Atlas Academy hasn't translated yet</b> show the fandom wiki's English name in place of the Japanese one, in Past Chaldea and everywhere else, until Atlas has one."
+  ]},
   {v: "0.65.0-beta", d: "1 Dec 2026", t: "The Grand Graph, as the game shows it", i: [
     "<b>Grand Graph</b> opens on the game's own layout now: a blue sky and a column for each slot, with its Grand emblem over it. A crowned column shows their formation picture, their class, skills and NP, their three Craft Essences, their level and deck, and their HP and ATK as a Grand Servant.",
     "An empty slot shows its Grand card, faint, with the slot's name. Pick any column to crown someone or change who it is.",

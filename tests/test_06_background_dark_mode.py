@@ -64,8 +64,11 @@ with sync_playwright() as p:
     go_tab(pg, "parties"); pg.wait_for_timeout(400)
     if pg.locator('[data-action="edit-party"]').count():
         pg.locator('[data-action="edit-party"]').first.click(); pg.wait_for_timeout(400)
-        groups = pg.evaluate("Array.from(document.querySelectorAll('#pt-guest optgroup')).map(g=>g.label)")
-        check(f"party guest picker lists Guests first {groups}", groups and groups[0] == "Guests")
+        # (0.66.0: the support is chosen in the servant picker, Guests first)
+        pg.locator('#party-form [data-action="pe-pick"][data-i="g"]').first.click(); pg.wait_for_timeout(400)
+        groups = pg.evaluate("Array.from(document.querySelectorAll('.spk .spk-g h3')).map(g=>g.firstChild.textContent.trim())")
+        check(f"party guest picker lists Guests first {groups}", groups and groups[0] == "Your Guests")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         pg.click('[data-action="cancel-party"]') if pg.locator('[data-action="cancel-party"]').count() else None
     go_tab(pg, "servants"); pg.wait_for_timeout(400)
 

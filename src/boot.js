@@ -57,6 +57,17 @@ function runLate() {
 
 // (the page's first script marks a JP page as waiting, so it doesn't show before it's ready: rg-wait in 72-regions.css)
 const ready = () => { const h = document.documentElement; h.classList.remove("rg-wait"); h.classList.toggle("rg-jp", RG.id === "jp"); };
+// 0.66.0: a JP servant Atlas Academy hasn't put into English yet (a name in Japanese) goes by the fandom wiki's English
+// name, kept from the last visit by 79-jp-names.js; the Japanese one stays as jn. Done before the page reads the data,
+// so every part of it uses the same name. Once Atlas has an English name, that one is used.
+const RG_CJK = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff60]/;
+function jpWikiNames(d) {
+  try {
+    const m = JSON.parse(RG.raw.get(RG.jpKey(RG_NA + ":wikinames")) || "null"); if (!m || !m.n || typeof m.n !== "object") return;
+    d.S.forEach((x) => { const e = m.n[x.no]; if (typeof e === "string" && e && !RG_CJK.test(e) && RG_CJK.test(x.n)) { x.jn = x.n; x.n = e; } });
+  } catch (e) { /* the names Atlas has */ }
+}
+
 if (RG.want !== "jp") { ready(); run(); return; }
 if (!RG_FILE) { RG.error = "nodata"; ready(); run(); return; }
 document.documentElement.classList.add("rg-wait");
@@ -70,7 +81,7 @@ const urls = location.protocol === "file:" ? [RG_SITE + RG_FILE, RG_SITE + "data
       if (d && Array.isArray(d.S) && d.S.length && Array.isArray(d.C)) { RG.data = d; break; }
     } catch (e) { /* the next one, or NA */ }
   }
-  if (RG.data) { RG.id = "jp"; jpStorage(); }
+  if (RG.data) { RG.id = "jp"; jpStorage(); jpWikiNames(RG.data); }
   else RG.error = navigator.onLine === false ? "offline" : "fetch";
   ready();
   runLate();

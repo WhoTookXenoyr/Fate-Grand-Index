@@ -1,0 +1,79 @@
+/* ================= 0.66.0: the Support Setup (77-support-setup.js) and Parties (78-parties.js) =================
+   Both use the Grand Graph's stage and columns (50-grand-stage.css); here is only what they add: the set's head for
+   the Support Setup, a party's head and its starting and sub members. */
+#view-parties.sup-on > .toolbar, #view-parties.sup-on #dna { display: none; }
+.pt-mode { margin: 0 0 4px; }
+
+/* the Support Setup's head: the set (arrows, dots), its name, Normal | Event, the screen's name */
+.gs-sup .gs-head { flex-wrap: wrap; justify-content: flex-start; gap: 8px 14px; }
+.gs-sup .gs-title { margin-left: auto; }
+.sup-nav { display: flex; align-items: center; gap: 6px; }
+.sup-step { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  border: 1px solid rgba(214, 240, 255, .7); background: rgba(6, 26, 70, .5); }
+.sup-step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sup-step.next svg { transform: scaleX(-1); }
+.sup-step:focus-visible, .sup-dot:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: 2px; }
+.sup-which { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0; min-width: 12em; }
+.sup-which b { font-family: var(--gs-font); font-size: 15px; font-weight: 800; letter-spacing: .08em; text-shadow: 0 2px 0 rgba(6, 26, 70, .5); }
+.sup-dots { display: flex; gap: 5px; }
+.sup-dot { width: 10px; height: 10px; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid rgba(214, 240, 255, .75); background: rgba(6, 26, 70, .55); }
+.sup-dot.has { background: rgba(169, 220, 255, .6); }
+.sup-dot.on { background: var(--gs-gold); border-color: #fff6da; }
+.sup-name input { width: min(18em, 60vw); min-height: 32px; padding: 4px 14px; border-radius: 999px; text-align: center; font: 600 14px/1.2 var(--gs-font); color: #fff;
+  border: 1px solid rgba(214, 240, 255, .55); background: rgba(6, 26, 70, .6); }
+.sup-name input::placeholder { color: rgba(214, 240, 255, .6); }
+.sup-name input:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: 1px; }
+.sup-kind { background: rgba(6, 26, 70, .5); }
+.gs .seg button { color: #eaf5ff; }
+.gs .seg button[aria-pressed="true"] { background: #fff; color: #0e3f9f; }
+.sup-emb { width: 40px; height: 40px; }
+.gs-sup .gs-empty .gs-emb { opacity: .7; filter: none; }
+.gs-sup .gs-empty .gs-card, .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #b9d3f2, #9cbde6); }
+.gs-sup .gs-vemb, .gs-party .gs-vemb { opacity: .55; filter: grayscale(.3); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gs-sup .gs-empty .gs-card, :root:not([data-theme="light"]) .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #1b3f7c, #12305f); } }
+:root[data-theme="dark"] .gs-sup .gs-empty .gs-card, :root[data-theme="dark"] .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #1b3f7c, #12305f); }
+.gs-sup, .gs-party { --gs-ceh: 46px; }
+.gs-ces { position: relative; }
+.gs-cex { position: absolute; top: 4px; right: 4px; z-index: 2; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  font-size: 14px; line-height: 1; color: #fff; border: 1px solid rgba(255, 255, 255, .7); background: rgba(6, 18, 46, .78); opacity: .85; }
+.gs-cex:hover, .gs-cex:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 2px var(--gs-gold); }
+.sup-note { margin: 10px 2px 0; color: var(--muted); font-size: 13px; max-width: 80ch; }
+
+/* a party: its name and what it's for, its totals, its buttons; starting members, then sub members */
+.party.pt-stage { padding: 0; border: 0; background: none; box-shadow: none; }
+.gs-party { margin-top: 0; }
+.gs-party .gs-head { flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+.pt-name { margin: 0; min-width: 0; flex: 1 1 16em; }
+.pt-name h3 { margin: 0; font-family: var(--f-display); font-size: 20px; line-height: 1.15; color: #fff; text-shadow: 0 2px 0 rgba(6, 26, 70, .5); }
+.gs-party .pt-name p { margin: 2px 0 0; font-size: 13px; color: #dcefff; }
+.pt-tot { display: flex; gap: 14px; margin: 0; padding: 5px 14px; border-radius: 10px; background: rgba(6, 26, 70, .5); box-shadow: inset 0 0 0 1px rgba(169, 220, 255, .35); font-family: var(--gs-font); font-variant-numeric: tabular-nums; }
+.pt-tot span { display: flex; flex-direction: column; }
+.pt-tot i { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--gs-ice); }
+.pt-tot b { font-size: 15px; }
+.gs-party .party-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.gs-party .party-acts .btn, .gs-party .party-acts .btn.ghost { background: rgba(255, 255, 255, .92); color: #0e3f9f; border-color: rgba(255, 255, 255, .9); }
+.gs-party .party-acts .btn:hover { background: #fff; }
+.pt-pos { font-family: var(--gs-font); font-size: 11px; font-weight: 800; letter-spacing: .08em; padding: 3px 12px; border-radius: 999px; color: #fff; background: rgba(52, 80, 143, .9); box-shadow: inset 0 0 0 1px rgba(214, 240, 255, .4); }
+.pt-pos.lead { background: #8c2b22; }
+.pt-pos.sub { background: #2f6f78; }
+.pt-pos.sup { background: #0e3f9f; }
+.gs-party .gs-top { height: 34px; }
+.gs-col.pt-sub-first { position: relative; }
+.gs-col.pt-sub-first::before { content: ""; position: absolute; left: -5px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: rgba(44, 134, 230, .5); }
+.gs-party .gs-cols { gap: 10px; }
+.gs-party .gs-empty .gs-main { min-height: 260px; }
+.pt-strategy { margin: 10px 4px 0; max-width: 90ch; white-space: pre-wrap; }
+.party.pt-stage + .party.pt-stage { margin-top: 22px; }
+.pt-miss .gs-void b { font-size: 12px; }
+
+/* editing a party: its fields around the same stage */
+.pt-edit { display: grid; gap: 12px; }
+.pt-edit .form-grid { margin: 0; }
+.pt-edit .gs-party .gs-main { cursor: pointer; }
+.pt-edit-note { margin: 0; color: var(--muted); font-size: 13px; }
+.pt-x { position: absolute; top: 4px; right: 4px; z-index: 4; width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  font-size: 15px; line-height: 1; color: #fff; border: 1px solid rgba(255, 255, 255, .7); background: rgba(6, 18, 46, .78); }
+.pt-x:hover, .pt-x:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--gs-gold); }
+@media (max-width: 640px) {
+  .pt-tot { gap: 10px; padding: 4px 10px; }
+}

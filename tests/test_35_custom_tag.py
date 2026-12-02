@@ -74,7 +74,7 @@ with sync_playwright() as p:
     n_vs = pg.locator("#view-versus .vs-th-n .cu-tag").count()
     check(f"and its tables tag them ({n_vs})", n_vs >= 2 and n_vs % 2 == 0)
     tab(pg, "parties")
-    check("a party card tags them", pg.locator(".fc .fc-name", has_text="Camellya").locator(".cu-tag").count() >= 1)
+    check("a party card tags them", pg.locator("#parties .gs-nm", has_text="Camellya").locator(".cu-tag").count() >= 1)  # (0.66.0: formation columns)
     pg.locator('#parties [data-action="party-img"]').first.click(); pg.wait_for_timeout(2500)
     check("the party picture is drawn with them in it (CUSTOM under LEADER)", pg.evaluate("(() => { const i = document.getElementById('pimg-img'); return !!i && i.naturalWidth === 2400; })()"))
     pg.locator("#pimg-img").screenshot(path=f"{sp}/out/cu-party-img.png")

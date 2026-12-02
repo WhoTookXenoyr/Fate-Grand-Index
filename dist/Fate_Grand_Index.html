@@ -6060,7 +6060,7 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 
 /* the switch on the Grand Graph page */
 .gg-look-on { margin-top: 4px; }
-/* ================= 0.65.0: the Grand Graph, laid out like the game's (75-grand-stage.js) =================
+/* ================= 0.65.0: the Grand Graph, laid out like the game's (75-grand-stage.js; 0.66.0: also the Support Setup and Parties) =================
    A blue sky with light falling from the top, a pale panel, a column per slot. The sky stays blue in light and dark
    mode, as the game's does; the panel goes deep blue in dark mode. Nothing here moves on its own: the light is drawn
    once, and only a picked column lifts (a transform). */
@@ -6090,81 +6090,105 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 .gs-title [lang="ja"] { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif; font-weight: 700; font-size: 26px; letter-spacing: .06em; }
 .gs-title span + span { margin-top: 4px; font-family: var(--f-display); font-size: 11px; font-weight: 600; letter-spacing: .32em; opacity: .85; }
 
-/* the panel and its columns: they share the width on a wide screen and scroll sideways on a narrow one */
+/* the panel and its columns (0.66.0: one kit for the Grand Graph, the Support Setup and Parties, 76-formation.js).
+   The columns are wider than 0.65.0's (--gs-colw) and share the width when they fit; when they don't, they scroll
+   sideways inside the stage, with an arrow at each end. */
+.gs { --gs-colw: 140px; --gs-ceh: 30px; --gs-font: "M PLUS 1p", var(--f-body); }
 .gs-panel { padding: 10px 8px 6px; border-radius: 10px; background: var(--gs-panel); box-shadow: inset 0 0 0 1px var(--gs-pline); }
-.gs-cols { list-style: none; margin: 0; padding: 0 2px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(90px, 1fr); gap: 6px;
+.gs-rail { position: relative; }
+.gs-cols { list-style: none; margin: 0; padding: 0 2px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--gs-colw), 1fr); gap: 8px;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(44, 134, 230, .55) transparent; }
 .gs-col { display: grid; grid-template-rows: auto 1fr; justify-items: center; min-width: 0; scroll-snap-align: start; }
 .gs-top { display: grid; place-items: center; height: 50px; margin-bottom: 2px; }
 .gs-emb { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(6, 26, 70, .35)); }
 .gs-empty .gs-emb { opacity: .55; filter: saturate(.35) brightness(1.1); }
 .gs-top .gg-ex, .gs-void .gg-ex { width: 40px; height: 40px; color: var(--gs-gold); }
+/* the arrows: round, over the ends of the columns, only while they don't fit */
+.gs-arrow { position: absolute; top: 50%; z-index: 6; width: 38px; height: 38px; margin-top: -19px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(214, 240, 255, .8); background: rgba(14, 63, 159, .88); color: #fff; box-shadow: 0 4px 12px -4px rgba(6, 26, 70, .8); transition: opacity .15s; }
+.gs-arrow[hidden] { display: none; }
+.gs-arrow.prev { left: -4px; } .gs-arrow.next { right: -4px; }
+.gs-arrow.next svg { transform: scaleX(-1); }
+.gs-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.gs-arrow:disabled { opacity: 0; pointer-events: none; }
+.gs-arrow:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: 2px; }
 
-/* a column: the game's blue frame around everything in it */
-.gs-card { position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; border-radius: 10px 10px 7px 7px; overflow: hidden;
-  background: linear-gradient(180deg, #0d2f73, #0a2257); border: 2px solid var(--gs-frame);
+/* a column: the game's frame around everything in it, in the Grand Graph's blue or the servant's metal */
+.gs-card { --gs-frame: #5cb8ff; --gs-band: linear-gradient(180deg, #d9f1ff, rgba(92, 184, 255, .85) 45%, transparent); --gs-base: linear-gradient(180deg, #0d2f73, #0a2257);
+  position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; border-radius: 10px 10px 7px 7px; overflow: hidden;
+  background: var(--gs-base); border: 2px solid var(--gs-frame);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45), 0 6px 14px -8px rgba(6, 26, 70, .8); transition: transform .18s ease, box-shadow .18s ease; }
-.gs-card::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: 9px; pointer-events: none;
-  background: linear-gradient(180deg, #d9f1ff, rgba(92, 184, 255, .85) 45%, transparent); }
-.gg-slot.picking .gs-card { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gs-gold), 0 12px 20px -10px rgba(6, 26, 70, .9); }
+.gs-card.m-gold { --gs-frame: #d8b35a; --gs-band: linear-gradient(180deg, #fff1c4, rgba(216, 179, 90, .9) 45%, transparent); --gs-base: linear-gradient(180deg, #2a2335, #15111d); }
+.gs-card.m-silver { --gs-frame: #c3ccd8; --gs-band: linear-gradient(180deg, #ffffff, rgba(195, 204, 216, .9) 45%, transparent); --gs-base: linear-gradient(180deg, #252b36, #12161d); }
+.gs-card.m-bronze { --gs-frame: #c08a5a; --gs-band: linear-gradient(180deg, #ffe1c2, rgba(192, 138, 90, .9) 45%, transparent); --gs-base: linear-gradient(180deg, #2c2320, #161110); }
+.gs-card::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: 9px; pointer-events: none; background: var(--gs-band); }
+.gs-col.picking .gs-card { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gs-gold), 0 12px 20px -10px rgba(6, 26, 70, .9); }
 .gs-main { all: unset; position: relative; display: block; cursor: pointer; }
+.gs-main:disabled { cursor: default; }
 .gs-main:focus-visible, .gs-ce:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: -2px; }
 
-/* their picture, the class in its corner, their name, skills and NP */
-.gs-figbox { position: relative; display: block; aspect-ratio: 148 / 246; overflow: hidden; background: radial-gradient(80% 60% at 50% 30%, #2c86e6, #0a2257); }
+/* their Saint Graph, the class in its corner, their stars, name, skills and NP */
+.gs-figbox { position: relative; display: block; aspect-ratio: 10 / 13; overflow: hidden; background: radial-gradient(80% 60% at 50% 30%, #2c86e6, #0a2257); }
+.m-gold .gs-figbox, .m-silver .gs-figbox, .m-bronze .gs-figbox { background: radial-gradient(80% 60% at 50% 30%, #4a4160, #15111d); }
 .gs-fig { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.gs-fig.sg { object-position: 50% 10%; }
 .gs-logo { position: absolute; inset: 0; display: grid; place-items: center; }
 .gs-logo img { width: 46%; opacity: .35; }
-.gs-badge { position: absolute; left: 2px; top: 5px; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 38px; pointer-events: none; }
-.gs-bemb { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
-.gs-badge b { margin-top: -3px; font-family: var(--f-display); font-variation-settings: "wdth" 75; font-size: 8.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; white-space: nowrap;
+.gs-badge { position: absolute; left: 3px; top: 6px; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 42px; pointer-events: none; }
+.gs-bemb { width: 36px; height: 36px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+.gs-badge b { margin-top: -3px; font-family: var(--gs-font); font-size: 9px; font-weight: 800; letter-spacing: .01em; line-height: 1; white-space: nowrap;
   color: #fff6da; text-shadow: 0 0 2px #3a2400, 0 1px 1px #3a2400, 0 0 1px #3a2400; }
-.gs-nm { position: absolute; left: 0; right: 0; bottom: 21px; z-index: 2; padding: 14px 5px 2px; font-size: 11px; font-weight: 700; line-height: 1.15; text-align: center;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(180deg, transparent, rgba(6, 26, 70, .82)); }
-.gs-sk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 4px; padding: 3px 6px; font-size: 11px; font-weight: 700;
-  font-variant-numeric: tabular-nums; background: rgba(6, 26, 70, .82); border-top: 1px solid rgba(169, 220, 255, .35); }
+.gs-stars { position: absolute; right: 4px; top: 7px; z-index: 2; font-size: 9px; letter-spacing: -.5px; color: #ffd76a; text-shadow: 0 0 2px #3a2400, 0 1px 1px #3a2400; pointer-events: none; }
+.gs-pos { position: absolute; right: 0; top: 22px; z-index: 2; padding: 1px 7px 1px 9px; font-family: var(--gs-font); font-size: 9.5px; font-weight: 800; letter-spacing: .04em; color: #fff;
+  background: #8c2b22; clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%); }
+.gs-pos.sub { background: #2f6f78; } .gs-pos.start { background: #34508f; } .gs-pos.sup { background: #0e3f9f; }
+.gs-nm { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 2; padding: 16px 6px 2px; font-family: var(--gs-font); font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(180deg, transparent, rgba(6, 18, 46, .85)); }
+.gs-sk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 4px; padding: 3px 7px; font-family: var(--gs-font); font-size: 11.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: rgba(6, 18, 46, .85); border-top: 1px solid rgba(169, 220, 255, .35); }
 .gs-sk span:last-child:not(:first-child) { color: var(--gs-gold); }
 
-/* the three Craft Essences: strips of their pictures */
-.gs-ces { display: grid; gap: 2px; padding: 2px; background: #0a2257; }
-.gs-ce { all: unset; position: relative; display: grid; place-items: center; height: 25px; overflow: hidden; border-radius: 3px; cursor: pointer;
+/* the Craft Essences: strips of their pictures, the biggest part under the picture */
+.gs-ces { display: grid; gap: 2px; padding: 2px; background: rgba(0, 0, 0, .25); }
+.gs-ce { all: unset; position: relative; display: grid; place-items: center; height: var(--gs-ceh); overflow: hidden; border-radius: 3px; cursor: pointer;
   background: rgba(92, 184, 255, .14); box-shadow: inset 0 0 0 1px rgba(169, 220, 255, .28); }
-.gs-ce img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-.gs-ce.none span { font-size: 9.5px; font-weight: 600; letter-spacing: .02em; color: rgba(214, 240, 255, .72); white-space: nowrap; }
-.gs-ce.none span::before { content: "+ "; }
-.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
+span.gs-ce { cursor: default; }
+.gs-ce img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.gs-ce.none span { font-family: var(--gs-font); font-size: 10px; font-weight: 700; letter-spacing: .02em; color: rgba(214, 240, 255, .72); white-space: nowrap; }
+button.gs-ce.none span::before { content: "+ "; }
+button.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
 .gs-ce:disabled { cursor: default; }
 .gs-ce:disabled.none span::before { content: ""; }
 .gs-np { position: absolute; right: 2px; bottom: 2px; z-index: 1; padding: 0 3px; border-radius: 3px; font-size: 8.5px; font-weight: 800; line-height: 13px; color: #2a1d06; background: var(--gs-gold); }
 
-/* level, deck, HP and ATK */
-.gs-lv, .gs-st { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0; padding: 2px 6px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gs-lv { padding-top: 4px; }
-.gs-lv b { font-size: 13px; }
-.gs-st { padding-bottom: 1px; }
-.gs-st:last-child { padding-bottom: 5px; }
-.gs-st span { color: var(--gs-ice); font-size: 10px; font-weight: 700; letter-spacing: .04em; }
-.gs-st b { font-weight: 700; }
+/* level and deck, then HP and ATK on one small line */
+.gs-lv, .gs-st { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0; padding: 2px 7px; font-family: var(--gs-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-lv { padding-top: 4px; font-size: 10px; }
+.gs-lv b { font-size: 12px; }
+.gs-st { padding-bottom: 5px; font-size: 10px; font-weight: 700; }
+.gs-st i { margin-right: 3px; font-style: normal; font-size: 8px; font-weight: 800; letter-spacing: .04em; color: var(--gs-ice); }
 .gs-deck { display: inline-flex; gap: 1.5px; }
 .gs-deck i { width: 6px; height: 9px; border-radius: 1.5px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
 .gs-deck i.b { background: #e5484d; } .gs-deck i.a { background: #3b82f6; } .gs-deck i.q { background: #22c55e; }
 
-/* an empty slot: its Grand card, faint, and its name */
+/* an empty slot: what goes there, faint (the Grand card on the Grand Graph), and its name */
 .gs-empty .gs-card { background: var(--gs-void); border-color: color-mix(in srgb, var(--gs-frame) 70%, #fff); }
 .gs-empty .gs-main { height: 100%; min-height: 300px; }
 .gs-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; opacity: .42; mix-blend-mode: luminosity; }
 .gs-void { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; text-align: center; color: var(--gs-vink); }
-.gs-vemb { width: 52px; height: 52px; object-fit: contain; opacity: .7; filter: saturate(.4); }
-.gs-void b { font-family: var(--f-display); font-size: 12.5px; font-weight: 800; line-height: 1.15; text-shadow: 0 0 6px rgba(255, 255, 255, .6); }
+.gs-vemb { width: 56px; height: 56px; object-fit: contain; opacity: .7; filter: saturate(.4); }
+.gs-void b { font-family: var(--gs-font); font-size: 13px; font-weight: 800; line-height: 1.15; text-shadow: 0 0 6px rgba(255, 255, 255, .6); }
 .gs-void small { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: rgba(14, 63, 159, .72); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gs-void b { text-shadow: 0 0 6px rgba(6, 26, 70, .9); } }
 :root[data-theme="dark"] .gs-void b { text-shadow: 0 0 6px rgba(6, 26, 70, .9); }
 .gs-main:hover .gs-void small { background: var(--gs-royal); }
+.gs-main:disabled .gs-void small { background: rgba(14, 63, 159, .45); }
 
 @media (max-width: 640px) {
-  .gs { padding: 10px 8px 10px; }
+  .gs { padding: 10px 8px 10px; --gs-colw: 124px; }
   .gs-title [lang="ja"] { font-size: 21px; }
-  .gs-cols { grid-auto-columns: 112px; }
+  .gs-cols { grid-auto-columns: var(--gs-colw); }
+  .gs-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gs-card { transition: none; } }
 
@@ -6197,6 +6221,85 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 @media (max-width: 720px) {
   .gs-cer { grid-template-columns: minmax(0, 1fr); }
   .gs-done { margin-left: 0; }
+}
+/* ================= 0.66.0: the Support Setup (77-support-setup.js) and Parties (78-parties.js) =================
+   Both use the Grand Graph's stage and columns (50-grand-stage.css); here is only what they add: the set's head for
+   the Support Setup, a party's head and its starting and sub members. */
+#view-parties.sup-on > .toolbar, #view-parties.sup-on #dna { display: none; }
+.pt-mode { margin: 0 0 4px; }
+
+/* the Support Setup's head: the set (arrows, dots), its name, Normal | Event, the screen's name */
+.gs-sup .gs-head { flex-wrap: wrap; justify-content: flex-start; gap: 8px 14px; }
+.gs-sup .gs-title { margin-left: auto; }
+.sup-nav { display: flex; align-items: center; gap: 6px; }
+.sup-step { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  border: 1px solid rgba(214, 240, 255, .7); background: rgba(6, 26, 70, .5); }
+.sup-step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sup-step.next svg { transform: scaleX(-1); }
+.sup-step:focus-visible, .sup-dot:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: 2px; }
+.sup-which { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0; min-width: 12em; }
+.sup-which b { font-family: var(--gs-font); font-size: 15px; font-weight: 800; letter-spacing: .08em; text-shadow: 0 2px 0 rgba(6, 26, 70, .5); }
+.sup-dots { display: flex; gap: 5px; }
+.sup-dot { width: 10px; height: 10px; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid rgba(214, 240, 255, .75); background: rgba(6, 26, 70, .55); }
+.sup-dot.has { background: rgba(169, 220, 255, .6); }
+.sup-dot.on { background: var(--gs-gold); border-color: #fff6da; }
+.sup-name input { width: min(18em, 60vw); min-height: 32px; padding: 4px 14px; border-radius: 999px; text-align: center; font: 600 14px/1.2 var(--gs-font); color: #fff;
+  border: 1px solid rgba(214, 240, 255, .55); background: rgba(6, 26, 70, .6); }
+.sup-name input::placeholder { color: rgba(214, 240, 255, .6); }
+.sup-name input:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: 1px; }
+.sup-kind { background: rgba(6, 26, 70, .5); }
+.gs .seg button { color: #eaf5ff; }
+.gs .seg button[aria-pressed="true"] { background: #fff; color: #0e3f9f; }
+.sup-emb { width: 40px; height: 40px; }
+.gs-sup .gs-empty .gs-emb { opacity: .7; filter: none; }
+.gs-sup .gs-empty .gs-card, .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #b9d3f2, #9cbde6); }
+.gs-sup .gs-vemb, .gs-party .gs-vemb { opacity: .55; filter: grayscale(.3); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gs-sup .gs-empty .gs-card, :root:not([data-theme="light"]) .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #1b3f7c, #12305f); } }
+:root[data-theme="dark"] .gs-sup .gs-empty .gs-card, :root[data-theme="dark"] .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #1b3f7c, #12305f); }
+.gs-sup, .gs-party { --gs-ceh: 46px; }
+.gs-ces { position: relative; }
+.gs-cex { position: absolute; top: 4px; right: 4px; z-index: 2; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  font-size: 14px; line-height: 1; color: #fff; border: 1px solid rgba(255, 255, 255, .7); background: rgba(6, 18, 46, .78); opacity: .85; }
+.gs-cex:hover, .gs-cex:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 2px var(--gs-gold); }
+.sup-note { margin: 10px 2px 0; color: var(--muted); font-size: 13px; max-width: 80ch; }
+
+/* a party: its name and what it's for, its totals, its buttons; starting members, then sub members */
+.party.pt-stage { padding: 0; border: 0; background: none; box-shadow: none; }
+.gs-party { margin-top: 0; }
+.gs-party .gs-head { flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+.pt-name { margin: 0; min-width: 0; flex: 1 1 16em; }
+.pt-name h3 { margin: 0; font-family: var(--f-display); font-size: 20px; line-height: 1.15; color: #fff; text-shadow: 0 2px 0 rgba(6, 26, 70, .5); }
+.gs-party .pt-name p { margin: 2px 0 0; font-size: 13px; color: #dcefff; }
+.pt-tot { display: flex; gap: 14px; margin: 0; padding: 5px 14px; border-radius: 10px; background: rgba(6, 26, 70, .5); box-shadow: inset 0 0 0 1px rgba(169, 220, 255, .35); font-family: var(--gs-font); font-variant-numeric: tabular-nums; }
+.pt-tot span { display: flex; flex-direction: column; }
+.pt-tot i { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--gs-ice); }
+.pt-tot b { font-size: 15px; }
+.gs-party .party-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.gs-party .party-acts .btn, .gs-party .party-acts .btn.ghost { background: rgba(255, 255, 255, .92); color: #0e3f9f; border-color: rgba(255, 255, 255, .9); }
+.gs-party .party-acts .btn:hover { background: #fff; }
+.pt-pos { font-family: var(--gs-font); font-size: 11px; font-weight: 800; letter-spacing: .08em; padding: 3px 12px; border-radius: 999px; color: #fff; background: rgba(52, 80, 143, .9); box-shadow: inset 0 0 0 1px rgba(214, 240, 255, .4); }
+.pt-pos.lead { background: #8c2b22; }
+.pt-pos.sub { background: #2f6f78; }
+.pt-pos.sup { background: #0e3f9f; }
+.gs-party .gs-top { height: 34px; }
+.gs-col.pt-sub-first { position: relative; }
+.gs-col.pt-sub-first::before { content: ""; position: absolute; left: -5px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: rgba(44, 134, 230, .5); }
+.gs-party .gs-cols { gap: 10px; }
+.gs-party .gs-empty .gs-main { min-height: 260px; }
+.pt-strategy { margin: 10px 4px 0; max-width: 90ch; white-space: pre-wrap; }
+.party.pt-stage + .party.pt-stage { margin-top: 22px; }
+.pt-miss .gs-void b { font-size: 12px; }
+
+/* editing a party: its fields around the same stage */
+.pt-edit { display: grid; gap: 12px; }
+.pt-edit .form-grid { margin: 0; }
+.pt-edit .gs-party .gs-main { cursor: pointer; }
+.pt-edit-note { margin: 0; color: var(--muted); font-size: 13px; }
+.pt-x { position: absolute; top: 4px; right: 4px; z-index: 4; width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  font-size: 15px; line-height: 1; color: #fff; border: 1px solid rgba(255, 255, 255, .7); background: rgba(6, 18, 46, .78); }
+.pt-x:hover, .pt-x:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--gs-gold); }
+@media (max-width: 640px) {
+  .pt-tot { gap: 10px; padding: 4px 10px; }
 }
 </style>
 </head>
@@ -6279,7 +6382,7 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 
   <section id="view-parties" class="d-sec" aria-labelledby="tab-parties" hidden>
     <div class="toolbar">
-      <p class="muted grow" style="margin:0">Click a card to open that servant. The guest support takes the empty starting slot. Totals use your own servants (Fou included).</p>
+      <p class="muted grow" style="margin:0">Press a member to open their page. The support takes the empty starting slot. HP, ATK and the totals use your own servants, with Fou and the Craft Essences at their max level.</p>
       <button class="btn primary edit-only" data-action="add-party">Add party</button>
     </div>
     <div id="dna"></div>
@@ -9716,38 +9819,8 @@ async function submitServant() {
 }
 
 const COST = {5: 16, 4: 12, 3: 7, 2: 4, 1: 3};
-const POS = ["LEADER", "2nd", "3rd", "4th", "5th", "6th"];
-const FRONT_LBL = ["Leader", "2nd", "3rd"], BACK_LBL = ["4th", "5th", "6th"];
 
-function partyForm(p) {
-  const isNew = !p; p = p || {front: ["", "", ""], back: ["", "", ""], ce: []};
-  const names = owned().map((s) => s.name);
-  const gnames = S.guests.map((g) => g.name);
-  const f = p.front || [], b = p.back || [], ce = Array.isArray(p.ce) ? p.ce : [];
-  const slot = (id, label, v, i) => `<div class="slot-row">${fld(id, label, sel(id, names, v, "Empty"))}${fld("pt-ce" + i, "Craft Essence", inp("pt-ce" + i, ce[i], "text", 'placeholder="Optional" autocomplete="off"'))}</div>`;
-  return `<form class="party form" id="party-form" novalidate>
-    <div class="form-grid">
-      ${fld("pt-name", "Party name", inp("pt-name", p.name), "full")}
-      ${fld("pt-for", "Best for", inp("pt-for", p.bestFor), "full")}
-    </div>
-    <fieldset><legend>Starting members</legend><p class="muted" style="margin:0;font-size:13px">Leave one slot empty: the guest support goes there.</p>${[0, 1, 2].map((i) => slot("pt-f" + i, FRONT_LBL[i], f[i], i)).join("")}</fieldset>
-    <fieldset><legend>Sub members</legend>${[0, 1, 2].map((i) => slot("pt-b" + i, BACK_LBL[i], b[i], 3 + i)).join("")}</fieldset>
-    <fieldset><legend>Support</legend><div class="slot-row">
-      ${fld("pt-guest", "Guest support", guestSelectHTML(p))}
-      ${fld("pt-gce", "Guest's Craft Essence", inp("pt-gce", p.guestCe, "text", 'placeholder="Optional" autocomplete="off"'))}
-    </div></fieldset>
-    <div class="form-grid">${fld("pt-strategy", "Strategy", area("pt-strategy", p.strategy), "full")}</div>
-    <p class="form-error" id="pt-error" hidden></p>
-    <div class="form-actions">
-      <button class="btn primary" type="submit">${isNew ? "Add party" : "Save party"}</button>
-      <button class="btn ghost" type="button" data-action="cancel-party">Cancel</button>
-      <span class="spacer"></span>
-      ${isNew ? "" : `<button class="btn danger" type="button" data-action="ask-delete-party">Delete</button>`}
-    </div>
-    <div id="pt-confirm"></div>
-  </form>`;
-}
-
+// (0.66.0: a party is edited on its stage, ptEditHTML in 78-parties.js)
 async function submitParty() {
   const err = $("#pt-error");
   const base = S.partyEdit === "new" ? null : S.parties.find((x) => x.id === S.partyEdit);
@@ -9769,73 +9842,19 @@ async function submitParty() {
   toast("Party saved."); renderParties();
 }
 
-function memberCard(name, i, ce) {
-  const pos = POS[i], pc = i === 0 ? "lead" : i < 3 ? "start" : "sub";
-  const badge = `<span class="fc-pos ${pc}">${pos}</span>`;
-  if (!name) return `<div class="fc empty">${badge}<span class="fc-empty-t">Empty</span></div>`;
-  const s = S.servants.find((x) => x.name === name);
-  if (!s) return `<div class="fc missing"><span class="fc-in">${badge}<b>${esc(name)}</b><small>Not in your roster</small></span></div>`;
-  const r = clamp(num(s.rarity) || 0, 0, 5), metal = r >= 4 ? "gold" : r === 3 ? "silver" : "bronze";
-  const k = iconSlot(s), st = levelStatus(s);
-  const art = k ? `<img src="${esc(artSrc(artOf(s, k)))}" alt="" data-art="1" loading="lazy">` : (CLASS_LOGO[s.cls] ? `<img class="fc-biglogo" src="${CLASS_LOGO[s.cls]}" alt="">` : `<span class="fc-mono">${esc(ABBR[s.cls] || "—")}</span>`);
-  return `<button type="button" class="fc ${metal}" data-action="goto" data-id="${esc(s.id)}" title="Open ${esc(s.name)}" aria-label="${esc(pos)}: ${esc(s.name)}, level ${esc(s.level ?? "not set")}. Open details">
-    <span class="fc-in">
-      <span class="fc-art">${art}<span class="fc-name">${nmHTML(s)}</span></span>
-      <span class="fc-cls">${CLASS_LOGO[s.cls] ? `<img class="fc-logo" src="${CLASS_LOGO[s.cls]}" alt="">` : `<span class="fc-gem"><i><b>${esc(ABBR[s.cls] || "—")}</b></i></span>`}<small>${esc(s.cls || "")}</small></span>
-      ${badge}
-      <span class="fc-ce${ce ? "" : " none"}"><span>${ce ? esc(ce) : "No Craft Essence"}</span></span>
-      <span class="fc-stats">
-        <span class="fc-top"><span class="fc-lv${st && st.kind === "grail" ? " grail" : ""}"><small>Lv.</small>${esc(s.level ?? "—")}</span><span class="fc-stars" aria-label="${r} stars">${"★".repeat(r)}</span></span>
-        <span class="fc-k">HP</span><span class="fc-v">${fmt(total(s, "hp"))}</span>
-        <span class="fc-k">ATK</span><span class="fc-v">${fmt(total(s, "atk"))}</span>
-        <span class="fc-k">COST</span><span class="fc-v">${COST[r] != null ? COST[r] : "—"}</span>
-      </span>
-    </span>
-  </button>`;
-}
-function supportCard(p) {
-  const g = S.guests.find((x) => x.name === p.guest), own = S.servants.find((x) => x.name === p.guest);
-  const k = own ? iconSlot(own) : null;
-  return `<div class="fc support" role="group" aria-label="Support: ${esc(p.guest)}"><span class="fc-in">
-    ${k ? `<img class="fc-ghost" src="${esc(artSrc(artOf(own, k)))}" alt="" data-art="1" loading="lazy">` : ""}
-    <span class="fc-sup" aria-hidden="true">SUPPORT</span>
-    <span class="fc-gplate"><b>${esc(p.guest)}</b>${g && g.cls ? `<small>${esc(g.cls)}</small>` : ""}${p.guestCe ? `<small class="gce">${esc(p.guestCe)}</small>` : ""}</span>
-  </span></div>`;
-}
-
+// (0.66.0: a party's members are formation columns, ptViewHTML in 78-parties.js)
 function renderParties() {
   const el = $("#parties");
   if (S.dbState !== "ok") { el.innerHTML = ""; return; }
   if (!S.loaded.parties) { el.innerHTML = `<div class="skeleton" style="height:320px"></div>`; return; }
   let html = "";
-  if (S.partyEdit === "new") html += partyForm(null);
+  // (0.66.0: parties are stages, 78-parties.js)
+  if (S.partyEdit === "new") html += ptEditHTML(null);
   if (!S.parties.length && S.partyEdit !== "new") {
     el.innerHTML = `<div class="list-note"><h2>No parties yet</h2><p>Save teams you like to use: three starting members (one slot for the guest support) and three sub members.</p>${S.readOnly ? "" : `<button class="btn primary" data-action="add-party">Add a party</button>`}</div>`;
     return;
   }
-  html += S.parties.map((p) => {
-    if (S.partyEdit === p.id) return partyForm(p);
-    const byName = (n) => S.servants.find((s) => s.name === n);
-    const ce = Array.isArray(p.ce) ? p.ce : [];
-    const front = [0, 1, 2].map((i) => (p.front || [])[i] || "");
-    const gi = p.guest ? front.findIndex((n) => !n) : -1;
-    const start = front.map((n, i) => i === gi ? supportCard(p) : memberCard(n, i, ce[i]));
-    if (p.guest && gi < 0) start.push(supportCard(p));
-    const sub = [0, 1, 2].map((i) => memberCard((p.back || [])[i] || "", 3 + i, ce[3 + i]));
-    const own = front.concat(p.back || []).map(byName).filter(Boolean);
-    const sum = (k) => { const vals = own.map((s) => total(s, k)); return vals.some((v) => v != null) ? vals.reduce((a, v) => a + (v || 0), 0) : null; };
-    const cost = own.reduce((a, s) => a + (COST[clamp(num(s.rarity) || 0, 0, 5)] || 0), 0);
-    const gaps = own.some((s) => total(s, "atk") == null);
-    return `<article class="party">
-      <header><div><h3>${esc(p.name)}</h3>${p.bestFor ? `<p class="for">${esc(p.bestFor)}</p>` : ""}</div><div class="party-acts"><button class="btn sm ghost" type="button" data-action="party-img" data-id="${esc(p.id)}" title="Make a picture of this party to save or share">Share image</button>${S.readOnly ? "" : `<button class="btn sm" data-action="edit-party" data-id="${esc(p.id)}">Edit party</button>`}</div></header>
-      <div class="formation">
-        <section class="f-group start" aria-label="Starting members"><h4><b>Starting</b> Member</h4><div class="f-cards${start.length > 3 ? " four" : ""}">${start.join("")}</div></section>
-        <section class="f-group sub" aria-label="Sub members"><h4><b>Sub</b> Member</h4><div class="f-cards">${sub.join("")}</div></section>
-      </div>
-      <dl class="party-tot"><div><dt>Total ATK</dt><dd>${fmt(sum("atk"))}</dd></div><div><dt>Total HP</dt><dd>${fmt(sum("hp"))}</dd></div><div><dt>Servant cost</dt><dd>${cost}</dd></div>${gaps ? `<div><dt>&nbsp;</dt><dd class="muted" style="font-family:var(--f-body);font-weight:400;font-size:12.5px">Some stats not filled in</dd></div>` : ""}</dl>
-      ${p.strategy ? `<p class="strategy">${esc(p.strategy)}</p>` : ""}
-    </article>`;
-  }).join("");
+  html += S.parties.map((p) => S.partyEdit === p.id ? ptEditHTML(p) : ptViewHTML(p)).join("");
   el.innerHTML = html;
 }
 
@@ -11031,13 +11050,6 @@ function moveGuests() {
     }
     g.movedTo = s.id; scheduleWrite("guests", g);
   });
-}
-function guestSelectHTML(p) {
-  const g = wished().map((s) => s.name), o = owned().map((s) => s.name), cur = p.guest || "";
-  const extra = cur && !g.includes(cur) && !o.includes(cur) ? [cur] : [];
-  const op = (n) => `<option${n === cur ? " selected" : ""}>${esc(n)}</option>`;
-  const grp = (label, arr) => arr.length ? `<optgroup label="${label}">${arr.map(op).join("")}</optgroup>` : "";
-  return `<select id="pt-guest"><option value="">None</option>${grp("Guests", g.concat(extra))}${grp("A friend's copy of your servant", o)}</select>`;
 }
 
 cardMasks(); syncThemeBtn();
@@ -12852,7 +12864,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.65.0-beta";
+const APP_VER = "0.66.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -13015,6 +13027,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.66.0-beta", d: "2 Dec 2026", t: "Teams the game's way: the Support Setup and Parties", i: [
+    "<b>Support Setup</b> (NA and JP): a second half of the Parties page, Parties | Support Setup, laid out like the game's. Normal and Event, ten sets of each with a name, and a support for every class column: All, Saber to Berserker, and Extra. Press a column to choose its servant and its strip for a Craft Essence.",
+    "<b>Parties</b> are rebuilt in the Grand Graph's layout: each party is a stage with its starting members (the support in the empty slot) and sub members, each with their Saint Graph, class, stars, skills, NP, Craft Essence, level and deck. Editing a party is the same stage: press a column to choose who goes there, or its strip for a Craft Essence.",
+    "HP, ATK and a party's totals count the Craft Essences at their max level now, as the game's formation does.",
+    "<b>The Grand Graph is bigger:</b> wider columns with their Saint Graph, bigger Craft Essence strips and smaller HP and ATK. When the columns don't all fit, they scroll sideways inside it, with arrows at the ends.",
+    "Names, classes, levels, HP and ATK on these columns use M PLUS 1p, the free font closest to the one FGO uses.",
+    "<b>JP servants Atlas Academy hasn't translated yet</b> show the fandom wiki's English name in place of the Japanese one, in Past Chaldea and everywhere else, until Atlas has one."
+  ]},
   {v: "0.65.0-beta", d: "1 Dec 2026", t: "The Grand Graph, as the game shows it", i: [
     "<b>Grand Graph</b> opens on the game's own layout now: a blue sky and a column for each slot, with its Grand emblem over it. A crowned column shows their formation picture, their class, skills and NP, their three Craft Essences, their level and deck, and their HP and ATK as a Grand Servant.",
     "An empty slot shows its Grand card, faint, with the slot's name. Pick any column to crown someone or change who it is.",
@@ -17886,7 +17906,7 @@ function spkRender(full) {
     spk.innerHTML = `<div class="cep-veil" data-spk-close></div><div class="cep-panel spk-panel">
       <header class="cep-head"><h2 id="spk-t">${esc(SPK.title)}</h2><button type="button" class="cep-x" data-spk-close aria-label="Close">×</button></header>
       <div class="cep-tools"><input type="search" class="field-input" data-spk-q placeholder="Search: Castoria, Skadi, Waver…" value="${esc(SPK.q)}" aria-label="Search servants" autocomplete="off">
-        ${SPK.cur ? `<button type="button" class="btn ghost sm" data-spk="">No support</button>` : ""}
+        ${SPK.cur ? `<button type="button" class="btn ghost sm" data-spk="">${esc(SPK.none || "No support")}</button>` : ""}
         <div class="cep-rs spk-cls" role="group" aria-label="Class"><button type="button" class="chip" data-spk-c="" aria-pressed="${!SPK.c}">All</button>${SPK_CLASSES.map((c) => `<button type="button" class="chip spk-c" data-spk-c="${esc(c)}" aria-pressed="${SPK.c === c}" title="${esc(c)}">${CLASS_LOGO[c] ? `<img src="${CLASS_LOGO[c]}" alt="${esc(c)}">` : esc(c)}</button>`).join("")}</div></div>
       <div class="cep-body spk-body">${spkBody()}</div></div>`;
   } else {
@@ -17894,8 +17914,9 @@ function spkRender(full) {
     spk.querySelectorAll("[data-spk-c]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.spkC === SPK.c)));
   }
 }
-function openSpk(title, cur, cb, list) {
-  SPK.title = title; SPK.cur = cur || ""; SPK.cb = cb; SPK.n = 72; SPK.q = ""; SPK.c = ""; SPK.back = document.activeElement; SPK.list = list || null;
+// (0.66.0: none, the label of the button that empties the slot, for the Support Setup and Parties)
+function openSpk(title, cur, cb, list, none) {
+  SPK.title = title; SPK.cur = cur || ""; SPK.cb = cb; SPK.none = none || ""; SPK.n = 72; SPK.q = ""; SPK.c = ""; SPK.back = document.activeElement; SPK.list = list || null;
   spkRender(true); spk.hidden = false; document.documentElement.classList.add("cep-open");
   const q = spk.querySelector("[data-spk-q]"); if (q) q.focus({preventScroll: true});
 }
@@ -28618,7 +28639,9 @@ window.__fgiGrand.look = () => {
      b is the NP charge unless it says otherwise, as the calculators had it since 0.63.0), so the roster is never touched.
    - The HP and ATK: base and Fou, +1,000 as a Grand Servant, and the Craft Essences at their max level (the page has
      no Craft Essence levels; favourite Craft Essences count them the same way).
-   Nothing in it moves on its own: the sky and its light are drawn once, and only the column you pick lifts a little. */
+   Nothing in it moves on its own: the sky and its light are drawn once, and only the column you pick lifts a little.
+   0.66.0: the columns are 76-formation.js's (shared with the Support Setup and Parties): bigger, with their Saint Graph
+   (the game's formation figure where they have none), smaller HP and ATK, and arrows when they don't all fit. */
 const GS_CE = [
   {k: "a", n: "Craft Essence", short: "Craft Essence", hint: "Any but a Bond Craft Essence"},
   {k: "b", n: "Bond Craft Essence", short: "Bond CE", hint: "Their own, from Bond 10"},
@@ -28658,62 +28681,33 @@ function gsEmbHTML(cls, cl, src0) {
 }
 const gsSlotEmbHTML = (g, cl) => g.cls.length === 1 ? gsEmbHTML(g.cls[0], cl) : gsEmbHTML("Shielder", cl, ggFile("icon-extra"));
 // their formation picture: the game's tall one for their icon's stage or costume, else their stage picture
-function gsFig(s) {
-  const a = atlasOf(s), st = a && a.id ? iconStage(s, a) : null, k = iconSlot(s), art = k ? artSrc(artOf(s, k)) : "";
-  const fig = st ? aimg(atlasIcon(a, "formation", st)) : "";
-  return {src: fig || art, fb: fig ? art : ""};
-}
-function gsDeck(s) {
-  let d = deckOf(s).filter(Boolean);
-  if (d.length < 5) { const a = atlasOf(s); if (a && typeof a.d === "string" && a.d.length === 5) d = a.d.split("").map((c) => CARD_OF[c]).filter(Boolean); }
-  return d.length === 5 ? d : [];
-}
-const gsSk = (s) => [0, 1, 2].map((i) => { const v = (s.skills || [])[i]; return typeof v === "number" ? v : "–"; }).join("/");
-const gsUp = (s) => String(s || "").toUpperCase();
+// (their picture, deck and skills: 76-formation.js since 0.66.0)
+const gsSk = (s) => fmSk(s);
 
 /* ---------- the columns ---------- */
 function gsCeBtnHTML(g, s, x) {
-  const ro = S.readOnly, nm = esc(ggName(g));
+  const nm = ggName(g);
   let c = null, note = "";
   if (x.k === "b") {
     c = gsBondOn(g, s);
     if (c && gsBondMode(g) === "np") note = `<span class="gs-np">NP 50%</span>`;
   } else c = gsCeAt(g, x.k);
   const lab = c ? `${nm}'s ${x.n}: ${c.n}${x.k === "b" && gsBondMode(g) === "np" ? ", for a 50% NP charge" : ""}. Change` : `${nm}'s ${x.n}: none. Choose one`;
-  return `<button type="button" class="gs-ce${c ? "" : " none"}" data-action="gs-ce" data-g="${g.id}" data-k="${x.k}"${ro ? " disabled" : ""} aria-label="${esc(lab)}" title="${esc(c ? c.n : x.n)}">
-    ${c ? `<img src="${esc(ceFace(c))}" alt="" loading="lazy" decoding="async" draggable="false">${note}` : `<span>${esc(x.short)}</span>`}</button>`;
+  return fmCeHTML(c, {act: `data-action="gs-ce" data-g="${g.id}" data-k="${x.k}"`, disabled: S.readOnly, label: lab, empty: x.short, note: note});
 }
+// (0.66.0: the columns are 76-formation.js's, in the Grand Graph's blue)
 function gsColHTML(g) {
-  const s = ggWho(g), pick = GGU.pick === g.id, nm = ggName(g);
-  if (!s) {
-    const card = ggCard(g);
-    return `<li class="gg-slot gs-col gs-empty${pick ? " picking" : ""}">
-      <span class="gs-top" aria-hidden="true">${gsSlotEmbHTML(g, "gs-emb")}</span>
-      <div class="gs-card"><button type="button" class="gs-main" data-action="gg-pick" data-g="${g.id}" aria-pressed="${pick}" aria-label="${esc(nm)}: no one yet. Choose">
-        ${card ? `<img class="gs-ghost" src="${esc(card)}" alt="" loading="lazy" draggable="false">` : ""}
-        <span class="gs-void">${gsSlotEmbHTML(g, "gs-vemb")}<b>${esc(nm).replace(/ (\d)$/, "&nbsp;$1")}</b><small>${S.readOnly ? "No one yet" : "Choose"}</small></span></button></div></li>`;
-  }
-  const f = gsFig(s), st = gsStats(g, s), deck = gsDeck(s), np = num(s.npLevel);
-  return `<li class="gg-slot gs-col on${pick ? " picking" : ""}">
-    <span class="gs-top" aria-hidden="true">${gsSlotEmbHTML(g, "gs-emb")}</span>
-    <div class="gs-card">
-      <button type="button" class="gs-main" data-action="gg-pick" data-g="${g.id}" aria-pressed="${pick}" aria-label="${esc(nm)}: ${esc(s.name)}, Lv ${esc(String(num(s.level) || "?"))}">
-        <span class="gs-figbox">${f.src ? `<img class="gs-fig" src="${esc(f.src)}"${f.fb ? ` data-fb="${esc(f.fb)}"` : ""} alt="" loading="lazy" draggable="false">` : ""}<span class="gs-logo" aria-hidden="true">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}</span></span>
-        <span class="gs-badge">${gsEmbHTML(s.cls, "gs-bemb")}<b>${esc(gsUp(s.cls))}</b></span>
-        <span class="gs-nm">${esc(s.name)}</span>
-        <span class="gs-sk"><span title="Skills">${esc(gsSk(s))}</span>${np ? `<span title="Noble Phantasm level">NP${np}</span>` : ""}</span>
-      </button>
-      <div class="gs-ces">${GS_CE.map((x) => gsCeBtnHTML(g, s, x)).join("")}</div>
-      <p class="gs-lv"><span>Lv <b>${esc(String(num(s.level) || "?"))}</b></span>${deck.length ? `<span class="gs-deck" title="${esc(deck.join(", "))}">${deck.map((c) => `<i class="${c[0].toLowerCase()}"></i>`).join("")}</span>` : ""}</p>
-      <p class="gs-st"><span>HP</span><b>${st.hp == null ? "–" : fmt(st.hp)}</b></p>
-      <p class="gs-st"><span>ATK</span><b>${st.atk == null ? "–" : fmt(st.atk)}</b></p>
-    </div></li>`;
+  const s = ggWho(g), pick = GGU.pick === g.id, nm = ggName(g), top = gsSlotEmbHTML(g, "gs-emb");
+  if (!s) return fmColHTML({li: "gg-slot", metal: "grand", top: top, picking: pick, pressed: pick, main: `data-action="gg-pick" data-g="${g.id}"`, label: `${nm}: no one yet. Choose`,
+    empty: {ghost: ggCard(g), emb: gsSlotEmbHTML(g, "gs-vemb"), t: esc(nm).replace(/ (\d)$/, "&nbsp;$1"), sub: S.readOnly ? "No one yet" : "Choose"}});
+  const st = gsStats(g, s);
+  return fmColHTML({s: s, li: "gg-slot", metal: "grand", top: top, picking: pick, pressed: pick, main: `data-action="gg-pick" data-g="${g.id}"`,
+    label: `${nm}: ${s.name}, Lv ${num(s.level) || "?"}`, emb: gsEmbHTML(s.cls, "gs-bemb"), ces: GS_CE.map((x) => gsCeBtnHTML(g, s, x)).join(""), hp: st.hp, atk: st.atk});
 }
 function gsStageHTML() {
   const crowned = GG.filter((g) => ggWho(g)).length;
-  return `<div class="gs" role="group" aria-label="The Grand Graph: ${crowned} of ${GG.length} crowned">
-    <div class="gs-head"><p class="gs-count">${GG_CROWN}<span><b>${crowned}</b> / ${GG.length}</span></p><p class="gs-title" aria-hidden="true"><span lang="ja">冠位編成</span><span>Grand Graph</span></p></div>
-    <div class="gs-panel"><ul class="gs-cols">${GG.map(gsColHTML).join("")}</ul></div></div>`;
+  return fmStageHTML({cls: "gs-grand", label: `The Grand Graph: ${crowned} of ${GG.length} crowned`, cols: GG.map(gsColHTML),
+    head: `<p class="gs-count">${GG_CROWN}<span><b>${crowned}</b> / ${GG.length}</span></p><p class="gs-title" aria-hidden="true"><span lang="ja">冠位編成</span><span>Grand Graph</span></p>`});
 }
 
 /* ---------- the slot you picked ---------- */
@@ -28786,18 +28780,548 @@ document.addEventListener("click", (e) => {
     toast(v === "np" ? `The ${ggName(g)} starts Grand battles with a 50% NP charge.` : v === "fx" ? `The ${ggName(g)}'s Bond Craft Essence gives its effect.` : `No Bond Craft Essence on the ${ggName(g)}.`);
   }
 });
-// a formation picture the game hasn't got: their stage picture, then the class's emblem
-document.addEventListener("error", (e) => {
-  const t = e.target; if (!t || t.tagName !== "IMG" || !t.classList.contains("gs-fig")) return;
-  const fb = t.dataset.fb; delete t.dataset.fb;
-  if (fb) { t.src = fb; return; }
-  t.remove();
-}, true);
-
 // for the tests
 window.__fgiGrand.stage = () => GG.map((g) => { const s = ggWho(g), st = s ? gsStats(g, s) : null, bc = s && gsBondCe(s);
   return {id: g.id, who: s ? s.id : null, cls: g.cls, ce: Object.assign({}, gsCe(g)), a: (gsCeAt(g, "a") || {}).no || null, c: (gsCeAt(g, "c") || {}).no || null,
     bond: bc ? bc.no : null, bondOn: !!(s && gsBondOn(g, s)), np: gsNpCharge(g), hp: st ? st.hp : null, atk: st ? st.atk : null}; });
+/* ================= 0.66.0: formation columns, the way the game lays out a team =================
+   0.65.0's Grand Graph columns, made into one kit for the three places that show a team the game's way: the Grand
+   Graph (75-grand-stage.js), the Support Setup (77-support-setup.js) and Parties (78-parties.js). Noyr (2 Dec): make
+   the Grand Graph bigger, use the same layout for the Support Setup and Parties, and "make the HP and ATK smaller to
+   better accommodate the CE's and to enlarge the saint graph images".
+   - A column is the game's frame (blue for the Grand Graph, the servant's metal elsewhere: gold for ★4–5, silver for
+     ★3, bronze below) around their Saint Graph picture, their class emblem and name in the corner, their stars, their
+     name, skills and NP, their Craft Essence strips, then a small line for Lv and deck and one for HP and ATK.
+   - The picture is their Saint Graph (the stage or costume their icon follows, their own picture first), cropped to
+     the top: it's 512 px wide, so it stays sharp in a wide column. The game's narrow formation figure fills in where
+     they have none.
+   - The columns are wider than 0.65.0's and share the width when they fit; when they don't, they scroll sideways
+     inside the stage (never the page), with arrows at the ends for a mouse.
+   - Names, classes, levels, HP and ATK use M PLUS 1p (Google Fonts, loaded once, when a stage is first shown), the
+     free font closest to FGO's New Rodin; the page's own font stands in until it's there, or offline.
+   Nothing in it moves on its own: a picked column lifts a little, and the arrows scroll when pressed. */
+const FM_FONT_URL = "https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&display=swap";
+let fmFontAsked = false;
+function fmFont() {
+  if (fmFontAsked) return; fmFontAsked = true;
+  try { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = FM_FONT_URL; l.dataset.fm = "1"; document.head.appendChild(l); } catch (e) {}
+}
+const FM_ARROW = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
+const fmMetal = (s) => { const r = clamp(num(s && s.rarity) || 0, 0, 5); return r >= 4 ? "gold" : r === 3 ? "silver" : "bronze"; };
+// their Saint Graph, else the game's formation figure
+function fmArt(s) {
+  if (!s) return {src: "", fb: "", k: ""};
+  const k = iconSlot(s), art = k ? artSrc(artOf(s, k)) : "";
+  const a = atlasOf(s), st = a && a.id ? iconStage(s, a) : null, fig = st ? aimg(atlasIcon(a, "formation", st)) : "";
+  return art ? {src: art, fb: fig, k: "sg"} : fig ? {src: fig, fb: "", k: "fig"} : {src: "", fb: "", k: ""};
+}
+function fmDeck(s) {
+  let d = deckOf(s).filter(Boolean);
+  if (d.length < 5) { const a = atlasOf(s); if (a && typeof a.d === "string" && a.d.length === 5) d = a.d.split("").map((c) => CARD_OF[c]).filter(Boolean); }
+  return d.length === 5 ? d : [];
+}
+const fmSk = (s) => [0, 1, 2].map((i) => { const v = (s.skills || [])[i]; return typeof v === "number" ? v : "–"; }).join("/");
+const fmLogo = (cls, cl) => CLASS_LOGO[cls] ? `<img class="${cl}" src="${CLASS_LOGO[cls]}" alt="" draggable="false">` : `<i class="${cl} gg-ex">${GG_CROWN}</i>`;
+
+/* One column.
+   o.s       the servant, or nothing for an empty slot
+   o.metal   "grand", "gold", "silver" or "bronze" (by default their rarity's)
+   o.top     what sits over the column (an emblem, a position)
+   o.main    the main button's attributes (data-action and the rest) and o.label its accessible name
+   o.pressed true or false for a column that can be picked (aria-pressed), o.picking to lift it
+   o.emb     their class emblem (by default the class's gold one), o.pos a ribbon ({t, k})
+   o.ces     the Craft Essence strips (HTML), o.hp / o.atk the numbers (null shows a dash)
+   o.empty   {ghost: a picture behind, emb, t: title, sub} for an empty slot
+   o.li      more classes for the column; o.after more HTML at its foot */
+function fmColHTML(o) {
+  const s = o.s, pr = o.pressed == null ? "" : ` aria-pressed="${!!o.pressed}"`, li = (o.li || "") + (o.picking ? " picking" : "");
+  if (!s) {
+    const e = o.empty || {};
+    return `<li class="gs-col gs-empty ${li}">
+      <span class="gs-top" aria-hidden="true">${o.top || ""}</span>
+      <div class="gs-card m-${o.metal || "grand"}"><button type="button" class="gs-main" ${o.main || ""}${pr} aria-label="${esc(o.label || "")}"${o.disabled ? " disabled" : ""}>
+        ${e.ghost ? `<img class="gs-ghost" src="${esc(e.ghost)}" alt="" loading="lazy" draggable="false">` : ""}
+        ${o.pos ? `<span class="gs-pos ${o.pos.k || ""}">${esc(o.pos.t)}</span>` : ""}
+        <span class="gs-void">${e.emb || ""}${e.t ? `<b>${e.t}</b>` : ""}${e.sub ? `<small>${esc(e.sub)}</small>` : ""}</span></button>${o.after || ""}</div></li>`;
+  }
+  const f = fmArt(s), deck = fmDeck(s), np = num(s.npLevel), lv = num(s.level), r = clamp(num(s.rarity) || 0, 0, 5);
+  return `<li class="gs-col on ${li}">
+    <span class="gs-top" aria-hidden="true">${o.top || ""}</span>
+    <div class="gs-card m-${o.metal || fmMetal(s)}">
+      <button type="button" class="gs-main" ${o.main || ""}${pr} aria-label="${esc(o.label || s.name)}"${o.disabled ? " disabled" : ""}>
+        <span class="gs-figbox">${f.src ? `<img class="gs-fig ${f.k}" src="${esc(f.src)}"${f.fb ? ` data-fb="${esc(f.fb)}"` : ""} alt="" loading="lazy" draggable="false">` : ""}<span class="gs-logo" aria-hidden="true">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}</span></span>
+        <span class="gs-badge">${o.emb || fmLogo(s.cls, "gs-bemb")}<b>${esc(String(s.cls || "").toUpperCase())}</b></span>
+        ${r ? `<span class="gs-stars" aria-hidden="true">${"★".repeat(r)}</span>` : ""}
+        ${o.pos ? `<span class="gs-pos ${o.pos.k || ""}">${esc(o.pos.t)}</span>` : ""}
+        <span class="gs-nm">${nmHTML(s)}</span>
+        <span class="gs-sk"><span title="Skills">${esc(fmSk(s))}</span>${np ? `<span title="Noble Phantasm level">NP${np}</span>` : ""}</span>
+      </button>
+      ${o.ces ? `<div class="gs-ces">${o.ces}</div>` : ""}
+      <p class="gs-lv"><span>Lv <b>${esc(String(lv || "?"))}</b></span>${deck.length ? `<span class="gs-deck" title="${esc(deck.join(", "))}">${deck.map((c) => `<i class="${c[0].toLowerCase()}"></i>`).join("")}</span>` : ""}</p>
+      <p class="gs-st"><span><i>HP</i>${o.hp == null ? "–" : fmt(o.hp)}</span><span><i>ATK</i>${o.atk == null ? "–" : fmt(o.atk)}</span></p>${o.after || ""}
+    </div></li>`;
+}
+// one Craft Essence strip: a button when it can be changed, a plain strip otherwise
+function fmCeHTML(c, o) {
+  o = o || {};
+  const inner = c ? `<img src="${esc(ceFace(c))}" alt="" loading="lazy" decoding="async" draggable="false">${o.note || ""}` : `<span>${esc(o.empty || "Craft Essence")}</span>`;
+  const t = c ? c.n + (c.hp || c.atk ? " · " + ceStatsText(c) : "") : o.empty || "";
+  if (!o.act) return `<span class="gs-ce${c ? "" : " none"}" title="${esc(t)}">${inner}</span>`;
+  return `<button type="button" class="gs-ce${c ? "" : " none"}" ${o.act}${o.disabled ? " disabled" : ""} aria-label="${esc(o.label || t)}" title="${esc(t)}">${inner}</button>`;
+}
+// the stage: o.cls (gs-grand, gs-sup, gs-party), o.label, o.head (HTML in the head), o.cols (columns' HTML), o.below
+function fmStageHTML(o) {
+  fmFont();
+  return `<div class="gs ${o.cls || ""}" role="group" aria-label="${esc(o.label || "")}">
+    ${o.head ? `<div class="gs-head">${o.head}</div>` : ""}
+    <div class="gs-panel"><div class="gs-rail">
+      <button type="button" class="gs-arrow prev" data-gs-scroll="-1" aria-label="Scroll back" hidden>${FM_ARROW}</button>
+      <ul class="gs-cols">${o.cols.join("")}</ul>
+      <button type="button" class="gs-arrow next" data-gs-scroll="1" aria-label="Scroll on" hidden>${FM_ARROW}</button>
+    </div>${o.below || ""}</div></div>`;
+}
+// the arrows show when the columns don't fit, and each is off at its end
+function fmArrows(root) {
+  (root || document).querySelectorAll(".gs-cols").forEach((ul) => {
+    const rail = ul.parentElement, over = ul.scrollWidth > ul.clientWidth + 2;
+    rail.classList.toggle("over", over);
+    rail.querySelectorAll(".gs-arrow").forEach((b) => {
+      b.hidden = !over;
+      if (over) b.disabled = b.classList.contains("prev") ? ul.scrollLeft <= 2 : ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 2;
+    });
+  });
+}
+let fmArrowT = 0;
+const fmArrowsSoon = () => { cancelAnimationFrame(fmArrowT); fmArrowT = requestAnimationFrame(() => fmArrows()); };
+window.addEventListener("resize", fmArrowsSoon);
+document.addEventListener("scroll", (e) => { if (e.target && e.target.classList && e.target.classList.contains("gs-cols")) fmArrows(e.target.parentElement.parentElement); }, true);
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-gs-scroll]"); if (!b) return;
+  const ul = b.parentElement.querySelector(".gs-cols"); if (!ul) return;
+  const col = ul.querySelector(".gs-col"), step = col ? col.getBoundingClientRect().width + 8 : 160;
+  ul.scrollBy({left: (num(b.dataset.gsScroll) || 1) * step * Math.max(1, Math.floor(ul.clientWidth / step) - 1), behavior: RM.matches ? "auto" : "smooth"});
+});
+// a picture that can't be loaded: the formation figure, then the class's emblem
+document.addEventListener("error", (e) => {
+  const t = e.target; if (!t || t.tagName !== "IMG" || !t.classList.contains("gs-fig")) return;
+  const fb = t.dataset.fb; delete t.dataset.fb;
+  if (fb) { t.src = fb; t.classList.remove("sg"); t.classList.add("fig"); return; }
+  t.remove();
+}, true);
+// the stages are drawn by these; their arrows are set after each
+["csRender", "renderParties"].forEach((n) => {
+  try {
+    const f = n === "csRender" ? csRender : renderParties;
+    const w = function () { const r = f.apply(this, arguments); fmArrowsSoon(); return r; };
+    if (n === "csRender") csRender = w; else renderParties = w;
+  } catch (e) {}
+});
+/* ================= 0.66.0: the Support Setup, as the game lays it out =================
+   Noyr (2 Dec), with a screenshot of the game's Support Setup: "I also want to bring the Support Set for JP and NA
+   with the same setup like this." The Parties page gets a second half, Parties | Support Setup, like Class Score's
+   Class Score | Grand Graph.
+   - As in the game: Normal and Event supports, ten sets of each (Support Set I to X, each with a name), and in each a
+     support for every class column: All (any class), Saber to Berserker, and Extra (Shielder, Ruler, Alter Ego,
+     Avenger, Moon Cancer, Foreigner, Pretender, Beast, UnBeast). A support is one of your servants and one Craft
+     Essence (any but another servant's Bond Craft Essence).
+   - The columns are 76-formation.js's in the servant's metal. Pressing one opens the servant picker with the class's
+     servants (and "No support"); pressing its Craft Essence opens the Craft Essence picker. HP and ATK count the Craft
+     Essence at its max level, as the game shows a support's.
+   - Kept per Chaldea under its own key, SUP_KEY ({k: "normal" | "event", i: {normal, event}, sets: {normal: [...],
+     event: [...]}}, each set {n: name, s: {column: {id, ce}}}), and synced with the rest of the page ("support").
+     The roster is never touched; a servant who leaves it leaves their column empty.
+   - Looking at a friend's roster, the Support Setup is yours only, so it says so. */
+const SUP_KEY = "spirit-origin-list:v1:support";
+const SUP_N = 10, SUP_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+const SUP_EXTRA = ["Shielder", "Ruler", "Alter Ego", "Avenger", "Moon Cancer", "Foreigner", "Pretender", "Beast", "UnBeast"];
+const SUP_COLS = [{k: "all", t: "All", cls: null, logo: "data:image/webp;base64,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"}]
+  .concat(["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker"].map((c) => ({k: c.toLowerCase(), t: c, cls: [c]})))
+  .concat([{k: "extra", t: "Extra", cls: SUP_EXTRA, logo: "data:image/webp;base64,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"}]);
+const SUP_BY = new Map(SUP_COLS.map((x) => [x.k, x]));
+const SUP_MODE_KEY = "spirit-origin-list:v1:partymode";
+let supRaw = null, supObj = {};
+function supState() {
+  const r = lsGet(SUP_KEY);
+  if (r !== supRaw) {
+    supRaw = r;
+    try { const v = JSON.parse(r || "{}"); supObj = v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { supObj = {}; }
+  }
+  const o = supObj;
+  if (o.k !== "event") o.k = "normal";
+  if (!o.i || typeof o.i !== "object") o.i = {};
+  if (!o.sets || typeof o.sets !== "object" || Array.isArray(o.sets)) o.sets = {};
+  ["normal", "event"].forEach((k) => { if (!Array.isArray(o.sets[k])) o.sets[k] = []; o.i[k] = clamp(num(o.i[k]) || 0, 0, SUP_N - 1); });
+  return o;
+}
+const supSave = () => { supRaw = JSON.stringify(supObj); lsSet(SUP_KEY, supRaw); };
+if (typeof EXTRA_KEYS !== "undefined") { EXTRA_KEYS.support = SUP_KEY; EXTRA_BY_KEY.set(SUP_KEY, "support"); }
+function supSet(make) {
+  const st = supState(), k = st.k, i = st.i[k], list = st.sets[k];
+  let set = list[i] && typeof list[i] === "object" ? list[i] : null;
+  if (!set && make) { while (list.length <= i) list.push(null); set = list[i] = {}; }
+  if (set && (!set.s || typeof set.s !== "object" || Array.isArray(set.s))) set.s = {};
+  return set;
+}
+// a column's support: a servant still on the roster, of a class the column takes
+function supWho(x) {
+  const set = supSet(false), o = set && set.s[x.k]; if (!o || !o.id) return null;
+  const s = S.servants.find((v) => v.id === o.id && !v.wish);
+  return s && (!x.cls || x.cls.includes(s.cls)) ? s : null;
+}
+function supCe(x, s) {
+  const set = supSet(false), o = set && set.s[x.k], c = o ? CE_BY_NO.get(num(o.ce)) : null;
+  return c && supCeOk(c, s) ? c : null;
+}
+// any Craft Essence but another servant's Bond one
+function supCeOk(c, s) { if (c.f !== "B") return true; const a = s && atlasOf(s); return !!(a && a.no === c.b); }
+function supStats(x, s) {
+  const c = supCe(x, s), add = (k) => (c && c[k] && c[k][1]) || 0;
+  const one = (k) => { const b = total(s, k); return b == null ? null : b + add(k); };
+  return {hp: one("hp"), atk: one("atk")};
+}
+const supMode = () => { try { return localStorage.getItem(SUP_MODE_KEY) === "support"; } catch (e) { return false; } };
+const supName = (st) => { st = st || supState(); const set = st.sets[st.k][st.i[st.k]]; return set && set.n ? String(set.n) : ""; };
+
+/* ---------- the page ---------- */
+function supColHTML(x) {
+  const s = supWho(x), ro = S.readOnly || FV.on, logo = x.logo || CLASS_LOGO[x.t] || "", top = logo ? `<img class="gs-emb sup-emb" src="${logo}" alt="" draggable="false">` : "";
+  const lab = `${x.t} support`;
+  if (!s) return fmColHTML({li: "sup-col", metal: "gold", top: top, main: `data-action="sup-pick" data-k="${x.k}"`, disabled: ro, label: `${lab}: none. ${ro ? "" : "Choose one"}`,
+    empty: {emb: logo ? `<img class="gs-vemb" src="${logo}" alt="">` : "", t: esc(x.t), sub: ro ? "Empty" : "Choose"}});
+  const c = supCe(x, s), st = supStats(x, s);
+  return fmColHTML({s: s, li: "sup-col", top: top, main: `data-action="sup-pick" data-k="${x.k}"`, label: `${lab}: ${s.name}, Lv ${num(s.level) || "?"}${ro ? "" : ". Change"}`,
+    ces: fmCeHTML(c, ro ? {empty: "No Craft Essence"} : {act: `data-action="sup-ce" data-k="${x.k}"`, empty: "Craft Essence", label: c ? `${x.t} support's Craft Essence: ${c.n}. Change` : `Choose a Craft Essence for the ${x.t} support`})
+      + (c && !ro ? `<button type="button" class="gs-cex" data-action="sup-ce-x" data-k="${x.k}" aria-label="Take ${esc(c.n)} off the ${esc(x.t)} support" title="Take it off">×</button>` : ""),
+    hp: st.hp, atk: st.atk});
+}
+function supHTML() {
+  if (FV.on) return `<div class="list-note"><h2>Your Support Setup</h2><p>The Support Setup is kept for your own roster. Go back to yours to see it.</p></div>`;
+  const st = supState(), k = st.k, i = st.i[k], ro = S.readOnly, nm = supName(st), filled = SUP_COLS.filter((x) => supWho(x)).length;
+  const dots = SUP_ROMAN.map((r, j) => { const has = (st.sets[k][j] && Object.keys((st.sets[k][j] || {}).s || {}).length) ? " has" : "";
+    return `<button type="button" class="sup-dot${j === i ? " on" : ""}${has}" data-action="sup-set" data-i="${j}" aria-label="Support Set ${r}" aria-pressed="${j === i}"></button>`; }).join("");
+  const head = `<div class="sup-nav">
+      <button type="button" class="sup-step" data-action="sup-set" data-i="${(i + SUP_N - 1) % SUP_N}" aria-label="Support Set ${SUP_ROMAN[(i + SUP_N - 1) % SUP_N]}">${FM_ARROW}</button>
+      <p class="sup-which"><b>Support Set ${SUP_ROMAN[i]}</b><span class="sup-dots" role="group" aria-label="Support sets">${dots}</span></p>
+      <button type="button" class="sup-step next" data-action="sup-set" data-i="${(i + 1) % SUP_N}" aria-label="Support Set ${SUP_ROMAN[(i + 1) % SUP_N]}">${FM_ARROW}</button></div>
+    <label class="sup-name"><span class="vh">Name of Support Set ${SUP_ROMAN[i]}</span><input type="text" data-sup-name maxlength="40" value="${esc(nm)}" placeholder="Name this set"${ro ? " disabled" : ""} autocomplete="off"></label>
+    <div class="seg sup-kind" role="group" aria-label="Normal or Event supports"><button type="button" data-action="sup-kind" data-v="normal" aria-pressed="${k === "normal"}">Normal</button><button type="button" data-action="sup-kind" data-v="event" aria-pressed="${k === "event"}">Event</button></div>
+    <p class="gs-title" aria-hidden="true"><span lang="ja">サポート編成</span><span>Support Setup</span></p>`;
+  return fmStageHTML({cls: "gs-sup", label: `Support Set ${SUP_ROMAN[i]}${nm ? ", " + nm : ""} (${k === "event" ? "Event" : "Normal"}): ${filled} of ${SUP_COLS.length} set`, head: head, cols: SUP_COLS.map(supColHTML)})
+    + `<p class="sup-note">Support Servants and Craft Essences can be set for each class, as in the game: <b>All</b> takes any class, <b>Extra</b> takes Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast and UnBeast. ${ro ? "" : "Press a column to choose its servant, and its strip to choose a Craft Essence."} HP and ATK count the Craft Essence at its max level.</p>`;
+}
+function ptModeHTML() {
+  const sup = supMode();
+  return `<div class="seg pt-mode" role="group" aria-label="Parties or Support Setup"><button type="button" data-action="pt-mode" data-v="parties" aria-pressed="${!sup}">Parties</button><button type="button" data-action="pt-mode" data-v="support" aria-pressed="${sup}">Support Setup</button></div>`;
+}
+const renderParties77 = renderParties;
+renderParties = function () {
+  const view = document.getElementById("view-parties"), el = $("#parties"), sup = supMode();
+  if (view) view.classList.toggle("sup-on", sup);
+  if (sup && el && S.dbState === "ok") {
+    el.innerHTML = ptModeHTML() + supHTML();
+    const dna = document.getElementById("dna"); if (dna) dna.innerHTML = "";
+    fmArrowsSoon();
+    return;
+  }
+  const r = renderParties77.apply(this, arguments);
+  if (el && S.dbState === "ok" && !el.querySelector(".pt-mode")) el.insertAdjacentHTML("afterbegin", ptModeHTML());
+  return r;
+};
+
+/* ---------- choosing ---------- */
+function supRedraw(msg) { renderParties(); if (msg) toast(msg); }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest('[data-action^="sup-"], [data-action="pt-mode"]'); if (!t) return;
+  const act = t.dataset.action;
+  if (act === "pt-mode") { try { localStorage.setItem(SUP_MODE_KEY, t.dataset.v === "support" ? "support" : "parties"); } catch (err) {} renderParties(); return; }
+  if (FV.on) return;
+  const st = supState();
+  if (act === "sup-kind") { st.k = t.dataset.v === "event" ? "event" : "normal"; supSave(); supRedraw(); return; }
+  if (act === "sup-set") { st.i[st.k] = clamp(num(t.dataset.i) || 0, 0, SUP_N - 1); supSave(); supRedraw(); return; }
+  if (S.readOnly) return;
+  const x = SUP_BY.get(t.dataset.k); if (!x) return;
+  const setNo = SUP_ROMAN[st.i[st.k]], cur = supWho(x);
+  if (act === "sup-pick") {
+    const list = owned().filter((s) => !x.cls || x.cls.includes(s.cls)).sort((a, b) => (num(b.level) || 0) - (num(a.level) || 0) || String(a.name).localeCompare(String(b.name)))
+      .map((s) => ({key: "r:" + s.id, n: s.name, a: atlasOf(s), s: s, g: x.cls && x.cls.length === 1 ? "Your " + x.t + "s" : "Your servants", m: "Lv " + (num(s.level) || "?")}));
+    if (!list.length) { toast(`No ${x.cls ? x.cls.join(" or ") : ""} servant on your roster yet.`); return; }
+    openSpk(`${x.t} support, Support Set ${setNo}`, cur ? "r:" + cur.id : "", (key) => {
+      const set = supSet(true), was = set.s[x.k];
+      if (!key) { if (!was) return; delete set.s[x.k]; supSave(); supRedraw(`No ${x.t} support in Support Set ${setNo} now.`); return; }
+      const id = key.slice(2), s = S.servants.find((v) => v.id === id); if (!s) return;
+      const o = Object.assign({}, was || {}, {id: id});
+      const c = CE_BY_NO.get(num(o.ce)); if (c && !supCeOk(c, s)) delete o.ce;
+      set.s[x.k] = o; supSave(); supRedraw(`${s.name} is the ${x.t} support in Support Set ${setNo}.`);
+    }, list);
+    return;
+  }
+  if (act === "sup-ce" && cur) {
+    CEP.only = (c) => supCeOk(c, cur); CEP.r = "";
+    openCep(`Craft Essence for ${cur.name} (${x.t} support)`, (c) => {
+      if (!c || !supCeOk(c, cur)) return;
+      const set = supSet(true); set.s[x.k] = Object.assign({}, set.s[x.k] || {id: cur.id}, {ce: c.no}); supSave(); supRedraw(`${c.n} is on ${cur.name}.`);
+    });
+    return;
+  }
+  if (act === "sup-ce-x" && cur) {
+    const set = supSet(true), o = set.s[x.k]; if (!o || o.ce == null) return;
+    const was = o.ce, c = CE_BY_NO.get(num(was)); delete o.ce; supSave(); renderParties();
+    toastAction(`${c ? c.n : "The Craft Essence"} is off ${cur.name}.`, "Undo", () => { const s2 = supSet(true); if (s2.s[x.k]) { s2.s[x.k].ce = was; supSave(); renderParties(); } });
+  }
+});
+// the set's name, kept as it's typed
+document.addEventListener("change", (e) => {
+  const t = e.target; if (!t || !t.matches || !t.matches("[data-sup-name]") || S.readOnly || FV.on) return;
+  const set = supSet(true), v = t.value.trim().slice(0, 40);
+  if (v) set.n = v; else delete set.n;
+  supSave(); toast(v ? `Support Set ${SUP_ROMAN[supState().i[supState().k]]} is "${v}" now.` : "The set's name is cleared.");
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.matches && e.target.matches("[data-sup-name]")) { e.preventDefault(); e.target.blur(); } });
+
+// for the tests
+window.__fgiSupport = {state: () => JSON.parse(JSON.stringify(supState())), cols: () => SUP_COLS.map((x) => { const s = supWho(x), c = s ? supCe(x, s) : null, st = s ? supStats(x, s) : null;
+  return {k: x.k, who: s ? s.id : null, ce: c ? c.no : null, hp: st ? st.hp : null, atk: st ? st.atk : null}; })};
+/* ================= 0.66.0: Parties, in the Grand Graph's layout =================
+   Noyr (2 Dec): "revamp the Party page, it's lacking compared to other things because it was one of the first pages
+   we did. With Party, I want you to use the same layout as the grand graph system."
+   - A party is a stage (76-formation.js): its name, what it's for, its totals and its buttons in the head, then its
+     starting members (the support takes the empty starting slot, as before) and its sub members as columns in their
+     metal, each with its position over it, their Saint Graph, class, stars, name, skills and NP, the Craft Essence,
+     Lv and deck, HP and ATK. Pressing a member opens their page, as before.
+   - HP, ATK and the totals count the Craft Essences at their max level now, as the game's formation does (Fou too).
+   - Editing a party is the same stage: press a column to choose who goes there (your servants; for the support your
+     Guests or a friend's copy of your servant), press its strip for a Craft Essence, × takes either off. The name, what
+     it's for and the strategy are fields around it. What's saved is the same as before (names, Craft Essence names),
+     so Share image, Party DNA and Battle read parties as they did.
+   - The old form and cards (partyForm, memberCard, supportCard, guestSelectHTML) are gone; renderParties in 07 calls
+     ptViewHTML and ptEditHTML. */
+const PT_POS = ["Leader", "2nd", "3rd", "4th", "5th", "6th"];
+const ptByName = (n) => n ? S.servants.find((s) => s.name === n) || null : null;
+const ptCe = (n) => n ? ceByName(n) : null;
+const ptCeAdd = (c, k) => (c && c[k] && c[k][1]) || 0;
+function ptStat(s, ceName, k) { const b = s ? total(s, k) : null; return b == null ? null : b + ptCeAdd(ptCe(ceName), k); }
+function ptPosHTML(i) { const k = i === 0 ? "lead" : i < 3 ? "start" : "sub"; return `<span class="pt-pos ${k}">${PT_POS[i]}</span>`; }
+function ptCeStrip(name, o) {
+  const c = ptCe(name);
+  if (c) return fmCeHTML(c, o);
+  // a name typed by hand that the data doesn't know: the name on the strip
+  return o && o.act ? fmCeHTML(null, Object.assign({}, o, {empty: name || o.empty})) : `<span class="gs-ce${name ? " typed" : " none"}" title="${esc(name || "")}"><span>${esc(name || "No Craft Essence")}</span></span>`;
+}
+
+/* ---------- a party ---------- */
+function ptMemberCol(name, i, ceName, edit) {
+  const top = ptPosHTML(i), li = i === 3 ? "pt-sub-first" : "";
+  const s = ptByName(name);
+  const editMain = `data-action="pe-pick" data-i="${i}"`;
+  if (!name || (!s && !edit)) {
+    if (name) return fmColHTML({li: li + " pt-miss", metal: "gold", top: top, main: "", disabled: true, label: `${PT_POS[i]}: ${name}, not in your roster`, empty: {t: esc(name), sub: "Not in your roster"}});
+    return fmColHTML({li: li, metal: "gold", top: top, main: edit ? editMain : "", disabled: !edit, label: `${PT_POS[i]}: empty${edit ? ". Choose a servant" : ""}`, empty: {t: "Empty", sub: edit ? "Choose" : ""}});
+  }
+  if (!s) return fmColHTML({li: li + " pt-miss", metal: "gold", top: top, main: editMain, label: `${PT_POS[i]}: ${name}, not in your roster. Change`, empty: {t: esc(name), sub: "Not in your roster"},
+    after: `<button type="button" class="pt-x" data-action="pe-x" data-i="${i}" aria-label="Take ${esc(name)} out">×</button>`});
+  const ces = edit ? ptCeStrip(ceName, {act: `data-action="pe-ce" data-i="${i}"`, empty: "Craft Essence", label: ceName ? `${PT_POS[i]}'s Craft Essence: ${ceName}. Change` : `Choose a Craft Essence for ${s.name}`})
+      + (ceName ? `<button type="button" class="gs-cex" data-action="pe-cex" data-i="${i}" aria-label="Take ${esc(ceName)} off" title="Take it off">×</button>` : "")
+    : ptCeStrip(ceName, {empty: "No Craft Essence"});
+  return fmColHTML({s: s, li: li, top: top, main: edit ? editMain : `data-action="goto" data-id="${esc(s.id)}"`,
+    label: edit ? `${PT_POS[i]}: ${s.name}. Change` : `${PT_POS[i]}: ${s.name}, level ${s.level ?? "not set"}. Open details`,
+    ces: ces, hp: ptStat(s, ceName, "hp"), atk: ptStat(s, ceName, "atk"),
+    after: edit ? `<button type="button" class="pt-x" data-action="pe-x" data-i="${i}" aria-label="Take ${esc(s.name)} out of the party">×</button>` : ""});
+}
+function ptSupportCol(p, edit, li) {
+  const top = `<span class="pt-pos sup">Support</span>`, name = p.guest || "";
+  const own = ptByName(name), g = S.guests.find((x) => x.name === name);
+  const main = edit ? `data-action="pe-pick" data-i="g"` : own && !own.wish ? `data-action="goto" data-id="${esc(own.id)}"` : "";
+  const ces = edit ? ptCeStrip(p.guestCe, {act: `data-action="pe-ce" data-i="g"`, empty: "Craft Essence", label: p.guestCe ? `The support's Craft Essence: ${p.guestCe}. Change` : "Choose the support's Craft Essence"})
+      + (p.guestCe ? `<button type="button" class="gs-cex" data-action="pe-cex" data-i="g" aria-label="Take ${esc(p.guestCe)} off the support" title="Take it off">×</button>` : "")
+    : ptCeStrip(p.guestCe, {empty: "No Craft Essence"});
+  if (!name) return fmColHTML({li: li || "", metal: "gold", top: top, main: edit ? main : "", disabled: !edit, label: `Support: none${edit ? ". Choose one" : ""}`, empty: {t: "Support", sub: edit ? "Choose" : "None"}});
+  if (!own) return fmColHTML({li: (li || "") + " pt-guest", metal: "gold", top: top, main: main, disabled: !edit, label: `Support: ${name}${edit ? ". Change" : ""}`,
+    empty: {emb: g && CLASS_LOGO[g.cls] ? `<img class="gs-vemb" src="${CLASS_LOGO[g.cls]}" alt="">` : "", t: esc(name), sub: g && g.cls ? g.cls : "Support"},
+    after: edit ? `<button type="button" class="pt-x" data-action="pe-x" data-i="g" aria-label="No support">×</button>` : ""});
+  return fmColHTML({s: own, li: (li || "") + " pt-guest", top: top, main: main, disabled: !main, label: `Support: ${name}${own.wish ? " (a Guest)" : " (a friend's copy)"}${edit ? ". Change" : ""}`,
+    ces: ces, hp: ptStat(own, p.guestCe, "hp"), atk: ptStat(own, p.guestCe, "atk"),
+    after: edit ? `<button type="button" class="pt-x" data-action="pe-x" data-i="g" aria-label="No support">×</button>` : ""});
+}
+function ptCols(p, edit) {
+  const ce = Array.isArray(p.ce) ? p.ce : [], front = [0, 1, 2].map((i) => (p.front || [])[i] || ""), back = [0, 1, 2].map((i) => (p.back || [])[i] || "");
+  let cols;
+  if (edit) cols = front.map((n, i) => ptMemberCol(n, i, ce[i], true)).concat([ptSupportCol(p, true)]);
+  else {
+    const gi = p.guest ? front.findIndex((n) => !n) : -1;
+    cols = front.map((n, i) => i === gi ? ptSupportCol(p, false) : ptMemberCol(n, i, ce[i], false));
+    if (p.guest && gi < 0) cols.push(ptSupportCol(p, false));
+  }
+  return cols.concat(back.map((n, i) => ptMemberCol(n, 3 + i, ce[3 + i], edit)));
+}
+function ptTotals(p) {
+  const ce = Array.isArray(p.ce) ? p.ce : [], names = [0, 1, 2].map((i) => (p.front || [])[i] || "").concat([0, 1, 2].map((i) => (p.back || [])[i] || ""));
+  const own = names.map((n, i) => ({s: ptByName(n), c: ce[i]})).filter((x) => x.s);
+  const sum = (k) => { const v = own.map((x) => ptStat(x.s, x.c, k)); return v.some((y) => y != null) ? v.reduce((a, y) => a + (y || 0), 0) : null; };
+  const cost = own.reduce((a, x) => a + (COST[clamp(num(x.s.rarity) || 0, 0, 5)] || 0), 0);
+  return {atk: sum("atk"), hp: sum("hp"), cost: cost, gaps: own.some((x) => total(x.s, "atk") == null)};
+}
+function ptViewHTML(p) {
+  const T = ptTotals(p);
+  const head = `<div class="pt-name"><h3>${esc(p.name)}</h3>${p.bestFor ? `<p class="for">${esc(p.bestFor)}</p>` : ""}</div>
+    <p class="pt-tot"><span><i>TOTAL ATK</i><b>${fmt(T.atk)}</b></span><span><i>TOTAL HP</i><b>${fmt(T.hp)}</b></span><span><i>COST</i><b>${T.cost}</b></span></p>
+    <div class="party-acts"><button class="btn sm ghost" type="button" data-action="party-img" data-id="${esc(p.id)}" title="Make a picture of this party to save or share">Share image</button>${S.readOnly ? "" : `<button class="btn sm" type="button" data-action="edit-party" data-id="${esc(p.id)}">Edit party</button>`}</div>`;
+  return `<article class="party pt-stage" data-party="${esc(p.id)}">${fmStageHTML({cls: "gs-party", label: `Party: ${p.name}`, head: head, cols: ptCols(p, false)})}
+    ${T.gaps ? `<p class="sup-note">Some stats aren't filled in, so the totals leave them out.</p>` : ""}
+    ${p.strategy ? `<p class="strategy pt-strategy">${esc(p.strategy)}</p>` : ""}</article>`;
+}
+
+/* ---------- editing a party ---------- */
+// what's being edited is kept here until it's saved, so choosing someone doesn't lose what was typed
+function ptDraft(p) {
+  const key = S.partyEdit;
+  if (!S.ptDraft || S.ptDraft._k !== key) {
+    const b = p || {};
+    S.ptDraft = {_k: key, name: b.name || "", bestFor: b.bestFor || "", strategy: b.strategy || "", guest: b.guest || "", guestCe: b.guestCe || "",
+      front: [0, 1, 2].map((i) => (b.front || [])[i] || ""), back: [0, 1, 2].map((i) => (b.back || [])[i] || ""), ce: [0, 1, 2, 3, 4, 5].map((i) => (Array.isArray(b.ce) ? b.ce : [])[i] || "")};
+  }
+  return S.ptDraft;
+}
+function ptEditHTML(p) {
+  const isNew = !p, d = ptDraft(p);
+  const view = {name: d.name, front: d.front, back: d.back, ce: d.ce, guest: d.guest, guestCe: d.guestCe};
+  return `<article class="party pt-stage pt-editing"><form class="party form pt-edit" id="party-form" novalidate>
+    <div class="form-grid">
+      ${fld("pt-name", "Party name", inp("pt-name", d.name), "wide")}
+      ${fld("pt-for", "Best for", inp("pt-for", d.bestFor), "wide")}
+    </div>
+    ${fmStageHTML({cls: "gs-party", label: `Editing ${d.name || "a new party"}`, cols: ptCols(view, true),
+      head: `<div class="pt-name"><h3>${esc(d.name || "New party")}</h3><p class="for">Press a column to choose who goes there, and its strip for a Craft Essence.</p></div>`})}
+    <p class="pt-edit-note">The support takes the empty starting slot, so leave one of the first three empty for it.</p>
+    <div class="form-grid">${fld("pt-strategy", "Strategy", area("pt-strategy", d.strategy), "full")}</div>
+    <p class="form-error" id="pt-error" hidden></p>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">${isNew ? "Add party" : "Save party"}</button>
+      <button class="btn ghost" type="button" data-action="cancel-party">Cancel</button>
+      <span class="spacer"></span>
+      ${isNew ? "" : `<button class="btn danger" type="button" data-action="ask-delete-party">Delete</button>`}
+    </div>
+    <div id="pt-confirm"></div>
+  </form></article>`;
+}
+function ptRedraw() { const y = window.scrollY; renderParties(); window.scrollTo(0, y); }
+// a new edit starts from the party as it's saved
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest('[data-action="edit-party"], [data-action="add-party"], [data-action="cancel-party"], [data-action="do-delete-party"]');
+  if (t) S.ptDraft = null;
+}, true);
+document.addEventListener("input", (e) => {
+  const t = e.target, d = S.ptDraft; if (!d || !t || !t.closest || !t.closest("#party-form")) return;
+  if (t.id === "pt-name") d.name = t.value; else if (t.id === "pt-for") d.bestFor = t.value; else if (t.id === "pt-strategy") d.strategy = t.value;
+});
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest('#party-form [data-action^="pe-"]'); if (!t || S.readOnly) return;
+  e.preventDefault();
+  const d = S.ptDraft; if (!d) return;
+  const act = t.dataset.action, gi = t.dataset.i === "g", i = gi ? -1 : clamp(num(t.dataset.i) || 0, 0, 5);
+  const names = () => d.front.concat(d.back);
+  const setAt = (j, v) => { if (j < 3) d.front[j] = v; else d.back[j - 3] = v; };
+  const label = gi ? "Support" : PT_POS[i];
+  if (act === "pe-x") { if (gi) { d.guest = ""; d.guestCe = ""; } else { setAt(i, ""); d.ce[i] = ""; } ptRedraw(); return; }
+  if (act === "pe-cex") { if (gi) d.guestCe = ""; else d.ce[i] = ""; ptRedraw(); return; }
+  if (act === "pe-ce") {
+    const who = gi ? d.guest : names()[i];
+    openCep(`${label}'s Craft Essence${who ? " (" + who + ")" : ""}`, (c) => { if (!c) return; if (gi) d.guestCe = c.n; else d.ce[i] = c.n; ptRedraw(); });
+    return;
+  }
+  if (act === "pe-pick") {
+    const cur = gi ? d.guest : names()[i], curS = ptByName(cur);
+    let list;
+    if (gi) list = wished().map((s) => ({key: "r:" + s.id, n: s.name, a: atlasOf(s), s: s, g: "Your Guests"}))
+      .concat(owned().map((s) => ({key: "r:" + s.id, n: s.name, a: atlasOf(s), s: s, g: "A friend's copy of your servant"})));
+    else list = owned().slice().sort((a, b) => (num(b.level) || 0) - (num(a.level) || 0) || String(a.name).localeCompare(String(b.name)))
+      .map((s) => { const at = names().indexOf(s.name); return {key: "r:" + s.id, n: s.name, a: atlasOf(s), s: s, g: "Your servants", m: at >= 0 && at !== i ? "the " + PT_POS[at] + " now" : "Lv " + (num(s.level) || "?")}; });
+    openSpk(`${label} for ${d.name || "this party"}`, curS ? "r:" + curS.id : "", (key) => {
+      if (!key) { if (gi) { d.guest = ""; d.guestCe = ""; } else { setAt(i, ""); d.ce[i] = ""; } ptRedraw(); return; }
+      const s = S.servants.find((v) => v.id === key.slice(2)); if (!s) return;
+      if (gi) { d.guest = s.name; ptRedraw(); return; }
+      // someone already in the party trades places with whoever was here
+      const at = names().indexOf(s.name);
+      if (at >= 0 && at !== i) { setAt(at, cur || ""); const c0 = d.ce[at]; d.ce[at] = d.ce[i]; d.ce[i] = c0; }
+      setAt(i, s.name); ptRedraw();
+    }, list, gi ? "No support" : "Leave it empty");
+  }
+});
+submitParty = async function () {
+  const err = $("#pt-error"), d = S.ptDraft; if (!d) return;
+  const base = S.partyEdit === "new" ? null : S.parties.find((x) => x.id === S.partyEdit);
+  const o = Object.assign({}, base || {});
+  o.name = String(d.name || "").trim(); o.bestFor = String(d.bestFor || "").trim() || null; o.strategy = String(d.strategy || "").trim() || null;
+  o.front = d.front.slice(); o.back = d.back.slice(); o.ce = d.ce.slice(); o.guest = d.guest || null; o.guestCe = d.guestCe || null;
+  const members = o.front.concat(o.back).filter(Boolean);
+  const fail = (m) => { err.textContent = m; err.hidden = false; err.scrollIntoView({block: "nearest"}); };
+  if (!o.name) { fail("Give the party a name before saving."); const f = document.getElementById("pt-name"); if (f) f.focus(); return; }
+  if (new Set(members).size !== members.length) { fail("A servant can only be in a party once. Remove the duplicate, then save."); return; }
+  if (o.guest && o.front.every(Boolean)) { fail("Leave one starting slot empty for the support, or take the support out."); return; }
+  if (!base) { o.id = slug(o.name, S.parties); o.order = nextOrder(S.parties); }
+  const ok = await writeDoc("parties", o);
+  if (!ok) return;
+  S.partyEdit = null; S.ptDraft = null;
+  const i = S.parties.findIndex((x) => x.id === o.id); if (i >= 0) S.parties[i] = o; else S.parties.push(o);
+  toast("Party saved."); renderParties();
+};
+/* ================= 0.66.0: English names for JP servants Atlas Academy hasn't translated yet =================
+   Noyr (2 Dec): "For Past Chaldea, those that have japanese titles instead of english, I want it to use the
+   fategrandorder.fandom.com's servant title instead of from Atlas Academy if that's possible. until Atlas Academy
+   translates it."
+   - In the JP Chaldea, when JP's data has servants whose names are still in Japanese (Atlas's English export gives the
+     Japanese name until it's translated), the page asks the fandom wiki's Servant List by ID (its pages of a hundred,
+     Sub:Servant List by ID/401-500 and so on, through the wiki's API) for those numbers, and keeps what it finds
+     (WN_KEY, the JP Chaldea's own key, {t: when, n: {number: name}}) for a day.
+   - boot.js puts the kept names in before the page reads the data, so every part of it (Past Chaldea, the pickers, a
+     servant added from there) uses the English name; the Japanese one stays as jn. The first time, the names change
+     as soon as the wiki answers, and Past Chaldea is drawn again.
+   - Once Atlas has an English name (no Japanese in it), the wiki's isn't used. Nothing on your roster is renamed. */
+const WN_KEY = "spirit-origin-list:v1:wikinames";
+const WN_CJK = /[぀-ヿ㐀-鿿！-｠]/;
+const WN_FRESH = 24 * 3600e3;
+let wnBusy = false;
+function wnCache() { try { const v = JSON.parse(localStorage.getItem(WN_KEY) || "null"); return v && typeof v === "object" && v.n && typeof v.n === "object" ? v : {t: 0, n: {}}; } catch (e) { return {t: 0, n: {}}; } }
+// the wiki's list page as rows: number and English name
+function wnParse(html) {
+  const out = {};
+  try {
+    const d = new DOMParser().parseFromString(String(html || ""), "text/html");
+    d.querySelectorAll("tr").forEach((tr) => {
+      const td = tr.querySelectorAll("td"); if (td.length < 3) return;
+      const no = num(td[0].textContent.trim()), n = td[2].textContent.replace(/\s+/g, " ").trim();
+      if (no && n && !WN_CJK.test(n) && n.length <= 80) out[no] = n;
+    });
+  } catch (e) {}
+  return out;
+}
+function wnApply(n) {
+  let changed = 0;
+  ATLAS_S.forEach((x) => { const e = n[x.no]; if (e && WN_CJK.test(x.n)) { x.jn = x.n; x.n = e; changed++; } });
+  return changed;
+}
+async function wnRefresh(force) {
+  if (wnBusy || RGN !== "JP" || !RG.data || navigator.onLine === false) return 0;
+  const need = ATLAS_S.filter((x) => WN_CJK.test(x.jn || x.n)); if (!need.length) return 0;
+  const c = wnCache();
+  if (!force && c.t && Date.now() - c.t < WN_FRESH && need.every((x) => c.n[x.no])) return 0;
+  wnBusy = true;
+  try {
+    const got = {};
+    for (const p of [...new Set(need.map((x) => Math.floor((x.no - 1) / 100)))]) {
+      const a = p * 100 + 1, r = await wikiJSON({action: "parse", page: `Sub:Servant List by ID/${a}-${a + 99}`, prop: "text"});
+      Object.assign(got, wnParse(r && r.parse ? r.parse.text : ""));
+    }
+    const n = {}; need.forEach((x) => { if (got[x.no]) n[x.no] = got[x.no]; });
+    try { localStorage.setItem(WN_KEY, JSON.stringify({t: Date.now(), n: n})); } catch (e) {}
+    const k = wnApply(n);
+    if (k && S.tab === "past") renderPast();
+    return k;
+  } catch (e) { return 0; } finally { wnBusy = false; }
+}
+if (RGN === "JP") setTimeout(() => { wnRefresh(false); }, 4000);
+
+// for the tests
+window.__fgiWikiNames = {refresh: (f) => wnRefresh(f), parse: wnParse, need: () => ATLAS_S.filter((x) => WN_CJK.test(x.jn || x.n)).map((x) => ({no: x.no, n: x.n, jn: x.jn || null}))};
 // Where the page is scrolled when it opens (0.23.1):
 // - While the page builds itself, the browser's scroll anchoring followed the footer down as the views filled in, so a
 //   reload on a phone ended at the bottom. Anchoring is off until the page has settled.
@@ -28862,6 +29386,17 @@ function runLate() {
 
 // (the page's first script marks a JP page as waiting, so it doesn't show before it's ready: rg-wait in 72-regions.css)
 const ready = () => { const h = document.documentElement; h.classList.remove("rg-wait"); h.classList.toggle("rg-jp", RG.id === "jp"); };
+// 0.66.0: a JP servant Atlas Academy hasn't put into English yet (a name in Japanese) goes by the fandom wiki's English
+// name, kept from the last visit by 79-jp-names.js; the Japanese one stays as jn. Done before the page reads the data,
+// so every part of it uses the same name. Once Atlas has an English name, that one is used.
+const RG_CJK = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff60]/;
+function jpWikiNames(d) {
+  try {
+    const m = JSON.parse(RG.raw.get(RG.jpKey(RG_NA + ":wikinames")) || "null"); if (!m || !m.n || typeof m.n !== "object") return;
+    d.S.forEach((x) => { const e = m.n[x.no]; if (typeof e === "string" && e && !RG_CJK.test(e) && RG_CJK.test(x.n)) { x.jn = x.n; x.n = e; } });
+  } catch (e) { /* the names Atlas has */ }
+}
+
 if (RG.want !== "jp") { ready(); run(); return; }
 if (!RG_FILE) { RG.error = "nodata"; ready(); run(); return; }
 document.documentElement.classList.add("rg-wait");
@@ -28875,7 +29410,7 @@ const urls = location.protocol === "file:" ? [RG_SITE + RG_FILE, RG_SITE + "data
       if (d && Array.isArray(d.S) && d.S.length && Array.isArray(d.C)) { RG.data = d; break; }
     } catch (e) { /* the next one, or NA */ }
   }
-  if (RG.data) { RG.id = "jp"; jpStorage(); }
+  if (RG.data) { RG.id = "jp"; jpStorage(); jpWikiNames(RG.data); }
   else RG.error = navigator.onLine === false ? "offline" : "fetch";
   ready();
   runLate();

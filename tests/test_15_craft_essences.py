@@ -97,19 +97,19 @@ with sync_playwright() as p:
     ctx, pg = page(p)
     pg.goto(SEEDED + "#parties"); pg.wait_for_timeout(1500)
     pg.locator('[data-action="edit-party"]').first.click(); pg.wait_for_timeout(500)
-    check("every Craft Essence field in the party form has a picture picker", pg.locator("#party-form .ce-pick").count() == 7)
-    pg.locator("#party-form .ce-pick").first.click(); pg.wait_for_timeout(400)
+    # (0.66.0: a party is edited on its stage: each member's Craft Essence strip opens the picker)
+    filled = pg.locator('#party-form .gs-col.on [data-action="pe-ce"]')
+    check(f"every member in the party editor has a Craft Essence strip ({filled.count()})", filled.count() >= 4)
+    pg.locator('#party-form [data-action="pe-ce"][data-i="0"]').click(); pg.wait_for_timeout(400)
     pg.fill(".cep [data-cep-q]", "black grail"); pg.wait_for_timeout(400)
     first = pg.locator(".cep .cep-grid [data-cep]").first
-    name = first.locator(".pc-n").inner_text(); first.click(); pg.wait_for_timeout(300)
-    check(f"picking fills the field ({name!r}) and shows its picture", pg.input_value("#pt-ce0") == name and pg.locator("#party-form .ce-pick.has img").count() == 1)
-    pg.fill("#pt-ce1", "Kaleidoscope (MLB)"); pg.wait_for_timeout(200)
-    check("a typed name is recognised too", pg.locator('#party-form .ce-pick[data-ce-for="pt-ce1"].has').count() == 1)
+    name = first.locator(".pc-n").inner_text(); first.click(); pg.wait_for_timeout(400)
+    check(f"picking puts it on the strip with its picture ({name!r})", pg.locator('#party-form [data-action="pe-ce"][data-i="0"] img').count() == 1)
     pg.locator('#party-form button[type="submit"]').click(); pg.wait_for_timeout(600)
     p0 = store(pg)["parties"]
     check("saved as names, like before", any((x.get("ce") or [None])[0] == name for x in p0))
-    imgs = pg.locator("#parties .fc-ce.has-img")
-    check(f"the party card shows the Craft Essences with pictures ({imgs.count()})", imgs.count() >= 2)
+    imgs = pg.locator("#parties .gs-ce img")
+    check(f"the party shows the Craft Essences with pictures ({imgs.count()})", imgs.count() >= 1)
     ctx.close()
 
     # ================= phone =================

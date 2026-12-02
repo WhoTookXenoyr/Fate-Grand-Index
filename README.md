@@ -262,6 +262,49 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.66.0-beta: teams the game's way, the Support Setup and Parties
+- Noyr (2 Dec 2026), with screenshots of FGI's Grand Graph and the game's Support Setup: make the Grand Graph bigger; "bring the Support Set for JP and NA with the same setup like this"; "revamp the Party page ... use the same layout as the grand graph system"; "make the HP and ATK smaller to better accomodate the CE's and to enlarge the saint graph images"; JP servants with Japanese names should use the fandom wiki's name until Atlas Academy translates them.
+- **The columns** (`src/app/76-formation.js`): 0.65.0's Grand Graph columns are one kit now, `fmColHTML`, `fmCeHTML` and `fmStageHTML`.
+  - Each column has the game's frame: blue on the Grand Graph, elsewhere the servant's metal (gold ★4–5, silver ★3, bronze).
+  - Inside: their Saint Graph, the class emblem and name, stars, name, skills and NP, the Craft Essence strips, then one small line for Lv and deck and one for HP and ATK.
+  - The picture is the stage or costume their icon follows (`iconSlot`, `artOf`), cropped to the top. It's 512 px wide, so it stays sharp in a wide column. The game's NarrowFigure fills in where they have none, and the class emblem if neither loads.
+  - The columns are 140 px at least (124 px on a phone) and share the width when they fit. When they don't, they scroll inside the stage (never the page), with arrow buttons that switch off at the ends (`fmArrows`, run after `csRender` and `renderParties`).
+- **The font:** the columns use M PLUS 1p, loaded once from Google Fonts the first time a stage is drawn.
+  - FGO's own fonts are Fontworks': Skip, New Rodin, Matisse and Tsukushi Mincho (Fontworks' write-up on FGO). They're paid, so the page can't use them.
+  - M PLUS 1p is the free one closest to New Rodin. Offline, the page's own font stands in.
+- **The Support Setup** (`src/app/77-support-setup.js`): Parties | Support Setup at the top of the Parties page. The choice is kept in `spirit-origin-list:v1:partymode` and isn't synced.
+  - As in the game: Normal and Event, ten sets each (Support Set I to X, each with a name), and nine columns:
+    - All (any class);
+    - Saber to Berserker;
+    - Extra (Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast, UnBeast).
+  - The All and Extra emblems are `class-logo-all.webp` (from Noyr's picture) and `class-logo-extra.webp` (drawn to match).
+  - **Choosing:** press a column for the servant picker (`openSpk` with only the column's classes, plus "No support"), and its strip for the Craft Essence picker. A support can't hold another servant's Bond Craft Essence. × takes the Craft Essence off, with Undo.
+  - HP and ATK count the Craft Essence at its max level.
+  - **Kept** under `spirit-origin-list:v1:support` (per Chaldea, so NA and JP each have their own), synced as `extras/support`:
+    - `{k, i: {normal, event}, sets: {normal: [...], event: [...]}}`;
+    - each set is `{n, s: {column: {id, ce}}}`.
+  - Looking at a friend's roster, it says the Support Setup is yours only.
+- **Parties** (`src/app/78-parties.js`): each party is a stage.
+  - **The head:** name, what it's for, Total ATK, Total HP and Cost, then Share image and Edit party.
+  - **The columns:** a position over each (Leader to 6th, Support). The support goes in the empty starting slot, as before, and a line separates the sub members.
+  - Pressing a member opens their page.
+  - HP, ATK and the totals now include the Craft Essences at their max level (Fou too).
+  - **Editing** is the same stage, with the support as its own column:
+    - press a column for the servant picker. A servant already in the party swaps places. The support's picker has Guests first, then "A friend's copy of your servant";
+    - press a strip for a Craft Essence; × takes off a servant or a Craft Essence;
+    - the name, what it's for and the strategy are fields around the stage;
+    - while editing, the party is kept in a draft (`S.ptDraft`), so picking someone doesn't lose what was typed.
+  - **Saving** works as before: names, Craft Essence names, `guest`, `guestCe`. A full start with a support is refused, with the reason. So Share image, Party DNA and Battle read parties unchanged.
+  - The old form and cards are gone: `partyForm`, `memberCard`, `supportCard` and `guestSelectHTML`. `openSpk` takes the label of its empty-the-slot button.
+- **JP names** (`src/app/79-jp-names.js`, `boot.js`):
+  - Atlas's English export gives a servant's Japanese name until it's translated (on 2 Dec: Daedalus, Tamamo Aria, Himiko & Iyo, Matsunaga Hisahide, Dynamite Rikyū).
+  - In the JP Chaldea, the page asks the fandom wiki's API for its Servant List by ID pages (`Sub:Servant List by ID/401-500`, `action=parse&prop=text`, `origin=*`), reads number and name from the table, and keeps what it found for a day under the JP Chaldea's `spirit-origin-list:v1:wikinames`.
+  - `boot.js` (`jpWikiNames`) puts the kept names into JP's data before the page reads it, so every part of the page uses the English name. The Japanese one is kept as `jn`.
+  - The first time, the names change when the wiki answers, and Past Chaldea is drawn again.
+  - A name Atlas has in English is never replaced, and the roster isn't renamed.
+- **Tests:** `tests/test_66_v066.py` covers the party stage and editor, the Support Setup (columns, filters, Craft Essence, Undo, names, sets, Normal/Event, per Chaldea), the Grand Graph's size and arrows, the wiki names (a stand-in wiki), the font, a phone and the roster untouched.
+  - Updated for the new layouts: `test_01`, `test_06`, `test_15`, `test_35` and `test_65`. `test_63` lets the wiki's Servant List through.
+
 ## 0.65.0-beta: the Grand Graph, as the game shows it
 - Noyr (1 Dec 2026), with two screenshots of the game's 冠位編成 (Grand Graph) screen: "For the grand servant selection. Make a place that it resembles like this. And U-Olga Marie still has the Speresh rainbow waves".
 - `src/app/75-grand-stage.js`, `src/styles/50-grand-stage.css`. 73-grand-graph.js lost its old slot cards (`ggSlotHTML`) and picker; `ggPageHTML` calls `gsStageHTML()` and `ggPickHTML()` from 75.

@@ -32,7 +32,7 @@
 .gs-sup .gs-vemb, .gs-party .gs-vemb { opacity: .55; filter: grayscale(.3); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gs-sup .gs-empty .gs-card, :root:not([data-theme="light"]) .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #1b3f7c, #12305f); } }
 :root[data-theme="dark"] .gs-sup .gs-empty .gs-card, :root[data-theme="dark"] .gs-party .gs-empty .gs-card { background: linear-gradient(180deg, #1b3f7c, #12305f); }
-.gs-sup, .gs-party { --gs-ceh: 46px; }
+.gs-sup, .gs-party { --gs-ceh: 60px; }
 .gs-ces { position: relative; }
 .gs-cex { position: absolute; top: 4px; right: 4px; z-index: 2; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
   font-size: 14px; line-height: 1; color: #fff; border: 1px solid rgba(255, 255, 255, .7); background: rgba(6, 18, 46, .78); opacity: .85; }
@@ -61,7 +61,7 @@
 .gs-col.pt-sub-first { position: relative; }
 .gs-col.pt-sub-first::before { content: ""; position: absolute; left: -5px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: rgba(44, 134, 230, .5); }
 .gs-party .gs-cols { gap: 10px; }
-.gs-party .gs-empty .gs-main { min-height: 260px; }
+.gs-party .gs-empty .gs-main { min-height: 320px; }
 .pt-strategy { margin: 10px 4px 0; max-width: 90ch; white-space: pre-wrap; }
 .party.pt-stage + .party.pt-stage { margin-top: 22px; }
 .pt-miss .gs-void b { font-size: 12px; }

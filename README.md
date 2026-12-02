@@ -268,7 +268,8 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - Each column has the game's frame: blue on the Grand Graph, elsewhere the servant's metal (gold ★4–5, silver ★3, bronze).
   - Inside: their Saint Graph, the class emblem and name, stars, name, skills and NP, the Craft Essence strips, then one small line for Lv and deck and one for HP and ATK.
   - The picture is the stage or costume their icon follows (`iconSlot`, `artOf`), cropped to the top. It's 512 px wide, so it stays sharp in a wide column. The game's NarrowFigure fills in where they have none, and the class emblem if neither loads.
-  - The columns are 140 px at least (124 px on a phone) and share the width when they fit. When they don't, they scroll inside the stage (never the page), with arrow buttons that switch off at the ends (`fmArrows`, run after `csRender` and `renderParties`).
+  - Noyr, after the first build: "make them taller". The picture is 5:8 (most of the card), the Grand Graph's Craft Essence strips are 40 px and a single strip is 60 px, and names and skills are a size bigger.
+  - The columns are 140 px at least (128 px on a phone) and share the width when they fit. When they don't, they scroll inside the stage (never the page), with arrow buttons that switch off at the ends (`fmArrows`, run after `csRender` and `renderParties`).
 - **The font:** the columns use M PLUS 1p, loaded once from Google Fonts the first time a stage is drawn.
   - FGO's own fonts are Fontworks': Skip, New Rodin, Matisse and Tsukushi Mincho (Fontworks' write-up on FGO). They're paid, so the page can't use them.
   - M PLUS 1p is the free one closest to New Rodin. Offline, the page's own font stands in.

@@ -31,8 +31,9 @@
 /* the panel and its columns (0.66.0: one kit for the Grand Graph, the Support Setup and Parties, 76-formation.js).
    The columns are wider than 0.65.0's (--gs-colw) and share the width when they fit; when they don't, they scroll
    sideways inside the stage, with an arrow at each end. */
-/* (0.66.0, Noyr: "make them taller": the picture is most of the card's height, and the strips are taller) */
-.gs { --gs-colw: 140px; --gs-ceh: 40px; --gs-art: 5 / 8; --gs-font: "M PLUS 1p", var(--f-body); }
+/* (0.66.0, Noyr: "make them taller", then "How about 280px": the picture is 280 px tall in every column, and the strips
+   are taller) */
+.gs { --gs-colw: 140px; --gs-ceh: 40px; --gs-arth: 280px; --gs-font: "M PLUS 1p", var(--f-body); }
 .gs-panel { padding: 10px 8px 6px; border-radius: 10px; background: var(--gs-panel); box-shadow: inset 0 0 0 1px var(--gs-pline); }
 .gs-rail { position: relative; }
 .gs-cols { list-style: none; margin: 0; padding: 0 2px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--gs-colw), 1fr); gap: 8px;
@@ -67,7 +68,7 @@
 .gs-main:focus-visible, .gs-ce:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: -2px; }
 
 /* their Saint Graph, the class in its corner, their stars, name, skills and NP */
-.gs-figbox { position: relative; display: block; aspect-ratio: var(--gs-art); overflow: hidden; background: radial-gradient(80% 60% at 50% 30%, #2c86e6, #0a2257); }
+.gs-figbox { position: relative; display: block; height: var(--gs-arth); overflow: hidden; background: radial-gradient(80% 60% at 50% 30%, #2c86e6, #0a2257); }
 .m-gold .gs-figbox, .m-silver .gs-figbox, .m-bronze .gs-figbox { background: radial-gradient(80% 60% at 50% 30%, #4a4160, #15111d); }
 .gs-fig { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .gs-fig.sg { object-position: 50% 10%; }
@@ -112,7 +113,7 @@ button.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
 
 /* an empty slot: what goes there, faint (the Grand card on the Grand Graph), and its name */
 .gs-empty .gs-card { background: var(--gs-void); border-color: color-mix(in srgb, var(--gs-frame) 70%, #fff); }
-.gs-empty .gs-main { height: 100%; min-height: 360px; }
+.gs-empty .gs-main { height: 100%; min-height: 420px; }
 .gs-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; opacity: .42; mix-blend-mode: luminosity; }
 .gs-void { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; text-align: center; color: var(--gs-vink); }
 .gs-vemb { width: 56px; height: 56px; object-fit: contain; opacity: .7; filter: saturate(.4); }
@@ -124,7 +125,7 @@ button.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
 .gs-main:disabled .gs-void small { background: rgba(14, 63, 159, .45); }
 
 @media (max-width: 640px) {
-  .gs { padding: 10px 8px 10px; --gs-colw: 128px; }
+  .gs { padding: 10px 8px 10px; --gs-colw: 128px; --gs-arth: 250px; }
   .gs-title [lang="ja"] { font-size: 21px; }
   .gs-cols { grid-auto-columns: var(--gs-colw); }
   .gs-arrow { display: none; }

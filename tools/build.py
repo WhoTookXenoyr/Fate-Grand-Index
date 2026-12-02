@@ -83,6 +83,11 @@ def grand_files():
 
 def page(seed):
     styles, app = joined("styles", ".css"), joined("app", ".js")
+    # 0.66.0: every file in src/app shares one scope, so a second top-level function or const of the same name quietly
+    # replaces the first (77's supStats did that to the Friends card's). Two of a name stop the build.
+    names = re.findall(r"^(?:async\s+)?(?:function\*?\s+|const\s+|let\s+|var\s+)([A-Za-z_$][\w$]*)", app, flags=re.M)
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup: raise SystemExit("src/app declares these names twice at the top level: " + ", ".join(dup))
     used = set()
     def asset(m): used.add(m.group(1)); return data_url(m.group(1))
     def include(m):

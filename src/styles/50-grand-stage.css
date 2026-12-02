@@ -1,4 +1,4 @@
-/* ================= 0.65.0: the Grand Graph, laid out like the game's (75-grand-stage.js) =================
+/* ================= 0.65.0: the Grand Graph, laid out like the game's (75-grand-stage.js; 0.66.0: also the Support Setup and Parties) =================
    A blue sky with light falling from the top, a pale panel, a column per slot. The sky stays blue in light and dark
    mode, as the game's does; the panel goes deep blue in dark mode. Nothing here moves on its own: the light is drawn
    once, and only a picked column lifts (a transform). */
@@ -28,81 +28,107 @@
 .gs-title [lang="ja"] { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif; font-weight: 700; font-size: 26px; letter-spacing: .06em; }
 .gs-title span + span { margin-top: 4px; font-family: var(--f-display); font-size: 11px; font-weight: 600; letter-spacing: .32em; opacity: .85; }
 
-/* the panel and its columns: they share the width on a wide screen and scroll sideways on a narrow one */
+/* the panel and its columns (0.66.0: one kit for the Grand Graph, the Support Setup and Parties, 76-formation.js).
+   The columns are wider than 0.65.0's (--gs-colw) and share the width when they fit; when they don't, they scroll
+   sideways inside the stage, with an arrow at each end. */
+/* (0.66.0, Noyr: "make them taller", then "How about 280px": the picture is 280 px tall in every column, and the strips
+   are taller) */
+.gs { --gs-colw: 140px; --gs-ceh: 40px; --gs-arth: 280px; --gs-font: "M PLUS 1p", var(--f-body); }
 .gs-panel { padding: 10px 8px 6px; border-radius: 10px; background: var(--gs-panel); box-shadow: inset 0 0 0 1px var(--gs-pline); }
-.gs-cols { list-style: none; margin: 0; padding: 0 2px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(90px, 1fr); gap: 6px;
+.gs-rail { position: relative; }
+.gs-cols { list-style: none; margin: 0; padding: 0 2px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--gs-colw), 1fr); gap: 8px;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(44, 134, 230, .55) transparent; }
 .gs-col { display: grid; grid-template-rows: auto 1fr; justify-items: center; min-width: 0; scroll-snap-align: start; }
 .gs-top { display: grid; place-items: center; height: 50px; margin-bottom: 2px; }
 .gs-emb { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(6, 26, 70, .35)); }
 .gs-empty .gs-emb { opacity: .55; filter: saturate(.35) brightness(1.1); }
 .gs-top .gg-ex, .gs-void .gg-ex { width: 40px; height: 40px; color: var(--gs-gold); }
+/* the arrows: round, over the ends of the columns, only while they don't fit */
+.gs-arrow { position: absolute; top: 50%; z-index: 6; width: 38px; height: 38px; margin-top: -19px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(214, 240, 255, .8); background: rgba(14, 63, 159, .88); color: #fff; box-shadow: 0 4px 12px -4px rgba(6, 26, 70, .8); transition: opacity .15s; }
+.gs-arrow[hidden] { display: none; }
+.gs-arrow.prev { left: -4px; } .gs-arrow.next { right: -4px; }
+.gs-arrow.next svg { transform: scaleX(-1); }
+.gs-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.gs-arrow:disabled { opacity: 0; pointer-events: none; }
+.gs-arrow:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: 2px; }
 
-/* a column: the game's blue frame around everything in it */
-.gs-card { position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; border-radius: 10px 10px 7px 7px; overflow: hidden;
-  background: linear-gradient(180deg, #0d2f73, #0a2257); border: 2px solid var(--gs-frame);
+/* a column: the game's frame around everything in it, in the Grand Graph's blue or the servant's metal */
+.gs-card { --gs-frame: #5cb8ff; --gs-band: linear-gradient(180deg, #d9f1ff, rgba(92, 184, 255, .85) 45%, transparent); --gs-base: linear-gradient(180deg, #0d2f73, #0a2257);
+  position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; border-radius: 10px 10px 7px 7px; overflow: hidden;
+  background: var(--gs-base); border: 2px solid var(--gs-frame);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45), 0 6px 14px -8px rgba(6, 26, 70, .8); transition: transform .18s ease, box-shadow .18s ease; }
-.gs-card::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: 9px; pointer-events: none;
-  background: linear-gradient(180deg, #d9f1ff, rgba(92, 184, 255, .85) 45%, transparent); }
-.gg-slot.picking .gs-card { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gs-gold), 0 12px 20px -10px rgba(6, 26, 70, .9); }
+.gs-card.m-gold { --gs-frame: #d8b35a; --gs-band: linear-gradient(180deg, #fff1c4, rgba(216, 179, 90, .9) 45%, transparent); --gs-base: linear-gradient(180deg, #2a2335, #15111d); }
+.gs-card.m-silver { --gs-frame: #c3ccd8; --gs-band: linear-gradient(180deg, #ffffff, rgba(195, 204, 216, .9) 45%, transparent); --gs-base: linear-gradient(180deg, #252b36, #12161d); }
+.gs-card.m-bronze { --gs-frame: #c08a5a; --gs-band: linear-gradient(180deg, #ffe1c2, rgba(192, 138, 90, .9) 45%, transparent); --gs-base: linear-gradient(180deg, #2c2320, #161110); }
+.gs-card::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: 9px; pointer-events: none; background: var(--gs-band); }
+.gs-col.picking .gs-card { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gs-gold), 0 12px 20px -10px rgba(6, 26, 70, .9); }
 .gs-main { all: unset; position: relative; display: block; cursor: pointer; }
+.gs-main:disabled { cursor: default; }
 .gs-main:focus-visible, .gs-ce:focus-visible { outline: 2px solid var(--gs-gold); outline-offset: -2px; }
 
-/* their picture, the class in its corner, their name, skills and NP */
-.gs-figbox { position: relative; display: block; aspect-ratio: 148 / 246; overflow: hidden; background: radial-gradient(80% 60% at 50% 30%, #2c86e6, #0a2257); }
+/* their Saint Graph, the class in its corner, their stars, name, skills and NP */
+.gs-figbox { position: relative; display: block; height: var(--gs-arth); overflow: hidden; background: radial-gradient(80% 60% at 50% 30%, #2c86e6, #0a2257); }
+.m-gold .gs-figbox, .m-silver .gs-figbox, .m-bronze .gs-figbox { background: radial-gradient(80% 60% at 50% 30%, #4a4160, #15111d); }
 .gs-fig { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.gs-fig.sg { object-position: 50% 10%; }
 .gs-logo { position: absolute; inset: 0; display: grid; place-items: center; }
 .gs-logo img { width: 46%; opacity: .35; }
-.gs-badge { position: absolute; left: 2px; top: 5px; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 38px; pointer-events: none; }
-.gs-bemb { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
-.gs-badge b { margin-top: -3px; font-family: var(--f-display); font-variation-settings: "wdth" 75; font-size: 8.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; white-space: nowrap;
+.gs-badge { position: absolute; left: 3px; top: 6px; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 42px; pointer-events: none; }
+.gs-bemb { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+.gs-badge b { margin-top: -3px; font-family: var(--gs-font); font-size: 9.5px; font-weight: 800; letter-spacing: .01em; line-height: 1; white-space: nowrap;
   color: #fff6da; text-shadow: 0 0 2px #3a2400, 0 1px 1px #3a2400, 0 0 1px #3a2400; }
-.gs-nm { position: absolute; left: 0; right: 0; bottom: 21px; z-index: 2; padding: 14px 5px 2px; font-size: 11px; font-weight: 700; line-height: 1.15; text-align: center;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(180deg, transparent, rgba(6, 26, 70, .82)); }
-.gs-sk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 4px; padding: 3px 6px; font-size: 11px; font-weight: 700;
-  font-variant-numeric: tabular-nums; background: rgba(6, 26, 70, .82); border-top: 1px solid rgba(169, 220, 255, .35); }
+.gs-stars { position: absolute; right: 4px; top: 7px; z-index: 2; font-size: 9px; letter-spacing: -.5px; color: #ffd76a; text-shadow: 0 0 2px #3a2400, 0 1px 1px #3a2400; pointer-events: none; }
+.gs-pos { position: absolute; right: 0; top: 22px; z-index: 2; padding: 1px 7px 1px 9px; font-family: var(--gs-font); font-size: 9.5px; font-weight: 800; letter-spacing: .04em; color: #fff;
+  background: #8c2b22; clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%); }
+.gs-pos.sub { background: #2f6f78; } .gs-pos.start { background: #34508f; } .gs-pos.sup { background: #0e3f9f; }
+.gs-nm { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 2; padding: 18px 6px 3px; font-family: var(--gs-font); font-size: 13px; font-weight: 700; line-height: 1.15; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(180deg, transparent, rgba(6, 18, 46, .85)); }
+.gs-sk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 4px; padding: 4px 7px; font-family: var(--gs-font); font-size: 12px; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: rgba(6, 18, 46, .85); border-top: 1px solid rgba(169, 220, 255, .35); }
 .gs-sk span:last-child:not(:first-child) { color: var(--gs-gold); }
 
-/* the three Craft Essences: strips of their pictures */
-.gs-ces { display: grid; gap: 2px; padding: 2px; background: #0a2257; }
-.gs-ce { all: unset; position: relative; display: grid; place-items: center; height: 25px; overflow: hidden; border-radius: 3px; cursor: pointer;
+/* the Craft Essences: strips of their pictures, the biggest part under the picture */
+.gs-ces { display: grid; gap: 2px; padding: 2px; background: rgba(0, 0, 0, .25); }
+.gs-ce { all: unset; position: relative; display: grid; place-items: center; height: var(--gs-ceh); overflow: hidden; border-radius: 3px; cursor: pointer;
   background: rgba(92, 184, 255, .14); box-shadow: inset 0 0 0 1px rgba(169, 220, 255, .28); }
-.gs-ce img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-.gs-ce.none span { font-size: 9.5px; font-weight: 600; letter-spacing: .02em; color: rgba(214, 240, 255, .72); white-space: nowrap; }
-.gs-ce.none span::before { content: "+ "; }
-.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
+span.gs-ce { cursor: default; }
+.gs-ce img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.gs-ce.none span { font-family: var(--gs-font); font-size: 10px; font-weight: 700; letter-spacing: .02em; color: rgba(214, 240, 255, .72); white-space: nowrap; }
+button.gs-ce.none span::before { content: "+ "; }
+button.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
 .gs-ce:disabled { cursor: default; }
 .gs-ce:disabled.none span::before { content: ""; }
 .gs-np { position: absolute; right: 2px; bottom: 2px; z-index: 1; padding: 0 3px; border-radius: 3px; font-size: 8.5px; font-weight: 800; line-height: 13px; color: #2a1d06; background: var(--gs-gold); }
 
-/* level, deck, HP and ATK */
-.gs-lv, .gs-st { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0; padding: 2px 6px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gs-lv { padding-top: 4px; }
-.gs-lv b { font-size: 13px; }
-.gs-st { padding-bottom: 1px; }
-.gs-st:last-child { padding-bottom: 5px; }
-.gs-st span { color: var(--gs-ice); font-size: 10px; font-weight: 700; letter-spacing: .04em; }
-.gs-st b { font-weight: 700; }
+/* level and deck, then HP and ATK on one small line */
+.gs-lv, .gs-st { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0; padding: 2px 7px; font-family: var(--gs-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gs-lv { padding-top: 4px; font-size: 10px; }
+.gs-lv b { font-size: 12px; }
+.gs-st { padding-bottom: 5px; font-size: 10px; font-weight: 700; }
+.gs-st i { margin-right: 3px; font-style: normal; font-size: 8px; font-weight: 800; letter-spacing: .04em; color: var(--gs-ice); }
 .gs-deck { display: inline-flex; gap: 1.5px; }
 .gs-deck i { width: 6px; height: 9px; border-radius: 1.5px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); }
 .gs-deck i.b { background: #e5484d; } .gs-deck i.a { background: #3b82f6; } .gs-deck i.q { background: #22c55e; }
 
-/* an empty slot: its Grand card, faint, and its name */
+/* an empty slot: what goes there, faint (the Grand card on the Grand Graph), and its name */
 .gs-empty .gs-card { background: var(--gs-void); border-color: color-mix(in srgb, var(--gs-frame) 70%, #fff); }
-.gs-empty .gs-main { height: 100%; min-height: 300px; }
+.gs-empty .gs-main { height: 100%; min-height: 420px; }
 .gs-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; opacity: .42; mix-blend-mode: luminosity; }
 .gs-void { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; text-align: center; color: var(--gs-vink); }
-.gs-vemb { width: 52px; height: 52px; object-fit: contain; opacity: .7; filter: saturate(.4); }
-.gs-void b { font-family: var(--f-display); font-size: 12.5px; font-weight: 800; line-height: 1.15; text-shadow: 0 0 6px rgba(255, 255, 255, .6); }
+.gs-vemb { width: 56px; height: 56px; object-fit: contain; opacity: .7; filter: saturate(.4); }
+.gs-void b { font-family: var(--gs-font); font-size: 13px; font-weight: 800; line-height: 1.15; text-shadow: 0 0 6px rgba(255, 255, 255, .6); }
 .gs-void small { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: rgba(14, 63, 159, .72); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gs-void b { text-shadow: 0 0 6px rgba(6, 26, 70, .9); } }
 :root[data-theme="dark"] .gs-void b { text-shadow: 0 0 6px rgba(6, 26, 70, .9); }
 .gs-main:hover .gs-void small { background: var(--gs-royal); }
+.gs-main:disabled .gs-void small { background: rgba(14, 63, 159, .45); }
 
 @media (max-width: 640px) {
-  .gs { padding: 10px 8px 10px; }
+  .gs { padding: 10px 8px 10px; --gs-colw: 128px; --gs-arth: 250px; }
   .gs-title [lang="ja"] { font-size: 21px; }
-  .gs-cols { grid-auto-columns: 112px; }
+  .gs-cols { grid-auto-columns: var(--gs-colw); }
+  .gs-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gs-card { transition: none; } }
 

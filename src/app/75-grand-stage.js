@@ -17,7 +17,9 @@
      b is the NP charge unless it says otherwise, as the calculators had it since 0.63.0), so the roster is never touched.
    - The HP and ATK: base and Fou, +1,000 as a Grand Servant, and the Craft Essences at their max level (the page has
      no Craft Essence levels; favourite Craft Essences count them the same way).
-   Nothing in it moves on its own: the sky and its light are drawn once, and only the column you pick lifts a little. */
+   Nothing in it moves on its own: the sky and its light are drawn once, and only the column you pick lifts a little.
+   0.66.0: the columns are 76-formation.js's (shared with the Support Setup and Parties): bigger, with their Saint Graph
+   (the game's formation figure where they have none), smaller HP and ATK, and arrows when they don't all fit. */
 const GS_CE = [
   {k: "a", n: "Craft Essence", short: "Craft Essence", hint: "Any but a Bond Craft Essence"},
   {k: "b", n: "Bond Craft Essence", short: "Bond CE", hint: "Their own, from Bond 10"},
@@ -57,62 +59,33 @@ function gsEmbHTML(cls, cl, src0) {
 }
 const gsSlotEmbHTML = (g, cl) => g.cls.length === 1 ? gsEmbHTML(g.cls[0], cl) : gsEmbHTML("Shielder", cl, ggFile("icon-extra"));
 // their formation picture: the game's tall one for their icon's stage or costume, else their stage picture
-function gsFig(s) {
-  const a = atlasOf(s), st = a && a.id ? iconStage(s, a) : null, k = iconSlot(s), art = k ? artSrc(artOf(s, k)) : "";
-  const fig = st ? aimg(atlasIcon(a, "formation", st)) : "";
-  return {src: fig || art, fb: fig ? art : ""};
-}
-function gsDeck(s) {
-  let d = deckOf(s).filter(Boolean);
-  if (d.length < 5) { const a = atlasOf(s); if (a && typeof a.d === "string" && a.d.length === 5) d = a.d.split("").map((c) => CARD_OF[c]).filter(Boolean); }
-  return d.length === 5 ? d : [];
-}
-const gsSk = (s) => [0, 1, 2].map((i) => { const v = (s.skills || [])[i]; return typeof v === "number" ? v : "–"; }).join("/");
-const gsUp = (s) => String(s || "").toUpperCase();
+// (their picture, deck and skills: 76-formation.js since 0.66.0)
+const gsSk = (s) => fmSk(s);
 
 /* ---------- the columns ---------- */
 function gsCeBtnHTML(g, s, x) {
-  const ro = S.readOnly, nm = esc(ggName(g));
+  const nm = ggName(g);
   let c = null, note = "";
   if (x.k === "b") {
     c = gsBondOn(g, s);
     if (c && gsBondMode(g) === "np") note = `<span class="gs-np">NP 50%</span>`;
   } else c = gsCeAt(g, x.k);
   const lab = c ? `${nm}'s ${x.n}: ${c.n}${x.k === "b" && gsBondMode(g) === "np" ? ", for a 50% NP charge" : ""}. Change` : `${nm}'s ${x.n}: none. Choose one`;
-  return `<button type="button" class="gs-ce${c ? "" : " none"}" data-action="gs-ce" data-g="${g.id}" data-k="${x.k}"${ro ? " disabled" : ""} aria-label="${esc(lab)}" title="${esc(c ? c.n : x.n)}">
-    ${c ? `<img src="${esc(ceFace(c))}" alt="" loading="lazy" decoding="async" draggable="false">${note}` : `<span>${esc(x.short)}</span>`}</button>`;
+  return fmCeHTML(c, {act: `data-action="gs-ce" data-g="${g.id}" data-k="${x.k}"`, disabled: S.readOnly, label: lab, empty: x.short, note: note});
 }
+// (0.66.0: the columns are 76-formation.js's, in the Grand Graph's blue)
 function gsColHTML(g) {
-  const s = ggWho(g), pick = GGU.pick === g.id, nm = ggName(g);
-  if (!s) {
-    const card = ggCard(g);
-    return `<li class="gg-slot gs-col gs-empty${pick ? " picking" : ""}">
-      <span class="gs-top" aria-hidden="true">${gsSlotEmbHTML(g, "gs-emb")}</span>
-      <div class="gs-card"><button type="button" class="gs-main" data-action="gg-pick" data-g="${g.id}" aria-pressed="${pick}" aria-label="${esc(nm)}: no one yet. Choose">
-        ${card ? `<img class="gs-ghost" src="${esc(card)}" alt="" loading="lazy" draggable="false">` : ""}
-        <span class="gs-void">${gsSlotEmbHTML(g, "gs-vemb")}<b>${esc(nm).replace(/ (\d)$/, "&nbsp;$1")}</b><small>${S.readOnly ? "No one yet" : "Choose"}</small></span></button></div></li>`;
-  }
-  const f = gsFig(s), st = gsStats(g, s), deck = gsDeck(s), np = num(s.npLevel);
-  return `<li class="gg-slot gs-col on${pick ? " picking" : ""}">
-    <span class="gs-top" aria-hidden="true">${gsSlotEmbHTML(g, "gs-emb")}</span>
-    <div class="gs-card">
-      <button type="button" class="gs-main" data-action="gg-pick" data-g="${g.id}" aria-pressed="${pick}" aria-label="${esc(nm)}: ${esc(s.name)}, Lv ${esc(String(num(s.level) || "?"))}">
-        <span class="gs-figbox">${f.src ? `<img class="gs-fig" src="${esc(f.src)}"${f.fb ? ` data-fb="${esc(f.fb)}"` : ""} alt="" loading="lazy" draggable="false">` : ""}<span class="gs-logo" aria-hidden="true">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}</span></span>
-        <span class="gs-badge">${gsEmbHTML(s.cls, "gs-bemb")}<b>${esc(gsUp(s.cls))}</b></span>
-        <span class="gs-nm">${esc(s.name)}</span>
-        <span class="gs-sk"><span title="Skills">${esc(gsSk(s))}</span>${np ? `<span title="Noble Phantasm level">NP${np}</span>` : ""}</span>
-      </button>
-      <div class="gs-ces">${GS_CE.map((x) => gsCeBtnHTML(g, s, x)).join("")}</div>
-      <p class="gs-lv"><span>Lv <b>${esc(String(num(s.level) || "?"))}</b></span>${deck.length ? `<span class="gs-deck" title="${esc(deck.join(", "))}">${deck.map((c) => `<i class="${c[0].toLowerCase()}"></i>`).join("")}</span>` : ""}</p>
-      <p class="gs-st"><span>HP</span><b>${st.hp == null ? "–" : fmt(st.hp)}</b></p>
-      <p class="gs-st"><span>ATK</span><b>${st.atk == null ? "–" : fmt(st.atk)}</b></p>
-    </div></li>`;
+  const s = ggWho(g), pick = GGU.pick === g.id, nm = ggName(g), top = gsSlotEmbHTML(g, "gs-emb");
+  if (!s) return fmColHTML({li: "gg-slot", metal: "grand", top: top, picking: pick, pressed: pick, main: `data-action="gg-pick" data-g="${g.id}"`, label: `${nm}: no one yet. Choose`,
+    empty: {ghost: ggCard(g), emb: gsSlotEmbHTML(g, "gs-vemb"), t: esc(nm).replace(/ (\d)$/, "&nbsp;$1"), sub: S.readOnly ? "No one yet" : "Choose"}});
+  const st = gsStats(g, s);
+  return fmColHTML({s: s, li: "gg-slot", metal: "grand", top: top, picking: pick, pressed: pick, main: `data-action="gg-pick" data-g="${g.id}"`,
+    label: `${nm}: ${s.name}, Lv ${num(s.level) || "?"}`, emb: gsEmbHTML(s.cls, "gs-bemb"), ces: GS_CE.map((x) => gsCeBtnHTML(g, s, x)).join(""), hp: st.hp, atk: st.atk});
 }
 function gsStageHTML() {
   const crowned = GG.filter((g) => ggWho(g)).length;
-  return `<div class="gs" role="group" aria-label="The Grand Graph: ${crowned} of ${GG.length} crowned">
-    <div class="gs-head"><p class="gs-count">${GG_CROWN}<span><b>${crowned}</b> / ${GG.length}</span></p><p class="gs-title" aria-hidden="true"><span lang="ja">冠位編成</span><span>Grand Graph</span></p></div>
-    <div class="gs-panel"><ul class="gs-cols">${GG.map(gsColHTML).join("")}</ul></div></div>`;
+  return fmStageHTML({cls: "gs-grand", label: `The Grand Graph: ${crowned} of ${GG.length} crowned`, cols: GG.map(gsColHTML),
+    head: `<p class="gs-count">${GG_CROWN}<span><b>${crowned}</b> / ${GG.length}</span></p><p class="gs-title" aria-hidden="true"><span lang="ja">冠位編成</span><span>Grand Graph</span></p>`});
 }
 
 /* ---------- the slot you picked ---------- */
@@ -185,14 +158,6 @@ document.addEventListener("click", (e) => {
     toast(v === "np" ? `The ${ggName(g)} starts Grand battles with a 50% NP charge.` : v === "fx" ? `The ${ggName(g)}'s Bond Craft Essence gives its effect.` : `No Bond Craft Essence on the ${ggName(g)}.`);
   }
 });
-// a formation picture the game hasn't got: their stage picture, then the class's emblem
-document.addEventListener("error", (e) => {
-  const t = e.target; if (!t || t.tagName !== "IMG" || !t.classList.contains("gs-fig")) return;
-  const fb = t.dataset.fb; delete t.dataset.fb;
-  if (fb) { t.src = fb; return; }
-  t.remove();
-}, true);
-
 // for the tests
 window.__fgiGrand.stage = () => GG.map((g) => { const s = ggWho(g), st = s ? gsStats(g, s) : null, bc = s && gsBondCe(s);
   return {id: g.id, who: s ? s.id : null, cls: g.cls, ce: Object.assign({}, gsCe(g)), a: (gsCeAt(g, "a") || {}).no || null, c: (gsCeAt(g, "c") || {}).no || null,

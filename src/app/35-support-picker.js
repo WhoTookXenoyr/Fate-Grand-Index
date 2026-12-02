@@ -56,7 +56,7 @@ function spkRender(full) {
     spk.innerHTML = `<div class="cep-veil" data-spk-close></div><div class="cep-panel spk-panel">
       <header class="cep-head"><h2 id="spk-t">${esc(SPK.title)}</h2><button type="button" class="cep-x" data-spk-close aria-label="Close">×</button></header>
       <div class="cep-tools"><input type="search" class="field-input" data-spk-q placeholder="Search: Castoria, Skadi, Waver…" value="${esc(SPK.q)}" aria-label="Search servants" autocomplete="off">
-        ${SPK.cur ? `<button type="button" class="btn ghost sm" data-spk="">No support</button>` : ""}
+        ${SPK.cur ? `<button type="button" class="btn ghost sm" data-spk="">${esc(SPK.none || "No support")}</button>` : ""}
         <div class="cep-rs spk-cls" role="group" aria-label="Class"><button type="button" class="chip" data-spk-c="" aria-pressed="${!SPK.c}">All</button>${SPK_CLASSES.map((c) => `<button type="button" class="chip spk-c" data-spk-c="${esc(c)}" aria-pressed="${SPK.c === c}" title="${esc(c)}">${CLASS_LOGO[c] ? `<img src="${CLASS_LOGO[c]}" alt="${esc(c)}">` : esc(c)}</button>`).join("")}</div></div>
       <div class="cep-body spk-body">${spkBody()}</div></div>`;
   } else {
@@ -64,8 +64,9 @@ function spkRender(full) {
     spk.querySelectorAll("[data-spk-c]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.spkC === SPK.c)));
   }
 }
-function openSpk(title, cur, cb, list) {
-  SPK.title = title; SPK.cur = cur || ""; SPK.cb = cb; SPK.n = 72; SPK.q = ""; SPK.c = ""; SPK.back = document.activeElement; SPK.list = list || null;
+// (0.66.0: none, the label of the button that empties the slot, for the Support Setup and Parties)
+function openSpk(title, cur, cb, list, none) {
+  SPK.title = title; SPK.cur = cur || ""; SPK.cb = cb; SPK.none = none || ""; SPK.n = 72; SPK.q = ""; SPK.c = ""; SPK.back = document.activeElement; SPK.list = list || null;
   spkRender(true); spk.hidden = false; document.documentElement.classList.add("cep-open");
   const q = spk.querySelector("[data-spk-q]"); if (q) q.focus({preventScroll: true});
 }

@@ -55,7 +55,10 @@ with sync_playwright() as p:
     check("an empty column shows its Grand card (Extra I's and II's by board)", len(ghosts) == 11 and ghosts[0] == files["card-saber"] and ghosts[7] == files["card-extra1"] and ghosts[8] == files["card-extra2"]
           and ghosts[9] == files["card-extra1"] and ghosts[10] == files["card-extra2"])
     wide = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth, (() => { const c = document.querySelector('.gs-cols'); return [c.scrollWidth, c.clientWidth]; })()]")
-    check(f"at 1440 px the eleven fit, and the page doesn't scroll sideways ({wide})", wide[0] <= wide[1] and wide[2][0] <= wide[2][1] + 1)
+    # (0.66.0: the columns are bigger, so at 1440 px they scroll inside the Grand Graph, with arrows; the page doesn't)
+    arrows = pg.evaluate("[...document.querySelectorAll('#classscore .gs-arrow')].map((b) => [b.hidden, b.disabled])")
+    check(f"at 1440 px the eleven scroll inside the Grand Graph, with arrows; the page doesn't scroll sideways ({wide}, {arrows})", wide[0] <= wide[1] and wide[2][0] > wide[2][1]
+          and arrows == [[False, True], [False, False]])
 
     # ---------- crowning from a column ----------
     pg.click('#classscore .gs-col [data-action="gg-pick"][data-g="10001"]'); pg.wait_for_timeout(500)
@@ -148,7 +151,7 @@ with sync_playwright() as p:
     m.evaluate(f"localStorage.setItem('{KEY}:region', 'jp'); localStorage['{KEY}:jp'] = {json.dumps(json.dumps(jp))}; localStorage['{KEY}:jp:classscore'] = JSON.stringify({{mode: 'grand'}}); localStorage['{KEY}:jp:grand'] = JSON.stringify({{s: {{'10001': 'miyamoto-musashi', '10008': 'u-olga'}}, ce: {{'10001': {{a: 48, c: 910}}}}}});")
     m.reload(); ready(m, 2500)
     w = m.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth, (() => { const c = document.querySelector('.gs-cols'); return c ? [c.scrollWidth, c.clientWidth, c.firstElementChild.getBoundingClientRect().width] : null; })()]")
-    check(f"on a phone: the columns scroll inside the Grand Graph, the page doesn't ({w})", w[0] <= w[1] and w[2] and w[2][0] > w[2][1] and 100 <= w[2][2] <= 120)
+    check(f"on a phone: the columns scroll inside the Grand Graph, the page doesn't ({w})", w[0] <= w[1] and w[2] and w[2][0] > w[2][1] and 110 <= w[2][2] <= 130)
     m.locator("#classscore .gs").scroll_into_view_if_needed(); m.wait_for_timeout(500)
     m.screenshot(path=f"{sp}/out/v65-grand-phone-dark.png")
     c2.close()

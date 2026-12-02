@@ -412,13 +412,6 @@ function moveGuests() {
     g.movedTo = s.id; scheduleWrite("guests", g);
   });
 }
-function guestSelectHTML(p) {
-  const g = wished().map((s) => s.name), o = owned().map((s) => s.name), cur = p.guest || "";
-  const extra = cur && !g.includes(cur) && !o.includes(cur) ? [cur] : [];
-  const op = (n) => `<option${n === cur ? " selected" : ""}>${esc(n)}</option>`;
-  const grp = (label, arr) => arr.length ? `<optgroup label="${label}">${arr.map(op).join("")}</optgroup>` : "";
-  return `<select id="pt-guest"><option value="">None</option>${grp("Guests", g.concat(extra))}${grp("A friend's copy of your servant", o)}</select>`;
-}
 
 cardMasks(); syncThemeBtn();
 

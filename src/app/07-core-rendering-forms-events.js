@@ -627,38 +627,8 @@ async function submitServant() {
 }
 
 const COST = {5: 16, 4: 12, 3: 7, 2: 4, 1: 3};
-const POS = ["LEADER", "2nd", "3rd", "4th", "5th", "6th"];
-const FRONT_LBL = ["Leader", "2nd", "3rd"], BACK_LBL = ["4th", "5th", "6th"];
 
-function partyForm(p) {
-  const isNew = !p; p = p || {front: ["", "", ""], back: ["", "", ""], ce: []};
-  const names = owned().map((s) => s.name);
-  const gnames = S.guests.map((g) => g.name);
-  const f = p.front || [], b = p.back || [], ce = Array.isArray(p.ce) ? p.ce : [];
-  const slot = (id, label, v, i) => `<div class="slot-row">${fld(id, label, sel(id, names, v, "Empty"))}${fld("pt-ce" + i, "Craft Essence", inp("pt-ce" + i, ce[i], "text", 'placeholder="Optional" autocomplete="off"'))}</div>`;
-  return `<form class="party form" id="party-form" novalidate>
-    <div class="form-grid">
-      ${fld("pt-name", "Party name", inp("pt-name", p.name), "full")}
-      ${fld("pt-for", "Best for", inp("pt-for", p.bestFor), "full")}
-    </div>
-    <fieldset><legend>Starting members</legend><p class="muted" style="margin:0;font-size:13px">Leave one slot empty: the guest support goes there.</p>${[0, 1, 2].map((i) => slot("pt-f" + i, FRONT_LBL[i], f[i], i)).join("")}</fieldset>
-    <fieldset><legend>Sub members</legend>${[0, 1, 2].map((i) => slot("pt-b" + i, BACK_LBL[i], b[i], 3 + i)).join("")}</fieldset>
-    <fieldset><legend>Support</legend><div class="slot-row">
-      ${fld("pt-guest", "Guest support", guestSelectHTML(p))}
-      ${fld("pt-gce", "Guest's Craft Essence", inp("pt-gce", p.guestCe, "text", 'placeholder="Optional" autocomplete="off"'))}
-    </div></fieldset>
-    <div class="form-grid">${fld("pt-strategy", "Strategy", area("pt-strategy", p.strategy), "full")}</div>
-    <p class="form-error" id="pt-error" hidden></p>
-    <div class="form-actions">
-      <button class="btn primary" type="submit">${isNew ? "Add party" : "Save party"}</button>
-      <button class="btn ghost" type="button" data-action="cancel-party">Cancel</button>
-      <span class="spacer"></span>
-      ${isNew ? "" : `<button class="btn danger" type="button" data-action="ask-delete-party">Delete</button>`}
-    </div>
-    <div id="pt-confirm"></div>
-  </form>`;
-}
-
+// (0.66.0: a party is edited on its stage, ptEditHTML in 78-parties.js)
 async function submitParty() {
   const err = $("#pt-error");
   const base = S.partyEdit === "new" ? null : S.parties.find((x) => x.id === S.partyEdit);
@@ -680,73 +650,19 @@ async function submitParty() {
   toast("Party saved."); renderParties();
 }
 
-function memberCard(name, i, ce) {
-  const pos = POS[i], pc = i === 0 ? "lead" : i < 3 ? "start" : "sub";
-  const badge = `<span class="fc-pos ${pc}">${pos}</span>`;
-  if (!name) return `<div class="fc empty">${badge}<span class="fc-empty-t">Empty</span></div>`;
-  const s = S.servants.find((x) => x.name === name);
-  if (!s) return `<div class="fc missing"><span class="fc-in">${badge}<b>${esc(name)}</b><small>Not in your roster</small></span></div>`;
-  const r = clamp(num(s.rarity) || 0, 0, 5), metal = r >= 4 ? "gold" : r === 3 ? "silver" : "bronze";
-  const k = iconSlot(s), st = levelStatus(s);
-  const art = k ? `<img src="${esc(artSrc(artOf(s, k)))}" alt="" data-art="1" loading="lazy">` : (CLASS_LOGO[s.cls] ? `<img class="fc-biglogo" src="${CLASS_LOGO[s.cls]}" alt="">` : `<span class="fc-mono">${esc(ABBR[s.cls] || "—")}</span>`);
-  return `<button type="button" class="fc ${metal}" data-action="goto" data-id="${esc(s.id)}" title="Open ${esc(s.name)}" aria-label="${esc(pos)}: ${esc(s.name)}, level ${esc(s.level ?? "not set")}. Open details">
-    <span class="fc-in">
-      <span class="fc-art">${art}<span class="fc-name">${nmHTML(s)}</span></span>
-      <span class="fc-cls">${CLASS_LOGO[s.cls] ? `<img class="fc-logo" src="${CLASS_LOGO[s.cls]}" alt="">` : `<span class="fc-gem"><i><b>${esc(ABBR[s.cls] || "—")}</b></i></span>`}<small>${esc(s.cls || "")}</small></span>
-      ${badge}
-      <span class="fc-ce${ce ? "" : " none"}"><span>${ce ? esc(ce) : "No Craft Essence"}</span></span>
-      <span class="fc-stats">
-        <span class="fc-top"><span class="fc-lv${st && st.kind === "grail" ? " grail" : ""}"><small>Lv.</small>${esc(s.level ?? "—")}</span><span class="fc-stars" aria-label="${r} stars">${"★".repeat(r)}</span></span>
-        <span class="fc-k">HP</span><span class="fc-v">${fmt(total(s, "hp"))}</span>
-        <span class="fc-k">ATK</span><span class="fc-v">${fmt(total(s, "atk"))}</span>
-        <span class="fc-k">COST</span><span class="fc-v">${COST[r] != null ? COST[r] : "—"}</span>
-      </span>
-    </span>
-  </button>`;
-}
-function supportCard(p) {
-  const g = S.guests.find((x) => x.name === p.guest), own = S.servants.find((x) => x.name === p.guest);
-  const k = own ? iconSlot(own) : null;
-  return `<div class="fc support" role="group" aria-label="Support: ${esc(p.guest)}"><span class="fc-in">
-    ${k ? `<img class="fc-ghost" src="${esc(artSrc(artOf(own, k)))}" alt="" data-art="1" loading="lazy">` : ""}
-    <span class="fc-sup" aria-hidden="true">SUPPORT</span>
-    <span class="fc-gplate"><b>${esc(p.guest)}</b>${g && g.cls ? `<small>${esc(g.cls)}</small>` : ""}${p.guestCe ? `<small class="gce">${esc(p.guestCe)}</small>` : ""}</span>
-  </span></div>`;
-}
-
+// (0.66.0: a party's members are formation columns, ptViewHTML in 78-parties.js)
 function renderParties() {
   const el = $("#parties");
   if (S.dbState !== "ok") { el.innerHTML = ""; return; }
   if (!S.loaded.parties) { el.innerHTML = `<div class="skeleton" style="height:320px"></div>`; return; }
   let html = "";
-  if (S.partyEdit === "new") html += partyForm(null);
+  // (0.66.0: parties are stages, 78-parties.js)
+  if (S.partyEdit === "new") html += ptEditHTML(null);
   if (!S.parties.length && S.partyEdit !== "new") {
     el.innerHTML = `<div class="list-note"><h2>No parties yet</h2><p>Save teams you like to use: three starting members (one slot for the guest support) and three sub members.</p>${S.readOnly ? "" : `<button class="btn primary" data-action="add-party">Add a party</button>`}</div>`;
     return;
   }
-  html += S.parties.map((p) => {
-    if (S.partyEdit === p.id) return partyForm(p);
-    const byName = (n) => S.servants.find((s) => s.name === n);
-    const ce = Array.isArray(p.ce) ? p.ce : [];
-    const front = [0, 1, 2].map((i) => (p.front || [])[i] || "");
-    const gi = p.guest ? front.findIndex((n) => !n) : -1;
-    const start = front.map((n, i) => i === gi ? supportCard(p) : memberCard(n, i, ce[i]));
-    if (p.guest && gi < 0) start.push(supportCard(p));
-    const sub = [0, 1, 2].map((i) => memberCard((p.back || [])[i] || "", 3 + i, ce[3 + i]));
-    const own = front.concat(p.back || []).map(byName).filter(Boolean);
-    const sum = (k) => { const vals = own.map((s) => total(s, k)); return vals.some((v) => v != null) ? vals.reduce((a, v) => a + (v || 0), 0) : null; };
-    const cost = own.reduce((a, s) => a + (COST[clamp(num(s.rarity) || 0, 0, 5)] || 0), 0);
-    const gaps = own.some((s) => total(s, "atk") == null);
-    return `<article class="party">
-      <header><div><h3>${esc(p.name)}</h3>${p.bestFor ? `<p class="for">${esc(p.bestFor)}</p>` : ""}</div><div class="party-acts"><button class="btn sm ghost" type="button" data-action="party-img" data-id="${esc(p.id)}" title="Make a picture of this party to save or share">Share image</button>${S.readOnly ? "" : `<button class="btn sm" data-action="edit-party" data-id="${esc(p.id)}">Edit party</button>`}</div></header>
-      <div class="formation">
-        <section class="f-group start" aria-label="Starting members"><h4><b>Starting</b> Member</h4><div class="f-cards${start.length > 3 ? " four" : ""}">${start.join("")}</div></section>
-        <section class="f-group sub" aria-label="Sub members"><h4><b>Sub</b> Member</h4><div class="f-cards">${sub.join("")}</div></section>
-      </div>
-      <dl class="party-tot"><div><dt>Total ATK</dt><dd>${fmt(sum("atk"))}</dd></div><div><dt>Total HP</dt><dd>${fmt(sum("hp"))}</dd></div><div><dt>Servant cost</dt><dd>${cost}</dd></div>${gaps ? `<div><dt>&nbsp;</dt><dd class="muted" style="font-family:var(--f-body);font-weight:400;font-size:12.5px">Some stats not filled in</dd></div>` : ""}</dl>
-      ${p.strategy ? `<p class="strategy">${esc(p.strategy)}</p>` : ""}
-    </article>`;
-  }).join("");
+  html += S.parties.map((p) => S.partyEdit === p.id ? ptEditHTML(p) : ptViewHTML(p)).join("");
   el.innerHTML = html;
 }
 

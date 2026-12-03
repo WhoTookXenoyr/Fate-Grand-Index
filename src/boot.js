@@ -60,11 +60,14 @@ const ready = () => { const h = document.documentElement; h.classList.remove("rg
 // 0.66.0: a JP servant Atlas Academy hasn't put into English yet (a name in Japanese) goes by the fandom wiki's English
 // name, kept from the last visit by 79-jp-names.js; the Japanese one stays as jn. Done before the page reads the data,
 // so every part of it uses the same name. Once Atlas has an English name, that one is used.
+// 0.66.1: only a name that passes the same test as 79-jp-names.js's WN_OK (anyone can edit the wiki).
 const RG_CJK = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff60]/;
+const RG_NAME_OK = (n) => typeof n === "string" && /^[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f][A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f .,'\u2019&()\-:!?\u00b7]{0,59}$/.test(n)
+  && !/:\/\/|www\.|\.(com|net|org|io|gg|me|co|ly|xyz|app|link|site|shop|top|tv)\b|discord|https?\b/i.test(n);
 function jpWikiNames(d) {
   try {
     const m = JSON.parse(RG.raw.get(RG.jpKey(RG_NA + ":wikinames")) || "null"); if (!m || !m.n || typeof m.n !== "object") return;
-    d.S.forEach((x) => { const e = m.n[x.no]; if (typeof e === "string" && e && !RG_CJK.test(e) && RG_CJK.test(x.n)) { x.jn = x.n; x.n = e; } });
+    d.S.forEach((x) => { const e = m.n[x.no]; if (RG_NAME_OK(e) && !RG_CJK.test(e) && RG_CJK.test(x.n)) { x.jn = x.n; x.n = e; } });
   } catch (e) { /* the names Atlas has */ }
 }
 

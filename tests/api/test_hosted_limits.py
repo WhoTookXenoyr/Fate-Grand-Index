@@ -6,10 +6,14 @@ Cloudflare (tests/api/hosted.py) with DOC_QUOTA_MB=1.
   always goes through.
 - Sync's pace: 6000 entries an hour per account (429, in sync's own words).
 - Friend requests: 30 an hour per account, lookups that find no one included (429).
+- 0.66.1 (the daily security log): account changes, 60 an hour (a new name counts as three); reading (pulls, a roster,
+  the feed) at most READS_PER_HOUR rows an hour per account, or per address without an account (300 for this test, on
+  a second server), a pull that finds nothing new not counted; the same news told to friends once a day, and an
+  account keeping its newest 200.
 
     python3 tests/api/test_hosted_limits.py
 """
-import json, os, sys
+import glob, json, os, sqlite3, sys, tempfile, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hosted
 from test_api import Client, key_of
@@ -73,6 +77,15 @@ def run(base):
     s, r, _ = Q.post("/api/friends", {"to": "Asker"})
     check(f"someone else can still ask them ({s})", s == 200 and r.get("state") == "asked")
 
+    # ---------- 0.66.1: account changes ----------
+    V = account(base, "Saver")
+    got = [V.post("/api/account", {"name": "Saver" + "abcdefghijklmnopqrst"[i]})[0] for i in range(20)]
+    check(f"20 new names in an hour go through ({set(got)})", set(got) == {200})
+    s, r, _ = V.post("/api/account", {"feed": True})
+    check(f"then account changes are held back for the hour ({s}, {r.get('message', '')[:50]!r})", s == 429 and "account changes" in r.get("message", ""))
+    s, r, _ = Q.post("/api/account", {"feed": True})
+    check(f"someone else's still go through ({s})", s == 200)
+
     # ---------- the page, when the server holds back what it sends ----------
     from test_hosted_ui import browser_ctx, sign_in, errs
     from playwright.sync_api import sync_playwright
@@ -91,8 +104,55 @@ def run(base):
         check(f"no page errors ({errs[:2]})", not errs)
         br.close()
 
+# ---------- 0.66.1: reading's pace, and what friends are told ----------
+def reads(base, state):
+    me = lambda c: c.get("/api/me")[1]["user"]
+    R = account(base, "Reader")
+    s, r, _ = push(R, [{"col": "extras", "id": "r%d" % i, "data": {"v": "1"}} for i in range(120)]); rev = r["rev"]
+    full = [R.get("/api/sync?since=0")[0] for _ in range(2)]
+    empty = [R.get("/api/sync?since=%d" % rev)[0] for _ in range(70)]
+    third = R.get("/api/sync?since=0")[0]
+    s, r, _ = R.get("/api/sync?since=0")
+    check(f"pulls read up to 300 rows an hour here; one that finds nothing new isn't counted ({set(full)}, {set(empty)}, {third}, {s})", set(full) == {200} and set(empty) == {200} and third == 200
+          and s == 429 and r.get("error") == "slow_down" and "reading" in r.get("message", "") and r.get("retry", 0) > 0)
+    s, r, _ = push(R, [{"col": "extras", "id": "r0", "data": {"v": "2"}}])
+    check(f"sending changes isn't reading: it still goes through ({s})", s == 200)
+
+    O = account(base, "Lender")
+    push(O, [{"col": "servants", "id": "o%d" % i, "data": {"name": "Mash", "cls": "Shielder", "rarity": 4, "level": 1}} for i in range(120)])
+    s, r, _ = O.post("/api/account", {"vis": "link"}); tok, oid = r["user"]["share"], r["user"]["id"]
+    anon = Client(base)
+    got = [anon.get("/api/u/%s/roster?t=%s" % (oid, tok)) for _ in range(4)]
+    check(f"a shared roster opened over and over, without an account: the fourth is held back ({[g[0] for g in got]}, {len(got[0][1].get('docs', []))})", [g[0] for g in got] == [200, 200, 200, 429]
+          and len(got[0][1]["docs"]) == 120 and "reading" in got[3][1].get("message", ""))
+    W = account(base, "Watcher")
+    s, r, _ = W.get("/api/u/%s/roster?t=%s" % (oid, tok))
+    check(f"someone signed in reads on their own count ({s})", s == 200 and len(r["docs"]) == 120)
+
+    T, H = account(base, "Teller"), account(base, "Hearer")
+    T.post("/api/friends", {"to": "Hearer"}); H.post("/api/friends", {"to": "Teller"})
+    mash = lambda lv: {"name": "Mash", "cls": "Shielder", "rarity": 4, "level": lv}
+    for d in (mash(1), None, mash(1), mash(80), mash(79), mash(80)): push(T, [{"col": "servants", "id": "m1", "data": d}])
+    s, r, _ = H.get("/api/feed")
+    kinds = sorted(i["kind"] for i in r.get("items", []))
+    check(f"added, removed and added again, or levelled down and up: friends are told once ({kinds})", s == 200 and kinds == ["maxlevel", "summoned"])
+    for b in range(14): push(T, [{"col": "servants", "id": "n%d_%d" % (b, i), "data": dict(mash(1), name="Servant %d" % (b * 15 + i))} for i in range(15)])
+    tid = me(T)["id"]
+    dbs = [f for f in glob.glob(os.path.join(state, "**", "*.sqlite"), recursive=True)]
+    n = None
+    for f in dbs:
+        try:
+            con = sqlite3.connect("file:%s?mode=ro" % f, uri=True)
+            n = con.execute("SELECT COUNT(*) FROM activity WHERE user_id = ?", (tid,)).fetchone()[0]; con.close(); break
+        except sqlite3.Error: continue
+    check(f"an account keeps its newest 200 ({n} after 212)", n == 200)
+
 if __name__ == "__main__":
     with hosted.server(seeded=False, bindings={"DOC_QUOTA_MB": "1"}) as (base, mport): run(base)
+    state = tempfile.mkdtemp(prefix="fgi-reads-")
+    try:
+        with hosted.server(seeded=False, state=state, bindings={"READS_PER_HOUR": "300"}) as (base, mport): reads(base, state)
+    finally: shutil.rmtree(state, ignore_errors=True)
     if fails: print(hosted.server.log[-2500:])
     print("ALL PASSED" if not fails else "FAILED %d: %s" % (len(fails), fails))
     sys.exit(1 if fails else 0)

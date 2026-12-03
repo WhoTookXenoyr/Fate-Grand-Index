@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.66.0-beta";
+const APP_VER = "0.66.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.66.1-beta", d: "3 Dec 2026", t: "Tighter limits from the security check", i: [
+    "<b>JP names from the wiki:</b> anyone can edit the fandom wiki, so a name from it is used only if it looks like a servant's name (letters, spaces and a little punctuation, up to 60, nothing like a link or a web address). Otherwise the Japanese name stays. The page finds the wiki's Name column by its heading, and a servant the wiki has no name for yet is asked about once a day, not on every visit.",
+    "<b>Accounts:</b> reading from the server has a pace now, like sending already had: syncing, opening a friend's roster and the friends' feed share a generous hourly budget per account (or per address, for a shared link opened without an account). A pull that finds nothing new doesn't count.",
+    "<b>Friends' feed:</b> the same news about the same servant is told once a day (adding, removing and adding a servant again doesn't flood it), each account keeps its newest 200, and they count toward the server's space.",
+    "Account changes (name, who sees your roster, supports) have an hourly limit too, and a new name counts as three tries.",
+    "The data job checks JP's data like NA's before it's handed in: nothing lost, and no address but Atlas Academy's. If JP's fails, the page keeps the JP data it had.",
+    "<b>Fix:</b> a servant summoned from the Servant Workshop right after a last change could leave its draft behind, so the Workshop offered to carry on with a servant you already had."
+  ]},
   {v: "0.66.0-beta", d: "2 Dec 2026", t: "Teams the game's way: the Support Setup and Parties", i: [
     "<b>Support Setup</b> (NA and JP): a second half of the Parties page, Parties | Support Setup, laid out like the game's. Normal and Event, ten sets of each with a name, and a support for every class column: All, Saber to Berserker, and Extra. Press a column to choose its servant and its strip for a Craft Essence.",
     "<b>Parties</b> are rebuilt in the Grand Graph's layout: each party is a stage with its starting members (the support in the empty slot) and sub members, each with their Saint Graph, class, stars, skills, NP, Craft Essence, level and deck. Editing a party is the same stage: press a column to choose who goes there, or its strip for a Craft Essence.",

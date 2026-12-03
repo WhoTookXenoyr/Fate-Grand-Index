@@ -21,8 +21,10 @@ def check(label, ok):
 INIT = "localStorage.setItem('spirit-origin-list:v1:intro','1');localStorage.setItem('spirit-origin-list:v1:news','9.9.9');"
 def raw(pg, k): return pg.evaluate(f"(() => {{ const v = localStorage[{json.dumps(k)}]; return v === undefined ? null : v; }})()")
 def ready(pg, ms=1800): pg.wait_for_timeout(ms); pg.wait_for_function("!!window.__fgiRegion", timeout=15000)
-WIKI_HTML = "<table><tr><th>ID</th><th>Icon</th><th>Name</th><th>Rarity</th></tr>" + "".join(
-    f"<tr><td>{n}</td><td></td><td>{nm}</td><td>★</td></tr>" for n, nm in [(481, "Habetrot"), (482, "Daedalus"), (483, "Tamamo Aria"), (484, "Himiko &amp; Iyo"), (486, "Matsunaga Hisahide"), (487, "Dynamite Rikyū")]) + "</table>"
+# 0.66.1: the Name column found by its heading (here the 4th, after Rarity), and names that don't look like a
+# servant's (a web address, a link) left out: 483 and 486 stay in Japanese, and 487 isn't on the page (a miss)
+WIKI_HTML = "<p>Servants by ID</p><table><tr><td>not this table</td><td></td><td>Bad</td></tr></table><table><tr><th>ID</th><th>Icon</th><th>Rarity</th><th>Name</th></tr>" + "".join(
+    f"<tr><td>{n}</td><td></td><td>★</td><td>{nm}</td></tr>" for n, nm in [(481, "Habetrot"), (482, "Daedalus"), (483, "Tamamo Aria free SQ at fgo-gift.com"), (484, "Himiko &amp; Iyo"), (486, "Visit https://evil.example")]) + "</table>"
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -162,13 +164,27 @@ with sync_playwright() as p:
     d482 = next((x for x in need2 if x["no"] == 482), None)
     check(f"JP servants still in Japanese get the wiki's English names ({len(need)} → {k}; {d482})", len(need) >= 1 and k >= 1 and d482 and d482["n"] == "Daedalus" and d482["jn"] == "ダイダロス"
           and any("Servant+List+by+ID%2F401-500" in u or "Servant%20List%20by%20ID%2F401-500" in u for u in wiki))
+    nm = {x["no"]: x["n"] for x in need2}
+    wc = pg.evaluate("window.__fgiWikiNames.cache().n")
+    check(f"0.66.1: the Name column by its heading; names like a link or a web address left out; misses kept as null ({nm}, {wc})", nm.get(484) == "Himiko & Iyo"
+          and nm.get(483) == "タマモアリア" and nm.get(486) == "松永久秀" and wc.get("487", 1) is None and wc.get("483", 1) is None and wc.get("486", 1) is None)
+    good = ["Daedalus", "Himiko & Iyo", "Dynamite Rikyū", "Jeanne d'Arc (Alter)", "Ptolemaîos", "Mecha Eli-chan Mk.II", "Sei Shōnagon", "U-Olga Marie"]
+    bad = ["x.com", "Go to www.example", "Free SQ: discord", "A" * 61, "<b>Daedalus</b>", "Call 5550100", "javascript:alert(1)", "http://x", " Daedalus", "", "Nero.gg"]
+    oks = pg.evaluate("(l) => l.map((n) => window.__fgiWikiNames.ok(n))", good + bad)
+    check(f"0.66.1: what a servant's name may be ({oks})", oks == [True] * len(good) + [False] * len(bad))
+    asked = len(wiki)
     pg.reload(); ready(pg, 2600)
     kept = pg.evaluate("(() => { const x = window.__fgiWikiNames.need().find((y) => y.no === 482); return x ? [x.n, x.jn] : null; })()")
     pg.evaluate("location.hash = '#past'"); pg.wait_for_timeout(1500)
     pg.fill("#past input[type=search]", "Daedalus") if pg.locator("#past input[type=search]").count() else None
     pg.wait_for_timeout(600)
     check(f"kept for next time, used from the start, and found in Past Chaldea ({kept})", kept == ["Daedalus", "ダイダロス"] and "Daedalus" in pg.locator("#past").inner_text())
+    check(f"0.66.1: with every servant named or missed within the day, the wiki isn't asked again ({asked} → {len(wiki)})", len(wiki) == asked)
     check(f"the columns' font is asked for once a page ({len(fonts)} over the test's page loads)", pg.locator('link[data-fm]').count() == 1 and any("M+PLUS+1p" in u for u in fonts))
+    pg.evaluate(f"localStorage['{KEY}:jp:wikinames'] = JSON.stringify({{t: Date.now(), n: {{482: 'Daedalus', 483: 'Free SQ at fgo-gift.com', 486: 'x'.repeat(70), 487: null}}}})")
+    pg.reload(); ready(pg, 1500)
+    bn = {x["no"]: x["n"] for x in pg.evaluate("window.__fgiWikiNames.need()")}
+    check(f"0.66.1: a kept name that doesn't pass isn't used when the page starts ({bn})", bn.get(482) == "Daedalus" and bn.get(483) == "タマモアリア" and bn.get(486) == "松永久秀")
     ctx.close()
 
     # ---------- a phone ----------

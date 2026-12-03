@@ -7,7 +7,7 @@
    Pictures people upload go to R2 when a bucket is bound (PICS), else into the database itself (pics.data, the free
    D1-only setup, so up to 1.9 MB a picture). */
 import {fail, json, now, body, clean} from "./util.js";
-import {needUser, throttle} from "./auth.js";
+import {needUser, throttle, reading, readRows} from "./auth.js";
 import {room, noteSize} from "./space.js";
 
 // (0.63.0: and the JP Chaldea's, apart from the NA one's; friends' views and the activity feed read only the NA ones)
@@ -20,6 +20,12 @@ const MAX_DOC = 300000, MAX_PUSH = 1200000, PAGE_BYTES = 1500000;
    - DOC_QUOTA_MB (Cloudflare variable) is the share; 20 MB by default. A full roster of every NA servant is far below it.
    - SYNC_PER_HOUR entries can be sent an hour. Editing all the time sends about one a second and a half. */
 export const DOC_ROW = 64, SYNC_PER_HOUR = 6000;
+/* 0.66.1 (the daily security log, 27 Nov): what friends see (activity) has limits of its own. A servant added, removed
+   and added again, or levelled down and up, told friends every time, and nothing counted those rows. Now the same news
+   (kind, servant, level or NP or Bond reached) is told once a day, an account keeps its newest ACT_KEEP, and the rows
+   count toward the site's ceiling (space.js). */
+export const ACT_KEEP = 200, ACT_ROW = 64;
+const actKey = (kind, data) => { let d = null; try { d = typeof data === "string" ? JSON.parse(data) : data; } catch (e) {} return kind + "|" + (d && d.sid) + "|" + (d && d.to != null ? d.to : ""); };
 export const docQuota = (env) => (Number(env.DOC_QUOTA_MB) || 20) * 1048576;
 const SURROGATES = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
 const chars = (s) => s.length - ((s.match(SURROGATES) || []).length);
@@ -30,7 +36,9 @@ const CAPS = {1: 60, 2: 65, 3: 70, 4: 80, 5: 90};
 // GET /api/sync?since=N: the changes after N, oldest first, in pages of about 1.5 MB (documents are sent as stored)
 export async function pull(ctx) {
   const u = await needUser(ctx), since = Math.max(0, Number(new URL(ctx.request.url).searchParams.get("since")) || 0);
+  await reading(ctx, u.id);
   const rows = (await ctx.env.DB.prepare("SELECT col, id, rev, data FROM docs WHERE user_id = ? AND rev > ? ORDER BY rev LIMIT 400").bind(u.id, since).all()).results || [];
+  await readRows(ctx, u.id, rows.length);
   let size = 0, out = [], last = since;
   for (const r of rows) {
     const d = r.data == null ? "null" : r.data;
@@ -74,15 +82,26 @@ export async function push(ctx) {
   if (grow > 0 && (u.docs_bytes || 0) + grow > docQuota(env)) {
     fail(507, "roster_full", "Your roster has used its space on the server (" + Math.round(docQuota(env) / 1048576) + " MB), so these changes stay on this device. Shorter notes, or removing entries you don't need, make room.");
   }
-  // 0.56.1: and the whole site's database has room for it (space.js)
-  await room(env, grow, "The server's storage is nearly full, so these changes stay on this device for now. Nothing is lost; they'll sync once there's room again.");
+  let acts = u.feed && !b.first && sv.length <= 15 ? activityOf(sv, old).slice(0, 20) : [];
+  if (acts.length) {
+    const told = ((await env.DB.prepare("SELECT kind, data FROM activity WHERE user_id = ? AND at > ? ORDER BY at DESC LIMIT ?").bind(u.id, now() - 86400000, ACT_KEEP).all()).results || []);
+    const seen = new Set(told.map((r) => actKey(r.kind, r.data)));
+    acts = acts.filter((a) => { const k = actKey(a.kind, a.data); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+  const actBytes = acts.reduce((n, a) => n + ACT_ROW + JSON.stringify(a.data).length, 0);
+  // 0.56.1: and the whole site's database has room for it (space.js); a push that shrinks the roster still goes through,
+  // without telling friends if there's no room for that
+  if (grow > 0) await room(env, grow + actBytes, "The server's storage is nearly full, so these changes stay on this device for now. Nothing is lost; they'll sync once there's room again.");
+  else if (actBytes) { try { await room(env, actBytes); } catch (e) { acts = []; } }
   const top = await env.DB.prepare("UPDATE users SET rev = rev + ? WHERE id = ? RETURNING rev").bind(rows.length, u.id).first();
   const base = top.rev - rows.length, t = now();
   const stmts = rows.map((r, i) => env.DB.prepare("INSERT INTO docs (user_id, col, id, rev, data) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, col, id) DO UPDATE SET rev = excluded.rev, data = excluded.data")
     .bind(u.id, r.col, r.id, base + i + 1, r.data));
-  const acts = u.feed && !b.first && sv.length <= 15 ? activityOf(sv, old) : [];
-  acts.slice(0, 20).forEach((a) => stmts.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) VALUES (?, ?, ?, ?)").bind(u.id, t, a.kind, JSON.stringify(a.data))));
-  if (acts.length) stmts.push(env.DB.prepare("DELETE FROM activity WHERE user_id = ? AND at < ?").bind(u.id, t - 45 * 86400000));
+  acts.forEach((a) => stmts.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) VALUES (?, ?, ?, ?)").bind(u.id, t, a.kind, JSON.stringify(a.data))));
+  if (acts.length) {
+    stmts.push(env.DB.prepare("DELETE FROM activity WHERE user_id = ? AND at < ?").bind(u.id, t - 45 * 86400000));
+    stmts.push(env.DB.prepare("DELETE FROM activity WHERE user_id = ?1 AND id NOT IN (SELECT id FROM activity WHERE user_id = ?1 ORDER BY at DESC, id DESC LIMIT ?2)").bind(u.id, ACT_KEEP));
+  }
   if (grow) stmts.push(env.DB.prepare("UPDATE users SET docs_bytes = MAX(0, docs_bytes + ?) WHERE id = ?").bind(grow, u.id));
   noteSize(await env.DB.batch(stmts));
   return json({rev: top.rev, revs: rows.map((r, i) => base + i + 1)});

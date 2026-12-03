@@ -4,7 +4,7 @@
    with the link's token). Supports (up to 10 servants you lend, like the game's support list) are always shown to
    friends, as is their picture; activity only when feed is on. */
 import {fail, json, now, body, clean, cleanName, okName, nameKey, randomToken} from "./util.js";
-import {needUser, sessionUser, me, throttle} from "./auth.js";
+import {needUser, sessionUser, me, throttle, reader, reading, readRows} from "./auth.js";
 
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
 async function friendState(env, me, other) {
@@ -27,8 +27,12 @@ export async function canSee(ctx, owner, what) {
 
 const pub = (r) => ({id: r.id, name: r.name, code: r.code, vis: r.vis});
 // PATCH-like: name, who sees the roster, activity on/off, supports
+// 0.66.1 (the daily security log): ACCOUNT_SAVES an hour per account, a new name counting as three (a name taken or not
+// tells whether someone has it, so trying names one after another is slowed down like friend requests are)
+export const ACCOUNT_SAVES = 60;
 export async function saveAccount(ctx) {
   const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 8000), sets = [], args = [];
+  await throttle(env, "account:" + u.id, ACCOUNT_SAVES, 3600000, b.name != null ? 3 : 1, (m) => "That's a lot of account changes for one hour. Try again in " + m + " minutes.");
   if (b.name != null) {
     const n = cleanName(b.name);
     if (!okName(n)) fail(400, "bad_name", "A name is 3–20 letters or digits (spaces, _ . - in between are fine).");
@@ -136,10 +140,16 @@ export async function profile(ctx, owner) {
     {headers: {"content-type": "application/json; charset=utf-8", "cache-control": "no-store"}});
 }
 // a roster to look at (read-only): every document, as stored
+// 0.66.1 (the daily security log, 29 Nov): at most ROSTER_MAX of them (far more than every servant, party and guest a
+// roster has), and counted toward the one asking's reading pace (auth.js), so opening it over and over is slowed down
+export const ROSTER_MAX = 5000;
 export async function roster(ctx, owner) {
   const env = ctx.env;
   if (!(await canSee(ctx, owner, "docs"))) fail(404, "not_found", "That roster isn't shared with you.");
-  const rows = (await env.DB.prepare("SELECT col, id, data FROM docs WHERE user_id = ? AND (col IN ('servants','parties','guests') OR (col = 'extras' AND id = 'story')) AND data IS NOT NULL").bind(owner).all()).results || [];
+  const who = reader(ctx, await sessionUser(ctx));
+  await reading(ctx, who);
+  const rows = (await env.DB.prepare("SELECT col, id, data FROM docs WHERE user_id = ? AND (col IN ('servants','parties','guests') OR (col = 'extras' AND id = 'story')) AND data IS NOT NULL ORDER BY col, id LIMIT ?").bind(owner, ROSTER_MAX).all()).results || [];
+  await readRows(ctx, who, rows.length);
   // 0.26.1: with the roster comes where they are in the story (only the position, not the rest of what's remembered)
   const story = rows.filter((r) => r.col === "extras").map((r) => storyPos(r.data))[0] || null;
   return new Response('{"docs":[' + rows.filter((r) => r.col !== "extras").map((r) => '{"col":' + JSON.stringify(r.col) + ',"id":' + JSON.stringify(r.id) + ',"data":' + r.data + "}").join(",") + '],"story":' + JSON.stringify(story) + "}",
@@ -154,6 +164,7 @@ export async function shared(ctx, token) {
 // the friends' supports, for the damage calculator's picker
 export async function friendSupports(ctx) {
   const env = ctx.env, u = await needUser(ctx);
+  await reading(ctx, u.id);
   const rows = (await env.DB.prepare(`SELECT x.id, x.name, x.supports FROM friends f JOIN users x ON x.id = (CASE WHEN f.a = ?1 THEN f.b ELSE f.a END)
      WHERE (f.a = ?1 OR f.b = ?1) AND f.state = 'accepted' ORDER BY x.name_key LIMIT 150`).bind(u.id).all()).results || [];
   const parts = [];
@@ -163,14 +174,17 @@ export async function friendSupports(ctx) {
     const docs = await supportDocs(env, r.id, ids.slice(0, 10));
     if (docs.length) parts.push('{"user":' + JSON.stringify({id: r.id, name: r.name}) + ',"supports":[' + docs.join(",") + "]}");
   }
+  await readRows(ctx, u.id, rows.length + parts.length * 10);
   return new Response('{"friends":[' + parts.join(",") + "]}", {headers: {"content-type": "application/json; charset=utf-8", "cache-control": "no-store"}});
 }
 // what friends have been up to, newest first
 export async function feed(ctx) {
   const env = ctx.env, u = await needUser(ctx);
+  await reading(ctx, u.id);
   const rows = (await env.DB.prepare(`SELECT a.id AS aid, a.at, a.kind, a.data, x.id, x.name FROM activity a JOIN users x ON x.id = a.user_id
      JOIN friends f ON f.state = 'accepted' AND ((f.a = ?1 AND f.b = a.user_id) OR (f.b = ?1 AND f.a = a.user_id))
      WHERE x.feed = 1 AND a.at > ?2 ORDER BY a.at DESC, a.id DESC LIMIT 60`).bind(u.id, now() - 30 * 86400000).all()).results || [];
+  await readRows(ctx, u.id, rows.length);
   return new Response('{"items":[' + rows.map((r) => '{"id":' + r.aid + ',"at":' + r.at + ',"kind":' + JSON.stringify(r.kind) + ',"user":' + JSON.stringify({id: r.id, name: r.name}) + ',"data":' + (r.data || "null") + "}").join(",") + "]}",
     {headers: {"content-type": "application/json; charset=utf-8", "cache-control": "no-store"}});
 }

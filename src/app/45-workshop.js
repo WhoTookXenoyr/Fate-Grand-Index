@@ -391,6 +391,8 @@ function wsSaveSoon(nav) {
   }, 350);
 }
 function wsDropDraft() {
+  // (0.66.1: a draft save still waiting would write it back)
+  clearTimeout(wsSaveT);
   try { localStorage.removeItem(WS_KEY); } catch (e) {}
   wsFreeArt(W.artNew);
 }
@@ -1063,6 +1065,9 @@ async function wsSave(thenVs) {
   if (o.kit.from && !ATLAS_BY_NO.has(o.kit.from)) delete o.kit.from;
   const ok = await writeDoc("servants", o); if (!ok) { W.err = "Couldn't save. Check your connection, then try again."; wsRender(); return; }
   const i = S.servants.findIndex((x) => x.id === o.id); if (i >= 0) S.servants[i] = o; else S.servants.push(o);
+  // 0.66.1: the draft save waiting from the last change (350 ms) is called off too, or it wrote the draft back after
+  // the servant was summoned (CI's test_33 caught it on a slow runner)
+  clearTimeout(wsSaveT);
   try { localStorage.removeItem(WS_KEY); } catch (e) {}
   W.artNew = [];
   wsClose();

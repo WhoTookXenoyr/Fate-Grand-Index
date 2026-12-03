@@ -169,7 +169,8 @@ const CHANGES = [
     "<b>Accounts:</b> reading from the server has a pace now, like sending already had: syncing, opening a friend's roster and the friends' feed share a generous hourly budget per account (or per address, for a shared link opened without an account). A pull that finds nothing new doesn't count.",
     "<b>Friends' feed:</b> the same news about the same servant is told once a day (adding, removing and adding a servant again doesn't flood it), each account keeps its newest 200, and they count toward the server's space.",
     "Account changes (name, who sees your roster, supports) have an hourly limit too, and a new name counts as three tries.",
-    "The data job checks JP's data like NA's before it's handed in: nothing lost, and no address but Atlas Academy's. If JP's fails, the page keeps the JP data it had."
+    "The data job checks JP's data like NA's before it's handed in: nothing lost, and no address but Atlas Academy's. If JP's fails, the page keeps the JP data it had.",
+    "<b>Fix:</b> a servant summoned from the Servant Workshop right after a last change could leave its draft behind, so the Workshop offered to carry on with a servant you already had."
   ]},
   {v: "0.66.0-beta", d: "2 Dec 2026", t: "Teams the game's way: the Support Setup and Parties", i: [
     "<b>Support Setup</b> (NA and JP): a second half of the Parties page, Parties | Support Setup, laid out like the game's. Normal and Event, ten sets of each with a name, and a support for every class column: All, Saber to Berserker, and Extra. Press a column to choose its servant and its strip for a Craft Essence.",

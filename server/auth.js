@@ -61,6 +61,29 @@ export async function throttle(env, key, limit, windowMs, cost = 1, words = null
 }
 const unthrottle = (env, key) => env.DB.prepare("DELETE FROM throttle WHERE k = ?").bind(key).run();
 
+/* 0.66.1 (the daily security log, 29 Nov): reading has a pace too. D1 counts every row a query reads, for the whole site
+   (5 million a day on Workers Free), and a friend's roster, a pull or the feed can read thousands. So each account (or,
+   for someone opening a shared link without signing in, each address) reads at most READS_PER_HOUR rows an hour across
+   them: a Cloudflare variable, 40000 by default, which is a big roster opened dozens of times. A request is let in while
+   there's budget left (one small read), and what it read is added after (one write, and none for a pull that found
+   nothing new, so an open page checking every minute and a half costs no writes; D1 counts those too). */
+export const readsPerHour = (env) => Number(env.READS_PER_HOUR) || 40000;
+export const reader = (ctx, u) => (u ? u.id : "ip:" + clientIp(ctx.request));
+export async function reading(ctx, who) {
+  const t = now(), row = await ctx.env.DB.prepare("SELECT n, until FROM throttle WHERE k = ?").bind("read:" + who).first();
+  if (row && row.until > t && row.n >= readsPerHour(ctx.env)) {
+    const m = Math.ceil((row.until - t) / 60000);
+    fail(429, "slow_down", "That's a lot of reading from the server for one hour. It picks up again in " + m + " minutes.", {retry: Math.ceil((row.until - t) / 1000)});
+  }
+}
+export async function readRows(ctx, who, n) {
+  n = Math.floor(n); if (!(n > 0)) return;
+  const t = now();
+  // a count whose hour is over starts again
+  await ctx.env.DB.prepare(`INSERT INTO throttle (k, n, until) VALUES (?1, ?2, ?3) ON CONFLICT (k) DO UPDATE SET
+     n = CASE WHEN until <= ?4 THEN ?2 ELSE n + ?2 END, until = CASE WHEN until <= ?4 THEN ?3 ELSE until END`).bind("read:" + who, n, t + 3600000, t).run();
+}
+
 async function friendCode(env) {
   for (let i = 0; i < 12; i++) {
     const b = randomBytes(4), n = ((b[0] << 24 >>> 0) + (b[1] << 16) + (b[2] << 8) + b[3]) % 900000000 + 100000000, code = String(n);

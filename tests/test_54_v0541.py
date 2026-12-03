@@ -31,6 +31,19 @@ site = os.listdir(os.path.join(ROOT, "site"))
 check(f"and the site's files don't include the server's data ({site})", not any("upcoming" in x for x in site))
 check("the data jobs commit the server's kits with the page", all("server/upcoming_data.js" in read(".github", "workflows", w) for w in ("na-data.yml", "upcoming.yml")))
 check("the data check looks at the server's kits too (addresses off Atlas Academy)", "upcoming_data.js" in read("tools", "check_data.py"))
+# 0.66.1 (the daily security log, 30 Nov): and at JP's page data, which the data job keeps as it was when it fails
+import subprocess, tempfile
+_jp = os.path.join(ROOT, "src", "data", "atlas_jp.json")
+if os.path.exists(_jp):
+    _d = json.load(open(_jp, encoding="utf-8")); _tmp = tempfile.mkdtemp()
+    _bad = dict(_d, S=_d["S"][:-1]); _bad["C"] = [dict(_d["C"][0], img="https://evil.example/x.png")] + _d["C"][1:]
+    json.dump(_bad, open(os.path.join(_tmp, "bad.json"), "w"))
+    _ck = lambda *a: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_data.py"), "--jp", *a], capture_output=True, text=True)
+    ok, bad = _ck(_jp, _jp), _ck(_jp, os.path.join(_tmp, "bad.json"))
+    check(f"0.66.1: the data check looks at JP's page data: a servant gone and an address off Atlas Academy stop it ({ok.returncode}, {bad.returncode})", ok.returncode == 0 and bad.returncode != 0
+          and "servants gone" in bad.stderr + bad.stdout and "evil.example" in bad.stderr + bad.stdout)
+    wf = read(".github", "workflows", "na-data.yml")
+    check("0.66.1: the data job runs it, and keeps the JP data it had when it fails", "check_data.py --jp /tmp/atlas_jp_before.json" in wf and "cp /tmp/atlas_jp_before.json src/data/atlas_jp.json" in wf)
 
 # ---------- the database's new column ----------
 sch = read("server", "schema.js")
@@ -55,7 +68,7 @@ app = read("server", "app.js")
 mods = dict(re.findall(r'import \* as (\w+) from "\./(\w+)\.js"', app))
 routes = re.findall(r'\["(POST|PUT|DELETE)", /\^(.*?)\$/, (.*?)\],?\n', app)
 # these change only the account's own row or a link, and can't fill or guess anything: no limit needed
-NONE_NEEDED = {"auth.logout", "auth.signOutOthers", "auth.unlink", "fr.accept", "fr.remove", "sync.delPic", "fr.saveAccount"}
+NONE_NEEDED = {"auth.logout", "auth.signOutOthers", "auth.unlink", "fr.accept", "fr.remove", "sync.delPic"}
 LIMIT = re.compile(r"\bthrottle\(|\bconfirmed\(|\bquota\(|\bdocQuota\(")
 def body_of(mod, fn):
     src = read("server", mods[mod] + ".js")
@@ -70,6 +83,15 @@ for method, path, h in routes:
 check(f"every route that changes something has a limit, or is on the short list ({len(routes)} routes; without one: {bare})", len(routes) >= 15 and not bare)
 check("POST /api/friends and POST /api/sync are throttled", "fr.request" in seen and "sync.push" in seen and "throttle(" in body_of("fr", "request") and "throttle(" in body_of("sync", "push"))
 check("the short list names only routes that exist", NONE_NEEDED <= set(seen))
+
+# ---------- 0.66.1 (the daily security log): reading has a pace; what friends are told has limits ----------
+fr_src, sync_src, auth_src = read("server", "friends.js"), read("server", "sync.js"), read("server", "auth.js")
+check("0.66.1: account changes are throttled (a new name counts as three)", "throttle(" in body_of("fr", "saveAccount") and "b.name != null ? 3 : 1" in body_of("fr", "saveAccount"))
+rd = {f: "reading(" in body_of(m, f) and "readRows(" in body_of(m, f) for m, f in (("sync", "pull"), ("fr", "roster"), ("fr", "feed"), ("fr", "friendSupports"))}
+check(f"0.66.1: pulls, a roster, the feed and friends' supports count what they read ({rd})", all(rd.values()) and "READS_PER_HOUR" in auth_src)
+check("0.66.1: a roster is read in at most ROSTER_MAX rows", "ROSTER_MAX = 5000" in fr_src and "LIMIT ?\").bind(owner, ROSTER_MAX)" in fr_src)
+check("0.66.1: the same news once a day, the newest ACT_KEEP kept, and activity counted in the site's ceiling", "ACT_KEEP = 200" in sync_src and "NOT IN (SELECT id FROM activity WHERE user_id = ?1 ORDER BY at DESC, id DESC LIMIT ?2)" in sync_src
+      and "now() - 86400000" in sync_src and "FROM activity) AS a" in read("server", "space.js"))
 
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

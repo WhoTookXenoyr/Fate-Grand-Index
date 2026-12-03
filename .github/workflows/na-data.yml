@@ -73,7 +73,14 @@ jobs:
           cp src/data/atlas_data.js /tmp/atlas_data_before.js
           python tools/gen_atlas.py
           # (JP's page data failing to build keeps the JP data the page had, and doesn't hold up NA's)
+          if [ -f src/data/atlas_jp.json ]; then cp src/data/atlas_jp.json /tmp/atlas_jp_before.json; fi
           if [ -f data/atlas/jp/servants.json.gz ]; then python tools/gen_atlas.py --region jp || echo "::warning::JP's page data couldn't be made from the new download: the page keeps the JP data it had."; fi
+          # 0.66.1 (the daily security log, 30 Nov): JP's page data gets the same checks as NA's (nothing lost, only Atlas
+          # Academy's addresses); when it fails them, the page keeps the JP data it had, and NA's still goes in
+          if ! python tools/check_data.py --jp /tmp/atlas_jp_before.json; then
+            echo "::warning::JP's new page data failed tools/check_data.py --jp: the page keeps the JP data it had."
+            if [ -f /tmp/atlas_jp_before.json ]; then cp /tmp/atlas_jp_before.json src/data/atlas_jp.json; else git checkout -- src/data/atlas_jp.json 2>/dev/null || rm -f src/data/atlas_jp.json; fi
+          fi
           python tools/check_data.py /tmp/atlas_data_before.js
           python tools/build.py
           python tools/build.py --check

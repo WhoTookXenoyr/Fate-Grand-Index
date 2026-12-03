@@ -37,8 +37,9 @@ export async function dbSize(env) {
 // what the accounts keep in the database (only asked once the file looks full)
 async function kept(env) {
   try {
-    const r = await env.DB.prepare("SELECT COALESCE(SUM(docs_bytes), 0) AS d, COALESCE(SUM(bytes), 0) AS b, COUNT(*) AS c FROM users").first();
-    return Number(r.d) + (env.PICS ? 0 : Number(r.b)) + Number(r.c) * PER_ACCOUNT;
+    // (0.66.1: and what friends are told, activity: 64 a row and its text, like a roster's entries)
+    const r = await env.DB.prepare("SELECT COALESCE(SUM(docs_bytes), 0) AS d, COALESCE(SUM(bytes), 0) AS b, COUNT(*) AS c, (SELECT COALESCE(SUM(64 + COALESCE(LENGTH(data), 0)), 0) FROM activity) AS a FROM users").first();
+    return Number(r.d) + (env.PICS ? 0 : Number(r.b)) + Number(r.c) * PER_ACCOUNT + Number(r.a || 0);
   } catch (e) { return null; }
 }
 async function full(env, grow) {

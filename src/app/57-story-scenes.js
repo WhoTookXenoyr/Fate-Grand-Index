@@ -653,7 +653,9 @@ let scForce = null; // for the tests and for looking at a scene: {w, a}
 const scNow = () => { if (scForce) { const c = STORY_BY.get(scForce.w); return c && SCENES[c.id] ? {c: c, a: clamp(scForce.a, 0, SCENES[c.id].acts.length - 1)} : null; } const c = storyOn() ? STORY_BY.get(ST.pos.w) : null; return c && SCENES[c.id] ? {c: c, a: scActOf(c, ST.pos)} : null; };
 
 /* ---------- painting it ---------- */
-storyBgHTML = function () { return ""; };
+// (0.68.0: a chapter without a drawn scene, like JP's own chapters, keeps the particles of 0.24.0 in its colours)
+const storyBgHTML57 = storyBgHTML;
+storyBgHTML = function (c) { return c && !SCENES[c.id] ? storyBgHTML57(c) : ""; };
 let scKey = "";
 function scPaint() {
   const bg = document.getElementById("story-bg"); if (!bg) return;

@@ -74,14 +74,15 @@ function btPhaseSmall(d) {
   return {v: 1, n: liveText(d.name || ""), lv: d.recommendLv || "", st: st};
 }
 async function btLoadQuest(q, ph) {
-  const key = "battle:phase:" + q + "-" + ph;
+  // (0.68.0: the quest's chapter or event says whose data it is: NA's, or JP's in the JP Chaldea; 32-story.js niceUrl)
+  const w = btPrefs.quest && btPrefs.quest.w, key = "battle:phase:" + q + "-" + ph + (niceJp(w) ? ":jp" : "");
   BT.questBusy = true; BT.questErr = ""; btRender();
   try {
     let d = await kv.get(key);
-    if (!d || d.v !== 1) { d = btPhaseSmall(await storyFetch(ATLAS_NICE + "quest/" + q + "/" + ph)); await kv.set(key, d); }
+    if (!d || d.v !== 1) { d = btPhaseSmall(await storyFetch(niceUrl(w, "quest/" + q + "/" + ph))); await kv.set(key, d); }
     BT.quest = Object.assign({q: q, ph: ph}, d); btPrefs.quest = {q: q, ph: ph, w: btPrefs.quest && btPrefs.quest.w}; btSave();
     if (!d.st.length) BT.questErr = "This quest has no enemies listed on Atlas Academy.";
-  } catch (e) { BT.quest = null; BT.questErr = navigator.onLine === false ? "You're offline: NA's quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
+  } catch (e) { BT.quest = null; BT.questErr = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
   finally { BT.questBusy = false; btRender(); }
 }
 async function btLoadWar(id) {
@@ -146,7 +147,7 @@ function btQuestHTML(P) {
   return `<div class="bt-quest">
     <div class="bt-qrow"><label>Chapter or event <select data-bt-war><option value="">Pick one…</option>
       <optgroup label="Main story">${STORY_CH.map((c) => `<option value="${c.id}"${String(c.id) === String(wid) ? " selected" : ""}>${esc(c.ln)}</option>`).join("")}</optgroup>
-      ${ev.length ? `<optgroup label="Events on NA">${ev.map((x) => `<option value="${x.w[0]}"${String(x.w[0]) === String(wid) ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
+      ${ev.length ? `<optgroup label="Events on ${RGN}">${ev.map((x) => `<option value="${x.w[0]}"${String(x.w[0]) === String(wid) ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
     ${BT.warBusy ? `<p class="bt-note">Getting its quests from Atlas Academy…</p>` : fights.length ? `<label>Battle <select data-bt-fight><option value="">Pick one…</option>${fights.map(([qq, ph]) => `<option value="${qq.id}/${ph}"${q && q.q === qq.id && q.ph === ph ? " selected" : ""}>${esc(secLabel(qq))}${qq.pe.length > 1 ? " · battle " + ph : ""}</option>`).join("")}</select></label>` : wid ? `<p class="bt-note">No battles found for it.</p>` : ""}</div>
     <form class="bt-qid" data-bt-qid><label>Or a quest's number <input type="text" inputmode="numeric" placeholder="94086601/3, or a link from Atlas Academy" value="${q ? esc(q.q + "/" + q.ph) : ""}"></label><button type="submit" class="btn sm">Load</button></form>
     ${BT.questBusy ? `<p class="bt-note">Loading the enemies…</p>` : BT.questErr ? `<p class="bt-warn">${esc(BT.questErr)}</p>` : q && q.st && q.st.length ? `<div class="bt-qwaves"><b>${esc(q.n || "Quest " + q.q)}</b>${q.lv ? `<small>Recommended Lv ${esc(q.lv)}</small>` : ""}

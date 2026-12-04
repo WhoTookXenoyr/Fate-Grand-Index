@@ -1,0 +1,7 @@
+/* ================= 0.68.0: JP's story in the JP Chaldea =================
+   The chapters only JP has (32-story.js, storyJpChapters): a small JP mark beside their name on the chips, "Only on JP so
+   far" under the chapter's heading, and the chapter's Japanese name when Atlas Academy has an English one too. */
+.st-jpk { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 5px; font: 700 10px/1.3 var(--f-data); font-style: normal; letter-spacing: .04em; vertical-align: 1px;
+  color: var(--ink); background: color-mix(in srgb, var(--c1) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c1) 55%, transparent); }
+.st-only { font-weight: 650; color: var(--ink); }
+.st-title p.st-jn { margin: 2px 0 0; font-size: 13px; color: var(--muted); }

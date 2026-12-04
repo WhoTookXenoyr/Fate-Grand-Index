@@ -67,7 +67,7 @@ function bcQuestHTML(st) {
   return `<div class="bc-quest">
     <label class="npc-f"><span>Chapter or event</span><select data-bc-war><option value="">Pick one…</option>
       ${typeof STORY_CH !== "undefined" ? `<optgroup label="Main story">${STORY_CH.map((c) => `<option value="${c.id}"${c.id === BC.warId ? " selected" : ""}>${esc(c.ln)}</option>`).join("")}</optgroup>` : ""}
-      ${ev.length ? `<optgroup label="Events on NA">${ev.map((x) => `<option value="${x.w[0]}"${x.w[0] === BC.warId ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
+      ${ev.length ? `<optgroup label="Events on ${RGN}">${ev.map((x) => `<option value="${x.w[0]}"${x.w[0] === BC.warId ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
     ${BC.warBusy ? `<p class="bc-note">Getting its free quests from Atlas Academy…</p>` : free.length ? `<label class="npc-f"><span>Free quest</span><select data-bc-free><option value="">Pick one…</option>${free.map((f) => `<option value="${f.id}/${f.ph}"${q && q.q === f.id ? " selected" : ""}>${esc((f.sp ? f.sp + ": " : "") + f.n + (f.ap ? " (" + f.ap + " AP)" : ""))}</option>`).join("")}</select></label>` : BC.warId ? `<p class="bc-note">No free quests found in it.</p>` : ""}
     <form class="bc-qid" data-bc-qid><label class="npc-f"><span>Or a quest's number</span><span class="npc-in"><input type="text" inputmode="numeric" placeholder="94086601, or a link from Atlas Academy" value="${q ? esc(String(q.q)) : ""}"></span></label><button type="submit" class="btn sm">Load</button></form>
     ${BC.busy ? `<p class="bc-note">Loading the quest…</p>` : BC.err ? `<p class="bc-warn">${esc(BC.err)}</p>` : q && q.n ? `<p class="bc-note">From <b>${esc(q.n)}</b>: ${fmt(q.bond)} bond${q.ap ? ", " + q.ap + " AP" : ""} a run.</p>` : ""}</div>`;
@@ -174,10 +174,10 @@ const bcRepaint = () => document.querySelectorAll("#dossier details.bc").forEach
 async function bcLoadWar(id) {
   BC.warBusy = true; bcRepaint();
   try {
-    const key = "bond:war:" + id;
+    const key = "bond:war:" + id + (niceJp(id) ? ":jp" : "");
     let w = await kv.get(key).catch(() => null);
     if (!w || w.v !== 1 || Date.now() - (w.at || 0) > 7 * 86400e3) {
-      const d = await storyFetch(ATLAS_NICE + "war/" + id), q = [];
+      const d = await storyFetch(niceUrl(id, "war/" + id)), q = [];
       (d.spots || []).forEach((sp) => (sp.quests || []).forEach((x) => {
         if (x.type !== "free" || !(x.phases || []).length) return;
         q.push({id: x.id, n: liveText(x.name || ""), sp: liveText(sp.name || x.spotName || ""), ap: x.consumeType === "ap" || x.consumeType == null ? x.consume | 0 : 0, ph: Math.max.apply(null, x.phases)});
@@ -185,17 +185,18 @@ async function bcLoadWar(id) {
       w = {v: 1, at: Date.now(), q: q}; await kv.set(key, w).catch(() => {});
     }
     if (BC.warId === id) BC.war = w;
-  } catch (e) { BC.war = {q: []}; BC.err = navigator.onLine === false ? "You're offline: NA's quests come from Atlas Academy." : "Couldn't get that chapter's quests from Atlas Academy. Try again in a moment."; }
+  } catch (e) { BC.war = {q: []}; BC.err = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't get that chapter's quests from Atlas Academy. Try again in a moment."; }
   BC.warBusy = false; bcRepaint();
 }
 async function bcLoadQuest(q, ph) {
   BC.busy = true; BC.err = ""; bcRepaint();
   try {
-    if (!ph) { const d0 = await storyFetch(ATLAS_NICE + "quest/" + q); ph = Math.max.apply(null, (d0.phases || [1]).concat([1])); }
-    const key = "bond:phase:" + q + "-" + ph;
+    const w = BC.warId;
+    if (!ph) { const d0 = await storyFetch(niceUrl(w, "quest/" + q)); ph = Math.max.apply(null, (d0.phases || [1]).concat([1])); }
+    const key = "bond:phase:" + q + "-" + ph + (niceJp(w) ? ":jp" : "");
     let d = await kv.get(key).catch(() => null);
     if (!d || d.v !== 1) {
-      const x = await storyFetch(ATLAS_NICE + "quest/" + q + "/" + ph);
+      const x = await storyFetch(niceUrl(w, "quest/" + q + "/" + ph));
       d = {v: 1, n: liveText(x.name || ""), bond: x.bond | 0, ap: x.consumeType === "ap" || x.consumeType == null ? x.consume | 0 : 0};
       await kv.set(key, d).catch(() => {});
     }
@@ -204,7 +205,7 @@ async function bcLoadQuest(q, ph) {
     if (d.bond) st.base = d.bond; if (d.ap) st.ap = d.ap;
     bcSave();
     if (!d.bond) BC.err = "Atlas Academy lists no bond for that quest.";
-  } catch (e) { BC.err = navigator.onLine === false ? "You're offline: NA's quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
+  } catch (e) { BC.err = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
   BC.busy = false; bcRepaint();
 }
 // for the tests

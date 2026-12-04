@@ -262,6 +262,28 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.68.0-beta: JP's story (4 Dec 2026)
+- **Noyr (4 Dec 2026):** "You can also add JP's story now alongside everything we need."
+- **The chapters** (`32-story.js`, `storyJpChapters`): in the JP Chaldea, the chapters only JP has come after NA's 29.
+  - They come from `W` in JP's data, made by the data job (below), and are put in the order they opened. Only wars that opened after NA's last chapter did on JP count, so an older war that isn't a chapter (401, Ordeal Call's menu) stays out.
+  - **Parts:** Part 2's Final Chapter (407) ends Part 2; a chapter after it is in a new part, **After Time** (500, its beginning; 501, Past Chaldea); else 3xx is Part 2 and 4xx Ordeal Call (405, Trinity Metatronios).
+  - **Names:** Atlas Academy's English where it has one (it had "-" or Japanese for 405, 500 and 501 on 4 Dec), else the page's own (`STORY_JP_EN`: the titles' katakana in Latin letters, and plain words for the rest). The Japanese title is under the chapter's heading (`.st-jn`, `lang="ja"`).
+  - **Marks:** a JP mark on their chips (`.st-jpk`), "Only on JP so far" under the heading, and a link to Atlas Academy's page for the chapter (`apps.atlasacademy.io/db/JP/war/<id>`).
+  - **Look:** colours and a backdrop picked from the name (`STORY_JP_LOOK`), else by part. The drawn scenes of 0.52.0 are NA's chapters', so these keep 0.24.0's particles in their colours (`57-story-scenes.js` gives them `storyBgHTML` back).
+  - **Plates:** JP's own from the data, only from `static.atlasacademy.io`; else the drawn one.
+- **Whose data** (`niceUrl`, `niceJp`): NA's chapters come from NA's data, in NA's words, in both Chaldeas. In the JP Chaldea, JP's own chapters and anything else (JP's events) come from `nice/JP/…?lang=en`. JP's answers are cached under their own keys (`story:war:405:jp`), so NA never shows JP's words for a war it gets later. The Battle simulator and the Bond calculator use the same, and their event lists say "Events on JP".
+- **Everything else works as for NA's chapters:** sections, battles by wave, enemies, the next fight's best classes and servants, "I'm here", chapters before it cleared, "Cleared it" moving on (Ordeal Call IV → the Final Chapter), the chapter's look on the other pages. The place is the JP Chaldea's own (`spirit-origin-list:v1:jp:story`).
+- **The data job** (`tools/fetch_jp_story.py`, a step of `na-data.yml` with `continue-on-error`):
+  - Lists every war from 100 to 999 in Atlas Academy's JP export (`basic_war_lang_en.json`, `basic_war.json`) and keeps the ones with main quests (a chapter with a raid, like Solomon, Nahui Mictlān and the Final Chapter, has an event id, so that isn't a filter).
+  - For each: English and Japanese names, plate, how many main quests, and when it opened. That's the middle of its main quests' dates, since the Final Chapter has quests dated 1 Jan 2020.
+  - Asks again only about chapters that are new or opened in the last 200 days (or with `--all`). If the export has no war list, it tries the usual ranges one id at a time. A failure keeps the file it had.
+  - Writes `data/atlas/jp/story_wars.json.gz`; `tools/gen_atlas.py --region jp` turns it into `W` (names cut to length, plates only from Atlas Academy).
+  - The job rebuilds when the story changed (`story_changed`), and a push of the script is a test run.
+  - On 4 Dec its first run (a test run on this branch) listed 34 chapters, ending 405 (30 Apr 2025), 407 (Dec 2025), 500 (7 Jan 2026) and 501 (3 Jun 2026).
+  - **The page gets `W` with the data pull request after this release.** Until then the JP Chaldea shows NA's chapters, as before.
+- **Not in it yet:** Azrael's Mausoleum and Angel's Bazaar (they need their own data: quests and a shop, not story).
+- **Tests:** `tests/test_69_v068.py` covers the chapters and their parts, names, marks, plates and looks; JP's data for JP's chapters and NA's for NA's; "I'm here", cleared chapters, "Cleared it" into the Final Chapter; the Battle simulator; and the NA Chaldea unchanged.
+
 ## 0.67.0-beta: Class Score under the stars (4 Dec 2026)
 - **Noyr (4 Dec 2026):**
   - "If we want to use the class score and the grand class score, a full screen opens where we can navigate every single node on the class score as if we're looking at star constellations."

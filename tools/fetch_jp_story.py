@@ -6,12 +6,12 @@
 Noyr (4 Dec 2026): "You can also add JP's story now alongside everything we need." NA's chapters are listed in the page
 (src/app/32-story.js, STORY_CH); the ones only JP has come from here. Every war that's JP's main story (an id from 100
 to 999 with main quests): its English name where Atlas Academy has one, its Japanese name, its title plate,
-when its first main quest opened (the page puts chapters in that order) and how many main quests it has. Writes
+when it opened (the middle of its main quests' dates; the page puts chapters in that order) and how many main quests it has. Writes
 data/atlas/jp/story_wars.json.gz; tools/gen_atlas.py --region jp turns it into W in src/data/atlas_jp.json.
 
 - Atlas Academy's export lists the wars (basic_war_lang_en.json and basic_war.json); each chapter's quests come from
   its nice war (nice/JP/war/<id>?lang=en). A chapter it already knows is only asked about again while it's new (its
-  first quest opened in the last 200 days, when parts are still being added) or with --all.
+  quests opened in the last 200 days, when parts are still being added) or with --all.
 - If the export has no war list, the usual ranges (100s to 500s) are tried one id at a time instead.
 - It never stops the data job: on any failure it keeps the file it had (na-data.yml runs it with continue-on-error).
 Prints "story_changed=true" or "story_changed=false" last (and writes it to $GITHUB_OUTPUT when there is one).
@@ -60,11 +60,13 @@ def chapter(i, en, ja):
         raise
     main = [q for sp in w.get("spots") or [] for q in sp.get("quests") or [] if q.get("type") == "main"]
     if not main: return None
-    opened = [q.get("openedAt") or 0 for q in main if (q.get("openedAt") or 0) > 1e9]
+    # when it opened: the middle of its main quests' opening dates (a few quests carry a placeholder date, like the
+    # Final Chapter's 1 Jan 2020, so the earliest would put it years too soon)
+    opened = sorted(q.get("openedAt") or 0 for q in main if (q.get("openedAt") or 0) > 1e9)
     b = w.get("banner") or ""
     return {"id": i, "name": text(en.get("name") or w.get("name")), "longName": text(en.get("longName") or w.get("longName")),
             "jpName": text(ja.get("longName") or ja.get("name")), "banner": b if isinstance(b, str) and b.startswith(STATIC) else "",
-            "opened": min(opened) if opened else 0, "quests": len(main)}
+            "opened": opened[len(opened) // 2] if opened else 0, "quests": len(main)}
 
 
 def main():

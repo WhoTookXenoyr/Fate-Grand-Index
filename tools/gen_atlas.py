@@ -981,7 +981,7 @@ if JPR:
     data["GG"] = gg
     # 0.68.0: JP's main story (tools/fetch_jp_story.py), for the Story page in the JP Chaldea: each chapter's id, its
     # name in English where Atlas Academy has one (n, ln), in Japanese (jn), its title plate (b, only Atlas Academy's),
-    # when its first main quest opened (t, which puts the chapters in order) and how many main quests it has (q).
+    # when it opened (t: the middle of its main quests' dates, which puts the chapters in order) and how many main quests it has (q).
     # The page takes the ones NA doesn't have yet. (Without the download: none, and the page shows NA's chapters.)
     _sp = os.path.join(SRC, "story_wars.json")
     _txt = lambda v, n: v.strip()[:n] if isinstance(v, str) else ""

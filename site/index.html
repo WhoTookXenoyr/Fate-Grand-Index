@@ -6360,6 +6360,12 @@ button.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
 /* ---------- the sky ---------- */
 html.sky-open { overflow: hidden; }
 html.sky-open #toast { z-index: 90; }
+/* (a toast keeps off the panel: over the board on a computer; at the top on a phone, where the sheet and its Open it are at the bottom) */
+@media (min-width: 900px) { html.sky-open #toast { left: calc(50% - 180px); } }
+@media (max-width: 899.98px) {
+  html.sky-open #toast { top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: auto; transform: translate(-50%, -20px); }
+  html.sky-open #toast.show { transform: translate(-50%, 0); }
+}
 .sky { position: fixed; inset: 0; z-index: 58; overflow: hidden; color: var(--sky-ink); color-scheme: dark;
   background: radial-gradient(120% 85% at 50% 0%, var(--sky-2) 0%, var(--sky-1) 46%, var(--sky-0) 100%);
   /* the page's colours, for the panel's text and buttons on the night sky */

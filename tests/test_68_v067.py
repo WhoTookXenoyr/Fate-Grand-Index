@@ -145,6 +145,12 @@ with sync_playwright() as p:
       m = k.querySelector('.csx-map').getBoundingClientRect(); return {top: top.bottom, sideTop: side.top, mTop: m.top, mBottom: m.bottom, mLeft: m.left, mRight: m.right, w: innerWidth}; })()""")
     check(f"phone: the whole board between the top and the folded sheet ({t})", t["mTop"] >= t["top"] - 1 and t["mBottom"] <= t["sideTop"] and t["mLeft"] >= 0 and t["mRight"] <= t["w"])
     pg.screenshot(path=f"{sp}/out/v67-sky-phone.png")
+    # a toast (Open it's Undo) shows at the top, off the sheet where Open it is
+    pg.locator("#cs-sky .csx-sq.can").first.tap(); pg.wait_for_timeout(500)
+    pg.locator('#cs-sky .sky-side [data-action="csx-open"]').first.tap(); pg.wait_for_timeout(500)
+    o = pg.evaluate("""(() => { const t = document.getElementById('toast').getBoundingClientRect(), s = document.querySelector('#cs-sky .sky-side').getBoundingClientRect();
+      return {shown: document.getElementById('toast').classList.contains('show'), tBottom: t.bottom, sTop: s.top, tTop: t.top}; })()""")
+    check(f"phone: a toast in the sky sits at the top, clear of the sheet ({o})", o["shown"] and o["tTop"] >= 0 and o["tBottom"] <= o["sTop"] and o["tTop"] < 120)
     ctx.close()
     b.close()
 

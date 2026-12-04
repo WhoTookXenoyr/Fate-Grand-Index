@@ -979,6 +979,17 @@ if JPR:
     for s in gg:
         if s["n"] == "Extra" or len(s["cls"]) > 1: k += 1; s["n"] = "Extra %d" % k
     data["GG"] = gg
+    # 0.68.0: JP's main story (tools/fetch_jp_story.py), for the Story page in the JP Chaldea: each chapter's id, its
+    # name in English where Atlas Academy has one (n, ln), in Japanese (jn), its title plate (b, only Atlas Academy's),
+    # when its first main quest opened (t, which puts the chapters in order) and how many main quests it has (q).
+    # The page takes the ones NA doesn't have yet. (Without the download: none, and the page shows NA's chapters.)
+    _sp = os.path.join(SRC, "story_wars.json")
+    _txt = lambda v, n: v.strip()[:n] if isinstance(v, str) else ""
+    data["W"] = [{"id": w["id"], "n": _txt(w.get("name"), 80), "ln": _txt(w.get("longName"), 160), "jn": _txt(w.get("jpName"), 160),
+                  "b": w["banner"] if isinstance(w.get("banner"), str) and w["banner"].startswith("https://static.atlasacademy.io/") else "",
+                  "t": int(w.get("opened") or 0), "q": int(w.get("quests") or 0)}
+                 for w in (json.load(_open(_sp)) if _has(_sp) else []) if isinstance(w, dict) and isinstance(w.get("id"), int) and 100 <= w["id"] < 1000]
+    data["W"].sort(key=lambda w: (w["t"], w["id"]))
     out_path = os.path.join(ROOT, "src", "data", "atlas_jp.json")
     # (like tools/check_data.py for NA: a partial export from Atlas Academy mustn't take servants, Craft Essences or
     # Command Codes away from the JP Chaldea; the job then keeps the JP data the page had)

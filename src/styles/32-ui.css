@@ -218,3 +218,6 @@ html.cmp-dropping .ds-frame { opacity: 0; }
   .ver-chip, #dossier .tag, #dossier .tr-tag { position: relative; }
   .ver-chip::after, #dossier .tag::after, #dossier .tr-tag::after { content: ""; position: absolute; inset: -7px -2px; }
 }
+
+/* 0.66.2: the bar at the top already names the page, so Story's and Past Chaldea's own heading isn't said twice */
+html.has-side #view-story .st-head h2, html.has-side #view-past .pc-intro > h2 { display: none; }

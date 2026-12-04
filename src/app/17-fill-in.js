@@ -100,7 +100,10 @@ function renderFillNote() {
   let dismissed = ""; try { dismissed = localStorage.getItem(FILL_KEY) || ""; } catch (e) {}
   if (!blank.length || sig === dismissed) { fillNote.hidden = true; return; }
   fillNote.hidden = false;
-  fillNote.innerHTML = `<p><b>${plural(blank.length, "servant")} on your list ${blank.length === 1 ? "has" : "have"} empty parts</b>: ${esc(blank.slice(0, 6).map((x) => x.s.name).join(", "))}${blank.length > 6 ? "…" : ""}. The ${RGN} data can fill in their pictures, skills, passives, deck, NP and traits.</p>
+  // 0.66.2: Guests are counted as Guests (the note said "27 servants on your list" for 22 servants and 5 Guests)
+  const nG = blank.filter((x) => x.s.wish).length, nS = blank.length - nG;
+  const who = nS && nG ? `${plural(nS, "servant")} and ${plural(nG, "Guest")}` : nS ? `${plural(nS, "servant")} on your list` : `${plural(nG, "Guest")}`;
+  fillNote.innerHTML = `<p><b>${who} ${blank.length === 1 ? "has" : "have"} empty parts</b>: ${esc(blank.slice(0, 6).map((x) => x.s.name).join(", "))}${blank.length > 6 ? "…" : ""}. The ${RGN} data can fill in their pictures, skills, passives, deck, NP and traits.</p>
     <button type="button" class="btn primary sm" data-action="fill-open">Fill them in</button><button type="button" class="btn ghost sm" data-action="fill-later">Not now</button>`;
 }
 

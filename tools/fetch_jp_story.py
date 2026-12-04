@@ -5,7 +5,7 @@
 
 Noyr (4 Dec 2026): "You can also add JP's story now alongside everything we need." NA's chapters are listed in the page
 (src/app/32-story.js, STORY_CH); the ones only JP has come from here. Every war that's JP's main story (an id from 100
-to 999, no event, with main quests): its English name where Atlas Academy has one, its Japanese name, its title plate,
+to 999 with main quests): its English name where Atlas Academy has one, its Japanese name, its title plate,
 when its first main quest opened (the page puts chapters in that order) and how many main quests it has. Writes
 data/atlas/jp/story_wars.json.gz; tools/gen_atlas.py --region jp turns it into W in src/data/atlas_jp.json.
 
@@ -47,7 +47,9 @@ def out(changed):
 
 
 def text(v, n=160):
-    return v.strip()[:n] if isinstance(v, str) else ""
+    # (Atlas Academy's English list has "-" for a name it hasn't translated yet)
+    v = v.strip()[:n] if isinstance(v, str) else ""
+    return "" if v in ("-", "—") else v
 
 
 def chapter(i, en, ja):
@@ -77,7 +79,9 @@ def main():
         try: ja_list = get(EXPORT + "basic_war.json")
         except urllib.error.HTTPError: ja_list = []
         ja = {w.get("id"): w for w in ja_list}
-        ids = sorted({w["id"] for w in en_list if isinstance(w.get("id"), int) and 100 <= w["id"] < 1000 and not w.get("eventId")})
+        # (a chapter with a raid, like Solomon, Nahui Mictlān and Part 2's Final Chapter, has an event of its own: the
+        # main quests are what make it story)
+        ids = sorted({w["id"] for w in en_list if isinstance(w.get("id"), int) and 100 <= w["id"] < 1000})
         en = {w["id"]: w for w in en_list if isinstance(w.get("id"), int)}
         probe = False
     except urllib.error.HTTPError as e:

@@ -30,7 +30,7 @@ on:
         default: false
   push:
     branches-ignore: [main, na-data]
-    paths: [tools/fetch_na.py, tools/fetch_jp.py, .github/workflows/na-data.yml]
+    paths: [tools/fetch_na.py, tools/fetch_jp.py, tools/fetch_jp_story.py, .github/workflows/na-data.yml]
 
 permissions:
   contents: write

@@ -102,17 +102,20 @@ function ggFrameDecor() {
   under.insertAdjacentHTML("afterend", `<span class="cf-gf" data-f="${id}" aria-hidden="true">${["T", "B", "L", "R"].map((p) => `<img class="cf-gf-${p.toLowerCase()}" src="${CF_AA}${id}${p}.png" alt="" draggable="false">`).join("")}</span>`);
   // the game's Grand frame has no rainbow: the Lv 100 and Lv 120 colours are for the usual frames
   box.querySelectorAll(":scope > .cf-rb, :scope > .cf-rs, :scope > .cf-cls .cf-cls-rb").forEach((e) => e.remove());
-  // the Grand emblem in the star: Noyr's own where he drew the class (it's the whole star, laid over the frame's), else
-  // the game's (the class over the frame's star), then the class's gold emblem, then the badge
-  const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
-  if (img && (cid || hd)) {
-    img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.toggle("gg-hd", !!hd);
+  // the class in the frame's own star. 0.67.0 (Noyr, 4 Dec): "The grand cards have its own class icon frame where you
+  // only need to add the frame less class icons I sent you … The colours look better on the original card frame
+  // anyways since the high definition colours are washed out a bit." So the frame's star stays as the game draws it,
+  // with Noyr's class icon without a frame in it (ggMark); his HD star emblems are only on the Grand Graph now. A class
+  // he has no icon for keeps the game's Grand emblem, then the class's gold emblem, then the badge.
+  const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), mk = ggMark(s.cls);
+  if (img && (cid || mk)) {
+    img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.remove("gg-hd"); cls.classList.toggle("gg-mk", !!mk);
     // what to try next if a picture can't be loaded; the badge after them all
     const next = [];
-    if (hd && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");
+    if (mk && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");
     if (cid) next.push(CF_AA + "class3_" + cid + ".png");
     img.dataset.gsteps = JSON.stringify(next); img.dataset.gfb2 = CLASS_LOGO[s.cls] || "";
-    img.src = hd || CF_AA + "class3_" + (10000 + cid) + ".png";
+    img.src = mk || CF_AA + "class3_" + (10000 + cid) + ".png";
   }
   ggBackDecor(box, s);
 }
@@ -129,7 +132,7 @@ document.addEventListener("error", (e) => {
   if (t.classList.contains("gg-bi")) { t.outerHTML = GG_CROWN; return; }
   if (t.dataset && t.dataset.gsteps) {
     let next = []; try { next = JSON.parse(t.dataset.gsteps); } catch (err) {}
-    const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd");
+    const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd", "gg-mk");
     if (next.length) { const n = next.shift(); t.dataset.gsteps = JSON.stringify(next); t.src = n; return; }
     delete t.dataset.gsteps;
   }
@@ -167,6 +170,8 @@ const GG_GID = {UnBeast: 33};
 const ggGid = (cls) => GG_GID[cls] || CF_CLS_ID[cls] || 0;
 const GG_CARD = {10001: "saber", 10002: "archer", 10003: "lancer", 10004: "rider", 10005: "caster", 10006: "assassin", 10007: "berserker", 10008: "extra1", 10009: "extra2"};
 function ggIcon(cls) { return GG_ICON[cls] ? ggFile("icon-" + GG_ICON[cls]) : ""; }
+// 0.67.0: Noyr's class icons without a frame (src/grand/mark-*.webp), for the Grand card's star and the gold badge
+function ggMark(cls) { return GG_ICON[cls] ? ggFile("mark-" + GG_ICON[cls]) : ""; }
 function ggSlotIcon(g) { return g.cls.length === 1 ? ggIcon(g.cls[0]) : ggFile("icon-extra"); }
 function ggCard(g) { return g && GG_CARD[g.b] ? ggFile("card-" + GG_CARD[g.b]) : ""; }
 const GG_TURN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>';
@@ -203,7 +208,7 @@ ggDecor = function () {
   const r = ggDecor74.apply(this, arguments);
   try {
     const d = document.getElementById("dossier"), s = d && S.servants.find((x) => x.id === shownId()), g = s && ggSlotOf(s);
-    const badge = d && d.querySelector(".gg-badge"), ic = g && ggIcon(s.cls);
+    const badge = d && d.querySelector(".gg-badge"), ic = g && ggMark(s.cls);
     if (badge && ic) { const sv = badge.querySelector("svg"); if (sv) sv.outerHTML = `<img class="gg-bi" src="${esc(ic)}" alt="" draggable="false">`; }
     const box = d && d.querySelector(".art-frame");
     if (box && s && !box.classList.contains("cf-f") && box.querySelector("img[data-art]")) { if (ggLookFor(s)) ggBackDecor(box, s); else box.querySelectorAll(":scope > .gg-back, :scope > .gg-turn").forEach((x) => x.remove()); }

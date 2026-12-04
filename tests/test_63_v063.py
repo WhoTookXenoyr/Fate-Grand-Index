@@ -45,29 +45,30 @@ with sync_playwright() as p:
 
     # ---------- the Grand Graph ----------
     mode = pg.locator("#classscore .gg-mode")
-    check("Class Score has Class Score | Grand Graph", mode.count() == 1 and mode.locator('[data-v="cs"]').get_attribute("aria-pressed") == "true")
+    check("Class Score has Class Score | Grand Score (0.67.0: the Grand Graph itself is on Servants)", mode.count() == 1 and mode.locator('[data-v="cs"]').get_attribute("aria-pressed") == "true" and "Grand Score" in mode.inner_text())
     pg.click('#classscore [data-action="gg-mode"][data-v="grand"]'); pg.wait_for_timeout(500)
+    check("nine Grand Score boards, 16 signs each", [bd["signs"] for bd in pg.evaluate("window.__fgiGrand.boards()")] == [16] * 9 and pg.locator('#classscore [data-action="sky-open"]').count() == 9)
+    pg.click('#classscore [data-action="gg-home"][data-v="1"]'); pg.wait_for_timeout(600)
     slots = pg.evaluate("window.__fgiGrand.slots()")
-    check(f"eleven slots: seven classes and four Extra ({[s['n'] for s in slots]})", len(slots) == 11 and slots[0]["n"] == "Grand Saber" and slots[-1]["n"] == "Grand Extra 4"
-          and pg.locator("#classscore .gg-slot").count() == 11 and "Moon Cancer" in slots[7]["cls"] and "Beast" in slots[7]["cls"] and "UnBeast" in slots[7]["cls"])  # (0.65.0: Beasts too, as in the game)
-    check("nine Grand Score boards, 16 signs each", [bd["signs"] for bd in pg.evaluate("window.__fgiGrand.boards()")] == [16] * 9 and pg.locator("#classscore .gg-bpick .csx-tab").count() == 9)
+    check(f"eleven slots: seven classes and four Extra, on Servants ({[s['n'] for s in slots]})", len(slots) == 11 and slots[0]["n"] == "Grand Saber" and slots[-1]["n"] == "Grand Extra 4"
+          and pg.locator("#gg-home .gg-slot").count() == 11 and "Moon Cancer" in slots[7]["cls"] and "Beast" in slots[7]["cls"] and "UnBeast" in slots[7]["cls"])  # (0.65.0: Beasts too, as in the game)
     rd = pg.evaluate("[window.__fgiGrand.ready('miyamoto-musashi'), window.__fgiGrand.ready('ivan-the-terrible')]")
     check(f"who can be crowned: Lv 100 and skills 10/10/10 ({rd})", rd[0]["ok"] and not rd[1]["ok"] and "Lv 90 of 100" in rd[1]["miss"][0])
     # choose the Grand Saber
-    pg.click('#classscore [data-action="gg-pick"][data-g="10001"]'); pg.wait_for_timeout(400)
-    pick = pg.locator("#classscore .gg-pick")
+    pg.click('#gg-home [data-action="gg-pick"][data-g="10001"]'); pg.wait_for_timeout(400)
+    pick = pg.locator("#gg-home .gg-pick")
     check("the picker lists the Sabers, ready ones with Crown", pick.count() == 1 and pick.locator('[data-action="gg-crown"][data-id="miyamoto-musashi"]').count() == 1)
-    pg.click('#classscore .gg-pick [data-action="gg-crown"][data-id="miyamoto-musashi"]'); pg.wait_for_timeout(500)
+    pg.click('#gg-home .gg-pick [data-action="gg-crown"][data-id="miyamoto-musashi"]'); pg.wait_for_timeout(500)
     st = json.loads(raw(pg, KEY + ":jp:grand") or "{}")
     check(f"crowned: kept under the JP Chaldea's own key, with an Undo ({st})", st.get("s", {}).get("10001") == "miyamoto-musashi" and raw(pg, KEY + ":grand") is None
-          and "Grand Saber now" in pg.locator("#toast").inner_text() and pg.locator("#classscore .gg-slot.on").count() == 1)
+          and "Grand Saber now" in pg.locator("#toast").inner_text() and pg.locator("#gg-home .gg-slot.on").count() == 1)
     lv = lambda d: sorted((s["id"], s.get("level"), s.get("skills")) for s in d["servants"])
     check("the roster's servants weren't touched (the NA Chaldea not at all)", raw(pg, KEY) == na_raw and lv(json.loads(raw(pg, KEY + ":jp"))) == lv(jp))
     # an Extra slot: the Moon Cancer
-    pg.click('#classscore [data-action="gg-pick"][data-g="10008"]'); pg.wait_for_timeout(300)
-    check("an Extra slot takes the Extra classes and, since 0.65.0, the Beasts", pg.locator('#classscore .gg-pick [data-id="mysterious-executor-c-i-e-l"]').count() == 1
-          and pg.locator("#classscore .gg-pick li").count() == 3)  # C.I.E.L and Larva Tiamat (Alter Ego), and Space Ereshkigal (a Beast)
-    pg.click('#classscore .gg-pick [data-action="gg-crown"][data-id="mysterious-executor-c-i-e-l"]'); pg.wait_for_timeout(400)
+    pg.click('#gg-home [data-action="gg-pick"][data-g="10008"]'); pg.wait_for_timeout(300)
+    check("an Extra slot takes the Extra classes and, since 0.65.0, the Beasts", pg.locator('#gg-home .gg-pick [data-id="mysterious-executor-c-i-e-l"]').count() == 1
+          and pg.locator("#gg-home .gg-pick li").count() == 3)  # C.I.E.L and Larva Tiamat (Alter Ego), and Space Ereshkigal (a Beast)
+    pg.click('#gg-home .gg-pick [data-action="gg-crown"][data-id="mysterious-executor-c-i-e-l"]'); pg.wait_for_timeout(400)
     # what a Grand Servant gets
     bo = pg.evaluate("window.__fgiGrand.bonus('miyamoto-musashi')")
     np0 = pg.evaluate("window.__fgiGrand.npAtk('miyamoto-musashi')")
@@ -78,23 +79,25 @@ with sync_playwright() as p:
     check(f"+1,000 ATK in the NP calculator, +1,000 ATK and HP in Battle ({bo}, {np0} vs {np1}, {bt} vs {bt1})", bo == {"n": "Grand Saber", "atk": 1000, "hp": 1000}
           and np0 - np1 == 1000 and bt["atk"] - bt1["atk"] == 1000 and bt["hp"] - bt1["hp"] == 1000 and bt["grand"] == "Grand Saber" and bt["np"] == bt1["np"])
     # Grand battles: the board counts, and the 50% charge
-    pg.evaluate("location.hash = '#classscore'"); pg.wait_for_timeout(400)
     pg.evaluate("window.__fgiClassScore.set(10001, [1])"); pg.wait_for_timeout(200)
     check("not in Grand battles yet: no board in the calculators", pg.evaluate("window.__fgiGrand.mods('miyamoto-musashi')") is None)
-    pg.check("#classscore input[data-gg-battle]"); pg.wait_for_timeout(300)
+    pg.check("#gg-home input[data-gg-battle]"); pg.wait_for_timeout(300)
     m = pg.evaluate("window.__fgiGrand.mods('miyamoto-musashi')"); bt2 = pg.evaluate("window.__fgiGrand.battle('miyamoto-musashi')")
     check(f"Grand battles: the Grand Saber's board (Quick +20%) and a 50% charge ({m}, {bt2})", m and m["card"]["Q"] == 20 and bt2["np"] == bt["np"] + 50 and bt2["cs"] and bt2["cs"]["card"]["Q"] >= 20)
     # the board itself, in Class Score's own drawing
-    pg.click('#classscore .gg-bpick [data-b="10001"]'); pg.wait_for_timeout(400)
-    head = pg.locator("#classscore .csx-board .csx-bh").inner_text()
-    check(f"the Grand Saber's board, for Musashi ({head!r})", "Grand Saber" in head and "Miyamoto Musashi" in head and pg.locator("#classscore .csx-sq").count() == 16)
-    pg.click('#classscore .csx-sq[data-sq="9"]') if pg.locator('#classscore .csx-sq[data-sq="9"]').count() else None
-    fx = pg.locator("#classscore .csx-fx").inner_text()
+    pg.click('#gg-home [data-action="gg-score"]'); pg.wait_for_timeout(500)
+    pg.click('#classscore [data-action="sky-open"][data-b="10001"]'); pg.wait_for_timeout(700)
+    head = pg.locator("#cs-sky .sky-id").inner_text()
+    check(f"the Grand Saber's board in its sky, for Musashi, with the Grand Score's boards along the top ({head!r})", "Grand Saber" in head and "Miyamoto Musashi" in head and pg.locator("#cs-sky .csx-sq").count() == 16
+          and pg.locator("#cs-sky .gg-bpick .csx-tab").count() == 9)
+    pg.click('#cs-sky .csx-sq[data-sq="9"]') if pg.locator('#cs-sky .csx-sq[data-sq="9"]').count() else None
+    fx = pg.locator("#cs-sky .csx-fx").inner_text()
     check(f"what it adds reads well (no +0% on the effects of their own) ({fx!r})", "Quick" in fx and "+0%" not in fx)
     pg.screenshot(path=f"{sp}/out/v63-grand.png", full_page=True)
     # Class Score again
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     pg.click('#classscore [data-action="gg-mode"][data-v="cs"]'); pg.wait_for_timeout(400)
-    check("back to Class Score: its own nine boards", pg.locator("#classscore .csx-pick .csx-tab").count() == 9 and "Grand" not in pg.locator("#classscore .csx-board .csx-bh").inner_text())
+    check("back to Class Score: its own nine boards", pg.locator('#classscore [data-action="sky-open"]').count() == 9 and "Grand" not in pg.locator("#classscore .cso-grid").inner_text())
 
     # ---------- the servant's page and the roster row ----------
     pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(500)

@@ -18,7 +18,7 @@ html.ws-on #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 .ws-brand h2 { margin: 2px 0 0; font: 750 clamp(1.3rem, 2.4vw, 1.9rem)/1.05 var(--f-display); font-variation-settings: "wdth" 85; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-saved { font: 500 11.5px var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .ws-saved.flash { animation: wsflash 1.6s ease; }
-@keyframes wsflash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: .7; } }
+@keyframes wsflash { 0% { opacity: 0; } 15%, 100% { opacity: 1; } }
 .ws-x { flex: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
 .ws-x:hover { border-color: var(--gold); }
 

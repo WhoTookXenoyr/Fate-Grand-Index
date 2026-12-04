@@ -188,9 +188,19 @@ function afterDossier() {
     const from = S.artFade; S.artFade = null;
     const fr = document.querySelector("#dossier .art-frame"), img = fr && fr.querySelector("img[data-art]");
     if (img && from && img.src !== from && !RM.matches) {
-      const g = new Image(); g.className = "art-ghost"; g.alt = ""; g.src = from; g.setAttribute("aria-hidden", "true");
-      fr.appendChild(g); img.classList.add("art-in");
-      g.addEventListener("animationend", () => g.remove(), {once: true}); setTimeout(() => g.remove(), 1400);
+      // 0.66.2: the old picture stays until the new one is ready, then they cross. Before, the new one faded in
+      // while it was still loading, so on a slow connection the frame went empty and the picture popped in after.
+      const g = new Image(); g.className = "art-ghost art-hold"; g.alt = ""; g.src = from; g.setAttribute("aria-hidden", "true");
+      fr.appendChild(g); img.classList.add("art-wait");
+      let went = false;
+      const go = () => {
+        if (went) return; went = true;
+        if (!img.isConnected) { g.remove(); return; }
+        img.classList.remove("art-wait"); img.classList.add("art-in"); g.classList.remove("art-hold");
+        g.addEventListener("animationend", () => g.remove(), {once: true}); setTimeout(() => g.remove(), 1400);
+      };
+      (img.complete && img.naturalWidth ? Promise.resolve() : img.decode ? img.decode() : new Promise((r) => img.addEventListener("load", r, {once: true}))).then(go, go);
+      setTimeout(go, 4000);
     }
   }
   if (S.skCeleb && Date.now() > S.skCeleb.until) S.skCeleb = null;

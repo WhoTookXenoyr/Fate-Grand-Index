@@ -262,6 +262,33 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.66.2-beta: bughunt (4 Dec 2026)
+- Noyr (4 Dec 2026): "I also want you to extensively bughunt the website today, doesn't matter how long itll take, just nitpick and fix it. I'm also seeing some animation errors across the entire website in numerous pages".
+- **How it was hunted:** every page, in light and dark, at 1440 × 900 and 390 × 844, in both Chaldeas, looking for:
+  - page errors and failed requests;
+  - sideways scrolling;
+  - buttons without a name and fields without a label;
+  - running animations that move anything but transform and opacity;
+  - what still moves with reduced motion;
+  - finite animations stuck part-way at 15 fps;
+  - entrance animations that replay after a change.
+  - Also: every button on each page pressed in turn (both Chaldeas), and the CSS checked for animations that flash before they start or jump at the end.
+- **Fixes:**
+  - **The stage art's crossfade** (`afterDossier` in `08-living-background-light-dark.js`): the new picture faded in while it was still loading, so on a slow connection the frame went empty and the picture popped in after the fade. Now the old picture (`.art-ghost.art-hold`) stays still and the new one waits unseen (`img.art-wait`) until it has loaded and decoded (`img.decode()`, at most 4 s); then they cross. `artIn` and `artOut` lost their `blur()`: a filter on the whole picture, redrawn every frame.
+  - **Story's shooting stars** (`.sb-shoot`): no `opacity: 0` outside their animation, so they sat still as lines during the 3 s and 9 s before their first run.
+  - **"Draft saved"** (`wsflash`) ended at 70% and jumped back to full; it ends at full now.
+  - **Reduced motion:** the theme switch's sun rays (`ttspin`) and stars (`ttwink`) kept turning and twinkling. They were the only things still moving.
+  - **The empty-parts note** counted Guests as "servants on your list" (27 for 22 servants and 5 Guests). It now says "22 servants and 5 Guests have empty parts".
+  - **The New look** titled Story and Past Chaldea twice: once in the bar at the top, once in the section. The section's heading is hidden there; the Classic look keeps it.
+- **Checked and fine:**
+  - no page errors from pressing every button;
+  - no sideways scrolling on a phone;
+  - every button, picture and field is named;
+  - at 15 fps no animation is left part-way;
+  - nothing replays after typing a level or opening a page.
+  - The only animations still moving more than transform and opacity are the small gradient shimmers on skill names, by design.
+- **Test:** `tests/test_67_v0662.py`.
+
 ## 0.66.1-beta: the security log's findings (3 Dec 2026)
 - Noyr (3 Dec 2026) forwarded the daily security & automation log: "Urgent".
 - **Wiki names** (low, new: the names 0.66.0 takes from the fandom wiki, which anyone can edit):

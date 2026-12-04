@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.66.1-beta";
+const APP_VER = "0.66.2-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.66.2-beta", d: "4 Dec 2026", t: "Bughunt", i: [
+    "The servant page's picture no longer goes empty when you switch stages on a slow connection: the old picture stays until the new one is ready, then they cross. The crossfade also lost its blur, which was heavy on the graphics card.",
+    "Story: a chapter's shooting stars no longer sit still as lines for the first few seconds.",
+    "The Workshop's \u201cDraft saved\u201d no longer dims and then jumps back.",
+    "With reduced motion on, the theme switch's sun rays and stars hold still too.",
+    "The note about empty parts counts your servants and your Guests separately.",
+    "Story and Past Chaldea no longer show their title twice in the New look."
+  ]},
   {v: "0.66.1-beta", d: "3 Dec 2026", t: "Tighter limits from the security check", i: [
     "<b>JP names from the wiki:</b> anyone can edit the fandom wiki, so a name from it is used only if it looks like a servant's name (letters, spaces and a little punctuation, up to 60, nothing like a link or a web address). Otherwise the Japanese name stays. The page finds the wiki's Name column by its heading, and a servant the wiki has no name for yet is asked about once a day, not on every visit.",
     "<b>Accounts:</b> reading from the server has a pace now, like sending already had: syncing, opening a friend's roster and the friends' feed share a generous hourly budget per account (or per address, for a shared link opened without an account). A pull that finds nothing new doesn't count.",

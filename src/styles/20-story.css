@@ -281,7 +281,7 @@
 .story-bg.on .sb-mist { opacity: .7; animation: sb-mist 26s ease-in-out infinite alternate; }
 .story-bg.on .sb-mist.m2 { animation-duration: 34s; animation-direction: alternate-reverse; }
 @keyframes sb-mist { 0% { transform: translate3d(-6%, 0, 0) scaleX(1); } 100% { transform: translate3d(6%, -2%, 0) scaleX(1.12); } }
-.sb-shoot { top: 14%; left: -18%; width: 18vw; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c3) 70%, #fff)); transform: rotate(16deg); }
+.sb-shoot { top: 14%; left: -18%; width: 18vw; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c3) 70%, #fff)); transform: rotate(16deg); }
 .sb-shoot.s2 { top: 36%; transform: rotate(22deg); }
 .story-bg.on .sb-shoot { animation: sb-shoot 13s ease-in 3s infinite; } .story-bg.on .sb-shoot.s2 { animation-duration: 19s; animation-delay: 9s; }
 @keyframes sb-shoot { 0% { opacity: 0; translate: 0 0; } 2% { opacity: 1; } 9% { opacity: 0; translate: 80vw 26vw; } 100% { opacity: 0; translate: 80vw 26vw; } }

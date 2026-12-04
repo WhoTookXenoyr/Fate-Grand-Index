@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.67.0-beta";
+const APP_VER = "0.68.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.68.0-beta", d: "4 Dec 2026", t: "JP's story", i: [
+    "<b>The Story page in the JP Chaldea has JP's chapters.</b> After NA's come the ones only JP has: <b>Ordeal Call IV: Trinity Metatronios</b> at the end of Ordeal Call, the <b>Final Chapter</b> at the end of Part 2, and a new part, <b>After Time</b>, with its beginning and <b>Past Chaldea</b>. They're marked JP.",
+    "Each has its sections, battles and enemies from JP's data, in English where Atlas Academy has it, and the same help for your next fight: the classes that hit it hardest and your best servants for it. The Japanese title is under the heading, with a link to Atlas Academy's page for the chapter.",
+    "Set where you are in them like any chapter: every chapter before it counts as cleared, \"Cleared it\" moves you on, and its colours go on the other pages.",
+    "New chapters show up by themselves: the data job lists JP's story every three days.",
+    "In the JP Chaldea, the Battle simulator and the Bond calculator take JP's chapters and JP's events too, from JP's data."
+  ]},
   {v: "0.67.0-beta", d: "4 Dec 2026", t: "Class Score under the stars", i: [
     "<b>Class Score is a sky.</b> Each board is a small piece of night sky on the page; open one and it fills the screen. The signs are stars and the lines are constellations: gold once open, coloured for their card, faint until then. Drag or swipe to move around, and use the wheel, a pinch or + and − to zoom (up to 400%). The arrow keys go from star to star, <b>Next you can open</b> takes you round the stars you can open now, and Esc, Back or × closes it. Everything the board had is in the panel beside it: the star you picked, what the board adds, its materials.",
     "The Grand Score's boards (JP) open as skies the same way.",
@@ -573,7 +580,7 @@ function syncNewsDot() { const d = document.querySelector(".news-dot"); if (d) d
 
 /* ---------- the guide ---------- */
 const TOUR = [
-  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every NA servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
+  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
     ${S.servants.length ? `<p class="tour-aside">Got this file from a friend and see their servants? <button type="button" class="linkish" data-action="sf-open">Start fresh</button> gives you an empty list. It only clears this browser.</p>` : ""}`, art: ["Saber", "Caster", "Berserker"]},
   {t: "Find your servants in Past Chaldea", b: () => `<p>Every servant and Craft Essence on the NA server waits in <b>Past Chaldea</b>. Search by name, NP, class, attribute, alignment or trait.</p><p>Open one and press <b>Summon to roster</b> to add them, or <b>Add to Guests</b> for the ones you're still hoping for.</p>`, art: ["Archer", "Lancer", "Rider"]},
   {t: "Keep each servant up to date", b: () => `<p>On a servant's page, <b>+</b> and <b>−</b> set level, NP and skills. <b>Quick set</b> jumps to Max level, Lv 100, Lv 120 or Skills 10/10/10, and HP and ATK follow.</p><p>Empty parts and traits can be filled in from ${RGN}'s data in one press.</p>`, art: ["Ruler", "Avenger", "Moon Cancer"]},

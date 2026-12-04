@@ -30,7 +30,7 @@ on:
         default: false
   push:
     branches-ignore: [main, na-data]
-    paths: [tools/fetch_na.py, tools/fetch_jp.py, .github/workflows/na-data.yml]
+    paths: [tools/fetch_na.py, tools/fetch_jp.py, tools/fetch_jp_story.py, .github/workflows/na-data.yml]
 
 permissions:
   contents: write
@@ -66,9 +66,16 @@ jobs:
         continue-on-error: true
         run: python tools/fetch_jp.py ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }}
 
+      # 0.68.0: JP's main story chapters (tools/fetch_jp_story.py), for the Story page in the JP Chaldea. It asks only
+      # about chapters that are new or still growing; a failure keeps the list the page had.
+      - name: Download JP's main story chapters if they changed
+        id: fetchstory
+        continue-on-error: true
+        run: python tools/fetch_jp_story.py
+
       - name: Rebuild the page
         id: rebuild
-        if: steps.fetch.outputs.changed == 'true' || steps.fetchjp.outputs.jp_changed == 'true'
+        if: steps.fetch.outputs.changed == 'true' || steps.fetchjp.outputs.jp_changed == 'true' || steps.fetchstory.outputs.story_changed == 'true'
         run: |
           cp src/data/atlas_data.js /tmp/atlas_data_before.js
           python tools/gen_atlas.py

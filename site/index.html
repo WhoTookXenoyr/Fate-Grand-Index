@@ -6514,6 +6514,13 @@ html.sky-open #toast { z-index: 90; }
 #view-servants.gg-on > .toolbar, #view-servants.gg-on > .workspace { display: none; }
 .gg-home-in > .csx-lead { margin-bottom: 4px; }
 .gg-home .gg-opts { display: grid; gap: 2px; margin-top: 6px; }
+/* ================= 0.68.0: JP's story in the JP Chaldea =================
+   The chapters only JP has (32-story.js, storyJpChapters): a small JP mark beside their name on the chips, "Only on JP so
+   far" under the chapter's heading, and the chapter's Japanese name when Atlas Academy has an English one too. */
+.st-jpk { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 5px; font: 700 10px/1.3 var(--f-data); font-style: normal; letter-spacing: .04em; vertical-align: 1px;
+  color: var(--ink); background: color-mix(in srgb, var(--c1) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c1) 55%, transparent); }
+.st-only { font-weight: 650; color: var(--ink); }
+.st-title p.st-jn { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -13097,7 +13104,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.67.0-beta";
+const APP_VER = "0.68.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -13260,6 +13267,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.68.0-beta", d: "4 Dec 2026", t: "JP's story", i: [
+    "<b>The Story page in the JP Chaldea has JP's chapters.</b> After NA's come the ones only JP has: <b>Ordeal Call IV: Trinity Metatronios</b> at the end of Ordeal Call, the <b>Final Chapter</b> at the end of Part 2, and a new part, <b>After Time</b>, with its beginning and <b>Past Chaldea</b>. They're marked JP.",
+    "Each has its sections, battles and enemies from JP's data, in English where Atlas Academy has it, and the same help for your next fight: the classes that hit it hardest and your best servants for it. The Japanese title is under the heading, with a link to Atlas Academy's page for the chapter.",
+    "Set where you are in them like any chapter: every chapter before it counts as cleared, \"Cleared it\" moves you on, and its colours go on the other pages.",
+    "New chapters show up by themselves: the data job lists JP's story every three days.",
+    "In the JP Chaldea, the Battle simulator and the Bond calculator take JP's chapters and JP's events too, from JP's data."
+  ]},
   {v: "0.67.0-beta", d: "4 Dec 2026", t: "Class Score under the stars", i: [
     "<b>Class Score is a sky.</b> Each board is a small piece of night sky on the page; open one and it fills the screen. The signs are stars and the lines are constellations: gold once open, coloured for their card, faint until then. Drag or swipe to move around, and use the wheel, a pinch or + and − to zoom (up to 400%). The arrow keys go from star to star, <b>Next you can open</b> takes you round the stars you can open now, and Esc, Back or × closes it. Everything the board had is in the panel beside it: the star you picked, what the board adds, its materials.",
     "The Grand Score's boards (JP) open as skies the same way.",
@@ -13669,7 +13683,7 @@ function syncNewsDot() { const d = document.querySelector(".news-dot"); if (d) d
 
 /* ---------- the guide ---------- */
 const TOUR = [
-  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every NA servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
+  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
     ${S.servants.length ? `<p class="tour-aside">Got this file from a friend and see their servants? <button type="button" class="linkish" data-action="sf-open">Start fresh</button> gives you an empty list. It only clears this browser.</p>` : ""}`, art: ["Saber", "Caster", "Berserker"]},
   {t: "Find your servants in Past Chaldea", b: () => `<p>Every servant and Craft Essence on the NA server waits in <b>Past Chaldea</b>. Search by name, NP, class, attribute, alignment or trait.</p><p>Open one and press <b>Summon to roster</b> to add them, or <b>Add to Guests</b> for the ones you're still hoping for.</p>`, art: ["Archer", "Lancer", "Rider"]},
   {t: "Keep each servant up to date", b: () => `<p>On a servant's page, <b>+</b> and <b>−</b> set level, NP and skills. <b>Quick set</b> jumps to Max level, Lv 100, Lv 120 or Skills 10/10/10, and HP and ATK follow.</p><p>Empty parts and traits can be filled in from ${RGN}'s data in one press.</p>`, art: ["Ruler", "Avenger", "Moon Cancer"]},
@@ -14347,7 +14361,7 @@ function footHTML() {
   return `<div class="sf-grid">
       <div class="sf-brand">
         ${logo ? `<img class="sf-logo" src="${logo}" alt="Fate/Grand Index" width="176" height="70" loading="lazy">` : `<b>Fate/Grand Index</b>`}
-        <p>A Fate/Grand Order index with every NA servant and Craft Essence, and a Spirit Origin List of your own.</p>
+        <p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own.</p>
         <p><button type="button" class="ver-chip" data-action="news" title="What's new in this version">v${APP_NUM} · ${APP_STAGE}</button></p>
       </div>
       <nav class="sf-col" aria-label="Pages"><h2>Explore</h2><ul>${FOOT_TABS.map((t) => `<li><button type="button" data-action="tab" data-tab="${t[0]}" data-foot>${t[1]}</button></li>`).join("")}</ul></nav>
@@ -17260,7 +17274,57 @@ const STORY_CH = [
   [403, "oc", "Id", "Ordeal Call II: The Inescapable Gehenna, Id", ["#7a1a1a", "#1a0a0a", "#e05a3a"], "embers"],
   [404, "oc", "Archetype Inception", "Ordeal Call III: Bellum Novae Humanitatis, Archetype Inception", ["#3a6ae0", "#e0e8ff", "#ff5a8a"], "beams"]
 ].map((c) => ({id: c[0], part: c[1], n: c[2], ln: c[3], pal: c[4], m: c[5]}));
+/* 0.68.0: JP's story in the JP Chaldea. Noyr (4 Dec 2026): "You can also add JP's story now alongside everything we need."
+   NA's chapters (above) stay as they are, from NA's data in NA's words. The chapters only JP has come after them, from
+   JP's data (W, made by the data job: tools/fetch_jp_story.py), in the order they opened. Each goes in the part it
+   belongs to: Part 2's Final Chapter in Part 2, Ordeal Call's in Ordeal Call, and whatever comes after the Final Chapter
+   in After Time. Their sections and battles come from Atlas Academy's JP data, in English where it has it. Their look
+   (colours and a backdrop of particles; the drawn scenes are NA's chapters') is picked from their names, else by part. */
+const STORY_JP_LOOK = [
+  [/metatron|奏章\s*(IV|Ⅳ)/i, ["#e8cf7a", "#3a3460", "#fff3d2"], "beams"],
+  [/final chapter|終章/i, ["#2b3f9a", "#d8ae4a", "#e8eeff"], "rings"],
+  [/after time|アフタータイム/i, ["#86a8d8", "#262a48", "#f2ead8"], "snow"],
+  [/past chaldea|パスト|郷愁/i, ["#c9955a", "#3a2626", "#f2dcb4"], "embers"]
+];
+// names for the chapters Atlas Academy hasn't put into English yet (4 Dec 2026): the titles' own katakana in Latin
+// letters, and plain words for the rest. Atlas's English is used as soon as it has one.
+const STORY_JP_EN = {405: ["Trinity Metatronios", "Ordeal Call IV: Trinity Metatronios"], 500: ["After Time", "The Beginning of After Time"], 501: ["Past Chaldea", "??? Arc: Past Chaldea"]};
+const STORY_JP_PART = {"2": [["#3a4a6a", "#a0b0c8", "#e8eef6"], "stars"], oc: [["#4a5a8a", "#1a1a2a", "#c0d0f0"], "beams"], at: [["#6a7ab0", "#1c1c30", "#f0e8d8"], "stars"]};
+const JP_TXT = /[\u3040-\u30ff\u3400-\u9fff]/;
+// a chapter's short name: what follows the colon in its long name ("…: Archetype Inception"), or, in Japanese, its last
+// word ("奏章IV 人類裁決法廷 トリニティ・メタトロニオス": トリニティ・メタトロニオス)
+const storyShort = (ln, n) => { const t = String(ln || n || "").trim(), c = t.lastIndexOf(":"); if (c > 0 && c < t.length - 1) return t.slice(c + 1).trim(); const w = t.split(/[\s\u3000]+/); return JP_TXT.test(t) && w.length > 1 && w[w.length - 1].length > 2 ? w[w.length - 1] : t; };
+function storyJpChapters() {
+  const W = typeof RG !== "undefined" && RG.id === "jp" && RG.data && Array.isArray(RG.data.W) ? RG.data.W : [];
+  if (!W.length) return [];
+  const str = (v) => typeof v === "string" ? v : "", na = new Set(STORY_CH.map((c) => c.id));
+  // (only what opened after NA's last chapter did on JP: an older war that isn't on the list is a part of the game the
+  // story list leaves out)
+  const after = Math.max(0, ...W.filter((w) => w && na.has(w.id)).map((w) => w.t | 0));
+  const fresh = W.filter((w) => w && Number.isInteger(w.id) && !na.has(w.id) && (w.q | 0) > 0 && (w.t | 0) > after).sort((a, b) => a.t - b.t || a.id - b.id);
+  const isFin = (w) => /final chapter|終章/i.test([w.ln, w.n, w.jn].map(str).join(" "));
+  const fin = fresh.filter(isFin).map((w) => w.t | 0);
+  return fresh.map((w) => {
+    const all = [w.ln, w.n, w.jn].map(str).join(" ");
+    const part = isFin(w) ? "2" : fin.length && w.t > Math.max(...fin) ? "at" : w.id < 400 ? "2" : w.id < 500 ? "oc" : "at";
+    const look = STORY_JP_LOOK.find((x) => x[0].test(all)) || [null].concat(STORY_JP_PART[part]);
+    const en = (v) => str(v) && !JP_TXT.test(v) ? str(v) : "", own = STORY_JP_EN[w.id];
+    const ln = en(w.ln) || (own && own[1]) || en(w.n) || str(w.jn) || str(w.ln) || str(w.n) || "Chapter " + w.id;
+    return {id: w.id, part: part, n: en(w.ln) || en(w.n) || !own ? storyShort(ln, w.n) : own[0], ln: ln, pal: look[1], m: look[2], jp: true, jn: str(w.jn) && str(w.jn) !== ln ? str(w.jn) : "",
+      b: /^https:\/\/static\.atlasacademy\.io\//.test(str(w.b)) ? w.b : "", t: w.t | 0};
+  });
+}
+storyJpChapters().forEach((c) => STORY_CH.push(c));
+if (STORY_CH.some((c) => c.part === "at")) STORY_PARTS.push(["at", "After Time"]);
 const STORY_BY = new Map(STORY_CH.map((c) => [c.id, c]));
+// which Atlas Academy answers for a war: NA's (in NA's words) for the story NA has; in the JP Chaldea, JP's (in English
+// where Atlas has it) for JP's own chapters and for everything else it lists, like JP's events. (JP's answers are kept
+// apart in this browser's cache, so NA never shows JP's words for a war it gets later.)
+const ATLAS_NICE_JP = "https://api.atlasacademy.io/nice/JP/";
+const niceJp = (w) => typeof RG !== "undefined" && RG.id === "jp" && (!STORY_BY.has(num(w)) || !!STORY_BY.get(num(w)).jp);
+const niceUrl = (w, path) => niceJp(w) ? ATLAS_NICE_JP + path + (path.includes("?") ? "&" : "?") + "lang=en" : ATLAS_NICE + path;
+// (for the tests)
+window.__fgiStory = {chapters: () => STORY_CH.map((c) => ({id: c.id, part: c.part, n: c.n, ln: c.ln, jn: c.jn || "", jp: !!c.jp, m: c.m})), parts: () => STORY_PARTS.map((p) => p[0]), nice: (w, path) => niceUrl(w, path)};
 // 0.54.0: GamePress's guides to each Lostbelt and Ordeal Call (Noyr asked for them): its spoiler-free walkthroughs,
 // node by node, enemies and bosses (Lostbelt 4 has its Main Quests page instead). Linked, not copied: they're GamePress's.
 // Checked on 18 Nov 2026; the older ones are still on fgo.gamepress.gg, the newer on grandorder.gamepress.gg.
@@ -17282,14 +17346,19 @@ const STORY_GUIDES = {
   404: [["Walkthrough", GP2 + "ordeal-call-iii-archetype-inception-spoiler-free-walkthrough"]]
 };
 window.__fgiStoryGuides = () => STORY_GUIDES;
-const storyGuidesHTML = (id) => { const g = STORY_GUIDES[id]; return g ? `<p class="st-guides">On GamePress: ${g.map((x) => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join(" ")}</p>` : ""; };
+const storyGuidesHTML = (id) => {
+  const g = STORY_GUIDES[id], c = STORY_BY.get(id);
+  // (JP's own chapters: Atlas Academy's page for the chapter, with every quest and enemy; this page has each battle too)
+  return (g ? `<p class="st-guides">On GamePress: ${g.map((x) => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join(" ")}</p>` : "")
+    + (c && c.jp ? `<p class="st-guides">On Atlas Academy: <a href="https://apps.atlasacademy.io/db/JP/war/${c.id}" target="_blank" rel="noopener">every quest and enemy ↗</a></p>` : "");
+};
 // each chapter's title plate: from Lostbelt No.3 on, the picture's number isn't the chapter's (Atlas Academy's war
 // data, 26 Oct 2026); Archetype Inception has no plate on NA yet, so a drawn one stands in
 const STORY_CAP = {303: 304, 304: 305, 305: 307, 306: 308, 307: 309, 308: 312, 309: 313, 310: 315, 311: 317, 404: 0};
 // (0.52: where NA has no plate, Japan's is shown, the game's own label in Japanese; if that doesn't load either, the
 // drawn plate with the English name stands in. NA's own is used as soon as its war data names a real one)
 const STORY_CAP_JP = {404: 404};
-const capUrl = (id) => { const n = Object.prototype.hasOwnProperty.call(STORY_CAP, id) ? STORY_CAP[id] : id; return n ? "https://static.atlasacademy.io/NA/Banner/questboard_cap" + n + ".png" : STORY_CAP_JP[id] ? "https://static.atlasacademy.io/JP/Banner/questboard_cap" + STORY_CAP_JP[id] + ".png" : ""; };
+const capUrl = (id) => { const jc = STORY_BY.get(id); if (jc && jc.jp) return jc.b || ""; const n = Object.prototype.hasOwnProperty.call(STORY_CAP, id) ? STORY_CAP[id] : id; return n ? "https://static.atlasacademy.io/NA/Banner/questboard_cap" + n + ".png" : STORY_CAP_JP[id] ? "https://static.atlasacademy.io/JP/Banner/questboard_cap" + STORY_CAP_JP[id] + ".png" : ""; };
 const plateUrl = (c) => { const w = ST.wars[c.id], b = w && w.b; return b && !/_closed\.png$/.test(b) && (!STORY_CAP_JP[c.id] || /questboard_cap\d+\.png$/.test(b)) ? b : capUrl(c.id); };
 const palVars = (c) => `--c1:${c.pal[0]};--c2:${c.pal[1]};--c3:${c.pal[2]}`;
 // the plate itself, or (no plate on NA, or it didn't load) one drawn in the chapter's colours
@@ -17373,19 +17442,20 @@ async function storyFetch(url) {
   try { const r = await fetch(url, {signal: ac.signal}); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
   finally { clearTimeout(t); }
 }
-async function storyLoad(kind, key, url, small) {
-  const box = kind === "war" ? ST.wars : ST.phases, k = "story:" + kind + ":" + key;
+async function storyLoad(kind, key, url, small, sfx) {
+  const box = kind === "war" ? ST.wars : ST.phases, k = "story:" + kind + ":" + key, ck = k + (sfx || "");
   if (box[key] && Date.now() - box[key].at < STORY_FRESH) return box[key];
   if (ST.busy.has(k)) return box[key] || null;
   if (ST.err[k]) return box[key] || null; // failed once: only Try again asks again (no loop of retries)
-  if (!box[key]) { const c = await kv.get(k); if (c && c.v === STORY_V) { box[key] = c; if (Date.now() - c.at < STORY_FRESH) return c; } }
+  if (!box[key]) { const c = await kv.get(ck); if (c && c.v === STORY_V) { box[key] = c; if (Date.now() - c.at < STORY_FRESH) return c; } }
   ST.busy.add(k);
-  try { const d = small(await storyFetch(url)); box[key] = d; delete ST.err[k]; await kv.set(k, d); return d; }
+  try { const d = small(await storyFetch(url)); box[key] = d; delete ST.err[k]; await kv.set(ck, d); return d; }
   catch (e) { if (!box[key]) ST.err[k] = navigator.onLine === false ? "offline" : "failed"; return box[key] || null; }
   finally { ST.busy.delete(k); }
 }
-const storyWar = (id) => storyLoad("war", String(id), ATLAS_NICE + "war/" + id, storyWarSmall);
-const storyPhase = (q, ph) => storyLoad("phase", q + "-" + ph, ATLAS_NICE + "quest/" + q + "/" + ph, storyPhaseSmall);
+const storyWar = (id) => storyLoad("war", String(id), niceUrl(id, "war/" + id), storyWarSmall, niceJp(id) ? ":jp" : "");
+// (w: the quest's chapter, which says whose data it is)
+const storyPhase = (q, ph, w) => storyLoad("phase", q + "-" + ph, niceUrl(w, "quest/" + q + "/" + ph), storyPhaseSmall, niceJp(w) ? ":jp" : "");
 
 /* ---------- where you are, and what comes next ---------- */
 const secLabel = (q) => q.lab || (q.str || (q.sub ? "Section " + q.sub : q.n));
@@ -17487,7 +17557,7 @@ function adviceHTML(ph, q, p, war) {
 }
 function chipHTML(c) {
   const p = stPos(), on = !!(ST.view && ST.view.w === c.id), here = !!(p && p.w === c.id), done = chDone(c.id);
-  return `<button type="button" class="st-ch${on ? " on" : ""}${here ? " here" : ""}${done ? " done" : ""}" data-action="st-ch" data-w="${c.id}" aria-pressed="${on}" style="${palVars(c)}">${plateHTML(c)}<b>${done ? OK_MARK : ""}${esc(c.n)}${done ? `<span class="sr"> (cleared)</span>` : ""}</b>${here ? `<small>${stWho("You're here", "{n}'s here")}</small>` : ""}</button>`;
+  return `<button type="button" class="st-ch${on ? " on" : ""}${here ? " here" : ""}${done ? " done" : ""}" data-action="st-ch" data-w="${c.id}" aria-pressed="${on}" style="${palVars(c)}">${plateHTML(c)}<b>${done ? OK_MARK : ""}${esc(c.n)}${done ? `<span class="sr"> (cleared)</span>` : ""}${c.jp ? `<i class="st-jpk" title="Only on JP so far">JP</i>` : ""}</b>${here ? `<small>${stWho("You're here", "{n}'s here")}</small>` : ""}</button>`;
 }
 // one section: a row you click open; the open one shows its battles and their enemies
 function secRowHTML(war, q, i, ctx) {
@@ -17536,7 +17606,7 @@ function storyHTML() {
         <button type="button" class="st-arrow" data-action="st-sec" data-d="1" aria-label="Next section"${qi < war.q.length - 1 ? "" : " disabled"}>›</button></div>`;
       const ctx = {q: q, here: here, posQi: posQi};
       body = `<div class="st-chapter" style="${palVars(c)}">
-        <div class="st-title">${plateHTML(c, true)}<div><h3>${esc(war.n || c.ln)}</h3><p>${plural(war.q.length, "section")} · ${plural(fightsOf(war).length, "battle")}${chDone(v.w) ? ` · <span class="st-cleared">${OK_MARK}Cleared</span>` : ""}</p>${storyGuidesHTML(c.id)}</div></div>
+        <div class="st-title">${plateHTML(c, true)}<div><h3>${esc(c.jp ? c.ln : war.n || c.ln)}</h3>${c.jn ? `<p class="st-jn" lang="ja">${esc(c.jn)}</p>` : ""}<p>${c.jp ? `<span class="st-only">Only on JP so far</span> · ` : ""}${plural(war.q.length, "section")} · ${plural(fightsOf(war).length, "battle")}${chDone(v.w) ? ` · <span class="st-cleared">${OK_MARK}Cleared</span>` : ""}</p>${storyGuidesHTML(c.id)}</div></div>
         ${strip}
         <div class="st-list">${war.q.map((x, i) => secRowHTML(war, x, i, ctx)).join("")}</div></div>`;
     }
@@ -17578,7 +17648,7 @@ async function storyNeed() {
       let q = war.q.find((x) => x.id === v.q);
       if (!q && war.q.length) { q = war.q.find((x) => x.pe.length) || war.q[0]; v.q = q.id; v.ph = q.pe[0] || 0; changed = true; }
       if (q && q.pe.length && !q.pe.includes(v.ph)) { v.ph = q.pe[0]; changed = true; }
-      if (q && q.pe.length) { const k = q.id + "-" + v.ph, had2 = !!ST.phases[k], hadE = !!ST.err["story:phase:" + k]; const ph = await storyPhase(q.id, v.ph); if ((ph && !had2) || (!ph && !hadE && ST.err["story:phase:" + k])) changed = true; }
+      if (q && q.pe.length) { const k = q.id + "-" + v.ph, had2 = !!ST.phases[k], hadE = !!ST.err["story:phase:" + k]; const ph = await storyPhase(q.id, v.ph, v.w); if ((ph && !had2) || (!ph && !hadE && ST.err["story:phase:" + k])) changed = true; }
     }
   } finally { storyNeedBusy = false; }
   if (changed && ST.pos) storySave();
@@ -17627,7 +17697,7 @@ document.addEventListener("click", (e) => {
     }
     const nc = nextChapter(v.w);
     if (nc) { storySetPos(nc.id, 0, 0); ST.view = {w: nc.id, q: 0, ph: 0}; ST.part = nc.part; storySave(); renderStory(); toast(STORY_BY.get(v.w).n + " cleared. On to " + nc.n + "!"); }
-    else toast("That's the last chapter NA has. Well done, Master.");
+    else toast("That's the last chapter " + RGN + " has. Well done, Master.");
   }
 });
 document.addEventListener("change", (e) => {
@@ -22590,14 +22660,15 @@ function btPhaseSmall(d) {
   return {v: 1, n: liveText(d.name || ""), lv: d.recommendLv || "", st: st};
 }
 async function btLoadQuest(q, ph) {
-  const key = "battle:phase:" + q + "-" + ph;
+  // (0.68.0: the quest's chapter or event says whose data it is: NA's, or JP's in the JP Chaldea; 32-story.js niceUrl)
+  const w = btPrefs.quest && btPrefs.quest.w, key = "battle:phase:" + q + "-" + ph + (niceJp(w) ? ":jp" : "");
   BT.questBusy = true; BT.questErr = ""; btRender();
   try {
     let d = await kv.get(key);
-    if (!d || d.v !== 1) { d = btPhaseSmall(await storyFetch(ATLAS_NICE + "quest/" + q + "/" + ph)); await kv.set(key, d); }
+    if (!d || d.v !== 1) { d = btPhaseSmall(await storyFetch(niceUrl(w, "quest/" + q + "/" + ph))); await kv.set(key, d); }
     BT.quest = Object.assign({q: q, ph: ph}, d); btPrefs.quest = {q: q, ph: ph, w: btPrefs.quest && btPrefs.quest.w}; btSave();
     if (!d.st.length) BT.questErr = "This quest has no enemies listed on Atlas Academy.";
-  } catch (e) { BT.quest = null; BT.questErr = navigator.onLine === false ? "You're offline: NA's quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
+  } catch (e) { BT.quest = null; BT.questErr = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
   finally { BT.questBusy = false; btRender(); }
 }
 async function btLoadWar(id) {
@@ -22662,7 +22733,7 @@ function btQuestHTML(P) {
   return `<div class="bt-quest">
     <div class="bt-qrow"><label>Chapter or event <select data-bt-war><option value="">Pick one…</option>
       <optgroup label="Main story">${STORY_CH.map((c) => `<option value="${c.id}"${String(c.id) === String(wid) ? " selected" : ""}>${esc(c.ln)}</option>`).join("")}</optgroup>
-      ${ev.length ? `<optgroup label="Events on NA">${ev.map((x) => `<option value="${x.w[0]}"${String(x.w[0]) === String(wid) ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
+      ${ev.length ? `<optgroup label="Events on ${RGN}">${ev.map((x) => `<option value="${x.w[0]}"${String(x.w[0]) === String(wid) ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
     ${BT.warBusy ? `<p class="bt-note">Getting its quests from Atlas Academy…</p>` : fights.length ? `<label>Battle <select data-bt-fight><option value="">Pick one…</option>${fights.map(([qq, ph]) => `<option value="${qq.id}/${ph}"${q && q.q === qq.id && q.ph === ph ? " selected" : ""}>${esc(secLabel(qq))}${qq.pe.length > 1 ? " · battle " + ph : ""}</option>`).join("")}</select></label>` : wid ? `<p class="bt-note">No battles found for it.</p>` : ""}</div>
     <form class="bt-qid" data-bt-qid><label>Or a quest's number <input type="text" inputmode="numeric" placeholder="94086601/3, or a link from Atlas Academy" value="${q ? esc(q.q + "/" + q.ph) : ""}"></label><button type="submit" class="btn sm">Load</button></form>
     ${BT.questBusy ? `<p class="bt-note">Loading the enemies…</p>` : BT.questErr ? `<p class="bt-warn">${esc(BT.questErr)}</p>` : q && q.st && q.st.length ? `<div class="bt-qwaves"><b>${esc(q.n || "Quest " + q.q)}</b>${q.lv ? `<small>Recommended Lv ${esc(q.lv)}</small>` : ""}
@@ -24864,7 +24935,9 @@ let scForce = null; // for the tests and for looking at a scene: {w, a}
 const scNow = () => { if (scForce) { const c = STORY_BY.get(scForce.w); return c && SCENES[c.id] ? {c: c, a: clamp(scForce.a, 0, SCENES[c.id].acts.length - 1)} : null; } const c = storyOn() ? STORY_BY.get(ST.pos.w) : null; return c && SCENES[c.id] ? {c: c, a: scActOf(c, ST.pos)} : null; };
 
 /* ---------- painting it ---------- */
-storyBgHTML = function () { return ""; };
+// (0.68.0: a chapter without a drawn scene, like JP's own chapters, keeps the particles of 0.24.0 in its colours)
+const storyBgHTML57 = storyBgHTML;
+storyBgHTML = function (c) { return c && !SCENES[c.id] ? storyBgHTML57(c) : ""; };
 let scKey = "";
 function scPaint() {
   const bg = document.getElementById("story-bg"); if (!bg) return;
@@ -26703,7 +26776,7 @@ function bcQuestHTML(st) {
   return `<div class="bc-quest">
     <label class="npc-f"><span>Chapter or event</span><select data-bc-war><option value="">Pick one…</option>
       ${typeof STORY_CH !== "undefined" ? `<optgroup label="Main story">${STORY_CH.map((c) => `<option value="${c.id}"${c.id === BC.warId ? " selected" : ""}>${esc(c.ln)}</option>`).join("")}</optgroup>` : ""}
-      ${ev.length ? `<optgroup label="Events on NA">${ev.map((x) => `<option value="${x.w[0]}"${x.w[0] === BC.warId ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
+      ${ev.length ? `<optgroup label="Events on ${RGN}">${ev.map((x) => `<option value="${x.w[0]}"${x.w[0] === BC.warId ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
     ${BC.warBusy ? `<p class="bc-note">Getting its free quests from Atlas Academy…</p>` : free.length ? `<label class="npc-f"><span>Free quest</span><select data-bc-free><option value="">Pick one…</option>${free.map((f) => `<option value="${f.id}/${f.ph}"${q && q.q === f.id ? " selected" : ""}>${esc((f.sp ? f.sp + ": " : "") + f.n + (f.ap ? " (" + f.ap + " AP)" : ""))}</option>`).join("")}</select></label>` : BC.warId ? `<p class="bc-note">No free quests found in it.</p>` : ""}
     <form class="bc-qid" data-bc-qid><label class="npc-f"><span>Or a quest's number</span><span class="npc-in"><input type="text" inputmode="numeric" placeholder="94086601, or a link from Atlas Academy" value="${q ? esc(String(q.q)) : ""}"></span></label><button type="submit" class="btn sm">Load</button></form>
     ${BC.busy ? `<p class="bc-note">Loading the quest…</p>` : BC.err ? `<p class="bc-warn">${esc(BC.err)}</p>` : q && q.n ? `<p class="bc-note">From <b>${esc(q.n)}</b>: ${fmt(q.bond)} bond${q.ap ? ", " + q.ap + " AP" : ""} a run.</p>` : ""}</div>`;
@@ -26810,10 +26883,10 @@ const bcRepaint = () => document.querySelectorAll("#dossier details.bc").forEach
 async function bcLoadWar(id) {
   BC.warBusy = true; bcRepaint();
   try {
-    const key = "bond:war:" + id;
+    const key = "bond:war:" + id + (niceJp(id) ? ":jp" : "");
     let w = await kv.get(key).catch(() => null);
     if (!w || w.v !== 1 || Date.now() - (w.at || 0) > 7 * 86400e3) {
-      const d = await storyFetch(ATLAS_NICE + "war/" + id), q = [];
+      const d = await storyFetch(niceUrl(id, "war/" + id)), q = [];
       (d.spots || []).forEach((sp) => (sp.quests || []).forEach((x) => {
         if (x.type !== "free" || !(x.phases || []).length) return;
         q.push({id: x.id, n: liveText(x.name || ""), sp: liveText(sp.name || x.spotName || ""), ap: x.consumeType === "ap" || x.consumeType == null ? x.consume | 0 : 0, ph: Math.max.apply(null, x.phases)});
@@ -26821,17 +26894,18 @@ async function bcLoadWar(id) {
       w = {v: 1, at: Date.now(), q: q}; await kv.set(key, w).catch(() => {});
     }
     if (BC.warId === id) BC.war = w;
-  } catch (e) { BC.war = {q: []}; BC.err = navigator.onLine === false ? "You're offline: NA's quests come from Atlas Academy." : "Couldn't get that chapter's quests from Atlas Academy. Try again in a moment."; }
+  } catch (e) { BC.war = {q: []}; BC.err = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't get that chapter's quests from Atlas Academy. Try again in a moment."; }
   BC.warBusy = false; bcRepaint();
 }
 async function bcLoadQuest(q, ph) {
   BC.busy = true; BC.err = ""; bcRepaint();
   try {
-    if (!ph) { const d0 = await storyFetch(ATLAS_NICE + "quest/" + q); ph = Math.max.apply(null, (d0.phases || [1]).concat([1])); }
-    const key = "bond:phase:" + q + "-" + ph;
+    const w = BC.warId;
+    if (!ph) { const d0 = await storyFetch(niceUrl(w, "quest/" + q)); ph = Math.max.apply(null, (d0.phases || [1]).concat([1])); }
+    const key = "bond:phase:" + q + "-" + ph + (niceJp(w) ? ":jp" : "");
     let d = await kv.get(key).catch(() => null);
     if (!d || d.v !== 1) {
-      const x = await storyFetch(ATLAS_NICE + "quest/" + q + "/" + ph);
+      const x = await storyFetch(niceUrl(w, "quest/" + q + "/" + ph));
       d = {v: 1, n: liveText(x.name || ""), bond: x.bond | 0, ap: x.consumeType === "ap" || x.consumeType == null ? x.consume | 0 : 0};
       await kv.set(key, d).catch(() => {});
     }
@@ -26840,7 +26914,7 @@ async function bcLoadQuest(q, ph) {
     if (d.bond) st.base = d.bond; if (d.ap) st.ap = d.ap;
     bcSave();
     if (!d.bond) BC.err = "Atlas Academy lists no bond for that quest.";
-  } catch (e) { BC.err = navigator.onLine === false ? "You're offline: NA's quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
+  } catch (e) { BC.err = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
   BC.busy = false; bcRepaint();
 }
 // for the tests

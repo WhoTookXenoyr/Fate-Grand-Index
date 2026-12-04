@@ -580,7 +580,7 @@ function syncNewsDot() { const d = document.querySelector(".news-dot"); if (d) d
 
 /* ---------- the guide ---------- */
 const TOUR = [
-  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every NA servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
+  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
     ${S.servants.length ? `<p class="tour-aside">Got this file from a friend and see their servants? <button type="button" class="linkish" data-action="sf-open">Start fresh</button> gives you an empty list. It only clears this browser.</p>` : ""}`, art: ["Saber", "Caster", "Berserker"]},
   {t: "Find your servants in Past Chaldea", b: () => `<p>Every servant and Craft Essence on the NA server waits in <b>Past Chaldea</b>. Search by name, NP, class, attribute, alignment or trait.</p><p>Open one and press <b>Summon to roster</b> to add them, or <b>Add to Guests</b> for the ones you're still hoping for.</p>`, art: ["Archer", "Lancer", "Rider"]},
   {t: "Keep each servant up to date", b: () => `<p>On a servant's page, <b>+</b> and <b>−</b> set level, NP and skills. <b>Quick set</b> jumps to Max level, Lv 100, Lv 120 or Skills 10/10/10, and HP and ATK follow.</p><p>Empty parts and traits can be filled in from ${RGN}'s data in one press.</p>`, art: ["Ruler", "Avenger", "Moon Cancer"]},

@@ -78,6 +78,8 @@ with sync_playwright() as p:
     pg.evaluate(f"localStorage.setItem('{KEY}:region', 'jp'); localStorage['{KEY}:jp'] = {json.dumps(json.dumps(jp))};")
     pg.reload(); ready(pg, 2200)
     check("the JP Chaldea is open", pg.evaluate("window.__fgiRegion.id()") == "jp")
+    foot = pg.evaluate("(document.querySelector('.sf-brand p') || {}).textContent || ''")
+    check(f"the footer says JP in the JP Chaldea ({foot[:60]})", "every JP servant" in foot)
 
     # ---------- the chapters ----------
     ch = {c["id"]: c for c in pg.evaluate("window.__fgiStory.chapters()")}

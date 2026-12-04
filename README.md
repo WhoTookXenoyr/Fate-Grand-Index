@@ -281,6 +281,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - The job rebuilds when the story changed (`story_changed`), and a push of the script is a test run.
   - On 4 Dec its first run (a test run on this branch) listed 34 chapters, ending 405 (30 Apr 2025), 407 (Dec 2025), 500 (7 Jan 2026) and 501 (3 Jun 2026).
   - **The page gets `W` with the data pull request after this release.** Until then the JP Chaldea shows NA's chapters, as before.
+- **Also:** the footer and the welcome say "every JP servant" in the JP Chaldea (they said NA in both).
 - **Not in it yet:** Azrael's Mausoleum and Angel's Bazaar (they need their own data: quests and a shop, not story).
 - **Tests:** `tests/test_69_v068.py` covers the chapters and their parts, names, marks, plates and looks; JP's data for JP's chapters and NA's for NA's; "I'm here", cleared chapters, "Cleared it" into the Final Chapter; the Battle simulator; and the NA Chaldea unchanged.
 

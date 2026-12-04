@@ -96,7 +96,7 @@ const ggMode = () => ggOn() && csState().mode === "grand";
 function ggModeHTML() {
   if (!ggOn()) return "";
   const g = ggMode();
-  return `<div class="seg gg-mode" role="group" aria-label="Class Score or Grand Graph"><button type="button" data-action="gg-mode" data-v="cs" aria-pressed="${!g}">Class Score</button><button type="button" data-action="gg-mode" data-v="grand" aria-pressed="${g}">${GG_CROWN}<span>Grand Graph</span></button></div>`;
+  return `<div class="seg gg-mode" role="group" aria-label="Class Score or Grand Score"><button type="button" data-action="gg-mode" data-v="cs" aria-pressed="${!g}">Class Score</button><button type="button" data-action="gg-mode" data-v="grand" aria-pressed="${g}">${GG_CROWN}<span>Grand Score</span></button></div>`;
 }
 // (the slots and the picker: 75-grand-stage.js, gsStageHTML and ggPickHTML)
 function ggBoardPickHTML(cur) {
@@ -106,17 +106,14 @@ function ggBoardPickHTML(cur) {
       ${logo ? `<img src="${logo}" alt="">` : `<i class="gg-ex">${GG_CROWN}</i>`}<span class="csx-tn">${esc(b.n)}</span><span class="csx-tc">${n}/${gr.signs}</span><i class="csx-bar" aria-hidden="true"></i></button>`;
   }).join("")}</div>`;
 }
+// 0.67.0: Class Score's second half is the Grand Score's boards, as pieces of sky like Class Score's; the Grand Graph
+// itself (who's crowned, their Craft Essences) is on the Servants page (80-grand-servants.js), where it's easier to find
 function ggPageHTML() {
-  const b = csBoard(), crowned = GG.filter((g) => ggWho(g)).length;
+  const crowned = GG.filter((g) => ggWho(g)).length;
   return `<section class="d-sec csx-head gg-head">${ggModeHTML()}
-      <p class="csx-lead">JP's Grand Graph: one Grand Servant for each class, and four for the Extra classes. A servant can be crowned at Lv 100 with all three skills at 10. A Grand Servant gets <b>+1,000 ATK and HP</b> in every quest; their slot's Grand Score board counts in Grand battles. <b>${crowned}</b> of ${GG.length} crowned. Pick a slot to choose its Grand Servant and their Craft Essences.</p>
-      ${gsStageHTML()}
-      ${ggPickHTML()}
-      <div class="gg-opts"><label class="csx-on"><input type="checkbox" data-gg-battle${ggBattle() ? " checked" : ""}> Count Grand battles in the calculators (the Grand Score's card effectiveness, and a 50% NP charge at the start for a Grand Servant who takes it in place of their Bond Craft Essence's effect)</label></div></section>
-    <section class="d-sec csx-head gg-score"><h3 class="gg-h">Grand Score</h3>
-      <p class="csx-lead">Each Grand Servant's board, bought with Stellar Crown Crystals. It only counts in Grand battles. (In the game, the card signs grow with that class's Class Score, from +20% to +50%; the boards here count the +20% they start at.)</p>
-      ${ggBoardPickHTML(b)}</section>
-    ${b ? csBoardHTML(b) : ""}`;
+      <p class="csx-lead">Each Grand Servant's board, bought with Stellar Crown Crystals. It only counts in Grand battles. (In the game, the card signs grow with that class's Class Score, from +20% to +50%; the boards here count the +20% they start at.) Open one to see it as a sky.</p>
+      <p class="gg-where">${GG_CROWN}<span><b>${crowned}</b> of ${GG.length} Grand Servants crowned. Choose them, and their Craft Essences, in the Grand Graph on the Servants page.</span><button type="button" class="btn ghost sm" data-action="gg-home" data-v="1">Open the Grand Graph</button></p></section>
+    ${csCardsHTML(GSB, "Grand Score boards")}`;
 }
 // the board picked: a Grand Score board in Grand Graph, a Class Score board in Class Score
 const csBoard73 = csBoard;
@@ -131,13 +128,16 @@ csPageHTML = function () {
   const h = csPageHTML73.apply(this, arguments);
   return ggOn() ? h.replace('<section class="d-sec csx-head">', `<section class="d-sec csx-head">${ggModeHTML()}`) : h;
 };
-// (0.63.0: the Grand Score's boards say which Grand Servant they're for)
-const csBoardHTML73 = csBoardHTML;
-csBoardHTML = function (b) {
-  const h = csBoardHTML73.apply(this, arguments); if (!b || !b.grand) return h;
+// (0.63.0: the Grand Score's boards say which Grand Servant they're for; 0.67.0: in the sky, with the Grand Score's
+// boards along its top)
+const csSkyHTML73 = csSkyHTML;
+csSkyHTML = function (b) {
+  const h = csSkyHTML73.apply(this, arguments); if (!b || !b.grand) return h;
   const who = GG.filter((g) => g.b === b.id).map((g) => ggWho(g)).filter(Boolean);
-  return h.replace(/<small>for [^<]*<\/small>/, `<small>${who.length ? "for " + esc(who.map((s) => s.name).join(" and ")) : "for the " + esc(GG.filter((g) => g.b === b.id).map(ggName).join(" and "))}</small>`);
+  return h.replace(/<small class="sky-for">for [^<]*<\/small>/, `<small class="sky-for">${who.length ? "for " + esc(who.map((s) => s.name).join(" and ")) : "for the " + esc(GG.filter((g) => g.b === b.id).map(ggName).join(" and "))}</small>`);
 };
+const csBoardsHTML73 = csBoardsHTML;
+csBoardsHTML = function (b) { return b && b.grand ? ggBoardPickHTML(b) : csBoardsHTML73.apply(this, arguments); };
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest && e.target.closest('[data-action^="gg-"]'); if (!t) return;

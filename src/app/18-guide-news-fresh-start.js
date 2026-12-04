@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.66.2-beta";
+const APP_VER = "0.67.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.67.0-beta", d: "4 Dec 2026", t: "Class Score under the stars", i: [
+    "<b>Class Score is a sky.</b> Each board is a small piece of night sky on the page; open one and it fills the screen. The signs are stars and the lines are constellations: gold once open, coloured for their card, faint until then. Drag or swipe to move around, and use the wheel, a pinch or + and − to zoom (up to 400%). The arrow keys go from star to star, <b>Next you can open</b> takes you round the stars you can open now, and Esc, Back or × closes it. Everything the board had is in the panel beside it: the star you picked, what the board adds, its materials.",
+    "The Grand Score's boards (JP) open as skies the same way.",
+    "<b>The Grand Graph is on the Servants page</b> (JP): <b>Servants | Grand Graph</b> at the top. A Grand Servant's crown on their page takes you there.",
+    "<b>Grand cards</b> keep the game's own star in the frame, with Noyr's class icons in it. His HD emblems are now only on the Grand Graph."
+  ]},
   {v: "0.66.2-beta", d: "4 Dec 2026", t: "Bughunt", i: [
     "The servant page's picture no longer goes empty when you switch stages on a slow connection: the old picture stays until the new one is ready, then they cross. The crossfade also lost its blur, which was heavy on the graphics card.",
     "Story: a chapter's shooting stars no longer sit still as lines for the first few seconds.",

@@ -119,6 +119,8 @@ with sync_playwright() as p:
 
     # ---------- Class Score: what you have, and taking a sign's cost ----------
     pg.evaluate("document.querySelector('[data-action=\"tab\"][data-tab=\"classscore\"]').click()"); pg.wait_for_timeout(500)
+    # (0.67.0: the board is in its sky)
+    pg.click('#classscore [data-action="sky-open"][data-b="1"]'); pg.wait_for_timeout(700)
     start = pg.evaluate("window.__fgiClassScore.squares(1).filter((q) => q.start)[0].id")
     pg.evaluate(f"document.querySelector('.csx-sq[data-sq=\"{start}\"]').click()"); pg.wait_for_timeout(150)
     cost = {str(k): v for k, v in pg.evaluate(f"window.__fgiClassScore.cost(1, [{start}])")}

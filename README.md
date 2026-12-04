@@ -262,6 +262,56 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.67.0-beta: Class Score under the stars (4 Dec 2026)
+- **Noyr (4 Dec 2026):**
+  - "If we want to use the class score and the grand class score, a full screen opens where we can navigate every single node on the class score as if we're looking at star constellations."
+  - "As for Grand Servant selection, we can move that to the servants page so its not hard to find."
+  - "The high definition class emblems I sent you are to be only applicable on the grand servant selection. The grand cards have its own class icon frame where you only need to add the frame less class icons I sent you … The colours look better on the original card frame anyways since the high definition colours are washed out a bit."
+- **The page** (`68-class-score.js`, `csCardHTML`): each board is a card of night sky.
+  - The card shows the board's lines and its signs and locks, drawn as a small SVG; what's open is lit gold.
+  - It also shows the class emblem, how many signs are open, and the first three things the board adds.
+  - Pressing a card opens its sky. The Grand Score half (JP) does the same with its nine boards.
+- **The sky** (`#cs-sky`, appended to `body` once, a `role="dialog"` with `aria-modal`): the board full screen.
+  - **Layout:** the boards along the top switch without leaving. The panel (`csSideHTML`) is beside the board on a computer and a sheet along the bottom on a phone (folded to one line until you pick a star). It holds the star you picked (cost, Open it, Open the way here, Close it), What it adds, the materials, "Take what I open out of my materials", Open every square and Close them all.
+  - **Stars and lines:**
+    - Open signs are gold (red, blue or green for Buster, Arts and Quick; pink for Command Spells) with a four-point glint.
+    - Closed signs are faint points; a sign you can open breathes.
+    - Locks are diamonds.
+    - Lines are faint and broken while closed, gold and whole when open.
+    - The emblem is a faint figure in the middle.
+    - Close up (≥ 190%), or on the star you picked, the sign's own picture shows.
+  - **Moving around:**
+    - The board grows when zoomed (`--fit × --z`, so it stays sharp) and scrolls inside the sky.
+    - Mouse drag pans; swipe pans (the browser's own scrolling); two fingers pinch.
+    - The wheel zooms around the pointer, and a trackpad's two-finger scroll pans (told apart by `deltaMode` and whole 50+ steps). Ctrl + wheel and a trackpad pinch zoom too. + and − step by 1.5×, and the % returns to 100%.
+    - Zoom runs from 100% (the whole board, beside the panel and under the top) to 400%. Stars grow less than the board, so zooming spreads the sky out.
+  - **Keyboard:**
+    - The arrow keys go to the nearest star within 60° of that direction and bring it into view.
+    - + and − zoom, 0 shows the whole board.
+    - Esc closes the sky (from anywhere on the page while it's open), and Tab stays inside it.
+    - "Next you can open" goes round the stars that can be opened now.
+  - **History:** opening pushes a step, so Back closes it. × and Esc take that step back. A link out (Materials) replaces it, so Back from Materials lands on Class Score with the sky closed. Leaving Class Score any other way closes it too.
+  - **Motion:**
+    - The sky fades in and the board settles from 97% once, when it opens (`.sky.in`, not on redraws).
+    - The two star layers (`.sky-far`, `.sky-near`) follow the board at 6% and 14% of its movement (`--dx`, `--dx2`), and one twinkles.
+    - The beams and pops of 0.56.0 are unchanged.
+    - Only transform and opacity move; with reduced motion, nothing does.
+  - The 0.56.0 zoom of the board on the page (`csZoom`, `csWire`) became the sky's: `csZoom` zooms around a point on screen, and `skyWire` takes the wheel, pinch, drag and keys.
+- **The Grand Graph on Servants** (`80-grand-servants.js`, JP only):
+  - Servants has **Servants | Grand Graph** at the top, with how many are crowned. The Grand Graph replaces the toolbar and the roster with the slots, the slot you pick, and the two switches (Grand battles in the calculators; a Grand Servant's page in blue and gold).
+  - "Open their page" goes back to the roster with their page open. A Grand Servant's crown on their page (`.gg-badge`, `data-action="gg-home"`) opens the Grand Graph.
+  - Leaving the page puts the roster back (`renderChrome` and `renderAll` reset it), so the sidebar's Servants always lands on the roster.
+  - Class Score's second half is **Grand Score** now: its boards as skies, and a line saying how many are crowned, with Open the Grand Graph. The Grand Graph has Open the Grand Score.
+- **Grand cards** (`74-grand-look.js`):
+  - The frame's own star stays as the game draws it, and Noyr's frameless class icon sits in it (`ggMark`, `.cf-cls.gg-mk`: 12.5% wide, centred at 93.37%, a soft shadow). The icons are `src/grand/mark-<class>.webp`, from his `B<Class>.png` files: 1200 px squares cut to 200 px, keeping each icon's own size within the square.
+  - A class without one (Beast, UnBeast) keeps the game's Grand emblem. If the icon can't load, the game's Grand emblem shows, then the class's gold emblem, then the badge.
+  - The gold badge on a Grand Servant's page carries the frameless icon too.
+  - Noyr's HD star emblems stay on the Grand Graph's columns only.
+- **Fixed while building it:** the sky's × couldn't be pressed (`all: unset` brought back the top bar's `pointer-events: none`).
+- **Tests:**
+  - New: `tests/test_68_v067.py` covers the cards, the sky (a dialog over the page, the page still under it, its stars and lines, only transform and opacity moving, Tab inside, Back, ×, the Materials link, the board kept), the Grand Score half, the Grand Graph on Servants (the switch, crowning, back to the roster, the crown on a page, leaving), and a phone.
+  - Updated for the sky and the Grand Graph's new place: `test_55`, `test_56` (moving around the sky in place of the old zoom; keys, Next you can open, Esc, the phone's sheet), `test_57`, `test_63`, `test_64` (the frameless icon in the star, the badge, 39 Grand files), `test_65` and `test_66`.
+
 ## 0.66.2-beta: bughunt (4 Dec 2026)
 - Noyr (4 Dec 2026): "I also want you to extensively bughunt the website today, doesn't matter how long itll take, just nitpick and fix it. I'm also seeing some animation errors across the entire website in numerous pages".
 - **How it was hunted:** every page, in light and dark, at 1440 × 900 and 390 × 844, in both Chaldeas, looking for:

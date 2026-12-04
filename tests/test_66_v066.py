@@ -152,17 +152,20 @@ with sync_playwright() as p:
     # ---------- the Grand Graph, bigger, and the JP names ----------
     jp = {"servants": [dict(s, level=100, skills=[10, 10, 10]) for s in na["servants"] if s["id"] in ("miyamoto-musashi", "ereshkigal")], "parties": [], "guests": []}
     pg.evaluate(f"localStorage.setItem('{KEY}:region', 'jp'); localStorage['{KEY}:jp'] = {json.dumps(json.dumps(jp))}; localStorage['{KEY}:jp:classscore'] = JSON.stringify({{mode: 'grand'}}); localStorage['{KEY}:jp:grand'] = JSON.stringify({{s: {{'10001': 'miyamoto-musashi'}}}});")
-    pg.evaluate("location.hash = '#classscore'"); pg.reload(); ready(pg, 2600)
-    w = pg.evaluate("(() => { const c = document.querySelector('#classscore .gs-cols'); return [c.firstElementChild.getBoundingClientRect().width, c.scrollLeft, c.scrollWidth, c.clientWidth]; })()")
-    pg.click("#classscore .gs-arrow.next"); pg.wait_for_timeout(900)
-    w2 = pg.evaluate("[document.querySelector('#classscore .gs-cols').scrollLeft, document.querySelector('#classscore .gs-arrow.prev').disabled]")
+    # (0.67.0: the Grand Graph is on the Servants page)
+    pg.evaluate("location.hash = '#servants'"); pg.reload(); ready(pg, 2600)
+    pg.evaluate("document.querySelector('#sv-mode [data-action=\"gg-home\"][data-v=\"1\"]').click()"); pg.wait_for_timeout(700)
+    w = pg.evaluate("(() => { const c = document.querySelector('#gg-home .gs-cols'); return [c.firstElementChild.getBoundingClientRect().width, c.scrollLeft, c.scrollWidth, c.clientWidth]; })()")
+    pg.click("#gg-home .gs-arrow.next"); pg.wait_for_timeout(900)
+    w2 = pg.evaluate("[document.querySelector('#gg-home .gs-cols').scrollLeft, document.querySelector('#gg-home .gs-arrow.prev').disabled]")
     check(f"the Grand Graph's columns are bigger, and the arrow scrolls them ({w}, {w2})", w[0] >= 136 and w[1] <= 4 and w2[0] > 100 and w2[1] is False)
     check("the JP Chaldea's Support Setup is its own", pg.evaluate(f"localStorage.getItem('{KEY}:support')") is None)
     need = pg.evaluate("window.__fgiWikiNames.need()")
     k = pg.evaluate("window.__fgiWikiNames.refresh(true)")
     need2 = pg.evaluate("window.__fgiWikiNames.need()")
     d482 = next((x for x in need2 if x["no"] == 482), None)
-    check(f"JP servants still in Japanese get the wiki's English names ({len(need)} → {k}; {d482})", len(need) >= 1 and k >= 1 and d482 and d482["n"] == "Daedalus" and d482["jn"] == "ダイダロス"
+    # (the page asks by itself 4 s after it opens; by now it may have, so k can be 0 with the names already in)
+    check(f"JP servants still in Japanese get the wiki's English names ({len(need)} → {k}; {d482})", len(need) >= 1 and d482 and d482["n"] == "Daedalus" and d482["jn"] == "ダイダロス"
           and any("Servant+List+by+ID%2F401-500" in u or "Servant%20List%20by%20ID%2F401-500" in u for u in wiki))
     nm = {x["no"]: x["n"] for x in need2}
     wc = pg.evaluate("window.__fgiWikiNames.cache().n")
@@ -174,6 +177,8 @@ with sync_playwright() as p:
     check(f"0.66.1: what a servant's name may be ({oks})", oks == [True] * len(good) + [False] * len(bad))
     asked = len(wiki)
     pg.reload(); ready(pg, 2600)
+    # (the font is asked for by the formation columns: the Grand Graph's here)
+    pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('#sv-mode [data-action=\"gg-home\"][data-v=\"1\"]').click()"); pg.wait_for_timeout(500)
     kept = pg.evaluate("(() => { const x = window.__fgiWikiNames.need().find((y) => y.no === 482); return x ? [x.n, x.jn] : null; })()")
     pg.evaluate("location.hash = '#past'"); pg.wait_for_timeout(1500)
     pg.fill("#past input[type=search]", "Daedalus") if pg.locator("#past input[type=search]").count() else None

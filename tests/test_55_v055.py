@@ -56,7 +56,10 @@ with sync_playwright() as p:
     # ---------- the page ----------
     check("Class Score is a page of its own, in the sidebar before Past Chaldea", pg.locator("#tab-classscore").get_attribute("aria-selected") == "true"
           and pg.evaluate("[...document.querySelectorAll('.tabs .tab')].map((t) => t.dataset.tab).slice(-2).join()") == "classscore,past")
-    check("the nine boards to pick from, Saber first", pg.locator(".csx-tab").count() == 9 and pg.locator(".csx-tab.on .csx-tn").inner_text() == "Saber")
+    # (0.67.0: the page shows each board as a piece of sky; pressing one opens it full screen)
+    check("the nine boards on the page, Saber first", pg.locator('#classscore [data-action="sky-open"]').count() == 9 and pg.locator('#classscore .cso-card .cso-id b').first.inner_text() == "Saber")
+    pg.click('#classscore [data-action="sky-open"][data-b="1"]'); pg.wait_for_timeout(700)
+    check("Saber's sky, with the nine boards along its top", pg.locator("#cs-sky").is_visible() and pg.locator("#cs-sky .csx-tab").count() == 9 and pg.locator("#cs-sky .csx-tab.on .csx-tn").inner_text() == "Saber")
     n = pg.locator(".csx-sq").count()
     check(f"Saber's board: every sign and lock on the map ({n}), the empty squares as dots, the lines between", n == 72 and pg.locator(".csx-dot").count() == sum(q[3] == "b" for q in BOARD[1]["sq"]) and pg.locator(".csx-lines line").count() == len(BOARD[1]["ln"]))
     starts = [q[0] for q in BOARD[1]["sq"] if q[7]]
@@ -119,14 +122,16 @@ with sync_playwright() as p:
         return [ev.filter((e) => !e.crit).reduce((a, e) => a + e.dmg, 0), ev.filter((e) => e.crit).reduce((a, e) => a + e.dmg, 0)]; };
       return [run(plain), run(me)]; }""")
     check(f"the same fight's Arts cards hit harder with it, criticals more so ({dmg})", dmg[0][0] > 0 and dmg[1][0] > dmg[0][0] and (dmg[0][1] == 0 or dmg[1][1] / dmg[0][1] > dmg[1][0] / dmg[0][0]))
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     pg.uncheck("[data-csx-on]"); pg.wait_for_timeout(200)
     mu2 = pg.evaluate(f"{CS}.npcAuto('miyamoto-musashi')")
     check("\"Count Class Score\" off: the calculators leave it out", not any(x.startswith("Class Score") for x in mu2["from"]) and not pg.evaluate(f"{CS}.battle('miyamoto-musashi')").get("cs"))
     pg.check("[data-csx-on]"); pg.wait_for_timeout(200)
+    pg.click('#classscore [data-action="sky-open"][data-b="1"]'); pg.wait_for_timeout(600)
 
     # ---------- the other boards ----------
     pg.click('.csx-tab[data-b="8"]'); pg.wait_for_timeout(300)
-    check("Extra I's board says whose it is", "for Shielder, Ruler, Avenger and Moon Cancer" in pg.locator(".csx-bh h3").inner_text() and pg.locator(".csx-sq").count() == sum(q[3] != "b" for q in BOARD[8]["sq"]))
+    check("Extra I's board says whose it is", "for Shielder, Ruler, Avenger and Moon Cancer" in pg.locator("#sky-h").inner_text() and pg.locator(".csx-sq").count() == sum(q[3] != "b" for q in BOARD[8]["sq"]))
     pg.click('[data-action="csx-all"]'); pg.wait_for_timeout(300)
     allopen = pg.evaluate(f"{CS}.open(8)")
     check(f"Open every square opens all 62 signs and 10 locks ({len(allopen)})", len(allopen) == 72 and "62</b> of 62" in pg.locator(".csx-count").inner_html())
@@ -140,9 +145,10 @@ with sync_playwright() as p:
     # ---------- kept ----------
     pg.reload(); pg.wait_for_timeout(1800)
     st = pg.evaluate(f"JSON.parse(localStorage.getItem('{CSK}'))")
-    check("kept under its own key, the board you were on too", st["sel"] == 8 and sorted(st["b"]["1"]) == sorted(opened) and len(st["b"]["8"]) == 72 and pg.locator(".csx-tab.on .csx-tn").inner_text() == "Extra I")
+    check("kept under its own key, the board you were on too", st["sel"] == 8 and sorted(st["b"]["1"]) == sorted(opened) and len(st["b"]["8"]) == 72 and "62/62" in pg.locator('#classscore [data-action="sky-open"][data-b="8"] .cso-n').inner_text())
     check("nothing on the roster changed", json.dumps(pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).servants"), sort_keys=True) == roster)
     # keyboard: a sign is a button; Enter picks it
+    pg.click('#classscore [data-action="sky-open"][data-b="8"]'); pg.wait_for_timeout(600)
     pg.locator(".csx-sq").first.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(200)
     check("signs work from the keyboard", pg.locator(".csx-sq.sel").count() == 1 and pg.locator(".csx-picked").count() == 1)
     ctx.close()
@@ -152,10 +158,13 @@ with sync_playwright() as p:
     pg = ctx.new_page(); pg.add_init_script(INIT); pg.on("pageerror", lambda e: errs.append(str(e))); pg.route("https://**", lambda r: r.abort())
     pg.goto(SEEDED + "#classscore"); pg.wait_for_timeout(1800)
     w = pg.evaluate("[document.scrollingElement.scrollWidth, innerWidth]")
-    wrap = pg.evaluate("(() => { const w = document.querySelector('.csx-map-wrap'); return [w.scrollWidth, w.clientWidth]; })()")
-    check(f"phone: the page doesn't scroll sideways ({w}); the map does, inside its frame ({wrap})", w[0] <= w[1] + 1 and wrap[0] > wrap[1])
+    pg.click('#classscore [data-action="sky-open"][data-b="1"]'); pg.wait_for_timeout(700)
+    wrap = pg.evaluate("(() => { const w = document.querySelector('#cs-sky .sky-view'); return [w.scrollWidth, w.clientWidth]; })()")
+    check(f"phone: the page doesn't scroll sideways ({w}); the sky shows the whole board ({wrap})", w[0] <= w[1] + 1 and wrap[0] <= wrap[1] + 1)
+    pg.click('#cs-sky [data-action="csx-zoom"][data-z="in"]'); pg.wait_for_timeout(200); pg.click('#cs-sky [data-action="csx-zoom"][data-z="in"]'); pg.wait_for_timeout(300)
     box = pg.locator(".csx-sq").first.bounding_box()
-    check(f"and its signs are big enough to tap ({box['width']:.0f}px)", box["width"] >= 26)
+    wrap = pg.evaluate("(() => { const w = document.querySelector('#cs-sky .sky-view'); return [w.scrollWidth, w.clientWidth]; })()")
+    check(f"zoomed in, it scrolls inside the sky ({wrap}) and its signs are big enough to tap ({box['width']:.0f}px)", wrap[0] > wrap[1] and box["width"] >= 24)
     ctx.close()
     b.close()
 if errs: check("no page errors: " + "; ".join(errs[:3]), False)

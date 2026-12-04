@@ -6045,8 +6045,11 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 /* the class sits in the middle of the frame's star (frame pixels 201–314 × 778–856: its centre is 817 of 875) */
 .cf-grand.cf-f > .cf-cls { top: 93.37%; }
 
-/* Noyr's emblem is the whole star: laid over the frame's own, the two stars meet */
+/* Noyr's emblem is the whole star: laid over the frame's own, the two stars meet (0.64.0 to 0.66; only a fallback now) */
 .cf-grand.cf-f > .cf-cls.gg-hd { width: 21.5%; top: 92.5%; }
+/* 0.67.0: Noyr's class icon without a frame, inside the frame's own star (frame pixels 201–314 × 778–856) */
+.cf-grand.cf-f > .cf-cls.gg-mk { width: 12.5%; top: 93.37%; }
+.cf-grand.cf-f > .cf-cls.gg-mk img { filter: drop-shadow(0 1px 1.5px rgba(10, 25, 60, .75)); }
 
 /* the card's back: the Grand class's card, and the button that turns it over (the turn is a transform: the card turns
    through its edge and the back is there when it comes round) */
@@ -6309,6 +6312,202 @@ button.gs-ce:hover { box-shadow: inset 0 0 0 1px var(--gs-gold); }
 @media (max-width: 640px) {
   .pt-tot { gap: 10px; padding: 4px 10px; }
 }
+/* ================= 0.67.0: Class Score as a sky (68-class-score.js), and the Grand Graph on Servants (80) =================
+   The boards are skies: deep blue going black, two layers of small stars, a faint nebula. A board's signs are stars
+   (closed ones a cool point of light, open ones gold with a four-point glint, coloured for their card), its lines are
+   constellations (faint and broken while closed, gold when open), its emblem a faint figure in the middle. Only
+   transform and opacity move: the sky fades in once, stars you can open breathe, and the star layers follow the board. */
+:root { --sky-0: #03060f; --sky-1: #0a1230; --sky-2: #172a68; --sky-ink: #eaf0ff; --sky-mute: #9eabd2; --sky-gold: #f2cf73; --sky-cool: #a9bbec;
+  --sky-line: rgba(140, 166, 236, .26); --sky-glass: rgba(7, 12, 34, .95); --sky-edge: rgba(165, 188, 255, .18); }
+/* a tile of small stars, shared by the page's cards and the sky */
+.cso-card::before, .sky-far, .sky-near, .sky-near::after {
+  background-image: radial-gradient(1.2px 1.2px at 23px 41px, #fff 60%, transparent 100%), radial-gradient(1px 1px at 81px 13px, #dfe8ff 60%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 137px 88px, #fff6dc 60%, transparent 100%), radial-gradient(1px 1px at 52px 152px, #cfdcff 60%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 171px 171px, #fff 60%, transparent 100%), radial-gradient(.9px .9px at 112px 201px, #dfe8ff 60%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 9px 208px, #fff 60%, transparent 100%), radial-gradient(1px 1px at 199px 57px, #e9f0ff 60%, transparent 100%);
+  background-size: 220px 220px; }
+
+/* ---------- the page: each board as a piece of sky ---------- */
+.cso-grid { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.cso-grid > li { display: flex; }
+.cso-card { all: unset; box-sizing: border-box; cursor: pointer; position: relative; isolation: isolate; flex: 1; display: grid; grid-template-rows: minmax(118px, 1fr) auto calc(2 * 1.35 * 12.5px); gap: 4px;
+  min-height: 196px; padding: 10px 14px 16px; border-radius: 16px; overflow: hidden; color: var(--sky-ink);
+  background: radial-gradient(120% 95% at 50% 0%, var(--sky-2) 0%, var(--sky-1) 55%, var(--sky-0) 100%); border: 1px solid var(--sky-edge);
+  box-shadow: 0 12px 26px -18px rgba(4, 8, 26, .9); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.cso-card::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; pointer-events: none; }
+.cso-card:hover { transform: translateY(-2px); border-color: rgba(242, 207, 115, .45); box-shadow: 0 16px 30px -18px rgba(4, 8, 26, .95); }
+.cso-card:focus-visible { outline: 2px solid var(--sky-gold); outline-offset: 2px; }
+.cso-map { width: 100%; height: 100%; min-height: 118px; overflow: visible; }
+.cso-map line { stroke: var(--sky-line); stroke-width: 6; stroke-linecap: round; }
+.cso-map line.on { stroke: var(--sky-gold); stroke-width: 8; }
+.cso-map circle { fill: rgba(176, 195, 245, .5); }
+.cso-map circle.on { fill: #ffe7a8; }
+.cso-map circle.k-l { fill: none; stroke: rgba(176, 195, 245, .45); stroke-width: 5; }
+.cso-map circle.k-l.on { stroke: var(--sky-gold); }
+.cso-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cso-id img { width: 26px; height: 26px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.cso-id b { font-family: var(--f-display); font-size: 17px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cso-n { margin-left: auto; font: 700 15px/1 var(--f-data); font-variant-numeric: tabular-nums; color: var(--sky-gold); }
+.cso-n small { font-size: 11.5px; font-weight: 600; color: var(--sky-mute); }
+.cso-fx { font-size: 12.5px; line-height: 1.35; color: var(--sky-mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cso-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #c79a3a, var(--sky-gold)); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.cso-card.full { border-color: rgba(242, 207, 115, .5); }
+.cso-card.full .cso-map circle:not(.k-l) { fill: #fff0c2; }
+.gg-where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.gg-where > svg { width: 15px; height: 15px; fill: var(--gold); stroke: var(--gold); stroke-width: 1.2; stroke-linejoin: round; flex: none; }
+.gg-where b { color: var(--ink); font-family: var(--f-data); }
+
+/* ---------- the sky ---------- */
+html.sky-open { overflow: hidden; }
+html.sky-open #toast { z-index: 90; }
+.sky { position: fixed; inset: 0; z-index: 58; overflow: hidden; color: var(--sky-ink); color-scheme: dark;
+  background: radial-gradient(120% 85% at 50% 0%, var(--sky-2) 0%, var(--sky-1) 46%, var(--sky-0) 100%);
+  /* the page's colours, for the panel's text and buttons on the night sky */
+  --ink: var(--sky-ink); --muted: var(--sky-mute); --line: rgba(165, 188, 255, .2); --panel: rgba(255, 255, 255, .05); --sunken: rgba(255, 255, 255, .07);
+  --raised: rgba(255, 255, 255, .09); --gold: var(--sky-gold); --focus: var(--sky-gold); --accent: var(--sky-gold); --on-accent: #1a1405; }
+.sky[hidden] { display: none; }
+.sky-bg { position: absolute; inset: 0; pointer-events: none; }
+.sky-bg > i { position: absolute; inset: -12%; }
+.sky-neb { background: radial-gradient(40% 32% at 22% 64%, rgba(86, 64, 190, .22), transparent 70%), radial-gradient(38% 30% at 78% 30%, rgba(40, 120, 200, .2), transparent 70%),
+  radial-gradient(30% 24% at 60% 82%, rgba(242, 207, 115, .07), transparent 70%); transform: translate(var(--dx, 0), var(--dy, 0)); }
+.sky-far { opacity: .55; transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--dz, 1)); }
+.sky-near { background-size: 340px 340px; opacity: .8; transform: translate(var(--dx2, 0), var(--dy2, 0)) scale(var(--dz, 1)); }
+.sky-near::after { content: ""; position: absolute; inset: 0; background-size: 290px 290px; background-position: 140px 90px; opacity: 0; animation: skyTwinkle 7s ease-in-out infinite; }
+@keyframes skyTwinkle { 0%, 100% { opacity: .05; } 50% { opacity: .75; } }
+.sky-ui { position: absolute; inset: 0; }
+.sky.in .sky-ui { animation: skyIn .55s cubic-bezier(.2, .7, .2, 1) both; }
+.sky.in .sky-bg { animation: skyFade .45s ease-out both; }
+@keyframes skyIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes skyFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* the top: the board's name and emblem, the boards, × */
+.sky-top { position: absolute; z-index: 4; top: 0; left: 0; right: 0; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 10px 18px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 18px 20px; background: linear-gradient(180deg, rgba(3, 6, 15, .88) 0%, rgba(3, 6, 15, .55) 65%, rgba(3, 6, 15, 0) 100%); pointer-events: none; }
+.sky-top > * { pointer-events: auto; }
+.sky-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sky-id img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(242, 207, 115, .35)); }
+.sky-id h2 { margin: 0; font-family: var(--f-display); font-size: 26px; line-height: 1.05; font-weight: 750; letter-spacing: .01em; }
+.sky-id h2 small { display: block; margin-top: 3px; font: 500 12.5px/1.3 var(--f-body); color: var(--sky-mute); letter-spacing: 0; }
+.sky-id .csx-count { margin: 4px 0 0; font-size: 12.5px; color: var(--sky-mute); }
+.sky-id .csx-count b { color: var(--sky-gold); }
+.sky-boards { min-width: 0; }
+.sky-boards .csx-pick { display: flex; gap: 6px; margin: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; justify-content: safe center; }
+.sky-boards .csx-pick::-webkit-scrollbar { display: none; }
+.sky-boards .csx-tab { flex: none; width: 74px; padding: 6px 4px 8px; border-color: var(--sky-edge); background: rgba(10, 18, 48, .7); color: var(--sky-ink); }
+.sky-boards .csx-tab img { width: 22px; height: 22px; }
+.sky-boards .csx-tn { font-size: 11.5px; }
+.sky-boards .csx-tc { font-size: 11px; color: var(--sky-mute); }
+.sky-boards .csx-tab.on { border-color: var(--sky-gold); box-shadow: 0 0 0 1px var(--sky-gold) inset, 0 0 18px -6px var(--sky-gold); background: rgba(40, 52, 110, .7); }
+.sky-boards .csx-bar { background: var(--sky-gold); }
+/* (all: unset would take the top's pointer-events: none with it) */
+.sky-x { all: unset; pointer-events: auto; box-sizing: border-box; cursor: pointer; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--sky-edge); background: rgba(10, 18, 48, .75); color: var(--sky-ink); }
+.sky-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.sky-x:hover { border-color: var(--sky-gold); color: var(--sky-gold); }
+.sky-x:focus-visible, .sky-next:focus-visible, .sky .csx-zoom button:focus-visible { outline: 2px solid var(--sky-gold); outline-offset: 2px; }
+
+/* the board: it fills the sky, and grows past it when zoomed (then it scrolls: drag, swipe or the wheel) */
+.sky-view { position: absolute; inset: 0; z-index: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: grab; touch-action: pan-x pan-y;
+  border: 0; border-radius: 0; background: none; }
+.sky-view::-webkit-scrollbar { display: none; }
+.sky-view.drag { cursor: grabbing; }
+.sky-pad { box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-width: 100%; min-height: 100%; width: max-content;
+  padding: calc(var(--top, 96px) + 8px) calc(var(--side, 0px) + 20px) calc(var(--pb, var(--bottom, 70px)) + 16px) 20px; }
+.sky .csx-map { flex: none; width: calc(var(--fit, 900px) * var(--z, 1)); min-width: 0; }
+.sky .csx-lines { overflow: visible; filter: drop-shadow(0 0 5px rgba(242, 207, 115, .35)); }
+.sky .csx-lines line { stroke: var(--sky-line); stroke-width: 3.5; stroke-dasharray: 3 13; }
+.sky .csx-lines line.on { stroke: #ecc96d; stroke-width: 5; stroke-dasharray: none; }
+.sky .csx-lines line.on.wait { stroke: var(--sky-line); stroke-width: 3.5; stroke-dasharray: 3 13; }
+.sky .csx-emblem { width: calc(var(--fit, 900px) * .2); opacity: .1; filter: drop-shadow(0 0 30px rgba(140, 170, 255, .5)); }
+.sky .csx-map.full .csx-emblem { opacity: .32; }
+.sky .csx-dot { width: calc(5px * var(--z, 1)); height: calc(5px * var(--z, 1)); background: rgba(170, 190, 245, .4); }
+.sky .csx-dot.on { background: #f7dfa0; box-shadow: 0 0 6px 1px rgba(242, 207, 115, .55); }
+/* a sign is a star */
+.sky .csx-sq { --st: var(--sky-cool); --st-on: var(--sky-gold); width: calc(var(--fit, 900px) * .033 * (.62 + .38 * var(--z, 1))); min-width: 20px; max-width: none; border: 0; border-radius: 50%; background: none; color: var(--sky-cool); overflow: visible; }
+.sky .csx-sq[data-c="B"] { --st-on: #ff8a76; } .sky .csx-sq[data-c="A"] { --st-on: #7eb2ff; } .sky .csx-sq[data-c="Q"] { --st-on: #6fe09a; }
+.sky .csx-sq.k-c { --st-on: #ff9ad6; border-radius: 50%; }
+.sky .csx-sq::before { content: ""; position: absolute; inset: 28%; border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, var(--st) 36%, transparent 70%); opacity: .5; pointer-events: none; }
+.sky .csx-sq.on::before { inset: 4%; background: radial-gradient(circle, #fff 0 13%, color-mix(in srgb, var(--st-on) 80%, #fff) 30%, color-mix(in srgb, var(--st-on) 45%, transparent) 52%, transparent 74%); opacity: 1; }
+.sky .csx-sq.on::after { content: ""; position: absolute; inset: -34%; pointer-events: none; opacity: .85;
+  background: linear-gradient(90deg, transparent 48.5%, rgba(255, 249, 228, .95) 50%, transparent 51.5%), linear-gradient(0deg, transparent 48.5%, rgba(255, 249, 228, .95) 50%, transparent 51.5%);
+  -webkit-mask: radial-gradient(circle, #000 0 10%, rgba(0, 0, 0, .5) 28%, transparent 60%); mask: radial-gradient(circle, #000 0 10%, rgba(0, 0, 0, .5) 28%, transparent 60%); }
+.sky .csx-sq.can::before { opacity: .9; inset: 18%; }
+.sky .csx-sq.can::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; border: 1.5px solid var(--sky-gold); pointer-events: none; opacity: .2; animation: skyBreathe 2.8s ease-in-out infinite; }
+@keyframes skyBreathe { 0%, 100% { opacity: .15; transform: scale(.9); } 50% { opacity: .85; transform: scale(1.06); } }
+.sky .csx-sq.k-l { color: var(--sky-cool); }
+.sky .csx-sq.k-l::before { inset: 22%; border-radius: 3px; background: none; border: 1.5px solid currentColor; transform: rotate(45deg); opacity: .6; }
+.sky .csx-sq.k-l.on { color: var(--sky-gold); }
+.sky .csx-sq.k-l.on::before { inset: 20%; border-radius: 3px; background: color-mix(in srgb, var(--sky-gold) 30%, transparent); opacity: 1; }
+.sky .csx-sq.k-l svg { display: none; }
+/* the sign's own picture shows when you're close, or on the star you picked */
+.sky .csx-sq img { position: relative; width: 74%; height: 74%; opacity: 0; transform: scale(.55); border-radius: 50%; transition: opacity .2s ease, transform .2s ease; }
+.sky.near .csx-sq img, .sky .csx-sq.sel img, .sky .csx-sq:hover img { opacity: .95; transform: none; }
+.sky.near .csx-sq.on::after, .sky .csx-sq.sel.on::after { opacity: .35; }
+.sky .csx-sq.sel { outline: 0; box-shadow: 0 0 0 2px #fff6d8, 0 0 0 7px rgba(242, 207, 115, .3), 0 0 26px 4px rgba(242, 207, 115, .35); z-index: 2; }
+.sky .csx-sq:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--sky-gold), 0 0 0 6px rgba(242, 207, 115, .28); z-index: 2; }
+.sky .csx-cover { border: 0; background: radial-gradient(circle, rgba(10, 18, 48, .9) 0 55%, transparent 72%); }
+.sky .csx-ring { width: calc(var(--fit, 900px) * .033 * (.62 + .38 * var(--z, 1))); min-width: 20px; max-width: none; }
+@media (pointer: coarse) { .sky .csx-sq, .sky .csx-ring { min-width: 26px; } }
+
+/* the panel: the star you picked, what the board adds, its materials */
+.sky-side { position: absolute; z-index: 3; top: var(--top, 96px); right: 16px; bottom: 16px; width: 340px; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 16px; border: 1px solid var(--sky-edge); background: var(--sky-glass); box-shadow: 0 24px 60px -28px #000; }
+.sky-side .csx-side { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; padding: 14px 16px 16px; gap: 14px; scrollbar-width: thin; }
+.sky-side .csx-side > * { flex: none; }
+.sky-side .csx-acts .btn { flex: none; }
+.sky-grip { display: none; }
+.sky-side .csx-picked { border-color: rgba(242, 207, 115, .55); background: rgba(255, 255, 255, .04); }
+.sky-side .csx-fx li { background: rgba(255, 255, 255, .05); }
+.sky-side .btn { color: var(--sky-ink); border-color: var(--sky-edge); background: rgba(255, 255, 255, .06); }
+.sky-side .btn:not(.ghost) { background: var(--sky-gold); color: #1a1405; border-color: var(--sky-gold); }
+.sky-side .linkish { color: var(--sky-gold); }
+.sky-side details > summary { color: var(--sky-ink); }
+
+/* the tools: zoom, and the next star that can be opened */
+.sky-tools { position: absolute; z-index: 3; left: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); display: flex; align-items: center; gap: 8px; }
+.sky .csx-zoom { position: static; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--sky-edge); background: var(--sky-glass); }
+.sky .csx-zoom button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 36px; height: 36px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px; color: var(--sky-ink); font: 600 16px/1 var(--f-data); }
+.sky .csx-zoom .csx-zl { font-size: 12.5px; min-width: 54px; }
+.sky .csx-zoom button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.sky .csx-zoom button:disabled { opacity: .35; cursor: default; }
+.sky-next { all: unset; box-sizing: border-box; cursor: pointer; height: 42px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid rgba(242, 207, 115, .45);
+  background: var(--sky-glass); color: var(--sky-gold); font-size: 13.5px; font-weight: 650; }
+.sky-next:hover { background: rgba(40, 52, 110, .9); }
+.sky-hint { margin: 2px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--sky-mute); }
+
+/* a phone or a narrow window: the boards under the name, the panel as a sheet along the bottom */
+@media (max-width: 899.98px) {
+  .sky-top { grid-template-columns: minmax(0, 1fr) auto; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 14px 14px; }
+  .sky-boards { grid-column: 1 / -1; grid-row: 2; }
+  .sky-boards .csx-pick { justify-content: flex-start; }
+  .sky-id img { width: 34px; height: 34px; }
+  .sky-id h2 { font-size: 21px; }
+  .sky-side { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; border-radius: 18px 18px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateY(calc(100% - 50px - env(safe-area-inset-bottom, 0px))); transition: transform .28s cubic-bezier(.2, .7, .2, 1); }
+  .sky-side.open { transform: none; }
+  .sky-side.open ~ .sky-tools { opacity: 0; pointer-events: none; }
+  .sky-grip { all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 50px; padding: 0 18px; font-size: 14px; font-weight: 650; color: var(--sky-ink); }
+  .sky-grip i { width: 10px; height: 10px; border-right: 2px solid var(--sky-mute); border-top: 2px solid var(--sky-mute); transform: rotate(-45deg) translate(-2px, 2px); transition: transform .2s ease; }
+  .sky-side.open .sky-grip i { transform: rotate(135deg) translate(-2px, 2px); }
+  .sky-grip:focus-visible { outline: 2px solid var(--sky-gold); outline-offset: -4px; border-radius: 14px; }
+  .sky-tools { left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); }
+  .sky-next { height: 38px; padding: 0 14px; font-size: 13px; }
+  .sky .csx-zoom button { min-width: 38px; height: 38px; }
+  .sky-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky.in .sky-ui, .sky.in .sky-bg, .sky-near::after, .sky .csx-sq.can::after { animation: none !important; }
+  .sky .csx-sq.can::after { opacity: .6; }
+  .sky-side, .cso-card, .sky .csx-sq img { transition: none; }
+}
+
+/* ---------- the Grand Graph on the Servants page ---------- */
+.sv-mode { margin: 0 0 12px; }
+.sv-mode[hidden], .gg-home[hidden] { display: none; }
+.sv-mode-seg svg { width: 14px; height: 14px; fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.sv-mode-seg small { font: 600 11px/1 var(--f-data); color: var(--muted); font-variant-numeric: tabular-nums; }
+#view-servants.gg-on > .toolbar, #view-servants.gg-on > .workspace { display: none; }
+.gg-home-in > .csx-lead { margin-bottom: 4px; }
+.gg-home .gg-opts { display: grid; gap: 2px; margin-top: 6px; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -12892,7 +13091,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.66.2-beta";
+const APP_VER = "0.67.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -13055,6 +13254,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.67.0-beta", d: "4 Dec 2026", t: "Class Score under the stars", i: [
+    "<b>Class Score is a sky.</b> Each board is a small piece of night sky on the page; open one and it fills the screen. The signs are stars and the lines are constellations: gold once open, coloured for their card, faint until then. Drag or swipe to move around, and use the wheel, a pinch or + and − to zoom (up to 400%). The arrow keys go from star to star, <b>Next you can open</b> takes you round the stars you can open now, and Esc, Back or × closes it. Everything the board had is in the panel beside it: the star you picked, what the board adds, its materials.",
+    "The Grand Score's boards (JP) open as skies the same way.",
+    "<b>The Grand Graph is on the Servants page</b> (JP): <b>Servants | Grand Graph</b> at the top. A Grand Servant's crown on their page takes you there.",
+    "<b>Grand cards</b> keep the game's own star in the frame, with Noyr's class icons in it. His HD emblems are now only on the Grand Graph."
+  ]},
   {v: "0.66.2-beta", d: "4 Dec 2026", t: "Bughunt", i: [
     "The servant page's picture no longer goes empty when you switch stages on a slow connection: the old picture stays until the new one is ready, then they cross. The crossfade also lost its blur, which was heavy on the graphics card.",
     "Story: a chapter's shooting stars no longer sit still as lines for the first few seconds.",
@@ -27142,10 +27347,13 @@ function csAnimStart(A) {
     if (CSU.anim !== A) return;
     CSU.anim = null;
     // what's left: the beams make way for the lines they drew, and the squares keep their open look
-    const box = document.getElementById("classscore"); if (!box) return;
-    box.querySelectorAll(".csx-anim, .csx-cover").forEach((x) => x.remove());
-    box.querySelectorAll(".csx-lines line.wait").forEach((x) => x.classList.remove("wait"));
-    box.querySelectorAll(".csx .pop, .csx .flash, .csx .up, .csx .grow").forEach((x) => x.classList.remove("pop", "flash", "up", "grow"));
+    // (0.67.0: the board is in the sky, the bars on the page)
+    [document.getElementById("classscore"), skyEl()].forEach((box) => {
+      if (!box) return;
+      box.querySelectorAll(".csx-anim, .csx-cover").forEach((x) => x.remove());
+      box.querySelectorAll(".csx-lines line.wait").forEach((x) => x.classList.remove("wait"));
+      box.querySelectorAll(".pop, .flash, .up, .grow").forEach((x) => x.classList.remove("pop", "flash", "up", "grow"));
+    });
   }, A.end + 50);
 }
 function csAnimHTML(g, N, open) {
@@ -27173,75 +27381,201 @@ function csAnimHTML(g, N, open) {
   return `<div class="csx-anim" aria-hidden="true">${out.join("")}</div>`;
 }
 
-/* ---------- 0.56.0: zoom ----------
-   + and − beside the map, pinching on a phone or tablet, or Ctrl (⌘) with the mouse wheel or a trackpad pinch. Zoomed
-   in, the map keeps its height and scrolls inside its frame: drag it with the mouse, or swipe. The map grows (it isn't
-   scaled as a picture), so the signs stay sharp. */
-const CSX_ZMAX = 3;
+/* ---------- 0.67.0: the sky ----------
+   Noyr (4 Dec 2026): "If we want to use the class score and the grand class score, a full screen opens where we can
+   navigate every single node on the class score as if we're looking at star constellations."
+   The page shows each board as a small piece of night sky (csCardHTML); opening one fills the screen with it
+   (#cs-sky, a dialog over everything): the board's signs are stars and its lines constellations, on a deep sky with
+   two layers of stars that drift a little as you move. Everything you could do on the board before is here: pick a
+   star to see what it does and open it (beams and all, 0.56.0), the totals, the materials, Open every square.
+   - Moving around: drag (mouse) or swipe (touch); the wheel or a trackpad pinch or two fingers zoom around the
+     pointer, up to 400%; + and − and the % (back to the whole board) in the corner. At 100% the whole board fits the
+     screen beside the panel. The board grows rather than being scaled as a picture, so the stars stay sharp.
+   - The keyboard: the arrow keys go from star to star in that direction, + and − zoom, 0 shows the whole board, Esc
+     (or Back on a phone, or ×) closes it. Tab stays inside the sky.
+   - "Next you can open" goes round the stars that can be opened now, bringing each into view.
+   - The board strip at the top switches boards without leaving the sky.
+   Only transform and opacity move: the sky fades in and the board settles from slightly smaller (once, when it opens);
+   the stars that can be opened breathe; the two star layers follow the board at a fraction of its movement. */
+const SKY_ZMAX = 4;
 function csZoomHTML() {
   const z = CSU.z;
-  return `<div class="csx-zoom" role="group" aria-label="Zoom the map">
+  return `<div class="csx-zoom" role="group" aria-label="Zoom the board">
     <button type="button" data-action="csx-zoom" data-z="out" aria-label="Zoom out"${z <= 1 ? " disabled" : ""}>−</button>
     <button type="button" class="csx-zl" data-action="csx-zoom" data-z="fit" aria-label="Zoom: ${Math.round(z * 100)}%. Press for the whole board"${z <= 1 ? " disabled" : ""}>${Math.round(z * 100)}%</button>
-    <button type="button" data-action="csx-zoom" data-z="in" aria-label="Zoom in"${z >= CSX_ZMAX ? " disabled" : ""}>+</button></div>`;
+    <button type="button" data-action="csx-zoom" data-z="in" aria-label="Zoom in"${z >= SKY_ZMAX ? " disabled" : ""}>+</button></div>`;
 }
-// zoom to nz around a point in the frame (its middle if none is given), keeping that point where it is
+const skyEl = () => document.getElementById("cs-sky");
+const skyView = () => { const k = skyEl(); return k && !k.hidden ? k.querySelector(".sky-view") : null; };
+// zoom to nz around a point on screen (the middle of the view if none is given), keeping that point where it is
 function csZoom(nz, cx, cy) {
-  const box = document.getElementById("classscore"), w = box && box.querySelector(".csx-map-wrap"), m = w && w.querySelector(".csx-map"); if (!m) return;
-  const z = CSU.z; nz = Math.min(CSX_ZMAX, Math.max(1, nz)); if (nz < 1.04) nz = 1;
+  const k = skyEl(), w = skyView(), m = w && w.querySelector(".csx-map"); if (!m) return;
+  const z = CSU.z; nz = Math.min(SKY_ZMAX, Math.max(1, nz)); if (nz < 1.04) nz = 1;
   if (Math.abs(nz - z) < 0.001) return;
-  const baseH = m.offsetHeight / z, sl = w.scrollLeft, st = w.scrollTop;
-  if (cx == null) { cx = w.clientWidth / 2; cy = w.clientHeight / 2; }
-  w.style.height = nz > 1 ? baseH + "px" : "";
+  const wr = w.getBoundingClientRect(), r = m.getBoundingClientRect();
+  if (cx == null) { cx = wr.left + (w.clientWidth - skySideW()) / 2; cy = wr.top + w.clientHeight / 2; }
+  const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
   m.style.setProperty("--z", String(nz)); CSU.z = nz;
-  w.classList.toggle("zoomed", nz > 1);
-  const f = nz / z; w.scrollLeft = (sl + cx) * f - cx; w.scrollTop = nz > 1 ? (st + cy) * f - cy : 0;
-  const zb = box.querySelector(".csx-zoom"); if (zb) { const had = zb.contains(document.activeElement) && document.activeElement.dataset.z; zb.outerHTML = csZoomHTML(); if (had) { const el = box.querySelector(`.csx-zoom [data-z="${had}"]`); if (el && !el.disabled) el.focus({preventScroll: true}); else { const o = box.querySelector(".csx-zoom button:not([disabled])"); if (o) o.focus({preventScroll: true}); } } }
+  w.classList.toggle("zoomed", nz > 1); k.classList.toggle("near", nz >= 1.9);
+  const r2 = m.getBoundingClientRect();
+  w.scrollLeft += r2.left + fx * r2.width - cx; w.scrollTop += r2.top + fy * r2.height - cy;
+  const zb = k.querySelector(".csx-zoom");
+  if (zb) { const had = zb.contains(document.activeElement) && document.activeElement.dataset.z; zb.outerHTML = csZoomHTML(); if (had) { const el = k.querySelector(`.csx-zoom [data-z="${had}"]`); if (el && !el.disabled) el.focus({preventScroll: true}); else { const o = k.querySelector('.csx-zoom [data-z="in"]'); if (o) o.focus({preventScroll: true}); } } }
+  skyDrift();
 }
-// (wired up once the page's box exists, further down)
-function csWire() {
-  const box = document.getElementById("classscore"); if (!box) return;
-  const wrapAt = (t) => t && t.closest && t.closest(".csx-map-wrap");
-  // Ctrl/⌘ + wheel, and a trackpad pinch (which the browser sends as one); a plain wheel scrolls as usual
-  box.addEventListener("wheel", (e) => {
-    const w = wrapAt(e.target); if (!w || !(e.ctrlKey || e.metaKey)) return;
+// the panel's width beside the board on a computer (on a phone it's a sheet along the bottom)
+const skyWide = () => window.matchMedia("(min-width: 900px)").matches;
+const skySideW = () => { const s = skyWide() && skyEl() && skyEl().querySelector(".sky-side"); return s ? s.offsetWidth + 28 : 0; };
+// the size the board takes at 100%: the whole of it, under the top, beside the panel and above the tools
+function skyFit() {
+  const k = skyEl(), w = skyView(), b = csBoard(); if (!w || !b) return;
+  const g = CSB_G.get(b.id), ar = (g.x1 - g.x0) / (g.y1 - g.y0), wide = skyWide();
+  const top = (k.querySelector(".sky-top") || {}).offsetHeight || 90, side = skySideW(), bottom = wide ? 70 : 112;
+  const fw = Math.max(200, w.clientWidth - side - 40), fh = Math.max(140, w.clientHeight - top - bottom - 24);
+  k.style.setProperty("--fit", Math.round(Math.min(fw, fh * ar)) + "px");
+  k.style.setProperty("--top", top + "px"); k.style.setProperty("--side", side + "px"); k.style.setProperty("--bottom", bottom + "px");
+}
+// the two layers of stars behind the board follow it at a fraction of its movement
+let skyDriftT = 0;
+function skyDrift() {
+  if (skyDriftT) return;
+  skyDriftT = requestAnimationFrame(() => {
+    skyDriftT = 0; const k = skyEl(), w = skyView(); if (!w || (typeof RM !== "undefined" && RM.matches)) return;
+    const x = -w.scrollLeft, y = -w.scrollTop, z = CSU.z;
+    k.style.setProperty("--dx", (x * 0.06).toFixed(1) + "px"); k.style.setProperty("--dy", (y * 0.06).toFixed(1) + "px");
+    k.style.setProperty("--dx2", (x * 0.14).toFixed(1) + "px"); k.style.setProperty("--dy2", (y * 0.14).toFixed(1) + "px");
+    k.style.setProperty("--dz", (1 + (z - 1) * 0.04).toFixed(3));
+  });
+}
+// a star brought into view: scrolled to the middle of the sky that's free of the top, the panel and the tools, if it
+// isn't in that part already
+function skyReveal(id) {
+  const k = skyEl(), w = skyView(), el = w && w.querySelector(`.csx-sq[data-sq="${id}"]`); if (!el) return;
+  const R = (sel) => { const e = k.querySelector(sel); return e ? e.getBoundingClientRect() : null; };
+  const wr = w.getBoundingClientRect(), r = el.getBoundingClientRect(), tp = R(".sky-top"), sd = R(".sky-side"), tl = R(".sky-tools"), wide = skyWide();
+  const left = wr.left + 24, right = (wide && sd ? sd.left : wr.right) - 24, top = (tp ? tp.bottom : wr.top) + 8;
+  const bot = Math.min(wr.bottom, tl ? tl.top : wr.bottom, !wide && sd ? sd.top : wr.bottom) - 12;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  if (cx > left && cx < right && cy > top && cy < bot) return;
+  w.scrollTo({left: w.scrollLeft + cx - (left + right) / 2, top: w.scrollTop + cy - (top + bot) / 2, behavior: typeof RM !== "undefined" && RM.matches ? "auto" : "smooth"});
+}
+// the arrow keys: the nearest star in that direction (within 60° of it), or the one nearest the middle to start
+function skyNav(dx, dy) {
+  const b = csBoard(), g = b && CSB_G.get(b.id), w = skyView(); if (!g || !w) return;
+  const stars = [...g.sq.values()].filter(csTakes), at = CSU.sel != null && g.sq.get(CSU.sel);
+  let best = null, bs = Infinity;
+  if (!at) {
+    const mx = (g.x0 + g.x1) / 2, my = (g.y0 + g.y1) / 2;
+    stars.forEach((q) => { const d = Math.hypot(q.x - mx, q.y - my); if (d < bs) { bs = d; best = q; } });
+  } else stars.forEach((q) => {
+    if (q.id === at.id) return;
+    const vx = q.x - at.x, vy = -(q.y - at.y), d = Math.hypot(vx, vy), cos = (vx * dx + vy * dy) / (d || 1);
+    if (cos < 0.5) return;
+    const s = d * (1 + 2.2 * (1 - cos)); if (s < bs) { bs = s; best = q; }
+  });
+  if (!best) return;
+  CSU.sel = best.id; csRender();
+  const btn = skyEl().querySelector(`.csx-sq[data-sq="${best.id}"]`); if (btn) btn.focus({preventScroll: true});
+  skyReveal(best.id);
+}
+// "Next you can open": round the stars that can be opened now, in the board's order
+function skyNext() {
+  const b = csBoard(), g = b && CSB_G.get(b.id); if (!g) return;
+  const set = csSet(b.id), can = [...g.sq.values()].filter((q) => csCan(b.id, q.id, set)).map((q) => q.id).sort((x, y) => x - y);
+  if (!can.length) { toast(set.size >= g.signs + g.locks ? "Every star on " + b.n + " is open." : "Nothing can be opened from here."); return; }
+  const next = can.find((id) => CSU.sel == null || id > CSU.sel) ?? can[0];
+  CSU.sel = next; csRender();
+  const btn = skyEl().querySelector(`.csx-sq[data-sq="${next}"]`); if (btn) btn.focus({preventScroll: true});
+  skyReveal(next);
+}
+function skyOpen(bid, from) {
+  const b = CSB_BY.get(bid); if (!b) return;
+  csState().sel = bid; csSave(); CSU.sel = null; CSU.z = 1; CSU.anim = null; CSU.sheet = false;
+  const was = CSU.sky; CSU.sky = true; CSU.skyFrom = from || null;
+  let k = skyEl();
+  if (!k) {
+    document.body.insertAdjacentHTML("beforeend", `<div id="cs-sky" class="sky csx" role="dialog" aria-modal="true" aria-labelledby="sky-h" hidden>
+      <div class="sky-bg" aria-hidden="true"><i class="sky-neb"></i><i class="sky-far"></i><i class="sky-near"></i></div><div class="sky-ui"></div></div>`);
+    k = skyEl(); skyWire(k);
+  }
+  k.hidden = false; document.documentElement.classList.add("sky-open");
+  if (!was) {
+    k.classList.remove("in"); void k.offsetWidth; k.classList.add("in"); setTimeout(() => k.classList.remove("in"), 900);
+    try { history.pushState({sky: bid}, "", location.hash); } catch (e) {}
+  }
+  csRender();
+  const x = k.querySelector(".sky-x"); if (x) x.focus({preventScroll: true});
+}
+// (fromBack: Back closed it; leaving: for another page, whose step takes the sky's place, so Back doesn't land on it)
+function skyClose(fromBack, leaving) {
+  if (!CSU.sky) return;
+  CSU.sky = false; CSU.sel = null; CSU.z = 1; CSU.anim = null;
+  const k = skyEl(); if (k) { k.hidden = true; k.querySelector(".sky-ui").innerHTML = ""; }
+  document.documentElement.classList.remove("sky-open");
+  if (!fromBack) { try { if (history.state && history.state.sky) { if (leaving) history.replaceState(null, "", location.hash); else history.back(); } } catch (e) {} }
+  csRender();
+  const b = csState().sel, t = document.querySelector(`#classscore [data-action="sky-open"][data-b="${b}"]`);
+  if (t) t.focus({preventScroll: true});
+}
+window.addEventListener("popstate", (e) => { if (CSU.sky && !(e.state && e.state.sky)) skyClose(true); });
+function skyWire(k) {
+  const view = (t) => t && t.closest && t.closest(".sky-view");
+  // the wheel zooms around the pointer; a trackpad's two-finger scroll moves the board, its pinch zooms
+  k.addEventListener("wheel", (e) => {
+    const w = view(e.target); if (!w) return;
     e.preventDefault();
-    const r = w.getBoundingClientRect(), dy = Math.max(-60, Math.min(60, e.deltaY));
-    csZoom(CSU.z * Math.exp(-dy * 0.006), e.clientX - r.left, e.clientY - r.top);
+    const mouse = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+    if (e.ctrlKey || e.metaKey || mouse) { const dy = Math.max(-80, Math.min(80, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY)); csZoom(CSU.z * Math.exp(-dy * 0.005), e.clientX, e.clientY); }
+    else { w.scrollLeft += e.deltaX; w.scrollTop += e.deltaY; }
   }, {passive: false});
-  // two fingers pinch; one swipes the frame
+  // two fingers pinch (one swipes, the browser's own scrolling)
   let pinch = null;
   const two = (e) => { const a = e.touches[0], b = e.touches[1]; return {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2}; };
-  box.addEventListener("touchstart", (e) => { const w = wrapAt(e.target); if (w && e.touches.length === 2) pinch = {d: two(e).d, z: CSU.z}; }, {passive: true});
-  box.addEventListener("touchmove", (e) => {
-    if (!pinch || e.touches.length !== 2) return;
-    const w = box.querySelector(".csx-map-wrap"); if (!w) return;
-    e.preventDefault();
-    const p = two(e), r = w.getBoundingClientRect();
-    csZoom(pinch.z * p.d / Math.max(1, pinch.d), p.x - r.left, p.y - r.top);
-  }, {passive: false});
-  box.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinch = null; }, {passive: true});
-  // the mouse drags a zoomed map around (a click that moved is a drag, and doesn't pick a sign). The browser's own
-  // dragging of a sign's picture is stopped at the start, or it would take the mouse over after the first move; the
-  // moves are followed on the window, so leaving the frame mid-drag doesn't drop it, and each one moves the frame
-  // that's there now (a redraw midway replaces it)
-  box.addEventListener("pointerdown", (e) => {
-    const w = wrapAt(e.target); if (!w || e.pointerType !== "mouse" || e.button !== 0 || CSU.z <= 1) return;
+  k.addEventListener("touchstart", (e) => { if (view(e.target) && e.touches.length === 2) pinch = {d: two(e).d, z: CSU.z}; }, {passive: true});
+  k.addEventListener("touchmove", (e) => { if (!pinch || e.touches.length !== 2) return; e.preventDefault(); const p = two(e); csZoom(pinch.z * p.d / Math.max(1, pinch.d), p.x, p.y); }, {passive: false});
+  k.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinch = null; }, {passive: true});
+  // the mouse drags the board (a press that moved is a drag, and doesn't pick the star it started on)
+  k.addEventListener("pointerdown", (e) => {
+    const w = view(e.target); if (!w || e.pointerType !== "mouse" || e.button !== 0) return;
     e.preventDefault();
     CSU.drag = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0};
   });
   window.addEventListener("pointermove", (e) => {
     const d = CSU.drag; if (!d || d.id !== e.pointerId) return;
-    const w = box.querySelector(".csx-map-wrap"); if (!w) return;
+    const w = skyView(); if (!w) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
     if (d.moved > 4) { w.classList.add("drag"); w.scrollLeft -= dx; w.scrollTop -= dy; }
   });
-  const end = (e) => { const d = CSU.drag; if (!d || d.id !== e.pointerId) return; const w = box.querySelector(".csx-map-wrap"); if (w) w.classList.remove("drag"); CSU.dragged = d.moved > 4; CSU.drag = null; setTimeout(() => { CSU.dragged = false; }, 0); };
+  const end = (e) => { const d = CSU.drag; if (!d || d.id !== e.pointerId) return; const w = skyView(); if (w) w.classList.remove("drag"); CSU.dragged = d.moved > 4; CSU.drag = null; setTimeout(() => { CSU.dragged = false; }, 0); };
   window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+  k.addEventListener("scroll", (e) => { if (view(e.target)) skyDrift(); }, true);
+  // the keyboard: arrows go star to star, + and − zoom, 0 shows the whole board, Esc closes, Tab stays inside
+  // (on the whole page while the sky is open: the focus can be on the toast's Undo, say, and Esc still closes it)
+  document.addEventListener("keydown", (e) => {
+    if (!CSU.sky || k.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); skyClose(); return; }
+    if (!k.contains(document.activeElement) && document.activeElement && document.activeElement.closest && document.activeElement.closest("#toast")) return;
+    if (e.key === "Tab") {
+      const f = [...k.querySelectorAll('button:not([disabled]), [href], input, summary, [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null || x === document.activeElement);
+      if (!f.length) return;
+      if (!k.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); return; }
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      return;
+    }
+    const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const dir = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
+    if (dir) { e.preventDefault(); skyNav(dir[0], dir[1]); return; }
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); csZoom(CSU.z * 1.5); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); csZoom(CSU.z / 1.5); }
+    else if (e.key === "0") { e.preventDefault(); csZoom(1); }
+  }, true);
+  window.addEventListener("resize", () => { if (CSU.sky) { skyFit(); skyDrift(); } });
 }
 
 /* ---------- the page ---------- */
-const CSU = {sel: null, open: null, z: 1, anim: null, drag: null, dragged: false};
+const CSU = {sel: null, open: null, z: 1, anim: null, drag: null, dragged: false, sky: false, sheet: false};
 let csBoard = () => { const st = csState(), b = CSB_BY.get(num(st.sel)); return b || CSB.boards[0] || null; };
 const csPct = (v) => (Math.round(v * 100) / 100).toLocaleString("en-US") + "%";
 function csFxText(e) {
@@ -27276,10 +27610,10 @@ function csMapHTML(b, set) {
       aria-label="${esc(label)}${on ? ", open" : can ? ", can open" : ", closed"}">${A && on && A.sq.has(q.id) ? `<i class="csx-cover" aria-hidden="true"></i>` : ""}${q.k === "l" ? CSX_LOCK : q.ic ? `<img src="${esc(aimg(q.ic))}" alt="" loading="lazy" decoding="async" draggable="false">` : ""}</button>`;
   }).join("");
   const full = set.size >= g.signs + g.locks, z = CSU.z;
-  return `<div class="csx-map-box"><div class="csx-map-wrap${z > 1 ? " zoomed" : ""}"><div class="csx-map${full ? " full" : ""}" style="aspect-ratio:${W} / ${H};--z:${z};--u:${(100 / W).toFixed(5)}cqw">
+  return `<div class="csx-map${full ? " full" : ""}" style="aspect-ratio:${W} / ${H};--z:${z};--u:${(100 / W).toFixed(5)}cqw">
     <svg class="csx-lines" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
     ${A ? csAnimHTML(g, N, open) : ""}
-    ${b.ic ? `<img class="csx-emblem${A && A.roots.length ? ` flash" style="--d:${N.at(0)}` : ""}" src="${esc(aimg(b.ic))}" alt="" decoding="async" draggable="false">` : ""}${sqs}</div></div>${csZoomHTML()}</div>`;
+    ${b.ic ? `<img class="csx-emblem${A && A.roots.length ? ` flash" style="--d:${N.at(0)}` : ""}" src="${esc(aimg(b.ic))}" alt="" decoding="async" draggable="false">` : ""}${sqs}</div>`;
 }
 const CSX_LOCK = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 // 0.57.0: beside what something costs, what you have (from the Materials page), once you've filled any of it in
@@ -27315,7 +27649,9 @@ function csSqHTML(b, set) {
     <p class="csx-k">${on ? "It cost" : path.length ? "The way here costs" : "It costs"}</p>${csCostHTML(csCost(b.id, path.length ? path : [q.id]), !on)}
     <div class="csx-acts">${btn}</div></div>`;
 }
-function csBoardHTML(b) {
+// the panel beside the board in the sky: the star you picked, what the board adds, its materials, the board's buttons
+// (on a phone it's a sheet along the bottom, folded to one line until you pick a star or unfold it)
+function csSideHTML(b) {
   const set = csSet(b.id), g = CSB_G.get(b.id), E = csEffects(b.id, set);
   const signs = [...set].filter((id) => g.sq.get(id).k !== "l").length, locks = [...set].filter((id) => g.sq.get(id).k === "l").length;
   const left = [...g.sq.values()].filter((q) => csTakes(q) && !set.has(q.id)).map((q) => q.id);
@@ -27327,11 +27663,9 @@ function csBoardHTML(b) {
     upFx = (e) => e.lv > (was.get(e.b + "|" + e.c) || 0) ? ` class="up" style="--d:${at}"` : "";
     if (E.cs > E0.cs) upCs = ` up" style="--d:${at}`;
   }
-  return `<section class="csx-board" aria-labelledby="csx-h">
-    <header class="csx-bh"><h3 id="csx-h">${esc(b.n)} <small>for ${esc(b.cls.join(", ").replace(/, ([^,]*)$/, " and $1"))}</small></h3>
-      <p class="csx-count"><b>${signs}</b> of ${g.signs} signs${g.locks ? ` · <b>${locks}</b> of ${g.locks} locks` : ""}</p></header>
-    <div class="csx-body">
-      ${csMapHTML(b, set)}
+  const pick = CSU.sel != null && csTakes(CSB_G.get(b.id).sq.get(CSU.sel)), open = !!(pick || CSU.sheet);
+  return `<aside class="sky-side${open ? " open" : ""}" aria-label="${esc(b.n)}: the star you picked, and what the board adds">
+      <button type="button" class="sky-grip" data-action="sky-sheet" aria-expanded="${open}"><span>${pick ? "The star you picked" : `What ${esc(b.n)} adds, and its materials`}</span><i aria-hidden="true"></i></button>
       <div class="csx-side">
         <div class="csx-sel" aria-live="polite">${csSqHTML(b, set)}</div>
         <section class="csx-sum"><h4>What it adds</h4>
@@ -27346,27 +27680,74 @@ function csBoardHTML(b) {
         <div class="csx-acts">
           <button type="button" class="btn ghost sm" data-action="csx-all"${left.length ? "" : " disabled"}>Open every square</button>
           <button type="button" class="btn ghost sm" data-action="csx-clear"${set.size ? "" : " disabled"}>Close them all</button></div>
-      </div></div></section>`;
+        <p class="sky-hint">Drag to move around, the wheel or a pinch zooms, the arrow keys go from star to star, and Esc closes the sky.</p>
+      </div>
+    </aside>`;
 }
+// the sky: the board as constellations, full screen (#cs-sky)
+function csSkyHTML(b) {
+  const set = csSet(b.id), g = CSB_G.get(b.id);
+  const signs = [...set].filter((id) => g.sq.get(id).k !== "l").length, locks = [...set].filter((id) => g.sq.get(id).k === "l").length;
+  const logo = b.cls.length ? CLASS_LOGO[b.cls[0]] : "";
+  return `<header class="sky-top">
+      <div class="sky-id">${logo ? `<img src="${logo}" alt="">` : ""}<div><h2 id="sky-h">${esc(b.n)} <small class="sky-for">for ${esc(b.cls.join(", ").replace(/, ([^,]*)$/, " and $1"))}</small></h2>
+        <p class="csx-count"><b>${signs}</b> of ${g.signs} signs${g.locks ? ` · <b>${locks}</b> of ${g.locks} locks` : ""}</p></div></div>
+      <nav class="sky-boards" aria-label="Boards">${csBoardsHTML(b)}</nav>
+      <button type="button" class="sky-x" data-action="sky-close" aria-label="Close the sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="csx-map-wrap sky-view${CSU.z > 1 ? " zoomed" : ""}" role="group" aria-label="${esc(b.n)}'s stars: drag to move, scroll or pinch to zoom, the arrow keys go from star to star"><div class="sky-pad">${csMapHTML(b, set)}</div></div>
+    ${csSideHTML(b)}
+    <div class="sky-tools">${csZoomHTML()}<button type="button" class="sky-next" data-action="sky-next">Next you can open</button></div>`;
+}
+// the boards along the top of the sky (73-grand-graph.js gives a Grand Score board the Grand Score's)
+function csBoardsHTML(b) { return csPickHTML(b); }
+// a board on the page: a small piece of its sky (the lines and stars, the open ones lit), its emblem, how far along
+// it is and the first things it adds; pressing it opens the sky
+function csCardHTML(b) {
+  const set = csSet(b.id), g = CSB_G.get(b.id), open = csOpen(b.id, set), W = g.x1 - g.x0, H = g.y1 - g.y0;
+  const n = [...set].filter((id) => g.sq.get(id).k !== "l").length, E = csEffects(b.id, set), fx = E.fx.filter((e) => e.lv);
+  const lines = b.ln.map((l) => { const a = g.sq.get(l[0]), c = g.sq.get(l[1]); if (!a || !c) return "";
+    return `<line x1="${a.x - g.x0}" y1="${g.y1 - a.y}" x2="${c.x - g.x0}" y2="${g.y1 - c.y}"${open.has(a.id) && open.has(c.id) ? ` class="on"` : ""}/>`; }).join("");
+  const stars = [...g.sq.values()].filter(csTakes).map((q) => `<circle cx="${q.x - g.x0}" cy="${g.y1 - q.y}" r="${q.k === "l" ? 11 : 15}" class="k-${q.k}${set.has(q.id) ? " on" : ""}"/>`).join("");
+  const logo = b.cls.length ? CLASS_LOGO[b.cls[0]] : "", full = n >= g.signs;
+  const what = fx.length ? fx.slice(0, 3).map(csFxText).join(", ") + (fx.length > 3 ? ` and ${fx.length - 3} more` : "") : "Nothing open yet";
+  return `<li><button type="button" class="cso-card${full ? " full" : ""}" data-action="sky-open" data-b="${b.id}">
+      <svg class="cso-map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${lines}${stars}</svg>
+      <span class="cso-id">${logo ? `<img src="${logo}" alt="">` : ""}<b>${esc(b.n)}</b><span class="cso-n"><span class="vh">, </span>${n}<small>/${g.signs}<span class="vh"> signs open</span></small></span></span>
+      <span class="cso-fx">${esc(what)}</span>
+      <i class="cso-bar" style="--p:${(n / g.signs).toFixed(3)}" aria-hidden="true"></i></button></li>`;
+}
+function csCardsHTML(list, label) { return `<ul class="cso-grid" aria-label="${esc(label)}">${list.map(csCardHTML).join("")}</ul>`; }
 function csPageHTML() {
   if (!CSB.boards.length) return `<p class="csx-none">The Class Score boards aren't in this copy's data yet.</p>`;
-  const b = csBoard();
   return `<section class="d-sec csx-head">
-      <p class="csx-lead">The game's nine class boards. Open the signs you've opened in the game: what each board adds counts for every servant of its classes in the NP calculator and the Battle simulator.</p>
-      <label class="csx-on"><input type="checkbox" data-csx-on${csOn() ? " checked" : ""}> Count Class Score in the calculators</label>
-      ${csPickHTML(b)}</section>
-    ${csBoardHTML(b)}`;
+      <p class="csx-lead">The game's nine class boards. Open one to see it as a sky, and open the signs you've opened in the game: what each board adds counts for every servant of its classes in the NP calculator and the Battle simulator.</p>
+      <label class="csx-on"><input type="checkbox" data-csx-on${csOn() ? " checked" : ""}> Count Class Score in the calculators</label></section>
+    ${csCardsHTML(CSB.boards, "Class boards")}`;
 }
 function csRender() {
   const box = document.getElementById("classscore"); if (!box) return;
   const a = document.activeElement, keep = a && a.closest && a.closest("#classscore") ? (a.dataset.sq ? "[data-sq=\"" + a.dataset.sq + "\"]" : a.dataset.action ? "[data-action=\"" + a.dataset.action + "\"]" + (a.dataset.b ? "[data-b=\"" + a.dataset.b + "\"]" : "") : null) : null;
-  const wrap = box.querySelector(".csx-map-wrap"), sx = wrap ? wrap.scrollLeft : 0, sy = wrap ? wrap.scrollTop : 0;
   box.innerHTML = csPageHTML();
-  const w2 = box.querySelector(".csx-map-wrap");
-  if (w2 && CSU.z > 1) { const m = w2.querySelector(".csx-map"); if (m) w2.style.height = m.offsetHeight / CSU.z + "px"; }
-  if (w2 && sx) w2.scrollLeft = sx;
-  if (w2 && sy) w2.scrollTop = sy;
-  if (keep) { const el = box.querySelector(keep); if (el) el.focus({preventScroll: true}); }
+  if (keep && !CSU.sky) { const el = box.querySelector(keep); if (el) el.focus({preventScroll: true}); }
+  skyRender();
+}
+// the sky drawn again (a star picked, a board switched…): where the board was, and the focus, stay
+function skyRender() {
+  const k = skyEl(); if (!k || !CSU.sky) return;
+  if (S.tab !== "classscore") { skyClose(false, true); return; }
+  const ui = k.querySelector(".sky-ui"), b = csBoard(); if (!ui || !b) return;
+  const a = document.activeElement, keep = a && a.closest && a.closest("#cs-sky") ? (a.dataset.sq ? `[data-sq="${a.dataset.sq}"]` : a.dataset.action ? `[data-action="${a.dataset.action}"]` + (a.dataset.b ? `[data-b="${a.dataset.b}"]` : a.dataset.z ? `[data-z="${a.dataset.z}"]` : "") : null) : null;
+  const w = k.querySelector(".sky-view"), same = w && w.dataset.b === String(b.id), sx = same ? w.scrollLeft : 0, sy = same ? w.scrollTop : 0;
+  ui.innerHTML = csSkyHTML(b);
+  const w2 = k.querySelector(".sky-view"); w2.dataset.b = b.id;
+  k.classList.toggle("near", CSU.z >= 1.9);
+  skyFit();
+  // (on a phone, an open sheet lets the board scroll up from under it, so the star you picked can be brought above it)
+  const sh = !skyWide() && k.querySelector(".sky-side.open");
+  if (sh) k.style.setProperty("--pb", sh.offsetHeight + "px"); else k.style.removeProperty("--pb");
+  if (same) { w2.scrollLeft = sx; w2.scrollTop = sy; }
+  skyDrift();
+  if (keep) { const el = k.querySelector(keep); if (el) el.focus({preventScroll: true}); }
 }
 // changes come with Undo
 function csChange(bid, set, words) {
@@ -27385,12 +27766,19 @@ function csChange(bid, set, words) {
   else if (words) toast(words);
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest && e.target.closest("#classscore [data-action]"); if (!t) return;
+  const t = e.target.closest && e.target.closest("#classscore [data-action], #cs-sky [data-action]"); if (!t) return;
+  const act = t.dataset.action;
+  if (act === "sky-open") { skyOpen(num(t.dataset.b), t); return; }
+  if (act === "sky-close") { skyClose(); return; }
+  // (a link out of the sky, to Materials: the sky closes first, and the page's tab switch does the rest)
+  if (act === "tab" && CSU.sky) { skyClose(false, true); return; }
   const b = csBoard(); if (!b) return;
-  const act = t.dataset.action, id = num(t.dataset.sq), set = csSet(b.id);
+  const id = num(t.dataset.sq), set = csSet(b.id);
+  if (act === "sky-next") { skyNext(); return; }
+  if (act === "sky-sheet") { if (CSU.sel != null) { CSU.sel = null; CSU.sheet = false; } else CSU.sheet = !CSU.sheet; csRender(); return; }
   if (act === "csx-zoom") { const k = t.dataset.z; csZoom(k === "in" ? CSU.z * 1.5 : k === "out" ? CSU.z / 1.5 : 1); return; }
   if (act === "csx-board") { csState().sel = num(t.dataset.b); CSU.sel = null; CSU.z = 1; CSU.anim = null; csSave(); csRender(); return; }
-  if (act === "csx-sq") { if (CSU.dragged) return; CSU.sel = CSU.sel === id ? null : id; csRender(); return; }
+  if (act === "csx-sq") { if (CSU.dragged) return; CSU.sel = CSU.sel === id ? null : id; csRender(); if (CSU.sel != null) skyReveal(id); return; }
   if (act === "csx-open") { if (!csCan(b.id, id, set)) return; set.add(id); csChange(b.id, set, null); return; }
   if (act === "csx-path") { const p = csPath(b.id, id, set); if (!p.length) return; p.forEach((x) => set.add(x)); csChange(b.id, set, "Opened " + plural(p.length, "square") + " on the way."); return; }
   if (act === "csx-close") { set.delete(id); const n = csPrune(b.id, set); csChange(b.id, n, set.size + 1 - n.size > 1 ? "Closed " + plural(set.size + 1 - n.size, "square") + "." : null); return; }
@@ -27398,7 +27786,7 @@ document.addEventListener("click", (e) => {
   if (act === "csx-clear") { csChange(b.id, new Set(), "Closed every square on " + b.n + "."); }
 });
 document.addEventListener("change", (e) => {
-  const t = e.target; if (!t || !t.matches || !t.matches("#classscore input[data-csx-spend]")) return;
+  const t = e.target; if (!t || !t.matches || !t.matches("#classscore input[data-csx-spend], #cs-sky input[data-csx-spend]")) return;
   csState().spend = t.checked ? true : undefined; csSave();
   toast(t.checked ? "Opening squares takes what they cost out of your materials." : "Opening squares leaves your materials as they are.");
 });
@@ -27421,7 +27809,6 @@ UI_IC.classscore = '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7" r="1
   const after = document.getElementById("view-codes") || document.getElementById("view-battle"); if (after) after.after(sec); else document.querySelector(".shell").appendChild(sec);
   if ((location.hash || "").slice(1) === "classscore") S.tab = "classscore";
 })();
-csWire();
 if (typeof FOOT_TABS !== "undefined") {
   const i = FOOT_TABS.findIndex((x) => x[0] === "past"); FOOT_TABS.splice(i >= 0 ? i : FOOT_TABS.length, 0, ["classscore", "Class Score"]);
   try { if (typeof foot !== "undefined" && foot) { foot.innerHTML = footHTML(); renderFoot(); } } catch (e) {}
@@ -27429,7 +27816,7 @@ if (typeof FOOT_TABS !== "undefined") {
 const renderAll68 = renderAll;
 renderAll = function () { const r = renderAll68.apply(this, arguments); try { if (S.tab === "classscore") csRender(); } catch (e) { console.error(e); } return r; };
 const renderChrome68 = renderChrome;
-renderChrome = function () { const r = renderChrome68.apply(this, arguments); try { if (S.tab === "classscore") { const b = document.getElementById("classscore"); if (b && !b.childElementCount) csRender(); } } catch (e) { console.error(e); } return r; };
+renderChrome = function () { const r = renderChrome68.apply(this, arguments); try { if (CSU.sky && S.tab !== "classscore") skyClose(false, true); if (S.tab === "classscore") { const b = document.getElementById("classscore"); if (b && !b.childElementCount) csRender(); } } catch (e) { console.error(e); } return r; };
 
 /* ---------- the calculators ---------- */
 // the NP calculator: card strength and NP strength, with where they came from
@@ -28312,7 +28699,7 @@ const ggMode = () => ggOn() && csState().mode === "grand";
 function ggModeHTML() {
   if (!ggOn()) return "";
   const g = ggMode();
-  return `<div class="seg gg-mode" role="group" aria-label="Class Score or Grand Graph"><button type="button" data-action="gg-mode" data-v="cs" aria-pressed="${!g}">Class Score</button><button type="button" data-action="gg-mode" data-v="grand" aria-pressed="${g}">${GG_CROWN}<span>Grand Graph</span></button></div>`;
+  return `<div class="seg gg-mode" role="group" aria-label="Class Score or Grand Score"><button type="button" data-action="gg-mode" data-v="cs" aria-pressed="${!g}">Class Score</button><button type="button" data-action="gg-mode" data-v="grand" aria-pressed="${g}">${GG_CROWN}<span>Grand Score</span></button></div>`;
 }
 // (the slots and the picker: 75-grand-stage.js, gsStageHTML and ggPickHTML)
 function ggBoardPickHTML(cur) {
@@ -28322,17 +28709,14 @@ function ggBoardPickHTML(cur) {
       ${logo ? `<img src="${logo}" alt="">` : `<i class="gg-ex">${GG_CROWN}</i>`}<span class="csx-tn">${esc(b.n)}</span><span class="csx-tc">${n}/${gr.signs}</span><i class="csx-bar" aria-hidden="true"></i></button>`;
   }).join("")}</div>`;
 }
+// 0.67.0: Class Score's second half is the Grand Score's boards, as pieces of sky like Class Score's; the Grand Graph
+// itself (who's crowned, their Craft Essences) is on the Servants page (80-grand-servants.js), where it's easier to find
 function ggPageHTML() {
-  const b = csBoard(), crowned = GG.filter((g) => ggWho(g)).length;
+  const crowned = GG.filter((g) => ggWho(g)).length;
   return `<section class="d-sec csx-head gg-head">${ggModeHTML()}
-      <p class="csx-lead">JP's Grand Graph: one Grand Servant for each class, and four for the Extra classes. A servant can be crowned at Lv 100 with all three skills at 10. A Grand Servant gets <b>+1,000 ATK and HP</b> in every quest; their slot's Grand Score board counts in Grand battles. <b>${crowned}</b> of ${GG.length} crowned. Pick a slot to choose its Grand Servant and their Craft Essences.</p>
-      ${gsStageHTML()}
-      ${ggPickHTML()}
-      <div class="gg-opts"><label class="csx-on"><input type="checkbox" data-gg-battle${ggBattle() ? " checked" : ""}> Count Grand battles in the calculators (the Grand Score's card effectiveness, and a 50% NP charge at the start for a Grand Servant who takes it in place of their Bond Craft Essence's effect)</label></div></section>
-    <section class="d-sec csx-head gg-score"><h3 class="gg-h">Grand Score</h3>
-      <p class="csx-lead">Each Grand Servant's board, bought with Stellar Crown Crystals. It only counts in Grand battles. (In the game, the card signs grow with that class's Class Score, from +20% to +50%; the boards here count the +20% they start at.)</p>
-      ${ggBoardPickHTML(b)}</section>
-    ${b ? csBoardHTML(b) : ""}`;
+      <p class="csx-lead">Each Grand Servant's board, bought with Stellar Crown Crystals. It only counts in Grand battles. (In the game, the card signs grow with that class's Class Score, from +20% to +50%; the boards here count the +20% they start at.) Open one to see it as a sky.</p>
+      <p class="gg-where">${GG_CROWN}<span><b>${crowned}</b> of ${GG.length} Grand Servants crowned. Choose them, and their Craft Essences, in the Grand Graph on the Servants page.</span><button type="button" class="btn ghost sm" data-action="gg-home" data-v="1">Open the Grand Graph</button></p></section>
+    ${csCardsHTML(GSB, "Grand Score boards")}`;
 }
 // the board picked: a Grand Score board in Grand Graph, a Class Score board in Class Score
 const csBoard73 = csBoard;
@@ -28347,13 +28731,16 @@ csPageHTML = function () {
   const h = csPageHTML73.apply(this, arguments);
   return ggOn() ? h.replace('<section class="d-sec csx-head">', `<section class="d-sec csx-head">${ggModeHTML()}`) : h;
 };
-// (0.63.0: the Grand Score's boards say which Grand Servant they're for)
-const csBoardHTML73 = csBoardHTML;
-csBoardHTML = function (b) {
-  const h = csBoardHTML73.apply(this, arguments); if (!b || !b.grand) return h;
+// (0.63.0: the Grand Score's boards say which Grand Servant they're for; 0.67.0: in the sky, with the Grand Score's
+// boards along its top)
+const csSkyHTML73 = csSkyHTML;
+csSkyHTML = function (b) {
+  const h = csSkyHTML73.apply(this, arguments); if (!b || !b.grand) return h;
   const who = GG.filter((g) => g.b === b.id).map((g) => ggWho(g)).filter(Boolean);
-  return h.replace(/<small>for [^<]*<\/small>/, `<small>${who.length ? "for " + esc(who.map((s) => s.name).join(" and ")) : "for the " + esc(GG.filter((g) => g.b === b.id).map(ggName).join(" and "))}</small>`);
+  return h.replace(/<small class="sky-for">for [^<]*<\/small>/, `<small class="sky-for">${who.length ? "for " + esc(who.map((s) => s.name).join(" and ")) : "for the " + esc(GG.filter((g) => g.b === b.id).map(ggName).join(" and "))}</small>`);
 };
+const csBoardsHTML73 = csBoardsHTML;
+csBoardsHTML = function (b) { return b && b.grand ? ggBoardPickHTML(b) : csBoardsHTML73.apply(this, arguments); };
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest && e.target.closest('[data-action^="gg-"]'); if (!t) return;
@@ -28553,17 +28940,20 @@ function ggFrameDecor() {
   under.insertAdjacentHTML("afterend", `<span class="cf-gf" data-f="${id}" aria-hidden="true">${["T", "B", "L", "R"].map((p) => `<img class="cf-gf-${p.toLowerCase()}" src="${CF_AA}${id}${p}.png" alt="" draggable="false">`).join("")}</span>`);
   // the game's Grand frame has no rainbow: the Lv 100 and Lv 120 colours are for the usual frames
   box.querySelectorAll(":scope > .cf-rb, :scope > .cf-rs, :scope > .cf-cls .cf-cls-rb").forEach((e) => e.remove());
-  // the Grand emblem in the star: Noyr's own where he drew the class (it's the whole star, laid over the frame's), else
-  // the game's (the class over the frame's star), then the class's gold emblem, then the badge
-  const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), hd = ggIcon(s.cls);
-  if (img && (cid || hd)) {
-    img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.toggle("gg-hd", !!hd);
+  // the class in the frame's own star. 0.67.0 (Noyr, 4 Dec): "The grand cards have its own class icon frame where you
+  // only need to add the frame less class icons I sent you … The colours look better on the original card frame
+  // anyways since the high definition colours are washed out a bit." So the frame's star stays as the game draws it,
+  // with Noyr's class icon without a frame in it (ggMark); his HD star emblems are only on the Grand Graph now. A class
+  // he has no icon for keeps the game's Grand emblem, then the class's gold emblem, then the badge.
+  const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), mk = ggMark(s.cls);
+  if (img && (cid || mk)) {
+    img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.remove("gg-hd"); cls.classList.toggle("gg-mk", !!mk);
     // what to try next if a picture can't be loaded; the badge after them all
     const next = [];
-    if (hd && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");
+    if (mk && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");
     if (cid) next.push(CF_AA + "class3_" + cid + ".png");
     img.dataset.gsteps = JSON.stringify(next); img.dataset.gfb2 = CLASS_LOGO[s.cls] || "";
-    img.src = hd || CF_AA + "class3_" + (10000 + cid) + ".png";
+    img.src = mk || CF_AA + "class3_" + (10000 + cid) + ".png";
   }
   ggBackDecor(box, s);
 }
@@ -28580,7 +28970,7 @@ document.addEventListener("error", (e) => {
   if (t.classList.contains("gg-bi")) { t.outerHTML = GG_CROWN; return; }
   if (t.dataset && t.dataset.gsteps) {
     let next = []; try { next = JSON.parse(t.dataset.gsteps); } catch (err) {}
-    const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd");
+    const c = t.parentNode; if (c && c.classList) c.classList.remove("gg-hd", "gg-mk");
     if (next.length) { const n = next.shift(); t.dataset.gsteps = JSON.stringify(next); t.src = n; return; }
     delete t.dataset.gsteps;
   }
@@ -28609,7 +28999,7 @@ ggLookRefresh = function () { const r = ggLookRefresh74.apply(this, arguments); 
    - 0.65.0: the game's own Grand Graph screen showed which emblem is which: the cross with four squares is the Extra
      slots' (0.64.0 had it as Beast's), and the Grand Beast emblem is the ring of blue gems, which U-Olga Marie's UnBeast
      wears too (the game has no class3_10040). The eight-rayed burst (icon-star) waits for Noyr to say whose it is. */
-const GG_FILES = {"card-archer": "data/grand/card-archer-23e9c8fe50.webp", "card-assassin": "data/grand/card-assassin-cb0edb28a8.webp", "card-berserker": "data/grand/card-berserker-0f916a55f4.webp", "card-caster": "data/grand/card-caster-590342d76f.webp", "card-extra1": "data/grand/card-extra1-0bd9bad444.webp", "card-extra2": "data/grand/card-extra2-940f91730a.webp", "card-lancer": "data/grand/card-lancer-a7cc08b01e.webp", "card-rider": "data/grand/card-rider-ddacfdf468.webp", "card-saber": "data/grand/card-saber-c7f128f9de.webp", "icon-alterego": "data/grand/icon-alterego-997766fb00.webp", "icon-archer": "data/grand/icon-archer-c6f30f436f.webp", "icon-assassin": "data/grand/icon-assassin-d8415e53f1.webp", "icon-avenger": "data/grand/icon-avenger-74a26ca47d.webp", "icon-berserker": "data/grand/icon-berserker-09d37e1ea0.webp", "icon-caster": "data/grand/icon-caster-09f55e5fea.webp", "icon-extra": "data/grand/icon-extra-95303272a9.webp", "icon-foreigner": "data/grand/icon-foreigner-ad4a13d5a4.webp", "icon-lancer": "data/grand/icon-lancer-e489ea1fd4.webp", "icon-mooncancer": "data/grand/icon-mooncancer-4e51a22dee.webp", "icon-pretender": "data/grand/icon-pretender-0b8d37195a.webp", "icon-rider": "data/grand/icon-rider-4b8bfe0f73.webp", "icon-ruler": "data/grand/icon-ruler-078cf3c422.webp", "icon-saber": "data/grand/icon-saber-3825f41249.webp", "icon-shielder": "data/grand/icon-shielder-d4ca7cd35c.webp", "icon-star": "data/grand/icon-star-ef4199abe1.webp"};
+const GG_FILES = {"card-archer": "data/grand/card-archer-23e9c8fe50.webp", "card-assassin": "data/grand/card-assassin-cb0edb28a8.webp", "card-berserker": "data/grand/card-berserker-0f916a55f4.webp", "card-caster": "data/grand/card-caster-590342d76f.webp", "card-extra1": "data/grand/card-extra1-0bd9bad444.webp", "card-extra2": "data/grand/card-extra2-940f91730a.webp", "card-lancer": "data/grand/card-lancer-a7cc08b01e.webp", "card-rider": "data/grand/card-rider-ddacfdf468.webp", "card-saber": "data/grand/card-saber-c7f128f9de.webp", "icon-alterego": "data/grand/icon-alterego-997766fb00.webp", "icon-archer": "data/grand/icon-archer-c6f30f436f.webp", "icon-assassin": "data/grand/icon-assassin-d8415e53f1.webp", "icon-avenger": "data/grand/icon-avenger-74a26ca47d.webp", "icon-berserker": "data/grand/icon-berserker-09d37e1ea0.webp", "icon-caster": "data/grand/icon-caster-09f55e5fea.webp", "icon-extra": "data/grand/icon-extra-95303272a9.webp", "icon-foreigner": "data/grand/icon-foreigner-ad4a13d5a4.webp", "icon-lancer": "data/grand/icon-lancer-e489ea1fd4.webp", "icon-mooncancer": "data/grand/icon-mooncancer-4e51a22dee.webp", "icon-pretender": "data/grand/icon-pretender-0b8d37195a.webp", "icon-rider": "data/grand/icon-rider-4b8bfe0f73.webp", "icon-ruler": "data/grand/icon-ruler-078cf3c422.webp", "icon-saber": "data/grand/icon-saber-3825f41249.webp", "icon-shielder": "data/grand/icon-shielder-d4ca7cd35c.webp", "icon-star": "data/grand/icon-star-ef4199abe1.webp", "mark-alterego": "data/grand/mark-alterego-5a25927af9.webp", "mark-archer": "data/grand/mark-archer-5fa8eab628.webp", "mark-assassin": "data/grand/mark-assassin-f69d6a4f2e.webp", "mark-avenger": "data/grand/mark-avenger-c874d4b897.webp", "mark-berserker": "data/grand/mark-berserker-a2e6f8a684.webp", "mark-caster": "data/grand/mark-caster-194ae6b0f2.webp", "mark-foreigner": "data/grand/mark-foreigner-40395d4ae3.webp", "mark-lancer": "data/grand/mark-lancer-b01d186719.webp", "mark-mooncancer": "data/grand/mark-mooncancer-31aad9d892.webp", "mark-pretender": "data/grand/mark-pretender-f57ca9eb34.webp", "mark-rider": "data/grand/mark-rider-cc6627155c.webp", "mark-ruler": "data/grand/mark-ruler-0a24d5a168.webp", "mark-saber": "data/grand/mark-saber-f4aece3058.webp", "mark-shielder": "data/grand/mark-shielder-fd397b4bca.webp"};
 const ggFile = (n) => GG_FILES[n] ? (location.protocol === "file:" ? "https://fategrandindex.com/" + GG_FILES[n] : GG_FILES[n]) : "";
 const GG_ICON = {Saber: "saber", Archer: "archer", Lancer: "lancer", Rider: "rider", Caster: "caster", Assassin: "assassin", Berserker: "berserker", Shielder: "shielder", Ruler: "ruler", "Alter Ego": "alterego",
   Avenger: "avenger", "Moon Cancer": "mooncancer", Foreigner: "foreigner", Pretender: "pretender"};
@@ -28618,6 +29008,8 @@ const GG_GID = {UnBeast: 33};
 const ggGid = (cls) => GG_GID[cls] || CF_CLS_ID[cls] || 0;
 const GG_CARD = {10001: "saber", 10002: "archer", 10003: "lancer", 10004: "rider", 10005: "caster", 10006: "assassin", 10007: "berserker", 10008: "extra1", 10009: "extra2"};
 function ggIcon(cls) { return GG_ICON[cls] ? ggFile("icon-" + GG_ICON[cls]) : ""; }
+// 0.67.0: Noyr's class icons without a frame (src/grand/mark-*.webp), for the Grand card's star and the gold badge
+function ggMark(cls) { return GG_ICON[cls] ? ggFile("mark-" + GG_ICON[cls]) : ""; }
 function ggSlotIcon(g) { return g.cls.length === 1 ? ggIcon(g.cls[0]) : ggFile("icon-extra"); }
 function ggCard(g) { return g && GG_CARD[g.b] ? ggFile("card-" + GG_CARD[g.b]) : ""; }
 const GG_TURN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>';
@@ -28654,7 +29046,7 @@ ggDecor = function () {
   const r = ggDecor74.apply(this, arguments);
   try {
     const d = document.getElementById("dossier"), s = d && S.servants.find((x) => x.id === shownId()), g = s && ggSlotOf(s);
-    const badge = d && d.querySelector(".gg-badge"), ic = g && ggIcon(s.cls);
+    const badge = d && d.querySelector(".gg-badge"), ic = g && ggMark(s.cls);
     if (badge && ic) { const sv = badge.querySelector("svg"); if (sv) sv.outerHTML = `<img class="gg-bi" src="${esc(ic)}" alt="" draggable="false">`; }
     const box = d && d.querySelector(".art-frame");
     if (box && s && !box.classList.contains("cf-f") && box.querySelector("img[data-art]")) { if (ggLookFor(s)) ggBackDecor(box, s); else box.querySelectorAll(":scope > .gg-back, :scope > .gg-turn").forEach((x) => x.remove()); }
@@ -29395,6 +29787,100 @@ if (RGN === "JP") setTimeout(() => { wnRefresh(false); }, 4000);
 
 // for the tests
 window.__fgiWikiNames = {refresh: (f) => wnRefresh(f), parse: wnParse, ok: WN_OK, cache: () => wnCache(), need: () => ATLAS_S.filter((x) => WN_CJK.test(x.jn || x.n)).map((x) => ({no: x.no, n: x.n, jn: x.jn || null}))};
+/* ================= 0.67.0: the Grand Graph on the Servants page =================
+   Noyr (4 Dec 2026): "As for Grand Servant selection, we can move that to the servants page so its not hard to find."
+   In the JP Chaldea (the only one with a Grand Graph so far), the Servants page has Servants | Grand Graph at the top.
+   Grand Graph swaps the roster for the game's Grand Graph screen (75-grand-stage.js): the eleven slots, the slot you
+   pick (who's crowned, their Craft Essences, who else could be), and the two switches that went with it (Grand battles
+   in the calculators; a Grand Servant's page in blue and gold). Class Score keeps the Grand Score's boards.
+   - The Servants page opens on the roster: the Grand Graph is one press away at the top, and leaving the page puts the
+     roster back (so the sidebar's Servants never lands on the Grand Graph by surprise).
+   - A Grand Servant's crown on their page opens the Grand Graph here; "Open their page" goes back to the roster.
+   - NA has no Grand Graph, so its Servants page is as it was. */
+let ggHomeOn = false;
+const ggHome = () => ggOn() && ggHomeOn;
+function ggHomeSet(on) { ggHomeOn = !!on; }
+function ggHomeModeHTML() {
+  const on = ggHome(), crowned = GG.filter((g) => ggWho(g)).length;
+  return `<div class="seg sv-mode-seg" role="group" aria-label="Servants or the Grand Graph"><button type="button" data-action="gg-home" data-v="0" aria-pressed="${!on}">Servants</button><button type="button" data-action="gg-home" data-v="1" aria-pressed="${on}">${GG_CROWN}<span>Grand Graph</span><small>${crowned}/${GG.length}</small></button></div>`;
+}
+function ggHomeHTML() {
+  const crowned = GG.filter((g) => ggWho(g)).length;
+  return `<section class="gg-home-in" aria-label="The Grand Graph">
+      <p class="csx-lead">One Grand Servant for each class, and four for the Extra classes. A servant can be crowned at Lv 100 with all three skills at 10. A Grand Servant gets <b>+1,000 ATK and HP</b> in every quest; their slot's Grand Score board counts in Grand battles. <b>${crowned}</b> of ${GG.length} crowned. Pick a slot to choose its Grand Servant and their Craft Essences.</p>
+      ${gsStageHTML()}
+      ${ggPickHTML()}
+      <div class="gg-opts">
+        <label class="csx-on"><input type="checkbox" data-gg-battle${ggBattle() ? " checked" : ""}> Count Grand battles in the calculators (the Grand Score's card effectiveness, and a 50% NP charge at the start for a Grand Servant who takes it in place of their Bond Craft Essence's effect)</label>
+        <label class="csx-on gg-look-on"><input type="checkbox" data-gg-look${ggLookOn() ? " checked" : ""}> Show a Grand Servant's page in blue and gold</label>
+        <p class="gg-where"><span>The Grand Score's boards are on Class Score.</span><button type="button" class="btn ghost sm" data-action="gg-score">Open the Grand Score</button></p>
+      </div></section>`;
+}
+// the switch at the top of the Servants page, and the Grand Graph under it while it's on
+(function () {
+  const v = document.getElementById("view-servants"), tb = v && v.querySelector(":scope > .toolbar"); if (!v || !tb) return;
+  tb.insertAdjacentHTML("beforebegin", `<div id="sv-mode" class="sv-mode" hidden></div><div id="gg-home" class="gg-home" hidden></div>`);
+})();
+function ggHomeRender() {
+  const v = document.getElementById("view-servants"), bar = document.getElementById("sv-mode"), box = document.getElementById("gg-home"); if (!v || !bar || !box) return;
+  const show = ggOn() && S.dbState === "ok", on = show && ggHome();
+  bar.hidden = !show; v.classList.toggle("gg-on", on); box.hidden = !on;
+  if (show) bar.innerHTML = ggHomeModeHTML();
+  if (!on) { if (box.childElementCount) box.innerHTML = ""; return; }
+  const a = document.activeElement, keep = a && a.closest && a.closest("#gg-home") ? (a.dataset.action ? `[data-action="${a.dataset.action}"]` + (a.dataset.g ? `[data-g="${a.dataset.g}"]` : "") + (a.dataset.k ? `[data-k="${a.dataset.k}"]` : "") + (a.dataset.v ? `[data-v="${a.dataset.v}"]` : "") : null) : null;
+  const cols = box.querySelector(".gs-cols"), sl = cols ? cols.scrollLeft : 0;
+  box.innerHTML = ggHomeHTML();
+  const c2 = box.querySelector(".gs-cols"); if (c2 && sl) c2.scrollLeft = sl;
+  if (keep) { const el = box.querySelector(keep); if (el) el.focus({preventScroll: true}); }
+  if (typeof fmArrowsSoon === "function") fmArrowsSoon();
+}
+const ggHomeSoon = () => { try { if (S.tab === "servants") ggHomeRender(); } catch (e) { console.error(e); } };
+const renderAll80 = renderAll;
+renderAll = function () { if (S.tab !== "servants") ggHomeOn = false; const r = renderAll80.apply(this, arguments); ggHomeSoon(); return r; };
+// (a tab switch draws the page's frame, not everything: leaving Servants puts the roster back there too)
+const renderChrome80 = renderChrome;
+renderChrome = function () { if (S.tab !== "servants") ggHomeOn = false; const r = renderChrome80.apply(this, arguments); ggHomeSoon(); return r; };
+// the Grand Graph's own changes (crowning, a slot picked, a Craft Essence) draw Class Score again; this follows them
+const csRender80 = csRender;
+csRender = function () { const r = csRender80.apply(this, arguments); ggHomeSoon(); return r; };
+const ggPaintAll80 = ggPaintAll;
+ggPaintAll = function () { const r = ggPaintAll80.apply(this, arguments); ggHomeSoon(); return r; };
+gsRender = function () { try { if (S.tab === "classscore") csRender(); else ggHomeSoon(); } catch (e) { console.error(e); } };
+
+// going there: the switch, the crown on a Grand Servant's page, Class Score's button; and away: their page
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest('[data-action="gg-home"], [data-action="gg-score"], #gg-home [data-action="goto"]'); if (!t) return;
+  const act = t.dataset.action;
+  // (their page opens on the roster: the Grand Graph steps aside, after the page's own handler has drawn it)
+  if (act === "goto") { ggHomeSet(false); setTimeout(() => { if (S.tab === "servants") renderAll(); }, 0); return; }
+  if (act === "gg-score") { csState().mode = "grand"; csState().sel = null; CSU.sel = null; csSave(); S.tab = "classscore"; renderChrome(); renderAll(); window.scrollTo({top: 0}); return; }
+  const on = t.dataset.v === "1";
+  ggHomeSet(on);
+  if (on) { S.editing = null; if (!isWide()) S.selected = null; }
+  if (S.tab !== "servants") { S.tab = "servants"; renderChrome(); renderAll(); window.scrollTo({top: 0}); }
+  else { ggHomeRender(); if (!on) { renderList(); renderDossier(); } }
+  const p = document.querySelector(`#sv-mode [data-action="gg-home"][data-v="${on ? 1 : 0}"]`); if (p && t.closest("#sv-mode")) p.focus({preventScroll: true});
+}, true);
+// the switches that went with the Grand Graph
+document.addEventListener("change", (e) => {
+  const t = e.target; if (!t || !t.matches) return;
+  if (t.matches("#gg-home input[data-gg-battle]")) {
+    ggState().battle = t.checked ? true : undefined; ggSave();
+    toast(t.checked ? "Grand battles count in the calculators: your Grand Servants' Grand Score and a 50% NP charge." : "Grand battles don't count in the calculators now (the +1,000 ATK and HP still do).");
+  } else if (t.matches("#gg-home input[data-gg-look]")) {
+    ggState().look = t.checked ? undefined : false; ggSave(); ggLookRefresh();
+    toast(t.checked ? "A Grand Servant's page is blue and gold now." : "A Grand Servant's page takes their picture's colours again.");
+  }
+});
+// the crown on a Grand Servant's page opens the Grand Graph here (it went to Class Score)
+const renderDossier80 = renderDossier;
+renderDossier = function () {
+  const r = renderDossier80.apply(this, arguments);
+  try { const b = document.querySelector("#dossier .gg-badge"); if (b) { b.dataset.action = "gg-home"; b.dataset.v = "1"; delete b.dataset.tab; b.title = "Their slot in the Grand Graph"; } } catch (e) { console.error(e); }
+  return r;
+};
+// for the tests
+window.__fgiGrand.home = () => ({on: ggHome(), shown: !(document.getElementById("gg-home") || {}).hidden});
 // Where the page is scrolled when it opens (0.23.1):
 // - While the page builds itself, the browser's scroll anchoring followed the footer down as the views filled in, so a
 //   reload on a phone ended at the bottom. Anchoring is off until the page has settled.

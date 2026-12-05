@@ -7,7 +7,8 @@ the feed telling friends about a top-tier pull, banners (featured cards, their d
 rewards (a class set, milestones, the daily streak, daily missions), the owner's numbers, and deleting an account
 taking its cards along.
 Then the page: the Packs tab, opening a pack (the stage, turning the cards, the summary), the album and both card
-looks, banners on the shelf, the Rewards tab, the sound switch, the owner's panel saving a change, and a phone.
+looks, a card's own view (spin, flip, its numbers and chances), banners on the shelf, the Rewards tab, the sound
+switch, the dot, the owner's panel saving a change, and a phone.
 
     python3 tests/api/test_hosted_packs.py [screenshot folder]
 """
@@ -25,6 +26,8 @@ def check(label, ok):
 PW = "correct horse battery"
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else None
 CE = 100000
+# (a player's cards are [id, copies, first pulled]; a friend's album [id, copies])
+held = lambda cs: {c[0]: c[1] for c in cs}
 ACCTS = [("Noyr", "owner@example.test"), ("Alice", "alice@example.test"), ("Bob", "bob@example.test")]
 
 def setup(base):
@@ -61,6 +64,7 @@ def api_part(base, codes):
     check("each card is in the Packs, with its tier", all(tiers.get(c["no"]) == c["t"] for c in cards))
     check("the last card is Rare or better", cards[-1]["t"] in ("t3", "t4", "t5"))
     check("the album has them", sorted(set(c["no"] for c in cards)) == sorted(x[0] for x in r["me"]["cards"]))
+    check(f"with when each was first pulled ({r['me']['cards'][0]})", all(len(x) == 3 and x[2] > 1.7e12 for x in r["me"]["cards"]))
     s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 5})
     check(f"5 packs with 4: no ({s}, {r.get('error')})", s == 409 and r.get("error") == "no_packs")
     s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 4})
@@ -102,15 +106,15 @@ def api_part(base, codes):
     check(f"pity 2: two packs give a Legendary at least ({len(leg)}, pity {[c.get('pity') for c in leg]})", s == 200 and len(leg) >= 1)
     s, r, _ = A.post("/api/gacha/open", {"pack": "solo", "n": 1})
     check(f"a pack of one servant: five of them ({[c['no'] for c in r.get('cards', [])]})", s == 200 and [c["no"] for c in r["cards"]] == [2] * 5)
-    have = dict(map(tuple, r["me"]["cards"]))
+    have = held(r["me"]["cards"])
     n2 = have[2]
     s, r, _ = A.post("/api/gacha/break", {"cards": [[2, 999]]})
-    check(f"breaking Altria's extras: {n2 - 1} × 80 Fragments, one stays ({s}, {r.get('dust')})", s == 200 and r["dust"] == (n2 - 1) * 80 and dict(map(tuple, r["me"]["cards"]))[2] == 1)
+    check(f"breaking Altria's extras: {n2 - 1} × 80 Fragments, one stays ({s}, {r.get('dust')})", s == 200 and r["dust"] == (n2 - 1) * 80 and held(r["me"]["cards"])[2] == 1)
     dust = r["me"]["dust"]
     s, r, _ = A.post("/api/gacha/break", {"cards": [[2, 1]]})
     check(f"not the last one ({s})", s == 409)
     s, r, _ = A.post("/api/gacha/craft", {"no": 1})
-    check(f"crafting Mash (Epic, 200) ({s}, {r.get('me', {}).get('dust')})", s == 200 and r["me"]["dust"] == dust - 200 and dict(map(tuple, r["me"]["cards"])).get(1, 0) >= 1)
+    check(f"crafting Mash (Epic, 200) ({s}, {r.get('me', {}).get('dust')})", s == 200 and r["me"]["dust"] == dust - 200 and held(r["me"]["cards"]).get(1, 0) >= 1)
     s, r, _ = A.post("/api/gacha/craft", {"no": CE + 48})
     check(f"a Craft Essence costs 25% of a servant of its tier (5★ CE: Epic, 50) ({s}, {r.get('me', {}).get('dust')})", s == 200 and r["me"]["dust"] == dust - 250)
     s, r, _ = A.post("/api/gacha/craft", {"no": 2})
@@ -126,12 +130,14 @@ def api_part(base, codes):
     check(f"Alice and Bob are friends ({s})", s == 200)
     s, r, _ = B.post("/api/gacha/open", {"pack": "std", "n": 2})
     check(f"Bob starts with the new 10 and opens 2 ({s}, {r.get('me', {}).get('packs')})", s == 200 and r["me"]["packs"] == 8)
-    bob_cards = dict(map(tuple, r["me"]["cards"]))
+    bob_cards = held(r["me"]["cards"])
     s, r, _ = A.get("/api/gacha/board")
     bd = {x["name"]: x for x in r.get("board", [])}
     check(f"the board: Alice and Bob, album sizes and showcases ({ {k: (v.get('sv'), v.get('show')) for k, v in bd.items()} })", s == 200 and set(bd) == {"Alice", "Bob"} and bd["Alice"]["show"] == [2, 1] and bd["Alice"]["me"] and bd["Bob"]["sv"] >= 1)
+    pts = [x.get("pts", 0) for x in r["board"]]
+    check(f"ranked by score ({[(x['name'], x.get('pts')) for x in r['board']]})", all(p > 0 for p in pts) and pts == sorted(pts, reverse=True))
     s, r, _ = A.get("/api/gacha/u/" + bob_id)
-    check(f"a friend's album ({s})", s == 200 and dict(map(tuple, r["cards"])) == bob_cards)
+    check(f"a friend's album ({s})", s == 200 and held(r["cards"]) == bob_cards)
     s, r, _ = O.get("/api/gacha/u/" + alice_id)
     check(f"not someone else's ({s})", s == 403)
     want = next(iter(bob_cards))
@@ -149,7 +155,7 @@ def api_part(base, codes):
     s, r, _ = B.post("/api/gacha/trades/%s/accept" % t1)
     check(f"Bob accepts ({s})", s == 200)
     s, ra, _ = A.get("/api/gacha"); s, rb, _ = B.get("/api/gacha")
-    ha, hb = dict(map(tuple, ra["me"]["cards"])), dict(map(tuple, rb["me"]["cards"]))
+    ha, hb = held(ra["me"]["cards"]), held(rb["me"]["cards"])
     check(f"the cards moved: Altria to Bob, Bob's card to Alice ({ha.get(2)}, {hb.get(2)}, {ha.get(want)})", 2 not in ha and hb.get(2) == bob_cards.get(2, 0) + 1 and ha.get(want, 0) >= 1)
     s, r, _ = B.post("/api/gacha/trades/%s/accept" % t1)
     check(f"not twice ({s})", s == 409)
@@ -167,14 +173,14 @@ def api_part(base, codes):
     check(f"the trades list: done, declined, cancelled, the one that failed still waiting ({st})", st == ["cancelled", "declined", "done", "done", "open"])
 
     # ---------- two opens at once ----------
-    s, r, _ = B.get("/api/gacha"); packs = r["me"]["packs"]; before = sum(n for _, n in r["me"]["cards"])
+    s, r, _ = B.get("/api/gacha"); packs = r["me"]["packs"]; before = sum(c[1] for c in r["me"]["cards"])
     res = []
     def one(): res.append(B.post("/api/gacha/open", {"pack": "std", "n": 3})[0])
     ts = [threading.Thread(target=one) for _ in range(5)]; [t.start() for t in ts]; [t.join() for t in ts]
     s, r, _ = B.get("/api/gacha")
     got = res.count(200)
     check(f"five opens of 3 at once with {packs} packs: no pack spent twice ({res}, {r['me']['packs']} left, {r['me']['opened']} opened)", got * 3 <= packs and r["me"]["packs"] == packs - got * 3)
-    check(f"and the album has exactly the cards those opens gave ({got} × 15)", sum(n for _, n in r["me"]["cards"]) == before + got * 15)
+    check(f"and the album has exactly the cards those opens gave ({got} × 15)", sum(c[1] for c in r["me"]["cards"]) == before + got * 15)
 
     # ---------- the feed ----------
     s, r, _ = B.get("/api/feed")
@@ -221,7 +227,7 @@ def api_part(base, codes):
     check(f"NP levels (up to NP3 here): her first is new, the next two raise her NP ({[(c.get('isNew'), c.get('np')) for c in alt[:4]]})",
           alt[0]["isNew"] and not alt[0].get("np") and [c.get("np") for c in alt[1:3]] == [2, 3] and not any(c.get("np") for c in alt[3:]))
     s, r, _ = O.post("/api/gacha/break", {"cards": [[2, 999]]})
-    left = dict(map(tuple, r.get("me", {}).get("cards", [])))
+    left = held(r.get("me", {}).get("cards", []))
     check(f"breaking her: only the copies past NP3 ({s}, {r.get('dust')}, {left.get(2)} left)", (s == 200 and r["dust"] == (len(alt) - 3) * 80 and left.get(2) == 3) if len(alt) > 3 else s == 409)
     s, r, _ = O.post("/api/gacha/open", {"pack": "soon", "n": 1})
     check(f"the next banner waits ({s})", s == 409)
@@ -300,6 +306,11 @@ def ui_part(base):
         pg.click('#pk-stage [data-action="pk-flip-all"]'); pg.wait_for_timeout(5500)
         check("Turn them all over: every card, then what you got", pg.locator("#pk-stage .pk-flip.on").count() == 5 and pg.locator('#pk-stage [data-action="pk-done"]').count() == 1)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-revealed.png")
+        pg.click("#pk-stage .pk-flip.on[data-k='0']"); pg.wait_for_timeout(500)
+        no0 = pg.evaluate("window.__fgiPacks.state().stage.cards[0].no")
+        check(f"a turned card opens its own view over the stage ({no0})", pg.locator("#pk-cv").count() == 1 and pg.evaluate("window.__fgiPacks.view().id") == no0)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        check("Esc closes the view, and the stage is still there", pg.locator("#pk-cv").count() == 0 and pg.locator("#pk-stage").count() == 1)
         moved = pg.evaluate("""(() => { const s = [...document.styleSheets].flatMap((x) => { try { return [...x.cssRules]; } catch (e) { return []; } });
           const k = s.filter((r) => r.type === 7 && /^pk/.test(r.name)); return k.flatMap((r) => [...r.cssRules].flatMap((f) => [...f.style].filter((p) => p !== 'transform' && p !== 'opacity'))); })()""")
         check(f"the stage's animations move only transform and opacity ({moved})", not moved)
@@ -333,12 +344,45 @@ def ui_part(base):
         check(f"the album: yours in colour ({have})", have >= 1)
         npt = pg.evaluate("(document.querySelector('#packs .pk-c[data-no=\"2\"] b') || {}).textContent")
         check(f"Altria shows her NP, and the copies past it ({npt})", bool(re.match(r"^NP3( \+\d+)?$", npt or "")))
-        pg.locator("#packs .pk-c:not(.none)").first.click(); pg.wait_for_timeout(500)
-        check("a card's panel, F/GI's Saint Graph frame", pg.locator("#packs .pk-panel .pk-card.sg, #packs .pk-panel .pk-card.tcg").count() == 1)
-        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-album-frame.png")
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-album.png")
+        # a card's own view: Altria
+        pg.click('#packs .pk-c[data-no="2"]'); pg.wait_for_timeout(600)
+        v = pg.evaluate("""(() => { const d = document.getElementById('pk-cv'); if (!d) return null; const f = {};
+          d.querySelectorAll('.pk-cv-facts > div').forEach((x) => { f[x.querySelector('dt').textContent] = x.querySelector('dd').textContent.replace(/\\s+/g, ' ').trim(); });
+          return {modal: d.getAttribute('aria-modal'), h: d.querySelector('h2').textContent, card: !!d.querySelector('.pk-cv-face .pk-card.sg'), focus: document.activeElement.className, f: f}; })()""")
+        check(f"a card opens its own view: a dialog with the card in F/GI's frame ({v and (v['modal'], v['h'], v['card'], v['focus'])})", v and v["modal"] == "true" and v["h"].strip() == "#2 Altria Pendragon" and v["card"] and v["focus"] == "pk-cv-x")
+        f = v["f"] if v else {}
+        check(f"its numbers: servant No., class, tier, score value and yours, copies and NP ({ {k: f.get(k) for k in ('Servant No.', 'Class', 'Tier', 'Score value', 'Your score from it', 'You own')} })",
+              f.get("Servant No.") == "2" and f.get("Class", "").startswith("Saber · ★★★★★") and f.get("Tier") == "Legendary" and f.get("Score value") == "40 at NP1 · 60 at NP3"
+              and f.get("Your score from it", "").startswith("60") and re.match(r"^\d+ copies · NP3 · \d+ to spare$", f.get("You own", "")))
+        check(f"its drop chance in each pack it's in ({f.get('Drop chance', '')[:160]})", all(w in f.get("Drop chance", "") for w in ("Servant pack", "Altria pack", "Altria banner", "100% each card", "a pack")) and "Next banner" not in f.get("Drop chance", ""))
+        ch = dict(pg.evaluate("window.__fgiPacks.chance(2)"))
+        check(f"Altria's chances: every card of her own pack, half of the banner's (her share), 1 in a few thousand in a servant pack ({ {k: (round(x['card'], 5), round(x['pack'], 5)) if x else None for k, x in ch.items()} })",
+              abs(ch["solo"]["card"] - 1) < 1e-9 and abs(ch["ban"]["card"] - 0.5) < 1e-9 and abs(ch["ban"]["pack"] - (1 - 0.5 ** 5)) < 1e-9 and 0 < ch["std"]["card"] < 0.001 and ch["soon"] is None)
+        tot = pg.evaluate("""(() => { const s = window.__fgiPacks.state(), out = {};
+          for (const p of s.cfg.packs) { let c = 0, l = 0; for (const [id] of s.cfg.list) { const x = window.__fgiPacks.chance(id).find((e) => e[0] === p.id)[1]; if (x) { c += x.card; l += x.last; } } out[p.id] = [Math.round(c * 1e6) / 1e6, Math.round(l * 1e6) / 1e6]; }
+          return out; })()""")
+        check(f"each pack's chances add up to exactly one card, and one last card ({tot})", all(abs(c - 1) < 1e-4 and abs(l - 1) < 1e-4 for c, l in tot.values()))
+        box = pg.locator("#pk-cv .pk-cv-stage").bounding_box()
+        pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); pg.mouse.down(); pg.mouse.move(box["x"] + box["width"] / 2 + 160, box["y"] + box["height"] / 2 - 40, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
+        sp = pg.evaluate("window.__fgiPacks.view()")
+        check(f"drag to spin ({sp and (round(sp['rx']), round(sp['ry']))})", sp and sp["ry"] > 40 and sp["rx"] > 5)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-card-view.png")
+        pg.click('#pk-cv [data-action="pk-cv-flip"]'); pg.wait_for_timeout(700)
+        check("Flip turns it to its back", pg.locator("#pk-cv .pk-cv-card.flipped").count() == 1)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-card-back.png")
+        pg.click('#pk-cv [data-action="pk-cv-reset"]'); pg.wait_for_timeout(700)
+        sp = pg.evaluate("window.__fgiPacks.view()")
+        check(f"Reset faces it front on ({sp and (sp['rx'], sp['ry'], sp['flip'])})", sp and sp["rx"] == 0 and sp["ry"] == 0 and not sp["flip"] and pg.locator("#pk-cv .pk-cv-card.flipped").count() == 0)
+        moved = pg.evaluate("[...document.querySelectorAll('#pk-cv *')].filter((e) => { const t = getComputedStyle(e).transitionProperty; return t && t !== 'all' && t !== 'none' && t.split(',').some((p) => !/^\\s*(transform|opacity|background-color|border-color|color|box-shadow|outline|filter)\\s*$/.test(p)); }).length")
+        check(f"turning it moves transform only ({moved})", moved == 0)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        check("Esc closes it, back on the card in the album", pg.locator("#pk-cv").count() == 0 and pg.evaluate("document.activeElement.dataset.no") == "2")
         pg.click('#packs [data-action="pk-look"][data-v="tcg"]'); pg.wait_for_timeout(400)
-        check("the trading-card look, kept in this browser", pg.locator("#packs .pk-panel .pk-card.tcg").count() == 1 and pg.evaluate("localStorage.getItem('spirit-origin-list:v1:packs-look')") == "tcg")
-        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-album-tcg.png")
+        pg.click('#packs .pk-c[data-no="2"]'); pg.wait_for_timeout(500)
+        check("the trading-card look, kept in this browser", pg.locator("#pk-cv .pk-cv-face .pk-card.tcg").count() == 1 and pg.evaluate("localStorage.getItem('spirit-origin-list:v1:packs-look')") == "tcg")
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-card-view-tcg.png")
+        pg.click('#pk-cv [data-action="pk-cv-x"]'); pg.wait_for_timeout(300)
         # Rewards
         pg.click('#packs [data-action="pk-view"][data-v="rewards"]'); pg.wait_for_timeout(500)
         rv = pg.evaluate("({sets: document.querySelectorAll('#packs .pk-set').length, miles: document.querySelectorAll('#packs .pk-miles li').length, got: document.querySelectorAll('#packs .pk-rw-got').length, mis: [...document.querySelectorAll('#packs .pk-mis li')].map((l) => l.className)})")

@@ -20,6 +20,8 @@
      day"): the owner's list (`missions`: open packs, cards of a tier or better, new cards, break, craft, trade), counted
      from 00:00 UTC in `mis`, each taken once a day ("d:<id>").
    - NP levels (Noyr: "NP levels first"): a servant's copies up to `np` (5) are its NP; only the ones past it break.
+   - Score (Noyr: "Tier points, NP adds more"): `points` by tier; each NP above 1 adds a quarter (NP5 counts twice); a
+     Craft Essence counts `ce.worth`% once. Kept in `score` when a player's cards change; the board ranks by it.
    - Cards beyond the first of each break into the owner's currency, which crafts the card you pick. Craft Essences are
      worth `ce.worth`% of a servant of the same tier, both ways (Noyr: "Craft Essences are worth much less").
    - Friends trade: one offers cards for cards; it goes through when the other accepts, if both still have them.
@@ -86,7 +88,10 @@ export const DEFAULT_CFG = {
   // three a day (Noyr), from 00:00 UTC
   missions: [{id: "open3", kind: "open", n: 3, tier: "", packs: 1, dust: 0}, {id: "epic", kind: "tier", n: 1, tier: "t4", packs: 1, dust: 0}, {id: "new1", kind: "new", n: 1, tier: "", packs: 1, dust: 0}],
   // a servant's copies up to this raise its NP (NP1 to NP5); only the ones past it break (1: every copy past the first)
-  np: 5
+  np: 5,
+  // score (Noyr: "Tier points, NP adds more"): a card's tier's points; each NP above 1 adds a quarter (NP5: twice); a
+  // Craft Essence is worth ce.worth% of them, once
+  points: {t1: 1, t2: 2, t3: 5, t4: 15, t5: 40}
 };
 const isId = (s) => typeof s === "string" && /^[a-z0-9_-]{1,12}$/.test(s);
 const isColor = (s) => typeof s === "string" && (/^#[0-9a-f]{6}$/i.test(s) || s === "rainbow");
@@ -176,6 +181,8 @@ export function cfgClean(raw) {
     return {id: m.id, kind: m.kind, n: int(m.n, 1, 100, 1), tier: m.kind === "tier" ? (ids.has(m.tier) ? m.tier : c.tiers[c.tiers.length - 1].id) : "", packs: int(m.packs, 0, 20, 1), dust: int(m.dust, 0, 100000, 0)};
   });
   c.np = int(raw.np, 1, 5, 5);
+  const pt = raw.points || DEFAULT_CFG.points;
+  c.points = {}; for (const x of c.tiers) c.points[x.id] = int(pt[x.id], 0, 100000, 0);
   // every pack type must be able to give something
   for (const p of c.packs) if (p.on && !kinds(c, p).length) bad(p.name + " can't give anything: its cards are all in tiers with no chance, or left out.");
   return c;
@@ -286,7 +293,8 @@ export function odds(cfg) {
         const part = (k.by.get(t).length > fl.length ? p.feat.share / 100 : 1) / fl.length, r = (x) => Math.round(x * part * 1000) / 1000;
         fl.forEach((id) => feat.push([id, r(card[t] || 0), last ? r(last[t] || 0) : null]));
       }
-      return {ce: k.ce, share: k.share, card: card, last: last, feat: feat};
+      // (how many cards each tier has in this pack, for a card's own chance on its page)
+      return {ce: k.ce, share: k.share, card: card, last: last, feat: feat, count: Object.fromEntries([...k.by].filter((e) => e[1].length).map((e) => [e[0], e[1].length]))};
     })};
   });
 }
@@ -377,23 +385,33 @@ async function commit(env, stmts) {
   if (!res[0] || !res[0].meta || res[0].meta.changes !== 1) fail(409, "changed", "Something else changed your packs at the same moment. Try again.");
   return res;
 }
-const cardsOf = async (env, id) => (await env.DB.prepare("SELECT sid, n FROM gacha_cards WHERE user_id = ? AND n > 0 ORDER BY sid LIMIT 4000").bind(id).all()).results || [];
-const haveOf = async (env, id) => new Map((await cardsOf(env, id)).map((c) => [c.sid, c.n]));
-// how much of the album someone has (for friends' board): servants, Craft Essences, cards of the top tier
+const cardsOf = async (env, id) => (await env.DB.prepare("SELECT sid, n, first FROM gacha_cards WHERE user_id = ? AND n > 0 ORDER BY sid LIMIT 4000").bind(id).all()).results || [];
+const firstOf = new WeakMap();
+// (a player's cards as id → copies; when each was first pulled rides along, for the page's [id, n, first])
+const haveOf = async (env, id) => { const r = await cardsOf(env, id), m = new Map(r.map((c) => [c.sid, c.n])); firstOf.set(m, new Map(r.map((c) => [c.sid, c.first]))); return m; };
+// a card's score with n copies: its tier's points, each NP above 1 a quarter more (NP5: twice); a Craft Essence's, once
+export function cardScore(cfg, id, n) {
+  const t = tierOf(cfg, id), p = (cfg.points && cfg.points[t]) || 0;
+  if (!(n > 0) || t === "x" || !p) return 0;
+  return Math.round((isCe(id) ? p * cfg.ce.worth / 100 : p * (3 + Math.min(n, cfg.np)) / 4) * 100) / 100;
+}
+// how much of the album someone has (for friends' board): score, servants, Craft Essences, cards of the top tier
 function scoreOf(cfg, have) {
-  const top = cfg.tiers[cfg.tiers.length - 1].id; let sv = 0, ce = 0, tp = 0;
-  for (const [id, n] of have) { if (!(n > 0)) continue; const t = tierOf(cfg, id); if (t === "x") continue; if (isCe(id)) ce++; else sv++; if (t === top) tp++; }
-  return JSON.stringify({sv: sv, ce: ce, top: tp});
+  const top = cfg.tiers[cfg.tiers.length - 1].id; let sv = 0, ce = 0, tp = 0, pts = 0;
+  for (const [id, n] of have) { if (!(n > 0)) continue; const t = tierOf(cfg, id); if (t === "x") continue; if (isCe(id)) ce++; else sv++; if (t === top) tp++; pts += cardScore(cfg, id, n); }
+  return JSON.stringify({sv: sv, ce: ce, top: tp, pts: Math.round(pts * 100) / 100});
 }
 const parse = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
-const plus = (have, lines, sign) => { const m = new Map(have); for (const [no, k] of lines) m.set(no, (m.get(no) || 0) + sign * k); return m; };
+const plus = (have, lines, sign) => { const m = new Map(have); for (const [no, k] of lines) m.set(no, (m.get(no) || 0) + sign * k); const f = firstOf.get(have); if (f) firstOf.set(m, f); return m; };
+// [id, copies, first pulled] (a card new in this request: now)
+const cardList = (have, t) => { const f = firstOf.get(have); return [...have].filter((c) => c[1] > 0).map((c) => [c[0], c[1], (f && f.get(c[0])) || t]); };
 // what the page gets: the config, chances, every card in the Packs with its tier (list), and what only JP has (extra:
 // [id, rarity, class or kind, name, face], since the page may have NA's data only)
 function publicCfg(cfg) {
   const extra = POOL.filter((p) => p[3]).map((p) => [p[0], p[1], CLASSES[p[2]], p[4], p[5]]).concat(CE_POOL.filter((p) => p[3]).map((p) => [CE + p[0], p[1], p[2], p[4], p[5]]));
   const list = POOL.map((p) => [p[0], tierOf(cfg, p[0])]).concat(CE_POOL.map((p) => [CE + p[0], tierOf(cfg, CE + p[0])])).filter((x) => x[1] !== "x");
   return Object.assign({}, cfg, {odds: odds(cfg), classes: CLASSES, ceKinds: CE_KINDS, extra: extra, list: list,
-    rarity: Object.fromEntries(POOL.map((p) => [p[0], p[1]])), ceRarity: Object.fromEntries(CE_POOL.map((p) => [p[0], [p[1], p[2], p[3] ? 1 : 0]]))});
+    rarity: Object.fromEntries(POOL.map((p) => [p[0], p[1]])), svClass: Object.fromEntries(POOL.map((p) => [p[0], p[2]])), ceRarity: Object.fromEntries(CE_POOL.map((p) => [p[0], [p[1], p[2], p[3] ? 1 : 0]]))});
 }
 function stateOf(cfg, g, t, have) {
   const s = settle(cfg, g, t), got = parse(g.got, []);
@@ -403,7 +421,7 @@ function stateOf(cfg, g, t, have) {
     streak: streak, streakBonus: cfg.daily > 0 && g.daily < today(t) ? streakAfter(cfg, g, t).bonus : 0,
     gift: cfg.gift.id && cfg.gift.packs > 0 && g.gift !== cfg.gift.id ? {packs: cfg.gift.packs, note: cfg.gift.note} : null,
     dust: g.dust, opened: g.opened, dry: g.dry || 0, show: parse(g.show, []), got: got,
-    rewards: have ? rewardsOf(cfg, have) : undefined, missions: missionsOf(cfg, g, t), cards: have ? [...have].filter((c) => c[1] > 0) : undefined};
+    rewards: have ? rewardsOf(cfg, have) : undefined, missions: missionsOf(cfg, g, t), cards: have ? cardList(have, t) : undefined};
 }
 
 /* ---------- routes ---------- */
@@ -554,7 +572,10 @@ export async function board(ctx) {
   const r = (await env.DB.prepare(`SELECT x.id, x.name, g.score, g.show, g.opened FROM users x JOIN gacha_users g ON g.id = x.id
      WHERE x.id = ?1 OR x.id IN (SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friends WHERE (a = ?1 OR b = ?1) AND state = 'accepted') LIMIT 300`).bind(u.id).all()).results || [];
   await readRows(ctx, u.id, r.length + 2);
-  return json({board: r.map((x) => Object.assign({id: x.id, name: x.name, me: x.id === u.id, opened: x.opened, show: parse(x.show, [])}, parse(x.score, {})))});
+  // (by score, then album size: Noyr, "Rank by score")
+  const b = r.map((x) => Object.assign({id: x.id, name: x.name, me: x.id === u.id, opened: x.opened, show: parse(x.show, [])}, parse(x.score, {})));
+  b.sort((x, y) => (y.pts || 0) - (x.pts || 0) || ((y.sv || 0) + (y.ce || 0)) - ((x.sv || 0) + (x.ce || 0)) || (y.top || 0) - (x.top || 0));
+  return json({board: b});
 }
 
 // GET /api/gacha/u/<id>: a friend's album (to pick what to ask for) and showcase

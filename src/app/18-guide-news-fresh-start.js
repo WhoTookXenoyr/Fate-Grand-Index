@@ -173,7 +173,9 @@ const CHANGES = [
     "<b>Sound</b>, if you want it: soft sounds for tearing, turning and the big pulls. It's off until you turn it on.",
     "A dot on the Packs tab says something's waiting: today's packs, a full timer, a reward, a mission or a gift. It goes once you look.",
     "<b>Album:</b> every servant and Craft Essence, yours in colour with how many you have. A servant's copies raise its NP, up to NP5, and the ones past that break into <b>Spirit Origin Fragments</b> (a Craft Essence's after its first), which craft the card you're missing. Craft Essences are worth a quarter of a servant.",
-    "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who has the biggest album. Your Legendary pulls show up in their feed if you share activity.",
+    "<b>Every card has a page of its own:</b> the card big enough to drag round and turn over, beside its servant or Craft Essence number, class, tier, score, its chance in each pack (per card and per pack), how many you have and its NP, and what it breaks into or costs to craft.",
+    "<b>Score:</b> each card counts its tier's points, and every NP above 1 adds a quarter (NP5 counts double). Your score is at the top of Packs, and the friends board ranks by it.",
+    "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who's ahead. Your Legendary pulls show up in their feed if you share activity.",
     "Pick how cards look: F/GI's Saint Graph frames or trading cards. The server draws every card, so the chances are the same for everyone. Noyr sets the tiers, the chances, the pack types and the timer, so these numbers may change."
   ]},
   {v: "0.68.0-beta", d: "4 Dec 2026", t: "JP's story", i: [

@@ -135,13 +135,7 @@ img.pk-broken { visibility: hidden; }
 .pk-card.top::before { opacity: .9; inset: -22%; }
 
 /* a card's panel in the album */
-.pk-panel { position: fixed; z-index: 45; right: 18px; top: 84px; width: 300px; max-height: calc(100vh - 110px); overflow: auto; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--panel); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
-.pk-panel .pk-card { --cw: 200px; margin: 6px auto 0; }
-.pk-panel-t { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-.pk-panel-t p { margin: 0; }
-.pk-panel-t .btn { height: auto; min-height: 36px; padding-block: 7px; white-space: normal; line-height: 1.3; text-align: center; }
 .pk-x { position: absolute; right: 8px; top: 6px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 20px; cursor: pointer; z-index: 2; }
-@media (max-width: 720px) { .pk-panel { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 72vh; } .pk-panel .pk-card { --cw: 150px; } }
 
 /* friends */
 .pk-myshow { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--panel); margin-bottom: 18px; }
@@ -151,7 +145,7 @@ img.pk-broken { visibility: hidden; }
 .pk-show-slot .pk-card { --cw: 130px; }
 .pk-show-slot.empty { display: grid; place-items: center; width: 130px; aspect-ratio: 5 / 7; border: 2px dashed var(--line); border-radius: 12px; color: var(--muted); cursor: default; }
 .pk-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.pk-bd { display: grid; grid-template-columns: 28px minmax(120px, 1.2fr) repeat(3, minmax(70px, .6fr)) minmax(120px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--panel); }
+.pk-bd { display: grid; grid-template-columns: 28px minmax(120px, 1.2fr) repeat(4, minmax(64px, .6fr)) minmax(120px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--panel); }
 .pk-bd.me { border-color: var(--gold); }
 .pk-bd-n { font: 800 18px var(--f-display); color: var(--muted); }
 .pk-bd-who small, .pk-bd-s small { display: block; color: var(--muted); font-size: 12px; }
@@ -314,7 +308,7 @@ html.pk-staged #toast { z-index: 90; }
 .pk-sum p span { margin: 0 4px; }
 .pk-sum > div { display: flex; gap: 10px; }
 .pk-stage .btn.ghost { color: #f4efe6; border-color: rgba(255,255,255,.35); }
-.pk-stage .btn.primary { background: #f4efe6; color: #141420; border-color: #f4efe6; }
+html .pk-stage .btn.primary { /* (html: past the New look's gradient) */ background: #f4efe6; color: #141420; border-color: #f4efe6; }
 .pk-stage .pk-cap { color: #f4efe6; }
 @media (prefers-reduced-motion: reduce) {
   .pk-sealed, .pk-sealed .pk-box-foil, .pk-row > li, .pk-burst, .pk-burst i, .pk-stage-in.bursting::before { animation: none !important; }
@@ -360,3 +354,58 @@ html.pk-staged #toast { z-index: 90; }
 /* the dot on the Packs tab: something's waiting */
 .pk-tdot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--buster, #c8354b); box-shadow: 0 0 0 2px var(--panel); vertical-align: middle; flex: none; }
 .pk-tdot[hidden] { display: none; }
+.pk-bd-pts b { color: var(--gold-ink, var(--ink)); font-size: 1.15em; }
+
+/* ---------- a card's own view (#pk-cv): the card to turn on the left, its numbers on the right ---------- */
+.pk-cv { position: fixed; inset: 0; z-index: 75; overflow: auto; overscroll-behavior: contain; color: #eef1f7; background: #0a0e1a; }
+.pk-cv-in { position: relative; min-height: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(260px, 400px) minmax(0, 640px); justify-content: center; align-items: start; gap: 24px 56px; padding: 56px 32px 40px;
+  background: radial-gradient(60% 55% at 24% 34%, color-mix(in srgb, var(--tc, #4f9cf0) 20%, transparent), transparent 72%), radial-gradient(120% 90% at 50% 0%, #141b31 0%, #0a0e1a 70%); }
+.pk-cv-x { position: fixed; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #eef1f7; font: 400 26px/1 var(--f-body); cursor: pointer; }
+.pk-cv-x:hover { background: rgba(255,255,255,.12); }
+.pk-cv-l { position: sticky; top: 40px; display: grid; justify-items: center; gap: 16px; }
+.pk-cv-stage { perspective: 1100px; padding: 18px; border-radius: 20px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pk-cv-stage.grab { cursor: grabbing; }
+.pk-cv-stage:focus-visible { outline: 2px solid rgba(244,239,230,.8); outline-offset: 2px; }
+.pk-cv-card, .pk-cv .pk-card { --cw: min(320px, 72vw); }
+.pk-cv-card { position: relative; display: grid; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); pointer-events: none; }
+.pk-cv-card.flipped { transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg)); }
+.pk-cv-card.ease { transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+.pk-cv-card > * { grid-area: 1 / 1; align-self: start; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pk-cv-face { position: relative; }
+.pk-cv-back { transform: rotateY(180deg); }
+.pk-cv-back .pk-back { display: block; width: var(--cw); }
+.pk-cv .pk-cap { color: #eef1f7; }
+/* (the light across the card follows the turn: one gradient, moved) */
+.pk-cv-glare { position: absolute; inset: 0; overflow: hidden; border-radius: calc(var(--cw) * .06); pointer-events: none; }
+.pk-cv-glare::before { content: ""; position: absolute; inset: -10% -70%; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.22) 49%, rgba(255,255,255,.04) 56%, transparent 63%); transform: translateX(var(--gx, -20%)); }
+/* (a turned card can reach over its buttons: the stage takes the drag, the card none, the buttons sit above) */
+.pk-cv-ctl { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; color: rgba(238,241,247,.6); font-size: 14px; }
+.pk-cv-r { min-width: 0; }
+.pk-cv-r h2 { margin: 8px 0 12px; font: 800 clamp(26px, 3.4vw, 40px)/1.1 var(--f-display); letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
+.pk-cv-r h2 small { margin-right: 6px; color: rgba(238,241,247,.5); font-size: .72em; font-variant-numeric: tabular-nums; }
+.pk-cv-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.pk-cv-badges span { padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+.pk-cv-tb { background: var(--tc); color: #14141f; }
+.pk-cv-in[data-rb] .pk-cv-tb { background: linear-gradient(90deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); }
+.pk-cv-np { background: #2f6fe0; color: #fff; }
+.pk-cv-sh { border: 1px solid #f2c14e; color: #f2c14e; }
+.pk-cv-facts { display: grid; margin: 0 0 22px; }
+.pk-cv-facts > div { display: grid; grid-template-columns: minmax(130px, 190px) minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.09); }
+.pk-cv-facts dt { color: rgba(238,241,247,.62); }
+.pk-cv-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pk-cv-facts small { color: rgba(238,241,247,.6); }
+.pk-cv-tier { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.pk-cv-odds { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 10px; }
+.pk-cv-f { padding: 1px 8px; border-radius: 999px; background: #f2c14e; color: #17130a; font: 800 11.5px/1.4 var(--f-body); font-style: normal; }
+.pk-cv-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.pk-cv .btn.ghost { color: #eef1f7; border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.04); }
+.pk-cv .btn.ghost:hover { background: rgba(255,255,255,.1); }
+html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background: #f4efe6; color: #141420; border-color: #f4efe6; }
+.pk-cv .btn[disabled] { opacity: .45; }
+@media (max-width: 860px) {
+  .pk-cv-in { grid-template-columns: minmax(0, 1fr); padding: 62px 16px 32px; gap: 14px; }
+  .pk-cv-l { position: static; }
+  .pk-cv-card, .pk-cv .pk-card { --cw: min(250px, 66vw); }
+  .pk-cv-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .pk-cv-card.ease { transition: none; } }

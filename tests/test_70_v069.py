@@ -14,7 +14,8 @@ import os
 # - rewards: class sets (every servant of a class in a tier) and milestones of different cards, with how far along;
 #   the daily streak (days in a row; the bonus on every 7th; a missed day starts again);
 # - NP levels: a servant's first 5 copies stay (NP1 to NP5), a Craft Essence's first; daily missions: counted from
-#   00:00 UTC, a tier mission counting that tier and better, the next day starting again, the config's checks.
+#   00:00 UTC, a tier mission counting that tier and better, the next day starting again, the config's checks;
+# - score: a card's tier's points, each NP above 1 a quarter more (NP5 twice), a Craft Essence its worth once.
 # And the page: the file version (no server) has no Packs tab. The hosted parts are tests/api/test_hosted_packs.py.
 import sys, json, shutil, subprocess, tempfile
 from playwright.sync_api import sync_playwright
@@ -104,6 +105,8 @@ out.setTiers = [...new Set(g.rewardsOf(s0, new Map()).filter((r) => r[0].startsW
 const D = 86400000, day = 20000;
 out.sk = [g.streakAfter(cfg, {daily: day - 1, streak: 3}, day * D + 5), g.streakAfter(cfg, {daily: day - 1, streak: 6}, day * D + 5), g.streakAfter(cfg, {daily: day - 2, streak: 6}, day * D + 5),
   g.streakAfter(cfg, {daily: 0, streak: 0}, day * D + 5), g.streakAfter(cfg, {daily: day - 1, streak: 13}, day * D + 5)];
+// score
+out.pts = [g.cardScore(cfg, 2, 1), g.cardScore(cfg, 2, 3), g.cardScore(cfg, 2, 5), g.cardScore(cfg, 2, 9), g.cardScore(cfg, g.CE + 34, 4), g.cardScore(cfg, 2, 0), cfg.points];
 // NP levels
 out.keep = [g.keepOf(cfg, 2), g.keepOf(cfg, g.CE + 48), g.cfgClean(Object.assign(C(g.DEFAULT_CFG), {np: 9})).np, g.cfgClean(Object.assign(C(g.DEFAULT_CFG), {np: 0})).np];
 // missions
@@ -187,6 +190,8 @@ if o:
     check(f"the 7th day in a row brings 3 more ({sk[1]})", sk[1] == {"streak": 7, "bonus": 3})
     check(f"a missed day starts again at 1 ({sk[2]}, {sk[3]})", sk[2] == {"streak": 1, "bonus": 0} and sk[3] == {"streak": 1, "bonus": 0})
     check(f"and the 14th brings them again ({sk[4]})", sk[4] == {"streak": 14, "bonus": 3})
+    check(f"score: Altria 40 at NP1, 60 at NP3, 80 at NP5 and past it; a 5★ Craft Essence (Epic, 15) 3.75; none for none ({o['pts']})",
+          o["pts"][:6] == [40, 60, 80, 80, 3.75, 0] and o["pts"][6] == {"t1": 1, "t2": 2, "t3": 5, "t4": 15, "t5": 40})
     check(f"NP levels: a servant's first 5 copies stay, a Craft Essence's first; NP is 1 to 5 ({o['keep']})", o["keep"] == [5, 1, 5, 1])
     check(f"three daily missions: open 3 packs, an Epic or better, a new card ({o['misDefault']})", o["misDefault"] == [["open3", "open", 3, ""], ["epic", "tier", 1, "t4"], ["new1", "new", 1, ""]])
     check(f"today's counts: 3 packs opened, Epic or better twice (a Legendary and an Epic), 1 new; none taken ({o['mis']})",

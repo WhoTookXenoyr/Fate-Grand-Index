@@ -6658,13 +6658,7 @@ img.pk-broken { visibility: hidden; }
 .pk-card.top::before { opacity: .9; inset: -22%; }
 
 /* a card's panel in the album */
-.pk-panel { position: fixed; z-index: 45; right: 18px; top: 84px; width: 300px; max-height: calc(100vh - 110px); overflow: auto; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--panel); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
-.pk-panel .pk-card { --cw: 200px; margin: 6px auto 0; }
-.pk-panel-t { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-.pk-panel-t p { margin: 0; }
-.pk-panel-t .btn { height: auto; min-height: 36px; padding-block: 7px; white-space: normal; line-height: 1.3; text-align: center; }
 .pk-x { position: absolute; right: 8px; top: 6px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 20px; cursor: pointer; z-index: 2; }
-@media (max-width: 720px) { .pk-panel { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 72vh; } .pk-panel .pk-card { --cw: 150px; } }
 
 /* friends */
 .pk-myshow { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--panel); margin-bottom: 18px; }
@@ -6674,7 +6668,7 @@ img.pk-broken { visibility: hidden; }
 .pk-show-slot .pk-card { --cw: 130px; }
 .pk-show-slot.empty { display: grid; place-items: center; width: 130px; aspect-ratio: 5 / 7; border: 2px dashed var(--line); border-radius: 12px; color: var(--muted); cursor: default; }
 .pk-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.pk-bd { display: grid; grid-template-columns: 28px minmax(120px, 1.2fr) repeat(3, minmax(70px, .6fr)) minmax(120px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--panel); }
+.pk-bd { display: grid; grid-template-columns: 28px minmax(120px, 1.2fr) repeat(4, minmax(64px, .6fr)) minmax(120px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--panel); }
 .pk-bd.me { border-color: var(--gold); }
 .pk-bd-n { font: 800 18px var(--f-display); color: var(--muted); }
 .pk-bd-who small, .pk-bd-s small { display: block; color: var(--muted); font-size: 12px; }
@@ -6837,7 +6831,7 @@ html.pk-staged #toast { z-index: 90; }
 .pk-sum p span { margin: 0 4px; }
 .pk-sum > div { display: flex; gap: 10px; }
 .pk-stage .btn.ghost { color: #f4efe6; border-color: rgba(255,255,255,.35); }
-.pk-stage .btn.primary { background: #f4efe6; color: #141420; border-color: #f4efe6; }
+html .pk-stage .btn.primary { /* (html: past the New look's gradient) */ background: #f4efe6; color: #141420; border-color: #f4efe6; }
 .pk-stage .pk-cap { color: #f4efe6; }
 @media (prefers-reduced-motion: reduce) {
   .pk-sealed, .pk-sealed .pk-box-foil, .pk-row > li, .pk-burst, .pk-burst i, .pk-stage-in.bursting::before { animation: none !important; }
@@ -6883,6 +6877,61 @@ html.pk-staged #toast { z-index: 90; }
 /* the dot on the Packs tab: something's waiting */
 .pk-tdot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--buster, #c8354b); box-shadow: 0 0 0 2px var(--panel); vertical-align: middle; flex: none; }
 .pk-tdot[hidden] { display: none; }
+.pk-bd-pts b { color: var(--gold-ink, var(--ink)); font-size: 1.15em; }
+
+/* ---------- a card's own view (#pk-cv): the card to turn on the left, its numbers on the right ---------- */
+.pk-cv { position: fixed; inset: 0; z-index: 75; overflow: auto; overscroll-behavior: contain; color: #eef1f7; background: #0a0e1a; }
+.pk-cv-in { position: relative; min-height: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(260px, 400px) minmax(0, 640px); justify-content: center; align-items: start; gap: 24px 56px; padding: 56px 32px 40px;
+  background: radial-gradient(60% 55% at 24% 34%, color-mix(in srgb, var(--tc, #4f9cf0) 20%, transparent), transparent 72%), radial-gradient(120% 90% at 50% 0%, #141b31 0%, #0a0e1a 70%); }
+.pk-cv-x { position: fixed; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #eef1f7; font: 400 26px/1 var(--f-body); cursor: pointer; }
+.pk-cv-x:hover { background: rgba(255,255,255,.12); }
+.pk-cv-l { position: sticky; top: 40px; display: grid; justify-items: center; gap: 16px; }
+.pk-cv-stage { perspective: 1100px; padding: 18px; border-radius: 20px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pk-cv-stage.grab { cursor: grabbing; }
+.pk-cv-stage:focus-visible { outline: 2px solid rgba(244,239,230,.8); outline-offset: 2px; }
+.pk-cv-card, .pk-cv .pk-card { --cw: min(320px, 72vw); }
+.pk-cv-card { position: relative; display: grid; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); pointer-events: none; }
+.pk-cv-card.flipped { transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg)); }
+.pk-cv-card.ease { transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+.pk-cv-card > * { grid-area: 1 / 1; align-self: start; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pk-cv-face { position: relative; }
+.pk-cv-back { transform: rotateY(180deg); }
+.pk-cv-back .pk-back { display: block; width: var(--cw); }
+.pk-cv .pk-cap { color: #eef1f7; }
+/* (the light across the card follows the turn: one gradient, moved) */
+.pk-cv-glare { position: absolute; inset: 0; overflow: hidden; border-radius: calc(var(--cw) * .06); pointer-events: none; }
+.pk-cv-glare::before { content: ""; position: absolute; inset: -10% -70%; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.22) 49%, rgba(255,255,255,.04) 56%, transparent 63%); transform: translateX(var(--gx, -20%)); }
+/* (a turned card can reach over its buttons: the stage takes the drag, the card none, the buttons sit above) */
+.pk-cv-ctl { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; color: rgba(238,241,247,.6); font-size: 14px; }
+.pk-cv-r { min-width: 0; }
+.pk-cv-r h2 { margin: 8px 0 12px; font: 800 clamp(26px, 3.4vw, 40px)/1.1 var(--f-display); letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
+.pk-cv-r h2 small { margin-right: 6px; color: rgba(238,241,247,.5); font-size: .72em; font-variant-numeric: tabular-nums; }
+.pk-cv-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.pk-cv-badges span { padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+.pk-cv-tb { background: var(--tc); color: #14141f; }
+.pk-cv-in[data-rb] .pk-cv-tb { background: linear-gradient(90deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); }
+.pk-cv-np { background: #2f6fe0; color: #fff; }
+.pk-cv-sh { border: 1px solid #f2c14e; color: #f2c14e; }
+.pk-cv-facts { display: grid; margin: 0 0 22px; }
+.pk-cv-facts > div { display: grid; grid-template-columns: minmax(130px, 190px) minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.09); }
+.pk-cv-facts dt { color: rgba(238,241,247,.62); }
+.pk-cv-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pk-cv-facts small { color: rgba(238,241,247,.6); }
+.pk-cv-tier { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.pk-cv-odds { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 10px; }
+.pk-cv-f { padding: 1px 8px; border-radius: 999px; background: #f2c14e; color: #17130a; font: 800 11.5px/1.4 var(--f-body); font-style: normal; }
+.pk-cv-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.pk-cv .btn.ghost { color: #eef1f7; border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.04); }
+.pk-cv .btn.ghost:hover { background: rgba(255,255,255,.1); }
+html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background: #f4efe6; color: #141420; border-color: #f4efe6; }
+.pk-cv .btn[disabled] { opacity: .45; }
+@media (max-width: 860px) {
+  .pk-cv-in { grid-template-columns: minmax(0, 1fr); padding: 62px 16px 32px; gap: 14px; }
+  .pk-cv-l { position: static; }
+  .pk-cv-card, .pk-cv .pk-card { --cw: min(250px, 66vw); }
+  .pk-cv-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .pk-cv-card.ease { transition: none; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -13638,7 +13687,9 @@ const CHANGES = [
     "<b>Sound</b>, if you want it: soft sounds for tearing, turning and the big pulls. It's off until you turn it on.",
     "A dot on the Packs tab says something's waiting: today's packs, a full timer, a reward, a mission or a gift. It goes once you look.",
     "<b>Album:</b> every servant and Craft Essence, yours in colour with how many you have. A servant's copies raise its NP, up to NP5, and the ones past that break into <b>Spirit Origin Fragments</b> (a Craft Essence's after its first), which craft the card you're missing. Craft Essences are worth a quarter of a servant.",
-    "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who has the biggest album. Your Legendary pulls show up in their feed if you share activity.",
+    "<b>Every card has a page of its own:</b> the card big enough to drag round and turn over, beside its servant or Craft Essence number, class, tier, score, its chance in each pack (per card and per pack), how many you have and its NP, and what it breaks into or costs to craft.",
+    "<b>Score:</b> each card counts its tier's points, and every NP above 1 adds a quarter (NP5 counts double). Your score is at the top of Packs, and the friends board ranks by it.",
+    "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who's ahead. Your Legendary pulls show up in their feed if you share activity.",
     "Pick how cards look: F/GI's Saint Graph frames or trading cards. The server draws every card, so the chances are the same for everyone. Noyr sets the tiers, the chances, the pack types and the timer, so these numbers may change."
   ]},
   {v: "0.68.0-beta", d: "4 Dec 2026", t: "JP's story", i: [
@@ -30343,7 +30394,8 @@ window.__fgiGrand.home = () => ({on: ggHome(), shown: !(document.getElementById(
    servant pack; "worth much less"), a friends board, a full-screen moment for the top tier, "Spirit Origin Fragments".
    Then: banners (featured cards and dates for a pack type, with a countdown), rewards (class sets, milestones of
    different cards, a daily streak), soft sounds, off until you turn them on, NP levels from duplicate servants (NP1 to
-   NP5 before anything breaks), and three daily missions.
+   NP5 before anything breaks), three daily missions, a dot on the Packs tab, a score, and a card's own view (Noyr sent
+   a card page to go by: the card big, to spin and turn over, beside its numbers).
 
    A card game on the hosted site, for signed-in Masters (server/gacha.js has the rules; the server draws every card).
    The roster isn't touched: the cards live on the server, in tables of their own. A Craft Essence's card id is
@@ -30356,7 +30408,9 @@ window.__fgiGrand.home = () => ({on: ggHome(), shown: !(document.getElementById(
      cards (milestones), each taken once (a mission once a day) for packs and Fragments; the daily streak is in the head
      (every `days`th day in a row brings bonus packs).
    - Album: servants or Craft Essences; yours in colour with how many, the rest dimmed; by tier, class, what you have,
-     name. A card's panel breaks extras, crafts one, puts it in your showcase, or starts a trade.
+     name. A card opens its view (#pk-cv): the card to drag round, Flip and Reset; its number, class, tier, score value
+     and yours, its chance in each pack, your copies and NP, its Fragments, when you first pulled it; break extras,
+     craft one, the showcase, a trade, and Past Chaldea. A turned card on the stage opens it too.
    - Friends: you and your friends who play: album sizes, top-tier cards, packs opened, showcases; a trade from there.
    - Trades: offers to and from friends, and a new offer: your cards for theirs.
    - Owner (only the site's owner): tiers, which card is in which (by ★, then one by one; servants and Craft
@@ -30369,7 +30423,7 @@ window.__fgiGrand.home = () => ({on: ggHome(), shown: !(document.getElementById(
    Motion: transform and opacity only; none with reduced motion. */
 const PK = {loaded: false, busy: false, err: "", cfg: null, me: null, owner: false, feed: false, at: 0, view: "open", odds: null,
   f: {kind: "sv", tier: "", cls: "", have: "all", q: ""}, sel: null, trades: null, tNew: null, board: null, boardAt: 0,
-  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null, skew: 0, winKey: "", ticks: 0};
+  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null, skew: 0, winKey: "", ticks: 0, cv: null};
 const PK_CE = 100000, PK_JP_IMG = "https://static.atlasacademy.io/JP/", PK_LOOK_KEY = "spirit-origin-list:v1:packs-look";
 const PK_KIND_N = {N: "Summon", E: "Event summon", R: "Event reward", B: "Bond", V: "Valentine", C: "Campaign", X: "EXP", M: "Mana Prism shop", U: "Other"};
 const pkNum = (n) => Number(n || 0).toLocaleString("en-US");
@@ -30408,6 +30462,14 @@ const pkHave = () => new Map(PK.me && PK.me.cards ? PK.me.cards : []);
 // the copies that stay: a servant's NP levels (cfg.np), a Craft Essence's first; a servant's NP from its copies
 const pkKeep = (id) => (pkIsCe(id) ? 1 : (PK.cfg && PK.cfg.np) || 1);
 const pkNp = (id, n) => (pkIsCe(id) || !n ? 0 : Math.min(n, (PK.cfg && PK.cfg.np) || 1));
+// a card's score with n copies (server/gacha.js cardScore): its tier's points, each NP above 1 a quarter more; a
+// Craft Essence's ce.worth%, once
+function pkScore(id, n) {
+  const t = pkTierOfNo(id), p = (PK.cfg && PK.cfg.points && PK.cfg.points[t]) || 0;
+  if (!(n > 0) || !t || !p) return 0;
+  return Math.round((pkIsCe(id) ? p * PK.cfg.ce.worth / 100 : p * (3 + Math.min(n, PK.cfg.np || 1)) / 4) * 100) / 100;
+}
+const pkScoreAll = () => { let s = 0; for (const [id, n] of pkHave()) s += pkScore(id, n); return Math.round(s * 100) / 100; };
 const pkWorth = (id, v) => (pkIsCe(id) ? (v > 0 ? Math.max(1, Math.round(v * PK.cfg.ce.worth / 100)) : 0) : v);
 const pkBreakVal = (id) => pkWorth(id, PK.cfg.dust.get[pkTierOfNo(id)] || 0);
 const pkCraftCost = (id) => pkWorth(id, PK.cfg.dust.cost[pkTierOfNo(id)] || 0);
@@ -30574,7 +30636,7 @@ function pkHeadHTML() {
     <div class="pk-count"><b>${pkNum(m.packs)}</b><span>pack${m.packs === 1 ? "" : "s"}</span></div>
     <div class="pk-meta">
       <p class="pk-timer">${full ? `Full: the timer stops at ${m.cap}. Open some and it starts again.` : `Next pack in <b id="pk-next">${pkClock(m.next - Date.now())}</b> <span class="muted">· one every ${c.timer.hours} h, up to ${m.cap}</span>`}</p>
-      <p class="pk-dust"><b>${pkNum(m.dust)}</b> ${esc(c.dust.name)}${py ? ` <span class="muted">· a ${esc(py.name)} within <b>${Math.max(1, c.pity.packs - (m.dry || 0))}</b> pack${c.pity.packs - (m.dry || 0) === 1 ? "" : "s"}</span>` : ""}</p>
+      <p class="pk-dust"><b>${pkNum(m.dust)}</b> ${esc(c.dust.name)} <span class="muted">·</span> score <b>${pkNum(pkScoreAll())}</b>${py ? ` <span class="muted">· a ${esc(py.name)} within <b>${Math.max(1, c.pity.packs - (m.dry || 0))}</b> pack${c.pity.packs - (m.dry || 0) === 1 ? "" : "s"}</span>` : ""}</p>
     </div>
     <div class="pk-claims">
       ${m.daily ? `<button type="button" class="btn primary pk-today" data-action="pk-claim" data-v="daily">Take today's ${today} pack${today === 1 ? "" : "s"}${skOn ? `<small>Day ${day((m.streak || 0) + 1)} of ${sk.days} in a row${m.streakBonus ? ` · ${m.streakBonus} of them for the streak` : ""}</small>` : ""}</button>`
@@ -30716,22 +30778,7 @@ function pkAlbumHTML() {
       <label class="pk-fl pk-q"><span class="sr">Find</span><input type="search" data-pk-in="q" placeholder="${f.kind === "ce" ? "Find a Craft Essence" : "Find a servant"}" value="${esc(f.q)}"></label>
     </div>
     ${rows.length ? `<ul class="pk-grid">${rows.map(cell).join("")}</ul>` : `<p class="muted">Nothing fits that.</p>`}
-  </div>${PK.sel ? pkCardPanelHTML(PK.sel) : ""}`;
-}
-function pkCardPanelHTML(id) {
-  const x = pkInfo(id), t = pkTierOfNo(id), tier = pkTierBy(t), n = pkHave().get(id) || 0, c = PK.cfg.dust, cost = pkCraftCost(id), val = pkBreakVal(id);
-  const shown = (PK.me.show || []).includes(id), full = (PK.me.show || []).length >= 3;
-  return `<div class="pk-panel" role="dialog" aria-modal="false" aria-label="${esc(x.n)}">
-    <button type="button" class="pk-x" data-action="pk-card-x" aria-label="Close">×</button>
-    ${pkCardHTML(id, t)}
-    <div class="pk-panel-t">
-      <p>${n ? `You have <b>${n}</b>` : "Not in your album yet"}${pkNp(id, n) ? ` · <b>NP${pkNp(id, n)}</b>` : ""}${tier ? ` · ${esc(tier.name)}` : ""}</p>
-      ${!pkIsCe(id) && PK.cfg.np > 1 && n && n < PK.cfg.np ? `<small class="muted">Each copy up to NP${PK.cfg.np} raises its NP; only copies past that break.</small>` : ""}
-      ${n > pkKeep(id) && val ? `<button type="button" class="btn ghost" data-action="pk-break" data-no="${id}">Break ${n - pkKeep(id)} extra${n - pkKeep(id) === 1 ? "" : "s"}: +${pkNum((n - pkKeep(id)) * val)} ${esc(c.name)}</button>` : ""}
-      ${cost ? `<button type="button" class="btn primary" data-action="pk-craft" data-no="${id}"${PK.me.dust < cost ? " disabled" : ""}>Craft one: ${pkNum(cost)} ${esc(c.name)}</button>${PK.me.dust < cost ? `<small class="muted">You have ${pkNum(PK.me.dust)}.</small>` : ""}` : ""}
-      ${n ? `<button type="button" class="btn ghost sm" data-action="pk-show" data-no="${id}"${!shown && full ? " disabled" : ""}>${shown ? "Take it out of your showcase" : full ? "Your showcase is full (3)" : "Put it in your showcase"}</button>` : ""}
-      ${PK.cfg.trades && typeof FR !== "undefined" && FR.friends.length ? `<button type="button" class="btn ghost sm" data-action="pk-ask" data-no="${id}">${n ? "Offer it to a friend" : "Ask a friend for it"}</button>` : ""}
-    </div></div>`;
+  </div>`;
 }
 
 /* ---------- Friends ---------- */
@@ -30743,14 +30790,15 @@ async function pkBoardLoad(force) {
 function pkFriendsHTML() {
   if (!PK.board) { pkBoardLoad(true).then(pkRender); return `<p class="muted">Loading…</p>`; }
   const sv = pkKindList("sv").length, ce = pkKindList("ce").length, top = pkTiers()[pkTiers().length - 1] || {name: ""};
-  const rows = PK.board.slice().sort((a, b) => (b.sv || 0) - (a.sv || 0) || (b.top || 0) - (a.top || 0) || (b.ce || 0) - (a.ce || 0));
+  // (by score: Noyr, "Rank by score"; then album size)
+  const rows = PK.board.slice().sort((a, b) => (b.pts || 0) - (a.pts || 0) || ((b.sv || 0) + (b.ce || 0)) - ((a.sv || 0) + (a.ce || 0)) || (b.top || 0) - (a.top || 0));
   const mine = PK.me.show || [];
   const row = (r, i) => `<li class="pk-bd${r.me ? " me" : ""}"><span class="pk-bd-n">${i + 1}</span><span class="pk-bd-who"><b>${esc(r.name)}${r.me ? " (you)" : ""}</b><small>${pkNum(r.opened || 0)} packs opened</small></span>
-    <span class="pk-bd-s"><b>${r.sv || 0}</b><small>of ${sv} servants</small></span><span class="pk-bd-s"><b>${r.ce || 0}</b><small>of ${ce} Craft Essences</small></span><span class="pk-bd-s"${pkTierAttr(top)} style="${pkTierStyle(top)}"><b>${r.top || 0}</b><small>${esc(top.name)}</small></span>
+    <span class="pk-bd-s pk-bd-pts"><b>${pkNum(r.pts || 0)}</b><small>score</small></span><span class="pk-bd-s"><b>${r.sv || 0}</b><small>of ${sv} servants</small></span><span class="pk-bd-s"><b>${r.ce || 0}</b><small>of ${ce} Craft Essences</small></span><span class="pk-bd-s"${pkTierAttr(top)} style="${pkTierStyle(top)}"><b>${r.top || 0}</b><small>${esc(top.name)}</small></span>
     <span class="pk-bd-show">${(r.show || []).map((id) => pkThumb(id)).join("") || `<span class="muted">No showcase</span>`}</span>
     ${!r.me && PK.cfg.trades ? `<button type="button" class="btn ghost sm" data-action="pk-t-with" data-id="${esc(r.id)}">Trade</button>` : ""}</li>`;
   return `<div class="pk-friends">
-    <section class="pk-myshow"><h3>Your showcase</h3><p class="muted">Up to three cards your friends see here and on the Friends page. Pick them from a card's panel in your Album.</p>
+    <section class="pk-myshow"><h3>Your showcase</h3><p class="muted">Up to three cards your friends see here and on the Friends page. Pick them from a card in your Album.</p>
       <div class="pk-show-row">${[0, 1, 2].map((k) => mine[k] ? `<button type="button" class="pk-show-slot" data-action="pk-card-go" data-no="${mine[k]}">${pkCardHTML(mine[k], pkTierOfNo(mine[k]))}</button>` : `<span class="pk-show-slot empty">Empty</span>`).join("")}</div></section>
     <h3>You and your friends</h3>
     <ol class="pk-board">${rows.map(row).join("")}</ol>${rows.length > 1 ? "" : `<p class="muted">None of your friends has opened a pack yet. Friends are added on the Friends page.</p>`}
@@ -30790,8 +30838,8 @@ function pkStageHTML(st) {
     <p class="pk-hint">${st.busy ? "Drawing your cards…" : "Tap the pack to open it"}</p></div>`;
   const all = st.flipped.size >= st.cards.length, n = pkTiers().length;
   const cards = st.cards.map((c, i) => {
-    const on = st.flipped.has(i), ix = pkTierIx(c.t), lab = on ? esc(pkInfo(c.no).n) + ", " + esc((pkTierBy(c.t) || {}).name || "") : "Card " + (i + 1) + ", face down: turn it over";
-    return `<li style="--i:${i}"><button type="button" class="pk-flip${on ? " on" : ""}${ix === n - 1 ? " is-top" : ix === n - 2 && n > 2 ? " is-hi" : ""}${st.rise === i ? " rise" : ""}" data-action="pk-flip" data-k="${i}" aria-label="${lab}"${on ? ` aria-disabled="true"` : ""}>
+    const on = st.flipped.has(i), ix = pkTierIx(c.t), lab = on ? esc(pkInfo(c.no).n) + ", " + esc((pkTierBy(c.t) || {}).name || "") + ": open its page" : "Card " + (i + 1) + ", face down: turn it over";
+    return `<li style="--i:${i}"><button type="button" class="pk-flip${on ? " on" : ""}${ix === n - 1 ? " is-top" : ix === n - 2 && n > 2 ? " is-hi" : ""}${st.rise === i ? " rise" : ""}" data-action="pk-flip" data-k="${i}" aria-label="${lab}">
       <span class="pk-back" aria-hidden="true"><i></i></span><span class="pk-face">${pkCardHTML(c.no, c.t, c)}</span></button></li>`;
   }).join("");
   const sum = () => {
@@ -30808,7 +30856,7 @@ function pkStageHTML(st) {
 }
 function pkStageDraw(focusKey) {
   let el = document.getElementById("pk-stage");
-  if (!PK.stage) { if (el) { el.remove(); document.documentElement.classList.remove("pk-staged"); } return; }
+  if (!PK.stage) { if (el) { el.remove(); if (!PK.cv) document.documentElement.classList.remove("pk-staged"); } return; }
   if (!el) {
     el = document.createElement("div"); el.id = "pk-stage"; el.className = "pk-stage"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Opening packs");
     document.body.appendChild(el); document.documentElement.classList.add("pk-staged");
@@ -30855,7 +30903,7 @@ function pkFlip(i) {
   pkSound("flip", Math.max(0, pkTierIx(st.cards[i].t) - (pkTiers().length - 4)));
   const b = document.querySelector(`#pk-stage .pk-flip[data-k="${i}"]`);
   if (b && st.flipped.size < st.cards.length) {
-    b.classList.add("on"); b.setAttribute("aria-disabled", "true"); b.setAttribute("aria-label", pkInfo(st.cards[i].no).n + ", " + ((pkTierBy(st.cards[i].t) || {}).name || ""));
+    b.classList.add("on"); b.setAttribute("aria-label", pkInfo(st.cards[i].no).n + ", " + ((pkTierBy(st.cards[i].t) || {}).name || "") + ": open its page");
     const nx = document.querySelector("#pk-stage .pk-flip:not(.on)"); if (nx) nx.focus({preventScroll: true});
   } else pkStageDraw();
 }
@@ -30883,6 +30931,107 @@ function pkStageClose() {
   const back = st && st.from && document.contains(st.from) ? st.from : document.querySelector('#packs [data-action="pk-open"]');
   if (back) back.focus({preventScroll: true});
 }
+
+/* ---------- a card's own view (Noyr sent a card page to go by: "where we can see the servant ID, craft essence ID,
+   Score value, drop chance, how much we own"). A dialog over the page (#pk-cv): the card to drag round (transform
+   only), Flip to its back, Reset; beside it, its numbers and what you can do with it. */
+const pkPct = (x) => { const v = x * 100; return (v >= 99.995 ? "100" : v >= 10 ? v.toFixed(1).replace(/\.0$/, "") : v >= 1 ? v.toFixed(2) : v >= 0.001 ? v.toPrecision(3) : v.toExponential(1)) + "%"; };
+const pkOneIn = (x) => x > 0 && x <= 0.5 ? " <small>(1 in " + pkNum(Math.max(2, Math.round(1 / x))) + ")</small>" : "";
+// a card's chance in a pack type: each card, the last card, and at least one in a pack (pity not counted)
+function pkChance(id, p) {
+  const o = PK.cfg.odds.find((x) => x.id === p.id), t = pkTierOfNo(id); if (!o || !t) return null;
+  const ce = pkIsCe(id), feat = (p.feat && p.feat.cards) || [];
+  const fits = feat.includes(id) || (ce ? !p.onlyCe.length || p.onlyCe.includes(id - PK_CE)
+    : (!p.classes.length || p.classes.includes(PK.cfg.classes[(PK.cfg.svClass || {})[id]])) && (!p.only.length || p.only.includes(id)));
+  const k = fits && o.kinds.find((x) => x.ce === ce), n = k && k.count ? k.count[t] || 0 : 0; if (!n) return null;
+  const fl = feat.filter((x) => pkIsCe(x) === ce && pkTierOfNo(x) === t), rest = n - fl.length, share = (p.feat && p.feat.share || 0) / 100;
+  const within = !fl.length ? 1 / n : fl.includes(id) ? (rest ? share : 1) / fl.length : (1 - share) / rest;
+  const one = (pct) => (pct || 0) / 100 * within * k.share / 100;
+  const card = one(k.card[t]), last = k.last ? one(k.last[t]) : card;
+  return {card: card, last: last, pack: 1 - Math.pow(1 - card, p.size - 1) * (1 - last), feat: fl.includes(id)};
+}
+function pkViewHTML(id) {
+  const x = pkInfo(id), t = pkTierOfNo(id), tier = pkTierBy(t), n = pkHave().get(id) || 0, np = pkNp(id, n), keep = pkKeep(id), c = PK.cfg, cv = PK.cv || {};
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`, NPMAX = c.np || 1;
+  const mine = (PK.me.cards || []).find((y) => y[0] === id), shown = (PK.me.show || []).includes(id), full = (PK.me.show || []).length >= 3;
+  const cost = pkCraftCost(id), val = pkBreakVal(id), now = pkNow();
+  const packs = c.packs.filter((p) => p.on && pkWin(p, now) !== "over").map((p) => [p, pkChance(id, p)]).filter((e) => e[1] && e[1].card > 0);
+  const chance = packs.length ? `<ul class="pk-cv-odds">${packs.map(([p, ch]) => `<li><b>${esc(p.name)}</b>${ch.feat ? ` <i class="pk-cv-f">Featured</i>` : ""}${pkWin(p, now) === "soon" ? ` <small>(opens in ${pkLeft(p.from - now)})</small>` : ""}<br>${pkPct(ch.card)} each card${pkOneIn(ch.card)}${p.last && Math.abs(ch.last - ch.card) > 1e-12 ? ` · ${pkPct(ch.last)} the last card` : ""} · <b>${pkPct(ch.pack)}</b> a pack${pkOneIn(ch.pack)}</li>`).join("")}</ul><small class="muted">Pity isn't counted: it can only add to these.</small>`
+    : `<span class="muted">In no pack right now${cost ? ": craft it" : ""}.</span>`;
+  const sc1 = pkScore(id, 1), scMax = pkScore(id, NPMAX), stars = x.r ? "★".repeat(Math.min(5, x.r)) : "★0";
+  const facts = [
+    row(x.ce ? "Craft Essence No." : "Servant No.", `<b>${x.no}</b>${x.jp ? ` <small class="muted">(JP)</small>` : ""}`),
+    row(x.ce ? "Kind" : "Class", `${esc(x.ce ? PK_KIND_N[(c.ceRarity[x.no] || [])[1]] || "Craft Essence" : x.c)} · ${stars}`),
+    row("Tier", tier ? `<span class="pk-cv-tier"${pkTierAttr(tier)} style="${pkTierStyle(tier)}"><i class="pk-dot"></i>${esc(tier.name)}</span>` : "Not in the Packs"),
+    row("Score value", sc1 ? (x.ce || NPMAX < 2 ? pkNum(sc1) : `${pkNum(sc1)} at NP1 · ${pkNum(scMax)} at NP${NPMAX}`) : "–"),
+    row("Your score from it", n && sc1 ? `<b>${pkNum(pkScore(id, n))}</b>${np ? ` <small>(NP${np}${n > keep ? `, the other ${n - keep} add nothing` : ""})</small>` : ""}` : "–"),
+    row("Drop chance", chance),
+    row("You own", n ? `<b>${n}</b> ${n === 1 ? "copy" : "copies"}${np ? ` · <b>NP${np}</b>` : ""}${n > keep ? ` · ${n - keep} to spare` : ""}` : "None yet"),
+    row(esc(c.dust.name), val || cost ? [val ? `a spare copy breaks into <b>${pkNum(val)}</b>` : "", cost ? `crafting one costs <b>${pkNum(cost)}</b>` : ""].filter(Boolean).join(" · ") + (cost && PK.me.dust < cost ? ` <small class="muted">(you have ${pkNum(PK.me.dust)})</small>` : "") : "–"),
+    mine && mine[2] ? row("First pulled", esc(new Date(mine[2]).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}))) : ""
+  ].join("");
+  const acts = [
+    n > keep && val ? `<button type="button" class="btn ghost" data-action="pk-break" data-no="${id}">Break ${n - keep} spare: +${pkNum((n - keep) * val)}</button>` : "",
+    cost ? `<button type="button" class="btn primary" data-action="pk-craft" data-no="${id}"${PK.me.dust < cost ? " disabled" : ""}>Craft one: ${pkNum(cost)}</button>` : "",
+    n ? `<button type="button" class="btn ghost" data-action="pk-show" data-no="${id}"${!shown && full ? " disabled" : ""}>${shown ? "★ In your showcase" : full ? "Showcase full (3)" : "☆ Showcase"}</button>` : "",
+    c.trades && typeof FR !== "undefined" && FR.friends.length ? `<button type="button" class="btn ghost" data-action="pk-ask" data-no="${id}">${n ? "Offer to a friend" : "Ask a friend"}</button>` : "",
+    `<button type="button" class="btn ghost" data-action="pk-cv-pc" data-no="${id}">Past Chaldea ↗</button>`
+  ].filter(Boolean).join("");
+  return `<div class="pk-cv-in"${pkTierAttr(tier)} style="${pkTierStyle(tier)}">
+    <button type="button" class="pk-cv-x" data-action="pk-cv-x" aria-label="Close">×</button>
+    <div class="pk-cv-l">
+      <div class="pk-cv-stage" tabindex="0" role="img" aria-label="${esc(x.n)}'s card${cv.flip ? ", turned over" : ""}. Drag or use the arrow keys to turn it" aria-roledescription="card">
+        <div class="pk-cv-card${cv.flip ? " flipped" : ""}" style="--rx:${cv.rx || 0}deg;--ry:${cv.ry || 0}deg">
+          <div class="pk-cv-face">${pkCardHTML(id, t, {})}<i class="pk-cv-glare" aria-hidden="true"></i></div>
+          <div class="pk-cv-back" aria-hidden="true"><span class="pk-back"><i></i></span></div>
+        </div></div>
+      <div class="pk-cv-ctl"><button type="button" class="btn ghost sm" data-action="pk-cv-flip">Flip</button><button type="button" class="btn ghost sm" data-action="pk-cv-reset">Reset</button><span>Drag to spin</span></div>
+    </div>
+    <div class="pk-cv-r">
+      <h2 id="pk-cv-h"><small>${x.ce ? "CE" : "#"}${x.no}</small> ${esc(x.n)}</h2>
+      <p class="pk-cv-badges">${tier ? `<span class="pk-cv-tb">${esc(tier.name)}</span>` : ""}${np ? `<span class="pk-cv-np">NP${np}</span>` : ""}${shown ? `<span class="pk-cv-sh">★ Showcase</span>` : ""}</p>
+      <dl class="pk-cv-facts">${facts}</dl>
+      <div class="pk-cv-acts">${acts}</div>
+    </div></div>`;
+}
+function pkViewDraw(focusKey) {
+  let el = document.getElementById("pk-cv");
+  if (!PK.cv) { if (el) el.remove(); if (!PK.stage) document.documentElement.classList.remove("pk-staged"); return; }
+  if (!el) {
+    el = document.createElement("div"); el.id = "pk-cv"; el.className = "pk-cv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "pk-cv-h");
+    document.body.appendChild(el); document.documentElement.classList.add("pk-staged");
+  }
+  el.innerHTML = pkViewHTML(PK.cv.id);
+  const f = (focusKey && el.querySelector(focusKey)) || el.querySelector(".pk-cv-x"); if (f) f.focus({preventScroll: true});
+}
+function pkViewOpen(id) { PK.cv = {id: id, rx: -4, ry: -14, flip: false, from: document.activeElement}; PK.sel = id; pkViewDraw(); }
+function pkViewClose() {
+  const from = PK.cv && PK.cv.from; PK.cv = null; PK.sel = null; pkViewDraw();
+  if (from && document.contains(from)) from.focus({preventScroll: true});
+}
+// turning it: the angles live in --rx and --ry (a frame at a time while dragging; Flip and Reset ease)
+function pkViewTurn(rx, ry, ease) {
+  const cv = PK.cv, card = document.querySelector("#pk-cv .pk-cv-card"); if (!cv || !card) return;
+  cv.rx = Math.max(-60, Math.min(60, rx)); cv.ry = ry;
+  card.classList.toggle("ease", !!ease && !REDUCED());
+  card.style.setProperty("--rx", cv.rx + "deg"); card.style.setProperty("--ry", cv.ry + "deg");
+  // (the light across the card follows the turn)
+  card.style.setProperty("--gx", (Math.sin(cv.ry * Math.PI / 180) * 60).toFixed(1) + "%");
+}
+(function () {
+  let drag = null, raf = 0;
+  document.addEventListener("pointerdown", (e) => {
+    const st = e.target.closest && e.target.closest("#pk-cv .pk-cv-stage"); if (!st || !PK.cv || e.button > 0) return;
+    drag = {x: e.clientX, y: e.clientY, rx: PK.cv.rx, ry: PK.cv.ry, id: e.pointerId}; st.setPointerCapture(e.pointerId); st.classList.add("grab"); e.preventDefault();
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const rx = drag.rx - (e.clientY - drag.y) * 0.4, ry = drag.ry + (e.clientX - drag.x) * 0.5;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; pkViewTurn(rx, ry, false); });
+  });
+  const up = (e) => { if (!drag || e.pointerId !== drag.id) return; drag = null; const st = document.querySelector("#pk-cv .pk-cv-stage"); if (st) st.classList.remove("grab"); };
+  document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+})();
 
 /* ---------- Trades ---------- */
 async function pkTradesLoad() {
@@ -30952,7 +31101,7 @@ function pkTradeStart(to, give, want) {
 }
 
 /* ---------- Owner ---------- */
-const PK_PUB = ["odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity"];
+const PK_PUB = ["odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity", "svClass"];
 const pkCopy = (o) => JSON.parse(JSON.stringify(o));
 function pkDraft() { if (!PK.draft) { const c = pkCopy(PK.cfg); PK_PUB.forEach((k) => delete c[k]); PK.draft = c; } return PK.draft; }
 const pkDirty = () => PK.draft && JSON.stringify(PK.draft) !== JSON.stringify(Object.fromEntries(Object.entries(PK.cfg).filter(([k]) => !PK_PUB.includes(k))));
@@ -30991,11 +31140,11 @@ function pkOwnTiersHTML(d) {
       <td><input data-pk-in="tn-${i}" value="${esc(t.name)}" maxlength="24" aria-label="Tier ${i + 1}'s name"></td>
       <td><span class="pk-o-col"><input type="color" data-pk-in="tc-${i}" value="${t.color === "rainbow" ? "#e0b04e" : esc(t.color)}" aria-label="${esc(t.name)}'s colour"${t.color === "rainbow" ? " disabled" : ""}><label><input type="checkbox" data-pk-in="trb-${i}"${t.color === "rainbow" ? " checked" : ""}> Rainbow</label></span></td>
       <td><input type="number" min="0" step="0.1" data-pk-in="tr-${i}" value="${t.rate}" aria-label="${esc(t.name)}'s rate"></td>
-      <td class="pk-o-n">${n ? pct + "%" : "–"}</td><td class="pk-o-n">${n}</td><td class="pk-o-n">${nc}</td>
+      <td class="pk-o-n">${n ? pct + "%" : "–"}</td><td><input type="number" min="0" data-pk-in="tp-${i}" value="${(d.points || {})[t.id] || 0}" aria-label="${esc(t.name)}'s points"></td><td class="pk-o-n">${n}</td><td class="pk-o-n">${nc}</td>
       <td><button type="button" class="btn ghost sm" data-action="pk-o-tdel" data-k="${i}"${d.tiers.length > 1 ? "" : " disabled"}>Remove</button></td></tr>`;
   };
-  return `<p class="muted">Highest first. A card's tier is drawn by these rates (only tiers with cards in them count), then a card of that tier at random. The top tier gets the full-screen moment and the friends' feed.</p>
-    <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th></th><th>Name</th><th>Colour</th><th>Rate</th><th>Chance</th><th>Servants</th><th>CEs</th><th></th></tr></thead><tbody>${d.tiers.map(tr).reverse().join("")}</tbody></table></div>
+  return `<p class="muted">Highest first. A card's tier is drawn by these rates (only tiers with cards in them count), then a card of that tier at random. The top tier gets the full-screen moment and the friends' feed. Points are a card's score: each NP above 1 adds a quarter (NP5 counts twice), and a Craft Essence counts what it's worth (Timer and Fragments).</p>
+    <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th></th><th>Name</th><th>Colour</th><th>Rate</th><th>Chance</th><th>Points</th><th>Servants</th><th>CEs</th><th></th></tr></thead><tbody>${d.tiers.map(tr).reverse().join("")}</tbody></table></div>
     <p><button type="button" class="btn ghost sm" data-action="pk-o-tadd"${d.tiers.length < 10 ? "" : " disabled"}>Add a tier</button></p>
     <h3>FGO's rarity to your tiers</h3><p class="muted">Every card goes in the tier of its ★, unless you set it on its own under Which card where.</p>
     <div class="pk-o-by"><b>Servants</b>${["5", "4", "3", "2", "1", "0"].map((r) => `<label>${r}★<select data-pk-in="by-${r}">${pkTierOpts(d, d.byRarity[r])}</select></label>`).join("")}</div>
@@ -31121,7 +31270,7 @@ async function pkOwnSave(extra) {
 
 /* ---------- what you press ---------- */
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest && e.target.closest("#packs [data-action], #pk-stage [data-action]"); if (!b || b.disabled) return;
+  const b = e.target.closest && e.target.closest("#packs [data-action], #pk-stage [data-action], #pk-cv [data-action]"); if (!b || b.disabled) return;
   const a = b.dataset.action, no = Number(b.dataset.no);
   if (!a.startsWith("pk-")) return;
   if (a === "pk-reload") { PK.err = ""; pkLoad(); pkRender(); return; }
@@ -31149,34 +31298,34 @@ document.addEventListener("click", async (e) => {
   if (a === "pk-odds") { PK.odds = PK.odds === b.dataset.id ? null : b.dataset.id; pkRender(); return; }
   if (a === "pk-open") { pkOpen(b.dataset.id, Number(b.dataset.n) || 1); return; }
   if (a === "pk-tear") { pkTear(); return; }
-  if (a === "pk-flip") { pkFlip(Number(b.dataset.k)); return; }
+  if (a === "pk-flip") { const k = Number(b.dataset.k), st = PK.stage; if (st && st.flipped.has(k) && st.burst == null) pkViewOpen(st.cards[k].no); else pkFlip(k); return; }
   if (a === "pk-flip-all") { pkFlipAll(); return; }
   if (a === "pk-again") { const st = PK.stage; pkOpen(st.pack.id, Math.min(st.n, Math.floor(PK.me.packs / st.pack.cost)) || 1); return; }
   if (a === "pk-done") { pkStageClose(); return; }
   if (a === "pk-f-kind") { PK.f = {kind: b.dataset.v, tier: "", cls: "", have: PK.f.have, q: ""}; PK.sel = null; pkRender(); return; }
   if (a === "pk-f-tier") { PK.f.tier = b.dataset.v; pkRender(); return; }
-  if (a === "pk-card" || a === "pk-card-go") {
-    if (a === "pk-card-go") { PK.view = "album"; PK.f = {kind: pkIsCe(no) ? "ce" : "sv", tier: "", cls: "", have: "all", q: ""}; }
-    PK.sel = no; pkRender(); const x = document.querySelector("#packs .pk-panel .pk-x"); if (x) x.focus({preventScroll: true}); return;
-  }
-  if (a === "pk-card-x") { const k = PK.sel; PK.sel = null; pkRender(); const c = document.querySelector(`#packs .pk-c[data-no="${k}"]`); if (c) c.focus({preventScroll: true}); return; }
+  if (a === "pk-card" || a === "pk-card-go") { pkViewOpen(no); return; }
+  if (a === "pk-cv-x") { pkViewClose(); return; }
+  if (a === "pk-cv-flip") { PK.cv.flip = !PK.cv.flip; const c = document.querySelector("#pk-cv .pk-cv-card"); if (c) { c.classList.add("ease"); c.classList.toggle("flipped", PK.cv.flip); } return; }
+  if (a === "pk-cv-reset") { PK.cv.flip = false; const c = document.querySelector("#pk-cv .pk-cv-card"); if (c) c.classList.remove("flipped"); pkViewTurn(0, 0, true); return; }
+  if (a === "pk-cv-pc") { const ce = pkIsCe(no); pkViewClose(); if (PK.stage) pkStageClose(); if (typeof pcShow === "function") pcShow(ce ? no - PK_CE : no, ce); return; }
   if (a === "pk-break" || a === "pk-break-all") {
     const j = await pkCall("POST", "gacha/break", a === "pk-break" ? {cards: [[no, 99999]]} : {extras: true, ce: b.dataset.v === "ce"});
     if (j) { pkSetMe(j.me); toast("+" + pkNum(j.dust) + " " + PK.cfg.dust.name + "."); }
-    pkRender(); return;
+    pkRender(); if (PK.cv) pkViewDraw(`[data-action="${a}"]`); return;
   }
   if (a === "pk-craft") {
     const j = await pkCall("POST", "gacha/craft", {no: no});
     if (j) { pkSetMe(j.me); toast("Crafted: " + pkInfo(no).n + (j.card.isNew ? ", new in your album." : j.card.np ? ", now NP" + j.card.np + "." : ".")); }
-    pkRender(); return;
+    pkRender(); if (PK.cv) pkViewDraw(`[data-action="${a}"]`); return;
   }
   if (a === "pk-show") {
     const cur = PK.me.show || [], next = cur.includes(no) ? cur.filter((x) => x !== no) : cur.concat(no).slice(0, 3);
     const j = await pkCall("POST", "gacha/show", {cards: next});
     if (j) { pkSetMe(j.me); PK.board = null; toast(cur.includes(no) ? "Out of your showcase." : "In your showcase: friends see it now."); }
-    pkRender(); return;
+    pkRender(); if (PK.cv) pkViewDraw(`[data-action="${a}"]`); return;
   }
-  if (a === "pk-ask") { const mine = (pkHave().get(no) || 0) > 0; pkTradeStart("", mine ? [[no, 1]] : [], mine ? 0 : no); return; }
+  if (a === "pk-ask") { const mine = (pkHave().get(no) || 0) > 0; if (PK.cv) pkViewClose(); pkTradeStart("", mine ? [[no, 1]] : [], mine ? 0 : no); return; }
   if (a === "pk-t-with") { pkTradeStart(b.dataset.id); return; }
   if (a === "pk-t-new") { pkTradeStart(""); return; }
   if (a === "pk-t-back") { PK.tNew = null; pkRender(); return; }
@@ -31207,7 +31356,7 @@ document.addEventListener("click", async (e) => {
     if (!(p > 0)) { toast("How many packs?"); return; }
     pkOwnSave({gift: {id: "g" + Date.now().toString(36), packs: Math.min(50, Math.floor(p)), note: n}}); return;
   }
-  if (a === "pk-o-tadd") { let k = d.tiers.length + 1; while (d.tiers.some((t) => t.id === "t" + k)) k++; const id = "t" + k; d.tiers.push({id: id, name: "New tier", color: "#e06c9f", rate: 1}); d.dust.get[id] = 0; d.dust.cost[id] = 0; if (d.sets) { d.sets.packs[id] = 0; d.sets.dust[id] = 0; } pkRender(); return; }
+  if (a === "pk-o-tadd") { let k = d.tiers.length + 1; while (d.tiers.some((t) => t.id === "t" + k)) k++; const id = "t" + k; d.tiers.push({id: id, name: "New tier", color: "#e06c9f", rate: 1}); d.dust.get[id] = 0; d.dust.cost[id] = 0; if (d.points) d.points[id] = 0; if (d.sets) { d.sets.packs[id] = 0; d.sets.dust[id] = 0; } pkRender(); return; }
   if (a === "pk-o-tdel") {
     const i = Number(b.dataset.k), t = d.tiers[i]; if (!t || d.tiers.length < 2) return;
     d.tiers.splice(i, 1); const to = d.tiers[Math.max(0, i - 1)].id;
@@ -31215,7 +31364,7 @@ document.addEventListener("click", async (e) => {
     [d.assign, d.ce.assign].forEach((m) => Object.keys(m).forEach((k) => { if (m[k] === t.id) delete m[k]; }));
     d.packs.forEach((p) => { if (p.last === t.id) p.last = ""; if (p.rates) delete p.rates[t.id]; });
     if (d.pity.tier === t.id) d.pity.tier = d.tiers[d.tiers.length - 1].id;
-    delete d.dust.get[t.id]; delete d.dust.cost[t.id]; if (d.sets) { delete d.sets.packs[t.id]; delete d.sets.dust[t.id]; }
+    delete d.dust.get[t.id]; delete d.dust.cost[t.id]; if (d.points) delete d.points[t.id]; if (d.sets) { delete d.sets.packs[t.id]; delete d.sets.dust[t.id]; }
     pkRender(); return;
   }
   if (a === "pk-o-tmove") { const i = Number(b.dataset.k), j = i + Number(b.dataset.v); if (j < 0 || j >= d.tiers.length) return; const x = d.tiers[i]; d.tiers[i] = d.tiers[j]; d.tiers[j] = x; pkRender(); return; }
@@ -31263,6 +31412,7 @@ function pkOwnField(t, redraw) {
   else if (m && m[1] === "tc") d.tiers[m[2]].color = v;
   else if (m && m[1] === "trb") d.tiers[m[2]].color = t.checked ? "rainbow" : "#e0b04e";
   else if (m && m[1] === "tr") d.tiers[m[2]].rate = Math.max(0, n || 0);
+  else if (m && m[1] === "tp") { d.points = d.points || {}; d.points[d.tiers[m[2]].id] = Math.max(0, Math.floor(n) || 0); }
   else if (k.startsWith("by-")) d.byRarity[k.slice(3)] = v;
   else if (k.startsWith("cby-")) d.ce.byRarity[k.slice(4)] = v;
   else if (k === "py") d.pity.packs = Math.max(0, Math.floor(n) || 0);
@@ -31325,6 +31475,20 @@ function pkOwnField(t, redraw) {
 }
 // the stage: Esc closes it (what was drawn is yours already), Tab stays inside
 document.addEventListener("keydown", (e) => {
+  const cv = document.getElementById("pk-cv");
+  if (cv && PK.cv) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); pkViewClose(); return; }
+    if (e.key === "Tab") {
+      const f = [...cv.querySelectorAll("button:not([disabled]), [tabindex='0']")]; if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      return;
+    }
+    // (the arrow keys turn the card when it has the focus)
+    const turn = {ArrowLeft: [0, -20], ArrowRight: [0, 20], ArrowUp: [12, 0], ArrowDown: [-12, 0]}[e.key];
+    if (turn && document.activeElement && document.activeElement.classList.contains("pk-cv-stage")) { e.preventDefault(); pkViewTurn(PK.cv.rx + turn[0], PK.cv.ry + turn[1], true); }
+    return;
+  }
   const el = document.getElementById("pk-stage"); if (!el || !PK.stage) return;
   if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!PK.stage.busy) pkStageClose(); return; }
   if (e.key === "Tab") {
@@ -31342,7 +31506,7 @@ renderChrome = function () {
     const b = document.getElementById("tab-packs"); if (b) b.hidden = !API.on;
     const v = document.getElementById("view-packs"); if (v) v.hidden = S.tab !== "packs";
     if (S.tab === "packs") { if (API.user && !PK.busy && (!PK.loaded || (Date.now() - PK.at > 60000 && !PK.stage))) pkLoad(); pkRender(); }
-    else if (PK.stage) { PK.stage = null; pkStageDraw(); }
+    else { if (PK.stage) { PK.stage = null; pkStageDraw(); } if (PK.cv) { PK.cv = null; pkViewDraw(); } }
     pkDot();
   } catch (e) { console.error(e); }
   return r;
@@ -31355,7 +31519,7 @@ acctPaint = function () {
   const r = acctPaint81.apply(this, arguments);
   try {
     const id = API.user ? API.user.id : "";
-    if (PK.uid !== id) { PK.uid = id; Object.assign(PK, {loaded: false, cfg: null, me: null, trades: null, draft: null, stats: null, sel: null, tNew: null, board: null}); if (S.tab === "packs") { if (id) pkLoad(); pkRender(); } }
+    if (PK.uid !== id) { PK.uid = id; Object.assign(PK, {loaded: false, cfg: null, me: null, trades: null, draft: null, stats: null, sel: null, tNew: null, board: null}); if (PK.cv) { PK.cv = null; pkViewDraw(); } if (S.tab === "packs") { if (id) pkLoad(); pkRender(); } }
     const b = document.getElementById("tab-packs"); if (b) b.hidden = !API.on;
     pkDot();
   } catch (e) { console.error(e); }
@@ -31366,7 +31530,8 @@ PK.timer = setInterval(pkTick, 1000);
 document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.closest && t.closest("#packs, #pk-stage, .pk-fshow")) t.classList.add("pk-broken"); }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.tab === "packs" && API.user && Date.now() - PK.at > 60000 && !PK.stage) pkLoad(); });
 // for the tests
-window.__fgiPacks = {dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst} : null, draft: PK.draft, board: PK.board}),
+window.__fgiPacks = {view: () => PK.cv ? Object.assign({}, PK.cv, {from: undefined}) : null, chance: (id) => PK.cfg.packs.map((p) => [p.id, pkChance(id, p)]), score: (id, n) => pkScore(id, n),
+  dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst} : null, draft: PK.draft, board: PK.board}),
   load: () => pkLoad()};
 // Where the page is scrolled when it opens (0.23.1):
 // - While the page builds itself, the browser's scroll anchoring followed the footer down as the views filled in, so a

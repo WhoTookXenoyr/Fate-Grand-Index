@@ -169,9 +169,10 @@ const CHANGES = [
     "Opening one is a little ceremony: tear the pack, then turn the cards over one at a time (or all at once). An Epic or Legendary card dims the room with light pouring from behind it, and a Legendary rises to the front. With reduced motion on, they just appear.",
     "Every card has a tier, Common to Legendary, with its chances shown on the pack. The last card of a servant pack is Rare or better, and after 29 packs without a Legendary the 30th has one.",
     "<b>Banners:</b> some packs feature a few cards, with their own chances on the pack and a countdown to when the banner opens or ends.",
-    "<b>Rewards:</b> finish every servant of a class in a tier (all the Legendary Sabers, say), or reach so many different cards, and take the packs it brings. Taking today's packs 7 days in a row brings 3 more.",
+    "<b>Rewards:</b> three daily missions (open 3 packs, turn up an Epic or better, add a new card) for a pack each. Finish every servant of a class in a tier (all the Legendary Sabers, say), or reach so many different cards, and take the packs it brings. Taking today's packs 7 days in a row brings 3 more.",
     "<b>Sound</b>, if you want it: soft sounds for tearing, turning and the big pulls. It's off until you turn it on.",
-    "<b>Album:</b> every servant and Craft Essence, yours in colour with how many you have. Extras break into <b>Spirit Origin Fragments</b>, which craft the card you're missing. Craft Essences are worth a quarter of a servant.",
+    "A dot on the Packs tab says something's waiting: today's packs, a full timer, a reward, a mission or a gift. It goes once you look.",
+    "<b>Album:</b> every servant and Craft Essence, yours in colour with how many you have. A servant's copies raise its NP, up to NP5, and the ones past that break into <b>Spirit Origin Fragments</b> (a Craft Essence's after its first), which craft the card you're missing. Craft Essences are worth a quarter of a servant.",
     "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who has the biggest album. Your Legendary pulls show up in their feed if you share activity.",
     "Pick how cards look: F/GI's Saint Graph frames or trading cards. The server draws every card, so the chances are the same for everyone. Noyr sets the tiers, the chances, the pack types and the timer, so these numbers may change."
   ]},

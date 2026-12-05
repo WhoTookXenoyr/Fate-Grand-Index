@@ -127,6 +127,7 @@ img.pk-broken { visibility: hidden; }
 .pk-cap b { font: 700 calc(var(--cw) * .07)/1.15 var(--f-display); }
 .pk-new, .pk-pity { position: absolute; top: -8px; z-index: 6; padding: 2px 9px; border-radius: 999px; font: 800 12px/1.4 var(--f-body); font-style: normal; box-shadow: 0 4px 10px -4px rgba(0,0,0,.6); }
 .pk-new { right: -6px; background: #ff4f6d; color: #fff; }
+.pk-new.np { background: #2f6fe0; }
 .pk-pity { left: -6px; background: #fff; color: #222; }
 .pk-feat { position: absolute; top: -8px; left: 50%; z-index: 6; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: var(--tc, #f2c14e); color: #17130a; font: 800 11.5px/1.4 var(--f-body); font-style: normal; white-space: nowrap; box-shadow: 0 4px 10px -4px rgba(0,0,0,.6); }
 /* the top tiers' light behind a card */
@@ -348,3 +349,14 @@ html.pk-staged #toast { z-index: 90; }
 .pk-rw-go:hover { background: var(--sunken); }
 .pk-rw-go small { margin-left: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .pk-set li { grid-template-columns: 1fr auto; } .pk-set li .pk-rw-bar { grid-column: 1 / -1; grid-row: 2; } }
+.pk-mis { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 760px; }
+.pk-mis li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 200px) auto; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.pk-mis li.ready { border-color: var(--gold); }
+.pk-mis li.got { opacity: .7; }
+.pk-mis-t { font-weight: 600; font-size: 14px; }
+.pk-mis-t small { margin-left: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pk-rw-s h3 small b { font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .pk-mis li { grid-template-columns: 1fr auto; } .pk-mis li .pk-rw-bar { grid-column: 1 / -1; grid-row: 2; } }
+/* the dot on the Packs tab: something's waiting */
+.pk-tdot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--buster, #c8354b); box-shadow: 0 0 0 2px var(--panel); vertical-align: middle; flex: none; }
+.pk-tdot[hidden] { display: none; }

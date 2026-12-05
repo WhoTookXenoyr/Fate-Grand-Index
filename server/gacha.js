@@ -16,7 +16,10 @@
      whatever the pack keeps to. `from` and `to` are when it can be opened (0: no limit).
    - Rewards (Noyr: class sets, milestones, a daily streak), each taken once (the keys in `got`): every servant of a
      class in a tier ("s:<class>:<tier>", packs and Fragments by tier), so many different cards ("m:<count>"), and every
-     `streak.days`th day in a row of taking today's packs brings `streak.packs` more.
+     `streak.days`th day in a row of taking today's packs brings `streak.packs` more. Daily missions (Noyr: "Three a
+     day"): the owner's list (`missions`: open packs, cards of a tier or better, new cards, break, craft, trade), counted
+     from 00:00 UTC in `mis`, each taken once a day ("d:<id>").
+   - NP levels (Noyr: "NP levels first"): a servant's copies up to `np` (5) are its NP; only the ones past it break.
    - Cards beyond the first of each break into the owner's currency, which crafts the card you pick. Craft Essences are
      worth `ce.worth`% of a servant of the same tier, both ways (Noyr: "Craft Essences are worth much less").
    - Friends trade: one offers cards for cards; it goes through when the other accepts, if both still have them.
@@ -40,7 +43,9 @@ import {POOL, CE_POOL, CLASSES} from "./gacha_pool.js";
 const HOUR = 3600000, DAY = 86400000;
 export const CE = 100000;
 export const OPENS_PER_HOUR = 600, CHANGES_PER_HOUR = 300, OFFERS_PER_HOUR = 40, OPEN_TRADES = 10, CFG_SAVES = 60;
-const MAX_AT_ONCE = 10, TRADE_LINES = 10, TRADE_DAYS = 7, KEEP_CLOSED_DAYS = 30, SHOWCASE = 3, MAX_PACKS = 100, MAX_FEAT = 12, MAX_MILES = 20;
+const MAX_AT_ONCE = 10, TRADE_LINES = 10, TRADE_DAYS = 7, KEEP_CLOSED_DAYS = 30, SHOWCASE = 3, MAX_PACKS = 100, MAX_FEAT = 12, MAX_MILES = 20, MAX_MISSIONS = 6;
+// what a daily mission can ask for: packs opened, cards of a tier or better, new cards, cards broken, crafted, trades done
+export const MIS_KINDS = ["open", "tier", "new", "break", "craft", "trade"];
 const ROW = 48; // what a card counts for in the site's ceiling (space.js kept)
 const SV_BY = new Map(POOL.map((p) => [p[0], p])), CE_BY = new Map(CE_POOL.map((p) => [p[0], p]));
 const CE_KINDS = ["N", "E", "R", "B", "V", "C", "X", "M", "U"];
@@ -77,7 +82,11 @@ export const DEFAULT_CFG = {
   // rewards: every servant of a class in a tier (packs and Fragments by tier), so many different cards, a daily streak
   sets: {packs: {t1: 1, t2: 1, t3: 2, t4: 3, t5: 5}, dust: {}},
   miles: [[25, 2, 0], [50, 3, 0], [100, 5, 0], [200, 8, 0], [300, 10, 0], [500, 15, 0], [750, 20, 0], [1000, 30, 0]],
-  streak: {days: 7, packs: 3}
+  streak: {days: 7, packs: 3},
+  // three a day (Noyr), from 00:00 UTC
+  missions: [{id: "open3", kind: "open", n: 3, tier: "", packs: 1, dust: 0}, {id: "epic", kind: "tier", n: 1, tier: "t4", packs: 1, dust: 0}, {id: "new1", kind: "new", n: 1, tier: "", packs: 1, dust: 0}],
+  // a servant's copies up to this raise its NP (NP1 to NP5); only the ones past it break (1: every copy past the first)
+  np: 5
 };
 const isId = (s) => typeof s === "string" && /^[a-z0-9_-]{1,12}$/.test(s);
 const isColor = (s) => typeof s === "string" && (/^#[0-9a-f]{6}$/i.test(s) || s === "rainbow");
@@ -158,6 +167,15 @@ export function cfgClean(raw) {
     .filter((m) => m[0] > 0 && (m[1] > 0 || m[2] > 0) && !at.has(m[0]) && at.add(m[0])).sort((a, b) => a[0] - b[0]);
   const sk = raw.streak || DEFAULT_CFG.streak;
   c.streak = {days: int(sk.days, 0, 30, 0), packs: int(sk.packs, 0, 20, 0)};
+  const ms = Array.isArray(raw.missions) ? raw.missions : DEFAULT_CFG.missions, mids = new Set();
+  if (ms.length > MAX_MISSIONS) bad("Have up to " + MAX_MISSIONS + " daily missions.");
+  c.missions = ms.map((m, i) => {
+    if (!m || !isId(m.id) || mids.has(m.id)) bad("Mission " + (i + 1) + " needs an id of its own.");
+    if (!MIS_KINDS.includes(m.kind)) bad("Mission " + (i + 1) + ": pick what it asks for.");
+    mids.add(m.id);
+    return {id: m.id, kind: m.kind, n: int(m.n, 1, 100, 1), tier: m.kind === "tier" ? (ids.has(m.tier) ? m.tier : c.tiers[c.tiers.length - 1].id) : "", packs: int(m.packs, 0, 20, 1), dust: int(m.dust, 0, 100000, 0)};
+  });
+  c.np = int(raw.np, 1, 5, 5);
   // every pack type must be able to give something
   for (const p of c.packs) if (p.on && !kinds(c, p).length) bad(p.name + " can't give anything: its cards are all in tiers with no chance, or left out.");
   return c;
@@ -186,6 +204,8 @@ export function tierOf(cfg, id) {
   const a = cfg.assign[p[0]]; return a !== undefined ? a : cfg.byRarity[String(Math.min(5, Math.max(0, p[1])))];
 }
 const worth = (cfg, id, v) => (isCe(id) ? (v > 0 ? Math.max(1, Math.round(v * cfg.ce.worth / 100)) : 0) : v);
+// the copies of a card that stay: a servant's NP levels, a Craft Essence's first
+export const keepOf = (cfg, id) => (isCe(id) ? 1 : cfg.np);
 export const breakValue = (cfg, id) => worth(cfg, id, cfg.dust.get[tierOf(cfg, id)] || 0);
 export const craftCost = (cfg, id) => worth(cfg, id, cfg.dust.cost[tierOf(cfg, id)] || 0);
 // a pack type's cards by tier, for servants (ce false) or Craft Essences (ce true)
@@ -280,6 +300,26 @@ export function streakAfter(cfg, g, t) {
   const n = g.daily === today(t) - 1 ? (g.streak || 0) + 1 : 1;
   return {streak: n, bonus: cfg.streak.days > 0 && n % cfg.streak.days === 0 ? cfg.streak.packs : 0};
 }
+// today's mission counts: {d: day, c: {open, new, break, craft, trade, t: {tier: cards}}, got: [missions taken today]}
+const ZERO = () => ({open: 0, new: 0, break: 0, craft: 0, trade: 0, t: {}});
+function misOf(g, t) {
+  const m = parse(g.mis, null);
+  return m && m.d === today(t) ? {d: m.d, c: Object.assign(ZERO(), m.c), got: Array.isArray(m.got) ? m.got : []} : {d: today(t), c: ZERO(), got: []};
+}
+export function misBump(g, t, ev) {
+  const m = misOf(g, t);
+  for (const k of ["open", "new", "break", "craft", "trade"]) if (ev[k]) m.c[k] += ev[k];
+  for (const x of ev.t || []) m.c.t[x] = (m.c.t[x] || 0) + 1;
+  return JSON.stringify(m);
+}
+// today's missions: [key, have, need, packs, Fragments, taken]
+export function missionsOf(cfg, g, t) {
+  const m = misOf(g, t);
+  return cfg.missions.map((x) => {
+    const have = x.kind === "tier" ? Object.entries(m.c.t).reduce((a, [tid, n]) => a + (ixOf(cfg, tid) >= 0 && atLeast(cfg, tid, x.tier) ? n : 0), 0) : m.c[x.kind] || 0;
+    return ["d:" + x.id, Math.min(have, x.n), x.n, x.packs, x.dust, m.got.includes(x.id)];
+  });
+}
 // the class sets (every servant of a class in a tier), worked out once for a config
 const SETS = new WeakMap();
 function setsOf(cfg) {
@@ -309,10 +349,10 @@ export function settle(cfg, g, t) {
   return {packs: packs, tick: tick, next: packs >= cap ? null : tick + per};
 }
 // the player's row, or how it would start (nothing is written until they do something)
-const fresh = (cfg, id, t) => ({id: id, packs: cfg.start, tick: t, daily: 0, gift: "", dust: 0, opened: 0, dry: 0, score: "{}", show: "[]", streak: 0, got: "[]", ver: "", fresh: true});
+const fresh = (cfg, id, t) => ({id: id, packs: cfg.start, tick: t, daily: 0, gift: "", dust: 0, opened: 0, dry: 0, score: "{}", show: "[]", streak: 0, got: "[]", mis: "{}", ver: "", fresh: true});
 async function mine(env, cfg, id) { return (await env.DB.prepare("SELECT * FROM gacha_users WHERE id = ?").bind(id).first()) || fresh(cfg, id, now()); }
 // one batch: the row moves from the version read to a new one, and every other statement acts only if that happened
-const COLS = ["packs", "tick", "daily", "gift", "dust", "opened", "dry", "score", "show", "streak", "got"];
+const COLS = ["packs", "tick", "daily", "gift", "dust", "opened", "dry", "score", "show", "streak", "got", "mis"];
 function lock(env, g, sets) {
   const v = randomId(12);
   if (g.fresh) {
@@ -363,7 +403,7 @@ function stateOf(cfg, g, t, have) {
     streak: streak, streakBonus: cfg.daily > 0 && g.daily < today(t) ? streakAfter(cfg, g, t).bonus : 0,
     gift: cfg.gift.id && cfg.gift.packs > 0 && g.gift !== cfg.gift.id ? {packs: cfg.gift.packs, note: cfg.gift.note} : null,
     dust: g.dust, opened: g.opened, dry: g.dry || 0, show: parse(g.show, []), got: got,
-    rewards: have ? rewardsOf(cfg, have) : undefined, cards: have ? [...have].filter((c) => c[1] > 0) : undefined};
+    rewards: have ? rewardsOf(cfg, have) : undefined, missions: missionsOf(cfg, g, t), cards: have ? [...have].filter((c) => c[1] > 0) : undefined};
 }
 
 /* ---------- routes ---------- */
@@ -389,9 +429,16 @@ export async function open(ctx) {
   const g = await mine(env, cfg, u.id), s = settle(cfg, g, t), cost = pk.cost * n;
   if (s.packs < cost) fail(409, "no_packs", s.packs ? "You have " + s.packs + " pack" + (s.packs === 1 ? "" : "s") + ", and that takes " + cost + "." : "No packs yet. The next one comes with the timer.");
   const d = draw(cfg, pk, n, g.dry || 0), have = await haveOf(env, u.id), count = new Map();
-  d.cards.forEach((c) => { c.isNew = !have.has(c.no) && !count.has(c.no); count.set(c.no, (count.get(c.no) || 0) + 1); });
+  // new to the album, or (a servant) the copy that raises its NP
+  d.cards.forEach((c) => {
+    const before = (have.get(c.no) || 0) + (count.get(c.no) || 0);
+    c.isNew = before === 0;
+    if (!isCe(c.no) && before >= 1 && before < cfg.np) c.np = before + 1;
+    count.set(c.no, (count.get(c.no) || 0) + 1);
+  });
   await room(env, d.cards.filter((c) => c.isNew).length * ROW + (g.fresh ? 64 : 0));
-  const after = plus(have, [...count], 1), sets = {packs: s.packs - cost, tick: s.tick, opened: g.opened + n, dry: d.dry, score: scoreOf(cfg, after)};
+  const after = plus(have, [...count], 1), sets = {packs: s.packs - cost, tick: s.tick, opened: g.opened + n, dry: d.dry, score: scoreOf(cfg, after),
+    mis: misBump(g, t, {open: n, new: d.cards.filter((c) => c.isNew).length, t: d.cards.map((c) => c.t)})};
   const L = lock(env, g, sets), st = [L.st].concat([...count].map(([no, k]) => gain(env, u.id, L.v, no, k, t)));
   // friends hear about a servant from the top tier (with activity on; each servant once a day, three at most a time)
   const top = cfg.tiers[cfg.tiers.length - 1].id, news = [...new Set(d.cards.filter((c) => !isCe(c.no) && c.t === top).map((c) => c.no))].slice(0, 3);
@@ -436,12 +483,16 @@ export async function reward(ctx) {
   const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 1000);
   await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
   const cfg = await getCfg(env), t = now(), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id), got = parse(g.got, []);
-  const done = new Set(got), ready = rewardsOf(cfg, have).filter((r) => r[1] >= r[2] && !done.has(r[0]) && (b.all || r[0] === b.key));
+  const done = new Set(got), want = (r) => b.all || r[0] === b.key;
+  const kept = rewardsOf(cfg, have).filter((r) => r[1] >= r[2] && !done.has(r[0]) && want(r));
+  // (today's missions: taken once a day, kept with the day's counts)
+  const day = missionsOf(cfg, g, t).filter((r) => r[1] >= r[2] && !r[5] && want(r)), ready = kept.concat(day);
   if (!ready.length) fail(409, "nothing", b.all ? "Nothing to claim yet." : "That reward isn't finished, or it's already yours.");
   const s = settle(cfg, g, t), packs = ready.reduce((a, r) => a + r[3], 0), dust = ready.reduce((a, r) => a + r[4], 0);
-  const keys = got.concat(ready.map((r) => r[0]));
+  const keys = got.concat(kept.map((r) => r[0]));
   const sets = {tick: s.tick, packs: Math.min(MAX_PACKS, s.packs + packs), dust: g.dust + dust, got: JSON.stringify(keys)};
-  await room(env, ready.reduce((a, r) => a + r[0].length + 3, 0) + (g.fresh ? 64 : 0));
+  if (day.length) { const m = misOf(g, t); m.got = m.got.concat(day.map((r) => r[0].slice(2))); sets.mis = JSON.stringify(m); }
+  await room(env, kept.reduce((a, r) => a + r[0].length + 3, 0) + (g.fresh ? 64 : 0));
   await commit(env, [lock(env, g, sets).st]);
   return json({got: ready.map((r) => r[0]), packs: packs, dust: dust, me: stateOf(cfg, Object.assign({}, g, sets), t, have)});
 }
@@ -451,13 +502,13 @@ export async function breakCards(ctx) {
   const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 40000);
   await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
   const cfg = await getCfg(env), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id);
-  const ask = b.extras ? [...have].filter(([id]) => b.ce == null || isCe(id) === !!b.ce).map(([id, n]) => [id, n - 1])
+  const ask = b.extras ? [...have].filter(([id]) => b.ce == null || isCe(id) === !!b.ce).map(([id, n]) => [id, n - keepOf(cfg, id)])
     : (Array.isArray(b.cards) ? b.cards : []).slice(0, 4000).map((x) => [Number(x && x[0]), int(x && x[1], 0, 100000, 0)]);
   const go = new Map();
-  for (const [id, k] of ask) { const n = have.get(id) || 0, can = Math.min(k, n - 1 - (go.get(id) || 0)); if (can > 0 && breakValue(cfg, id) > 0) go.set(id, (go.get(id) || 0) + can); }
-  if (!go.size) fail(409, "nothing", "There's nothing to break: a card's first copy stays in your album.");
-  let dust = 0; for (const [id, k] of go) dust += k * breakValue(cfg, id);
-  const after = plus(have, [...go], -1), sets = {dust: g.dust + dust, score: scoreOf(cfg, after)};
+  for (const [id, k] of ask) { const n = have.get(id) || 0, can = Math.min(k, n - keepOf(cfg, id) - (go.get(id) || 0)); if (can > 0 && breakValue(cfg, id) > 0) go.set(id, (go.get(id) || 0) + can); }
+  if (!go.size) fail(409, "nothing", "There's nothing to break: " + (cfg.np > 1 ? "a servant's first " + cfg.np + " copies are its NP levels, and a Craft Essence's first copy stays." : "a card's first copy stays in your album."));
+  let dust = 0, k = 0; for (const [id, x] of go) { dust += x * breakValue(cfg, id); k += x; }
+  const after = plus(have, [...go], -1), sets = {dust: g.dust + dust, score: scoreOf(cfg, after), mis: misBump(g, now(), {break: k})};
   const L = lock(env, g, sets);
   await commit(env, [L.st].concat([...go].map(([id, k]) => lose(env, u.id, L.v, id, k))));
   return json({dust: dust, broke: [...go], me: stateOf(cfg, Object.assign({}, g, sets), now(), after)});
@@ -474,9 +525,10 @@ export async function craft(ctx) {
   if (g.dust < cost) fail(409, "no_dust", "That takes " + cost + " " + cfg.dust.name + ". You have " + g.dust + ".");
   const have = await haveOf(env, u.id), had = (have.get(id) || 0) > 0, after = plus(have, [[id, 1]], 1);
   await room(env, had ? 0 : ROW);
-  const sets = {dust: g.dust - cost, score: scoreOf(cfg, after)}, L = lock(env, g, sets);
+  const sets = {dust: g.dust - cost, score: scoreOf(cfg, after), mis: misBump(g, now(), {craft: 1})}, L = lock(env, g, sets);
   await commit(env, [L.st, gain(env, u.id, L.v, id, 1, now())]);
-  return json({card: {no: id, t: tr, isNew: !had}, me: stateOf(cfg, Object.assign({}, g, sets), now(), after)});
+  const n = after.get(id) || 0;
+  return json({card: Object.assign({no: id, t: tr, isNew: !had}, !isCe(id) && had && n <= cfg.np ? {np: n} : {}), me: stateOf(cfg, Object.assign({}, g, sets), now(), after)});
 }
 
 // POST /api/gacha/show {cards: [id...]}: up to three of your cards for friends to see
@@ -580,7 +632,8 @@ export async function answer(ctx, id, act) {
   const newRows = give.filter(([no]) => !hb.has(no)).length + want.filter(([no]) => !ha.has(no)).length;
   await room(env, newRows * ROW + (ga.fresh ? 64 : 0) + (gb.fresh ? 64 : 0));
   const aAfter = plus(plus(ha, give, -1), want, 1), bAfter = plus(plus(hb, want, -1), give, 1);
-  const LA = lock(env, ga, {score: scoreOf(cfg, aAfter)}), LB = lock(env, gb, {score: scoreOf(cfg, bAfter)});
+  const sa = {score: scoreOf(cfg, aAfter), mis: misBump(ga, t, {trade: 1})}, sb = {score: scoreOf(cfg, bAfter), mis: misBump(gb, t, {trade: 1})};
+  const LA = lock(env, ga, sa), LB = lock(env, gb, sb);
   // (every move needs both sides' new versions: if either changed in the meantime, nothing moves)
   const both = locked(r.a, LA.v) + " AND " + locked(r.b, LB.v);
   const st = [LA.st, LB.st, env.DB.prepare("UPDATE gacha_trades SET state = 'done', done = ?2 WHERE id = ?1 AND state = 'open' AND " + both).bind(id, t)];
@@ -588,7 +641,7 @@ export async function answer(ctx, id, act) {
   want.forEach(([no, k]) => st.push(lose(env, r.b, LB.v, no, k, locked(r.a, LA.v)), gain(env, r.a, LA.v, no, k, t, locked(r.b, LB.v))));
   const res = await commit(env, st);
   if (!res[1].meta || res[1].meta.changes !== 1 || !res[2].meta || res[2].meta.changes !== 1) fail(409, "changed", "Something changed at the same moment. Try again.");
-  return json({ok: true, me: stateOf(cfg, gb, t, bAfter)});
+  return json({ok: true, me: stateOf(cfg, Object.assign({}, gb, sb), t, bAfter)});
 }
 
 /* ---------- the owner ---------- */

@@ -12,7 +12,9 @@ import os
 # - banners: a featured card comes its share of the time its tier is drawn, even from a pack that keeps to other
 #   classes; the chances shown for it; its dates (not open yet, open, ended); the config's checks on them;
 # - rewards: class sets (every servant of a class in a tier) and milestones of different cards, with how far along;
-#   the daily streak (days in a row; the bonus on every 7th; a missed day starts again).
+#   the daily streak (days in a row; the bonus on every 7th; a missed day starts again);
+# - NP levels: a servant's first 5 copies stay (NP1 to NP5), a Craft Essence's first; daily missions: counted from
+#   00:00 UTC, a tier mission counting that tier and better, the next day starting again, the config's checks.
 # And the page: the file version (no server) has no Packs tab. The hosted parts are tests/api/test_hosted_packs.py.
 import sys, json, shutil, subprocess, tempfile
 from playwright.sync_api import sync_playwright
@@ -102,6 +104,18 @@ out.setTiers = [...new Set(g.rewardsOf(s0, new Map()).filter((r) => r[0].startsW
 const D = 86400000, day = 20000;
 out.sk = [g.streakAfter(cfg, {daily: day - 1, streak: 3}, day * D + 5), g.streakAfter(cfg, {daily: day - 1, streak: 6}, day * D + 5), g.streakAfter(cfg, {daily: day - 2, streak: 6}, day * D + 5),
   g.streakAfter(cfg, {daily: 0, streak: 0}, day * D + 5), g.streakAfter(cfg, {daily: day - 1, streak: 13}, day * D + 5)];
+// NP levels
+out.keep = [g.keepOf(cfg, 2), g.keepOf(cfg, g.CE + 48), g.cfgClean(Object.assign(C(g.DEFAULT_CFG), {np: 9})).np, g.cfgClean(Object.assign(C(g.DEFAULT_CFG), {np: 0})).np];
+// missions
+out.misDefault = cfg.missions.map((m) => [m.id, m.kind, m.n, m.tier]);
+let row = {mis: "{}"};
+row.mis = g.misBump(row, day * D + 5, {open: 2, new: 1, t: ["t1", "t3", "t5"]});
+row.mis = g.misBump(row, day * D + 9, {open: 1, t: ["t4"]});
+out.mis = g.missionsOf(cfg, row, day * D + 10);
+out.misNext = g.missionsOf(cfg, row, (day + 1) * D + 1);
+out.misBad = [refuse((c) => { c.missions = [{id: "a", kind: "dance", n: 1}]; return c; }), refuse((c) => { c.missions = [{id: "a", kind: "open"}, {id: "a", kind: "new"}]; return c; }),
+  refuse((c) => { c.missions = Array.from({length: 7}, (_, i) => ({id: "m" + i, kind: "open"})); return c; })];
+const tm = C(g.DEFAULT_CFG); tm.missions = [{id: "x", kind: "tier", n: 2, tier: "nope", packs: 99}]; out.misClean = g.cfgClean(tm).missions;
 console.log(JSON.stringify(out));
 """
 tmp = tempfile.mkdtemp(prefix="fgi-gacha-")
@@ -173,20 +187,27 @@ if o:
     check(f"the 7th day in a row brings 3 more ({sk[1]})", sk[1] == {"streak": 7, "bonus": 3})
     check(f"a missed day starts again at 1 ({sk[2]}, {sk[3]})", sk[2] == {"streak": 1, "bonus": 0} and sk[3] == {"streak": 1, "bonus": 0})
     check(f"and the 14th brings them again ({sk[4]})", sk[4] == {"streak": 14, "bonus": 3})
+    check(f"NP levels: a servant's first 5 copies stay, a Craft Essence's first; NP is 1 to 5 ({o['keep']})", o["keep"] == [5, 1, 5, 1])
+    check(f"three daily missions: open 3 packs, an Epic or better, a new card ({o['misDefault']})", o["misDefault"] == [["open3", "open", 3, ""], ["epic", "tier", 1, "t4"], ["new1", "new", 1, ""]])
+    check(f"today's counts: 3 packs opened, Epic or better twice (a Legendary and an Epic), 1 new; none taken ({o['mis']})",
+          o["mis"] == [["d:open3", 3, 3, 1, 0, False], ["d:epic", 1, 1, 1, 0, False], ["d:new1", 1, 1, 1, 0, False]])
+    check(f"the next day starts again ({o['misNext']})", all(r[1] == 0 and not r[5] for r in o["misNext"]))
+    check(f"a mission that asks for nothing known, two with one id, or seven, are refused ({[x[:40] for x in o['misBad']]})", all(len(x) > 10 for x in o["misBad"]))
+    check(f"a tier mission with an unknown tier asks for the top one; prizes are capped ({o['misClean']})", o["misClean"] == [{"id": "x", "kind": "tier", "n": 2, "tier": "t5", "packs": 20, "dust": 0}])
 
-# ---------- the database: steps 3 and 4 on SQLite (which D1 is) ----------
+# ---------- the database: steps 3, 4 and 5 on SQLite (which D1 is) ----------
 import re, sqlite3
 sch = open(os.path.join(ROOT, "server", "schema.js"), encoding="utf-8").read()
 block = lambda name: re.findall(r"`([^`]*)`", re.search(r"const %s = \[(.*?)\n\];" % name, sch, re.S).group(1))
 db = sqlite3.connect(":memory:")
 for v in ("V1", "V2", "V3"): [db.execute(q) for q in block(v)]
 db.execute("INSERT INTO gacha_users (id, packs, tick, ver) VALUES ('a', 5, 0, 'x')")
-for q in block("V4"): db.execute(q)
-row = db.execute("SELECT streak, got FROM gacha_users WHERE id = 'a'").fetchone()
-check(f"step 4 adds the streak and the rewards taken to players step 3 already had ({row})", row == (0, "[]"))
+for v in ("V4", "V5"): [db.execute(q) for q in block(v)]
+row = db.execute("SELECT streak, got, mis FROM gacha_users WHERE id = 'a'").fetchone()
+check(f"steps 4 and 5 add the streak, the rewards taken and today's missions to players step 3 already had ({row})", row == (0, "[]", "{}"))
 gs = open(os.path.join(ROOT, "server", "gacha.js"), encoding="utf-8").read()
 cols = json.loads(re.search(r"const COLS = (\[.*?\]);", gs).group(1))
-db.execute("INSERT INTO gacha_users (id, %s, ver) VALUES ('b', %s, 'v')" % (", ".join(cols), ", ".join("?" * len(cols))), [1, 0, 0, "", 0, 0, 0, "{}", "[]", 0, "[]"])
+db.execute("INSERT INTO gacha_users (id, %s, ver) VALUES ('b', %s, 'v')" % (", ".join(cols), ", ".join("?" * len(cols))), [1, 0, 0, "", 0, 0, 0, "{}", "[]", 0, "[]", "{}"])
 check(f"a new player's row has every column the server writes ({cols})", db.execute("SELECT COUNT(*) FROM gacha_users").fetchone()[0] == 2)
 try: db.execute("UPDATE gacha_users SET packs = -1 WHERE id = 'a'"); neg = False
 except sqlite3.IntegrityError: neg = True

@@ -5,7 +5,8 @@
    top pulls and a showcase (on Packs and the Friends page), Craft Essences too (their own pack, and a small chance in a
    servant pack; "worth much less"), a friends board, a full-screen moment for the top tier, "Spirit Origin Fragments".
    Then: banners (featured cards and dates for a pack type, with a countdown), rewards (class sets, milestones of
-   different cards, a daily streak), and soft sounds, off until you turn them on.
+   different cards, a daily streak), soft sounds, off until you turn them on, NP levels from duplicate servants (NP1 to
+   NP5 before anything breaks), and three daily missions.
 
    A card game on the hosted site, for signed-in Masters (server/gacha.js has the rules; the server draws every card).
    The roster isn't touched: the cards live on the server, in tables of their own. A Craft Essence's card id is
@@ -14,8 +15,9 @@
      Fragments, the pity count, and each pack type (its cover, its chances). Opening plays in #pk-stage: the pack, a
      tear, the cards face down, each turned over (tap, or Turn them all), the top tier with the screen dimmed and light
      pouring from behind it, then what you got.
-   - Rewards: every servant of a class in a tier (a class set), so many different cards (milestones), each taken once
-     for packs and Fragments; the daily streak is in the head (every `days`th day in a row brings bonus packs).
+   - Rewards: today's missions (from 00:00 UTC), every servant of a class in a tier (a class set), so many different
+     cards (milestones), each taken once (a mission once a day) for packs and Fragments; the daily streak is in the head
+     (every `days`th day in a row brings bonus packs).
    - Album: servants or Craft Essences; yours in colour with how many, the rest dimmed; by tier, class, what you have,
      name. A card's panel breaks extras, crafts one, puts it in your showcase, or starts a trade.
    - Friends: you and your friends who play: album sizes, top-tier cards, packs opened, showcases; a trade from there.
@@ -30,7 +32,7 @@
    Motion: transform and opacity only; none with reduced motion. */
 const PK = {loaded: false, busy: false, err: "", cfg: null, me: null, owner: false, feed: false, at: 0, view: "open", odds: null,
   f: {kind: "sv", tier: "", cls: "", have: "all", q: ""}, sel: null, trades: null, tNew: null, board: null, boardAt: 0,
-  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null, skew: 0, winKey: ""};
+  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null, skew: 0, winKey: "", ticks: 0};
 const PK_CE = 100000, PK_JP_IMG = "https://static.atlasacademy.io/JP/", PK_LOOK_KEY = "spirit-origin-list:v1:packs-look";
 const PK_KIND_N = {N: "Summon", E: "Event summon", R: "Event reward", B: "Bond", V: "Valentine", C: "Campaign", X: "EXP", M: "Mana Prism shop", U: "Other"};
 const pkNum = (n) => Number(n || 0).toLocaleString("en-US");
@@ -66,6 +68,9 @@ let pkListMap = null, pkListOf = null;
 const pkList = () => (PK.cfg ? PK.cfg.list : []);
 function pkTierOfNo(id) { if (pkListOf !== PK.cfg) { pkListMap = new Map(pkList()); pkListOf = PK.cfg; } return pkListMap.get(id) || ""; }
 const pkHave = () => new Map(PK.me && PK.me.cards ? PK.me.cards : []);
+// the copies that stay: a servant's NP levels (cfg.np), a Craft Essence's first; a servant's NP from its copies
+const pkKeep = (id) => (pkIsCe(id) ? 1 : (PK.cfg && PK.cfg.np) || 1);
+const pkNp = (id, n) => (pkIsCe(id) || !n ? 0 : Math.min(n, (PK.cfg && PK.cfg.np) || 1));
 const pkWorth = (id, v) => (pkIsCe(id) ? (v > 0 ? Math.max(1, Math.round(v * PK.cfg.ce.worth / 100)) : 0) : v);
 const pkBreakVal = (id) => pkWorth(id, PK.cfg.dust.get[pkTierOfNo(id)] || 0);
 const pkCraftCost = (id) => pkWorth(id, PK.cfg.dust.cost[pkTierOfNo(id)] || 0);
@@ -77,7 +82,7 @@ if (HOSTED) (function () {
   const nav = document.querySelector("nav.tabs"), sum = document.getElementById("tab-summon");
   const b = document.createElement("button");
   b.className = "tab"; b.setAttribute("role", "tab"); b.id = "tab-packs"; b.dataset.action = "tab"; b.dataset.tab = "packs"; b.setAttribute("aria-selected", "false"); b.hidden = true;
-  b.innerHTML = `<i class="tab-ic">${uiIcon("packs")}</i><span class="tab-t">Packs</span>`; b.title = "Packs";
+  b.innerHTML = `<i class="tab-ic">${uiIcon("packs")}</i><span class="tab-t">Packs</span><i class="pk-tdot" hidden><span class="sr">: something's waiting</span></i>`; b.title = "Packs";
   if (nav) nav.insertBefore(b, sum && sum.parentNode === nav ? sum.nextSibling : null);
   const sec = document.createElement("section");
   sec.id = "view-packs"; sec.setAttribute("aria-labelledby", "tab-packs"); sec.hidden = true; sec.innerHTML = `<div id="packs" class="pk"></div>`;
@@ -91,13 +96,45 @@ async function pkLoad() {
   PK.busy = true;
   try { const j = await api("GET", "gacha"); PK.cfg = j.cfg; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; if (j.me && j.me.now) PK.skew = j.me.now - Date.now(); }
   catch (e) { PK.err = e.message || "The Packs couldn't load. Try again in a moment."; }
-  PK.busy = false; pkRender();
+  PK.busy = false; pkRender(); pkDot();
 }
 async function pkCall(method, path, data) {
   try { return await api(method, path, data); }
   catch (e) { toast(e.message || "That didn't work. Try again in a moment."); if (e.error === "changed") pkLoad(); return null; }
 }
 const pkSetMe = (me) => { if (me) { PK.me = Object.assign({}, PK.me, me, {trades: PK.me ? PK.me.trades : me.trades}); PK.at = Date.now(); if (me.now) PK.skew = me.now - Date.now(); } };
+
+/* ---------- the dot on the Packs tab (Noyr: "A dot on the Packs tab"): something's waiting, until you look ----------
+   From what the server last said (kept in this browser, so it works on other pages without asking the server): a new
+   day's packs not taken, the timer full again, a reward or mission ready, a gift. Each is a key; looking at Packs marks
+   the keys seen, and the dot comes back for a new one. */
+const PK_LAST_KEY = "spirit-origin-list:v1:packs-last", PK_SEEN_KEY = "spirit-origin-list:v1:packs-seen";
+const pkLs = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+function pkRemember() {
+  const m = PK.me, c = PK.cfg; if (!m || !c || !API.user) return;
+  pkLs(PK_LAST_KEY, {u: API.user.id, daily: c.daily, taken: m.daily ? -1 : Math.floor((m.dayEnds - 1) / 86400000), packs: m.packs, cap: m.cap, next: m.next, hours: c.timer.hours, opened: m.opened,
+    ready: pkReady().map((r) => r[0].startsWith("d:") ? r[0] + "@" + Math.floor((m.dayEnds - 1) / 86400000) : r[0]), gift: m.gift ? PK.cfg.gift.id : ""});
+}
+function pkWaitingKeys() {
+  const l = pkLs(PK_LAST_KEY); if (!API.user) return [];
+  // (never opened here: the new player's packs are waiting)
+  if (!l || l.u !== API.user.id) return ["new"];
+  const now = Date.now(), day = Math.floor(now / 86400000), k = [];
+  if (l.daily > 0 && l.taken !== day) k.push("day" + day);
+  // (full: when the timer has caught up with the cap since; the same until packs are opened again)
+  const full = l.packs >= l.cap || (l.next && now >= l.next + (l.cap - l.packs - 1) * l.hours * 3600000);
+  if (full) k.push("full" + l.opened);
+  // (a mission from an earlier day isn't waiting any more)
+  (l.ready || []).forEach((r) => { if (!/@\d+$/.test(r) || r.endsWith("@" + day)) k.push(r); });
+  if (l.gift) k.push("gift" + l.gift);
+  return k;
+}
+function pkDot() {
+  const d = document.querySelector("#tab-packs .pk-tdot"); if (!d) return;
+  if (S.tab === "packs" && PK.me) { pkRemember(); pkLs(PK_SEEN_KEY, pkWaitingKeys()); d.hidden = true; return; }
+  const seen = new Set(pkLs(PK_SEEN_KEY) || []);
+  d.hidden = !API.on || !API.user || !pkWaitingKeys().some((x) => !seen.has(x));
+}
 
 /* ---------- the timer: packs keep coming while the page is open ---------- */
 function pkSettle() {
@@ -106,17 +143,20 @@ function pkSettle() {
   while (m.next && Date.now() >= m.next && m.packs < m.cap) { m.packs++; moved = true; m.next = m.packs >= m.cap ? null : m.next + c.timer.hours * 3600000; }
   if (Date.now() >= m.dayEnds) {
     if (c.daily) { if (m.daily) m.streak = 0; m.daily = c.daily; const k = c.streak || {}; m.streakBonus = k.days > 0 && ((m.streak || 0) + 1) % k.days === 0 ? k.packs : 0; }
+    if (m.missions) m.missions = m.missions.map((r) => [r[0], 0, r[2], r[3], r[4], false]);
     m.dayEnds += 86400000; moved = true;
   }
   return moved;
 }
 const pkClock = (ms) => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 function pkTick() {
+  if (++PK.ticks % 60 === 0) pkDot();
   if (S.tab !== "packs" || document.hidden || !PK.me) return;
   if (pkSettle() || PK.winKey !== pkWinKey()) { if (!PK.stage) pkRender(); return; }
   document.querySelectorAll("#packs [data-pk-left]").forEach((el) => { el.textContent = pkLeft(Number(el.dataset.pkLeft) - pkNow()); });
   const n = document.getElementById("pk-next"); if (n && PK.me.next) n.textContent = pkClock(PK.me.next - Date.now());
   const d = document.getElementById("pk-day"); if (d) d.textContent = pkClock(PK.me.dayEnds - Date.now());
+  const md = document.getElementById("pk-mis-day"); if (md) md.textContent = pkClock(PK.me.dayEnds - Date.now());
 }
 
 /* ---------- cards: the two looks ---------- */
@@ -124,7 +164,7 @@ function pkCardHTML(id, t, opts) {
   opts = opts || {};
   const x = pkInfo(id), tier = pkTierBy(t) || {name: "", color: "#888"}, ix = pkTierIx(t), n = pkTiers().length;
   const rank = ix === n - 1 ? " top" : ix === n - 2 && n > 2 ? " hi" : "";
-  const badge = `<span class="pk-tier">${esc(tier.name)}</span>`, isNew = opts.isNew ? `<i class="pk-new">New</i>` : "";
+  const badge = `<span class="pk-tier">${esc(tier.name)}</span>`, isNew = opts.isNew ? `<i class="pk-new">New</i>` : opts.np ? `<i class="pk-new np">NP${opts.np}</i>` : "";
   const pity = (opts.pity ? `<i class="pk-pity">Pity</i>` : "") + (opts.feat ? `<i class="pk-feat">Featured</i>` : "");
   // F/GI's frames (servants and Craft Essences with art): the game's Saint Graph card, with the tier around it
   if (pkLook() === "frame" && x.art && typeof cfFrame === "function") {
@@ -220,7 +260,7 @@ function pkHTML() {
 function pkRender() {
   const box = document.getElementById("packs"); if (!box || S.tab !== "packs") return;
   const a = document.activeElement, keep = a && box.contains(a) ? pkFocusKey(a) : null, y = window.scrollY;
-  box.innerHTML = pkHTML(); PK.winKey = pkWinKey();
+  box.innerHTML = pkHTML(); PK.winKey = pkWinKey(); pkDot();
   if (keep) { const el = box.querySelector(keep); if (el) { el.focus({preventScroll: true}); if (el.tagName === "INPUT" && /^(text|search)$/.test(el.type)) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } } }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
 }
@@ -273,11 +313,17 @@ function pkShelfHTML() {
 }
 
 /* ---------- Rewards: class sets and milestones (the streak is in the head) ---------- */
-const pkReady = () => { const m = PK.me, got = new Set((m && m.got) || []); return ((m && m.rewards) || []).filter((r) => r[1] >= r[2] && !got.has(r[0])); };
+const pkReady = () => { const m = PK.me, got = new Set((m && m.got) || []); return ((m && m.rewards) || []).filter((r) => r[1] >= r[2] && !got.has(r[0])).concat(((m && m.missions) || []).filter((r) => r[1] >= r[2] && !r[5])); };
+// a mission in words
+function pkMisText(x) {
+  const n = x.n, s = (w) => n === 1 ? w : w + "s", t = pkTierBy(x.tier);
+  return x.kind === "open" ? `Open ${n} ${s("pack")}` : x.kind === "tier" ? `Turn up ${n === 1 ? "a" : n} ${t ? esc(t.name) : "top"} ${s("card")} or better` : x.kind === "new" ? `Add ${n === 1 ? "a" : n} new ${s("card")} to your album`
+    : x.kind === "break" ? `Break ${n} ${s("card")} into ${esc(PK.cfg.dust.name)}` : x.kind === "craft" ? `Craft ${n === 1 ? "a" : n} ${s("card")}` : `Make ${n === 1 ? "a" : n} ${s("trade")} with a friend`;
+}
 const PK_CLASS_ORDER = ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker", "Shielder", "Ruler", "Avenger", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender", "Beast", "UnBeast"];
 function pkRewardsHTML() {
   const m = PK.me, c = PK.cfg, rw = m.rewards || [], got = new Set(m.got || []), ready = pkReady();
-  const act = (r) => got.has(r[0]) ? `<span class="pk-rw-got">Taken</span>` : r[1] >= r[2] ? `<button type="button" class="btn primary sm" data-action="pk-reward" data-v="${esc(r[0])}">Take ${esc(pkPrize(r[3], r[4]))}</button>` : `<span class="pk-rw-p">${esc(pkPrize(r[3], r[4]))}</span>`;
+  const act = (r) => got.has(r[0]) || r[5] ? `<span class="pk-rw-got">Taken</span>` : r[1] >= r[2] ? `<button type="button" class="btn primary sm" data-action="pk-reward" data-v="${esc(r[0])}">Take ${esc(pkPrize(r[3], r[4]))}</button>` : `<span class="pk-rw-p">${esc(pkPrize(r[3], r[4]))}</span>`;
   const bar = (r) => `<span class="pk-rw-bar"><i style="--p:${r[2] ? Math.min(1, r[1] / r[2]) : 0}"></i></span>`;
   const h = pkHave(); let n = 0; for (const [id, k] of h) if (k > 0 && pkTierOfNo(id)) n++;
   const miles = rw.filter((r) => r[0].startsWith("m:"));
@@ -291,15 +337,17 @@ function pkRewardsHTML() {
       <ul>${list.map((r) => { const t = pkTierBy(r.t) || {name: r.t}; return `<li class="${got.has(r[0]) ? "got" : r[1] >= r[2] ? "ready" : ""}"${pkTierAttr(t)} style="${pkTierStyle(t)}">
         <button type="button" class="pk-rw-go" data-action="pk-set-go" data-v="${esc(cls)}" data-k="${esc(r.t)}" aria-label="${esc(cls)}, ${esc(t.name)}: ${r[1]} of ${r[2]}. Show them in the album"><i class="pk-dot"></i>${esc(t.name)}<small>${r[1]}/${r[2]}</small></button>${bar(r)}${act(r)}</li>`; }).join("")}</ul></li>`;
   };
-  const sk = c.streak || {};
+  const sk = c.streak || {}, mis = m.missions || [];
+  const misRow = (r) => { const x = c.missions.find((y) => "d:" + y.id === r[0]); return x ? `<li class="${r[5] ? "got" : r[1] >= r[2] ? "ready" : ""}"><span class="pk-mis-t">${pkMisText(x)}<small>${r[1]}/${r[2]}</small></span>${bar(r)}${act(r)}</li>` : ""; };
   return `<div class="pk-rw">
     <div class="pk-rw-top"><p>${ready.length ? `<b>${ready.length} reward${ready.length === 1 ? "" : "s"} ready.</b>` : "Finish a class's servants in a tier, or collect more different cards, and take what it brings here."}${sk.days > 0 && c.daily > 0 ? ` <span class="muted">Taking today's packs ${sk.days} days in a row brings ${sk.packs} more on the ${sk.days}th.</span>` : ""}</p>
       ${ready.length > 1 ? `<button type="button" class="btn primary" data-action="pk-reward-all">Take them all: ${esc(pkPrize(ready.reduce((a, r) => a + r[3], 0), ready.reduce((a, r) => a + r[4], 0)))}</button>` : ""}</div>
+    ${mis.length ? `<section class="pk-rw-s"><h3>Today <small>new missions in <b id="pk-mis-day">${pkClock(m.dayEnds - Date.now())}</b></small></h3><ul class="pk-mis">${mis.map(misRow).join("")}</ul></section>` : ""}
     ${miles.length ? `<section class="pk-rw-s"><h3>Different cards <small>you have ${pkNum(n)}</small></h3>
       <ol class="pk-miles">${miles.map((r) => `<li class="${got.has(r[0]) ? "got" : r[1] >= r[2] ? "ready" : ""}"><b>${pkNum(r[2])}</b>${bar(r)}${act(r)}</li>`).join("")}</ol></section>` : ""}
     ${sets.size ? `<section class="pk-rw-s"><h3>Class sets <small>every servant of a class in a tier</small></h3>
       <ul class="pk-sets">${[...sets].sort((a, b) => order(a[0]) - order(b[0]) || a[0].localeCompare(b[0])).map(clsCard).join("")}</ul></section>` : ""}
-    ${!miles.length && !sets.size ? `<p class="muted">There are no rewards right now.</p>` : ""}
+    ${!miles.length && !sets.size && !mis.length ? `<p class="muted">There are no rewards right now.</p>` : ""}
   </div>`;
 }
 
@@ -314,12 +362,12 @@ function pkAlbumRows() {
 }
 function pkAlbumHTML() {
   const f = PK.f, h = pkHave(), list = pkKindList(f.kind), have = list.filter((l) => h.get(l[0]) > 0).length, rows = pkAlbumRows();
-  const extras = list.reduce((s, l) => s + Math.max(0, (h.get(l[0]) || 0) - 1) * pkBreakVal(l[0]), 0);
+  const extras = list.reduce((s, l) => s + Math.max(0, (h.get(l[0]) || 0) - pkKeep(l[0])) * pkBreakVal(l[0]), 0);
   const tierBtn = (t) => { const all = list.filter((l) => l[1] === t.id).length, got = list.filter((l) => l[1] === t.id && h.get(l[0]) > 0).length;
     return all ? `<button type="button" class="pk-chip"${pkTierAttr(t)} style="${pkTierStyle(t)}" data-action="pk-f-tier" data-v="${esc(t.id)}" aria-pressed="${f.tier === t.id}"><i class="pk-dot"></i>${esc(t.name)} <small>${got}/${all}</small></button>` : ""; };
   const classes = f.kind === "sv" ? Array.from(new Set(list.map((l) => pkInfo(l[0]).c).filter(Boolean))).sort() : [];
   const show = new Set(PK.me.show || []);
-  const cell = (x) => `<li><button type="button" class="pk-c${x.have ? "" : " none"}"${pkTierAttr(pkTierBy(x.t))} style="${pkTierStyle(pkTierBy(x.t))}" data-action="pk-card" data-no="${x.id}" aria-label="${esc(x.n)}, ${esc((pkTierBy(x.t) || {}).name || "")}${x.have ? ", " + x.have + " card" + (x.have === 1 ? "" : "s") : ", not yet"}">${x.face ? `<img src="${esc(x.face)}" alt="" loading="lazy">` : `<span>${esc(x.n.slice(0, 2))}</span>`}${x.have > 1 ? `<b>×${x.have}</b>` : ""}${show.has(x.id) ? `<i class="pk-star" aria-hidden="true">★</i>` : ""}</button></li>`;
+  const cell = (x) => `<li><button type="button" class="pk-c${x.have ? "" : " none"}"${pkTierAttr(pkTierBy(x.t))} style="${pkTierStyle(pkTierBy(x.t))}" data-action="pk-card" data-no="${x.id}" aria-label="${esc(x.n)}, ${esc((pkTierBy(x.t) || {}).name || "")}${x.have ? ", " + x.have + " card" + (x.have === 1 ? "" : "s") + (pkNp(x.id, x.have) ? ", NP" + pkNp(x.id, x.have) : "") : ", not yet"}">${x.face ? `<img src="${esc(x.face)}" alt="" loading="lazy">` : `<span>${esc(x.n.slice(0, 2))}</span>`}${x.have > 1 ? `<b>${pkNp(x.id, x.have) > 1 ? "NP" + pkNp(x.id, x.have) + (x.have > pkKeep(x.id) ? " +" + (x.have - pkKeep(x.id)) : "") : "×" + x.have}</b>` : ""}${show.has(x.id) ? `<i class="pk-star" aria-hidden="true">★</i>` : ""}</button></li>`;
   return `<div class="pk-album">
     <div class="pk-album-top"><div class="seg" role="group" aria-label="Which album"><button type="button" data-action="pk-f-kind" data-v="sv" aria-pressed="${f.kind === "sv"}">Servants <small>${pkAlbumCount("sv")}</small></button><button type="button" data-action="pk-f-kind" data-v="ce" aria-pressed="${f.kind === "ce"}">Craft Essences <small>${pkAlbumCount("ce")}</small></button></div>${pkLookHTML()}</div>
     <div class="pk-prog"><p><b>${have}</b> of ${list.length} ${f.kind === "ce" ? "Craft Essences" : "servants"} <span class="muted">(${list.length ? Math.floor(have / list.length * 100) : 0}%)</span></p><i style="--p:${list.length ? have / list.length : 0}"></i>
@@ -340,8 +388,9 @@ function pkCardPanelHTML(id) {
     <button type="button" class="pk-x" data-action="pk-card-x" aria-label="Close">×</button>
     ${pkCardHTML(id, t)}
     <div class="pk-panel-t">
-      <p>${n ? `You have <b>${n}</b>` : "Not in your album yet"}${tier ? ` · ${esc(tier.name)}` : ""}</p>
-      ${n > 1 && val ? `<button type="button" class="btn ghost" data-action="pk-break" data-no="${id}">Break ${n - 1} extra${n - 1 === 1 ? "" : "s"}: +${pkNum((n - 1) * val)} ${esc(c.name)}</button>` : ""}
+      <p>${n ? `You have <b>${n}</b>` : "Not in your album yet"}${pkNp(id, n) ? ` · <b>NP${pkNp(id, n)}</b>` : ""}${tier ? ` · ${esc(tier.name)}` : ""}</p>
+      ${!pkIsCe(id) && PK.cfg.np > 1 && n && n < PK.cfg.np ? `<small class="muted">Each copy up to NP${PK.cfg.np} raises its NP; only copies past that break.</small>` : ""}
+      ${n > pkKeep(id) && val ? `<button type="button" class="btn ghost" data-action="pk-break" data-no="${id}">Break ${n - pkKeep(id)} extra${n - pkKeep(id) === 1 ? "" : "s"}: +${pkNum((n - pkKeep(id)) * val)} ${esc(c.name)}</button>` : ""}
       ${cost ? `<button type="button" class="btn primary" data-action="pk-craft" data-no="${id}"${PK.me.dust < cost ? " disabled" : ""}>Craft one: ${pkNum(cost)} ${esc(c.name)}</button>${PK.me.dust < cost ? `<small class="muted">You have ${pkNum(PK.me.dust)}.</small>` : ""}` : ""}
       ${n ? `<button type="button" class="btn ghost sm" data-action="pk-show" data-no="${id}"${!shown && full ? " disabled" : ""}>${shown ? "Take it out of your showcase" : full ? "Your showcase is full (3)" : "Put it in your showcase"}</button>` : ""}
       ${PK.cfg.trades && typeof FR !== "undefined" && FR.friends.length ? `<button type="button" class="btn ghost sm" data-action="pk-ask" data-no="${id}">${n ? "Offer it to a friend" : "Ask a friend for it"}</button>` : ""}
@@ -672,8 +721,15 @@ function pkOwnBannerHTML(p, i) {
     <p class="muted">In your time. Leave them empty for no limit. Before it opens, players see a countdown; once it ends, it's gone from the shelf. A featured card is in this pack even if the pack keeps to other classes or cards. With no cover picked, the first featured servant is the cover.</p></details>`;
 }
 function pkOwnRewardsHTML(d) {
-  const st = d.sets || {packs: {}, dust: {}}, ml = d.miles || [], sk = d.streak || {days: 0, packs: 0};
+  const st = d.sets || {packs: {}, dust: {}}, ml = d.miles || [], sk = d.streak || {days: 0, packs: 0}, ms = d.missions || [];
+  const KIND = [["open", "Open packs"], ["tier", "Turn up cards of a tier or better"], ["new", "Add new cards"], ["break", "Break cards"], ["craft", "Craft cards"], ["trade", "Make trades"]];
   return `<div class="pk-o-rules">
+    <fieldset><legend>Daily missions</legend><p class="muted">Every day from 00:00 UTC. Each is taken once a day.</p>
+      <ol class="pk-o-miles">${ms.map((m, i) => `<li><select data-pk-in="mk-${i}" aria-label="Mission ${i + 1}">${KIND.map(([k, l]) => `<option value="${k}"${m.kind === k ? " selected" : ""}>${l}</option>`).join("")}</select>
+        <label><input type="number" min="1" max="100" data-pk-in="mn-${i}" value="${m.n}"> times</label>${m.kind === "tier" ? `<label>of <select data-pk-in="mt-${i}">${d.tiers.map((t) => `<option value="${esc(t.id)}"${m.tier === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select> or better</label>` : ""}
+        <label>for <input type="number" min="0" max="20" data-pk-in="mp2-${i}" value="${m.packs}"> packs</label><label><input type="number" min="0" data-pk-in="md2-${i}" value="${m.dust}"> ${esc(d.dust.name)}</label>
+        <button type="button" class="btn ghost sm" data-action="pk-o-misdel" data-k="${i}">Remove</button></li>`).join("")}</ol>
+      <p><button type="button" class="btn ghost sm" data-action="pk-o-misadd"${ms.length < 6 ? "" : " disabled"}>Add a mission</button></p></fieldset>
     <fieldset><legend>Class sets</legend><p class="muted">Every servant of a class in a tier is a set, taken once. Packs and Fragments both 0: that tier has no sets.</p>
       <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th>Tier</th><th>Packs</th><th>${esc(d.dust.name)}</th></tr></thead><tbody>${d.tiers.slice().reverse().map((t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th>
         <td><input type="number" min="0" max="50" data-pk-in="ssp-${esc(t.id)}" value="${st.packs[t.id] || 0}" aria-label="${esc(t.name)} set: packs"></td><td><input type="number" min="0" data-pk-in="ssd-${esc(t.id)}" value="${st.dust[t.id] || 0}" aria-label="${esc(t.name)} set: ${esc(d.dust.name)}"></td></tr>`).join("")}</tbody></table></div></fieldset>
@@ -696,6 +752,7 @@ function pkOwnRulesHTML(d) {
       <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th>Tier</th><th>An extra servant breaks into</th><th>Crafting one costs</th></tr></thead><tbody>${d.tiers.slice().reverse().map((t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th>
         <td><input type="number" min="0" data-pk-in="dg-${esc(t.id)}" value="${d.dust.get[t.id] || 0}" aria-label="${esc(t.name)}: breaks into"></td><td><input type="number" min="0" data-pk-in="dc-${esc(t.id)}" value="${d.dust.cost[t.id] || 0}" aria-label="${esc(t.name)}: crafting costs"></td></tr>`).join("")}</tbody></table></div>
       <label>Craft Essences are worth <input type="number" min="0" max="100" data-pk-in="cw" value="${d.ce.worth}">% of a servant of the same tier, both ways</label>
+      <label>A servant's copies up to NP<input type="number" min="1" max="5" data-pk-in="np" value="${d.np || 1}"> raise its NP; only the ones past it break (1: every copy past the first breaks)</label>
       <p class="muted">0 to craft: that tier can't be crafted.</p></fieldset>
     <fieldset><legend>More</legend>
       <label><input type="checkbox" data-pk-in="jp"${d.jp ? " checked" : ""}> JP's cards too (the ${PK.cfg.extra.filter((e) => e[0] < PK_CE).length} servants and ${PK.cfg.extra.filter((e) => e[0] >= PK_CE).length} Craft Essences NA doesn't have yet)</label>
@@ -773,7 +830,7 @@ document.addEventListener("click", async (e) => {
   }
   if (a === "pk-craft") {
     const j = await pkCall("POST", "gacha/craft", {no: no});
-    if (j) { pkSetMe(j.me); toast("Crafted: " + pkInfo(no).n + (j.card.isNew ? ", new in your album." : ".")); }
+    if (j) { pkSetMe(j.me); toast("Crafted: " + pkInfo(no).n + (j.card.isNew ? ", new in your album." : j.card.np ? ", now NP" + j.card.np + "." : ".")); }
     pkRender(); return;
   }
   if (a === "pk-show") {
@@ -828,7 +885,9 @@ document.addEventListener("click", async (e) => {
   if (a === "pk-o-padd") { let k = d.packs.length + 1; while (d.packs.some((p) => p.id === "p" + k)) k++; d.packs.push({id: "p" + k, name: "New pack", size: 5, cost: 1, last: "", ce: 0, classes: [], only: [], onlyCe: [], rates: null, color: "#8a5bd6", cover: {no: 0, cls: ""}, feat: {cards: [], share: 50}, from: 0, to: 0, on: true}); pkRender(); return; }
   if (a === "pk-o-pdel") { const i = Number(b.dataset.k); if (d.packs.length > 1) d.packs.splice(i, 1); pkRender(); return; }
   if (a === "pk-o-madd") { d.miles = d.miles || []; const top = d.miles.reduce((x, m) => Math.max(x, m[0]), 0); d.miles.push([top ? top * 2 : 25, 2, 0]); pkRender(); return; }
-  if (a === "pk-o-mdel") { d.miles.splice(Number(b.dataset.k), 1); pkRender(); }
+  if (a === "pk-o-mdel") { d.miles.splice(Number(b.dataset.k), 1); pkRender(); return; }
+  if (a === "pk-o-misadd") { d.missions = d.missions || []; let k = d.missions.length + 1; while (d.missions.some((m) => m.id === "m" + k)) k++; d.missions.push({id: "m" + k, kind: "open", n: 1, tier: "", packs: 1, dust: 0}); pkRender(); return; }
+  if (a === "pk-o-misdel") { d.missions.splice(Number(b.dataset.k), 1); pkRender(); }
 });
 // fields: the album's filters, the trade's friend and searches, and the owner's settings
 document.addEventListener("input", (e) => {
@@ -902,6 +961,12 @@ function pkOwnField(t, redraw) {
   else if (m && m[1] === "pfa") P.from = pkLocalMs(v);
   else if (m && m[1] === "pfb") P.to = pkLocalMs(v);
   else if (m && /^m[apd]$/.test(m[1])) { const row = d.miles[m[2]]; if (row) row["apd".indexOf(m[1][1])] = Math.max(0, Math.floor(n) || 0); }
+  else if (m && m[1] === "mk") { const x = d.missions[m[2]]; if (x) { x.kind = v; x.tier = v === "tier" ? x.tier || d.tiers[Math.max(0, d.tiers.length - 2)].id : ""; } }
+  else if (m && m[1] === "mt") { const x = d.missions[m[2]]; if (x) x.tier = v; }
+  else if (m && m[1] === "mn") { const x = d.missions[m[2]]; if (x) x.n = Math.max(1, Math.floor(n) || 1); }
+  else if (k.startsWith("mp2-")) { const x = d.missions[k.slice(4)]; if (x) x.packs = Math.max(0, Math.floor(n) || 0); }
+  else if (k.startsWith("md2-")) { const x = d.missions[k.slice(4)]; if (x) x.dust = Math.max(0, Math.floor(n) || 0); }
+  else if (k === "np") d.np = Math.min(5, Math.max(1, Math.floor(n) || 1));
   else if (k.startsWith("ssp-")) d.sets.packs[k.slice(4)] = Math.max(0, Math.floor(n) || 0);
   else if (k.startsWith("ssd-")) d.sets.dust[k.slice(4)] = Math.max(0, Math.floor(n) || 0);
   else if (k === "skd") d.streak.days = Math.max(0, Math.floor(n) || 0);
@@ -941,6 +1006,7 @@ renderChrome = function () {
     const v = document.getElementById("view-packs"); if (v) v.hidden = S.tab !== "packs";
     if (S.tab === "packs") { if (API.user && !PK.busy && (!PK.loaded || (Date.now() - PK.at > 60000 && !PK.stage))) pkLoad(); pkRender(); }
     else if (PK.stage) { PK.stage = null; pkStageDraw(); }
+    pkDot();
   } catch (e) { console.error(e); }
   return r;
 };
@@ -954,6 +1020,7 @@ acctPaint = function () {
     const id = API.user ? API.user.id : "";
     if (PK.uid !== id) { PK.uid = id; Object.assign(PK, {loaded: false, cfg: null, me: null, trades: null, draft: null, stats: null, sel: null, tNew: null, board: null}); if (S.tab === "packs") { if (id) pkLoad(); pkRender(); } }
     const b = document.getElementById("tab-packs"); if (b) b.hidden = !API.on;
+    pkDot();
   } catch (e) { console.error(e); }
   return r;
 };
@@ -962,5 +1029,5 @@ PK.timer = setInterval(pkTick, 1000);
 document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.closest && t.closest("#packs, #pk-stage, .pk-fshow")) t.classList.add("pk-broken"); }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.tab === "packs" && API.user && Date.now() - PK.at > 60000 && !PK.stage) pkLoad(); });
 // for the tests
-window.__fgiPacks = {state: () => ({loaded: PK.loaded, cfg: PK.cfg, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst} : null, draft: PK.draft, board: PK.board}),
+window.__fgiPacks = {dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst} : null, draft: PK.draft, board: PK.board}),
   load: () => pkLoad()};

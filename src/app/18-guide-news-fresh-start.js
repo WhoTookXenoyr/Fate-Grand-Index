@@ -168,6 +168,9 @@ const CHANGES = [
     "<b>Packs</b> (on the hosted site, with an account): open packs of servants and Craft Essences and fill an album. A pack comes every 4 hours and they stack up to 8 while you're away, plus 2 more each day and the odd gift. New Masters start with 5.",
     "Opening one is a little ceremony: tear the pack, then turn the cards over one at a time (or all at once). An Epic or Legendary card dims the room with light pouring from behind it, and a Legendary rises to the front. With reduced motion on, they just appear.",
     "Every card has a tier, Common to Legendary, with its chances shown on the pack. The last card of a servant pack is Rare or better, and after 29 packs without a Legendary the 30th has one.",
+    "<b>Banners:</b> some packs feature a few cards, with their own chances on the pack and a countdown to when the banner opens or ends.",
+    "<b>Rewards:</b> finish every servant of a class in a tier (all the Legendary Sabers, say), or reach so many different cards, and take the packs it brings. Taking today's packs 7 days in a row brings 3 more.",
+    "<b>Sound</b>, if you want it: soft sounds for tearing, turning and the big pulls. It's off until you turn it on.",
     "<b>Album:</b> every servant and Craft Essence, yours in colour with how many you have. Extras break into <b>Spirit Origin Fragments</b>, which craft the card you're missing. Craft Essences are worth a quarter of a servant.",
     "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who has the biggest album. Your Legendary pulls show up in their feed if you share activity.",
     "Pick how cards look: F/GI's Saint Graph frames or trading cards. The server draws every card, so the chances are the same for everyone. Noyr sets the tiers, the chances, the pack types and the timer, so these numbers may change."

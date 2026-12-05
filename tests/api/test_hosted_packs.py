@@ -3,13 +3,14 @@ The server's rules, by API: a new player's packs, opening (and not without packs
 (only the owner; a bad one says what's wrong), a gift for everyone, pity, a pack of one servant (duplicates), breaking
 extras into Fragments and crafting, Craft Essences (their own pack, worth less), the showcase, friends' board and
 albums, trades (offer, accept, decline, cancel; cards gone in the meantime), two opens at once spending the same packs,
-the feed telling friends about a top-tier pull, the owner's numbers, and deleting an account taking its cards along.
+the feed telling friends about a top-tier pull, banners (featured cards, their dates), rewards (a class set, milestones,
+the daily streak), the owner's numbers, and deleting an account taking its cards along.
 Then the page: the Packs tab, opening a pack (the stage, turning the cards, the summary), the album and both card
-looks, the owner's panel saving a change, and a friend's showcase on the Friends page.
+looks, banners on the shelf, the Rewards tab, the sound switch, the owner's panel saving a change, and a phone.
 
     python3 tests/api/test_hosted_packs.py [screenshot folder]
 """
-import json, os, shutil, sys, tempfile, threading
+import json, os, re, shutil, sys, tempfile, threading, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hosted
 from test_api import Client, key_of
@@ -68,7 +69,9 @@ def api_part(base, codes):
     s, r, _ = A.post("/api/gacha/open", {"pack": "nope", "n": 1})
     check(f"a pack type that isn't there ({s})", s == 404)
     s, r, _ = A.post("/api/gacha/claim", {"what": "daily"})
-    check(f"today's 2 packs ({s}, {r.get('got')})", s == 200 and r["got"] == 2 and r["me"]["packs"] == 2 and r["me"]["daily"] == 0)
+    check(f"today's 2 packs, day 1 of a streak ({s}, {r.get('got')}, streak {r.get('me', {}).get('streak')})", s == 200 and r["got"] == 2 and r["bonus"] == 0 and r["me"]["packs"] == 2 and r["me"]["daily"] == 0 and r["me"]["streak"] == 1)
+    check(f"the default rewards: a streak of 7 for 3, milestones from 25, class sets by tier ({cfg['streak']}, {cfg['miles'][0]}, {cfg['sets']['packs']})",
+          cfg["streak"] == {"days": 7, "packs": 3} and cfg["miles"][0] == [25, 2, 0] and cfg["sets"]["packs"] == {"t1": 1, "t2": 1, "t3": 2, "t4": 3, "t5": 5})
     s, r, _ = A.post("/api/gacha/claim", {"what": "daily"})
     check(f"not twice a day ({s})", s == 409)
     s, r, _ = A.post("/api/gacha/claim", {"what": "gift"})
@@ -176,15 +179,75 @@ def api_part(base, codes):
     pulled = [x for x in r.get("items", []) if x["kind"] == "pulled"]
     check(f"Bob hears about Alice's Legendary ({len(pulled)})", len(pulled) >= 1 and pulled[0]["user"]["name"] == "Alice" and pulled[0]["data"]["tier"] == "Legendary")
 
+    # ---------- banners ----------
+    s, r, _ = O.get("/api/gacha"); cur = {k: v for k, v in r["cfg"].items() if k not in ("odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity")}
+    now = int(time.time() * 1000)
+    ban = dict(solo, id="ban", name="Altria banner", only=[], classes=["Archer"], rates={"t1": 0, "t2": 0, "t3": 0, "t4": 0, "t5": 100}, cover={"no": 0, "cls": ""}, feat={"cards": [2], "share": 50}, **{"from": now + 3600000, "to": 0})
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, packs=cur["packs"] + [ban])})
+    check(f"a banner that opens in an hour ({s})", s == 200 and r["cfg"]["packs"][-1]["from"] == now + 3600000)
+    s, r, _ = O.post("/api/gacha/open", {"pack": "ban", "n": 1})
+    check(f"it can't be opened yet ({s}: {r.get('message')})", s == 409 and r.get("error") == "not_open" and "isn't open yet" in r.get("message", ""))
+    ban.update({"from": 0, "to": now - 1000})
+    O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, packs=cur["packs"] + [ban])})
+    s, r, _ = O.post("/api/gacha/open", {"pack": "ban", "n": 1})
+    check(f"nor once it's ended ({s}: {r.get('message')})", s == 409 and "has ended" in r.get("message", ""))
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, packs=cur["packs"] + [ban])})
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, packs=cur["packs"] + [dict(ban, to=now - 5000, **{"from": now})])})
+    check(f"a banner that ends before it opens is refused ({s}: {r.get('message')})", s == 400 and "end after it starts" in r.get("message", ""))
+    # (one open now and for three days, and one that opens in two days, for the page later)
+    soon = dict(ban, id="soon", name="Next banner", feat={"cards": [1], "share": 50}, color="#2a8a6a", **{"from": now + 2 * 86400000, "to": 0})
+    ban.update({"from": now - 1000, "to": now + 3 * 86400000})
+    # (a class set: one alone in its class and tier, from the server's own list; and a milestone at 3 different cards)
+    pool = json.loads(re.search(r"POOL = (\[.*?\]);?\n", open(os.path.join(ROOT, "server", "gacha_pool.js"), encoding="utf-8").read(), re.S).group(1))
+    classes = json.loads(re.search(r"CLASSES = (\[.*?\])", open(os.path.join(ROOT, "server", "gacha_pool.js"), encoding="utf-8").read()).group(1))
+    by = {}
+    for x in pool:
+        if len(x) > 3 and x[3]: continue
+        by.setdefault((classes[x[2]], "t%d" % max(1, min(5, x[1])) if x[1] > 1 else "t1"), []).append(x[0])
+    one = next(((k, v[0]) for k, v in sorted(by.items(), key=lambda kv: -int(kv[0][1][1])) if len(v) == 1), None)
+    check(f"a class set of one servant to finish ({one})", one is not None)
+    setpack = dict(solo, id="set", name="Set pack", only=[one[1]], cover={"no": 0, "cls": ""}, size=1, last="")
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, packs=cur["packs"] + [ban, soon, setpack], miles=[[3, 2, 5], [5000, 1, 0]])})
+    check(f"open for three days, another in two, a pack for the set, milestones at 3 and 5000 ({s}: {r.get('message')})", s == 200 and [p["id"] for p in r["cfg"]["packs"]][-3:] == ["ban", "soon", "set"])
+    fo = next(o for o in r["cfg"]["odds"] if o["id"] == "ban")["kinds"][0]["feat"]
+    check(f"the page is told Altria's own chance: 50% a card ({fo})", fo == [[2, 50, None]])
+    s, r, _ = O.post("/api/gacha/open", {"pack": "ban", "n": 5})
+    cs = r.get("cards", [])
+    alt = [c for c in cs if c["no"] == 2]
+    check(f"the banner: 25 Legendaries, Altria among them though it keeps to Archers ({s}, {len(alt)} of {len(cs)})", s == 200 and len(cs) == 25 and all(c["t"] == "t5" for c in cs) and 3 <= len(alt) <= 22)
+    check("each Altria is marked featured, and nothing else", all(bool(c.get("feat")) == (c["no"] == 2) for c in cs))
+    s, r, _ = O.post("/api/gacha/open", {"pack": "soon", "n": 1})
+    check(f"the next banner waits ({s})", s == 409)
+
+    # ---------- rewards ----------
+    key = "s:%s:%s" % one[0]
+    s, r, _ = O.get("/api/gacha"); rw = {x[0]: x for x in r["me"]["rewards"]}
+    check(f"the set and the milestones, and how far along ({rw.get(key)}, {rw.get('m:3')})", rw.get(key) and rw[key][2] == 1 and rw.get("m:3") and rw["m:3"][1] == 3 and rw["m:5000"][2] == 5000)
+    if rw.get(key) and rw[key][1] == 0:
+        s, r, _ = O.post("/api/gacha/reward", {"key": key})
+        check(f"not before it's finished ({s})", s == 409)
+    s, r, _ = O.post("/api/gacha/open", {"pack": "set", "n": 1})
+    packs0, dust0 = r["me"]["packs"], r["me"]["dust"]
+    prize = rw[key][3]
+    s, r, _ = O.post("/api/gacha/reward", {"key": key})
+    check(f"the finished set: {prize} packs ({s}, {r.get('packs')}, {r.get('me', {}).get('packs')})", s == 200 and r["packs"] == prize and r["me"]["packs"] == packs0 + prize and key in r["me"]["got"])
+    s, r, _ = O.post("/api/gacha/reward", {"key": key})
+    check(f"once ({s})", s == 409)
+    s, r, _ = O.post("/api/gacha/reward", {"all": True})
+    check(f"all that's ready: the milestone at 3, 2 packs and 5 Fragments ({s}, {r.get('got')})", s == 200 and r["got"] == ["m:3"] and r["packs"] == 2 and r["dust"] == 5 and r["me"]["dust"] == dust0 + 5)
+    s, r, _ = O.post("/api/gacha/reward", {"all": True})
+    check(f"then nothing ({s}: {r.get('message')})", s == 409 and "Nothing to claim" in r.get("message", ""))
+
     # ---------- the owner's numbers, and an account deleted ----------
     s, r, _ = O.get("/api/gacha/stats")
-    check(f"the owner's numbers ({r})", s == 200 and r["players"] == 2 and r["opened"] >= 9 and r["trades"] == 5)
+    check(f"the owner's numbers ({r})", s == 200 and r["players"] == 3 and r["opened"] >= 15 and r["trades"] == 5)
     check("only the owner's", A.get("/api/gacha/stats")[0] == 403)
     s, r, _ = A.post("/api/account/delete", {"confirm": "DELETE", "key": key_of(ACCTS[1][1], PW)})
     s, r, _ = O.get("/api/gacha/stats")
-    check(f"deleting Alice takes her cards and trades along ({s}, {r})", r["players"] == 1 and r["trades"] == 0)
+    check(f"deleting Alice takes her cards and trades along ({s}, {r})", r["players"] == 2 and r["trades"] == 0)
     return bob_id
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fixtures")
 def pics(pg):
     # (for screenshots: Atlas Academy's pictures as the tests' stand-ins, faces square and the rest tall)
@@ -197,13 +260,25 @@ def ui_part(base):
         sign_in(pg, ACCTS[0][1], PW); pg.wait_for_timeout(2500)
         pg.evaluate("document.querySelector('[data-action=tab][data-tab=packs]').click()"); pg.wait_for_timeout(1200)
         t = pg.evaluate("[...document.querySelectorAll('#packs .pk-tabs [role=tab]')].map(b => b.firstChild.textContent.trim())")
-        check(f"the page: Open, Album, Friends, Trades, Owner for the owner ({t})", t == ["Open", "Album", "Friends", "Trades", "Owner"])
+        check(f"the page: Open, Album, Rewards, Friends, Trades, Owner for the owner ({t})", t == ["Open", "Album", "Rewards", "Friends", "Trades", "Owner"])
+        sh = pg.evaluate("""(() => { const q = (id) => document.querySelector(`#packs .pk-pack:has([data-id="${id}"])`);
+          const b = q('ban'), s = q('soon'); return {ban: b && b.querySelector('.pk-when').textContent, feat: b && b.querySelectorAll('.pk-feat-l .pk-th').length,
+          soon: s && s.querySelector('.pk-when').textContent, soonOff: s && [...s.querySelectorAll('[data-action=pk-open]')].every((x) => x.disabled)}; })()""")
+        check(f"the banner on the shelf: when it ends and who's featured ({sh})", bool(sh["ban"]) and sh["ban"].startswith(("Ends in 2d 23h", "Ends in 3d")) and "0h" not in sh["ban"])
+        check(f"its featured card shown ({sh['feat']})", sh["feat"] == 1)
+        check(f"the next banner: when it opens, and Open waits ({sh['soon']}, {sh['soonOff']})", bool(sh["soon"]) and sh["soon"].startswith(("Opens in 1d 23h", "Opens in 2d")) and sh["soonOff"])
+        # sound: off at first, on with a press, kept in this browser
+        snd = pg.evaluate("document.querySelector('#packs .pk-snd').getAttribute('aria-pressed')")
+        pg.click("#packs .pk-snd"); pg.wait_for_timeout(300)
+        check(f"sound: off at first, on with a press, kept in this browser ({snd})", snd == "false" and pg.evaluate("document.querySelector('#packs .pk-snd').getAttribute('aria-pressed')") == "true"
+              and pg.evaluate("localStorage.getItem('spirit-origin-list:v1:packs-sound')") == "1")
         n0 = pg.evaluate("window.__fgiPacks.state().me.packs")
         check(f"the owner's packs ({n0})", n0 >= 2)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-open.png")
         pg.click('#packs [data-action="pk-open"][data-id="std"][data-n="1"]'); pg.wait_for_timeout(1200)
         st = pg.evaluate("window.__fgiPacks.state().stage")
         check(f"the stage: the pack first, its cards already drawn ({st and st['phase']}, {st and len(st['cards'])})", st and st["phase"] == "pack" and len(st["cards"]) == 5)
+        check("the sound switch is on the stage too", pg.locator("#pk-stage .pk-snd[aria-pressed=true]").count() == 1)
         check("it's a dialog over the page, and the page doesn't scroll", pg.evaluate("document.getElementById('pk-stage').getAttribute('aria-modal') === 'true' && document.documentElement.classList.contains('pk-staged')"))
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-sealed.png")
         pg.click("#pk-stage .pk-sealed"); pg.wait_for_timeout(1000)
@@ -229,6 +304,18 @@ def ui_part(base):
         pg.wait_for_timeout(1600)
         check("then it settles", pg.locator("#pk-stage .pk-burst").count() == 0)
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+        # a banner pack: its featured cards are marked
+        pg.click('#packs [data-action="pk-open"][data-id="ban"][data-n="1"]'); pg.wait_for_timeout(1200)
+        pg.click("#pk-stage .pk-sealed"); pg.wait_for_timeout(1000)
+        pg.click('#pk-stage [data-action="pk-flip-all"]'); pg.wait_for_timeout(9000)
+        nf = pg.evaluate("window.__fgiPacks.state().stage.cards.filter((c) => c.feat).length")
+        check(f"a banner's featured cards say so ({nf})", pg.locator("#pk-stage .pk-feat").count() == nf)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-banner-cards.png")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+        if SHOTS:
+            pg.click('#packs [data-action="pk-odds"][data-id="ban"]'); pg.wait_for_timeout(300)
+            pg.locator('#packs .pk-pack:has([data-id="ban"])').scroll_into_view_if_needed(); pg.screenshot(path=f"{SHOTS}/packs-banner.png")
+            pg.click('#packs [data-action="pk-odds"][data-id="ban"]'); pg.wait_for_timeout(200)
         # the album, in both looks
         pg.click('#packs [data-action="pk-view"][data-v="album"]'); pg.wait_for_timeout(600)
         have = pg.locator("#packs .pk-c:not(.none)").count()
@@ -239,6 +326,14 @@ def ui_part(base):
         pg.click('#packs [data-action="pk-look"][data-v="tcg"]'); pg.wait_for_timeout(400)
         check("the trading-card look, kept in this browser", pg.locator("#packs .pk-panel .pk-card.tcg").count() == 1 and pg.evaluate("localStorage.getItem('spirit-origin-list:v1:packs-look')") == "tcg")
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-album-tcg.png")
+        # Rewards
+        pg.click('#packs [data-action="pk-view"][data-v="rewards"]'); pg.wait_for_timeout(500)
+        rv = pg.evaluate("({sets: document.querySelectorAll('#packs .pk-set').length, miles: document.querySelectorAll('#packs .pk-miles li').length, got: document.querySelectorAll('#packs .pk-rw-got').length})")
+        check(f"Rewards: a card for each class, the milestones, the ones taken ({rv})", rv["sets"] >= 10 and rv["miles"] == 2 and rv["got"] >= 2)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-rewards.png", full_page=False)
+        pg.locator("#packs .pk-rw-go").first.click(); pg.wait_for_timeout(500)
+        f = pg.evaluate("(() => { const s = window.__fgiPacks.state(); return [s.view, document.querySelector('#packs [data-pk-in=cls]') && document.querySelector('#packs [data-pk-in=cls]').value]; })()")
+        check(f"a set takes you to those servants in the album ({f})", f[0] == "album" and bool(f[1]))
         # the owner's panel: rename a tier and save
         pg.click('#packs [data-action="pk-view"][data-v="owner"]'); pg.wait_for_timeout(500)
         pg.fill('#packs [data-pk-in="tn-4"]', "Mythic"); pg.wait_for_timeout(200)
@@ -248,6 +343,17 @@ def ui_part(base):
         check("saved for everyone: the top tier is Mythic now", pg.evaluate("window.__fgiPacks.state().cfg.tiers[4].name") == "Mythic")
         pg.click('#packs [data-action="pk-o-view"][data-v="packs"]'); pg.wait_for_timeout(400)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-owner-packs.png")
+        ob = pg.evaluate("(() => { const i = window.__fgiPacks.state().cfg.packs.findIndex((p) => p.id === 'ban'); const e = document.querySelector(`#packs [data-pk-in=pfs-${i}]`); return {i, v: e && e.value, from: !!(document.querySelector(`#packs [data-pk-in=pfa-${i}]`) || {}).value}; })()")
+        check(f"the owner's banner settings: featured servants and its dates ({ob})", ob["v"] == "2" and ob["from"])
+        if SHOTS:
+            pg.locator(f'#packs [data-pk-in="pfs-{ob["i"]}"]').scroll_into_view_if_needed(); pg.screenshot(path=f"{SHOTS}/packs-owner-banner.png")
+        pg.click('#packs [data-action="pk-o-view"][data-v="rewards"]'); pg.wait_for_timeout(400)
+        pg.click('#packs [data-action="pk-o-madd"]'); pg.wait_for_timeout(200)
+        pg.fill('#packs [data-pk-in="skd"]', "5"); pg.wait_for_timeout(100)
+        pg.click('#packs [data-action="pk-o-save"]'); pg.wait_for_timeout(1500)
+        c2 = pg.evaluate("window.__fgiPacks.state().cfg")
+        check(f"the owner's rewards: a milestone added, a streak of 5 ({c2['miles']}, {c2['streak']})", len(c2["miles"]) == 3 and c2["miles"][-1][0] == 10000 and c2["streak"]["days"] == 5)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-owner-rewards.png")
         ctx.close()
         # a phone, as Bob: the Friends page and the Packs page
         ctx, pg = browser_ctx(b, w=390, h=844, mobile=True); pics(pg)

@@ -4,6 +4,8 @@
    card looks (each player picks), covers the owner picks for each pack, a pity counter (30 packs), friends seeing your
    top pulls and a showcase (on Packs and the Friends page), Craft Essences too (their own pack, and a small chance in a
    servant pack; "worth much less"), a friends board, a full-screen moment for the top tier, "Spirit Origin Fragments".
+   Then: banners (featured cards and dates for a pack type, with a countdown), rewards (class sets, milestones of
+   different cards, a daily streak), and soft sounds, off until you turn them on.
 
    A card game on the hosted site, for signed-in Masters (server/gacha.js has the rules; the server draws every card).
    The roster isn't touched: the cards live on the server, in tables of their own. A Craft Essence's card id is
@@ -12,6 +14,8 @@
      Fragments, the pity count, and each pack type (its cover, its chances). Opening plays in #pk-stage: the pack, a
      tear, the cards face down, each turned over (tap, or Turn them all), the top tier with the screen dimmed and light
      pouring from behind it, then what you got.
+   - Rewards: every servant of a class in a tier (a class set), so many different cards (milestones), each taken once
+     for packs and Fragments; the daily streak is in the head (every `days`th day in a row brings bonus packs).
    - Album: servants or Craft Essences; yours in colour with how many, the rest dimmed; by tier, class, what you have,
      name. A card's panel breaks extras, crafts one, puts it in your showcase, or starts a trade.
    - Friends: you and your friends who play: album sizes, top-tier cards, packs opened, showcases; a trade from there.
@@ -21,13 +25,21 @@
      daily bonus, starting packs, pity, the currency (and what Craft Essences are worth), JP's cards, trading, the look
      new players see, a gift for everyone, and how it's going.
    Card looks (PK_LOOK, this browser): F/GI's Saint Graph frames (46-card-frames.js) or trading cards.
+   Sound (PK_SOUND_KEY, this browser, off at first): made with Web Audio as it plays (a tear, a flip, a chime by tier,
+   a swell for the top tiers), no files.
    Motion: transform and opacity only; none with reduced motion. */
 const PK = {loaded: false, busy: false, err: "", cfg: null, me: null, owner: false, feed: false, at: 0, view: "open", odds: null,
   f: {kind: "sv", tier: "", cls: "", have: "all", q: ""}, sel: null, trades: null, tNew: null, board: null, boardAt: 0,
-  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null};
+  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null, skew: 0, winKey: ""};
 const PK_CE = 100000, PK_JP_IMG = "https://static.atlasacademy.io/JP/", PK_LOOK_KEY = "spirit-origin-list:v1:packs-look";
 const PK_KIND_N = {N: "Summon", E: "Event summon", R: "Event reward", B: "Bond", V: "Valentine", C: "Campaign", X: "EXP", M: "Mana Prism shop", U: "Other"};
 const pkNum = (n) => Number(n || 0).toLocaleString("en-US");
+// the server's clock (its `now` against this computer's), for when a banner opens and ends
+const pkNow = () => Date.now() + (PK.skew || 0);
+const pkWin = (p, t) => { t = t || pkNow(); return p.from && t < p.from ? "soon" : p.to && t >= p.to ? "over" : ""; };
+const pkWinKey = () => (PK.cfg ? PK.cfg.packs.map((p) => pkWin(p)).join() : "");
+const pkLeft = (ms) => { const m = Math.max(1, Math.ceil(Math.max(0, ms) / 60000)), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + "d" + (h % 24 ? " " + (h % 24) + "h" : "") : h ? h + "h" + (m % 60 ? " " + (m % 60) + "m" : "") : m + "m"; };
+const pkPrize = (packs, dust) => [packs ? packs + " pack" + (packs === 1 ? "" : "s") : "", dust ? pkNum(dust) + " " + PK.cfg.dust.name : ""].filter(Boolean).join(" and ");
 const pkTiers = () => (PK.cfg ? PK.cfg.tiers : []);
 const pkTierBy = (id) => pkTiers().find((t) => t.id === id) || null;
 const pkTierIx = (id) => pkTiers().findIndex((t) => t.id === id);
@@ -77,7 +89,7 @@ if (HOSTED) (function () {
 async function pkLoad() {
   if (!API.user || PK.busy) return;
   PK.busy = true;
-  try { const j = await api("GET", "gacha"); PK.cfg = j.cfg; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; }
+  try { const j = await api("GET", "gacha"); PK.cfg = j.cfg; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; if (j.me && j.me.now) PK.skew = j.me.now - Date.now(); }
   catch (e) { PK.err = e.message || "The Packs couldn't load. Try again in a moment."; }
   PK.busy = false; pkRender();
 }
@@ -85,20 +97,24 @@ async function pkCall(method, path, data) {
   try { return await api(method, path, data); }
   catch (e) { toast(e.message || "That didn't work. Try again in a moment."); if (e.error === "changed") pkLoad(); return null; }
 }
-const pkSetMe = (me) => { if (me) { PK.me = Object.assign({}, PK.me, me, {trades: PK.me ? PK.me.trades : me.trades}); PK.at = Date.now(); } };
+const pkSetMe = (me) => { if (me) { PK.me = Object.assign({}, PK.me, me, {trades: PK.me ? PK.me.trades : me.trades}); PK.at = Date.now(); if (me.now) PK.skew = me.now - Date.now(); } };
 
 /* ---------- the timer: packs keep coming while the page is open ---------- */
 function pkSettle() {
   const m = PK.me, c = PK.cfg; if (!m || !c) return false;
   let moved = false;
   while (m.next && Date.now() >= m.next && m.packs < m.cap) { m.packs++; moved = true; m.next = m.packs >= m.cap ? null : m.next + c.timer.hours * 3600000; }
-  if (Date.now() >= m.dayEnds) { if (c.daily) m.daily = c.daily; m.dayEnds += 86400000; moved = true; }
+  if (Date.now() >= m.dayEnds) {
+    if (c.daily) { if (m.daily) m.streak = 0; m.daily = c.daily; const k = c.streak || {}; m.streakBonus = k.days > 0 && ((m.streak || 0) + 1) % k.days === 0 ? k.packs : 0; }
+    m.dayEnds += 86400000; moved = true;
+  }
   return moved;
 }
 const pkClock = (ms) => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 function pkTick() {
   if (S.tab !== "packs" || document.hidden || !PK.me) return;
-  if (pkSettle()) { if (!PK.stage) pkRender(); return; }
+  if (pkSettle() || PK.winKey !== pkWinKey()) { if (!PK.stage) pkRender(); return; }
+  document.querySelectorAll("#packs [data-pk-left]").forEach((el) => { el.textContent = pkLeft(Number(el.dataset.pkLeft) - pkNow()); });
   const n = document.getElementById("pk-next"); if (n && PK.me.next) n.textContent = pkClock(PK.me.next - Date.now());
   const d = document.getElementById("pk-day"); if (d) d.textContent = pkClock(PK.me.dayEnds - Date.now());
 }
@@ -108,7 +124,8 @@ function pkCardHTML(id, t, opts) {
   opts = opts || {};
   const x = pkInfo(id), tier = pkTierBy(t) || {name: "", color: "#888"}, ix = pkTierIx(t), n = pkTiers().length;
   const rank = ix === n - 1 ? " top" : ix === n - 2 && n > 2 ? " hi" : "";
-  const badge = `<span class="pk-tier">${esc(tier.name)}</span>`, isNew = opts.isNew ? `<i class="pk-new">New</i>` : "", pity = opts.pity ? `<i class="pk-pity">Pity</i>` : "";
+  const badge = `<span class="pk-tier">${esc(tier.name)}</span>`, isNew = opts.isNew ? `<i class="pk-new">New</i>` : "";
+  const pity = (opts.pity ? `<i class="pk-pity">Pity</i>` : "") + (opts.feat ? `<i class="pk-feat">Featured</i>` : "");
   // F/GI's frames (servants and Craft Essences with art): the game's Saint Graph card, with the tier around it
   if (pkLook() === "frame" && x.art && typeof cfFrame === "function") {
     const fr = x.ce ? cfFrameCe(x.r) : cfFrame(x.r, null);
@@ -123,10 +140,59 @@ function pkCardHTML(id, t, opts) {
 const pkLookHTML = () => `<div class="seg pk-look" role="group" aria-label="Card look"><button type="button" data-action="pk-look" data-v="frame" aria-pressed="${pkLook() === "frame"}">Saint Graph</button><button type="button" data-action="pk-look" data-v="tcg" aria-pressed="${pkLook() === "tcg"}">Trading card</button></div>`;
 const pkThumb = (id, extra) => { const x = pkInfo(id), t = pkTierBy(pkTierOfNo(id)); return `<span class="pk-th"${pkTierAttr(t)} style="${pkTierStyle(t)}" title="${esc(x.n)}">${x.face ? `<img src="${esc(x.face)}" alt="${esc(x.n)}" loading="lazy">` : esc(x.n.slice(0, 1))}${extra || ""}</span>`; };
 
+/* ---------- sound: Noyr, "Soft, off by default". Made with Web Audio as it plays; no files ---------- */
+const PK_SOUND_KEY = "spirit-origin-list:v1:packs-sound";
+let pkSoundMem = null, pkAudio = null, pkMaster = null;
+function pkSoundOn() { if (pkSoundMem == null) { try { pkSoundMem = localStorage.getItem(PK_SOUND_KEY) === "1"; } catch (e) { pkSoundMem = false; } } return pkSoundMem; }
+function pkSoundSet(v) { pkSoundMem = !!v; try { localStorage.setItem(PK_SOUND_KEY, v ? "1" : "0"); } catch (e) {} }
+const pkSoundBtn = (stage) => `<button type="button" class="pk-snd${stage ? " on-stage" : ""}" data-action="pk-sound" aria-pressed="${pkSoundOn()}" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>${stage ? "" : "<span>Sound</span>"}</button>`;
+// (only once turned on, and only after a press: browsers start sound with one)
+function pkAc() {
+  if (!pkSoundOn()) return null;
+  try {
+    if (!pkAudio) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; pkAudio = new C(); pkMaster = pkAudio.createGain(); pkMaster.gain.value = 0.5; pkMaster.connect(pkAudio.destination); }
+    if (pkAudio.state === "suspended") pkAudio.resume();
+    return pkAudio;
+  } catch (e) { return null; }
+}
+// a soft note: a quick rise and a long fade
+function pkTone(ac, f, at, len, vol, type) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  o.connect(g); g.connect(pkMaster); o.start(at); o.stop(at + len + 0.05);
+}
+// a breath of noise through a band that slides from f0 to f1 (paper tearing, a card turning)
+function pkHiss(ac, at, len, f0, f1, vol) {
+  const n = Math.max(1, Math.floor(ac.sampleRate * len)), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.1; bp.frequency.setValueAtTime(f0, at); bp.frequency.exponentialRampToValueAtTime(f1, at + len);
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + len * 0.15); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  src.connect(bp); bp.connect(g); g.connect(pkMaster); src.start(at); src.stop(at + len + 0.02);
+}
+const PK_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98];
+// tear, flip (lvl: 0 for the low tiers, up to 3 for the top: a chime that climbs), moment (lvl 2: the top tier), claim
+function pkSound(kind, lvl) {
+  const ac = pkAc(); if (!ac) return;
+  const t = ac.currentTime + 0.01;
+  try {
+    if (kind === "tear") { pkHiss(ac, t, 0.32, 3200, 900, 0.22); pkHiss(ac, t + 0.12, 0.22, 1800, 600, 0.12); }
+    else if (kind === "flip") { pkHiss(ac, t, 0.09, 2600, 5200, 0.08); if (lvl > 0) pkTone(ac, PK_NOTES[Math.min(PK_NOTES.length - 1, lvl * 2)], t + 0.05, 0.45, 0.04 + 0.015 * lvl); }
+    else if (kind === "moment") {
+      const top = lvl >= 2;
+      [261.63, 329.63, 392, top ? 523.25 : 0].filter(Boolean).forEach((f, i) => pkTone(ac, f, t + i * 0.06, top ? 2.2 : 1.4, 0.06, "triangle"));
+      (top ? [1046.5, 1318.51, 1567.98, 2093] : [1046.5, 1318.51]).forEach((f, i) => pkTone(ac, f, t + 0.25 + i * 0.11, 0.6, 0.035));
+    } else if (kind === "claim") { pkTone(ac, 659.25, t, 0.3, 0.05); pkTone(ac, 987.77, t + 0.09, 0.45, 0.05); }
+    else if (kind === "on") pkTone(ac, 880, t, 0.25, 0.05);
+  } catch (e) { /* no sound, nothing else changes */ }
+}
+
 /* ---------- drawing the page ---------- */
 const pkTab = (v, label, n) => `<button type="button" role="tab" data-action="pk-view" data-v="${v}" aria-selected="${PK.view === v}">${label}${n ? `<small>${n}</small>` : ""}</button>`;
 function pkHeadHTML() {
   const m = PK.me, c = PK.cfg, full = m.packs >= m.cap, py = c.pity && c.pity.packs ? pkTierBy(c.pity.tier) : null;
+  const sk = c.streak || {}, skOn = sk.days > 0 && c.daily > 0, day = (n) => ((n - 1) % sk.days) + 1, today = m.daily + (m.streakBonus || 0);
   return `<header class="pk-head">
     <div class="pk-count"><b>${pkNum(m.packs)}</b><span>pack${m.packs === 1 ? "" : "s"}</span></div>
     <div class="pk-meta">
@@ -134,7 +200,8 @@ function pkHeadHTML() {
       <p class="pk-dust"><b>${pkNum(m.dust)}</b> ${esc(c.dust.name)}${py ? ` <span class="muted">· a ${esc(py.name)} within <b>${Math.max(1, c.pity.packs - (m.dry || 0))}</b> pack${c.pity.packs - (m.dry || 0) === 1 ? "" : "s"}</span>` : ""}</p>
     </div>
     <div class="pk-claims">
-      ${m.daily ? `<button type="button" class="btn primary" data-action="pk-claim" data-v="daily">Take today's ${m.daily} pack${m.daily === 1 ? "" : "s"}</button>` : c.daily ? `<span class="pk-later">Today's packs are yours. More in <b id="pk-day">${pkClock(m.dayEnds - Date.now())}</b></span>` : ""}
+      ${m.daily ? `<button type="button" class="btn primary pk-today" data-action="pk-claim" data-v="daily">Take today's ${today} pack${today === 1 ? "" : "s"}${skOn ? `<small>Day ${day((m.streak || 0) + 1)} of ${sk.days} in a row${m.streakBonus ? ` · ${m.streakBonus} of them for the streak` : ""}</small>` : ""}</button>`
+        : c.daily ? `<span class="pk-later">Today's packs are yours${skOn && m.streak ? ` · day ${day(m.streak)} of ${sk.days} in a row` : ""}. More in <b id="pk-day">${pkClock(m.dayEnds - Date.now())}</b></span>` : ""}
       ${m.gift ? `<button type="button" class="btn pk-gift" data-action="pk-claim" data-v="gift">A gift: ${m.gift.packs} pack${m.gift.packs === 1 ? "" : "s"}${m.gift.note ? `<small>${esc(m.gift.note)}</small>` : ""}</button>` : ""}
     </div>
   </header>`;
@@ -144,15 +211,16 @@ function pkHTML() {
   if (!API.user) return `<div class="pk-empty"><h2>Packs</h2><p>Open packs of servants and Craft Essences, fill an album and trade with friends. Packs are kept on the server, so you need an account.</p><button type="button" class="btn primary" data-action="acct">Sign in or make an account</button></div>`;
   if (!PK.loaded) return `<div class="pk-empty"><h2>Packs</h2><p>${PK.err ? esc(PK.err) + ` <button type="button" class="btn ghost sm" data-action="pk-reload">Try again</button>` : "Loading…"}</p></div>`;
   const tr = PK.me.trades || {};
-  const body = PK.view === "album" ? pkAlbumHTML() : PK.view === "friends" ? pkFriendsHTML() : PK.view === "trades" && PK.cfg.trades ? pkTradesHTML() : PK.view === "owner" && PK.owner ? pkOwnerHTML() : pkShelfHTML();
+  const body = PK.view === "album" ? pkAlbumHTML() : PK.view === "rewards" ? pkRewardsHTML() : PK.view === "friends" ? pkFriendsHTML() : PK.view === "trades" && PK.cfg.trades ? pkTradesHTML() : PK.view === "owner" && PK.owner ? pkOwnerHTML() : pkShelfHTML();
+  const ready = pkReady().length;
   return `${pkHeadHTML()}
-    <nav class="seg pk-tabs" role="tablist" aria-label="Packs">${pkTab("open", "Open")}${pkTab("album", "Album", pkAlbumCount("sv"))}${pkTab("friends", "Friends")}${PK.cfg.trades ? pkTab("trades", "Trades", tr.inbox ? tr.inbox + " new" : "") : ""}${PK.owner ? pkTab("owner", "Owner") : ""}</nav>
+    <div class="pk-bar"><nav class="seg pk-tabs" role="tablist" aria-label="Packs">${pkTab("open", "Open")}${pkTab("album", "Album", pkAlbumCount("sv"))}${pkTab("rewards", "Rewards", ready ? ready + " ready" : "")}${pkTab("friends", "Friends")}${PK.cfg.trades ? pkTab("trades", "Trades", tr.inbox ? tr.inbox + " new" : "") : ""}${PK.owner ? pkTab("owner", "Owner") : ""}</nav>${pkSoundBtn()}</div>
     <div class="pk-body">${body}</div>`;
 }
 function pkRender() {
   const box = document.getElementById("packs"); if (!box || S.tab !== "packs") return;
   const a = document.activeElement, keep = a && box.contains(a) ? pkFocusKey(a) : null, y = window.scrollY;
-  box.innerHTML = pkHTML();
+  box.innerHTML = pkHTML(); PK.winKey = pkWinKey();
   if (keep) { const el = box.querySelector(keep); if (el) { el.focus({preventScroll: true}); if (el.tagName === "INPUT" && /^(text|search)$/.test(el.type)) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } } }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
 }
@@ -167,23 +235,33 @@ function pkOddsHTML(p) {
   const o = PK.cfg.odds.find((x) => x.id === p.id); if (!o) return "";
   return o.kinds.map((k) => {
     const row = (t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th><td>${k.card[t.id] != null ? k.card[t.id] + "%" : "–"}</td>${k.last ? `<td>${k.last[t.id] != null ? k.last[t.id] + "%" : "–"}</td>` : ""}</tr>`;
-    return `<table class="pk-odds"><caption>${k.ce ? "Craft Essences" : "Servants"}${o.kinds.length > 1 ? ` (${k.share}% of cards)` : ""}</caption><thead><tr><th>Tier</th><td>Each card</td>${k.last ? "<td>Last card</td>" : ""}</tr></thead><tbody>${pkTiers().slice().reverse().filter((t) => k.card[t.id] != null || (k.last && k.last[t.id] != null)).map(row).join("")}</tbody></table>`;
-  }).join("") + (PK.cfg.pity && PK.cfg.pity.packs ? `<p class="muted">Pity: ${PK.cfg.pity.packs} packs without a ${esc((pkTierBy(PK.cfg.pity.tier) || {}).name || "")} or better, and the next pack's last card is one.</p>` : "");
+    const feat = (k.feat || []).map(([id, c, l]) => `<li>${pkThumb(id)}<span><b>${esc(pkInfo(id).n)}</b><small>${c}% each card${l != null ? ` · ${l}% the last card` : ""}</small></span></li>`).join("");
+    return `<table class="pk-odds"><caption>${k.ce ? "Craft Essences" : "Servants"}${o.kinds.length > 1 ? ` (${k.share}% of cards)` : ""}</caption><thead><tr><th>Tier</th><td>Each card</td>${k.last ? "<td>Last card</td>" : ""}</tr></thead><tbody>${pkTiers().slice().reverse().filter((t) => k.card[t.id] != null || (k.last && k.last[t.id] != null)).map(row).join("")}</tbody></table>${feat ? `<ul class="pk-odds-feat" aria-label="Featured">${feat}</ul>` : ""}`;
+  }).join("") + pkPityHTML();
+}
+// pity, said as it works: the Nth pack in a row without the tier has one
+function pkPityHTML() {
+  const py = PK.cfg.pity; if (!py || !py.packs) return "";
+  const t = esc((pkTierBy(py.tier) || {}).name || ""), k = py.packs - 1;
+  return `<p class="muted">Pity: ${k < 1 ? `every pack's last card is a ${t} or better.` : `when ${k} pack${k === 1 ? "" : "s"} in a row ${k === 1 ? "has" : "have"} had no ${t} or better, the next one's last card is one.`}</p>`;
 }
 // a pack's cover: a servant's art or a class emblem the owner picked, over its colour
 function pkCoverHTML(p) {
-  const cv = p.cover || {}, a = cv.no ? pkInfo(cv.no) : null, art = a && (a.art || a.face);
+  const cv = p.cover || {}, f = (p.feat && p.feat.cards) || [], no = cv.no || f.find((id) => !pkIsCe(id)) || f[0] || 0, a = no ? pkInfo(no) : null, art = a && (a.art || a.face);
   return (art ? `<img class="pk-box-art" src="${esc(art)}" alt="" loading="lazy" draggable="false">` : "") + (cv.cls && CLASS_LOGO[cv.cls] ? `<img class="pk-box-cls" src="${CLASS_LOGO[cv.cls]}" alt="" draggable="false">` : "");
 }
 const pkBoxHTML = (p, k) => `<i class="pk-box-foil"></i>${pkCoverHTML(p)}<span class="pk-box-n">${esc(p.name)}</span><span class="pk-box-k">${k}</span>`;
 function pkShelfHTML() {
-  const m = PK.me, packs = PK.cfg.packs.filter((p) => p.on);
+  const m = PK.me, t = pkNow(), packs = PK.cfg.packs.filter((p) => p.on && pkWin(p, t) !== "over");
   const card = (p) => {
-    const can = Math.floor(m.packs / p.cost), many = Math.min(10, can), last = p.last ? pkTierBy(p.last) : null;
+    const soon = pkWin(p, t) === "soon", can = soon ? 0 : Math.floor(m.packs / p.cost), many = Math.min(10, can), last = p.last ? pkTierBy(p.last) : null;
+    const f = (p.feat && p.feat.cards) || [];
+    const when = soon ? `<p class="pk-when">Opens in <b data-pk-left="${p.from}">${pkLeft(p.from - t)}</b></p>` : p.to ? `<p class="pk-when">Ends in <b data-pk-left="${p.to}">${pkLeft(p.to - t)}</b></p>` : "";
+    const feat = f.length ? `<p class="pk-feat-l"><span>Featured</span>${f.slice(0, 6).map((id) => pkThumb(id)).join("")}${f.length > 6 ? `<small>+${f.length - 6}</small>` : ""}</p>` : "";
     const what = [p.ce >= 100 ? "Craft Essences" : p.ce > 0 ? p.ce + "% Craft Essences" : "", p.classes.length ? p.classes.join(", ") + " only" : "", p.only.length ? p.only.length + (p.only.length === 1 ? " servant" : " servants") : "", p.onlyCe.length ? p.onlyCe.length + (p.onlyCe.length === 1 ? " Craft Essence" : " Craft Essences") : ""].filter(Boolean).join(" · ");
-    return `<li class="pk-pack" style="--pc:${p.color}">
+    return `<li class="pk-pack${soon ? " soon" : ""}${f.length || p.to ? " banner" : ""}" style="--pc:${p.color}">
       <div class="pk-box" aria-hidden="true">${pkBoxHTML(p, p.size)}</div>
-      <div class="pk-pack-t"><h3>${esc(p.name)}</h3>
+      <div class="pk-pack-t"><h3>${esc(p.name)}</h3>${when}${feat}
         <p>${p.size} card${p.size === 1 ? "" : "s"} · ${p.cost === 1 ? "1 pack" : p.cost + " packs"}${last ? ` · the last is ${esc(last.name)} or better` : ""}${what ? " · " + esc(what) : ""}</p>
         <div class="pk-pack-go"><button type="button" class="btn primary" data-action="pk-open" data-id="${esc(p.id)}" data-n="1"${can < 1 ? " disabled" : ""}>Open</button>${many > 1 ? `<button type="button" class="btn ghost" data-action="pk-open" data-id="${esc(p.id)}" data-n="${many}">Open ${many}</button>` : ""}
         <button type="button" class="btn ghost sm" data-action="pk-odds" data-id="${esc(p.id)}" aria-expanded="${PK.odds === p.id}">Chances</button></div>
@@ -192,6 +270,37 @@ function pkShelfHTML() {
   };
   return `<ul class="pk-shelf">${packs.map(card).join("")}</ul>
     <p class="pk-note muted">The server draws every card, by the chances shown. A card's first copy goes in your album; more of it can be broken into ${esc(PK.cfg.dust.name)}, which craft the card you want (Craft Essences are worth ${PK.cfg.ce.worth}% of a servant).${m.opened ? ` You've opened ${pkNum(m.opened)} pack${m.opened === 1 ? "" : "s"}.` : ""}</p>`;
+}
+
+/* ---------- Rewards: class sets and milestones (the streak is in the head) ---------- */
+const pkReady = () => { const m = PK.me, got = new Set((m && m.got) || []); return ((m && m.rewards) || []).filter((r) => r[1] >= r[2] && !got.has(r[0])); };
+const PK_CLASS_ORDER = ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker", "Shielder", "Ruler", "Avenger", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender", "Beast", "UnBeast"];
+function pkRewardsHTML() {
+  const m = PK.me, c = PK.cfg, rw = m.rewards || [], got = new Set(m.got || []), ready = pkReady();
+  const act = (r) => got.has(r[0]) ? `<span class="pk-rw-got">Taken</span>` : r[1] >= r[2] ? `<button type="button" class="btn primary sm" data-action="pk-reward" data-v="${esc(r[0])}">Take ${esc(pkPrize(r[3], r[4]))}</button>` : `<span class="pk-rw-p">${esc(pkPrize(r[3], r[4]))}</span>`;
+  const bar = (r) => `<span class="pk-rw-bar"><i style="--p:${r[2] ? Math.min(1, r[1] / r[2]) : 0}"></i></span>`;
+  const h = pkHave(); let n = 0; for (const [id, k] of h) if (k > 0 && pkTierOfNo(id)) n++;
+  const miles = rw.filter((r) => r[0].startsWith("m:"));
+  const sets = new Map();
+  rw.filter((r) => r[0].startsWith("s:")).forEach((r) => { const [, cls, t] = r[0].split(":"); if (!sets.has(cls)) sets.set(cls, []); sets.get(cls).push(Object.assign(r.slice(), {t: t})); });
+  const order = (cls) => { const i = PK_CLASS_ORDER.indexOf(cls); return i < 0 ? 99 : i; };
+  const clsCard = ([cls, list]) => {
+    list.sort((a, b) => pkTierIx(b.t) - pkTierIx(a.t));
+    const done = list.filter((r) => r[1] >= r[2]).length;
+    return `<li class="pk-set"><h4>${CLASS_LOGO[cls] ? `<img src="${CLASS_LOGO[cls]}" alt="" loading="lazy">` : ""}${esc(cls)}<small>${done} of ${list.length} done</small></h4>
+      <ul>${list.map((r) => { const t = pkTierBy(r.t) || {name: r.t}; return `<li class="${got.has(r[0]) ? "got" : r[1] >= r[2] ? "ready" : ""}"${pkTierAttr(t)} style="${pkTierStyle(t)}">
+        <button type="button" class="pk-rw-go" data-action="pk-set-go" data-v="${esc(cls)}" data-k="${esc(r.t)}" aria-label="${esc(cls)}, ${esc(t.name)}: ${r[1]} of ${r[2]}. Show them in the album"><i class="pk-dot"></i>${esc(t.name)}<small>${r[1]}/${r[2]}</small></button>${bar(r)}${act(r)}</li>`; }).join("")}</ul></li>`;
+  };
+  const sk = c.streak || {};
+  return `<div class="pk-rw">
+    <div class="pk-rw-top"><p>${ready.length ? `<b>${ready.length} reward${ready.length === 1 ? "" : "s"} ready.</b>` : "Finish a class's servants in a tier, or collect more different cards, and take what it brings here."}${sk.days > 0 && c.daily > 0 ? ` <span class="muted">Taking today's packs ${sk.days} days in a row brings ${sk.packs} more on the ${sk.days}th.</span>` : ""}</p>
+      ${ready.length > 1 ? `<button type="button" class="btn primary" data-action="pk-reward-all">Take them all: ${esc(pkPrize(ready.reduce((a, r) => a + r[3], 0), ready.reduce((a, r) => a + r[4], 0)))}</button>` : ""}</div>
+    ${miles.length ? `<section class="pk-rw-s"><h3>Different cards <small>you have ${pkNum(n)}</small></h3>
+      <ol class="pk-miles">${miles.map((r) => `<li class="${got.has(r[0]) ? "got" : r[1] >= r[2] ? "ready" : ""}"><b>${pkNum(r[2])}</b>${bar(r)}${act(r)}</li>`).join("")}</ol></section>` : ""}
+    ${sets.size ? `<section class="pk-rw-s"><h3>Class sets <small>every servant of a class in a tier</small></h3>
+      <ul class="pk-sets">${[...sets].sort((a, b) => order(a[0]) - order(b[0]) || a[0].localeCompare(b[0])).map(clsCard).join("")}</ul></section>` : ""}
+    ${!miles.length && !sets.size ? `<p class="muted">There are no rewards right now.</p>` : ""}
+  </div>`;
 }
 
 /* ---------- Album ---------- */
@@ -290,7 +399,7 @@ feedLine = function (it) {
 /* ---------- opening: the stage ---------- */
 function pkStageHTML(st) {
   const p = st.pack, many = st.cards.length > 10;
-  if (st.phase === "pack") return `<div class="pk-stage-in pack" style="--pc:${p.color}">
+  if (st.phase === "pack") return `<div class="pk-stage-in pack" style="--pc:${p.color}">${pkSoundBtn(true)}
     <button type="button" class="pk-sealed" data-action="pk-tear" aria-label="Open the ${esc(p.name)}${st.n > 1 ? " (" + st.n + ")" : ""}"${st.busy ? ` aria-busy="true"` : ""}>${pkBoxHTML(p, st.n > 1 ? "×" + st.n : p.size)}<span class="pk-flap"></span></button>
     <p class="pk-hint">${st.busy ? "Drawing your cards…" : "Tap the pack to open it"}</p></div>`;
   const all = st.flipped.size >= st.cards.length, n = pkTiers().length;
@@ -307,7 +416,7 @@ function pkStageHTML(st) {
   };
   const bt = st.burst != null ? pkTierBy(st.cards[st.burst].t) : null;
   const burst = bt ? `<div class="pk-burst${st.burstTop ? " top" : ""}"${pkTierAttr(bt)} style="${pkTierStyle(bt)}" aria-hidden="true"><i></i><i></i></div>` : "";
-  return `<div class="pk-stage-in cards${many ? " many" : ""}${bt ? " bursting" : ""}" style="--pc:${p.color}">${burst}
+  return `<div class="pk-stage-in cards${many ? " many" : ""}${bt ? " bursting" : ""}" style="--pc:${p.color}">${burst}${pkSoundBtn(true)}
     <ul class="pk-row">${cards}</ul>
     ${all ? sum() : `<div class="pk-sum"><button type="button" class="btn primary" data-action="pk-flip-all">Turn them all over</button></div>`}</div>`;
 }
@@ -339,6 +448,7 @@ async function pkOpen(id, n) {
 function pkTear() {
   const st = PK.stage; if (!st || st.busy) return;
   const el = document.querySelector("#pk-stage .pk-stage-in.pack");
+  pkSound("tear");
   if (el && !REDUCED()) { el.classList.add("torn"); setTimeout(() => { if (PK.stage === st) { st.phase = "cards"; pkStageDraw(); } }, 520); }
   else { st.phase = "cards"; pkStageDraw(); }
 }
@@ -347,6 +457,7 @@ function pkMoment(st, i) {
   const ix = pkTierIx(st.cards[i].t), n = pkTiers().length;
   if (REDUCED() || n < 3 || ix < n - 2) return false;
   st.burst = i; st.burstTop = ix === n - 1; st.rise = st.burstTop ? i : null; st.flipped.add(i);
+  pkSound("moment", st.burstTop ? 2 : 1);
   pkStageDraw(`.pk-flip[data-k="${i}"]`);
   setTimeout(() => { if (PK.stage === st && st.burst === i) { st.burst = null; st.rise = null; pkStageDraw(); } }, st.burstTop ? 1900 : 1100);
   return true;
@@ -355,6 +466,7 @@ function pkFlip(i) {
   const st = PK.stage; if (!st || st.flipped.has(i)) return;
   if (pkMoment(st, i)) return;
   st.flipped.add(i);
+  pkSound("flip", Math.max(0, pkTierIx(st.cards[i].t) - (pkTiers().length - 4)));
   const b = document.querySelector(`#pk-stage .pk-flip[data-k="${i}"]`);
   if (b && st.flipped.size < st.cards.length) {
     b.classList.add("on"); b.setAttribute("aria-disabled", "true"); b.setAttribute("aria-label", pkInfo(st.cards[i].no).n + ", " + ((pkTierBy(st.cards[i].t) || {}).name || ""));
@@ -366,7 +478,7 @@ function pkFlipAll() {
   const left = st.cards.map((c, i) => i).filter((i) => !st.flipped.has(i));
   if (REDUCED() || left.length > 15) {
     // (many at once: they all turn, and the best of them gets its moment)
-    left.forEach((i) => st.flipped.add(i));
+    left.forEach((i) => st.flipped.add(i)); pkSound("flip", 0);
     const best = left.reduce((b, i) => (pkTierIx(st.cards[i].t) > pkTierIx(st.cards[b].t) ? i : b), left[0]);
     if (left.length && !REDUCED()) { st.flipped.delete(best); if (!pkMoment(st, best)) { st.flipped.add(best); pkStageDraw(); } } else pkStageDraw();
     return;
@@ -475,8 +587,8 @@ function pkOwnerRows(kind) {
 const pkTierOpts = (d, sel, extra) => (extra || "") + d.tiers.map((t) => `<option value="${esc(t.id)}"${sel === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("") + `<option value="x"${sel === "x" ? " selected" : ""}>Left out</option>`;
 function pkOwnerHTML() {
   const d = pkDraft(), v = PK.oView, dirty = pkDirty();
-  const tabs = [["tiers", "Tiers and chances"], ["cards", "Which card where"], ["packs", "Pack types"], ["rules", "Timer and rewards"], ["gift", "Gift"], ["stats", "How it's going"]];
-  const body = v === "cards" ? pkOwnCardsHTML(d) : v === "packs" ? pkOwnPacksHTML(d) : v === "rules" ? pkOwnRulesHTML(d) : v === "gift" ? pkOwnGiftHTML(d) : v === "stats" ? pkOwnStatsHTML() : pkOwnTiersHTML(d);
+  const tabs = [["tiers", "Tiers and chances"], ["cards", "Which card where"], ["packs", "Pack types"], ["rules", "Timer and Fragments"], ["rewards", "Rewards"], ["gift", "Gift"], ["stats", "How it's going"]];
+  const body = v === "cards" ? pkOwnCardsHTML(d) : v === "packs" ? pkOwnPacksHTML(d) : v === "rules" ? pkOwnRulesHTML(d) : v === "rewards" ? pkOwnRewardsHTML(d) : v === "gift" ? pkOwnGiftHTML(d) : v === "stats" ? pkOwnStatsHTML() : pkOwnTiersHTML(d);
   return `<div class="pk-own">
     <p class="muted">Only you see this. Changes reach everyone once you save; the chances on Open are worked out from these.</p>
     <nav class="pk-own-tabs" aria-label="Owner settings">${tabs.map(([k, l]) => `<button type="button" data-action="pk-o-view" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</nav>
@@ -502,7 +614,7 @@ function pkOwnTiersHTML(d) {
     <h3>FGO's rarity to your tiers</h3><p class="muted">Every card goes in the tier of its ★, unless you set it on its own under Which card where.</p>
     <div class="pk-o-by"><b>Servants</b>${["5", "4", "3", "2", "1", "0"].map((r) => `<label>${r}★<select data-pk-in="by-${r}">${pkTierOpts(d, d.byRarity[r])}</select></label>`).join("")}</div>
     <div class="pk-o-by"><b>Craft Essences</b>${["5", "4", "3", "2", "1"].map((r) => `<label>${r}★<select data-pk-in="cby-${r}">${pkTierOpts(d, d.ce.byRarity[r])}</select></label>`).join("")}</div>
-    <h3>Pity</h3><div class="pk-o-by"><label>After <input type="number" min="0" max="1000" data-pk-in="py" value="${d.pity.packs}"> packs (0: off)</label><label>without a <select data-pk-in="pyt">${d.tiers.map((t) => `<option value="${esc(t.id)}"${d.pity.tier === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select> or better, the next pack's last card is one.</label></div>`;
+    <h3>Pity</h3><div class="pk-o-by"><label>Within <input type="number" min="0" max="1000" data-pk-in="py" value="${d.pity.packs}"> packs (0: off)</label><label>in a row without a <select data-pk-in="pyt">${d.tiers.map((t) => `<option value="${esc(t.id)}"${d.pity.tier === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select> or better, the last of them has one for its last card.</label></div>`;
 }
 function pkOwnCardsHTML(d) {
   const o = PK.o, kind = PK.oKind, q = o.q.trim().toLowerCase(), all = pkOwnerRows(kind);
@@ -538,10 +650,39 @@ function pkOwnPacksHTML(d) {
     <details${p.only.length || p.onlyCe.length ? " open" : ""}><summary>Only some cards${p.only.length || p.onlyCe.length ? ": " + (p.only.length + p.onlyCe.length) : ""}</summary>
       <label class="pk-fl">Servants' numbers, separated by commas <input data-pk-in="po-${i}" value="${esc(p.only.join(", "))}" placeholder="e.g. 2, 8, 274"></label>
       <label class="pk-fl">Craft Essences' numbers <input data-pk-in="poc-${i}" value="${esc(p.onlyCe.join(", "))}" placeholder="e.g. 48, 75"></label></details>
+    ${pkOwnBannerHTML(p, i)}
     <details${p.rates ? " open" : ""}><summary>Chances of its own${p.rates ? "" : " (it uses the tiers' rates)"}</summary><label><input type="checkbox" data-pk-in="pr-${i}"${p.rates ? " checked" : ""}> Use its own rates</label>
       ${p.rates ? `<div class="pk-o-by">${d.tiers.map((t) => `<label${pkTierAttr(t)} style="${pkTierStyle(t)}"><i class="pk-dot"></i>${esc(t.name)}<input type="number" min="0" step="0.1" data-pk-in="prt-${i}-${esc(t.id)}" value="${p.rates[t.id] != null ? p.rates[t.id] : t.rate}"></label>`).join("")}</div>` : ""}</details>
     </div></li>`;
   return `<ul class="pk-o-packs">${d.packs.map(pack).join("")}</ul><p><button type="button" class="btn ghost sm" data-action="pk-o-padd"${d.packs.length < 12 ? "" : " disabled"}>Add a pack type</button></p>`;
+}
+// a datetime-local value in this computer's time, and back
+const pkLocalIn = (ms) => { if (!ms) return ""; const d = new Date(ms), z = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()); };
+const pkLocalMs = (v) => { const t = v ? new Date(v).getTime() : 0; return Number.isFinite(t) && t > 0 ? t : 0; };
+function pkOwnBannerHTML(p, i) {
+  const f = (p.feat && p.feat.cards) || [], sv = f.filter((id) => !pkIsCe(id)), ce = f.filter(pkIsCe).map((id) => id - PK_CE), on = f.length || p.from || p.to;
+  const day = (ms) => new Date(ms).toLocaleString([], {dateStyle: "medium", timeStyle: "short"});
+  const when = p.from || p.to ? [p.from ? "from " + day(p.from) : "", p.to ? "until " + day(p.to) : ""].filter(Boolean).join(" ") : "";
+  return `<details${on ? " open" : ""}><summary>Banner${on ? ": " + (f.length ? f.length + " featured" : "") + (f.length && when ? ", " : "") + esc(when) : " (featured cards, dates)"}</summary>
+    <label class="pk-fl">Featured servants' numbers <input data-pk-in="pfs-${i}" value="${esc(sv.join(", "))}" placeholder="e.g. 2, 8"></label>
+    <label class="pk-fl">Featured Craft Essences' numbers <input data-pk-in="pfc-${i}" value="${esc(ce.join(", "))}" placeholder="e.g. 48"></label>
+    ${f.length ? `<div class="pk-o-feat">${f.map((id) => pkThumb(id)).join("")}</div>` : ""}
+    <div class="pk-o-row"><label>When a featured card's tier comes up, it's a featured card <input type="number" min="1" max="100" data-pk-in="pfh-${i}" value="${(p.feat && p.feat.share) || 50}">% of the time</label></div>
+    <div class="pk-o-row"><label>Opens <input type="datetime-local" data-pk-in="pfa-${i}" value="${pkLocalIn(p.from)}"></label><label>Ends <input type="datetime-local" data-pk-in="pfb-${i}" value="${pkLocalIn(p.to)}"></label></div>
+    <p class="muted">In your time. Leave them empty for no limit. Before it opens, players see a countdown; once it ends, it's gone from the shelf. A featured card is in this pack even if the pack keeps to other classes or cards. With no cover picked, the first featured servant is the cover.</p></details>`;
+}
+function pkOwnRewardsHTML(d) {
+  const st = d.sets || {packs: {}, dust: {}}, ml = d.miles || [], sk = d.streak || {days: 0, packs: 0};
+  return `<div class="pk-o-rules">
+    <fieldset><legend>Class sets</legend><p class="muted">Every servant of a class in a tier is a set, taken once. Packs and Fragments both 0: that tier has no sets.</p>
+      <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th>Tier</th><th>Packs</th><th>${esc(d.dust.name)}</th></tr></thead><tbody>${d.tiers.slice().reverse().map((t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th>
+        <td><input type="number" min="0" max="50" data-pk-in="ssp-${esc(t.id)}" value="${st.packs[t.id] || 0}" aria-label="${esc(t.name)} set: packs"></td><td><input type="number" min="0" data-pk-in="ssd-${esc(t.id)}" value="${st.dust[t.id] || 0}" aria-label="${esc(t.name)} set: ${esc(d.dust.name)}"></td></tr>`).join("")}</tbody></table></div></fieldset>
+    <fieldset><legend>Different cards</legend><p class="muted">Milestones for how many different cards someone has (servants and Craft Essences), each taken once.</p>
+      <ol class="pk-o-miles">${ml.map((m, i) => `<li><label>At <input type="number" min="1" max="10000" data-pk-in="ma-${i}" value="${m[0]}"> cards</label><label><input type="number" min="0" max="50" data-pk-in="mp-${i}" value="${m[1]}"> packs</label><label><input type="number" min="0" data-pk-in="md-${i}" value="${m[2]}"> ${esc(d.dust.name)}</label><button type="button" class="btn ghost sm" data-action="pk-o-mdel" data-k="${i}">Remove</button></li>`).join("")}</ol>
+      <p><button type="button" class="btn ghost sm" data-action="pk-o-madd"${ml.length < 20 ? "" : " disabled"}>Add a milestone</button></p></fieldset>
+    <fieldset><legend>Daily streak</legend>
+      <label>Every <input type="number" min="0" max="30" data-pk-in="skd" value="${sk.days}"> days in a row of taking today's packs (0: off)</label>
+      <label>brings <input type="number" min="0" max="20" data-pk-in="skp" value="${sk.packs}"> more packs</label></fieldset></div>`;
 }
 function pkOwnRulesHTML(d) {
   return `<div class="pk-o-rules">
@@ -592,10 +733,24 @@ document.addEventListener("click", async (e) => {
   if (a === "pk-reload") { PK.err = ""; pkLoad(); pkRender(); return; }
   if (a === "pk-view") { PK.view = b.dataset.v; PK.sel = null; if (PK.view === "trades") { PK.trades = null; PK.tNew = null; if (typeof frLoad === "function" && !FR.loaded) frLoad(true); } if (PK.view === "friends") PK.board = null; pkRender(); return; }
   if (a === "pk-look") { pkLookSet(b.dataset.v); pkRender(); return; }
+  if (a === "pk-sound") {
+    pkSoundSet(!pkSoundOn()); pkSound("on");
+    document.querySelectorAll(".pk-snd").forEach((x) => x.setAttribute("aria-pressed", String(pkSoundOn())));
+    toast(pkSoundOn() ? "Sound on." : "Sound off."); return;
+  }
   if (a === "pk-claim") {
     b.disabled = true; const j = await pkCall("POST", "gacha/claim", {what: b.dataset.v});
-    if (j) { pkSetMe(j.me); toast(j.got + " pack" + (j.got === 1 ? "" : "s") + " added."); }
+    if (j) { pkSetMe(j.me); pkSound("claim"); toast(j.bonus ? j.got + " packs added: " + (j.got - j.bonus) + " for today and " + j.bonus + " for " + PK.cfg.streak.days + " days in a row." : j.got + " pack" + (j.got === 1 ? "" : "s") + " added."); }
     pkRender(); return;
+  }
+  if (a === "pk-reward" || a === "pk-reward-all") {
+    b.disabled = true; const j = await pkCall("POST", "gacha/reward", a === "pk-reward" ? {key: b.dataset.v} : {all: true});
+    if (j) { pkSetMe(j.me); pkSound("claim"); toast("Taken: " + pkPrize(j.packs, j.dust) + "."); }
+    pkRender(); return;
+  }
+  if (a === "pk-set-go") {
+    const r = (PK.me.rewards || []).find((x) => x[0] === "s:" + b.dataset.v + ":" + b.dataset.k);
+    PK.view = "album"; PK.sel = null; PK.f = {kind: "sv", tier: b.dataset.k, cls: b.dataset.v, have: r && r[1] < r[2] ? "missing" : "all", q: ""}; pkRender(); return;
   }
   if (a === "pk-odds") { PK.odds = PK.odds === b.dataset.id ? null : b.dataset.id; pkRender(); return; }
   if (a === "pk-open") { pkOpen(b.dataset.id, Number(b.dataset.n) || 1); return; }
@@ -658,7 +813,7 @@ document.addEventListener("click", async (e) => {
     if (!(p > 0)) { toast("How many packs?"); return; }
     pkOwnSave({gift: {id: "g" + Date.now().toString(36), packs: Math.min(50, Math.floor(p)), note: n}}); return;
   }
-  if (a === "pk-o-tadd") { let k = d.tiers.length + 1; while (d.tiers.some((t) => t.id === "t" + k)) k++; const id = "t" + k; d.tiers.push({id: id, name: "New tier", color: "#e06c9f", rate: 1}); d.dust.get[id] = 0; d.dust.cost[id] = 0; pkRender(); return; }
+  if (a === "pk-o-tadd") { let k = d.tiers.length + 1; while (d.tiers.some((t) => t.id === "t" + k)) k++; const id = "t" + k; d.tiers.push({id: id, name: "New tier", color: "#e06c9f", rate: 1}); d.dust.get[id] = 0; d.dust.cost[id] = 0; if (d.sets) { d.sets.packs[id] = 0; d.sets.dust[id] = 0; } pkRender(); return; }
   if (a === "pk-o-tdel") {
     const i = Number(b.dataset.k), t = d.tiers[i]; if (!t || d.tiers.length < 2) return;
     d.tiers.splice(i, 1); const to = d.tiers[Math.max(0, i - 1)].id;
@@ -666,12 +821,14 @@ document.addEventListener("click", async (e) => {
     [d.assign, d.ce.assign].forEach((m) => Object.keys(m).forEach((k) => { if (m[k] === t.id) delete m[k]; }));
     d.packs.forEach((p) => { if (p.last === t.id) p.last = ""; if (p.rates) delete p.rates[t.id]; });
     if (d.pity.tier === t.id) d.pity.tier = d.tiers[d.tiers.length - 1].id;
-    delete d.dust.get[t.id]; delete d.dust.cost[t.id];
+    delete d.dust.get[t.id]; delete d.dust.cost[t.id]; if (d.sets) { delete d.sets.packs[t.id]; delete d.sets.dust[t.id]; }
     pkRender(); return;
   }
   if (a === "pk-o-tmove") { const i = Number(b.dataset.k), j = i + Number(b.dataset.v); if (j < 0 || j >= d.tiers.length) return; const x = d.tiers[i]; d.tiers[i] = d.tiers[j]; d.tiers[j] = x; pkRender(); return; }
-  if (a === "pk-o-padd") { let k = d.packs.length + 1; while (d.packs.some((p) => p.id === "p" + k)) k++; d.packs.push({id: "p" + k, name: "New pack", size: 5, cost: 1, last: "", ce: 0, classes: [], only: [], onlyCe: [], rates: null, color: "#8a5bd6", cover: {no: 0, cls: ""}, on: true}); pkRender(); return; }
-  if (a === "pk-o-pdel") { const i = Number(b.dataset.k); if (d.packs.length > 1) d.packs.splice(i, 1); pkRender(); }
+  if (a === "pk-o-padd") { let k = d.packs.length + 1; while (d.packs.some((p) => p.id === "p" + k)) k++; d.packs.push({id: "p" + k, name: "New pack", size: 5, cost: 1, last: "", ce: 0, classes: [], only: [], onlyCe: [], rates: null, color: "#8a5bd6", cover: {no: 0, cls: ""}, feat: {cards: [], share: 50}, from: 0, to: 0, on: true}); pkRender(); return; }
+  if (a === "pk-o-pdel") { const i = Number(b.dataset.k); if (d.packs.length > 1) d.packs.splice(i, 1); pkRender(); return; }
+  if (a === "pk-o-madd") { d.miles = d.miles || []; const top = d.miles.reduce((x, m) => Math.max(x, m[0]), 0); d.miles.push([top ? top * 2 : 25, 2, 0]); pkRender(); return; }
+  if (a === "pk-o-mdel") { d.miles.splice(Number(b.dataset.k), 1); pkRender(); }
 });
 // fields: the album's filters, the trade's friend and searches, and the owner's settings
 document.addEventListener("input", (e) => {
@@ -736,6 +893,19 @@ function pkOwnField(t, redraw) {
   else if (m && m[1] === "poc") P.onlyCe = pkNums(v, (x) => PK.cfg.ceRarity[x] != null);
   else if (m && m[1] === "pr") P.rates = t.checked ? Object.fromEntries(d.tiers.map((x) => [x.id, x.rate])) : null;
   else if (m && m[1] === "prt") { if (P.rates) P.rates[m[3]] = Math.max(0, n || 0); }
+  else if (m && (m[1] === "pfs" || m[1] === "pfc")) {
+    const f = P.feat || {cards: [], share: 50}, ce = m[1] === "pfc", keep = f.cards.filter((id) => pkIsCe(id) !== ce);
+    const add = ce ? pkNums(v, (x) => PK.cfg.ceRarity[x] != null).map((x) => PK_CE + x) : pkNums(v, (x) => PK.cfg.rarity[x] != null);
+    P.feat = {cards: ce ? keep.concat(add) : add.concat(keep), share: f.share};
+  }
+  else if (m && m[1] === "pfh") P.feat = Object.assign({cards: []}, P.feat, {share: Math.min(100, Math.max(1, Math.floor(n) || 50))});
+  else if (m && m[1] === "pfa") P.from = pkLocalMs(v);
+  else if (m && m[1] === "pfb") P.to = pkLocalMs(v);
+  else if (m && /^m[apd]$/.test(m[1])) { const row = d.miles[m[2]]; if (row) row["apd".indexOf(m[1][1])] = Math.max(0, Math.floor(n) || 0); }
+  else if (k.startsWith("ssp-")) d.sets.packs[k.slice(4)] = Math.max(0, Math.floor(n) || 0);
+  else if (k.startsWith("ssd-")) d.sets.dust[k.slice(4)] = Math.max(0, Math.floor(n) || 0);
+  else if (k === "skd") d.streak.days = Math.max(0, Math.floor(n) || 0);
+  else if (k === "skp") d.streak.packs = Math.max(0, Math.floor(n) || 0);
   else if (k === "th") d.timer.hours = n;
   else if (k === "tc") d.timer.cap = Math.floor(n);
   else if (k === "dl") d.daily = Math.floor(n);

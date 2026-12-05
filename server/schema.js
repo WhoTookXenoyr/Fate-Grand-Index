@@ -15,10 +15,10 @@
    activity  what friends see: summoned, grailed, NP up, skills maxed, Bond reached
    throttle  counters that slow down guessing passwords and making accounts
    gacha_*   0.69.0, the Packs (gacha.js): the owner's config (gacha_cfg); each player's packs, timer, daily bonus, gift,
-             currency, packs since the pity tier (dry), album sizes for friends (score), showcase and version
-             (gacha_users); their cards (gacha_cards: one row a card, n copies; a Craft Essence is 100000 + its number);
+             currency, packs since the pity tier (dry), album sizes for friends (score), showcase, version, and (step 4)
+             the daily streak and the rewards taken (gacha_users); their cards (gacha_cards: one row a card, n copies; a Craft Essence is 100000 + its number);
              trades between friends (gacha_trades: a offers give for want, b answers) */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 const V1 = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS users (
@@ -57,7 +57,13 @@ const V3 = [
   `CREATE INDEX IF NOT EXISTS gacha_trades_a ON gacha_trades (a, state)`,
   `CREATE INDEX IF NOT EXISTS gacha_trades_b ON gacha_trades (b, state)`
 ];
-const STEPS = [V1, V2, V3];
+// 4 (0.69.0, the Packs' rewards): the daily streak, and the rewards a player has taken. A step of its own, since the
+// branch's preview may already have made step 3's tables.
+const V4 = [
+  `ALTER TABLE gacha_users ADD COLUMN streak INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE gacha_users ADD COLUMN got TEXT NOT NULL DEFAULT '[]'`
+];
+const STEPS = [V1, V2, V3, V4];
 let ready = false;
 const schemaVersion = async (db) => { try { const r = await db.prepare("SELECT v FROM meta WHERE k = 'schema'").first(); return r ? Number(r.v) || 0 : 0; } catch (e) { return 0; } };
 export async function ensureSchema(db) {

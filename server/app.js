@@ -50,6 +50,7 @@ const ROUTES = [
   ["GET", /^gacha$/, ga.home],
   ["POST", /^gacha\/open$/, ga.open],
   ["POST", /^gacha\/claim$/, ga.claim],
+  ["POST", /^gacha\/reward$/, ga.reward],
   ["POST", /^gacha\/break$/, ga.breakCards],
   ["POST", /^gacha\/craft$/, ga.craft],
   ["POST", /^gacha\/show$/, ga.show],

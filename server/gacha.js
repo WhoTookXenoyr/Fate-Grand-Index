@@ -9,8 +9,14 @@
      servant; its tier is drawn by the tiers' rates (or the pack's own), then a card of that tier at random
      (crypto.getRandomValues). The last card can be promised a tier or better. A pack type can keep to some classes or
      a list of servants or Craft Essences.
-   - Pity: after `pity.packs` packs (of the kinds that can give it) without a card of `pity.tier` or better, the next
-     one's last card is one.
+   - Pity: when `pity.packs` - 1 packs in a row (of the kinds that can give it) have had no card of `pity.tier` or
+     better, the next one's last card is one (30: the 30th has one at the latest). A tier's rate of 0 means none, pity too.
+   - Banners (Noyr: "Featured + dates"): a pack type can feature cards; when a featured card's tier is drawn, it's a
+     featured card `feat.share`% of the time (all of it if the tier has nothing else). A featured card is in its pack
+     whatever the pack keeps to. `from` and `to` are when it can be opened (0: no limit).
+   - Rewards (Noyr: class sets, milestones, a daily streak), each taken once (the keys in `got`): every servant of a
+     class in a tier ("s:<class>:<tier>", packs and Fragments by tier), so many different cards ("m:<count>"), and every
+     `streak.days`th day in a row of taking today's packs brings `streak.packs` more.
    - Cards beyond the first of each break into the owner's currency, which crafts the card you pick. Craft Essences are
      worth `ce.worth`% of a servant of the same tier, both ways (Noyr: "Craft Essences are worth much less").
    - Friends trade: one offers cards for cards; it goes through when the other accepts, if both still have them.
@@ -22,9 +28,9 @@
    player's `ver` from the value it read to a new one; every other statement acts only if that happened. So two
    requests at once can't both spend the same packs, and a trade can't move cards someone has just broken.
    CHECK (n >= 0), (packs >= 0) and (dust >= 0) stop the rest.
-   Limits (tests/test_54 wants one on every route that changes something): opening 600 packs an hour, other changes 300
-   an hour, 40 trade offers an hour and 10 open at once, the owner's config 60 saves an hour. Reads count against
-   READS_PER_HOUR like a roster. New rows check the site's ceiling (space.js room) and are counted in it (kept). */
+   Limits (tests/test_54 wants one on every route that changes something): opening 600 packs an hour, other changes
+   (claims, rewards, breaking, crafting, the showcase, answering a trade) 300 an hour, 40 trade offers an hour and 10
+   open at once, the owner's config 60 saves an hour. Reads count against READS_PER_HOUR like a roster. New rows check the site's ceiling (space.js room) and are counted in it (kept). */
 import {fail, json, now, body, clean, randomId} from "./util.js";
 import {needUser, throttle, isOwner, reading, readRows} from "./auth.js";
 import {room} from "./space.js";
@@ -34,7 +40,7 @@ import {POOL, CE_POOL, CLASSES} from "./gacha_pool.js";
 const HOUR = 3600000, DAY = 86400000;
 export const CE = 100000;
 export const OPENS_PER_HOUR = 600, CHANGES_PER_HOUR = 300, OFFERS_PER_HOUR = 40, OPEN_TRADES = 10, CFG_SAVES = 60;
-const MAX_AT_ONCE = 10, TRADE_LINES = 10, TRADE_DAYS = 7, KEEP_CLOSED_DAYS = 30, SHOWCASE = 3, MAX_PACKS = 100;
+const MAX_AT_ONCE = 10, TRADE_LINES = 10, TRADE_DAYS = 7, KEEP_CLOSED_DAYS = 30, SHOWCASE = 3, MAX_PACKS = 100, MAX_FEAT = 12, MAX_MILES = 20;
 const ROW = 48; // what a card counts for in the site's ceiling (space.js kept)
 const SV_BY = new Map(POOL.map((p) => [p[0], p])), CE_BY = new Map(CE_POOL.map((p) => [p[0], p]));
 const CE_KINDS = ["N", "E", "R", "B", "V", "C", "X", "M", "U"];
@@ -57,8 +63,8 @@ export const DEFAULT_CFG = {
   ce: {byRarity: {"1": "t1", "2": "t1", "3": "t2", "4": "t3", "5": "t4"}, assign: {}, kinds: ["N", "E"], worth: 25},
   jp: false,
   packs: [
-    {id: "std", name: "Servant pack", size: 5, cost: 1, last: "t3", ce: 10, classes: [], only: [], onlyCe: [], rates: null, color: "#3c6fd6", cover: {no: 0, cls: ""}, on: true},
-    {id: "ce", name: "Craft Essence pack", size: 6, cost: 1, last: "t3", ce: 100, classes: [], only: [], onlyCe: [], rates: null, color: "#b07a2c", cover: {no: 0, cls: ""}, on: true}
+    {id: "std", name: "Servant pack", size: 5, cost: 1, last: "t3", ce: 10, classes: [], only: [], onlyCe: [], rates: null, color: "#3c6fd6", cover: {no: 0, cls: ""}, feat: {cards: [], share: 50}, from: 0, to: 0, on: true},
+    {id: "ce", name: "Craft Essence pack", size: 6, cost: 1, last: "t3", ce: 100, classes: [], only: [], onlyCe: [], rates: null, color: "#b07a2c", cover: {no: 0, cls: ""}, feat: {cards: [], share: 50}, from: 0, to: 0, on: true}
   ],
   timer: {hours: 4, cap: 8},
   daily: 2,
@@ -67,7 +73,11 @@ export const DEFAULT_CFG = {
   dust: {name: "Spirit Origin Fragments", get: {t1: 1, t2: 2, t3: 5, t4: 20, t5: 80}, cost: {t1: 10, t2: 20, t3: 50, t4: 200, t5: 800}},
   trades: true,
   look: "frame",
-  gift: {id: "", packs: 0, note: ""}
+  gift: {id: "", packs: 0, note: ""},
+  // rewards: every servant of a class in a tier (packs and Fragments by tier), so many different cards, a daily streak
+  sets: {packs: {t1: 1, t2: 1, t3: 2, t4: 3, t5: 5}, dust: {}},
+  miles: [[25, 2, 0], [50, 3, 0], [100, 5, 0], [200, 8, 0], [300, 10, 0], [500, 15, 0], [750, 20, 0], [1000, 30, 0]],
+  streak: {days: 7, packs: 3}
 };
 const isId = (s) => typeof s === "string" && /^[a-z0-9_-]{1,12}$/.test(s);
 const isColor = (s) => typeof s === "string" && (/^#[0-9a-f]{6}$/i.test(s) || s === "rainbow");
@@ -111,11 +121,17 @@ export function cfgClean(raw) {
     const list = (v, by) => (Array.isArray(v) ? Array.from(new Set(v.map(Number).filter((n) => by.has(n)))).slice(0, 600) : []);
     let rates = null;
     if (p.rates && typeof p.rates === "object") { rates = {}; for (const t of c.tiers) if (p.rates[t.id] != null) rates[t.id] = numIn(p.rates[t.id], 0, 100000, 0); if (!Object.keys(rates).length) rates = null; }
-    const cv = p.cover || {};
+    const cv = p.cover || {}, ft = p.feat || {};
+    // a banner: featured cards (servants' numbers, CE + a Craft Essence's) and the dates it's open (0: no limit)
+    const feat = Array.isArray(ft.cards) ? Array.from(new Set(ft.cards.map(Number).filter((n) => entry(n)))) : [];
+    if (feat.length > MAX_FEAT) bad(name + ": feature up to " + MAX_FEAT + " cards.");
+    const from = int(p.from, 0, 9e15, 0), to = int(p.to, 0, 9e15, 0);
+    if (from && to && to <= from) bad(name + ": the banner has to end after it starts.");
     return {id: p.id, name: name, size: int(p.size, 1, 10, 5), cost: int(p.cost, 1, 10, 1), last: ids.has(p.last) ? p.last : "", ce: int(p.ce, 0, 100, 0),
       classes: classes, only: list(p.only, SV_BY), onlyCe: list(p.onlyCe, CE_BY), rates: rates,
       color: isColor(p.color) && p.color !== "rainbow" ? p.color.toLowerCase() : "#3c6fd6",
-      cover: {no: SV_BY.has(Number(cv.no)) ? Number(cv.no) : 0, cls: CLASSES.includes(cv.cls) ? cv.cls : ""}, on: p.on !== false};
+      cover: {no: SV_BY.has(Number(cv.no)) ? Number(cv.no) : 0, cls: CLASSES.includes(cv.cls) ? cv.cls : ""},
+      feat: {cards: feat, share: int(ft.share, 1, 100, 50)}, from: from, to: to, on: p.on !== false};
   });
   if (!c.packs.some((p) => p.on)) bad("Leave at least one pack type on.");
   const t = raw.timer || {};
@@ -131,6 +147,17 @@ export function cfgClean(raw) {
   c.look = raw.look === "tcg" ? "tcg" : "frame";
   const g = raw.gift || {};
   c.gift = {id: isId(g.id) ? g.id : "", packs: int(g.packs, 0, 50, 0), note: clean(g.note, 120)};
+  // rewards (a config from before them gets the defaults)
+  const st = raw.sets || DEFAULT_CFG.sets;
+  c.sets = {packs: {}, dust: {}};
+  for (const x of c.tiers) { c.sets.packs[x.id] = int(st.packs && st.packs[x.id], 0, 50, 0); c.sets.dust[x.id] = int(st.dust && st.dust[x.id], 0, 100000, 0); }
+  const ml = Array.isArray(raw.miles) ? raw.miles : DEFAULT_CFG.miles;
+  if (ml.length > MAX_MILES) bad("Have up to " + MAX_MILES + " milestones.");
+  const at = new Set();
+  c.miles = ml.map((m) => [int(m && m[0], 0, 10000, 0), int(m && m[1], 0, 50, 0), int(m && m[2], 0, 100000, 0)])
+    .filter((m) => m[0] > 0 && (m[1] > 0 || m[2] > 0) && !at.has(m[0]) && at.add(m[0])).sort((a, b) => a[0] - b[0]);
+  const sk = raw.streak || DEFAULT_CFG.streak;
+  c.streak = {days: int(sk.days, 0, 30, 0), packs: int(sk.packs, 0, 20, 0)};
   // every pack type must be able to give something
   for (const p of c.packs) if (p.on && !kinds(c, p).length) bad(p.name + " can't give anything: its cards are all in tiers with no chance, or left out.");
   return c;
@@ -173,7 +200,15 @@ function poolOf(cfg, pk, ce) {
       const t = tierOf(cfg, p[0]); if (by.has(t)) by.get(t).push(p[0]);
     }
   }
+  // (a featured card is in its pack whatever the pack keeps to)
+  for (const id of (pk.feat && pk.feat.cards) || []) { if (isCe(id) !== ce) continue; const t = tierOf(cfg, id); if (by.has(t) && !by.get(t).includes(id)) by.get(t).push(id); }
   return by;
+}
+// a kind's featured cards by tier: {tier: [ids]}
+function featOf(pk, k) {
+  const m = new Map(), f = (pk.feat && pk.feat.cards) || [];
+  if (f.length) for (const [t, list] of k.by) { const x = list.filter((id) => f.includes(id)); if (x.length) m.set(t, x); }
+  return m;
 }
 // [tier, weight] for the tiers with cards in them (from: only that tier and better; falls back to every tier)
 function weights(cfg, pk, by, from) {
@@ -197,7 +232,15 @@ const hasPity = (cfg, k) => cfg.tiers.some((t) => atLeast(cfg, t.id, cfg.pity.ti
 // n packs: the cards, and the pity count after them
 export function draw(cfg, pk, n, dry) {
   const ks = kinds(cfg, pk), out = [], pityK = cfg.pity.packs > 0 ? (ks.find((k) => !k.ce && hasPity(cfg, k)) || ks.find((k) => hasPity(cfg, k))) : null;
-  const one = (k, from) => { const t = pick(weights(cfg, pk, k.by, from)), list = k.by.get(t); return {no: list[Math.floor(rnd() * list.length)], t: t}; };
+  ks.forEach((k) => (k.feat = featOf(pk, k)));
+  // a featured card of the tier drawn comes `share`% of the time; the rest are the tier's other cards
+  const one = (k, from) => {
+    const t = pick(weights(cfg, pk, k.by, from)), list = k.by.get(t), fl = k.feat.get(t);
+    if (!fl) return {no: list[Math.floor(rnd() * list.length)], t: t};
+    const rest = list.filter((id) => !fl.includes(id));
+    const no = !rest.length || rnd() * 100 < pk.feat.share ? fl[Math.floor(rnd() * fl.length)] : rest[Math.floor(rnd() * rest.length)];
+    return fl.includes(no) ? {no: no, t: t, feat: true} : {no: no, t: t};
+  };
   const kindFor = () => { const s = ks.reduce((a, k) => a + k.share, 0); let r = rnd() * s; for (const k of ks) { r -= k.share; if (r < 0) return k; } return ks[ks.length - 1]; };
   for (let p = 0; p < n; p++) {
     const pack = [];
@@ -216,12 +259,47 @@ export function draw(cfg, pk, n, dry) {
 export function odds(cfg) {
   return cfg.packs.filter((p) => p.on).map((p) => {
     const pc = (w) => { const s = w.reduce((a, x) => a + x[1], 0); return Object.fromEntries(w.map((x) => [x[0], Math.round(x[1] / s * 100000) / 1000])); };
-    return {id: p.id, kinds: kinds(cfg, p).map((k) => ({ce: k.ce, share: k.share, card: pc(weights(cfg, p, k.by, "")), last: p.last ? pc(weights(cfg, p, k.by, p.last)) : null}))};
+    return {id: p.id, kinds: kinds(cfg, p).map((k) => {
+      const card = pc(weights(cfg, p, k.by, "")), last = p.last ? pc(weights(cfg, p, k.by, p.last)) : null, feat = [];
+      // each featured card's own chance: its tier's, times the share (all of it when the tier has nothing else), shared out
+      for (const [t, fl] of featOf(p, k)) {
+        const part = (k.by.get(t).length > fl.length ? p.feat.share / 100 : 1) / fl.length, r = (x) => Math.round(x * part * 1000) / 1000;
+        fl.forEach((id) => feat.push([id, r(card[t] || 0), last ? r(last[t] || 0) : null]));
+      }
+      return {ce: k.ce, share: k.share, card: card, last: last, feat: feat};
+    })};
   });
 }
 
 /* ---------- a player's packs ---------- */
 const today = (t) => Math.floor(t / DAY);
+// a pack type's banner dates: "soon" (not open yet), "over", or "" (open)
+export const windowOf = (pk, t) => (pk.from && t < pk.from ? "soon" : pk.to && t >= pk.to ? "over" : "");
+// the daily streak if today's packs were taken now: days in a row, and the bonus on every `days`th
+export function streakAfter(cfg, g, t) {
+  const n = g.daily === today(t) - 1 ? (g.streak || 0) + 1 : 1;
+  return {streak: n, bonus: cfg.streak.days > 0 && n % cfg.streak.days === 0 ? cfg.streak.packs : 0};
+}
+// the class sets (every servant of a class in a tier), worked out once for a config
+const SETS = new WeakMap();
+function setsOf(cfg) {
+  if (SETS.has(cfg)) return SETS.get(cfg);
+  const m = new Map();
+  for (const p of POOL) {
+    const t = tierOf(cfg, p[0]); if (t === "x" || !(cfg.sets.packs[t] > 0 || cfg.sets.dust[t] > 0)) continue;
+    const k = "s:" + CLASSES[p[2]] + ":" + t; if (!m.has(k)) m.set(k, {cls: CLASSES[p[2]], t: t, cards: []}); m.get(k).cards.push(p[0]);
+  }
+  SETS.set(cfg, m);
+  return m;
+}
+// every reward and how far along it is: [key, have, need, packs, Fragments]
+export function rewardsOf(cfg, have) {
+  const out = [], owned = (id) => (have.get(id) || 0) > 0;
+  for (const [k, x] of setsOf(cfg)) out.push([k, x.cards.filter(owned).length, x.cards.length, cfg.sets.packs[x.t], cfg.sets.dust[x.t]]);
+  let n = 0; for (const [id, k] of have) if (k > 0 && tierOf(cfg, id) !== "x") n++;
+  for (const m of cfg.miles) out.push(["m:" + m[0], Math.min(n, m[0]), m[0], m[1], m[2]]);
+  return out;
+}
 // packs the timer has brought since `tick` (it stops at the cap; packs from gifts and the daily bonus can go past it)
 export function settle(cfg, g, t) {
   const per = cfg.timer.hours * HOUR, cap = cfg.timer.cap;
@@ -231,10 +309,10 @@ export function settle(cfg, g, t) {
   return {packs: packs, tick: tick, next: packs >= cap ? null : tick + per};
 }
 // the player's row, or how it would start (nothing is written until they do something)
-const fresh = (cfg, id, t) => ({id: id, packs: cfg.start, tick: t, daily: 0, gift: "", dust: 0, opened: 0, dry: 0, score: "{}", show: "[]", ver: "", fresh: true});
+const fresh = (cfg, id, t) => ({id: id, packs: cfg.start, tick: t, daily: 0, gift: "", dust: 0, opened: 0, dry: 0, score: "{}", show: "[]", streak: 0, got: "[]", ver: "", fresh: true});
 async function mine(env, cfg, id) { return (await env.DB.prepare("SELECT * FROM gacha_users WHERE id = ?").bind(id).first()) || fresh(cfg, id, now()); }
 // one batch: the row moves from the version read to a new one, and every other statement acts only if that happened
-const COLS = ["packs", "tick", "daily", "gift", "dust", "opened", "dry", "score", "show"];
+const COLS = ["packs", "tick", "daily", "gift", "dust", "opened", "dry", "score", "show", "streak", "got"];
 function lock(env, g, sets) {
   const v = randomId(12);
   if (g.fresh) {
@@ -267,6 +345,7 @@ function scoreOf(cfg, have) {
   for (const [id, n] of have) { if (!(n > 0)) continue; const t = tierOf(cfg, id); if (t === "x") continue; if (isCe(id)) ce++; else sv++; if (t === top) tp++; }
   return JSON.stringify({sv: sv, ce: ce, top: tp});
 }
+const parse = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
 const plus = (have, lines, sign) => { const m = new Map(have); for (const [no, k] of lines) m.set(no, (m.get(no) || 0) + sign * k); return m; };
 // what the page gets: the config, chances, every card in the Packs with its tier (list), and what only JP has (extra:
 // [id, rarity, class or kind, name, face], since the page may have NA's data only)
@@ -277,11 +356,14 @@ function publicCfg(cfg) {
     rarity: Object.fromEntries(POOL.map((p) => [p[0], p[1]])), ceRarity: Object.fromEntries(CE_POOL.map((p) => [p[0], [p[1], p[2], p[3] ? 1 : 0]]))});
 }
 function stateOf(cfg, g, t, have) {
-  const s = settle(cfg, g, t);
-  let show = []; try { show = JSON.parse(g.show || "[]"); } catch (e) {}
-  return {packs: s.packs, next: s.next, cap: cfg.timer.cap, daily: cfg.daily > 0 && g.daily < today(t) ? cfg.daily : 0, dayEnds: (today(t) + 1) * DAY,
+  const s = settle(cfg, g, t), got = parse(g.got, []);
+  // the streak still going: today's packs taken today or yesterday
+  const streak = g.daily >= today(t) - 1 ? g.streak || 0 : 0;
+  return {now: t, packs: s.packs, next: s.next, cap: cfg.timer.cap, daily: cfg.daily > 0 && g.daily < today(t) ? cfg.daily : 0, dayEnds: (today(t) + 1) * DAY,
+    streak: streak, streakBonus: cfg.daily > 0 && g.daily < today(t) ? streakAfter(cfg, g, t).bonus : 0,
     gift: cfg.gift.id && cfg.gift.packs > 0 && g.gift !== cfg.gift.id ? {packs: cfg.gift.packs, note: cfg.gift.note} : null,
-    dust: g.dust, opened: g.opened, dry: g.dry || 0, show: show, cards: have ? [...have].filter((c) => c[1] > 0) : undefined};
+    dust: g.dust, opened: g.opened, dry: g.dry || 0, show: parse(g.show, []), got: got,
+    rewards: have ? rewardsOf(cfg, have) : undefined, cards: have ? [...have].filter((c) => c[1] > 0) : undefined};
 }
 
 /* ---------- routes ---------- */
@@ -302,7 +384,9 @@ export async function open(ctx) {
   await throttle(env, "gacha-open:" + u.id, OPENS_PER_HOUR, HOUR, n, (m) => "That's a lot of packs for one hour. Try again in " + m + " minutes.");
   const cfg = await getCfg(env), pk = cfg.packs.find((p) => p.on && p.id === b.pack);
   if (!pk) fail(404, "no_pack", "That pack isn't there any more.");
-  const t = now(), g = await mine(env, cfg, u.id), s = settle(cfg, g, t), cost = pk.cost * n;
+  const t = now(), w = windowOf(pk, t);
+  if (w) fail(409, "not_open", w === "soon" ? pk.name + " isn't open yet." : pk.name + " has ended.");
+  const g = await mine(env, cfg, u.id), s = settle(cfg, g, t), cost = pk.cost * n;
   if (s.packs < cost) fail(409, "no_packs", s.packs ? "You have " + s.packs + " pack" + (s.packs === 1 ? "" : "s") + ", and that takes " + cost + "." : "No packs yet. The next one comes with the timer.");
   const d = draw(cfg, pk, n, g.dry || 0), have = await haveOf(env, u.id), count = new Map();
   d.cards.forEach((c) => { c.isNew = !have.has(c.no) && !count.has(c.no); count.set(c.no, (count.get(c.no) || 0) + 1); });
@@ -331,10 +415,11 @@ export async function claim(ctx) {
   const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 1000);
   await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
   const cfg = await getCfg(env), t = now(), g = await mine(env, cfg, u.id), s = settle(cfg, g, t), sets = {tick: s.tick};
-  let got = 0;
+  let got = 0, bonus = 0;
   if (b.what === "daily") {
     if (!(cfg.daily > 0) || g.daily >= today(t)) fail(409, "claimed", "Today's packs are already yours. More at 00:00 UTC.");
-    got = cfg.daily; sets.daily = today(t);
+    const k = streakAfter(cfg, g, t);
+    bonus = k.bonus; got = cfg.daily + bonus; sets.daily = today(t); sets.streak = k.streak;
   } else if (b.what === "gift") {
     if (!cfg.gift.id || !(cfg.gift.packs > 0) || g.gift === cfg.gift.id) fail(409, "claimed", "There's no gift waiting.");
     got = cfg.gift.packs; sets.gift = cfg.gift.id;
@@ -343,7 +428,22 @@ export async function claim(ctx) {
   sets.packs = Math.min(MAX_PACKS, s.packs + got);
   if (g.fresh) await room(env, 64);
   await commit(env, [lock(env, g, sets).st]);
-  return json({got: got, me: stateOf(cfg, Object.assign({}, g, sets), t, await haveOf(env, u.id))});
+  return json({got: got, bonus: bonus, me: stateOf(cfg, Object.assign({}, g, sets), t, await haveOf(env, u.id))});
+}
+
+// POST /api/gacha/reward {key} or {all: true}: a finished class set or milestone's packs and Fragments, once each
+export async function reward(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 1000);
+  await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
+  const cfg = await getCfg(env), t = now(), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id), got = parse(g.got, []);
+  const done = new Set(got), ready = rewardsOf(cfg, have).filter((r) => r[1] >= r[2] && !done.has(r[0]) && (b.all || r[0] === b.key));
+  if (!ready.length) fail(409, "nothing", b.all ? "Nothing to claim yet." : "That reward isn't finished, or it's already yours.");
+  const s = settle(cfg, g, t), packs = ready.reduce((a, r) => a + r[3], 0), dust = ready.reduce((a, r) => a + r[4], 0);
+  const keys = got.concat(ready.map((r) => r[0]));
+  const sets = {tick: s.tick, packs: Math.min(MAX_PACKS, s.packs + packs), dust: g.dust + dust, got: JSON.stringify(keys)};
+  await room(env, ready.reduce((a, r) => a + r[0].length + 3, 0) + (g.fresh ? 64 : 0));
+  await commit(env, [lock(env, g, sets).st]);
+  return json({got: ready.map((r) => r[0]), packs: packs, dust: dust, me: stateOf(cfg, Object.assign({}, g, sets), t, have)});
 }
 
 // POST /api/gacha/break {cards: [[id, k]...]} or {extras: true, ce?: bool}: cards past the first of each into the currency
@@ -394,7 +494,6 @@ export async function show(ctx) {
 /* ---------- friends: the board, an album, trades ---------- */
 const pairOf = (x, y) => (x < y ? [x, y] : [y, x]);
 async function friends(env, a, b) { const [x, y] = pairOf(a, b); const f = await env.DB.prepare("SELECT state FROM friends WHERE a = ? AND b = ?").bind(x, y).first(); return !!(f && f.state === "accepted"); }
-const parse = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
 
 // GET /api/gacha/board: you and your friends who play: album sizes, top-tier cards, packs opened, showcases
 export async function board(ctx) {

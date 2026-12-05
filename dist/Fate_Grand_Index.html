@@ -30647,7 +30647,7 @@ const pkReady = () => { const m = PK.me, got = new Set((m && m.got) || []); retu
 // a mission in words
 function pkMisText(x) {
   const n = x.n, s = (w) => n === 1 ? w : w + "s", t = pkTierBy(x.tier);
-  return x.kind === "open" ? `Open ${n} ${s("pack")}` : x.kind === "tier" ? `Turn up ${n === 1 ? "a" : n} ${t ? esc(t.name) : "top"} ${s("card")} or better` : x.kind === "new" ? `Add ${n === 1 ? "a" : n} new ${s("card")} to your album`
+  return x.kind === "open" ? `Open ${n} ${s("pack")}` : x.kind === "tier" ? `Turn up ${n === 1 ? (/^[aeiou]/i.test(t ? t.name : "top") ? "an" : "a") : n} ${t ? esc(t.name) : "top"} ${s("card")} or better` : x.kind === "new" ? `Add ${n === 1 ? "a" : n} new ${s("card")} to your album`
     : x.kind === "break" ? `Break ${n} ${s("card")} into ${esc(PK.cfg.dust.name)}` : x.kind === "craft" ? `Craft ${n === 1 ? "a" : n} ${s("card")}` : `Make ${n === 1 ? "a" : n} ${s("trade")} with a friend`;
 }
 const PK_CLASS_ORDER = ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker", "Shielder", "Ruler", "Avenger", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender", "Beast", "UnBeast"];

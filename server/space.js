@@ -38,8 +38,11 @@ export async function dbSize(env) {
 async function kept(env) {
   try {
     // (0.66.1: and what friends are told, activity: 64 a row and its text, like a roster's entries)
-    const r = await env.DB.prepare("SELECT COALESCE(SUM(docs_bytes), 0) AS d, COALESCE(SUM(bytes), 0) AS b, COUNT(*) AS c, (SELECT COALESCE(SUM(64 + COALESCE(LENGTH(data), 0)), 0) FROM activity) AS a FROM users").first();
-    return Number(r.d) + (env.PICS ? 0 : Number(r.b)) + Number(r.c) * PER_ACCOUNT + Number(r.a || 0);
+    // (0.69.0: and the Packs: 48 a card row, 64 a player, a trade's text, the owner's config)
+    const r = await env.DB.prepare(`SELECT COALESCE(SUM(docs_bytes), 0) AS d, COALESCE(SUM(bytes), 0) AS b, COUNT(*) AS c, (SELECT COALESCE(SUM(64 + COALESCE(LENGTH(data), 0)), 0) FROM activity) AS a,
+      (SELECT COUNT(*) * 48 FROM gacha_cards) + (SELECT COUNT(*) * 64 FROM gacha_users) + (SELECT COALESCE(SUM(64 + LENGTH(give) + LENGTH(want)), 0) FROM gacha_trades)
+      + (SELECT COALESCE(SUM(LENGTH(v)), 0) FROM gacha_cfg) AS g FROM users`).first();
+    return Number(r.d) + (env.PICS ? 0 : Number(r.b)) + Number(r.c) * PER_ACCOUNT + Number(r.a || 0) + Number(r.g || 0);
   } catch (e) { return null; }
 }
 async function full(env, grow) {

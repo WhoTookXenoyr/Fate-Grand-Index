@@ -1,0 +1,796 @@
+/* ================= 0.69.0: Packs =================
+   Noyr (5 Dec 2026): "Can we do something for F/GI like demongacha.com where you can open packs and stuff and get
+   servants where I as the owner can customize the drop rates, the rarity system and stuff?" Then, as it was built: both
+   card looks (each player picks), covers the owner picks for each pack, a pity counter (30 packs), friends seeing your
+   top pulls and a showcase (on Packs and the Friends page), Craft Essences too (their own pack, and a small chance in a
+   servant pack; "worth much less"), a friends board, a full-screen moment for the top tier, "Spirit Origin Fragments".
+
+   A card game on the hosted site, for signed-in Masters (server/gacha.js has the rules; the server draws every card).
+   The roster isn't touched: the cards live on the server, in tables of their own. A Craft Essence's card id is
+   PK_CE + its number.
+   - Open: your packs (one every few hours, stacking up to a cap), the daily bonus, the owner's gift, your
+     Fragments, the pity count, and each pack type (its cover, its chances). Opening plays in #pk-stage: the pack, a
+     tear, the cards face down, each turned over (tap, or Turn them all), the top tier with the screen dimmed and light
+     pouring from behind it, then what you got.
+   - Album: servants or Craft Essences; yours in colour with how many, the rest dimmed; by tier, class, what you have,
+     name. A card's panel breaks extras, crafts one, puts it in your showcase, or starts a trade.
+   - Friends: you and your friends who play: album sizes, top-tier cards, packs opened, showcases; a trade from there.
+   - Trades: offers to and from friends, and a new offer: your cards for theirs.
+   - Owner (only the site's owner): tiers, which card is in which (by ★, then one by one; servants and Craft
+     Essences), pack types (cards, cost, Craft Essence chance, last card, classes, lists, own rates, cover), timer, cap,
+     daily bonus, starting packs, pity, the currency (and what Craft Essences are worth), JP's cards, trading, the look
+     new players see, a gift for everyone, and how it's going.
+   Card looks (PK_LOOK, this browser): F/GI's Saint Graph frames (46-card-frames.js) or trading cards.
+   Motion: transform and opacity only; none with reduced motion. */
+const PK = {loaded: false, busy: false, err: "", cfg: null, me: null, owner: false, feed: false, at: 0, view: "open", odds: null,
+  f: {kind: "sv", tier: "", cls: "", have: "all", q: ""}, sel: null, trades: null, tNew: null, board: null, boardAt: 0,
+  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null};
+const PK_CE = 100000, PK_JP_IMG = "https://static.atlasacademy.io/JP/", PK_LOOK_KEY = "spirit-origin-list:v1:packs-look";
+const PK_KIND_N = {N: "Summon", E: "Event summon", R: "Event reward", B: "Bond", V: "Valentine", C: "Campaign", X: "EXP", M: "Mana Prism shop", U: "Other"};
+const pkNum = (n) => Number(n || 0).toLocaleString("en-US");
+const pkTiers = () => (PK.cfg ? PK.cfg.tiers : []);
+const pkTierBy = (id) => pkTiers().find((t) => t.id === id) || null;
+const pkTierIx = (id) => pkTiers().findIndex((t) => t.id === id);
+const pkTierStyle = (t) => !t ? "" : t.color === "rainbow" ? "--tc:#e0b04e" : "--tc:" + t.color;
+const pkTierAttr = (t) => (t && t.color === "rainbow" ? " data-rb" : "");
+const pkIsCe = (id) => id >= PK_CE;
+let pkLookMem = null;
+function pkLook() { if (pkLookMem) return pkLookMem; try { const v = localStorage.getItem(PK_LOOK_KEY); if (v === "frame" || v === "tcg") pkLookMem = v; } catch (e) {} return pkLookMem || (PK.cfg && PK.cfg.look) || "frame"; }
+function pkLookSet(v) { pkLookMem = v; try { localStorage.setItem(PK_LOOK_KEY, v); } catch (e) {} }
+// a card as the page shows it: this Chaldea's data, else (only JP has it) what the server sent
+function pkInfo(id) {
+  if (pkIsCe(id)) {
+    const no = id - PK_CE, a = typeof CE_BY_NO !== "undefined" ? CE_BY_NO.get(no) : null;
+    if (a) return {id: id, no: no, ce: true, n: a.n, c: "Craft Essence", r: a.r, face: aimg(a.fc), art: aimg(a.im), atk: (a.atk || [])[1], hp: (a.hp || [])[1]};
+  } else {
+    const a = typeof ATLAS_BY_NO !== "undefined" ? ATLAS_BY_NO.get(id) : null;
+    if (a) return {id: id, no: id, ce: false, n: a.n, c: a.c, r: a.r, face: aimg(a.f), art: a.im && a.im[0] ? aimg(a.im[0]) : "", atk: (a.atk || [])[1], hp: (a.hp || [])[1]};
+  }
+  const x = PK.cfg && PK.cfg.extra.find((e) => e[0] === id);
+  return x ? {id: id, no: pkIsCe(id) ? id - PK_CE : id, ce: pkIsCe(id), n: x[3], c: pkIsCe(id) ? "Craft Essence" : x[2], r: x[1], face: x[4] ? PK_JP_IMG + x[4] : "", art: "", jp: true}
+    : {id: id, no: id, ce: pkIsCe(id), n: (pkIsCe(id) ? "Craft Essence " + (id - PK_CE) : "Servant " + id), c: "", r: 0, face: "", art: ""};
+}
+let pkListMap = null, pkListOf = null;
+const pkList = () => (PK.cfg ? PK.cfg.list : []);
+function pkTierOfNo(id) { if (pkListOf !== PK.cfg) { pkListMap = new Map(pkList()); pkListOf = PK.cfg; } return pkListMap.get(id) || ""; }
+const pkHave = () => new Map(PK.me && PK.me.cards ? PK.me.cards : []);
+const pkWorth = (id, v) => (pkIsCe(id) ? (v > 0 ? Math.max(1, Math.round(v * PK.cfg.ce.worth / 100)) : 0) : v);
+const pkBreakVal = (id) => pkWorth(id, PK.cfg.dust.get[pkTierOfNo(id)] || 0);
+const pkCraftCost = (id) => pkWorth(id, PK.cfg.dust.cost[pkTierOfNo(id)] || 0);
+
+/* ---------- the page in the sidebar, after Summoning ---------- */
+if (HOSTED) TABS.push("packs");
+UI_IC.packs = '<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M5.5 7.5h13M9.5 12l2.5-2 2.5 2-2.5 3z"/>';
+if (HOSTED) (function () {
+  const nav = document.querySelector("nav.tabs"), sum = document.getElementById("tab-summon");
+  const b = document.createElement("button");
+  b.className = "tab"; b.setAttribute("role", "tab"); b.id = "tab-packs"; b.dataset.action = "tab"; b.dataset.tab = "packs"; b.setAttribute("aria-selected", "false"); b.hidden = true;
+  b.innerHTML = `<i class="tab-ic">${uiIcon("packs")}</i><span class="tab-t">Packs</span>`; b.title = "Packs";
+  if (nav) nav.insertBefore(b, sum && sum.parentNode === nav ? sum.nextSibling : null);
+  const sec = document.createElement("section");
+  sec.id = "view-packs"; sec.setAttribute("aria-labelledby", "tab-packs"); sec.hidden = true; sec.innerHTML = `<div id="packs" class="pk"></div>`;
+  const after = document.getElementById("view-summon"); if (after) after.after(sec); else document.querySelector(".shell").appendChild(sec);
+  if ((location.hash || "").slice(1) === "packs") S.tab = "packs";
+})();
+
+/* ---------- talking to the server ---------- */
+async function pkLoad() {
+  if (!API.user || PK.busy) return;
+  PK.busy = true;
+  try { const j = await api("GET", "gacha"); PK.cfg = j.cfg; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; }
+  catch (e) { PK.err = e.message || "The Packs couldn't load. Try again in a moment."; }
+  PK.busy = false; pkRender();
+}
+async function pkCall(method, path, data) {
+  try { return await api(method, path, data); }
+  catch (e) { toast(e.message || "That didn't work. Try again in a moment."); if (e.error === "changed") pkLoad(); return null; }
+}
+const pkSetMe = (me) => { if (me) { PK.me = Object.assign({}, PK.me, me, {trades: PK.me ? PK.me.trades : me.trades}); PK.at = Date.now(); } };
+
+/* ---------- the timer: packs keep coming while the page is open ---------- */
+function pkSettle() {
+  const m = PK.me, c = PK.cfg; if (!m || !c) return false;
+  let moved = false;
+  while (m.next && Date.now() >= m.next && m.packs < m.cap) { m.packs++; moved = true; m.next = m.packs >= m.cap ? null : m.next + c.timer.hours * 3600000; }
+  if (Date.now() >= m.dayEnds) { if (c.daily) m.daily = c.daily; m.dayEnds += 86400000; moved = true; }
+  return moved;
+}
+const pkClock = (ms) => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+function pkTick() {
+  if (S.tab !== "packs" || document.hidden || !PK.me) return;
+  if (pkSettle()) { if (!PK.stage) pkRender(); return; }
+  const n = document.getElementById("pk-next"); if (n && PK.me.next) n.textContent = pkClock(PK.me.next - Date.now());
+  const d = document.getElementById("pk-day"); if (d) d.textContent = pkClock(PK.me.dayEnds - Date.now());
+}
+
+/* ---------- cards: the two looks ---------- */
+function pkCardHTML(id, t, opts) {
+  opts = opts || {};
+  const x = pkInfo(id), tier = pkTierBy(t) || {name: "", color: "#888"}, ix = pkTierIx(t), n = pkTiers().length;
+  const rank = ix === n - 1 ? " top" : ix === n - 2 && n > 2 ? " hi" : "";
+  const badge = `<span class="pk-tier">${esc(tier.name)}</span>`, isNew = opts.isNew ? `<i class="pk-new">New</i>` : "", pity = opts.pity ? `<i class="pk-pity">Pity</i>` : "";
+  // F/GI's frames (servants and Craft Essences with art): the game's Saint Graph card, with the tier around it
+  if (pkLook() === "frame" && x.art && typeof cfFrame === "function") {
+    const fr = x.ce ? cfFrameCe(x.r) : cfFrame(x.r, null);
+    return `<div class="pk-card sg${rank}"${pkTierAttr(tier)} style="${pkTierStyle(tier)}"><div class="pk-sg cf cf-${fr.st} cf-${fr.metal}"><img class="pk-art" src="${esc(x.art)}" alt="" loading="lazy" draggable="false">${cfLayerHTML(fr, x.c, x.atk, x.hp)}</div>
+      <div class="pk-cap">${badge}<b>${esc(x.n)}</b></div>${isNew}${pity}</div>`;
+  }
+  const art = x.art || x.face;
+  return `<div class="pk-card tcg${rank}${x.art ? "" : " face"}${x.ce ? " ce" : ""}"${pkTierAttr(tier)} style="${pkTierStyle(tier)}">
+    <div class="pk-front">${art ? `<img class="pk-art" src="${esc(art)}" alt="" loading="lazy" draggable="false">` : ""}${!x.art && x.face ? `<img class="pk-blur" src="${esc(x.face)}" alt="" draggable="false">` : ""}
+      <div class="pk-plate">${badge}<b>${esc(x.n)}</b><small>${esc(x.c)}${x.r ? " · " + "★".repeat(x.r) : ""}</small></div></div>${isNew}${pity}</div>`;
+}
+const pkLookHTML = () => `<div class="seg pk-look" role="group" aria-label="Card look"><button type="button" data-action="pk-look" data-v="frame" aria-pressed="${pkLook() === "frame"}">Saint Graph</button><button type="button" data-action="pk-look" data-v="tcg" aria-pressed="${pkLook() === "tcg"}">Trading card</button></div>`;
+const pkThumb = (id, extra) => { const x = pkInfo(id), t = pkTierBy(pkTierOfNo(id)); return `<span class="pk-th"${pkTierAttr(t)} style="${pkTierStyle(t)}" title="${esc(x.n)}">${x.face ? `<img src="${esc(x.face)}" alt="${esc(x.n)}" loading="lazy">` : esc(x.n.slice(0, 1))}${extra || ""}</span>`; };
+
+/* ---------- drawing the page ---------- */
+const pkTab = (v, label, n) => `<button type="button" role="tab" data-action="pk-view" data-v="${v}" aria-selected="${PK.view === v}">${label}${n ? `<small>${n}</small>` : ""}</button>`;
+function pkHeadHTML() {
+  const m = PK.me, c = PK.cfg, full = m.packs >= m.cap, py = c.pity && c.pity.packs ? pkTierBy(c.pity.tier) : null;
+  return `<header class="pk-head">
+    <div class="pk-count"><b>${pkNum(m.packs)}</b><span>pack${m.packs === 1 ? "" : "s"}</span></div>
+    <div class="pk-meta">
+      <p class="pk-timer">${full ? `Full: the timer stops at ${m.cap}. Open some and it starts again.` : `Next pack in <b id="pk-next">${pkClock(m.next - Date.now())}</b> <span class="muted">· one every ${c.timer.hours} h, up to ${m.cap}</span>`}</p>
+      <p class="pk-dust"><b>${pkNum(m.dust)}</b> ${esc(c.dust.name)}${py ? ` <span class="muted">· a ${esc(py.name)} within <b>${Math.max(1, c.pity.packs - (m.dry || 0))}</b> pack${c.pity.packs - (m.dry || 0) === 1 ? "" : "s"}</span>` : ""}</p>
+    </div>
+    <div class="pk-claims">
+      ${m.daily ? `<button type="button" class="btn primary" data-action="pk-claim" data-v="daily">Take today's ${m.daily} pack${m.daily === 1 ? "" : "s"}</button>` : c.daily ? `<span class="pk-later">Today's packs are yours. More in <b id="pk-day">${pkClock(m.dayEnds - Date.now())}</b></span>` : ""}
+      ${m.gift ? `<button type="button" class="btn pk-gift" data-action="pk-claim" data-v="gift">A gift: ${m.gift.packs} pack${m.gift.packs === 1 ? "" : "s"}${m.gift.note ? `<small>${esc(m.gift.note)}</small>` : ""}</button>` : ""}
+    </div>
+  </header>`;
+}
+function pkHTML() {
+  if (!API.on) return "";
+  if (!API.user) return `<div class="pk-empty"><h2>Packs</h2><p>Open packs of servants and Craft Essences, fill an album and trade with friends. Packs are kept on the server, so you need an account.</p><button type="button" class="btn primary" data-action="acct">Sign in or make an account</button></div>`;
+  if (!PK.loaded) return `<div class="pk-empty"><h2>Packs</h2><p>${PK.err ? esc(PK.err) + ` <button type="button" class="btn ghost sm" data-action="pk-reload">Try again</button>` : "Loading…"}</p></div>`;
+  const tr = PK.me.trades || {};
+  const body = PK.view === "album" ? pkAlbumHTML() : PK.view === "friends" ? pkFriendsHTML() : PK.view === "trades" && PK.cfg.trades ? pkTradesHTML() : PK.view === "owner" && PK.owner ? pkOwnerHTML() : pkShelfHTML();
+  return `${pkHeadHTML()}
+    <nav class="seg pk-tabs" role="tablist" aria-label="Packs">${pkTab("open", "Open")}${pkTab("album", "Album", pkAlbumCount("sv"))}${pkTab("friends", "Friends")}${PK.cfg.trades ? pkTab("trades", "Trades", tr.inbox ? tr.inbox + " new" : "") : ""}${PK.owner ? pkTab("owner", "Owner") : ""}</nav>
+    <div class="pk-body">${body}</div>`;
+}
+function pkRender() {
+  const box = document.getElementById("packs"); if (!box || S.tab !== "packs") return;
+  const a = document.activeElement, keep = a && box.contains(a) ? pkFocusKey(a) : null, y = window.scrollY;
+  box.innerHTML = pkHTML();
+  if (keep) { const el = box.querySelector(keep); if (el) { el.focus({preventScroll: true}); if (el.tagName === "INPUT" && /^(text|search)$/.test(el.type)) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } } }
+  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+}
+function pkFocusKey(a) {
+  if (a.dataset.pkIn) return `[data-pk-in="${CSS.escape(a.dataset.pkIn)}"]`;
+  if (a.dataset.action) return `[data-action="${a.dataset.action}"]` + ["v", "no", "id", "k"].map((k) => a.dataset[k] != null ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : "").join("");
+  return null;
+}
+
+/* ---------- Open ---------- */
+function pkOddsHTML(p) {
+  const o = PK.cfg.odds.find((x) => x.id === p.id); if (!o) return "";
+  return o.kinds.map((k) => {
+    const row = (t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th><td>${k.card[t.id] != null ? k.card[t.id] + "%" : "–"}</td>${k.last ? `<td>${k.last[t.id] != null ? k.last[t.id] + "%" : "–"}</td>` : ""}</tr>`;
+    return `<table class="pk-odds"><caption>${k.ce ? "Craft Essences" : "Servants"}${o.kinds.length > 1 ? ` (${k.share}% of cards)` : ""}</caption><thead><tr><th>Tier</th><td>Each card</td>${k.last ? "<td>Last card</td>" : ""}</tr></thead><tbody>${pkTiers().slice().reverse().filter((t) => k.card[t.id] != null || (k.last && k.last[t.id] != null)).map(row).join("")}</tbody></table>`;
+  }).join("") + (PK.cfg.pity && PK.cfg.pity.packs ? `<p class="muted">Pity: ${PK.cfg.pity.packs} packs without a ${esc((pkTierBy(PK.cfg.pity.tier) || {}).name || "")} or better, and the next pack's last card is one.</p>` : "");
+}
+// a pack's cover: a servant's art or a class emblem the owner picked, over its colour
+function pkCoverHTML(p) {
+  const cv = p.cover || {}, a = cv.no ? pkInfo(cv.no) : null, art = a && (a.art || a.face);
+  return (art ? `<img class="pk-box-art" src="${esc(art)}" alt="" loading="lazy" draggable="false">` : "") + (cv.cls && CLASS_LOGO[cv.cls] ? `<img class="pk-box-cls" src="${CLASS_LOGO[cv.cls]}" alt="" draggable="false">` : "");
+}
+const pkBoxHTML = (p, k) => `<i class="pk-box-foil"></i>${pkCoverHTML(p)}<span class="pk-box-n">${esc(p.name)}</span><span class="pk-box-k">${k}</span>`;
+function pkShelfHTML() {
+  const m = PK.me, packs = PK.cfg.packs.filter((p) => p.on);
+  const card = (p) => {
+    const can = Math.floor(m.packs / p.cost), many = Math.min(10, can), last = p.last ? pkTierBy(p.last) : null;
+    const what = [p.ce >= 100 ? "Craft Essences" : p.ce > 0 ? p.ce + "% Craft Essences" : "", p.classes.length ? p.classes.join(", ") + " only" : "", p.only.length ? p.only.length + " servants" : "", p.onlyCe.length ? p.onlyCe.length + " Craft Essences" : ""].filter(Boolean).join(" · ");
+    return `<li class="pk-pack" style="--pc:${p.color}">
+      <div class="pk-box" aria-hidden="true">${pkBoxHTML(p, p.size)}</div>
+      <div class="pk-pack-t"><h3>${esc(p.name)}</h3>
+        <p>${p.size} card${p.size === 1 ? "" : "s"} · ${p.cost === 1 ? "1 pack" : p.cost + " packs"}${last ? ` · the last is ${esc(last.name)} or better` : ""}${what ? " · " + esc(what) : ""}</p>
+        <div class="pk-pack-go"><button type="button" class="btn primary" data-action="pk-open" data-id="${esc(p.id)}" data-n="1"${can < 1 ? " disabled" : ""}>Open</button>${many > 1 ? `<button type="button" class="btn ghost" data-action="pk-open" data-id="${esc(p.id)}" data-n="${many}">Open ${many}</button>` : ""}
+        <button type="button" class="btn ghost sm" data-action="pk-odds" data-id="${esc(p.id)}" aria-expanded="${PK.odds === p.id}">Chances</button></div>
+        ${PK.odds === p.id ? pkOddsHTML(p) : ""}</div>
+    </li>`;
+  };
+  return `<ul class="pk-shelf">${packs.map(card).join("")}</ul>
+    <p class="pk-note muted">The server draws every card, by the chances shown. A card's first copy goes in your album; more of it can be broken into ${esc(PK.cfg.dust.name)}, which craft the card you want (Craft Essences are worth ${PK.cfg.ce.worth}% of a servant).${m.opened ? ` You've opened ${pkNum(m.opened)} pack${m.opened === 1 ? "" : "s"}.` : ""}</p>`;
+}
+
+/* ---------- Album ---------- */
+const pkKindList = (kind) => pkList().filter((l) => pkIsCe(l[0]) === (kind === "ce"));
+function pkAlbumCount(kind) { const h = pkHave(), l = pkKindList(kind); return l.filter((x) => h.get(x[0]) > 0).length + "/" + l.length; }
+function pkAlbumRows() {
+  const h = pkHave(), f = PK.f, q = f.q.trim().toLowerCase();
+  return pkKindList(f.kind).map((l) => Object.assign(pkInfo(l[0]), {t: l[1], have: h.get(l[0]) || 0}))
+    .filter((x) => (!f.tier || x.t === f.tier) && (!f.cls || x.c === f.cls) && (f.have === "all" || (f.have === "have" ? x.have > 0 : f.have === "missing" ? !x.have : x.have > 1)) && (!q || x.n.toLowerCase().includes(q)))
+    .sort((a, b) => pkTierIx(b.t) - pkTierIx(a.t) || a.no - b.no);
+}
+function pkAlbumHTML() {
+  const f = PK.f, h = pkHave(), list = pkKindList(f.kind), have = list.filter((l) => h.get(l[0]) > 0).length, rows = pkAlbumRows();
+  const extras = list.reduce((s, l) => s + Math.max(0, (h.get(l[0]) || 0) - 1) * pkBreakVal(l[0]), 0);
+  const tierBtn = (t) => { const all = list.filter((l) => l[1] === t.id).length, got = list.filter((l) => l[1] === t.id && h.get(l[0]) > 0).length;
+    return all ? `<button type="button" class="pk-chip"${pkTierAttr(t)} style="${pkTierStyle(t)}" data-action="pk-f-tier" data-v="${esc(t.id)}" aria-pressed="${f.tier === t.id}"><i class="pk-dot"></i>${esc(t.name)} <small>${got}/${all}</small></button>` : ""; };
+  const classes = f.kind === "sv" ? Array.from(new Set(list.map((l) => pkInfo(l[0]).c).filter(Boolean))).sort() : [];
+  const show = new Set(PK.me.show || []);
+  const cell = (x) => `<li><button type="button" class="pk-c${x.have ? "" : " none"}"${pkTierAttr(pkTierBy(x.t))} style="${pkTierStyle(pkTierBy(x.t))}" data-action="pk-card" data-no="${x.id}" aria-label="${esc(x.n)}, ${esc((pkTierBy(x.t) || {}).name || "")}${x.have ? ", " + x.have + " card" + (x.have === 1 ? "" : "s") : ", not yet"}">${x.face ? `<img src="${esc(x.face)}" alt="" loading="lazy">` : `<span>${esc(x.n.slice(0, 2))}</span>`}${x.have > 1 ? `<b>×${x.have}</b>` : ""}${show.has(x.id) ? `<i class="pk-star" aria-hidden="true">★</i>` : ""}</button></li>`;
+  return `<div class="pk-album">
+    <div class="pk-album-top"><div class="seg" role="group" aria-label="Which album"><button type="button" data-action="pk-f-kind" data-v="sv" aria-pressed="${f.kind === "sv"}">Servants <small>${pkAlbumCount("sv")}</small></button><button type="button" data-action="pk-f-kind" data-v="ce" aria-pressed="${f.kind === "ce"}">Craft Essences <small>${pkAlbumCount("ce")}</small></button></div>${pkLookHTML()}</div>
+    <div class="pk-prog"><p><b>${have}</b> of ${list.length} ${f.kind === "ce" ? "Craft Essences" : "servants"} <span class="muted">(${list.length ? Math.floor(have / list.length * 100) : 0}%)</span></p><i style="--p:${list.length ? have / list.length : 0}"></i>
+      ${extras ? `<button type="button" class="btn ghost sm" data-action="pk-break-all" data-v="${f.kind}">Break every extra: +${pkNum(extras)} ${esc(PK.cfg.dust.name)}</button>` : ""}</div>
+    <div class="pk-filt">
+      <div class="pk-chips"><button type="button" class="pk-chip" data-action="pk-f-tier" data-v="" aria-pressed="${!f.tier}">Every tier</button>${pkTiers().slice().reverse().map(tierBtn).join("")}</div>
+      ${classes.length ? `<label class="pk-fl"><span class="sr">Class</span><select data-pk-in="cls"><option value="">Every class</option>${classes.map((c) => `<option${f.cls === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>` : ""}
+      <label class="pk-fl"><span class="sr">Show</span><select data-pk-in="have">${[["all", "Everything"], ["have", "Yours"], ["missing", "Not yet"], ["extra", "With extras"]].map((o) => `<option value="${o[0]}"${f.have === o[0] ? " selected" : ""}>${o[1]}</option>`).join("")}</select></label>
+      <label class="pk-fl pk-q"><span class="sr">Find</span><input type="search" data-pk-in="q" placeholder="${f.kind === "ce" ? "Find a Craft Essence" : "Find a servant"}" value="${esc(f.q)}"></label>
+    </div>
+    ${rows.length ? `<ul class="pk-grid">${rows.map(cell).join("")}</ul>` : `<p class="muted">Nothing fits that.</p>`}
+  </div>${PK.sel ? pkCardPanelHTML(PK.sel) : ""}`;
+}
+function pkCardPanelHTML(id) {
+  const x = pkInfo(id), t = pkTierOfNo(id), tier = pkTierBy(t), n = pkHave().get(id) || 0, c = PK.cfg.dust, cost = pkCraftCost(id), val = pkBreakVal(id);
+  const shown = (PK.me.show || []).includes(id), full = (PK.me.show || []).length >= 3;
+  return `<div class="pk-panel" role="dialog" aria-modal="false" aria-label="${esc(x.n)}">
+    <button type="button" class="pk-x" data-action="pk-card-x" aria-label="Close">×</button>
+    ${pkCardHTML(id, t)}
+    <div class="pk-panel-t">
+      <p>${n ? `You have <b>${n}</b>` : "Not in your album yet"}${tier ? ` · ${esc(tier.name)}` : ""}</p>
+      ${n > 1 && val ? `<button type="button" class="btn ghost" data-action="pk-break" data-no="${id}">Break ${n - 1} extra${n - 1 === 1 ? "" : "s"}: +${pkNum((n - 1) * val)} ${esc(c.name)}</button>` : ""}
+      ${cost ? `<button type="button" class="btn primary" data-action="pk-craft" data-no="${id}"${PK.me.dust < cost ? " disabled" : ""}>Craft one: ${pkNum(cost)} ${esc(c.name)}</button>${PK.me.dust < cost ? `<small class="muted">You have ${pkNum(PK.me.dust)}.</small>` : ""}` : ""}
+      ${n ? `<button type="button" class="btn ghost sm" data-action="pk-show" data-no="${id}"${!shown && full ? " disabled" : ""}>${shown ? "Take it out of your showcase" : full ? "Your showcase is full (3)" : "Put it in your showcase"}</button>` : ""}
+      ${PK.cfg.trades && typeof FR !== "undefined" && FR.friends.length ? `<button type="button" class="btn ghost sm" data-action="pk-ask" data-no="${id}">${n ? "Offer it to a friend" : "Ask a friend for it"}</button>` : ""}
+    </div></div>`;
+}
+
+/* ---------- Friends ---------- */
+async function pkBoardLoad(force) {
+  if (!API.user || (!force && PK.board && Date.now() - PK.boardAt < 120000)) return PK.board;
+  try { const j = await api("GET", "gacha/board"); PK.board = j.board; PK.boardAt = Date.now(); } catch (e) { PK.board = PK.board || []; }
+  return PK.board;
+}
+function pkFriendsHTML() {
+  if (!PK.board) { pkBoardLoad(true).then(pkRender); return `<p class="muted">Loading…</p>`; }
+  const sv = pkKindList("sv").length, ce = pkKindList("ce").length, top = pkTiers()[pkTiers().length - 1] || {name: ""};
+  const rows = PK.board.slice().sort((a, b) => (b.sv || 0) - (a.sv || 0) || (b.top || 0) - (a.top || 0) || (b.ce || 0) - (a.ce || 0));
+  const mine = PK.me.show || [];
+  const row = (r, i) => `<li class="pk-bd${r.me ? " me" : ""}"><span class="pk-bd-n">${i + 1}</span><span class="pk-bd-who"><b>${esc(r.name)}${r.me ? " (you)" : ""}</b><small>${pkNum(r.opened || 0)} packs opened</small></span>
+    <span class="pk-bd-s"><b>${r.sv || 0}</b><small>of ${sv} servants</small></span><span class="pk-bd-s"><b>${r.ce || 0}</b><small>of ${ce} Craft Essences</small></span><span class="pk-bd-s"${pkTierAttr(top)} style="${pkTierStyle(top)}"><b>${r.top || 0}</b><small>${esc(top.name)}</small></span>
+    <span class="pk-bd-show">${(r.show || []).map((id) => pkThumb(id)).join("") || `<span class="muted">No showcase</span>`}</span>
+    ${!r.me && PK.cfg.trades ? `<button type="button" class="btn ghost sm" data-action="pk-t-with" data-id="${esc(r.id)}">Trade</button>` : ""}</li>`;
+  return `<div class="pk-friends">
+    <section class="pk-myshow"><h3>Your showcase</h3><p class="muted">Up to three cards your friends see here and on the Friends page. Pick them from a card's panel in your Album.</p>
+      <div class="pk-show-row">${[0, 1, 2].map((k) => mine[k] ? `<button type="button" class="pk-show-slot" data-action="pk-card-go" data-no="${mine[k]}">${pkCardHTML(mine[k], pkTierOfNo(mine[k]))}</button>` : `<span class="pk-show-slot empty">Empty</span>`).join("")}</div></section>
+    <h3>You and your friends</h3>
+    <ol class="pk-board">${rows.map(row).join("")}</ol>${rows.length > 1 ? "" : `<p class="muted">None of your friends has opened a pack yet. Friends are added on the Friends page.</p>`}
+    ${PK.feed ? "" : `<p class="muted">Your activity is off, so friends don't hear about your best pulls. Turn it on in your account.</p>`}
+  </div>`;
+}
+// the Friends page: each friend's showcase next to their name
+const renderFriends81 = renderFriends;
+renderFriends = function () {
+  const r = renderFriends81.apply(this, arguments);
+  try {
+    if (!API.user || S.tab !== "friends") return r;
+    if ((!PK.board || Date.now() - PK.boardAt > 120000) && !PK.boardBusy) { PK.boardBusy = true; pkBoardLoad(true).then(() => { PK.boardBusy = false; renderFriends(); }); }
+    if (!PK.board || !PK.board.some((b) => !b.me && (b.show || []).length)) return r;
+    if (!PK.cfg) { if (!PK.busy) pkLoad().then(() => { if (PK.cfg) renderFriends(); }); return r; }
+    const by = new Map(PK.board.map((b) => [b.id, b]));
+    document.querySelectorAll("#friends .fr-card").forEach((li) => {
+      const k = li.querySelector("[data-id]"), b = k && by.get(k.dataset.id); if (!b || b.me || !(b.show || []).length || li.querySelector(".pk-fshow")) return;
+      const who = li.querySelector(".fr-who"); if (who) who.insertAdjacentHTML("beforeend", `<span class="pk-fshow" title="${esc(b.name)}'s pack showcase">${b.show.map((x) => pkThumb(x)).join("")}</span>`);
+    });
+  } catch (e) { console.error(e); }
+  return r;
+};
+// what friends hear: a top-tier servant pulled from a pack
+const feedLine81 = feedLine;
+feedLine = function (it) {
+  if (it.kind !== "pulled") return feedLine81.apply(this, arguments);
+  const d = it.data || {}, a = typeof ATLAS_BY_NO !== "undefined" ? ATLAS_BY_NO.get(Number(d.sid)) : null;
+  return `<b>${esc(it.user.name)}</b> pulled <b>${esc(a ? a.n : "a servant")}</b> from a pack${d.tier ? ` (${esc(d.tier)})` : ""}`;
+};
+
+/* ---------- opening: the stage ---------- */
+function pkStageHTML(st) {
+  const p = st.pack, many = st.cards.length > 10;
+  if (st.phase === "pack") return `<div class="pk-stage-in pack" style="--pc:${p.color}">
+    <button type="button" class="pk-sealed" data-action="pk-tear" aria-label="Open the ${esc(p.name)}${st.n > 1 ? " (" + st.n + ")" : ""}"${st.busy ? ` aria-busy="true"` : ""}>${pkBoxHTML(p, st.n > 1 ? "×" + st.n : p.size)}<span class="pk-flap"></span></button>
+    <p class="pk-hint">${st.busy ? "Drawing your cards…" : "Tap the pack to open it"}</p></div>`;
+  const all = st.flipped.size >= st.cards.length, n = pkTiers().length;
+  const cards = st.cards.map((c, i) => {
+    const on = st.flipped.has(i), ix = pkTierIx(c.t), lab = on ? esc(pkInfo(c.no).n) + ", " + esc((pkTierBy(c.t) || {}).name || "") : "Card " + (i + 1) + ", face down: turn it over";
+    return `<li style="--i:${i}"><button type="button" class="pk-flip${on ? " on" : ""}${ix === n - 1 ? " is-top" : ix === n - 2 && n > 2 ? " is-hi" : ""}${st.rise === i ? " rise" : ""}" data-action="pk-flip" data-k="${i}" aria-label="${lab}"${on ? ` aria-disabled="true"` : ""}>
+      <span class="pk-back" aria-hidden="true"><i></i></span><span class="pk-face">${pkCardHTML(c.no, c.t, c)}</span></button></li>`;
+  }).join("");
+  const sum = () => {
+    const by = new Map(); st.cards.forEach((c) => by.set(c.t, (by.get(c.t) || 0) + 1));
+    const nw = st.cards.filter((c) => c.isNew).length, can = Math.floor(PK.me.packs / p.cost);
+    return `<div class="pk-sum"><p>${nw ? `<b>${nw} new</b> · ` : ""}${pkTiers().slice().reverse().filter((t) => by.get(t.id)).map((t) => `<span${pkTierAttr(t)} style="${pkTierStyle(t)}"><i class="pk-dot"></i>${by.get(t.id)} ${esc(t.name)}</span>`).join(" ")}</p>
+      <div>${can >= 1 ? `<button type="button" class="btn primary" data-action="pk-again">Open another</button>` : ""}<button type="button" class="btn ghost" data-action="pk-done">Done</button></div></div>`;
+  };
+  const bt = st.burst != null ? pkTierBy(st.cards[st.burst].t) : null;
+  const burst = bt ? `<div class="pk-burst${st.burstTop ? " top" : ""}"${pkTierAttr(bt)} style="${pkTierStyle(bt)}" aria-hidden="true"><i></i><i></i></div>` : "";
+  return `<div class="pk-stage-in cards${many ? " many" : ""}${bt ? " bursting" : ""}" style="--pc:${p.color}">${burst}
+    <ul class="pk-row">${cards}</ul>
+    ${all ? sum() : `<div class="pk-sum"><button type="button" class="btn primary" data-action="pk-flip-all">Turn them all over</button></div>`}</div>`;
+}
+function pkStageDraw(focusKey) {
+  let el = document.getElementById("pk-stage");
+  if (!PK.stage) { if (el) { el.remove(); document.documentElement.classList.remove("pk-staged"); } return; }
+  if (!el) {
+    el = document.createElement("div"); el.id = "pk-stage"; el.className = "pk-stage"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Opening packs");
+    document.body.appendChild(el); document.documentElement.classList.add("pk-staged");
+  }
+  el.innerHTML = pkStageHTML(PK.stage);
+  const f = (focusKey && el.querySelector(focusKey)) || el.querySelector(".pk-flip:not(.on), [data-action='pk-tear'], [data-action='pk-again'], [data-action='pk-done']");
+  if (f) f.focus({preventScroll: true});
+}
+async function pkOpen(id, n) {
+  if (PK.stage && PK.stage.busy) return;
+  const p = PK.cfg.packs.find((x) => x.id === id); if (!p) return;
+  const from = PK.stage ? PK.stage.from : document.activeElement;
+  PK.stage = {pack: p, n: n, cards: [], flipped: new Set(), phase: "pack", busy: true, from: from, burst: null, rise: null};
+  pkStageDraw();
+  const j = await pkCall("POST", "gacha/open", {pack: id, n: n});
+  if (!j) { PK.stage = null; pkStageDraw(); pkRender(); return; }
+  if (!PK.stage) return;
+  PK.stage.cards = j.cards; PK.stage.busy = false; pkSetMe(j.me);
+  // (with reduced motion, the cards come out turned over)
+  if (REDUCED()) { PK.stage.phase = "cards"; PK.stage.cards.forEach((c, i) => PK.stage.flipped.add(i)); }
+  pkStageDraw();
+}
+function pkTear() {
+  const st = PK.stage; if (!st || st.busy) return;
+  const el = document.querySelector("#pk-stage .pk-stage-in.pack");
+  if (el && !REDUCED()) { el.classList.add("torn"); setTimeout(() => { if (PK.stage === st) { st.phase = "cards"; pkStageDraw(); } }, 520); }
+  else { st.phase = "cards"; pkStageDraw(); }
+}
+// the top tier's moment: the screen dims, light pours from behind the card, the card rises (lighter for the tier below)
+function pkMoment(st, i) {
+  const ix = pkTierIx(st.cards[i].t), n = pkTiers().length;
+  if (REDUCED() || n < 3 || ix < n - 2) return false;
+  st.burst = i; st.burstTop = ix === n - 1; st.rise = st.burstTop ? i : null; st.flipped.add(i);
+  pkStageDraw(`.pk-flip[data-k="${i}"]`);
+  setTimeout(() => { if (PK.stage === st && st.burst === i) { st.burst = null; st.rise = null; pkStageDraw(); } }, st.burstTop ? 1900 : 1100);
+  return true;
+}
+function pkFlip(i) {
+  const st = PK.stage; if (!st || st.flipped.has(i)) return;
+  if (pkMoment(st, i)) return;
+  st.flipped.add(i);
+  const b = document.querySelector(`#pk-stage .pk-flip[data-k="${i}"]`);
+  if (b && st.flipped.size < st.cards.length) {
+    b.classList.add("on"); b.setAttribute("aria-disabled", "true"); b.setAttribute("aria-label", pkInfo(st.cards[i].no).n + ", " + ((pkTierBy(st.cards[i].t) || {}).name || ""));
+    const nx = document.querySelector("#pk-stage .pk-flip:not(.on)"); if (nx) nx.focus({preventScroll: true});
+  } else pkStageDraw();
+}
+function pkFlipAll() {
+  const st = PK.stage; if (!st) return;
+  const left = st.cards.map((c, i) => i).filter((i) => !st.flipped.has(i));
+  if (REDUCED() || left.length > 15) {
+    // (many at once: they all turn, and the best of them gets its moment)
+    left.forEach((i) => st.flipped.add(i));
+    const best = left.reduce((b, i) => (pkTierIx(st.cards[i].t) > pkTierIx(st.cards[b].t) ? i : b), left[0]);
+    if (left.length && !REDUCED()) { st.flipped.delete(best); if (!pkMoment(st, best)) { st.flipped.add(best); pkStageDraw(); } } else pkStageDraw();
+    return;
+  }
+  let k = 0;
+  const next = () => {
+    if (PK.stage !== st) return;
+    const i = left[k++]; if (i == null) return;
+    const big = pkTierIx(st.cards[i].t) >= pkTiers().length - 2;
+    pkFlip(i); setTimeout(next, big ? 1500 : 160);
+  };
+  next();
+}
+function pkStageClose() {
+  const st = PK.stage; PK.stage = null; pkStageDraw(); pkRender();
+  const back = st && st.from && document.contains(st.from) ? st.from : document.querySelector('#packs [data-action="pk-open"]');
+  if (back) back.focus({preventScroll: true});
+}
+
+/* ---------- Trades ---------- */
+async function pkTradesLoad() {
+  const j = await pkCall("GET", "gacha/trades"); if (!j) { PK.trades = []; pkRender(); return; }
+  PK.trades = j.trades;
+  if (PK.me) PK.me.trades = {inbox: j.trades.filter((t) => !t.mine && t.state === "open").length, outbox: j.trades.filter((t) => t.mine && t.state === "open").length};
+  pkRender();
+}
+const pkLine = (l) => { const x = pkInfo(l[0]), t = pkTierBy(pkTierOfNo(l[0])); return `<span class="pk-line"${pkTierAttr(t)} style="${pkTierStyle(t)}">${x.face ? `<img src="${esc(x.face)}" alt="">` : ""}${esc(x.n)}${l[1] > 1 ? ` ×${l[1]}` : ""}</span>`; };
+const pkLines = (ls) => ls.length ? ls.map(pkLine).join("") : `<span class="muted">nothing</span>`;
+function pkTradesHTML() {
+  if (PK.tNew) return pkTradeNewHTML();
+  if (!PK.trades) { pkTradesLoad(); return `<p class="muted">Loading…</p>`; }
+  const st = {done: "Done", declined: "Declined", cancelled: "Cancelled", expired: "Expired", open: "Waiting"};
+  const row = (t) => `<li class="pk-trade ${t.state}">
+    <p class="pk-trade-h">${t.mine ? `To <b>${esc(t.name || "a friend")}</b>` : `From <b>${esc(t.name || "a friend")}</b>`} <small>${frAgo(t.created)} · ${st[t.state] || esc(t.state)}</small></p>
+    <div class="pk-trade-b"><div><small>${t.mine ? "You give" : "They give"}</small>${pkLines(t.give)}</div><div><small>${t.mine ? "You get" : "You give"}</small>${pkLines(t.want)}</div></div>
+    ${t.state === "open" ? (t.mine ? `<button type="button" class="btn ghost sm" data-action="pk-t-cancel" data-id="${esc(t.id)}">Cancel</button>`
+      : `<div class="pk-trade-go"><button type="button" class="btn primary sm" data-action="pk-t-accept" data-id="${esc(t.id)}">Accept</button><button type="button" class="btn ghost sm" data-action="pk-t-decline" data-id="${esc(t.id)}">Decline</button></div>`) : ""}</li>`;
+  const open = PK.trades.filter((t) => t.state === "open"), old = PK.trades.filter((t) => t.state !== "open");
+  const fr = typeof FR !== "undefined" ? FR.friends : [];
+  return `<div class="pk-trades">
+    <div class="pk-trades-top"><button type="button" class="btn primary" data-action="pk-t-new"${fr.length ? "" : " disabled"}>Make an offer</button>${fr.length ? "" : `<span class="muted">Trading is between friends: add some on the Friends page.</span>`}</div>
+    <h3>Waiting</h3>${open.length ? `<ul>${open.map(row).join("")}</ul>` : `<p class="muted">No offers waiting.</p>`}
+    ${old.length ? `<h3>The last month</h3><ul>${old.map(row).join("")}</ul>` : ""}</div>`;
+}
+function pkTradeNewHTML() {
+  const T = PK.tNew, fr = typeof FR !== "undefined" ? FR.friends : [], h = pkHave();
+  const side = (who, cards, chosen) => {
+    const q = (T.q[who] || "").toLowerCase(), list = [...cards].filter(([no, n]) => n > 0).map(([no, n]) => Object.assign(pkInfo(no), {have: n, t: pkTierOfNo(no)}))
+      .filter((x) => !q || x.n.toLowerCase().includes(q)).sort((a, b) => pkTierIx(b.t) - pkTierIx(a.t) || (a.ce - b.ce) || a.no - b.no).slice(0, 150);
+    return `<div class="pk-side"><h3>${who === "give" ? "You give" : "You get"}</h3>
+      <div class="pk-tray">${chosen.length ? chosen.map((l) => `<span class="pk-tl">${pkLine(l)}<button type="button" data-action="pk-t-rm" data-v="${who}" data-no="${l[0]}" aria-label="Take one ${esc(pkInfo(l[0]).n)} off">−</button></span>`).join("") : `<span class="muted">Pick cards below.</span>`}</div>
+      <label class="pk-fl pk-q"><span class="sr">Find</span><input type="search" data-pk-in="tq-${who}" placeholder="Find" value="${esc(T.q[who] || "")}"></label>
+      <ul class="pk-grid sm">${list.map((x) => `<li><button type="button" class="pk-c"${pkTierAttr(pkTierBy(x.t))} style="${pkTierStyle(pkTierBy(x.t))}" data-action="pk-t-add" data-v="${who}" data-no="${x.id}" aria-label="Add ${esc(x.n)} (${x.have})">${x.face ? `<img src="${esc(x.face)}" alt="" loading="lazy">` : `<span>${esc(x.n.slice(0, 2))}</span>`}<b>×${x.have}</b></button></li>`).join("") || `<li class="muted">${who === "get" && !T.to ? "Pick a friend first." : who === "get" && !T.theirs ? "Loading…" : "No cards."}</li>`}</ul></div>`;
+  };
+  return `<div class="pk-tnew">
+    <p><button type="button" class="btn ghost sm" data-action="pk-t-back">Back to trades</button></p>
+    <label class="pk-fl">Trade with <select data-pk-in="t-to"><option value="">Pick a friend</option>${fr.map((f) => `<option value="${esc(f.id)}"${T.to === f.id ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
+    ${T.err ? `<p class="pk-err" role="alert">${esc(T.err)}</p>` : ""}
+    <div class="pk-sides">${side("give", h, T.give)}${side("get", T.theirs || new Map(), T.want)}</div>
+    <p class="pk-send"><button type="button" class="btn primary" data-action="pk-t-send"${T.to && (T.give.length || T.want.length) ? "" : " disabled"}>Send the offer</button> <span class="muted">Up to 10 kinds of card on each side. It goes through when they accept, if you both still have the cards.</span></p></div>`;
+}
+async function pkTradeTo(id) {
+  const T = PK.tNew; T.to = id; T.theirs = null; T.err = ""; T.want = T.wantNo ? [[T.wantNo, 1]] : []; pkRender();
+  if (!id) return;
+  const j = await pkCall("GET", "gacha/u/" + id);
+  if (PK.tNew === T && T.to === id) {
+    T.theirs = j ? new Map(j.cards) : new Map();
+    T.want = T.want.filter(([no]) => (T.theirs.get(no) || 0) > 0);
+    if (T.wantNo && !T.want.length) T.err = "They don't have " + pkInfo(T.wantNo).n + ".";
+    pkRender();
+  }
+}
+function pkTrayAdd(who, no) {
+  const T = PK.tNew, list = who === "give" ? T.give : T.want, have = who === "give" ? pkHave().get(no) || 0 : (T.theirs && T.theirs.get(no)) || 0;
+  const l = list.find((x) => x[0] === no);
+  if (l) { if (l[1] < have) l[1]++; else toast("That's every one " + (who === "give" ? "you have" : "they have") + "."); }
+  else if (list.length >= 10) toast("Up to 10 kinds of card on each side.");
+  else list.push([no, 1]);
+  pkRender();
+}
+function pkTradeStart(to, give, want) {
+  PK.view = "trades"; PK.sel = null; PK.tNew = {to: "", give: give || [], want: [], theirs: null, q: {}, err: "", wantNo: want || 0};
+  if (typeof frLoad === "function" && !FR.loaded) frLoad(true);
+  pkRender(); if (to) pkTradeTo(to);
+}
+
+/* ---------- Owner ---------- */
+const PK_PUB = ["odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity"];
+const pkCopy = (o) => JSON.parse(JSON.stringify(o));
+function pkDraft() { if (!PK.draft) { const c = pkCopy(PK.cfg); PK_PUB.forEach((k) => delete c[k]); PK.draft = c; } return PK.draft; }
+const pkDirty = () => PK.draft && JSON.stringify(PK.draft) !== JSON.stringify(Object.fromEntries(Object.entries(PK.cfg).filter(([k]) => !PK_PUB.includes(k))));
+// every card of a kind (left out ones too) with the draft's tier: by ★ (and a Craft Essence's kind), else one by one
+function pkOwnerRows(kind) {
+  const d = pkDraft();
+  if (kind === "ce") return Object.entries(PK.cfg.ceRarity).map(([no, v]) => {
+    no = Number(no); const [r, k, jp] = v; if (jp && !d.jp) return null;
+    const by = d.ce.kinds.includes(k) ? d.ce.byRarity[String(Math.min(5, Math.max(1, r)))] : "x", own = d.ce.assign[no];
+    return Object.assign(pkInfo(PK_CE + no), {r: r, kind: k, t: own !== undefined ? own : by, own: own !== undefined, by: by});
+  }).filter(Boolean);
+  return Object.entries(PK.cfg.rarity).map(([no, r]) => {
+    no = Number(no); const jp = PK.cfg.extra.some((e) => e[0] === no); if (jp && !d.jp) return null;
+    const by = d.byRarity[String(Math.min(5, Math.max(0, r)))], own = d.assign[no];
+    return Object.assign(pkInfo(no), {r: r, t: own !== undefined ? own : by, own: own !== undefined, by: by});
+  }).filter(Boolean);
+}
+const pkTierOpts = (d, sel, extra) => (extra || "") + d.tiers.map((t) => `<option value="${esc(t.id)}"${sel === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("") + `<option value="x"${sel === "x" ? " selected" : ""}>Left out</option>`;
+function pkOwnerHTML() {
+  const d = pkDraft(), v = PK.oView, dirty = pkDirty();
+  const tabs = [["tiers", "Tiers and chances"], ["cards", "Which card where"], ["packs", "Pack types"], ["rules", "Timer and rewards"], ["gift", "Gift"], ["stats", "How it's going"]];
+  const body = v === "cards" ? pkOwnCardsHTML(d) : v === "packs" ? pkOwnPacksHTML(d) : v === "rules" ? pkOwnRulesHTML(d) : v === "gift" ? pkOwnGiftHTML(d) : v === "stats" ? pkOwnStatsHTML() : pkOwnTiersHTML(d);
+  return `<div class="pk-own">
+    <p class="muted">Only you see this. Changes reach everyone once you save; the chances on Open are worked out from these.</p>
+    <nav class="pk-own-tabs" aria-label="Owner settings">${tabs.map(([k, l]) => `<button type="button" data-action="pk-o-view" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</nav>
+    <div class="pk-own-b">${body}</div>
+    <div class="pk-own-save${dirty ? " on" : ""}">${PK.oMsg ? `<p class="pk-err" role="alert">${esc(PK.oMsg)}</p>` : ""}<button type="button" class="btn primary" data-action="pk-o-save"${dirty ? "" : " disabled"}>Save for everyone</button><button type="button" class="btn ghost" data-action="pk-o-undo"${dirty ? "" : " disabled"}>Undo changes</button></div>
+  </div>`;
+}
+function pkOwnTiersHTML(d) {
+  const sv = pkOwnerRows("sv"), ce = pkOwnerRows("ce"), sum = d.tiers.reduce((s, t) => s + (sv.some((x) => x.t === t.id) ? t.rate : 0), 0);
+  const tr = (t, i) => {
+    const n = sv.filter((x) => x.t === t.id).length, nc = ce.filter((x) => x.t === t.id).length, pct = n && sum ? Math.round(t.rate / sum * 1000) / 10 : 0;
+    return `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}">
+      <td class="pk-o-mv"><button type="button" data-action="pk-o-tmove" data-k="${i}" data-v="-1" aria-label="Lower ${esc(t.name)}" ${i ? "" : "disabled"}>↓</button><button type="button" data-action="pk-o-tmove" data-k="${i}" data-v="1" aria-label="Raise ${esc(t.name)}" ${i < d.tiers.length - 1 ? "" : "disabled"}>↑</button></td>
+      <td><input data-pk-in="tn-${i}" value="${esc(t.name)}" maxlength="24" aria-label="Tier ${i + 1}'s name"></td>
+      <td><span class="pk-o-col"><input type="color" data-pk-in="tc-${i}" value="${t.color === "rainbow" ? "#e0b04e" : esc(t.color)}" aria-label="${esc(t.name)}'s colour"${t.color === "rainbow" ? " disabled" : ""}><label><input type="checkbox" data-pk-in="trb-${i}"${t.color === "rainbow" ? " checked" : ""}> Rainbow</label></span></td>
+      <td><input type="number" min="0" step="0.1" data-pk-in="tr-${i}" value="${t.rate}" aria-label="${esc(t.name)}'s rate"></td>
+      <td class="pk-o-n">${n ? pct + "%" : "–"}</td><td class="pk-o-n">${n}</td><td class="pk-o-n">${nc}</td>
+      <td><button type="button" class="btn ghost sm" data-action="pk-o-tdel" data-k="${i}"${d.tiers.length > 1 ? "" : " disabled"}>Remove</button></td></tr>`;
+  };
+  return `<p class="muted">Highest first. A card's tier is drawn by these rates (only tiers with cards in them count), then a card of that tier at random. The top tier gets the full-screen moment and the friends' feed.</p>
+    <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th></th><th>Name</th><th>Colour</th><th>Rate</th><th>Chance</th><th>Servants</th><th>CEs</th><th></th></tr></thead><tbody>${d.tiers.map(tr).reverse().join("")}</tbody></table></div>
+    <p><button type="button" class="btn ghost sm" data-action="pk-o-tadd"${d.tiers.length < 10 ? "" : " disabled"}>Add a tier</button></p>
+    <h3>FGO's rarity to your tiers</h3><p class="muted">Every card goes in the tier of its ★, unless you set it on its own under Which card where.</p>
+    <div class="pk-o-by"><b>Servants</b>${["5", "4", "3", "2", "1", "0"].map((r) => `<label>${r}★<select data-pk-in="by-${r}">${pkTierOpts(d, d.byRarity[r])}</select></label>`).join("")}</div>
+    <div class="pk-o-by"><b>Craft Essences</b>${["5", "4", "3", "2", "1"].map((r) => `<label>${r}★<select data-pk-in="cby-${r}">${pkTierOpts(d, d.ce.byRarity[r])}</select></label>`).join("")}</div>
+    <h3>Pity</h3><div class="pk-o-by"><label>After <input type="number" min="0" max="1000" data-pk-in="py" value="${d.pity.packs}"> packs (0: off)</label><label>without a <select data-pk-in="pyt">${d.tiers.map((t) => `<option value="${esc(t.id)}"${d.pity.tier === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select> or better, the next pack's last card is one.</label></div>`;
+}
+function pkOwnCardsHTML(d) {
+  const o = PK.o, kind = PK.oKind, q = o.q.trim().toLowerCase(), all = pkOwnerRows(kind);
+  const rows = all.filter((x) => (!q || x.n.toLowerCase().includes(q) || String(x.no) === q) && (o.r === "" || String(x.r) === o.r) && (!o.c || (kind === "ce" ? x.kind === o.c : x.c === o.c)) && (!o.t || x.t === o.t)).sort((a, b) => a.no - b.no);
+  const groups = kind === "ce" ? Array.from(new Set(all.map((x) => x.kind))).sort().map((k) => [k, PK_KIND_N[k] || k]) : Array.from(new Set(all.map((x) => x.c).filter(Boolean))).sort().map((c) => [c, c]);
+  const shown = rows.slice(0, 200), prefix = kind === "ce" ? "cv-" : "sv-";
+  return `<div class="seg" role="group" aria-label="Servants or Craft Essences"><button type="button" data-action="pk-o-kind" data-v="sv" aria-pressed="${kind === "sv"}">Servants</button><button type="button" data-action="pk-o-kind" data-v="ce" aria-pressed="${kind === "ce"}">Craft Essences</button></div>
+    ${kind === "ce" ? `<fieldset class="pk-o-kinds"><legend>Which Craft Essences are in, by kind</legend>${PK.cfg.ceKinds.map((k) => `<label><input type="checkbox" data-pk-in="ck-${k}"${d.ce.kinds.includes(k) ? " checked" : ""}> ${esc(PK_KIND_N[k] || k)} <small>${Object.values(PK.cfg.ceRarity).filter((v) => v[1] === k && (d.jp || !v[2])).length}</small></label>`).join("")}</fieldset>` : ""}
+    <div class="pk-filt">
+      <label class="pk-fl pk-q"><span class="sr">Find</span><input type="search" data-pk-in="oq" placeholder="Find by name or number" value="${esc(o.q)}"></label>
+      <label class="pk-fl"><span class="sr">Rarity</span><select data-pk-in="or"><option value="">Every ★</option>${[5, 4, 3, 2, 1, 0].map((r) => `<option value="${r}"${o.r === String(r) ? " selected" : ""}>${r}★</option>`).join("")}</select></label>
+      <label class="pk-fl"><span class="sr">${kind === "ce" ? "Kind" : "Class"}</span><select data-pk-in="oc"><option value="">${kind === "ce" ? "Every kind" : "Every class"}</option>${groups.map(([v, l]) => `<option value="${esc(v)}"${o.c === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <label class="pk-fl"><span class="sr">Tier</span><select data-pk-in="ot"><option value="">Every tier</option>${pkTierOpts(d, o.t)}</select></label>
+    </div>
+    <p class="pk-o-bulk">${rows.length} ${kind === "ce" ? "Craft Essence" : "servant"}${rows.length === 1 ? "" : "s"}. Put them all in <select data-pk-in="obulk" aria-label="Put them all in">${pkTierOpts(d, "", `<option value="">…</option><option value="by">their ★'s tier</option>`)}</select></p>
+    <ul class="pk-o-sv">${shown.map((x) => { const t = pkTierBy(x.t); return `<li${pkTierAttr(t)} style="${pkTierStyle(t)}">${x.face ? `<img src="${esc(x.face)}" alt="" loading="lazy">` : "<i></i>"}<span><b>${esc(x.n)}</b><small>No. ${x.no} · ${kind === "ce" ? esc(PK_KIND_N[x.kind] || x.kind) : esc(x.c)} · ${x.r}★${x.jp ? " · JP" : ""}</small></span>
+      <select data-pk-in="${prefix}${x.no}" aria-label="${esc(x.n)}'s tier">${pkTierOpts(d, x.own ? x.t : "", `<option value="">By ★: ${esc((pkTierBy(x.by) || {name: "left out"}).name)}</option>`)}</select></li>`; }).join("")}</ul>
+    ${rows.length > shown.length ? `<p class="muted">Showing 200 of ${rows.length}: narrow it down to see the rest.</p>` : ""}`;
+}
+function pkOwnPacksHTML(d) {
+  const classes = PK.cfg.classes;
+  const pack = (p, i) => `<li class="pk-o-pack" style="--pc:${p.color}">
+    <div class="pk-o-prev" aria-hidden="true"><div class="pk-box">${pkBoxHTML(p, p.size)}</div></div>
+    <div class="pk-o-pf">
+    <div class="pk-o-row"><label>Name <input data-pk-in="pn-${i}" value="${esc(p.name)}" maxlength="32"></label><label>Colour <input type="color" data-pk-in="pc-${i}" value="${esc(p.color)}"></label>
+      <label><input type="checkbox" data-pk-in="pon-${i}"${p.on ? " checked" : ""}> On</label><button type="button" class="btn ghost sm" data-action="pk-o-pdel" data-k="${i}"${d.packs.length > 1 ? "" : " disabled"}>Remove</button></div>
+    <div class="pk-o-row"><label>Cards <input type="number" min="1" max="10" data-pk-in="ps-${i}" value="${p.size}"></label><label>Costs <input type="number" min="1" max="10" data-pk-in="pk-${i}" value="${p.cost}"> pack${p.cost === 1 ? "" : "s"}</label>
+      <label>Craft Essences <input type="number" min="0" max="100" data-pk-in="pe-${i}" value="${p.ce}">% of cards</label>
+      <label>The last card is <select data-pk-in="pl-${i}"><option value="">any tier</option>${d.tiers.map((t) => `<option value="${esc(t.id)}"${p.last === t.id ? " selected" : ""}>${esc(t.name)} or better</option>`).join("")}</select></label></div>
+    <div class="pk-o-row"><label>Cover: a servant's number <input type="number" min="0" data-pk-in="pvn-${i}" value="${p.cover && p.cover.no || ""}" placeholder="none"></label>
+      <label>and a class emblem <select data-pk-in="pvc-${i}"><option value="">none</option>${Object.keys(CLASS_LOGO).map((c) => `<option${p.cover && p.cover.cls === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
+    <details${p.classes.length ? " open" : ""}><summary>Only some classes${p.classes.length ? ": " + esc(p.classes.join(", ")) : ""}</summary><div class="pk-o-cls">${classes.map((c) => `<label><input type="checkbox" data-pk-in="pcl-${i}-${esc(c)}"${p.classes.includes(c) ? " checked" : ""}> ${esc(c)}</label>`).join("")}</div></details>
+    <details${p.only.length || p.onlyCe.length ? " open" : ""}><summary>Only some cards${p.only.length || p.onlyCe.length ? ": " + (p.only.length + p.onlyCe.length) : ""}</summary>
+      <label class="pk-fl">Servants' numbers, separated by commas <input data-pk-in="po-${i}" value="${esc(p.only.join(", "))}" placeholder="e.g. 2, 8, 274"></label>
+      <label class="pk-fl">Craft Essences' numbers <input data-pk-in="poc-${i}" value="${esc(p.onlyCe.join(", "))}" placeholder="e.g. 48, 75"></label></details>
+    <details${p.rates ? " open" : ""}><summary>Chances of its own${p.rates ? "" : " (it uses the tiers' rates)"}</summary><label><input type="checkbox" data-pk-in="pr-${i}"${p.rates ? " checked" : ""}> Use its own rates</label>
+      ${p.rates ? `<div class="pk-o-by">${d.tiers.map((t) => `<label${pkTierAttr(t)} style="${pkTierStyle(t)}"><i class="pk-dot"></i>${esc(t.name)}<input type="number" min="0" step="0.1" data-pk-in="prt-${i}-${esc(t.id)}" value="${p.rates[t.id] != null ? p.rates[t.id] : t.rate}"></label>`).join("")}</div>` : ""}</details>
+    </div></li>`;
+  return `<ul class="pk-o-packs">${d.packs.map(pack).join("")}</ul><p><button type="button" class="btn ghost sm" data-action="pk-o-padd"${d.packs.length < 12 ? "" : " disabled"}>Add a pack type</button></p>`;
+}
+function pkOwnRulesHTML(d) {
+  return `<div class="pk-o-rules">
+    <fieldset><legend>Packs</legend>
+      <label>A pack every <input type="number" min="0.25" max="168" step="0.25" data-pk-in="th" value="${d.timer.hours}"> hours</label>
+      <label>The timer stops at <input type="number" min="1" max="100" data-pk-in="tc" value="${d.timer.cap}"> packs</label>
+      <label>Daily bonus <input type="number" min="0" max="20" data-pk-in="dl" value="${d.daily}"> packs (from 00:00 UTC)</label>
+      <label>A new player starts with <input type="number" min="0" max="50" data-pk-in="st" value="${d.start}"> packs</label></fieldset>
+    <fieldset><legend>The currency</legend>
+      <label>Its name <input data-pk-in="dn" value="${esc(d.dust.name)}" maxlength="24"></label>
+      <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th>Tier</th><th>An extra servant breaks into</th><th>Crafting one costs</th></tr></thead><tbody>${d.tiers.slice().reverse().map((t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th>
+        <td><input type="number" min="0" data-pk-in="dg-${esc(t.id)}" value="${d.dust.get[t.id] || 0}" aria-label="${esc(t.name)}: breaks into"></td><td><input type="number" min="0" data-pk-in="dc-${esc(t.id)}" value="${d.dust.cost[t.id] || 0}" aria-label="${esc(t.name)}: crafting costs"></td></tr>`).join("")}</tbody></table></div>
+      <label>Craft Essences are worth <input type="number" min="0" max="100" data-pk-in="cw" value="${d.ce.worth}">% of a servant of the same tier, both ways</label>
+      <p class="muted">0 to craft: that tier can't be crafted.</p></fieldset>
+    <fieldset><legend>More</legend>
+      <label><input type="checkbox" data-pk-in="jp"${d.jp ? " checked" : ""}> JP's cards too (the ${PK.cfg.extra.filter((e) => e[0] < PK_CE).length} servants and ${PK.cfg.extra.filter((e) => e[0] >= PK_CE).length} Craft Essences NA doesn't have yet)</label>
+      <label><input type="checkbox" data-pk-in="trades"${d.trades ? " checked" : ""}> Friends can trade</label>
+      <label>New players see cards as <select data-pk-in="look"><option value="frame"${d.look === "frame" ? " selected" : ""}>Saint Graph</option><option value="tcg"${d.look === "tcg" ? " selected" : ""}>Trading card</option></select> (each player can switch)</label></fieldset></div>`;
+}
+function pkOwnGiftHTML(d) {
+  const g = PK.cfg.gift;
+  return `<div class="pk-o-rules"><p>Give every player some packs, once each. They take it on the Packs page.</p>
+    <label>Packs <input type="number" min="1" max="50" data-pk-in="gp" value="${d.gift.packs || 3}"></label>
+    <label>A note <input data-pk-in="gn" value="${esc(d.gift.note || "")}" maxlength="120" placeholder="e.g. Thanks for playing!"></label>
+    <p><button type="button" class="btn primary" data-action="pk-o-gift">Send it to everyone</button></p>
+    ${g.id && g.packs ? `<p class="muted">The gift out now: ${g.packs} pack${g.packs === 1 ? "" : "s"}${g.note ? ", “" + esc(g.note) + "”" : ""}. A new one replaces it: who hasn't taken this one gets the new one instead.</p>` : ""}</div>`;
+}
+function pkOwnStatsHTML() {
+  const s = PK.stats;
+  if (!s) { api("GET", "gacha/stats").then((j) => { PK.stats = j; pkRender(); }).catch((e) => { PK.stats = {err: e.message}; pkRender(); }); return `<p class="muted">Loading…</p>`; }
+  if (s.err) return `<p class="pk-err">${esc(s.err)}</p>`;
+  return `<dl class="pk-o-stats"><div><dt>Players</dt><dd>${pkNum(s.players)}</dd></div><div><dt>Packs opened</dt><dd>${pkNum(s.opened)}</dd></div><div><dt>Cards held</dt><dd>${pkNum(s.cards)}</dd></div>
+    <div><dt>Trades made</dt><dd>${pkNum(s.tradesDone)} <small>of ${pkNum(s.trades)} offers</small></dd></div></dl><p><button type="button" class="btn ghost sm" data-action="pk-o-stats">Again</button></p>`;
+}
+async function pkOwnSave(extra) {
+  const d = pkDraft(); if (extra) Object.assign(d, extra);
+  PK.oMsg = ""; PK.ownStale = false;
+  try { const j = await api("PUT", "gacha/cfg", {cfg: d}); PK.cfg = j.cfg; PK.draft = null; toast(extra && extra.gift ? "The gift is out: every player can take it now." : "Saved: everyone has the new Packs now."); pkLoad(); }
+  catch (e) { PK.oMsg = e.message || "That didn't save."; }
+  pkRender();
+}
+
+/* ---------- what you press ---------- */
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest && e.target.closest("#packs [data-action], #pk-stage [data-action]"); if (!b || b.disabled) return;
+  const a = b.dataset.action, no = Number(b.dataset.no);
+  if (!a.startsWith("pk-")) return;
+  if (a === "pk-reload") { PK.err = ""; pkLoad(); pkRender(); return; }
+  if (a === "pk-view") { PK.view = b.dataset.v; PK.sel = null; if (PK.view === "trades") { PK.trades = null; PK.tNew = null; if (typeof frLoad === "function" && !FR.loaded) frLoad(true); } if (PK.view === "friends") PK.board = null; pkRender(); return; }
+  if (a === "pk-look") { pkLookSet(b.dataset.v); pkRender(); return; }
+  if (a === "pk-claim") {
+    b.disabled = true; const j = await pkCall("POST", "gacha/claim", {what: b.dataset.v});
+    if (j) { pkSetMe(j.me); toast(j.got + " pack" + (j.got === 1 ? "" : "s") + " added."); }
+    pkRender(); return;
+  }
+  if (a === "pk-odds") { PK.odds = PK.odds === b.dataset.id ? null : b.dataset.id; pkRender(); return; }
+  if (a === "pk-open") { pkOpen(b.dataset.id, Number(b.dataset.n) || 1); return; }
+  if (a === "pk-tear") { pkTear(); return; }
+  if (a === "pk-flip") { pkFlip(Number(b.dataset.k)); return; }
+  if (a === "pk-flip-all") { pkFlipAll(); return; }
+  if (a === "pk-again") { const st = PK.stage; pkOpen(st.pack.id, Math.min(st.n, Math.floor(PK.me.packs / st.pack.cost)) || 1); return; }
+  if (a === "pk-done") { pkStageClose(); return; }
+  if (a === "pk-f-kind") { PK.f = {kind: b.dataset.v, tier: "", cls: "", have: PK.f.have, q: ""}; PK.sel = null; pkRender(); return; }
+  if (a === "pk-f-tier") { PK.f.tier = b.dataset.v; pkRender(); return; }
+  if (a === "pk-card" || a === "pk-card-go") {
+    if (a === "pk-card-go") { PK.view = "album"; PK.f = {kind: pkIsCe(no) ? "ce" : "sv", tier: "", cls: "", have: "all", q: ""}; }
+    PK.sel = no; pkRender(); const x = document.querySelector("#packs .pk-panel .pk-x"); if (x) x.focus({preventScroll: true}); return;
+  }
+  if (a === "pk-card-x") { const k = PK.sel; PK.sel = null; pkRender(); const c = document.querySelector(`#packs .pk-c[data-no="${k}"]`); if (c) c.focus({preventScroll: true}); return; }
+  if (a === "pk-break" || a === "pk-break-all") {
+    const j = await pkCall("POST", "gacha/break", a === "pk-break" ? {cards: [[no, 99999]]} : {extras: true, ce: b.dataset.v === "ce"});
+    if (j) { pkSetMe(j.me); toast("+" + pkNum(j.dust) + " " + PK.cfg.dust.name + "."); }
+    pkRender(); return;
+  }
+  if (a === "pk-craft") {
+    const j = await pkCall("POST", "gacha/craft", {no: no});
+    if (j) { pkSetMe(j.me); toast("Crafted: " + pkInfo(no).n + (j.card.isNew ? ", new in your album." : ".")); }
+    pkRender(); return;
+  }
+  if (a === "pk-show") {
+    const cur = PK.me.show || [], next = cur.includes(no) ? cur.filter((x) => x !== no) : cur.concat(no).slice(0, 3);
+    const j = await pkCall("POST", "gacha/show", {cards: next});
+    if (j) { pkSetMe(j.me); PK.board = null; toast(cur.includes(no) ? "Out of your showcase." : "In your showcase: friends see it now."); }
+    pkRender(); return;
+  }
+  if (a === "pk-ask") { const mine = (pkHave().get(no) || 0) > 0; pkTradeStart("", mine ? [[no, 1]] : [], mine ? 0 : no); return; }
+  if (a === "pk-t-with") { pkTradeStart(b.dataset.id); return; }
+  if (a === "pk-t-new") { pkTradeStart(""); return; }
+  if (a === "pk-t-back") { PK.tNew = null; pkRender(); return; }
+  if (a === "pk-t-add") { pkTrayAdd(b.dataset.v, no); return; }
+  if (a === "pk-t-rm") { const T = PK.tNew, l = (b.dataset.v === "give" ? T.give : T.want); const i = l.findIndex((x) => x[0] === no); if (i >= 0) { if (l[i][1] > 1) l[i][1]--; else l.splice(i, 1); } pkRender(); return; }
+  if (a === "pk-t-send") {
+    const T = PK.tNew; b.disabled = true;
+    try { await api("POST", "gacha/trades", {to: T.to, give: T.give, want: T.want}); PK.tNew = null; PK.trades = null; toast("Offer sent."); }
+    catch (err) { T.err = err.message || "That didn't send."; }
+    pkRender(); return;
+  }
+  if (a === "pk-t-accept" || a === "pk-t-decline" || a === "pk-t-cancel") {
+    b.disabled = true;
+    const j = await pkCall("POST", "gacha/trades/" + b.dataset.id + "/" + a.slice(5));
+    if (j) { if (j.me) pkSetMe(j.me); toast(a === "pk-t-accept" ? "Traded. The cards are in your album." : a === "pk-t-decline" ? "Declined." : "Cancelled."); if (a === "pk-t-accept") pkLoad(); }
+    PK.trades = null; pkRender(); return;
+  }
+  // the owner
+  if (!PK.owner) return;
+  const d = pkDraft();
+  if (a === "pk-o-view") { PK.oView = b.dataset.v; if (PK.oView === "stats") PK.stats = null; pkRender(); return; }
+  if (a === "pk-o-kind") { PK.oKind = b.dataset.v; PK.o.c = ""; pkRender(); return; }
+  if (a === "pk-o-stats") { PK.stats = null; pkRender(); return; }
+  if (a === "pk-o-undo") { PK.draft = null; PK.oMsg = ""; pkRender(); return; }
+  if (a === "pk-o-save") { pkOwnSave(); return; }
+  if (a === "pk-o-gift") {
+    const p = Number((document.querySelector('[data-pk-in="gp"]') || {}).value) || 0, n = ((document.querySelector('[data-pk-in="gn"]') || {}).value || "").trim();
+    if (!(p > 0)) { toast("How many packs?"); return; }
+    pkOwnSave({gift: {id: "g" + Date.now().toString(36), packs: Math.min(50, Math.floor(p)), note: n}}); return;
+  }
+  if (a === "pk-o-tadd") { let k = d.tiers.length + 1; while (d.tiers.some((t) => t.id === "t" + k)) k++; const id = "t" + k; d.tiers.push({id: id, name: "New tier", color: "#e06c9f", rate: 1}); d.dust.get[id] = 0; d.dust.cost[id] = 0; pkRender(); return; }
+  if (a === "pk-o-tdel") {
+    const i = Number(b.dataset.k), t = d.tiers[i]; if (!t || d.tiers.length < 2) return;
+    d.tiers.splice(i, 1); const to = d.tiers[Math.max(0, i - 1)].id;
+    [d.byRarity, d.ce.byRarity].forEach((m) => Object.keys(m).forEach((r) => { if (m[r] === t.id) m[r] = to; }));
+    [d.assign, d.ce.assign].forEach((m) => Object.keys(m).forEach((k) => { if (m[k] === t.id) delete m[k]; }));
+    d.packs.forEach((p) => { if (p.last === t.id) p.last = ""; if (p.rates) delete p.rates[t.id]; });
+    if (d.pity.tier === t.id) d.pity.tier = d.tiers[d.tiers.length - 1].id;
+    delete d.dust.get[t.id]; delete d.dust.cost[t.id];
+    pkRender(); return;
+  }
+  if (a === "pk-o-tmove") { const i = Number(b.dataset.k), j = i + Number(b.dataset.v); if (j < 0 || j >= d.tiers.length) return; const x = d.tiers[i]; d.tiers[i] = d.tiers[j]; d.tiers[j] = x; pkRender(); return; }
+  if (a === "pk-o-padd") { let k = d.packs.length + 1; while (d.packs.some((p) => p.id === "p" + k)) k++; d.packs.push({id: "p" + k, name: "New pack", size: 5, cost: 1, last: "", ce: 0, classes: [], only: [], onlyCe: [], rates: null, color: "#8a5bd6", cover: {no: 0, cls: ""}, on: true}); pkRender(); return; }
+  if (a === "pk-o-pdel") { const i = Number(b.dataset.k); if (d.packs.length > 1) d.packs.splice(i, 1); pkRender(); }
+});
+// fields: the album's filters, the trade's friend and searches, and the owner's settings
+document.addEventListener("input", (e) => {
+  const t = e.target; if (!t || !t.dataset || !t.dataset.pkIn || !t.closest("#packs")) return;
+  const k = t.dataset.pkIn;
+  if (k === "q") { PK.f.q = t.value; pkRender(); return; }
+  if (k.startsWith("tq-")) { PK.tNew.q[k.slice(3)] = t.value; pkRender(); return; }
+  if (k === "oq") { PK.o.q = t.value; pkRender(); return; }
+  if (!PK.owner || t.type === "checkbox" || t.tagName === "SELECT") return;
+  // (typed settings land in the draft without drawing the page again, so typing isn't interrupted)
+  pkOwnField(t, false);
+});
+document.addEventListener("change", (e) => {
+  const t = e.target; if (!t || !t.dataset || !t.dataset.pkIn || !t.closest("#packs")) return;
+  const k = t.dataset.pkIn;
+  if (k === "cls") { PK.f.cls = t.value; pkRender(); return; }
+  if (k === "have") { PK.f.have = t.value; pkRender(); return; }
+  if (k === "t-to") { PK.tNew.wantNo = 0; pkTradeTo(t.value); return; }
+  if (k === "or" || k === "oc" || k === "ot") { PK.o[k.slice(1)] = t.value; pkRender(); return; }
+  if (!PK.owner) return;
+  // (a typed field changes as you leave it: drawing the page then would swallow a press on Save, so it's drawn when
+  // the focus has gone somewhere other than a button; see focusout below)
+  const typed = t.tagName === "INPUT" && !/^(checkbox|color)$/.test(t.type);
+  pkOwnField(t, !typed); if (typed) PK.ownStale = true;
+});
+document.addEventListener("focusout", (e) => {
+  const t = e.target; if (!PK.ownStale || !t || !t.closest || !t.closest("#packs .pk-own")) return;
+  const to = e.relatedTarget; if (to && to.closest && to.closest("#packs button, #pk-stage button")) return;
+  PK.ownStale = false; setTimeout(() => { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#packs input"))) pkRender(); }, 0);
+});
+const pkNums = (v, ok) => v.split(/[\s,;]+/).map(Number).filter((x) => x > 0 && ok(x));
+function pkOwnField(t, redraw) {
+  const d = pkDraft(), k = t.dataset.pkIn, v = t.value, n = Number(v), m = /^([a-z]+)-(\d+)(?:-(.+))?$/.exec(k);
+  const P = m ? d.packs[m[2]] : null;
+  if (m && m[1] === "tn") d.tiers[m[2]].name = v;
+  else if (m && m[1] === "tc") d.tiers[m[2]].color = v;
+  else if (m && m[1] === "trb") d.tiers[m[2]].color = t.checked ? "rainbow" : "#e0b04e";
+  else if (m && m[1] === "tr") d.tiers[m[2]].rate = Math.max(0, n || 0);
+  else if (k.startsWith("by-")) d.byRarity[k.slice(3)] = v;
+  else if (k.startsWith("cby-")) d.ce.byRarity[k.slice(4)] = v;
+  else if (k === "py") d.pity.packs = Math.max(0, Math.floor(n) || 0);
+  else if (k === "pyt") d.pity.tier = v;
+  else if (k.startsWith("sv-") || k.startsWith("cv-")) { const map = k.startsWith("cv-") ? d.ce.assign : d.assign, no = k.slice(3); if (v === "") delete map[no]; else map[no] = v; }
+  else if (k.startsWith("ck-")) { const c = k.slice(3); d.ce.kinds = t.checked ? Array.from(new Set(d.ce.kinds.concat(c))) : d.ce.kinds.filter((x) => x !== c); }
+  else if (k === "obulk") {
+    if (!v) return;
+    const o = PK.o, q = o.q.trim().toLowerCase(), kind = PK.oKind, map = kind === "ce" ? d.ce.assign : d.assign;
+    pkOwnerRows(kind).filter((x) => (!q || x.n.toLowerCase().includes(q) || String(x.no) === q) && (o.r === "" || String(x.r) === o.r) && (!o.c || (kind === "ce" ? x.kind === o.c : x.c === o.c)) && (!o.t || x.t === o.t))
+      .forEach((x) => { if (v === "by") delete map[x.no]; else map[x.no] = v; });
+  }
+  else if (m && m[1] === "pn") P.name = v;
+  else if (m && m[1] === "pc") P.color = v;
+  else if (m && m[1] === "pon") P.on = t.checked;
+  else if (m && m[1] === "ps") P.size = Math.min(10, Math.max(1, Math.floor(n) || 1));
+  else if (m && m[1] === "pk") P.cost = Math.min(10, Math.max(1, Math.floor(n) || 1));
+  else if (m && m[1] === "pe") P.ce = Math.min(100, Math.max(0, Math.floor(n) || 0));
+  else if (m && m[1] === "pl") P.last = v;
+  else if (m && m[1] === "pvn") P.cover = Object.assign({}, P.cover, {no: PK.cfg.rarity[n] != null ? n : 0});
+  else if (m && m[1] === "pvc") P.cover = Object.assign({}, P.cover, {cls: v});
+  else if (m && m[1] === "pcl") { const c = m[3]; P.classes = t.checked ? Array.from(new Set(P.classes.concat(c))) : P.classes.filter((x) => x !== c); }
+  else if (m && m[1] === "po") P.only = pkNums(v, (x) => PK.cfg.rarity[x] != null);
+  else if (m && m[1] === "poc") P.onlyCe = pkNums(v, (x) => PK.cfg.ceRarity[x] != null);
+  else if (m && m[1] === "pr") P.rates = t.checked ? Object.fromEntries(d.tiers.map((x) => [x.id, x.rate])) : null;
+  else if (m && m[1] === "prt") { if (P.rates) P.rates[m[3]] = Math.max(0, n || 0); }
+  else if (k === "th") d.timer.hours = n;
+  else if (k === "tc") d.timer.cap = Math.floor(n);
+  else if (k === "dl") d.daily = Math.floor(n);
+  else if (k === "st") d.start = Math.floor(n);
+  else if (k === "dn") d.dust.name = v;
+  else if (k.startsWith("dg-")) d.dust.get[k.slice(3)] = Math.max(0, Math.floor(n) || 0);
+  else if (k.startsWith("dc-")) d.dust.cost[k.slice(3)] = Math.max(0, Math.floor(n) || 0);
+  else if (k === "cw") d.ce.worth = Math.min(100, Math.max(0, Math.floor(n) || 0));
+  else if (k === "jp") d.jp = t.checked;
+  else if (k === "trades") d.trades = t.checked;
+  else if (k === "look") d.look = v;
+  else return;
+  if (redraw) pkRender();
+  else { const s = document.querySelector("#packs .pk-own-save"), dirty = pkDirty(); if (s) { s.classList.toggle("on", dirty); s.querySelectorAll("button").forEach((x) => { x.disabled = !dirty; }); } }
+}
+// the stage: Esc closes it (what was drawn is yours already), Tab stays inside
+document.addEventListener("keydown", (e) => {
+  const el = document.getElementById("pk-stage"); if (!el || !PK.stage) return;
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!PK.stage.busy) pkStageClose(); return; }
+  if (e.key === "Tab") {
+    const f = [...el.querySelectorAll("button:not([disabled])")]; if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  }
+}, true);
+
+/* ---------- with the rest of the page ---------- */
+const renderChrome81 = renderChrome;
+renderChrome = function () {
+  const r = renderChrome81.apply(this, arguments);
+  try {
+    const b = document.getElementById("tab-packs"); if (b) b.hidden = !API.on;
+    const v = document.getElementById("view-packs"); if (v) v.hidden = S.tab !== "packs";
+    if (S.tab === "packs") { if (API.user && !PK.busy && (!PK.loaded || (Date.now() - PK.at > 60000 && !PK.stage))) pkLoad(); pkRender(); }
+    else if (PK.stage) { PK.stage = null; pkStageDraw(); }
+  } catch (e) { console.error(e); }
+  return r;
+};
+const renderAll81 = renderAll;
+renderAll = function () { const r = renderAll81.apply(this, arguments); try { if (S.tab === "packs" && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#packs input, #packs select"))) pkRender(); } catch (e) { console.error(e); } return r; };
+// signing in or out changes everything here
+const acctPaint81 = acctPaint;
+acctPaint = function () {
+  const r = acctPaint81.apply(this, arguments);
+  try {
+    const id = API.user ? API.user.id : "";
+    if (PK.uid !== id) { PK.uid = id; Object.assign(PK, {loaded: false, cfg: null, me: null, trades: null, draft: null, stats: null, sel: null, tNew: null, board: null}); if (S.tab === "packs") { if (id) pkLoad(); pkRender(); } }
+    const b = document.getElementById("tab-packs"); if (b) b.hidden = !API.on;
+  } catch (e) { console.error(e); }
+  return r;
+};
+PK.timer = setInterval(pkTick, 1000);
+// a picture that can't be loaded (offline, or one Atlas Academy doesn't have) leaves the card's colours, not a broken icon
+document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.closest && t.closest("#packs, #pk-stage, .pk-fshow")) t.classList.add("pk-broken"); }, true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.tab === "packs" && API.user && Date.now() - PK.at > 60000 && !PK.stage) pkLoad(); });
+// for the tests
+window.__fgiPacks = {state: () => ({loaded: PK.loaded, cfg: PK.cfg, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst} : null, draft: PK.draft, board: PK.board}),
+  load: () => pkLoad()};

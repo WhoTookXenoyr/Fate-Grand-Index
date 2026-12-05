@@ -1,0 +1,515 @@
+/* 0.69.0: Packs. Noyr (5 Dec 2026): "Can we do something for F/GI like demongacha.com where you can open packs and stuff
+   and get servants where I as the owner can customize the drop rates, the rarity system and stuff?"
+
+   A card game of its own, on the server, for signed-in Masters. The roster isn't touched: the cards are in tables of
+   their own. Servants and Craft Essences are cards; a Craft Essence's id is CE + its number (100000 + no).
+   - Packs come one every few hours and stack up while you're away, up to a cap (the timer stops at the cap), plus a
+     daily bonus (from 00:00 UTC) and the owner's gifts. A new player starts with a few.
+   - A pack gives `size` cards. Each card is a Craft Essence with the pack's `ce` chance (0: never, 100: always), else a
+     servant; its tier is drawn by the tiers' rates (or the pack's own), then a card of that tier at random
+     (crypto.getRandomValues). The last card can be promised a tier or better. A pack type can keep to some classes or
+     a list of servants or Craft Essences.
+   - Pity: after `pity.packs` packs (of the kinds that can give it) without a card of `pity.tier` or better, the next
+     one's last card is one.
+   - Cards beyond the first of each break into the owner's currency, which crafts the card you pick. Craft Essences are
+     worth `ce.worth`% of a servant of the same tier, both ways (Noyr: "Craft Essences are worth much less").
+   - Friends trade: one offers cards for cards; it goes through when the other accepts, if both still have them.
+   - Friends see each other's showcase (up to three cards), album sizes on a board, and (with activity on) a top-tier
+     servant pulled, in the activity feed.
+   - The owner (OWNER, auth.isOwner) sets all of it in one config (cfgClean says what's allowed).
+
+   Every change to a player's packs, cards or currency happens in one D1 batch (all or nothing) that first moves the
+   player's `ver` from the value it read to a new one; every other statement acts only if that happened. So two
+   requests at once can't both spend the same packs, and a trade can't move cards someone has just broken.
+   CHECK (n >= 0), (packs >= 0) and (dust >= 0) stop the rest.
+   Limits (tests/test_54 wants one on every route that changes something): opening 600 packs an hour, other changes 300
+   an hour, 40 trade offers an hour and 10 open at once, the owner's config 60 saves an hour. Reads count against
+   READS_PER_HOUR like a roster. New rows check the site's ceiling (space.js room) and are counted in it (kept). */
+import {fail, json, now, body, clean, randomId} from "./util.js";
+import {needUser, throttle, isOwner, reading, readRows} from "./auth.js";
+import {room} from "./space.js";
+import {ACT_KEEP} from "./sync.js";
+import {POOL, CE_POOL, CLASSES} from "./gacha_pool.js";
+
+const HOUR = 3600000, DAY = 86400000;
+export const CE = 100000;
+export const OPENS_PER_HOUR = 600, CHANGES_PER_HOUR = 300, OFFERS_PER_HOUR = 40, OPEN_TRADES = 10, CFG_SAVES = 60;
+const MAX_AT_ONCE = 10, TRADE_LINES = 10, TRADE_DAYS = 7, KEEP_CLOSED_DAYS = 30, SHOWCASE = 3, MAX_PACKS = 100;
+const ROW = 48; // what a card counts for in the site's ceiling (space.js kept)
+const SV_BY = new Map(POOL.map((p) => [p[0], p])), CE_BY = new Map(CE_POOL.map((p) => [p[0], p]));
+const CE_KINDS = ["N", "E", "R", "B", "V", "C", "X", "M", "U"];
+const isCe = (id) => id >= CE;
+const entry = (id) => (isCe(id) ? CE_BY.get(id - CE) : SV_BY.get(id));
+
+/* ---------- the owner's config ---------- */
+export const DEFAULT_CFG = {
+  tiers: [
+    {id: "t1", name: "Common", color: "#9aa4b1", rate: 34},
+    {id: "t2", name: "Uncommon", color: "#5fb880", rate: 28},
+    {id: "t3", name: "Rare", color: "#4f9cf0", rate: 23},
+    {id: "t4", name: "Epic", color: "#b779f2", rate: 11},
+    {id: "t5", name: "Legendary", color: "#f2c14e", rate: 4}
+  ],
+  // FGO's ★ to a tier; then any card on its own (a tier's id, or "x": not in the Packs)
+  byRarity: {"0": "t1", "1": "t1", "2": "t2", "3": "t3", "4": "t4", "5": "t5"},
+  assign: {},
+  // Craft Essences: their own ★ to tier (a step lower than a servant's), which kinds are in, and what they're worth
+  ce: {byRarity: {"1": "t1", "2": "t1", "3": "t2", "4": "t3", "5": "t4"}, assign: {}, kinds: ["N", "E"], worth: 25},
+  jp: false,
+  packs: [
+    {id: "std", name: "Servant pack", size: 5, cost: 1, last: "t3", ce: 10, classes: [], only: [], onlyCe: [], rates: null, color: "#3c6fd6", cover: {no: 0, cls: ""}, on: true},
+    {id: "ce", name: "Craft Essence pack", size: 6, cost: 1, last: "t3", ce: 100, classes: [], only: [], onlyCe: [], rates: null, color: "#b07a2c", cover: {no: 0, cls: ""}, on: true}
+  ],
+  timer: {hours: 4, cap: 8},
+  daily: 2,
+  start: 5,
+  pity: {packs: 30, tier: "t5"},
+  dust: {name: "Spirit Origin Fragments", get: {t1: 1, t2: 2, t3: 5, t4: 20, t5: 80}, cost: {t1: 10, t2: 20, t3: 50, t4: 200, t5: 800}},
+  trades: true,
+  look: "frame",
+  gift: {id: "", packs: 0, note: ""}
+};
+const isId = (s) => typeof s === "string" && /^[a-z0-9_-]{1,12}$/.test(s);
+const isColor = (s) => typeof s === "string" && (/^#[0-9a-f]{6}$/i.test(s) || s === "rainbow");
+const int = (v, lo, hi, dflt) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+const numIn = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+const bad = (msg) => fail(400, "bad_config", msg);
+// what the owner sends, made safe; a mistake says what's wrong rather than being guessed at
+export function cfgClean(raw) {
+  if (!raw || typeof raw !== "object") bad("That isn't a config.");
+  const c = {};
+  if (!Array.isArray(raw.tiers) || raw.tiers.length < 1 || raw.tiers.length > 10) bad("Have 1 to 10 tiers.");
+  const ids = new Set();
+  c.tiers = raw.tiers.map((t, i) => {
+    if (!t || !isId(t.id) || ids.has(t.id) || t.id === "x") bad("Tier " + (i + 1) + " needs an id of its own (letters, digits, - or _).");
+    ids.add(t.id);
+    const name = clean(t.name, 24); if (!name) bad("Tier " + (i + 1) + " needs a name.");
+    if (!isColor(t.color)) bad(name + ": a colour is #rrggbb, or rainbow.");
+    return {id: t.id, name: name, color: t.color.toLowerCase(), rate: numIn(t.rate, 0, 100000, 0)};
+  });
+  const tierOk = (v) => v === "x" || ids.has(v), first = c.tiers[0].id;
+  const byR = (src, keys, dflt) => Object.fromEntries(keys.map((r) => { const v = src && src[r]; return [r, tierOk(v) ? v : dflt[r] && tierOk(dflt[r]) ? dflt[r] : first]; }));
+  const assignOf = (src, by) => {
+    const out = {}; if (!src || typeof src !== "object") return out;
+    const keys = Object.keys(src); if (keys.length > 4000) bad("Too many cards set one by one.");
+    for (const k of keys) { const no = Number(k), v = src[k]; if (by.has(no) && tierOk(v)) out[no] = v; }
+    return out;
+  };
+  c.byRarity = byR(raw.byRarity, ["0", "1", "2", "3", "4", "5"], DEFAULT_CFG.byRarity);
+  c.assign = assignOf(raw.assign, SV_BY);
+  const ce = raw.ce || {};
+  c.ce = {byRarity: byR(ce.byRarity, ["1", "2", "3", "4", "5"], DEFAULT_CFG.ce.byRarity), assign: assignOf(ce.assign, CE_BY),
+    kinds: Array.isArray(ce.kinds) ? CE_KINDS.filter((k) => ce.kinds.includes(k)) : DEFAULT_CFG.ce.kinds.slice(), worth: int(ce.worth, 0, 100, 25)};
+  c.jp = !!raw.jp;
+  if (!Array.isArray(raw.packs) || raw.packs.length < 1 || raw.packs.length > 12) bad("Have 1 to 12 pack types.");
+  const pids = new Set();
+  c.packs = raw.packs.map((p, i) => {
+    if (!p || !isId(p.id) || pids.has(p.id)) bad("Pack " + (i + 1) + " needs an id of its own.");
+    pids.add(p.id);
+    const name = clean(p.name, 32); if (!name) bad("Pack " + (i + 1) + " needs a name.");
+    const classes = Array.isArray(p.classes) ? Array.from(new Set(p.classes.filter((x) => CLASSES.includes(x)))) : [];
+    const list = (v, by) => (Array.isArray(v) ? Array.from(new Set(v.map(Number).filter((n) => by.has(n)))).slice(0, 600) : []);
+    let rates = null;
+    if (p.rates && typeof p.rates === "object") { rates = {}; for (const t of c.tiers) if (p.rates[t.id] != null) rates[t.id] = numIn(p.rates[t.id], 0, 100000, 0); if (!Object.keys(rates).length) rates = null; }
+    const cv = p.cover || {};
+    return {id: p.id, name: name, size: int(p.size, 1, 10, 5), cost: int(p.cost, 1, 10, 1), last: ids.has(p.last) ? p.last : "", ce: int(p.ce, 0, 100, 0),
+      classes: classes, only: list(p.only, SV_BY), onlyCe: list(p.onlyCe, CE_BY), rates: rates,
+      color: isColor(p.color) && p.color !== "rainbow" ? p.color.toLowerCase() : "#3c6fd6",
+      cover: {no: SV_BY.has(Number(cv.no)) ? Number(cv.no) : 0, cls: CLASSES.includes(cv.cls) ? cv.cls : ""}, on: p.on !== false};
+  });
+  if (!c.packs.some((p) => p.on)) bad("Leave at least one pack type on.");
+  const t = raw.timer || {};
+  c.timer = {hours: numIn(t.hours, 0.25, 168, 4), cap: int(t.cap, 1, MAX_PACKS, 8)};
+  c.daily = int(raw.daily, 0, 20, 2);
+  c.start = int(raw.start, 0, 50, 5);
+  const py = raw.pity || {};
+  c.pity = {packs: int(py.packs, 0, 1000, 0), tier: ids.has(py.tier) ? py.tier : c.tiers[c.tiers.length - 1].id};
+  const d = raw.dust || {};
+  c.dust = {name: clean(d.name, 24) || "Spirit Origin Fragments", get: {}, cost: {}};
+  for (const x of c.tiers) { c.dust.get[x.id] = int(d.get && d.get[x.id], 0, 100000, 0); c.dust.cost[x.id] = int(d.cost && d.cost[x.id], 0, 1000000, 0); }
+  c.trades = raw.trades !== false;
+  c.look = raw.look === "tcg" ? "tcg" : "frame";
+  const g = raw.gift || {};
+  c.gift = {id: isId(g.id) ? g.id : "", packs: int(g.packs, 0, 50, 0), note: clean(g.note, 120)};
+  // every pack type must be able to give something
+  for (const p of c.packs) if (p.on && !kinds(c, p).length) bad(p.name + " can't give anything: its cards are all in tiers with no chance, or left out.");
+  return c;
+}
+
+let cache = {cfg: null, at: 0};
+export async function getCfg(env) {
+  if (cache.cfg && now() - cache.at < 30000) return cache.cfg;
+  let c = null;
+  try { const r = await env.DB.prepare("SELECT v FROM gacha_cfg WHERE k = 'cfg'").first(); if (r) c = cfgClean(JSON.parse(r.v)); } catch (e) { c = null; }
+  cache = {cfg: c || cfgClean(DEFAULT_CFG), at: now()};
+  return cache.cfg;
+}
+
+/* ---------- tiers, worth, and drawing cards ---------- */
+// a card's tier (or "x": not in the Packs)
+export function tierOf(cfg, id) {
+  const p = entry(id); if (!p) return "x";
+  if (isCe(id)) {
+    if (p[3] && !cfg.jp) return "x";
+    const a = cfg.ce.assign[p[0]]; if (a !== undefined) return a;
+    if (!cfg.ce.kinds.includes(p[2])) return "x";
+    return cfg.ce.byRarity[String(Math.min(5, Math.max(1, p[1])))];
+  }
+  if (p[3] && !cfg.jp) return "x";
+  const a = cfg.assign[p[0]]; return a !== undefined ? a : cfg.byRarity[String(Math.min(5, Math.max(0, p[1])))];
+}
+const worth = (cfg, id, v) => (isCe(id) ? (v > 0 ? Math.max(1, Math.round(v * cfg.ce.worth / 100)) : 0) : v);
+export const breakValue = (cfg, id) => worth(cfg, id, cfg.dust.get[tierOf(cfg, id)] || 0);
+export const craftCost = (cfg, id) => worth(cfg, id, cfg.dust.cost[tierOf(cfg, id)] || 0);
+// a pack type's cards by tier, for servants (ce false) or Craft Essences (ce true)
+function poolOf(cfg, pk, ce) {
+  const by = new Map(cfg.tiers.map((t) => [t.id, []]));
+  if (ce) {
+    for (const p of CE_POOL) { if (pk.onlyCe.length && !pk.onlyCe.includes(p[0])) continue; const t = tierOf(cfg, CE + p[0]); if (by.has(t)) by.get(t).push(CE + p[0]); }
+  } else {
+    for (const p of POOL) {
+      if (pk.classes.length && !pk.classes.includes(CLASSES[p[2]])) continue;
+      if (pk.only.length && !pk.only.includes(p[0])) continue;
+      const t = tierOf(cfg, p[0]); if (by.has(t)) by.get(t).push(p[0]);
+    }
+  }
+  return by;
+}
+// [tier, weight] for the tiers with cards in them (from: only that tier and better; falls back to every tier)
+function weights(cfg, pk, by, from) {
+  const at = from ? cfg.tiers.findIndex((t) => t.id === from) : 0;
+  const w = cfg.tiers.map((t, i) => [t.id, i >= at && by.get(t.id).length ? (pk.rates && pk.rates[t.id] != null ? pk.rates[t.id] : t.rate) : 0]).filter((x) => x[1] > 0);
+  return w.length || !from ? w : weights(cfg, pk, by, "");
+}
+// the kinds of card a pack can give: [{ce, share, by}]
+function kinds(cfg, pk) {
+  const out = [];
+  if (pk.ce < 100) { const by = poolOf(cfg, pk, false); if (weights(cfg, pk, by, "").length) out.push({ce: false, share: 100 - pk.ce, by: by}); }
+  if (pk.ce > 0) { const by = poolOf(cfg, pk, true); if (weights(cfg, pk, by, "").length) out.push({ce: true, share: pk.ce, by: by}); }
+  return out;
+}
+const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+function pick(w) { const sum = w.reduce((a, x) => a + x[1], 0); let r = rnd() * sum; for (const x of w) { r -= x[1]; if (r < 0) return x[0]; } return w[w.length - 1][0]; }
+const ixOf = (cfg, t) => cfg.tiers.findIndex((x) => x.id === t);
+const atLeast = (cfg, t, min) => ixOf(cfg, t) >= ixOf(cfg, min);
+// a kind of card that has the pity tier or better in it
+const hasPity = (cfg, k) => cfg.tiers.some((t) => atLeast(cfg, t.id, cfg.pity.tier) && t.rate > 0 && k.by.get(t.id).length);
+// n packs: the cards, and the pity count after them
+export function draw(cfg, pk, n, dry) {
+  const ks = kinds(cfg, pk), out = [], pityK = cfg.pity.packs > 0 ? (ks.find((k) => !k.ce && hasPity(cfg, k)) || ks.find((k) => hasPity(cfg, k))) : null;
+  const one = (k, from) => { const t = pick(weights(cfg, pk, k.by, from)), list = k.by.get(t); return {no: list[Math.floor(rnd() * list.length)], t: t}; };
+  const kindFor = () => { const s = ks.reduce((a, k) => a + k.share, 0); let r = rnd() * s; for (const k of ks) { r -= k.share; if (r < 0) return k; } return ks[ks.length - 1]; };
+  for (let p = 0; p < n; p++) {
+    const pack = [];
+    for (let i = 0; i < pk.size; i++) pack.push(one(kindFor(), i === pk.size - 1 && pk.last ? pk.last : ""));
+    // (only packs that can give the pity tier count towards it)
+    if (pityK) {
+      if (pack.some((c) => atLeast(cfg, c.t, cfg.pity.tier))) dry = 0;
+      else if (dry + 1 >= cfg.pity.packs) { pack[pack.length - 1] = Object.assign(one(pityK, cfg.pity.tier), {pity: true}); dry = 0; }
+      else dry++;
+    }
+    out.push(...pack);
+  }
+  return {cards: out, dry: dry};
+}
+// each pack type's chances, as the page shows them: % per card and for the last card, for each kind it gives
+export function odds(cfg) {
+  return cfg.packs.filter((p) => p.on).map((p) => {
+    const pc = (w) => { const s = w.reduce((a, x) => a + x[1], 0); return Object.fromEntries(w.map((x) => [x[0], Math.round(x[1] / s * 100000) / 1000])); };
+    return {id: p.id, kinds: kinds(cfg, p).map((k) => ({ce: k.ce, share: k.share, card: pc(weights(cfg, p, k.by, "")), last: p.last ? pc(weights(cfg, p, k.by, p.last)) : null}))};
+  });
+}
+
+/* ---------- a player's packs ---------- */
+const today = (t) => Math.floor(t / DAY);
+// packs the timer has brought since `tick` (it stops at the cap; packs from gifts and the daily bonus can go past it)
+export function settle(cfg, g, t) {
+  const per = cfg.timer.hours * HOUR, cap = cfg.timer.cap;
+  if (g.packs >= cap) return {packs: g.packs, tick: t, next: null};
+  const n = Math.max(0, Math.floor((t - g.tick) / per)), packs = Math.min(cap, g.packs + n);
+  const tick = packs >= cap ? t : g.tick + n * per;
+  return {packs: packs, tick: tick, next: packs >= cap ? null : tick + per};
+}
+// the player's row, or how it would start (nothing is written until they do something)
+const fresh = (cfg, id, t) => ({id: id, packs: cfg.start, tick: t, daily: 0, gift: "", dust: 0, opened: 0, dry: 0, score: "{}", show: "[]", ver: "", fresh: true});
+async function mine(env, cfg, id) { return (await env.DB.prepare("SELECT * FROM gacha_users WHERE id = ?").bind(id).first()) || fresh(cfg, id, now()); }
+// one batch: the row moves from the version read to a new one, and every other statement acts only if that happened
+const COLS = ["packs", "tick", "daily", "gift", "dust", "opened", "dry", "score", "show"];
+function lock(env, g, sets) {
+  const v = randomId(12);
+  if (g.fresh) {
+    const r = Object.assign({}, g, sets);
+    return {v: v, st: env.DB.prepare("INSERT INTO gacha_users (id, " + COLS.join(", ") + ", ver) VALUES (?1, " + COLS.map((c, i) => "?" + (i + 2)).join(", ") + ", ?" + (COLS.length + 2) + ") ON CONFLICT (id) DO NOTHING")
+      .bind(g.id, ...COLS.map((c) => r[c]), v)};
+  }
+  const keys = Object.keys(sets).filter((k) => COLS.includes(k));
+  return {v: v, st: env.DB.prepare("UPDATE gacha_users SET " + keys.map((k, i) => k + " = ?" + (i + 3)).join(", ") + (keys.length ? ", " : "") + "ver = ?2 WHERE id = ?1 AND ver = ?" + (keys.length + 3))
+    .bind(g.id, v, ...keys.map((k) => sets[k]), g.ver)};
+}
+// (ids are [a-z0-9]{16} and versions randomId's letters and digits: nothing else can reach this text)
+const locked = (id, v) => "EXISTS (SELECT 1 FROM gacha_users WHERE id = '" + String(id).replace(/[^a-z0-9]/g, "") + "' AND ver = '" + String(v).replace(/[^a-z0-9]/g, "") + "')";
+const gain = (env, id, v, no, k, t, also) => env.DB.prepare("INSERT INTO gacha_cards (user_id, sid, n, first) SELECT ?1, ?2, ?3, ?4 WHERE " + locked(id, v) + (also ? " AND " + also : "") + " ON CONFLICT (user_id, sid) DO UPDATE SET n = n + excluded.n").bind(id, no, k, t);
+const lose = (env, id, v, no, k, also) => env.DB.prepare("UPDATE gacha_cards SET n = n - ?3 WHERE user_id = ?1 AND sid = ?2 AND " + locked(id, v) + (also ? " AND " + also : "")).bind(id, no, k);
+async function commit(env, stmts) {
+  let res;
+  try { res = await env.DB.batch(stmts); } catch (e) {
+    if (/CHECK constraint/i.test(String(e && e.message))) fail(409, "changed", "That changed in the meantime. Try again.");
+    throw e;
+  }
+  if (!res[0] || !res[0].meta || res[0].meta.changes !== 1) fail(409, "changed", "Something else changed your packs at the same moment. Try again.");
+  return res;
+}
+const cardsOf = async (env, id) => (await env.DB.prepare("SELECT sid, n FROM gacha_cards WHERE user_id = ? AND n > 0 ORDER BY sid LIMIT 4000").bind(id).all()).results || [];
+const haveOf = async (env, id) => new Map((await cardsOf(env, id)).map((c) => [c.sid, c.n]));
+// how much of the album someone has (for friends' board): servants, Craft Essences, cards of the top tier
+function scoreOf(cfg, have) {
+  const top = cfg.tiers[cfg.tiers.length - 1].id; let sv = 0, ce = 0, tp = 0;
+  for (const [id, n] of have) { if (!(n > 0)) continue; const t = tierOf(cfg, id); if (t === "x") continue; if (isCe(id)) ce++; else sv++; if (t === top) tp++; }
+  return JSON.stringify({sv: sv, ce: ce, top: tp});
+}
+const plus = (have, lines, sign) => { const m = new Map(have); for (const [no, k] of lines) m.set(no, (m.get(no) || 0) + sign * k); return m; };
+// what the page gets: the config, chances, every card in the Packs with its tier (list), and what only JP has (extra:
+// [id, rarity, class or kind, name, face], since the page may have NA's data only)
+function publicCfg(cfg) {
+  const extra = POOL.filter((p) => p[3]).map((p) => [p[0], p[1], CLASSES[p[2]], p[4], p[5]]).concat(CE_POOL.filter((p) => p[3]).map((p) => [CE + p[0], p[1], p[2], p[4], p[5]]));
+  const list = POOL.map((p) => [p[0], tierOf(cfg, p[0])]).concat(CE_POOL.map((p) => [CE + p[0], tierOf(cfg, CE + p[0])])).filter((x) => x[1] !== "x");
+  return Object.assign({}, cfg, {odds: odds(cfg), classes: CLASSES, ceKinds: CE_KINDS, extra: extra, list: list,
+    rarity: Object.fromEntries(POOL.map((p) => [p[0], p[1]])), ceRarity: Object.fromEntries(CE_POOL.map((p) => [p[0], [p[1], p[2], p[3] ? 1 : 0]]))});
+}
+function stateOf(cfg, g, t, have) {
+  const s = settle(cfg, g, t);
+  let show = []; try { show = JSON.parse(g.show || "[]"); } catch (e) {}
+  return {packs: s.packs, next: s.next, cap: cfg.timer.cap, daily: cfg.daily > 0 && g.daily < today(t) ? cfg.daily : 0, dayEnds: (today(t) + 1) * DAY,
+    gift: cfg.gift.id && cfg.gift.packs > 0 && g.gift !== cfg.gift.id ? {packs: cfg.gift.packs, note: cfg.gift.note} : null,
+    dust: g.dust, opened: g.opened, dry: g.dry || 0, show: show, cards: have ? [...have].filter((c) => c[1] > 0) : undefined};
+}
+
+/* ---------- routes ---------- */
+// GET /api/gacha: the config (rates, tiers, who's in which), your packs and your album
+export async function home(ctx) {
+  const env = ctx.env, u = await needUser(ctx);
+  await reading(ctx, u.id);
+  const cfg = await getCfg(env), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id);
+  const tr = await env.DB.prepare("SELECT SUM(b = ?1) AS inbox, SUM(a = ?1) AS outbox FROM gacha_trades WHERE (a = ?1 OR b = ?1) AND state = 'open' AND created > ?2").bind(u.id, now() - TRADE_DAYS * DAY).first();
+  await readRows(ctx, u.id, have.size + 3);
+  return json({cfg: publicCfg(cfg), me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: isOwner(env, u), feed: !!u.feed});
+}
+
+// POST /api/gacha/open {pack, n}: open n packs (1–10) of a type
+export async function open(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 2000);
+  const n = int(b.n, 1, MAX_AT_ONCE, 1);
+  await throttle(env, "gacha-open:" + u.id, OPENS_PER_HOUR, HOUR, n, (m) => "That's a lot of packs for one hour. Try again in " + m + " minutes.");
+  const cfg = await getCfg(env), pk = cfg.packs.find((p) => p.on && p.id === b.pack);
+  if (!pk) fail(404, "no_pack", "That pack isn't there any more.");
+  const t = now(), g = await mine(env, cfg, u.id), s = settle(cfg, g, t), cost = pk.cost * n;
+  if (s.packs < cost) fail(409, "no_packs", s.packs ? "You have " + s.packs + " pack" + (s.packs === 1 ? "" : "s") + ", and that takes " + cost + "." : "No packs yet. The next one comes with the timer.");
+  const d = draw(cfg, pk, n, g.dry || 0), have = await haveOf(env, u.id), count = new Map();
+  d.cards.forEach((c) => { c.isNew = !have.has(c.no) && !count.has(c.no); count.set(c.no, (count.get(c.no) || 0) + 1); });
+  await room(env, d.cards.filter((c) => c.isNew).length * ROW + (g.fresh ? 64 : 0));
+  const after = plus(have, [...count], 1), sets = {packs: s.packs - cost, tick: s.tick, opened: g.opened + n, dry: d.dry, score: scoreOf(cfg, after)};
+  const L = lock(env, g, sets), st = [L.st].concat([...count].map(([no, k]) => gain(env, u.id, L.v, no, k, t)));
+  // friends hear about a servant from the top tier (with activity on; each servant once a day, three at most a time)
+  const top = cfg.tiers[cfg.tiers.length - 1].id, news = [...new Set(d.cards.filter((c) => !isCe(c.no) && c.t === top).map((c) => c.no))].slice(0, 3);
+  if (u.feed && news.length) {
+    const told = new Set(((await env.DB.prepare("SELECT data FROM activity WHERE user_id = ? AND kind = 'pulled' AND at > ? LIMIT 50").bind(u.id, t - DAY).all()).results || [])
+      .map((r) => { try { return JSON.parse(r.data).sid; } catch (e) { return 0; } }));
+    const tell = news.filter((no) => !told.has(no));
+    if (tell.length) {
+      await room(env, tell.length * 100);
+      const tn = cfg.tiers[cfg.tiers.length - 1].name;
+      tell.forEach((no) => st.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) SELECT ?1, ?2, 'pulled', ?3 WHERE " + locked(u.id, L.v)).bind(u.id, t, JSON.stringify({sid: no, tier: tn}))));
+      st.push(env.DB.prepare("DELETE FROM activity WHERE user_id = ?1 AND id NOT IN (SELECT id FROM activity WHERE user_id = ?1 ORDER BY at DESC, id DESC LIMIT ?2)").bind(u.id, ACT_KEEP));
+    }
+  }
+  await commit(env, st);
+  return json({cards: d.cards, me: stateOf(cfg, Object.assign({}, g, sets), t, after)});
+}
+
+// POST /api/gacha/claim {what: "daily" | "gift"}: today's packs, or the owner's gift
+export async function claim(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 1000);
+  await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
+  const cfg = await getCfg(env), t = now(), g = await mine(env, cfg, u.id), s = settle(cfg, g, t), sets = {tick: s.tick};
+  let got = 0;
+  if (b.what === "daily") {
+    if (!(cfg.daily > 0) || g.daily >= today(t)) fail(409, "claimed", "Today's packs are already yours. More at 00:00 UTC.");
+    got = cfg.daily; sets.daily = today(t);
+  } else if (b.what === "gift") {
+    if (!cfg.gift.id || !(cfg.gift.packs > 0) || g.gift === cfg.gift.id) fail(409, "claimed", "There's no gift waiting.");
+    got = cfg.gift.packs; sets.gift = cfg.gift.id;
+  } else fail(400, "bad_claim", "Claim the daily packs or a gift.");
+  // (MAX_PACKS is as many as anyone keeps: past that, the rest of a claim is lost)
+  sets.packs = Math.min(MAX_PACKS, s.packs + got);
+  if (g.fresh) await room(env, 64);
+  await commit(env, [lock(env, g, sets).st]);
+  return json({got: got, me: stateOf(cfg, Object.assign({}, g, sets), t, await haveOf(env, u.id))});
+}
+
+// POST /api/gacha/break {cards: [[id, k]...]} or {extras: true, ce?: bool}: cards past the first of each into the currency
+export async function breakCards(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 40000);
+  await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
+  const cfg = await getCfg(env), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id);
+  const ask = b.extras ? [...have].filter(([id]) => b.ce == null || isCe(id) === !!b.ce).map(([id, n]) => [id, n - 1])
+    : (Array.isArray(b.cards) ? b.cards : []).slice(0, 4000).map((x) => [Number(x && x[0]), int(x && x[1], 0, 100000, 0)]);
+  const go = new Map();
+  for (const [id, k] of ask) { const n = have.get(id) || 0, can = Math.min(k, n - 1 - (go.get(id) || 0)); if (can > 0 && breakValue(cfg, id) > 0) go.set(id, (go.get(id) || 0) + can); }
+  if (!go.size) fail(409, "nothing", "There's nothing to break: a card's first copy stays in your album.");
+  let dust = 0; for (const [id, k] of go) dust += k * breakValue(cfg, id);
+  const after = plus(have, [...go], -1), sets = {dust: g.dust + dust, score: scoreOf(cfg, after)};
+  const L = lock(env, g, sets);
+  await commit(env, [L.st].concat([...go].map(([id, k]) => lose(env, u.id, L.v, id, k))));
+  return json({dust: dust, broke: [...go], me: stateOf(cfg, Object.assign({}, g, sets), now(), after)});
+}
+
+// POST /api/gacha/craft {no}: one card (a servant's number, or CE + a Craft Essence's), for the currency
+export async function craft(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 1000);
+  await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
+  const cfg = await getCfg(env), id = Number(b.no), tr = tierOf(cfg, id);
+  if (!entry(id) || tr === "x" || !cfg.tiers.some((t) => t.id === tr)) fail(404, "no_card", "That card isn't in the Packs.");
+  const cost = craftCost(cfg, id); if (!(cost > 0)) fail(409, "no_craft", "That tier can't be crafted.");
+  const g = await mine(env, cfg, u.id);
+  if (g.dust < cost) fail(409, "no_dust", "That takes " + cost + " " + cfg.dust.name + ". You have " + g.dust + ".");
+  const have = await haveOf(env, u.id), had = (have.get(id) || 0) > 0, after = plus(have, [[id, 1]], 1);
+  await room(env, had ? 0 : ROW);
+  const sets = {dust: g.dust - cost, score: scoreOf(cfg, after)}, L = lock(env, g, sets);
+  await commit(env, [L.st, gain(env, u.id, L.v, id, 1, now())]);
+  return json({card: {no: id, t: tr, isNew: !had}, me: stateOf(cfg, Object.assign({}, g, sets), now(), after)});
+}
+
+// POST /api/gacha/show {cards: [id...]}: up to three of your cards for friends to see
+export async function show(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 2000);
+  await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
+  const cfg = await getCfg(env), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id);
+  const list = Array.from(new Set((Array.isArray(b.cards) ? b.cards : []).map(Number))).filter((id) => (have.get(id) || 0) > 0).slice(0, SHOWCASE);
+  const sets = {show: JSON.stringify(list)};
+  if (g.fresh) await room(env, 64);
+  await commit(env, [lock(env, g, sets).st]);
+  return json({me: stateOf(cfg, Object.assign({}, g, sets), now(), have)});
+}
+
+/* ---------- friends: the board, an album, trades ---------- */
+const pairOf = (x, y) => (x < y ? [x, y] : [y, x]);
+async function friends(env, a, b) { const [x, y] = pairOf(a, b); const f = await env.DB.prepare("SELECT state FROM friends WHERE a = ? AND b = ?").bind(x, y).first(); return !!(f && f.state === "accepted"); }
+const parse = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
+
+// GET /api/gacha/board: you and your friends who play: album sizes, top-tier cards, packs opened, showcases
+export async function board(ctx) {
+  const env = ctx.env, u = await needUser(ctx);
+  await reading(ctx, u.id);
+  const r = (await env.DB.prepare(`SELECT x.id, x.name, g.score, g.show, g.opened FROM users x JOIN gacha_users g ON g.id = x.id
+     WHERE x.id = ?1 OR x.id IN (SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friends WHERE (a = ?1 OR b = ?1) AND state = 'accepted') LIMIT 300`).bind(u.id).all()).results || [];
+  await readRows(ctx, u.id, r.length + 2);
+  return json({board: r.map((x) => Object.assign({id: x.id, name: x.name, me: x.id === u.id, opened: x.opened, show: parse(x.show, [])}, parse(x.score, {})))});
+}
+
+// GET /api/gacha/u/<id>: a friend's album (to pick what to ask for) and showcase
+export async function album(ctx, id) {
+  const env = ctx.env, u = await needUser(ctx);
+  await reading(ctx, u.id);
+  if (id !== u.id && !(await friends(env, u.id, id))) fail(403, "not_friends", "Only friends see each other's cards.");
+  const cards = await cardsOf(env, id), g = await env.DB.prepare("SELECT show FROM gacha_users WHERE id = ?").bind(id).first();
+  await readRows(ctx, u.id, cards.length + 2);
+  return json({cards: cards.map((c) => [c.sid, c.n]), show: parse(g && g.show, [])});
+}
+
+const lines = (v) => {
+  const m = new Map();
+  for (const x of (Array.isArray(v) ? v : []).slice(0, TRADE_LINES)) { const no = Number(x && x[0]), k = int(x && x[1], 0, 1000, 0); if (entry(no) && k > 0) m.set(no, (m.get(no) || 0) + k); }
+  return [...m];
+};
+const enough = (have, want) => want.every(([no, k]) => (have.get(no) || 0) >= k);
+const tradeOut = (r, me) => ({id: r.id, from: r.a, to: r.b, mine: r.a === me, give: parse(r.give, []), want: parse(r.want, []), state: r.state, created: r.created, done: r.done, name: r.name});
+
+// GET /api/gacha/trades: offers to you and from you (open, and closed in the last 30 days)
+export async function trades(ctx) {
+  const env = ctx.env, u = await needUser(ctx);
+  await reading(ctx, u.id);
+  const t = now();
+  const r = (await env.DB.prepare(`SELECT g.*, (SELECT name FROM users WHERE id = CASE WHEN g.a = ?1 THEN g.b ELSE g.a END) AS name FROM gacha_trades g
+     WHERE (g.a = ?1 OR g.b = ?1) AND (g.state = 'open' OR g.done > ?2) ORDER BY g.created DESC LIMIT 60`).bind(u.id, t - KEEP_CLOSED_DAYS * DAY).all()).results || [];
+  await readRows(ctx, u.id, r.length + 1);
+  return json({trades: r.map((x) => Object.assign(tradeOut(x, u.id), x.state === "open" && x.created < t - TRADE_DAYS * DAY ? {state: "expired"} : {}))});
+}
+
+// POST /api/gacha/trades {to, give, want}: offer cards of yours for cards of theirs
+export async function offer(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 8000);
+  await throttle(env, "gacha-offer:" + u.id, OFFERS_PER_HOUR, HOUR, 1, (m) => "That's a lot of offers for one hour. Try again in " + m + " minutes.");
+  const cfg = await getCfg(env); if (!cfg.trades) fail(403, "no_trades", "Trading is off for now.");
+  const to = clean(b.to, 16);
+  if (!/^[a-z0-9]{16}$/.test(to) || to === u.id || !(await friends(env, u.id, to))) fail(403, "not_friends", "You can trade with friends only.");
+  const give = lines(b.give), want = lines(b.want);
+  if (!give.length && !want.length) fail(400, "empty", "Put a card on at least one side.");
+  const t = now(), open = await env.DB.prepare("SELECT COUNT(*) AS n FROM gacha_trades WHERE a = ? AND state = 'open' AND created > ?").bind(u.id, t - TRADE_DAYS * DAY).first();
+  if (Number(open.n) >= OPEN_TRADES) fail(409, "too_many", "You have " + OPEN_TRADES + " offers waiting. Cancel one, or wait for an answer.");
+  if (!enough(await haveOf(env, u.id), give)) fail(409, "not_yours", "You don't have all of those cards.");
+  if (!enough(await haveOf(env, to), want)) fail(409, "not_theirs", "They don't have all of those cards.");
+  const gs = JSON.stringify(give), ws = JSON.stringify(want);
+  await room(env, 64 + gs.length + ws.length);
+  const id = randomId(16);
+  await env.DB.prepare("INSERT INTO gacha_trades (id, a, b, give, want, state, created) VALUES (?, ?, ?, ?, ?, 'open', ?)").bind(id, u.id, to, gs, ws, t).run();
+  // now and then, offers closed (or left) more than a month ago go
+  if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM gacha_trades WHERE (state <> 'open' AND done < ?1) OR (state = 'open' AND created < ?1)").bind(t - KEEP_CLOSED_DAYS * DAY).run();
+  return json({id: id});
+}
+
+// POST /api/gacha/trades/<id>/<accept | decline | cancel>
+export async function answer(ctx, id, act) {
+  const env = ctx.env, u = await needUser(ctx);
+  await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR);
+  const r = await env.DB.prepare("SELECT * FROM gacha_trades WHERE id = ?").bind(id).first();
+  if (!r || (r.a !== u.id && r.b !== u.id)) fail(404, "no_trade", "That offer isn't there.");
+  const t = now();
+  if (r.state !== "open") fail(409, "closed", "That offer is already " + (r.state === "done" ? "done" : r.state) + ".");
+  if (act === "cancel" || act === "decline") {
+    if ((act === "cancel") !== (r.a === u.id)) fail(403, "not_yours", act === "cancel" ? "Only who made the offer can cancel it." : "Only who got the offer can decline it.");
+    await env.DB.prepare("UPDATE gacha_trades SET state = ?, done = ? WHERE id = ? AND state = 'open'").bind(act === "cancel" ? "cancelled" : "declined", t, id).run();
+    return json({ok: true});
+  }
+  if (r.b !== u.id) fail(403, "not_yours", "Only who got the offer can accept it.");
+  if (r.created < t - TRADE_DAYS * DAY) fail(409, "expired", "That offer is more than " + TRADE_DAYS + " days old.");
+  const cfg = await getCfg(env); if (!cfg.trades) fail(403, "no_trades", "Trading is off for now.");
+  if (!(await friends(env, r.a, r.b))) fail(403, "not_friends", "You aren't friends any more.");
+  const give = parse(r.give, []), want = parse(r.want, []);
+  const ga = await mine(env, cfg, r.a), gb = await mine(env, cfg, r.b), ha = await haveOf(env, r.a), hb = await haveOf(env, r.b);
+  if (!enough(ha, give)) fail(409, "not_theirs", "They don't have all of those cards any more.");
+  if (!enough(hb, want)) fail(409, "not_yours", "You don't have all of those cards any more.");
+  const newRows = give.filter(([no]) => !hb.has(no)).length + want.filter(([no]) => !ha.has(no)).length;
+  await room(env, newRows * ROW + (ga.fresh ? 64 : 0) + (gb.fresh ? 64 : 0));
+  const aAfter = plus(plus(ha, give, -1), want, 1), bAfter = plus(plus(hb, want, -1), give, 1);
+  const LA = lock(env, ga, {score: scoreOf(cfg, aAfter)}), LB = lock(env, gb, {score: scoreOf(cfg, bAfter)});
+  // (every move needs both sides' new versions: if either changed in the meantime, nothing moves)
+  const both = locked(r.a, LA.v) + " AND " + locked(r.b, LB.v);
+  const st = [LA.st, LB.st, env.DB.prepare("UPDATE gacha_trades SET state = 'done', done = ?2 WHERE id = ?1 AND state = 'open' AND " + both).bind(id, t)];
+  give.forEach(([no, k]) => st.push(lose(env, r.a, LA.v, no, k, locked(r.b, LB.v)), gain(env, r.b, LB.v, no, k, t, locked(r.a, LA.v))));
+  want.forEach(([no, k]) => st.push(lose(env, r.b, LB.v, no, k, locked(r.a, LA.v)), gain(env, r.a, LA.v, no, k, t, locked(r.b, LB.v))));
+  const res = await commit(env, st);
+  if (!res[1].meta || res[1].meta.changes !== 1 || !res[2].meta || res[2].meta.changes !== 1) fail(409, "changed", "Something changed at the same moment. Try again.");
+  return json({ok: true, me: stateOf(cfg, gb, t, bAfter)});
+}
+
+/* ---------- the owner ---------- */
+// PUT /api/gacha/cfg: the owner's settings (cfgClean); a gift with a new id is for everyone once
+export async function saveCfg(ctx) {
+  const env = ctx.env, u = await needUser(ctx);
+  if (!isOwner(env, u)) fail(403, "not_owner", "Only the site's owner changes the Packs.");
+  await throttle(env, "gacha-cfg:" + u.id, CFG_SAVES, HOUR, 1, (m) => "That's a lot of saves for one hour. Try again in " + m + " minutes.");
+  const b = await body(ctx.request, 300000), c = cfgClean(b.cfg), v = JSON.stringify(c);
+  await room(env, v.length);
+  await env.DB.prepare("INSERT INTO gacha_cfg (k, v, at) VALUES ('cfg', ?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v, at = excluded.at").bind(v, now()).run();
+  cache = {cfg: c, at: now()};
+  return json({cfg: publicCfg(c)});
+}
+// GET /api/gacha/stats: for the owner, how the Packs are going
+export async function stats(ctx) {
+  const env = ctx.env, u = await needUser(ctx);
+  if (!isOwner(env, u)) fail(403, "not_owner", "Only the site's owner sees this.");
+  const p = await env.DB.prepare("SELECT COUNT(*) AS players, COALESCE(SUM(opened), 0) AS opened FROM gacha_users").first();
+  const c = await env.DB.prepare("SELECT COUNT(*) AS rows, COALESCE(SUM(n), 0) AS cards FROM gacha_cards").first();
+  const tr = await env.DB.prepare("SELECT COUNT(*) AS n, SUM(state = 'done') AS done FROM gacha_trades").first();
+  return json({players: Number(p.players), opened: Number(p.opened), cards: Number(c.cards), kinds: Number(c.rows), trades: Number(tr.n) || 0, tradesDone: Number(tr.done) || 0});
+}

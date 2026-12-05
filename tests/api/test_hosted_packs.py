@@ -1,0 +1,275 @@
+"""0.69.0-beta: the Packs on the hosted site (server/gacha.js), against a local copy of Cloudflare (tests/api/hosted.py).
+The server's rules, by API: a new player's packs, opening (and not without packs), the daily bonus, the owner's config
+(only the owner; a bad one says what's wrong), a gift for everyone, pity, a pack of one servant (duplicates), breaking
+extras into Fragments and crafting, Craft Essences (their own pack, worth less), the showcase, friends' board and
+albums, trades (offer, accept, decline, cancel; cards gone in the meantime), two opens at once spending the same packs,
+the feed telling friends about a top-tier pull, the owner's numbers, and deleting an account taking its cards along.
+Then the page: the Packs tab, opening a pack (the stage, turning the cards, the summary), the album and both card
+looks, the owner's panel saving a change, and a friend's showcase on the Friends page.
+
+    python3 tests/api/test_hosted_packs.py [screenshot folder]
+"""
+import json, os, shutil, sys, tempfile, threading
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hosted
+from test_api import Client, key_of
+from test_hosted_ui import browser_ctx, sign_in, errs
+from playwright.sync_api import sync_playwright
+
+fails = []
+def check(label, ok):
+    print(("PASS " if ok else "FAIL ") + label, flush=True)
+    if not ok: fails.append(label)
+PW = "correct horse battery"
+SHOTS = sys.argv[1] if len(sys.argv) > 1 else None
+CE = 100000
+ACCTS = [("Noyr", "owner@example.test"), ("Alice", "alice@example.test"), ("Bob", "bob@example.test")]
+
+def setup(base):
+    codes = {}
+    for name, email in ACCTS:
+        c = Client(base); s, r, _ = c.post("/api/auth/signup", {"name": name, "email": email, "key": key_of(email, PW)})
+        check(f"{name}'s account ({s})", s == 200); codes[name] = r["user"]["code"]
+    return codes
+
+def login(base, email):
+    c = Client(base); s, r, _ = c.post("/api/auth/login", {"email": email, "key": key_of(email, PW)}); c.user = r["user"]; return c
+
+def api_part(base, codes):
+    O, A, B = login(base, ACCTS[0][1]), login(base, ACCTS[1][1]), login(base, ACCTS[2][1])
+    s, r, _ = Client(base).get("/api/gacha")
+    check(f"signed out: no Packs ({s})", s == 401)
+    s, r, _ = A.get("/api/gacha")
+    cfg, me = r["cfg"], r["me"]
+    check(f"a new player starts with 5 packs, nothing written yet ({me['packs']}, owner {r['owner']})", s == 200 and me["packs"] == 5 and me["cards"] == [] and r["owner"] is False)
+    check(f"the default tiers: Common to Legendary ({[t['name'] for t in cfg['tiers']]})", [t["name"] for t in cfg["tiers"]] == ["Common", "Uncommon", "Rare", "Epic", "Legendary"])
+    check(f"the default packs: servants (10% Craft Essences) and Craft Essences; pity 30; Spirit Origin Fragments ({[(p['id'], p['ce']) for p in cfg['packs']]})",
+          [(p["id"], p["ce"]) for p in cfg["packs"]] == [("std", 10), ("ce", 100)] and cfg["pity"] == {"packs": 30, "tier": "t5"} and cfg["dust"]["name"] == "Spirit Origin Fragments")
+    check(f"chances for each pack, as the page shows them ({cfg['odds'][0]['kinds'][0]['card']})", cfg["odds"][0]["kinds"][0]["card"] == {"t1": 34, "t2": 28, "t3": 23, "t4": 11, "t5": 4})
+    sv = [l for l in cfg["list"] if l[0] < CE]; ce = [l for l in cfg["list"] if l[0] >= CE]
+    check(f"every NA servant in the Packs, and the summonable Craft Essences ({len(sv)} servants, {len(ce)} Craft Essences)", 400 <= len(sv) <= 440 and 500 <= len(ce) <= 700)
+    s, r, _ = O.get("/api/gacha")
+    check("the owner is told so", r["owner"] is True)
+
+    # ---------- opening ----------
+    s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 1})
+    cards = r.get("cards", [])
+    check(f"a pack: 5 cards, 4 packs left ({s}, {len(cards)}, {r.get('me', {}).get('packs')})", s == 200 and len(cards) == 5 and r["me"]["packs"] == 4 and r["me"]["opened"] == 1)
+    tiers = {l[0]: l[1] for l in cfg["list"]}
+    check("each card is in the Packs, with its tier", all(tiers.get(c["no"]) == c["t"] for c in cards))
+    check("the last card is Rare or better", cards[-1]["t"] in ("t3", "t4", "t5"))
+    check("the album has them", sorted(set(c["no"] for c in cards)) == sorted(x[0] for x in r["me"]["cards"]))
+    s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 5})
+    check(f"5 packs with 4: no ({s}, {r.get('error')})", s == 409 and r.get("error") == "no_packs")
+    s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 4})
+    check(f"4 packs at once: 20 cards ({s}, {len(r.get('cards', []))})", s == 200 and len(r["cards"]) == 20 and r["me"]["packs"] == 0)
+    s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 1})
+    check(f"no packs left: no ({s})", s == 409)
+    s, r, _ = A.post("/api/gacha/open", {"pack": "nope", "n": 1})
+    check(f"a pack type that isn't there ({s})", s == 404)
+    s, r, _ = A.post("/api/gacha/claim", {"what": "daily"})
+    check(f"today's 2 packs ({s}, {r.get('got')})", s == 200 and r["got"] == 2 and r["me"]["packs"] == 2 and r["me"]["daily"] == 0)
+    s, r, _ = A.post("/api/gacha/claim", {"what": "daily"})
+    check(f"not twice a day ({s})", s == 409)
+    s, r, _ = A.post("/api/gacha/claim", {"what": "gift"})
+    check(f"no gift yet ({s})", s == 409)
+
+    # ---------- the owner's config ----------
+    good = {k: v for k, v in cfg.items() if k not in ("odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity")}
+    s, r, _ = A.call("PUT", "/api/gacha/cfg", {"cfg": good})
+    check(f"someone else can't change the Packs ({s})", s == 403)
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(good, tiers=[])})
+    check(f"a config with no tiers says so ({s}: {r.get('message')})", s == 400 and "tier" in r.get("message", "").lower())
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(good, tiers=[dict(t, rate=0) for t in good["tiers"]])})
+    check(f"a pack that can't give anything says so ({s}: {r.get('message')})", s == 400 and "can't give anything" in r.get("message", ""))
+    solo = {"id": "solo", "name": "Altria pack", "size": 5, "cost": 1, "last": "", "ce": 0, "classes": [], "only": [2], "onlyCe": [], "rates": None, "color": "#3355aa", "cover": {"no": 2, "cls": "Saber"}, "on": True}
+    new = dict(good, start=10, daily=3, pity={"packs": 2, "tier": "t5"}, gift={"id": "g1", "packs": 3, "note": "Thanks for testing <b>!</b>"}, packs=good["packs"] + [solo])
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": new})
+    check(f"the owner saves a config: start 10, daily 3, pity 2, a gift, a pack of one servant ({s})", s == 200 and r["cfg"]["start"] == 10 and [p["id"] for p in r["cfg"]["packs"]] == ["std", "ce", "solo"])
+    check("a note is kept as text", r["cfg"]["gift"]["note"] == "Thanks for testing <b>!</b>")
+    check("a cover: a servant's art and a class emblem", r["cfg"]["packs"][2]["cover"] == {"no": 2, "cls": "Saber"})
+    s, r, _ = A.post("/api/gacha/claim", {"what": "gift"})
+    check(f"the gift, once ({s}, {r.get('got')})", s == 200 and r["got"] == 3 and r["me"]["packs"] == 5 and A.post("/api/gacha/claim", {"what": "gift"})[0] == 409)
+
+    # ---------- pity, duplicates, Fragments, crafting, Craft Essences ----------
+    s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 2})
+    leg = [c for c in r.get("cards", []) if c["t"] == "t5"]
+    check(f"pity 2: two packs give a Legendary at least ({len(leg)}, pity {[c.get('pity') for c in leg]})", s == 200 and len(leg) >= 1)
+    s, r, _ = A.post("/api/gacha/open", {"pack": "solo", "n": 1})
+    check(f"a pack of one servant: five of them ({[c['no'] for c in r.get('cards', [])]})", s == 200 and [c["no"] for c in r["cards"]] == [2] * 5)
+    have = dict(map(tuple, r["me"]["cards"]))
+    n2 = have[2]
+    s, r, _ = A.post("/api/gacha/break", {"cards": [[2, 999]]})
+    check(f"breaking Altria's extras: {n2 - 1} × 80 Fragments, one stays ({s}, {r.get('dust')})", s == 200 and r["dust"] == (n2 - 1) * 80 and dict(map(tuple, r["me"]["cards"]))[2] == 1)
+    dust = r["me"]["dust"]
+    s, r, _ = A.post("/api/gacha/break", {"cards": [[2, 1]]})
+    check(f"not the last one ({s})", s == 409)
+    s, r, _ = A.post("/api/gacha/craft", {"no": 1})
+    check(f"crafting Mash (Epic, 200) ({s}, {r.get('me', {}).get('dust')})", s == 200 and r["me"]["dust"] == dust - 200 and dict(map(tuple, r["me"]["cards"])).get(1, 0) >= 1)
+    s, r, _ = A.post("/api/gacha/craft", {"no": CE + 48})
+    check(f"a Craft Essence costs 25% of a servant of its tier (5★ CE: Epic, 50) ({s}, {r.get('me', {}).get('dust')})", s == 200 and r["me"]["dust"] == dust - 250)
+    s, r, _ = A.post("/api/gacha/craft", {"no": 2})
+    check(f"not enough Fragments: says how many it takes ({s}: {r.get('message')})", s == 409 and "800" in r.get("message", ""))
+    s, r, _ = A.post("/api/gacha/open", {"pack": "ce", "n": 1})
+    check(f"the Craft Essence pack: 6 Craft Essences ({[c['no'] for c in r.get('cards', [])]})", s == 200 and len(r["cards"]) == 6 and all(c["no"] >= CE for c in r["cards"]))
+    s, r, _ = A.post("/api/gacha/show", {"cards": [2, 1, 99999, 2]})
+    check(f"a showcase: only cards you have ({r.get('me', {}).get('show')})", s == 200 and r["me"]["show"] == [2, 1])
+
+    # ---------- friends: the board, albums, trades ----------
+    s, r, _ = A.post("/api/friends", {"to": codes["Bob"]}); bob_id = B.user["id"]; alice_id = A.user["id"]
+    s, r, _ = B.post("/api/friends/%s/accept" % alice_id)
+    check(f"Alice and Bob are friends ({s})", s == 200)
+    s, r, _ = B.post("/api/gacha/open", {"pack": "std", "n": 2})
+    check(f"Bob starts with the new 10 and opens 2 ({s}, {r.get('me', {}).get('packs')})", s == 200 and r["me"]["packs"] == 8)
+    bob_cards = dict(map(tuple, r["me"]["cards"]))
+    s, r, _ = A.get("/api/gacha/board")
+    bd = {x["name"]: x for x in r.get("board", [])}
+    check(f"the board: Alice and Bob, album sizes and showcases ({ {k: (v.get('sv'), v.get('show')) for k, v in bd.items()} })", s == 200 and set(bd) == {"Alice", "Bob"} and bd["Alice"]["show"] == [2, 1] and bd["Alice"]["me"] and bd["Bob"]["sv"] >= 1)
+    s, r, _ = A.get("/api/gacha/u/" + bob_id)
+    check(f"a friend's album ({s})", s == 200 and dict(map(tuple, r["cards"])) == bob_cards)
+    s, r, _ = O.get("/api/gacha/u/" + alice_id)
+    check(f"not someone else's ({s})", s == 403)
+    want = next(iter(bob_cards))
+    s, r, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[2, 1]], "want": [[want, 1]]})
+    check(f"Alice offers Altria for one of Bob's ({s})", s == 200)
+    t1 = r["id"]
+    s, r, _ = A.post("/api/gacha/trades", {"to": O.user["id"], "give": [[2, 1]], "want": []})
+    check(f"not to someone who isn't a friend ({s})", s == 403)
+    s, r, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[2, 50]], "want": []})
+    check(f"not cards you don't have ({s})", s == 409)
+    s, r, _ = B.get("/api/gacha")
+    check(f"Bob sees an offer waiting ({r['me']['trades']})", r["me"]["trades"]["inbox"] == 1)
+    s, r, _ = A.post("/api/gacha/trades/%s/accept" % t1)
+    check(f"only who got it accepts ({s})", s == 403)
+    s, r, _ = B.post("/api/gacha/trades/%s/accept" % t1)
+    check(f"Bob accepts ({s})", s == 200)
+    s, ra, _ = A.get("/api/gacha"); s, rb, _ = B.get("/api/gacha")
+    ha, hb = dict(map(tuple, ra["me"]["cards"])), dict(map(tuple, rb["me"]["cards"]))
+    check(f"the cards moved: Altria to Bob, Bob's card to Alice ({ha.get(2)}, {hb.get(2)}, {ha.get(want)})", 2 not in ha and hb.get(2) == bob_cards.get(2, 0) + 1 and ha.get(want, 0) >= 1)
+    s, r, _ = B.post("/api/gacha/trades/%s/accept" % t1)
+    check(f"not twice ({s})", s == 409)
+    # two offers of the same single card: the second can't go through
+    s, r1, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[1, 1]], "want": []})
+    s, r2, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[1, 1]], "want": []})
+    ok1 = B.post("/api/gacha/trades/%s/accept" % r1["id"])[0]; s2, rr2, _ = B.post("/api/gacha/trades/%s/accept" % r2["id"])
+    check(f"the same card twice: the second offer fails, nothing is lost ({ok1}, {s2}: {rr2.get('message')})", ok1 == 200 and s2 == 409 and "any more" in rr2.get("message", ""))
+    s, r3, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [], "want": [[2, 1]]})
+    check("decline", B.post("/api/gacha/trades/%s/decline" % r3["id"])[0] == 200)
+    s, r4, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [], "want": [[2, 1]]})
+    check("cancel", A.post("/api/gacha/trades/%s/cancel" % r4["id"])[0] == 200 and B.post("/api/gacha/trades/%s/accept" % r4["id"])[0] == 409)
+    s, r, _ = A.get("/api/gacha/trades")
+    st = sorted(t["state"] for t in r["trades"])
+    check(f"the trades list: done, declined, cancelled, the one that failed still waiting ({st})", st == ["cancelled", "declined", "done", "done", "open"])
+
+    # ---------- two opens at once ----------
+    s, r, _ = B.get("/api/gacha"); packs = r["me"]["packs"]; before = sum(n for _, n in r["me"]["cards"])
+    res = []
+    def one(): res.append(B.post("/api/gacha/open", {"pack": "std", "n": 3})[0])
+    ts = [threading.Thread(target=one) for _ in range(5)]; [t.start() for t in ts]; [t.join() for t in ts]
+    s, r, _ = B.get("/api/gacha")
+    got = res.count(200)
+    check(f"five opens of 3 at once with {packs} packs: no pack spent twice ({res}, {r['me']['packs']} left, {r['me']['opened']} opened)", got * 3 <= packs and r["me"]["packs"] == packs - got * 3)
+    check(f"and the album has exactly the cards those opens gave ({got} × 15)", sum(n for _, n in r["me"]["cards"]) == before + got * 15)
+
+    # ---------- the feed ----------
+    s, r, _ = B.get("/api/feed")
+    pulled = [x for x in r.get("items", []) if x["kind"] == "pulled"]
+    check(f"Bob hears about Alice's Legendary ({len(pulled)})", len(pulled) >= 1 and pulled[0]["user"]["name"] == "Alice" and pulled[0]["data"]["tier"] == "Legendary")
+
+    # ---------- the owner's numbers, and an account deleted ----------
+    s, r, _ = O.get("/api/gacha/stats")
+    check(f"the owner's numbers ({r})", s == 200 and r["players"] == 2 and r["opened"] >= 9 and r["trades"] == 5)
+    check("only the owner's", A.get("/api/gacha/stats")[0] == 403)
+    s, r, _ = A.post("/api/account/delete", {"confirm": "DELETE", "key": key_of(ACCTS[1][1], PW)})
+    s, r, _ = O.get("/api/gacha/stats")
+    check(f"deleting Alice takes her cards and trades along ({s}, {r})", r["players"] == 1 and r["trades"] == 0)
+    return bob_id
+
+FIX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fixtures")
+def pics(pg):
+    # (for screenshots: Atlas Academy's pictures as the tests' stand-ins, faces square and the rest tall)
+    if SHOTS: pg.route("https://static.atlasacademy.io/**", lambda r: r.fulfill(path=os.path.join(FIX, "ph_face.png" if "/Faces/" in r.request.url or "/Coins/" in r.request.url else "ph_art.png"), content_type="image/png"))
+def ui_part(base):
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx, pg = browser_ctx(b); pics(pg)
+        pg.goto(base + "/#packs"); pg.wait_for_timeout(1500)
+        sign_in(pg, ACCTS[0][1], PW); pg.wait_for_timeout(2500)
+        pg.evaluate("document.querySelector('[data-action=tab][data-tab=packs]').click()"); pg.wait_for_timeout(1200)
+        t = pg.evaluate("[...document.querySelectorAll('#packs .pk-tabs [role=tab]')].map(b => b.firstChild.textContent.trim())")
+        check(f"the page: Open, Album, Friends, Trades, Owner for the owner ({t})", t == ["Open", "Album", "Friends", "Trades", "Owner"])
+        n0 = pg.evaluate("window.__fgiPacks.state().me.packs")
+        check(f"the owner's packs ({n0})", n0 >= 2)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-open.png")
+        pg.click('#packs [data-action="pk-open"][data-id="std"][data-n="1"]'); pg.wait_for_timeout(1200)
+        st = pg.evaluate("window.__fgiPacks.state().stage")
+        check(f"the stage: the pack first, its cards already drawn ({st and st['phase']}, {st and len(st['cards'])})", st and st["phase"] == "pack" and len(st["cards"]) == 5)
+        check("it's a dialog over the page, and the page doesn't scroll", pg.evaluate("document.getElementById('pk-stage').getAttribute('aria-modal') === 'true' && document.documentElement.classList.contains('pk-staged')"))
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-sealed.png")
+        pg.click("#pk-stage .pk-sealed"); pg.wait_for_timeout(1000)
+        check("torn open: five cards face down", pg.locator("#pk-stage .pk-flip:not(.on)").count() == 5)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-facedown.png")
+        pg.click("#pk-stage .pk-flip[data-k='0']"); pg.wait_for_timeout(2200)
+        check("a card turned over", pg.evaluate("window.__fgiPacks.state().stage.flipped.length") >= 1)
+        pg.click('#pk-stage [data-action="pk-flip-all"]'); pg.wait_for_timeout(5500)
+        check("Turn them all over: every card, then what you got", pg.locator("#pk-stage .pk-flip.on").count() == 5 and pg.locator('#pk-stage [data-action="pk-done"]').count() == 1)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-revealed.png")
+        moved = pg.evaluate("""(() => { const s = [...document.styleSheets].flatMap((x) => { try { return [...x.cssRules]; } catch (e) { return []; } });
+          const k = s.filter((r) => r.type === 7 && /^pk/.test(r.name)); return k.flatMap((r) => [...r.cssRules].flatMap((f) => [...f.style].filter((p) => p !== 'transform' && p !== 'opacity'))); })()""")
+        check(f"the stage's animations move only transform and opacity ({moved})", not moved)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
+        check("Esc closes the stage, back on the page", pg.locator("#pk-stage").count() == 0 and not pg.evaluate("document.documentElement.classList.contains('pk-staged')"))
+        # the top tier's moment: the Altria pack gives nothing else
+        pg.click('#packs [data-action="pk-open"][data-id="solo"][data-n="1"]'); pg.wait_for_timeout(1200)
+        pg.click("#pk-stage .pk-sealed"); pg.wait_for_timeout(1300)
+        pg.click("#pk-stage .pk-flip[data-k='2']"); pg.wait_for_timeout(700)
+        st = pg.evaluate("window.__fgiPacks.state().stage")
+        check(f"a top-tier card: the screen dims and light pours from behind it ({st and st['burst']})", st and st["burst"] == 2 and pg.locator("#pk-stage .pk-burst.top").count() == 1 and pg.locator("#pk-stage .pk-flip.rise").count() == 1)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-moment.png")
+        pg.wait_for_timeout(1600)
+        check("then it settles", pg.locator("#pk-stage .pk-burst").count() == 0)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+        # the album, in both looks
+        pg.click('#packs [data-action="pk-view"][data-v="album"]'); pg.wait_for_timeout(600)
+        have = pg.locator("#packs .pk-c:not(.none)").count()
+        check(f"the album: yours in colour ({have})", have >= 1)
+        pg.locator("#packs .pk-c:not(.none)").first.click(); pg.wait_for_timeout(500)
+        check("a card's panel, F/GI's Saint Graph frame", pg.locator("#packs .pk-panel .pk-card.sg, #packs .pk-panel .pk-card.tcg").count() == 1)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-album-frame.png")
+        pg.click('#packs [data-action="pk-look"][data-v="tcg"]'); pg.wait_for_timeout(400)
+        check("the trading-card look, kept in this browser", pg.locator("#packs .pk-panel .pk-card.tcg").count() == 1 and pg.evaluate("localStorage.getItem('spirit-origin-list:v1:packs-look')") == "tcg")
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-album-tcg.png")
+        # the owner's panel: rename a tier and save
+        pg.click('#packs [data-action="pk-view"][data-v="owner"]'); pg.wait_for_timeout(500)
+        pg.fill('#packs [data-pk-in="tn-4"]', "Mythic"); pg.wait_for_timeout(200)
+        check("a change lights up Save", pg.evaluate("!document.querySelector('#packs [data-action=pk-o-save]').disabled"))
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-owner.png")
+        pg.click('#packs [data-action="pk-o-save"]'); pg.wait_for_timeout(1500)
+        check("saved for everyone: the top tier is Mythic now", pg.evaluate("window.__fgiPacks.state().cfg.tiers[4].name") == "Mythic")
+        pg.click('#packs [data-action="pk-o-view"][data-v="packs"]'); pg.wait_for_timeout(400)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-owner-packs.png")
+        ctx.close()
+        # a phone, as Bob: the Friends page and the Packs page
+        ctx, pg = browser_ctx(b, w=390, h=844, mobile=True); pics(pg)
+        pg.goto(base + "/"); pg.wait_for_timeout(1500)
+        sign_in(pg, ACCTS[2][1], PW); pg.wait_for_timeout(2500)
+        pg.evaluate("location.hash = 'packs'; document.querySelector('[data-action=tab][data-tab=packs]').click()"); pg.wait_for_timeout(1500)
+        check("on a phone: no sideways scrolling", pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-phone.png")
+        b.close()
+
+def main():
+    state = tempfile.mkdtemp(prefix="fgi-packs-")
+    try:
+        with hosted.server(seeded=False, state=state) as (base, mport): codes = setup(base)
+        with hosted.server(seeded=False, state=state, bindings={"OWNER": codes["Noyr"]}) as (base, mport):
+            api_part(base, codes)
+            ui_part(base)
+    finally:
+        shutil.rmtree(state, ignore_errors=True)
+    check(f"no page errors ({errs[:3]})", not errs)
+    if fails: print(hosted.server.log[-3000:])
+    print(f"\n{len(fails)} failed" if fails else "\nall passed"); sys.exit(1 if fails else 0)
+
+if __name__ == "__main__":
+    main()

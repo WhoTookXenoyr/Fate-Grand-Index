@@ -13,8 +13,12 @@
    pics      uploaded pictures; data holds the bytes only when no R2 bucket is bound (the free D1-only setup)
    friends   pairs (a < b); state pending | accepted; by = who asked
    activity  what friends see: summoned, grailed, NP up, skills maxed, Bond reached
-   throttle  counters that slow down guessing passwords and making accounts */
-export const SCHEMA_VERSION = 2;
+   throttle  counters that slow down guessing passwords and making accounts
+   gacha_*   0.69.0, the Packs (gacha.js): the owner's config (gacha_cfg); each player's packs, timer, daily bonus, gift,
+             currency, packs since the pity tier (dry), album sizes for friends (score), showcase and version
+             (gacha_users); their cards (gacha_cards: one row a card, n copies; a Craft Essence is 100000 + its number);
+             trades between friends (gacha_trades: a offers give for want, b answers) */
+export const SCHEMA_VERSION = 3;
 const V1 = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS users (
@@ -41,7 +45,19 @@ const V2 = [
   `ALTER TABLE users ADD COLUMN docs_bytes INTEGER NOT NULL DEFAULT 0`,
   `UPDATE users SET docs_bytes = (SELECT COALESCE(SUM(64 + LENGTH(id) + COALESCE(LENGTH(data), 0)), 0) FROM docs WHERE docs.user_id = users.id)`
 ];
-const STEPS = [V1, V2];
+// 0.69.0: the Packs. CHECKs keep packs, currency and cards from going below 0 even if two requests meet.
+const V3 = [
+  `CREATE TABLE IF NOT EXISTS gacha_cfg (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS gacha_users (id TEXT PRIMARY KEY, packs INTEGER NOT NULL CHECK (packs >= 0), tick INTEGER NOT NULL,
+     daily INTEGER NOT NULL DEFAULT 0, gift TEXT NOT NULL DEFAULT '', dust INTEGER NOT NULL DEFAULT 0 CHECK (dust >= 0),
+     opened INTEGER NOT NULL DEFAULT 0, dry INTEGER NOT NULL DEFAULT 0, score TEXT NOT NULL DEFAULT '{}', show TEXT NOT NULL DEFAULT '[]', ver TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS gacha_cards (user_id TEXT NOT NULL, sid INTEGER NOT NULL, n INTEGER NOT NULL CHECK (n >= 0), first INTEGER, PRIMARY KEY (user_id, sid))`,
+  `CREATE TABLE IF NOT EXISTS gacha_trades (id TEXT PRIMARY KEY, a TEXT NOT NULL, b TEXT NOT NULL, give TEXT NOT NULL, want TEXT NOT NULL,
+     state TEXT NOT NULL, created INTEGER NOT NULL, done INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS gacha_trades_a ON gacha_trades (a, state)`,
+  `CREATE INDEX IF NOT EXISTS gacha_trades_b ON gacha_trades (b, state)`
+];
+const STEPS = [V1, V2, V3];
 let ready = false;
 const schemaVersion = async (db) => { try { const r = await db.prepare("SELECT v FROM meta WHERE k = 'schema'").first(); return r ? Number(r.v) || 0 : 0; } catch (e) { return 0; } };
 export async function ensureSchema(db) {

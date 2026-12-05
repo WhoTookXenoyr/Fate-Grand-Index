@@ -114,6 +114,7 @@ img.pk-broken { visibility: hidden; }
 .pk-panel .pk-card { --cw: 200px; margin: 6px auto 0; }
 .pk-panel-t { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .pk-panel-t p { margin: 0; }
+.pk-panel-t .btn { height: auto; min-height: 36px; padding-block: 7px; white-space: normal; line-height: 1.3; text-align: center; }
 .pk-x { position: absolute; right: 8px; top: 6px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 20px; cursor: pointer; z-index: 2; }
 @media (max-width: 720px) { .pk-panel { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 72vh; } .pk-panel .pk-card { --cw: 150px; } }
 
@@ -226,7 +227,7 @@ html.pk-staged #toast { z-index: 90; }
   background: linear-gradient(162deg, color-mix(in srgb, var(--pc) 70%, #fff) 0%, var(--pc) 38%, color-mix(in srgb, var(--pc) 55%, #000) 100%);
   box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--pc) 80%, #000), inset 0 0 0 1px rgba(255,255,255,.3); }
 .pk-sealed .pk-box-n { font-size: clamp(14px, 2.4vw, 19px); }
-.pk-sealed .pk-box-k { font-size: 13px; }
+.pk-sealed .pk-box-k { top: 20%; font-size: 13px; }
 .pk-sealed .pk-box-foil { animation: pkFoil 2.6s ease-in-out infinite; }
 .pk-flap { position: absolute; left: 0; right: 0; top: 0; height: 15%; z-index: 5; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.08)); border-bottom: 2px dashed rgba(255,255,255,.55); transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .45s; }
 .pk-sealed:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }

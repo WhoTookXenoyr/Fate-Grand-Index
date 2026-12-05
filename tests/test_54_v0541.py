@@ -59,7 +59,8 @@ for q in block("V2"): db.execute(q)
 got = dict(db.execute("SELECT id, docs_bytes FROM users"))
 want = {u: sum(64 + len(d[2]) + (len(d[3]) if d[3] else 0) for d in docs if d[0] == u) for u in ("u1", "u2", "u3")}
 check(f"step 2 counts the rosters already there like sync.js does: 64 + id + text, a deleted one 64 + id ({got} vs {want})", got == want)
-check("SCHEMA_VERSION is 2, with two steps", "SCHEMA_VERSION = 2" in sch and "const STEPS = [V1, V2]" in sch)
+_sv = re.search(r"SCHEMA_VERSION = (\d+)", sch); _sv = int(_sv.group(1)) if _sv else 0
+check(f"SCHEMA_VERSION is 2 or later (0.69.0 has 3, for Packs), with one step each ({_sv})", _sv >= 2 and "const STEPS = [%s]" % ", ".join("V%d" % i for i in range(1, _sv + 1)) in sch)
 sync = read("server", "sync.js")
 check("sync.js counts characters the way SQLite's LENGTH does (an emoji is one)", "SURROGATES" in sync and "LENGTH(id) + COALESCE(LENGTH(data), 0)" in sync)
 

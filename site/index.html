@@ -6637,6 +6637,7 @@ img.pk-broken { visibility: hidden; }
 .pk-panel .pk-card { --cw: 200px; margin: 6px auto 0; }
 .pk-panel-t { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .pk-panel-t p { margin: 0; }
+.pk-panel-t .btn { height: auto; min-height: 36px; padding-block: 7px; white-space: normal; line-height: 1.3; text-align: center; }
 .pk-x { position: absolute; right: 8px; top: 6px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink); font-size: 20px; cursor: pointer; z-index: 2; }
 @media (max-width: 720px) { .pk-panel { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 72vh; } .pk-panel .pk-card { --cw: 150px; } }
 
@@ -6749,7 +6750,7 @@ html.pk-staged #toast { z-index: 90; }
   background: linear-gradient(162deg, color-mix(in srgb, var(--pc) 70%, #fff) 0%, var(--pc) 38%, color-mix(in srgb, var(--pc) 55%, #000) 100%);
   box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--pc) 80%, #000), inset 0 0 0 1px rgba(255,255,255,.3); }
 .pk-sealed .pk-box-n { font-size: clamp(14px, 2.4vw, 19px); }
-.pk-sealed .pk-box-k { font-size: 13px; }
+.pk-sealed .pk-box-k { top: 20%; font-size: 13px; }
 .pk-sealed .pk-box-foil { animation: pkFoil 2.6s ease-in-out infinite; }
 .pk-flap { position: absolute; left: 0; right: 0; top: 0; height: 15%; z-index: 5; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.08)); border-bottom: 2px dashed rgba(255,255,255,.55); transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .45s; }
 .pk-sealed:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
@@ -13396,7 +13397,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.68.0-beta";
+const APP_VER = "0.69.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -13559,6 +13560,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.69.0-beta", d: "5 Dec 2026", t: "Packs", i: [
+    "<b>Packs</b> (on the hosted site, with an account): open packs of servants and Craft Essences and fill an album. A pack comes every 4 hours and they stack up to 8 while you're away, plus 2 more each day and the odd gift. New Masters start with 5.",
+    "Opening one is a little ceremony: tear the pack, then turn the cards over one at a time (or all at once). An Epic or Legendary card dims the room with light pouring from behind it, and a Legendary rises to the front. With reduced motion on, they just appear.",
+    "Every card has a tier, Common to Legendary, with its chances shown on the pack. The last card of a servant pack is Rare or better, and after 29 packs without a Legendary the 30th has one.",
+    "<b>Album:</b> every servant and Craft Essence, yours in colour with how many you have. Extras break into <b>Spirit Origin Fragments</b>, which craft the card you're missing. Craft Essences are worth a quarter of a servant.",
+    "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who has the biggest album. Your Legendary pulls show up in their feed if you share activity.",
+    "Pick how cards look: F/GI's Saint Graph frames or trading cards. The server draws every card, so the chances are the same for everyone. Noyr sets the tiers, the chances, the pack types and the timer, so these numbers may change."
+  ]},
   {v: "0.68.0-beta", d: "4 Dec 2026", t: "JP's story", i: [
     "<b>The Story page in the JP Chaldea has JP's chapters.</b> After NA's come the ones only JP has: <b>Ordeal Call IV: Trinity Metatronios</b> at the end of Ordeal Call, the <b>Final Chapter</b> at the end of Part 2, and a new part, <b>After Time</b>, with its beginning and <b>Past Chaldea</b>. They're marked JP.",
     "Each has its sections, battles and enemies from JP's data, in English where Atlas Academy has it, and the same help for your next fight: the classes that hit it hardest and your best servants for it. The Japanese title is under the heading, with a link to Atlas Academy's page for the chapter.",
@@ -30435,7 +30444,7 @@ function pkShelfHTML() {
   const m = PK.me, packs = PK.cfg.packs.filter((p) => p.on);
   const card = (p) => {
     const can = Math.floor(m.packs / p.cost), many = Math.min(10, can), last = p.last ? pkTierBy(p.last) : null;
-    const what = [p.ce >= 100 ? "Craft Essences" : p.ce > 0 ? p.ce + "% Craft Essences" : "", p.classes.length ? p.classes.join(", ") + " only" : "", p.only.length ? p.only.length + " servants" : "", p.onlyCe.length ? p.onlyCe.length + " Craft Essences" : ""].filter(Boolean).join(" · ");
+    const what = [p.ce >= 100 ? "Craft Essences" : p.ce > 0 ? p.ce + "% Craft Essences" : "", p.classes.length ? p.classes.join(", ") + " only" : "", p.only.length ? p.only.length + (p.only.length === 1 ? " servant" : " servants") : "", p.onlyCe.length ? p.onlyCe.length + (p.onlyCe.length === 1 ? " Craft Essence" : " Craft Essences") : ""].filter(Boolean).join(" · ");
     return `<li class="pk-pack" style="--pc:${p.color}">
       <div class="pk-box" aria-hidden="true">${pkBoxHTML(p, p.size)}</div>
       <div class="pk-pack-t"><h3>${esc(p.name)}</h3>

@@ -180,7 +180,7 @@ function pkShelfHTML() {
   const m = PK.me, packs = PK.cfg.packs.filter((p) => p.on);
   const card = (p) => {
     const can = Math.floor(m.packs / p.cost), many = Math.min(10, can), last = p.last ? pkTierBy(p.last) : null;
-    const what = [p.ce >= 100 ? "Craft Essences" : p.ce > 0 ? p.ce + "% Craft Essences" : "", p.classes.length ? p.classes.join(", ") + " only" : "", p.only.length ? p.only.length + " servants" : "", p.onlyCe.length ? p.onlyCe.length + " Craft Essences" : ""].filter(Boolean).join(" · ");
+    const what = [p.ce >= 100 ? "Craft Essences" : p.ce > 0 ? p.ce + "% Craft Essences" : "", p.classes.length ? p.classes.join(", ") + " only" : "", p.only.length ? p.only.length + (p.only.length === 1 ? " servant" : " servants") : "", p.onlyCe.length ? p.onlyCe.length + (p.onlyCe.length === 1 ? " Craft Essence" : " Craft Essences") : ""].filter(Boolean).join(" · ");
     return `<li class="pk-pack" style="--pc:${p.color}">
       <div class="pk-box" aria-hidden="true">${pkBoxHTML(p, p.size)}</div>
       <div class="pk-pack-t"><h3>${esc(p.name)}</h3>

@@ -1,0 +1,131 @@
+import os
+# 0.69.0: Packs. Noyr (5 Dec 2026): "Can we do something for F/GI like demongacha.com where you can open packs and stuff
+# and get servants where I as the owner can customize the drop rates, the rarity system and stuff?"
+# The server's rules on their own, in Node (server/gacha.js, the same file the hosted site runs):
+# - the default config passes its own check, and the check refuses what it should, with a message that says why;
+# - the chances: many packs drawn come out near the tiers' rates; the last card keeps its promise; a Craft Essence pack
+#   gives only Craft Essences and a servant pack about its 10%;
+# - pity: the 30th pack in a row without a Legendary has one (marked), and a pack with one starts the count again;
+#   a Craft Essence pack (no Legendary in it) neither counts nor resets; a Legendary rate of 0 means none, pity too;
+# - the timer: one pack every few hours, stopping at the cap; packs past the cap (gifts, the daily) stay;
+# - Craft Essences are worth 25% of a servant of the same tier, both ways; a card that isn't in the Packs is worth nothing.
+# And the page: the file version (no server) has no Packs tab. The hosted parts are tests/api/test_hosted_packs.py.
+import sys, json, shutil, subprocess, tempfile
+from playwright.sync_api import sync_playwright
+sp = sys.argv[1]; URL = os.environ.get("FGI_URL") or "file://" + sp
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+fails = []
+def check(label, ok):
+    print(("PASS " if ok else "FAIL ") + label)
+    if not ok: fails.append(label)
+
+# ---------- the server's rules, in Node ----------
+JS = r"""
+import * as g from "./gacha.js";
+const out = {};
+const C = (o) => JSON.parse(JSON.stringify(o));
+const cfg = g.cfgClean(C(g.DEFAULT_CFG));
+out.tiers = cfg.tiers.map((t) => [t.id, t.name, t.rate]);
+const refuse = (f) => { try { g.cfgClean(f(C(g.DEFAULT_CFG))); return ""; } catch (e) { return String(e && (e.body ? JSON.stringify(e.body) : e.message || e)); } };
+out.noTiers = refuse((c) => { c.tiers = []; return c; });
+out.clamp = (() => { const c = C(g.DEFAULT_CFG); Object.assign(c.packs[0], {size: 0, cost: 99, ce: 150}); const p = g.cfgClean(c).packs[0]; return [p.size, p.cost, p.ce]; })();
+out.allZero = refuse((c) => { c.tiers.forEach((t) => (t.rate = 0)); return c; });
+const std = cfg.packs.find((p) => p.id === "std"), ce = cfg.packs.find((p) => p.id === "ce");
+// many servant packs
+const N = 6000, d = g.draw(cfg, std, N, 0), byT = {}, last = {}; let ces = 0, pity = 0, lastLow = 0;
+d.cards.forEach((c, i) => { byT[c.t] = (byT[c.t] || 0) + 1; if (c.no >= g.CE) ces++; if (c.pity) pity++;
+  if (i % std.size === std.size - 1) { last[c.t] = (last[c.t] || 0) + 1; if (!["t3", "t4", "t5"].includes(c.t)) lastLow++; } });
+out.std = {cards: d.cards.length, byT, last, ces, pity, lastLow};
+// Craft Essence packs
+const e = g.draw(cfg, ce, 1500, 7);
+out.ce = {cards: e.cards.length, sv: e.cards.filter((c) => c.no < g.CE).length, dry: e.dry};
+// pity: 29 dry packs, then one more with no chance of a Legendary except pity
+const zero = C(cfg); zero.tiers.find((t) => t.id === "t5").rate = 0; const zt = g.cfgClean(zero);
+out.zero = g.draw(zt, zt.packs.find((p) => p.id === "std"), 60, 0).cards.filter((c) => c.t === "t5").length;
+// (a Legendary rate so small none comes by chance: one in about a million cards)
+const noTop = C(cfg); noTop.tiers.find((t) => t.id === "t5").rate = 0.0001; const nt = g.cfgClean(noTop);
+const p29 = g.draw(nt, nt.packs.find((p) => p.id === "std"), 1, 29);
+out.p29 = {top: p29.cards.filter((c) => c.t === "t5").length, pity: p29.cards.filter((c) => c.pity).length, dry: p29.dry, lastPity: !!p29.cards[p29.cards.length - 1].pity};
+const p28 = g.draw(nt, nt.packs.find((p) => p.id === "std"), 1, 28);
+out.p28 = {top: p28.cards.filter((c) => c.t === "t5").length, dry: p28.dry};
+const many = g.draw(nt, nt.packs.find((p) => p.id === "std"), 90, 0);
+out.many = {top: many.cards.filter((c) => c.t === "t5").length, dry: many.dry, at: many.cards.map((c, i) => c.pity ? Math.floor(i / 5) + 1 : 0).filter(Boolean)};
+// a pack with a Legendary resets the count
+const allTop = C(cfg); allTop.tiers.forEach((t) => (t.rate = t.id === "t5" ? 100 : 0));
+// (a Craft Essence pack would have nothing left to give, and the check says so)
+out.ceEmpty = refuse(() => C(allTop));
+allTop.packs = allTop.packs.filter((p) => p.id === "std"); const at = g.cfgClean(allTop);
+out.reset = g.draw(at, at.packs.find((p) => p.id === "std"), 1, 20).dry;
+// the timer
+const H = 3600000, t0 = 1e12;
+out.t1 = g.settle(cfg, {packs: 0, tick: t0}, t0 + 4 * H + 5);
+out.t2 = g.settle(cfg, {packs: 2, tick: t0}, t0 + 100 * H);
+out.t3 = g.settle(cfg, {packs: 12, tick: t0}, t0 + 100 * H);
+out.t4 = g.settle(cfg, {packs: 3, tick: t0}, t0 + 3 * H);
+// worth
+const sv5 = Object.keys(cfg.byRarity).find((r) => cfg.byRarity[r] === "t5");
+out.worth = {get: cfg.dust.get, cost: cfg.dust.cost, ceWorth: cfg.ce.worth};
+out.altria = [g.tierOf(cfg, 2), g.breakValue(cfg, 2), g.craftCost(cfg, 2)];
+out.nope = [g.tierOf(cfg, 999999), g.breakValue(cfg, 999999)];
+// a 5★ Craft Essence (Kaleidoscope is 34, a 5★ "N" one)
+out.kaleido = [g.tierOf(cfg, g.CE + 34), g.breakValue(cfg, g.CE + 34), g.craftCost(cfg, g.CE + 34)];
+out.odds = g.odds(cfg).map((o) => [o.id, o.kinds.map((k) => [k.ce, k.share, Object.values(k.card).reduce((a, b) => a + b, 0)])]);
+console.log(JSON.stringify(out));
+"""
+tmp = tempfile.mkdtemp(prefix="fgi-gacha-")
+try:
+    for f in os.listdir(os.path.join(ROOT, "server")):
+        if f.endswith(".js"): shutil.copy(os.path.join(ROOT, "server", f), tmp)
+    open(os.path.join(tmp, "package.json"), "w").write('{"type": "module"}')
+    open(os.path.join(tmp, "t.js"), "w").write(JS)
+    r = subprocess.run(["node", "t.js"], cwd=tmp, capture_output=True, text=True, timeout=120)
+    if r.returncode: print(r.stderr[-2000:])
+    o = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {}
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+check("server/gacha.js runs in Node with its default config", bool(o))
+if o:
+    check(f"five tiers, Common to Legendary, 34/28/23/11/4 ({o['tiers']})", [t[1] for t in o["tiers"]] == ["Common", "Uncommon", "Rare", "Epic", "Legendary"] and [t[2] for t in o["tiers"]] == [34, 28, 23, 11, 4])
+    for k, why in (("noTiers", "no tiers"), ("allZero", "every rate 0"), ("ceEmpty", "a Craft Essence pack that can't give anything")):
+        check(f"the owner's config is refused with {why}, saying why ({o[k][:100]})", len(o[k]) > 10)
+    check(f"a pack of 0 cards becomes 1, a cost of 99 becomes 10, 150% Craft Essences 100% ({o['clamp']})", o["clamp"] == [1, 10, 100])
+    s = o["std"]; n = s["cards"]
+    check(f"6000 servant packs: 30000 cards ({n})", n == 30000)
+    check(f"the last card of every servant pack is Rare or better ({s['lastLow']} weren't)", s["lastLow"] == 0)
+    # the first four cards follow the rates; the last one is from Rare up; about 10% are Craft Essences
+    first4 = n * 4 // 5
+    check(f"about 10% Craft Essences in servant packs ({s['ces']} of {n})", 0.085 * n < s["ces"] < 0.115 * n)
+    leg = s["byT"].get("t5", 0)
+    # (expected: 4% of the first four, 4/38 of the last, plus pity; well inside these bounds)
+    check(f"Legendaries near their 4% (plus the last card's share): {leg} of {n}", 0.045 * n < leg < 0.075 * n)
+    com = s["byT"].get("t1", 0)
+    check(f"Commons near 34% of the first four cards: {com} of {first4}", 0.30 * first4 < com < 0.38 * first4)
+    c = o["ce"]
+    check(f"a Craft Essence pack gives only Craft Essences ({c['sv']} servants in {c['cards']} cards)", c["cards"] == 9000 and c["sv"] == 0)
+    check(f"Craft Essence packs neither count towards pity nor reset it (7 stays {c['dry']})", c["dry"] == 7)
+    check(f"the 30th dry pack has a pity Legendary as its last card ({o['p29']})", o["p29"]["top"] == 1 and o["p29"]["pity"] == 1 and o["p29"]["lastPity"] and o["p29"]["dry"] == 0)
+    check(f"the 29th doesn't ({o['p28']})", o["p28"]["top"] == 0 and o["p28"]["dry"] == 29)
+    check(f"90 packs with no Legendary rate: pity on the 30th, 60th and 90th ({o['many']['at']})", o["many"]["at"] == [30, 60, 90] and o["many"]["dry"] == 0)
+    check(f"with the Legendary rate at 0, pity gives none either: 0 means never ({o['zero']} in 60 packs)", o["zero"] == 0)
+    check(f"a pack with a Legendary starts the count again ({o['reset']})", o["reset"] == 0)
+    check(f"4 hours bring one pack, and the next is 4 hours after that ({o['t1']})", o["t1"]["packs"] == 1 and o["t1"]["next"] - o["t1"]["tick"] == 4 * 3600000)
+    check(f"the timer stops at the cap of 8 ({o['t2']})", o["t2"]["packs"] == 8 and o["t2"]["next"] is None)
+    check(f"packs past the cap stay (12 stays 12) ({o['t3']})", o["t3"]["packs"] == 12 and o["t3"]["next"] is None)
+    check(f"3 hours bring nothing yet ({o['t4']})", o["t4"]["packs"] == 3)
+    check(f"Altria (5★) is Legendary: breaks for 80, crafts for 800 ({o['altria']})", o["altria"] == ["t5", 80, 800])
+    check(f"a 5★ Craft Essence is Epic and worth 25% of an Epic servant: 5 and 50 ({o['kaleido']})", o["kaleido"] == ["t4", 5, 50])
+    check(f"a card that isn't in the Packs is worth nothing ({o['nope']})", o["nope"] == ["x", 0])
+    check(f"the chances shown add up to 100% for each kind of card ({o['odds']})", all(abs(k[2] - 100) < 0.01 for p in o["odds"] for k in p[1]))
+
+# ---------- the file version: no Packs ----------
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); pg = b.new_page()
+    pg.add_init_script("localStorage.setItem('spirit-origin-list:v1:intro','1');localStorage.setItem('spirit-origin-list:v1:news','9.9.9')")
+    pg.goto(URL + "/_seeded.html#home")
+    pg.wait_for_function("document.querySelector('nav.tabs')", timeout=30000)
+    tab = pg.evaluate("(() => { const b = document.getElementById('tab-packs'); return b ? {hidden: b.hidden, shown: !!b.offsetParent} : null })()")
+    check(f"the file version (no server) has no Packs tab to see ({tab})", tab is None or (tab["hidden"] and not tab["shown"]))
+    b.close()
+
+print(f"\n{len(fails)} failed" if fails else "\nall passed")
+sys.exit(1 if fails else 0)

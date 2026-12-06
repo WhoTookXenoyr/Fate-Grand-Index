@@ -4,6 +4,8 @@
                                       and build/seeded.html (sample roster from tests/fixtures, for tests)
     python3 tools/build.py --check    builds in memory and fails if dist/ or site/ is not what src/ gives
 
+It also writes server/gacha_pool.js (0.69.0): every servant the Packs can give, for the server.
+
 It also writes site/, the folder Cloudflare Pages serves (0.26.0): the same page as index.html with the app's manifest
 and icons linked (src/site/head.html), the service worker (src/site/sw.js, named after this build so a new build is
 noticed), the manifest, the icons, robots.txt, the 404 page and _headers. The /api/ part comes from functions/ and server/, which Pages deploys
@@ -30,6 +32,7 @@ SEEDED = os.path.join(ROOT, "build", "seeded.html")
 SAMPLE = os.path.join(ROOT, "tests", "fixtures", "sample-roster.json")
 EMPTY = {"servants": [], "parties": [], "guests": []}
 JP_DATA = os.path.join(SRC, "data", "atlas_jp.json")
+POOL = os.path.join(ROOT, "server", "gacha_pool.js")
 MIME = {"webp": "image/webp", "png": "image/png", "ico": "image/x-icon", "jpg": "image/jpeg", "gif": "image/gif", "svg": "image/svg+xml"}
 
 
@@ -133,6 +136,31 @@ def syntax_check(app):
     finally: os.unlink(f.name)
 
 
+def gacha_pool():
+    """0.69.0: the servants the Packs can give (server/gacha.js), from the page's data: NA's, then the ones only JP has
+    (with their name and face, since the page has NA's data only). Rebuilt with the data, so a new servant joins the
+    Packs with the data pull request that brings them."""
+    na = json.loads(re.search(r"^const ATLAS_S = (\[.*?\]);$", read("data", "atlas_data.js"), re.M | re.S).group(1))
+    jp = json.loads(open(JP_DATA, encoding="utf-8").read())["S"] if os.path.exists(JP_DATA) else []
+    seen = {x["no"] for x in na}
+    only = sorted((x for x in jp if x["no"] not in seen), key=lambda x: x["no"])
+    classes = sorted({x["c"] for x in na} | {x["c"] for x in only})
+    rows = [[x["no"], x["r"], classes.index(x["c"])] for x in sorted(na, key=lambda x: x["no"])]
+    rows += [[x["no"], x["r"], classes.index(x["c"]), 1, x["n"][:60], x.get("f") or ""] for x in only]
+    # Craft Essences the same way, with their kind (gen_atlas.py FLAG: N normal, E event summon, R event reward, B Bond,
+    # V Valentine, C campaign, X EXP, M Mana Prism shop) in place of a class
+    na_c = json.loads(re.search(r"^const ATLAS_C = (\[.*?\]);$", read("data", "atlas_data.js"), re.M | re.S).group(1))
+    jp_c = json.loads(open(JP_DATA, encoding="utf-8").read())["C"] if os.path.exists(JP_DATA) else []
+    seen_c = {x["no"] for x in na_c}
+    ces = [[x["no"], x["r"], x.get("f") or "U"] for x in sorted(na_c, key=lambda x: x["no"])]
+    ces += [[x["no"], x["r"], x.get("f") or "U", 1, x["n"][:60], x.get("fc") or ""] for x in sorted((x for x in jp_c if x["no"] not in seen_c), key=lambda x: x["no"])]
+    return ("// Made by tools/build.py from src/data (0.69.0): every servant the Packs can give, as [number, rarity, class],\n"
+            "// and for one only JP has, [number, rarity, class, 1, name, face]; every Craft Essence as [number, rarity, kind]\n"
+            "// (or [number, rarity, kind, 1, name, face]). Don't edit by hand.\n"
+            "export const CLASSES = %s;\nexport const POOL = %s;\nexport const CE_POOL = %s;\n" % (json.dumps(classes), json.dumps(rows, ensure_ascii=False, separators=(",", ":")),
+                                                                                              json.dumps(ces, ensure_ascii=False, separators=(",", ":"))))
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as f: f.write(text)
@@ -187,10 +215,12 @@ def main():
         for rel, data in site_files(html).items():
             path = os.path.join(SITE, *rel.split("/"))
             if not os.path.exists(path) or open(path, "rb").read() != data: raise SystemExit("site/%s is out of date: run python3 tools/build.py and commit it" % rel)
-        print("dist/Fate_Grand_Index.html and site/ match src/")
+        if not os.path.exists(POOL) or open(POOL, encoding="utf-8").read() != gacha_pool(): raise SystemExit("server/gacha_pool.js is out of date: run python3 tools/build.py and commit it")
+        print("dist/Fate_Grand_Index.html, site/ and server/gacha_pool.js match src/")
         return
     write(DIST, html)
     write_site(SITE, site_files(html))
+    write(POOL, gacha_pool())
     with open(SAMPLE, encoding="utf-8") as f: sample = json.load(f)
     seeded = page(sample)[0]
     write(SEEDED, seeded)

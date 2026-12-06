@@ -239,7 +239,7 @@ export async function unlink(ctx, provider) {
   await ctx.env.DB.prepare("DELETE FROM idents WHERE user_id = ? AND provider = ?").bind(u.id, provider).run();
   return json({user: await me(ctx, u)});
 }
-// everything goes: roster, pictures, friends, activity, sessions
+// everything goes: roster, pictures, friends, activity, sessions, and the Packs (cards, trades) (0.69.0)
 export async function deleteAccount(ctx) {
   const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 4000);
   if (clean(b.confirm, 20).toUpperCase() !== "DELETE") fail(400, "confirm", "Type DELETE to confirm.");
@@ -249,8 +249,9 @@ export async function deleteAccount(ctx) {
     do { const l = await env.PICS.list({prefix: "u/" + u.id + "/", cursor}); if (l.objects.length) await env.PICS.delete(l.objects.map((o) => o.key)); cursor = l.truncated ? l.cursor : null; } while (cursor);
   }
   await env.DB.batch(["DELETE FROM docs WHERE user_id = ?", "DELETE FROM pics WHERE user_id = ?", "DELETE FROM activity WHERE user_id = ?",
+    "DELETE FROM gacha_cards WHERE user_id = ?", "DELETE FROM gacha_users WHERE id = ?", "DELETE FROM gacha_trades WHERE a = ? OR b = ?", "DELETE FROM gacha_shop WHERE seller = ? OR buyer = ?",
     "DELETE FROM friends WHERE a = ? OR b = ?", "DELETE FROM idents WHERE user_id = ?", "DELETE FROM sessions WHERE user_id = ?", "DELETE FROM users WHERE id = ?"]
-    .map((sql) => sql.includes("a = ? OR b = ?") ? env.DB.prepare(sql).bind(u.id, u.id) : env.DB.prepare(sql).bind(u.id)));
+    .map((sql) => env.DB.prepare(sql).bind(...Array((sql.match(/\?/g) || []).length).fill(u.id))));
   return json({ok: true}, 200, {"set-cookie": endCookie(ctx)});
 }
 

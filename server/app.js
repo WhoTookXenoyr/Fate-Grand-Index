@@ -13,6 +13,7 @@ import * as auth from "./auth.js";
 import * as sync from "./sync.js";
 import * as fr from "./friends.js";
 import * as up from "./upcoming.js";
+import * as ga from "./gacha.js";
 
 const ROUTES = [
   ["GET", /^me$/, async (c) => { const u = await auth.sessionUser(c); return json({user: u ? await auth.me(c, u) : null, providers: auth.providers(c.env)}); }],
@@ -44,7 +45,28 @@ const ROUTES = [
   ["GET", /^u\/([a-z0-9]{16})$/, (c, m) => fr.profile(c, m[1])],
   ["GET", /^u\/([a-z0-9]{16})\/roster$/, (c, m) => fr.roster(c, m[1])],
   ["GET", /^share\/([A-Za-z0-9_-]{8,60})$/, (c, m) => fr.shared(c, m[1])],
-  ["GET", /^upcoming$/, up.list]
+  ["GET", /^upcoming$/, up.list],
+  // 0.69.0: the Packs (gacha.js)
+  ["GET", /^gacha$/, ga.home],
+  ["POST", /^gacha\/open$/, ga.open],
+  ["POST", /^gacha\/claim$/, ga.claim],
+  ["POST", /^gacha\/reward$/, ga.reward],
+  ["GET", /^gacha\/market$/, ga.market],
+  ["POST", /^gacha\/market\/buy$/, ga.marketBuy],
+  ["POST", /^gacha\/market\/sell$/, ga.marketSell],
+  ["GET", /^gacha\/shop$/, ga.shop],
+  ["POST", /^gacha\/shop$/, ga.shopPut],
+  ["POST", /^gacha\/shop\/([a-z0-9]{16})\/(buy|cancel)$/, (c, m) => ga.shopAct(c, m[1], m[2])],
+  ["POST", /^gacha\/break$/, ga.breakCards],
+  ["POST", /^gacha\/craft$/, ga.craft],
+  ["POST", /^gacha\/show$/, ga.show],
+  ["GET", /^gacha\/board$/, ga.board],
+  ["GET", /^gacha\/trades$/, ga.trades],
+  ["POST", /^gacha\/trades$/, ga.offer],
+  ["POST", /^gacha\/trades\/([a-z0-9]{16})\/(accept|decline|cancel)$/, (c, m) => ga.answer(c, m[1], m[2])],
+  ["GET", /^gacha\/u\/([a-z0-9]{16})$/, (c, m) => ga.album(c, m[1])],
+  ["PUT", /^gacha\/cfg$/, ga.saveCfg],
+  ["GET", /^gacha\/stats$/, ga.stats]
 ];
 
 // 0.26.1: every answer says "https only from now on" (HSTS) and "don't guess content types", like the static files do

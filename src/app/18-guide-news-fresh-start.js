@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.68.0-beta";
+const APP_VER = "0.69.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,21 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.69.0-beta", d: "6 Dec 2026", t: "Packs", i: [
+    "<b>Packs</b> (on the hosted site, with an account): open packs of servants and Craft Essences and fill an album. A pack comes every 4 hours and they stack up to 8 while you're away, plus 2 more each day and the odd gift. New Masters start with 5.",
+    "Opening one is a little ceremony: drag across the top of the pack to tear it open (or just tap it), then turn the cards over one at a time (or all at once). Drag a face-down card's corner back to peek at its colour first. A pack with an Epic inside may crack before it opens, and one with a Legendary may catch fire. An Epic or Legendary card dims the room with light pouring from behind it, and a Legendary rises to the front. With reduced motion on, they just appear.",
+    "Every card has a tier, Common to Legendary, with its chances shown on the pack. The last card of a servant pack is Rare or better, and after 29 packs without a Legendary the 30th has one.",
+    "<b>Banners:</b> some packs feature a few cards, with their own chances on the pack and a countdown to when the banner opens or ends. Now and then a pack might turn out to be something much rarer.",
+    "<b>Market:</b> the market sells a few cards at a time (new stock every few hours) and buys your spares, at prices that move with what players buy and sell and how many have the card. <b>Shops</b> are everyone's: put a card up for Fragments or for a card you want, and buy from anyone's.",
+    "<b>Rewards:</b> three daily missions (open 3 packs, turn up an Epic or better, add a new card) for a pack each. Finish every servant of a class in a tier (all the Legendary Sabers, say), or reach so many different cards, and take the packs it brings. Taking today's packs 7 days in a row brings 3 more.",
+    "<b>Sound</b>, if you want it: soft sounds for tearing, turning and the big pulls. It's off until you turn it on.",
+    "A dot on the Packs tab says something's waiting: today's packs, a full timer, a reward, a mission or a gift. It goes once you look.",
+    "<b>Album:</b> every servant and Craft Essence, yours in colour with how many you have. A servant's copies raise its NP, up to NP5, and the ones past that break into <b>Spirit Origin Fragments</b> (a Craft Essence's after its first), which craft the card you're missing. Craft Essences are worth a quarter of a servant.",
+    "<b>Every card has a page of its own:</b> the card big enough to drag round and turn over, beside its servant or Craft Essence number, class, tier, score, its chance in each pack (per card and per pack), how many you have and its NP, and what it breaks into or costs to craft.",
+    "<b>Score:</b> each card counts its tier's points, and every NP above 1 adds a quarter (NP5 counts double). Your score is at the top of Packs, and the friends board ranks by it.",
+    "<b>Friends:</b> trade cards with friends, put up to three favourites in your showcase (it's on your friends' Friends page too), and see who's ahead. Your Legendary pulls show up in their feed if you share activity.",
+    "Pick how cards look: F/GI's Saint Graph frames or trading cards. The server draws every card, so the chances are the same for everyone. Noyr sets the tiers, the chances, the pack types and the timer, so these numbers may change."
+  ]},
   {v: "0.68.0-beta", d: "4 Dec 2026", t: "JP's story", i: [
     "<b>The Story page in the JP Chaldea has JP's chapters.</b> After NA's come the ones only JP has: <b>Ordeal Call IV: Trinity Metatronios</b> at the end of Ordeal Call, the <b>Final Chapter</b> at the end of Part 2, and a new part, <b>After Time</b>, with its beginning and <b>Past Chaldea</b>. They're marked JP.",
     "Each has its sections, battles and enemies from JP's data, in English where Atlas Academy has it, and the same help for your next fight: the classes that hit it hardest and your best servants for it. The Japanese title is under the heading, with a link to Atlas Academy's page for the chapter.",

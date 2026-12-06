@@ -227,6 +227,8 @@ img.pk-broken { visibility: hidden; }
 .pk-o-rules legend { font-weight: 700; padding: 0 6px; }
 .pk-o-rules label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pk-o-rules input[type="number"] { width: 90px; }
+/* 0.70.0: starting every album over (Owner → How it's going) */
+.pk-o-reset { margin-top: 18px; } .pk-o-reset p { margin: 0; } .pk-o-reset input { width: 140px; }
 .pk-o-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 0; }
 .pk-o-stats div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
 .pk-o-stats dt { color: var(--muted); font-size: 13px; } .pk-o-stats dd { margin: 2px 0 0; font: 800 26px var(--f-display); }

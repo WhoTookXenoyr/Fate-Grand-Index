@@ -435,8 +435,9 @@ def ui_part(base):
         pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
         check("Esc closes the stage, back on the page", pg.locator("#pk-stage").count() == 0 and not pg.evaluate("document.documentElement.classList.contains('pk-staged')"))
         # the top tier's moment: the Altria pack gives nothing else
+        # (the sealed pack floats on purpose, so a click doesn't wait for it to be still: a busy runner never saw it still)
         pg.click('#packs [data-action="pk-open"][data-id="solo"][data-n="1"]'); pg.wait_for_timeout(1200)
-        pg.click("#pk-stage .pk-sealed"); pg.wait_for_timeout(900)
+        pg.click("#pk-stage .pk-sealed", force=True); pg.wait_for_timeout(900)
         check(f"a pack of Legendaries catches fire before it opens ({pg.evaluate('window.__fgiPacks.state().stage.fake')})", pg.locator("#pk-stage .pk-stage-in.fake-fire").count() == 1)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-fire.png")
         till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()"); pg.wait_for_timeout(900)
@@ -449,7 +450,7 @@ def ui_part(base):
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         # a banner pack: its featured cards are marked
         pg.click('#packs [data-action="pk-open"][data-id="ban"][data-n="1"]'); pg.wait_for_timeout(1200)
-        pg.click("#pk-stage .pk-sealed"); till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()"); pg.wait_for_timeout(900)
+        pg.click("#pk-stage .pk-sealed", force=True); till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()"); pg.wait_for_timeout(900)
         pg.click('#pk-stage [data-action="pk-flip-all"]'); pg.wait_for_timeout(9000)
         nf = pg.evaluate("window.__fgiPacks.state().stage.cards.filter((c) => c.feat).length")
         check(f"a banner's featured cards say so ({nf})", pg.locator("#pk-stage .pk-feat").count() == nf)
@@ -457,7 +458,7 @@ def ui_part(base):
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         # a god pack: it glitches, shows its name, and says so at the end
         pg.click('#packs [data-action="pk-open"][data-id="gp"][data-n="1"]'); pg.wait_for_timeout(1200)
-        pg.click("#pk-stage .pk-sealed"); pg.wait_for_timeout(1500)
+        pg.click("#pk-stage .pk-sealed", force=True); pg.wait_for_timeout(1500)
         g = pg.evaluate("[window.__fgiPacks.state().stage.fake, !!document.querySelector('#pk-stage .fake-glitch'), (document.querySelector('#pk-stage .pk-godtag') || {}).textContent]")
         check(f"a god pack glitches and shows its name ({g})", g == ["glitch", True, "Grail pack"])
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-god.png")

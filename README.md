@@ -262,6 +262,15 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.71.0-beta: a whole tier list at once (6 Dec 2026)
+- **Noyr (6 Dec 2026):** "Can you also help me with the ratings for each servant?" His answers: FGO rarity first, then fame; he names the Godly and Mystical servants himself; "Paste box + copy button" to put the list in.
+- **Owner → Which card where → Copy or paste a list** (`pkOwnListHTML`, `pkListText`, `pkParseList`, `pkListPreview`, `pkListApply` in `81-packs.js`):
+  - **Copy** puts every card of the kind shown on the clipboard, a line each: number (`CE ` in front for a Craft Essence), name, class or kind, ★, tier name, with tabs between so it pastes into a spreadsheet. When the browser won't allow copying, the list shows in a box, selected, to copy by hand.
+  - **Paste** reads a card's number first (`No.` and `CE` allowed) and a tier's name at the end of the line (the longest name that fits after a space, tab or mark, so "Uncommon" isn't read as "Common"; "Left out" leaves a card out); `#` lines are skipped. Check the list says how many servants and Craft Essences change tier, how many are already there, and which lines it couldn't read (no number, an unknown number, no tier at the end).
+  - **Put them in** changes the draft only; Save for everyone saves it. A card put back in its ★'s tier loses its own setting, so the config stays small. Cards the list leaves out stay where they are.
+- No server change: the config already took up to 4,000 cards set one by one (`assignOf`).
+- Tests: `tests/api/test_hosted_tierlist.py` (in the hosted CI job).
+
 ## 0.70.0-beta: starting every album over (6 Dec 2026)
 - **Noyr (6 Dec 2026):** "I want to reset the albums for everyone that has an account since I changed the drop rates, but I want to give them back the packs they opened". His answers: Fragments go to 0; rewards and missions already taken stay taken (the packs they gave were opened, so they come back in the refund; earning them again would pay them twice). And a screenshot: "That's a lot of saves for one hour" while tuning the rates.
 - **Owner → How it's going → Start every album over:** says what goes and what comes back (from `/api/gacha/stats`), waits for RESET typed and for unsaved settings (so the packs given back open with the rates meant), and says what happened.

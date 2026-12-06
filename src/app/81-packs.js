@@ -949,7 +949,57 @@ function pkOwnCardsHTML(d) {
     <p class="pk-o-bulk">${rows.length} ${kind === "ce" ? "Craft Essence" : "servant"}${rows.length === 1 ? "" : "s"}. Put them all in <select data-pk-in="obulk" aria-label="Put them all in">${pkTierOpts(d, "", `<option value="">…</option><option value="by">their ★'s tier</option>`)}</select></p>
     <ul class="pk-o-sv">${shown.map((x) => { const t = pkTierBy(x.t); return `<li${pkTierAttr(t)} style="${pkTierStyle(t)}">${x.face ? `<img src="${esc(x.face)}" alt="" loading="lazy">` : "<i></i>"}<span><b>${esc(x.n)}</b><small>No. ${x.no} · ${kind === "ce" ? esc(PK_KIND_N[x.kind] || x.kind) : esc(x.c)} · ${x.r}★${x.jp ? " · JP" : ""}</small></span>
       <select data-pk-in="${prefix}${x.no}" aria-label="${esc(x.n)}'s tier">${pkTierOpts(d, x.own ? x.t : "", `<option value="">By ★: ${esc((pkTierBy(x.by) || {name: "left out"}).name)}</option>`)}</select></li>`; }).join("")}</ul>
-    ${rows.length > shown.length ? `<p class="muted">Showing 200 of ${rows.length}: narrow it down to see the rest.</p>` : ""}`;
+    ${rows.length > shown.length ? `<p class="muted">Showing 200 of ${rows.length}: narrow it down to see the rest.</p>` : ""}
+    ${pkOwnListHTML(d, kind, all.length)}`;
+}
+// 0.71.0: a whole list at once (Noyr: "Paste box + copy button"). Copy gives every card of the kind shown with its tier,
+// one a line (number, name, class or kind, ★, tier: tabs between, so it pastes into a spreadsheet); Paste takes lines
+// with a card's number first (CE in front for a Craft Essence) and a tier's name last, checks them, shows what would
+// change, and puts them in the draft (saved with Save for everyone). Cards not in the list stay where they are.
+function pkOwnListHTML(d, kind, n) {
+  const p = PK.oPrev, word = kind === "ce" ? "Craft Essences" : "servants";
+  const prev = !p ? "" : `<div class="pk-o-prev" role="status">${p.change.length
+    ? `<p><b>${pkN(p.sv, "servant", "servants")} and ${pkN(p.ce, "Craft Essence", "Craft Essences")} change tier</b>${p.same ? `; ${pkN(p.same, "is", "are")} already there` : ""}.</p><p><button type="button" class="btn primary sm" data-action="pk-o-apply">Put them in</button> <span class="muted">then Save for everyone.</span></p>`
+    : `<p><b>Nothing to change</b>${p.same ? `: ${pkN(p.same, "card is", "cards are")} already in ${p.same === 1 ? "its tier" : "their tiers"}` : ""}.</p>`}
+    ${p.bad.length ? `<p class="pk-err">${pkN(p.bad.length, "line isn't", "lines aren't")} understood (a card's number first, a tier's name last):</p><ul class="pk-o-bad">${p.bad.slice(0, 8).map(([i, l]) => `<li>Line ${i}: <code>${esc(l.slice(0, 80))}</code></li>`).join("")}${p.bad.length > 8 ? `<li>and ${p.bad.length - 8} more</li>` : ""}</ul>` : ""}</div>`;
+  return `<details class="pk-o-list"${PK.oListOpen ? " open" : ""} data-pk-det="list"><summary>Copy or paste a list</summary>
+    <p>A line is a card's number, then its tier's name at the end: <code>2 Altria Pendragon Saber 5★ Legendary</code>. Craft Essences start with CE: <code>CE 48 … Epic</code>. Lines starting with # are skipped, and cards the list leaves out stay where they are.</p>
+    <p><button type="button" class="btn ghost sm" data-action="pk-o-copy">Copy the ${pkNum(n)} ${word} as a list</button></p>
+    ${PK.oCopy ? `<label class="pk-o-paste"><span>Your list (copying wasn't allowed here: select it and copy)</span><textarea readonly rows="6" data-pk-copy>${esc(PK.oCopy)}</textarea></label>` : ""}
+    <label class="pk-o-paste"><span>Paste a list</span><textarea data-pk-in="opaste" rows="8" spellcheck="false" placeholder="2&#9;Altria Pendragon&#9;Saber&#9;5★&#9;Legendary">${esc(PK.oPaste || "")}</textarea></label>
+    <p><button type="button" class="btn ghost sm" data-action="pk-o-check"${String(PK.oPaste || "").trim() ? "" : " disabled"}>Check the list</button></p>
+    ${prev}</details>`;
+}
+const pkListText = (d, kind) => {
+  const tn = (id) => id === "x" ? "Left out" : (d.tiers.find((t) => t.id === id) || {name: "Left out"}).name;
+  const rows = pkOwnerRows(kind).sort((a, b) => a.no - b.no);
+  const head = kind === "ce" ? "# Craft Essences: CE number, name, kind, rarity, tier" : "# Servants: number, name, class, rarity, tier";
+  return ["# Fate/Grand Index Packs: which card where (" + new Date().toISOString().slice(0, 10) + ")", head]
+    .concat(rows.map((x) => [(kind === "ce" ? "CE " : "") + x.no, x.n, kind === "ce" ? (PK_KIND_N[x.kind] || x.kind) : x.c, x.r + "★", tn(x.t)].join("\t"))).join("\n") + "\n";
+};
+// each line: [CE] number … tier name (the longest name that ends the line, after a space, tab or mark)
+function pkParseList(text, d) {
+  const names = d.tiers.map((t) => [t.name.trim().toLowerCase(), t.id]).concat([["left out", "x"]]).filter((x) => x[0]).sort((a, b) => b[0].length - a[0].length);
+  const out = {sv: new Map(), ce: new Map(), bad: []};
+  String(text || "").split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim(); if (!line || line[0] === "#") return;
+    const m = /^(ce\s*)?(?:no\.?\s*)?(\d+)(?!\d)/i.exec(line), low = line.toLowerCase().replace(/[\s.,;:]+$/, "");
+    const hit = names.find(([nm]) => low.endsWith(nm) && (low.length === nm.length || !/[\p{L}\p{N}]/u.test(low[low.length - nm.length - 1])));
+    const no = m ? Number(m[2]) : 0, ce = !!(m && m[1]);
+    if (!m || !hit || (ce ? PK.cfg.ceRarity : PK.cfg.rarity)[no] == null) { out.bad.push([i + 1, line]); return; }
+    (ce ? out.ce : out.sv).set(no, hit[1]);
+  });
+  return out;
+}
+// what the list would change, against the draft
+function pkListPreview(d, parsed) {
+  const change = [], cl = (r, lo) => String(Math.min(5, Math.max(lo, r))); let same = 0, sv = 0, ce = 0;
+  parsed.sv.forEach((t, no) => { const by = d.byRarity[cl(PK.cfg.rarity[no], 0)], cur = d.assign[no] !== undefined ? d.assign[no] : by; if (cur === t) same++; else { change.push(["sv", no, t, by]); sv++; } });
+  parsed.ce.forEach((t, no) => { const [r, k] = PK.cfg.ceRarity[no], by = d.ce.kinds.includes(k) ? d.ce.byRarity[cl(r, 1)] : "x", cur = d.ce.assign[no] !== undefined ? d.ce.assign[no] : by; if (cur === t) same++; else { change.push(["ce", no, t, by]); ce++; } });
+  return {change: change, same: same, sv: sv, ce: ce, bad: parsed.bad};
+}
+function pkListApply(d, p) {
+  p.change.forEach(([k, no, t, by]) => { const map = k === "ce" ? d.ce.assign : d.assign; if (t === by) delete map[no]; else map[no] = t; });
 }
 function pkOwnPacksHTML(d) {
   const classes = PK.cfg.classes;
@@ -1202,11 +1252,23 @@ document.addEventListener("click", async (e) => {
   if (!PK.owner) return;
   const d = pkDraft();
   if (a === "pk-o-view") { PK.oView = b.dataset.v; if (PK.oView === "stats") PK.stats = null; pkRender(); return; }
-  if (a === "pk-o-kind") { PK.oKind = b.dataset.v; PK.o.c = ""; pkRender(); return; }
+  if (a === "pk-o-kind") { PK.oKind = b.dataset.v; PK.o.c = ""; PK.oCopy = ""; pkRender(); return; }
   if (a === "pk-o-stats") { PK.stats = null; pkRender(); return; }
   if (a === "pk-o-undo") { PK.draft = null; PK.oMsg = ""; pkRender(); return; }
   if (a === "pk-o-save") { pkOwnSave(); return; }
   if (a === "pk-o-reset") { pkOwnReset(); return; }
+  if (a === "pk-o-copy") {
+    const text = pkListText(d, PK.oKind); PK.oListOpen = true; PK.oCopy = "";
+    try { await navigator.clipboard.writeText(text); toast("Copied: " + pkN(text.split("\n").filter((l) => l && l[0] !== "#").length, "line", "lines") + ". Paste it anywhere to keep or send it."); }
+    catch (err) { PK.oCopy = text; pkRender(); const ta = document.querySelector("#packs [data-pk-copy]"); if (ta) { ta.focus(); ta.select(); } }
+    return;
+  }
+  if (a === "pk-o-check") { PK.oListOpen = true; PK.oPrev = pkListPreview(d, pkParseList(PK.oPaste, d)); pkRender(); return; }
+  if (a === "pk-o-apply") {
+    const p = PK.oPrev; if (!p || !p.change.length) return;
+    pkListApply(d, p); PK.oPrev = null; PK.oPaste = "";
+    toast(pkN(p.change.length, "card moves", "cards move") + " tier. Save for everyone to keep it."); pkRender(); return;
+  }
   if (a === "pk-o-gift") {
     const p = Number((document.querySelector('[data-pk-in="gp"]') || {}).value) || 0, n = ((document.querySelector('[data-pk-in="gn"]') || {}).value || "").trim();
     if (!(p > 0)) { toast("How many packs?"); return; }
@@ -1238,6 +1300,7 @@ document.addEventListener("input", (e) => {
   if (k === "q") { PK.f.q = t.value; pkRender(); return; }
   if (k.startsWith("tq-")) { PK.tNew.q[k.slice(3)] = t.value; pkRender(); return; }
   if (k === "oq") { PK.o.q = t.value; pkRender(); return; }
+  if (k === "opaste") { PK.oPaste = t.value; PK.oPrev = null; const c = document.querySelector('#packs [data-action="pk-o-check"]'); if (c) c.disabled = !t.value.trim(); const pv = document.querySelector("#packs .pk-o-prev"); if (pv) pv.remove(); return; }
   if (k === "rst") { PK.rst = t.value; const r = document.querySelector('#packs [data-action="pk-o-reset"]'); if (r) r.disabled = !pkRstOk() || pkDirty(); return; }
   // (the shops: a search asks the server, a moment after typing stops)
   if (k === "mq") { PK.mq = t.value; clearTimeout(PK.mqT); PK.mqT = setTimeout(() => { PK.shop = null; pkRender(); }, 350); return; }
@@ -1252,13 +1315,15 @@ document.addEventListener("change", (e) => {
   if (k === "have") { PK.f.have = t.value; pkRender(); return; }
   if (k === "t-to") { PK.tNew.wantNo = 0; pkTradeTo(t.value); return; }
   if (k === "or" || k === "oc" || k === "ot") { PK.o[k.slice(1)] = t.value; pkRender(); return; }
-  if (k === "rst") return;
+  if (k === "rst" || k === "opaste") return;
   if (!PK.owner) return;
   // (a typed field changes as you leave it: drawing the page then would swallow a press on Save, so it's drawn when
   // the focus has gone somewhere other than a button; see focusout below)
   const typed = t.tagName === "INPUT" && !/^(checkbox|color)$/.test(t.type);
   pkOwnField(t, !typed); if (typed) PK.ownStale = true;
 });
+// (the list's box stays open or shut across redraws)
+document.addEventListener("toggle", (e) => { const t = e.target; if (t && t.matches && t.matches('#packs details[data-pk-det="list"]')) PK.oListOpen = t.open; }, true);
 document.addEventListener("focusout", (e) => {
   const t = e.target; if (!PK.ownStale || !t || !t.closest || !t.closest("#packs .pk-own")) return;
   const to = e.relatedTarget; if (to && to.closest && to.closest("#packs button, #pk-stage button")) return;

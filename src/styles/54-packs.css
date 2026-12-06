@@ -227,6 +227,14 @@ img.pk-broken { visibility: hidden; }
 .pk-o-rules legend { font-weight: 700; padding: 0 6px; }
 .pk-o-rules label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pk-o-rules input[type="number"] { width: 90px; }
+/* 0.71.0: a whole list at once (Owner → Which card where) */
+.pk-o-list { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.pk-o-list summary { cursor: pointer; font-weight: 700; } .pk-o-list[open] summary { margin-bottom: 8px; }
+.pk-o-list p { margin: 8px 0; } .pk-o-list code { font-size: 12.5px; padding: 1px 5px; border-radius: 6px; background: color-mix(in srgb, var(--line) 45%, transparent); }
+.pk-o-paste { display: grid; gap: 6px; margin: 10px 0; } .pk-o-paste span { font-weight: 600; font-size: 14px; }
+.pk-o-paste textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 18; resize: vertical; }
+.pk-o-prev { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--line) 30%, transparent); }
+.pk-o-bad { margin: 4px 0 0; padding-left: 18px; font-size: 13px; } .pk-o-bad li { margin: 2px 0; overflow-wrap: anywhere; }
 /* 0.70.0: starting every album over (Owner → How it's going) */
 .pk-o-reset { margin-top: 18px; } .pk-o-reset p { margin: 0; } .pk-o-reset input { width: 140px; }
 .pk-o-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 0; }

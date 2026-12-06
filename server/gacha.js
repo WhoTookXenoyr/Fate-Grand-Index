@@ -38,7 +38,8 @@
    CHECK (n >= 0), (packs >= 0) and (dust >= 0) stop the rest.
    Limits (tests/test_54 wants one on every route that changes something): opening 600 packs an hour, other changes
    (claims, rewards, breaking, crafting, the showcase, answering a trade) 300 an hour, 40 trade offers an hour and 10
-   open at once, the owner's config 60 saves an hour. Reads count against READS_PER_HOUR like a roster. New rows check the site's ceiling (space.js room) and are counted in it (kept). */
+   open at once, the owner's config 600 saves an hour (0.70.0: tuning rates takes many; 60 ran out), resetting every
+   album 10 an hour. Reads count against READS_PER_HOUR like a roster. New rows check the site's ceiling (space.js room) and are counted in it (kept). */
 import {fail, json, now, body, clean, randomId} from "./util.js";
 import {needUser, throttle, isOwner, reading, readRows} from "./auth.js";
 import {room} from "./space.js";
@@ -47,7 +48,7 @@ import {POOL, CE_POOL, CLASSES} from "./gacha_pool.js";
 
 const HOUR = 3600000, DAY = 86400000;
 export const CE = 100000;
-export const OPENS_PER_HOUR = 600, CHANGES_PER_HOUR = 300, OFFERS_PER_HOUR = 40, OPEN_TRADES = 10, CFG_SAVES = 60;
+export const OPENS_PER_HOUR = 600, CHANGES_PER_HOUR = 300, OFFERS_PER_HOUR = 40, OPEN_TRADES = 10, CFG_SAVES = 600, RESETS = 10, RESET_ROWS = 50000;
 const MAX_AT_ONCE = 10, TRADE_LINES = 10, TRADE_DAYS = 7, KEEP_CLOSED_DAYS = 30, SHOWCASE = 3, MAX_PACKS = 100, MAX_FEAT = 12, MAX_MILES = 20, MAX_MISSIONS = 6;
 // what a daily mission can ask for: packs opened, cards of a tier or better, new cards, cards broken, crafted, trades done
 export const MIS_KINDS = ["open", "tier", "new", "break", "craft", "trade"];
@@ -936,6 +937,39 @@ export async function saveCfg(ctx) {
   await env.DB.prepare("INSERT INTO gacha_cfg (k, v, at) VALUES ('cfg', ?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v, at = excluded.at").bind(v, now()).run();
   cache = {cfg: c, at: now()};
   return json({cfg: publicCfg(c)});
+}
+// every player at once (?1 now, ?2 the timer's ms a pack, ?3 its cap, ?4 the new version): the timer first, as settle()
+// does (it stops at the cap; packs past it stay), then the packs opened on top. tests/test_71 runs it against settle().
+const PER = "MAX(0, CAST((?1 - tick) / ?2 AS INTEGER))";
+export const RESET_USERS = `UPDATE gacha_users SET packs = (CASE WHEN packs >= ?3 THEN packs ELSE MIN(?3, packs + ${PER}) END) + opened,
+  tick = CASE WHEN packs >= ?3 OR packs + ${PER} >= ?3 THEN ?1 ELSE tick + ${PER} * ?2 END,
+  opened = 0, dry = 0, dust = 0, score = '{}', show = '[]', mkt = '{}', ver = ?4`;
+// POST /api/gacha/reset {confirm: "RESET"}: the owner starts every album over (after changing the rates, say). Every
+// card goes (albums, open shop listings and trades, the market's memory of them), and so do Fragments, scores,
+// showcases and pity; each player gets back the packs they opened, on top of what their timer has brought by now.
+// Rewards and missions already taken stay taken: the packs they gave were opened, so they come back with the rest.
+// A second press gives nothing more, since `opened` starts again at 0. Every player's version moves, so a pull already
+// under way fails its lock and is tried again. It's one batch: all of it happens, or none.
+export async function resetAlbums(ctx) {
+  const env = ctx.env, u = await needUser(ctx);
+  if (!isOwner(env, u)) fail(403, "not_owner", "Only the site's owner resets the albums.");
+  // (RESET first: a typo doesn't use up a reset)
+  const b = await body(ctx.request, 200);
+  if (b.confirm !== "RESET") fail(400, "confirm", "Type RESET to confirm.");
+  await throttle(env, "gacha-reset:" + u.id, RESETS, HOUR, 1, (m) => "That's a lot of resets for one hour. Try again in " + m + " minutes.");
+  const cfg = await getCfg(env), t = now(), per = Math.max(1, Math.round(cfg.timer.hours * HOUR)), cap = cfg.timer.cap;
+  const p = await env.DB.prepare("SELECT COUNT(*) AS players, COALESCE(SUM(opened), 0) AS opened FROM gacha_users").first();
+  const c = await env.DB.prepare("SELECT COUNT(*) AS rows, COALESCE(SUM(n), 0) AS cards FROM gacha_cards").first();
+  // D1's free plan writes 100,000 rows a day, and a card row counts twice (its index): one reset stays under half of that
+  if (Number(c.rows) * 2 + Number(p.players) > RESET_ROWS) fail(507, "too_big", "The albums hold " + Number(c.rows) + " different cards between them: resetting them all at once would use most of the database's writes for today. It needs doing in steps.");
+  await env.DB.batch([
+    env.DB.prepare(RESET_USERS).bind(t, per, cap, randomId(12)),
+    env.DB.prepare("DELETE FROM gacha_cards"),
+    env.DB.prepare("DELETE FROM gacha_shop WHERE state = 'open'"),
+    env.DB.prepare("UPDATE gacha_trades SET state = 'cancelled', done = ? WHERE state = 'open'").bind(t),
+    env.DB.prepare("DELETE FROM gacha_market")
+  ]);
+  return json({players: Number(p.players), cards: Number(c.cards), packs: Number(p.opened)});
 }
 // GET /api/gacha/stats: for the owner, how the Packs are going
 export async function stats(ctx) {

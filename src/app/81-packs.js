@@ -1059,7 +1059,32 @@ function pkOwnStatsHTML() {
   if (!s) { api("GET", "gacha/stats").then((j) => { PK.stats = j; pkRender(); }).catch((e) => { PK.stats = {err: e.message}; pkRender(); }); return `<p class="muted">Loading…</p>`; }
   if (s.err) return `<p class="pk-err">${esc(s.err)}</p>`;
   return `<dl class="pk-o-stats"><div><dt>Players</dt><dd>${pkNum(s.players)}</dd></div><div><dt>Packs opened</dt><dd>${pkNum(s.opened)}</dd></div><div><dt>Cards held</dt><dd>${pkNum(s.cards)}</dd></div>
-    <div><dt>Trades made</dt><dd>${pkNum(s.tradesDone)} <small>of ${pkNum(s.trades)} offers</small></dd></div></dl><p><button type="button" class="btn ghost sm" data-action="pk-o-stats">Again</button></p>`;
+    <div><dt>Trades made</dt><dd>${pkNum(s.tradesDone)} <small>of ${pkNum(s.trades)} offers</small></dd></div></dl><p><button type="button" class="btn ghost sm" data-action="pk-o-stats">Again</button></p>${pkOwnResetHTML(s)}`;
+}
+// 0.70.0: start every album over (after changing the rates, say). The numbers come from the stats above; RESET typed
+// out turns the button on. Unsaved settings hold it back, so the packs given back open with the rates you meant.
+const pkRstOk = () => String(PK.rst || "").trim() === "RESET";
+const pkN = (n, one, many) => pkNum(n) + " " + (n === 1 ? one : many);
+function pkOwnResetHTML(s) {
+  const dirty = pkDirty();
+  return `<div class="pk-o-rules pk-o-reset"><fieldset><legend>Start every album over</legend>
+    <p>Every player loses their cards, ${esc(PK.cfg.dust.name)}, score, showcase and pity count, and gets back every pack they've opened, on top of the packs they have now. Rewards and missions they've taken stay taken: the packs those gave come back with the rest. Open shop listings and trade offers are cancelled, and market prices start fresh.</p>
+    <p><strong>${pkN(s.cards, "card goes", "cards go")}</strong> and <strong>${pkN(s.opened, "pack comes", "packs come")} back</strong>, across ${pkN(s.players, "player", "players")}.</p>
+    ${dirty ? `<p class="pk-err">Save your changes first, so the packs given back open with the new rates.</p>` : ""}
+    <label>Type RESET to confirm <input data-pk-in="rst" autocomplete="off" spellcheck="false" value="${esc(PK.rst || "")}"></label>
+    <p><button type="button" class="btn danger solid" data-action="pk-o-reset"${pkRstOk() && !dirty ? "" : " disabled"}>Reset every album</button></p>
+    <p class="muted">This can't be undone.</p></fieldset></div>`;
+}
+async function pkOwnReset() {
+  if (!pkRstOk() || pkDirty() || PK.rstBusy) return;
+  PK.rstBusy = true; const r = document.querySelector('#packs [data-action="pk-o-reset"]'); if (r) r.disabled = true;
+  try {
+    const j = await api("POST", "gacha/reset", {confirm: "RESET"});
+    PK.rst = ""; Object.assign(PK, {stats: null, board: null, trades: null, mk: null, shop: null});
+    toast("Every album starts over: " + pkN(j.cards, "card", "cards") + " gone and " + pkN(j.packs, "pack", "packs") + " given back, across " + pkN(j.players, "player", "players") + ".");
+    pkLoad();
+  } catch (e) { toast(e.message || "The reset didn't go through. Nothing changed."); }
+  PK.rstBusy = false; pkRender();
 }
 async function pkOwnSave(extra) {
   const d = pkDraft(); if (extra) Object.assign(d, extra);
@@ -1181,6 +1206,7 @@ document.addEventListener("click", async (e) => {
   if (a === "pk-o-stats") { PK.stats = null; pkRender(); return; }
   if (a === "pk-o-undo") { PK.draft = null; PK.oMsg = ""; pkRender(); return; }
   if (a === "pk-o-save") { pkOwnSave(); return; }
+  if (a === "pk-o-reset") { pkOwnReset(); return; }
   if (a === "pk-o-gift") {
     const p = Number((document.querySelector('[data-pk-in="gp"]') || {}).value) || 0, n = ((document.querySelector('[data-pk-in="gn"]') || {}).value || "").trim();
     if (!(p > 0)) { toast("How many packs?"); return; }
@@ -1212,6 +1238,7 @@ document.addEventListener("input", (e) => {
   if (k === "q") { PK.f.q = t.value; pkRender(); return; }
   if (k.startsWith("tq-")) { PK.tNew.q[k.slice(3)] = t.value; pkRender(); return; }
   if (k === "oq") { PK.o.q = t.value; pkRender(); return; }
+  if (k === "rst") { PK.rst = t.value; const r = document.querySelector('#packs [data-action="pk-o-reset"]'); if (r) r.disabled = !pkRstOk() || pkDirty(); return; }
   // (the shops: a search asks the server, a moment after typing stops)
   if (k === "mq") { PK.mq = t.value; clearTimeout(PK.mqT); PK.mqT = setTimeout(() => { PK.shop = null; pkRender(); }, 350); return; }
   if (!PK.owner || t.type === "checkbox" || t.tagName === "SELECT") return;
@@ -1225,6 +1252,7 @@ document.addEventListener("change", (e) => {
   if (k === "have") { PK.f.have = t.value; pkRender(); return; }
   if (k === "t-to") { PK.tNew.wantNo = 0; pkTradeTo(t.value); return; }
   if (k === "or" || k === "oc" || k === "ot") { PK.o[k.slice(1)] = t.value; pkRender(); return; }
+  if (k === "rst") return;
   if (!PK.owner) return;
   // (a typed field changes as you leave it: drawing the page then would swallow a press on Save, so it's drawn when
   // the focus has gone somewhere other than a button; see focusout below)

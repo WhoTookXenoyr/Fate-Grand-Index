@@ -94,3 +94,4 @@ jobs:
           python tests/api/test_hosted_ui.py
           python tests/api/test_hosted_owner.py
           python tests/api/test_hosted_packs.py
+          python tests/api/test_hosted_reset.py

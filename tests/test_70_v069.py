@@ -105,6 +105,21 @@ out.setTiers = [...new Set(g.rewardsOf(s0, new Map()).filter((r) => r[0].startsW
 const D = 86400000, day = 20000;
 out.sk = [g.streakAfter(cfg, {daily: day - 1, streak: 3}, day * D + 5), g.streakAfter(cfg, {daily: day - 1, streak: 6}, day * D + 5), g.streakAfter(cfg, {daily: day - 2, streak: 6}, day * D + 5),
   g.streakAfter(cfg, {daily: 0, streak: 0}, day * D + 5), g.streakAfter(cfg, {daily: day - 1, streak: 13}, day * D + 5)];
+// the god pack: always one here (1 in 1), Legendaries only, in the servant pack only
+const G = C(g.DEFAULT_CFG); G.god = {odds: 1, rates: {t5: 1}, packs: ["std"]}; const gc = g.cfgClean(G);
+const gd = g.drawPacks(gc, gc.packs[0], 3, 0), gce = g.drawPacks(gc, gc.packs[1], 2, 0);
+out.god = {gods: gd.gods, top: gd.cards.every((c) => c.t === "t5" && c.god), n: gd.cards.length, ce: gce.gods, off: g.cfgClean(C(g.DEFAULT_CFG)).god.odds};
+const G2 = C(g.DEFAULT_CFG); G2.god = {odds: 4, rates: {t5: 1}}; const gc2 = g.cfgClean(G2);
+out.godRate = g.drawPacks(gc2, gc2.packs[0], 4000, 0).gods.length;
+const G3 = C(g.DEFAULT_CFG); G3.god = {odds: 3, rates: {}}; out.godBad = refuse(() => G3);
+const G4 = C(g.DEFAULT_CFG); G4.god = {odds: 3, rates: {t5: 1}, only: [1]}; out.godBad2 = refuse(() => G4);
+// the market: a stock the same for everyone in a period, new the next; prices from the crafting cost
+const T0 = 1.9e12, st1 = g.stockOf(cfg, T0), st2 = g.stockOf(cfg, T0 + 1000), st3 = g.stockOf(cfg, T0 + 6 * 3600000);
+out.stock = {n: st1.ids.length, same: JSON.stringify(st1.ids) === JSON.stringify(st2.ids), next: JSON.stringify(st1.ids) !== JSON.stringify(st3.ids), ends: st1.ends > T0 && st1.ends - T0 <= 6 * 3600000, uniq: new Set(st1.ids).size};
+const A2 = 2; // Altria: crafting 800
+const P = (row, players, t) => g.priceOf(cfg, A2, row, players, t);
+out.price = {none: P(null, 10, T0), nobody: P({heat: 0, at: T0, owners: 0}, 10, T0), all: P({heat: 0, at: T0, owners: 10}, 10, T0), hot: P({heat: 10, at: T0, owners: 5}, 10, T0),
+  cooled: P({heat: 10, at: T0 - 2 * 86400000, owners: 5}, 10, T0), cold: P({heat: -50, at: T0, owners: 5}, 10, T0), sell: g.sellOf(cfg, 800), cfg: cfg.market, shop: cfg.shop};
 // score
 out.pts = [g.cardScore(cfg, 2, 1), g.cardScore(cfg, 2, 3), g.cardScore(cfg, 2, 5), g.cardScore(cfg, 2, 9), g.cardScore(cfg, g.CE + 34, 4), g.cardScore(cfg, 2, 0), cfg.points];
 // NP levels
@@ -190,6 +205,21 @@ if o:
     check(f"the 7th day in a row brings 3 more ({sk[1]})", sk[1] == {"streak": 7, "bonus": 3})
     check(f"a missed day starts again at 1 ({sk[2]}, {sk[3]})", sk[2] == {"streak": 1, "bonus": 0} and sk[3] == {"streak": 1, "bonus": 0})
     check(f"and the 14th brings them again ({sk[4]})", sk[4] == {"streak": 14, "bonus": 3})
+    gd = o["god"]
+    check(f"the god pack is off until it's set ({gd['off']})", gd["off"] == 0)
+    check(f"1 in 1: every servant pack a god pack, its cards by its own rates, marked ({gd})", gd["gods"] == [0, 1, 2] and gd["top"] and gd["n"] == 15)
+    check(f"only in the pack types it's for ({gd['ce']})", gd["ce"] == [])
+    check(f"1 in 4: about a quarter of packs ({o['godRate']} of 4000)", 850 < o["godRate"] < 1150)
+    check(f"on with no rates, or with rates that miss its cards, is refused ({o['godBad'][:60]}; {o['godBad2'][:60]})", "god pack" in o["godBad"] and "can't give anything" in o["godBad2"])
+    k = o["stock"]
+    check(f"the market's stock: 8 different cards, the same all period, new the next ({k})", k["n"] == 8 and k["uniq"] == 8 and k["same"] and k["next"] and k["ends"])
+    pr = o["price"]; base = 800; d = pr["none"] / base
+    check(f"a price: the crafting cost, give or take the day's drift (±15%) ({pr['none']})", 0.85 * base - 1 <= pr["none"] <= 1.15 * base + 1)
+    check(f"rarer among players costs more: no one has it ×1.25, everyone ×0.75 ({pr['nobody']}, {pr['all']})", abs(pr["nobody"] - round(base * 1.25 * d)) <= 2 and abs(pr["all"] - round(base * 0.75 * d)) <= 2)
+    check(f"bought a lot lately costs more (heat 10: ×1.6), fading by half in 2 days (×1.3) ({pr['hot']}, {pr['cooled']})", abs(pr["hot"] - round(base * 1.6 * d)) <= 2 and abs(pr["cooled"] - round(base * 1.3 * d)) <= 2)
+    check(f"and sold a lot, less, down to ×0.6 ({pr['cold']})", abs(pr["cold"] - round(base * 0.6 * d)) <= 2)
+    check(f"the market pays 40% of its price, so selling back always loses ({pr['sell']})", pr["sell"] == 320)
+    check(f"the market's and shops' settings ({pr['cfg']}, {pr['shop']})", pr["cfg"] == {"on": True, "stock": 8, "hours": 6, "sell": 40, "swing": 15, "cap": 20} and pr["shop"] == {"on": True, "fee": 5, "max": 10})
     check(f"score: Altria 40 at NP1, 60 at NP3, 80 at NP5 and past it; a 5★ Craft Essence (Epic, 15) 3.75; none for none ({o['pts']})",
           o["pts"][:6] == [40, 60, 80, 80, 3.75, 0] and o["pts"][6] == {"t1": 1, "t2": 2, "t3": 5, "t4": 15, "t5": 40})
     check(f"NP levels: a servant's first 5 copies stay, a Craft Essence's first; NP is 1 to 5 ({o['keep']})", o["keep"] == [5, 1, 5, 1])
@@ -207,12 +237,12 @@ block = lambda name: re.findall(r"`([^`]*)`", re.search(r"const %s = \[(.*?)\n\]
 db = sqlite3.connect(":memory:")
 for v in ("V1", "V2", "V3"): [db.execute(q) for q in block(v)]
 db.execute("INSERT INTO gacha_users (id, packs, tick, ver) VALUES ('a', 5, 0, 'x')")
-for v in ("V4", "V5"): [db.execute(q) for q in block(v)]
+for v in ("V4", "V5", "V6"): [db.execute(q) for q in block(v)]
 row = db.execute("SELECT streak, got, mis FROM gacha_users WHERE id = 'a'").fetchone()
 check(f"steps 4 and 5 add the streak, the rewards taken and today's missions to players step 3 already had ({row})", row == (0, "[]", "{}"))
 gs = open(os.path.join(ROOT, "server", "gacha.js"), encoding="utf-8").read()
 cols = json.loads(re.search(r"const COLS = (\[.*?\]);", gs).group(1))
-db.execute("INSERT INTO gacha_users (id, %s, ver) VALUES ('b', %s, 'v')" % (", ".join(cols), ", ".join("?" * len(cols))), [1, 0, 0, "", 0, 0, 0, "{}", "[]", 0, "[]", "{}"])
+db.execute("INSERT INTO gacha_users (id, %s, ver) VALUES ('b', %s, 'v')" % (", ".join(cols), ", ".join("?" * len(cols))), [1, 0, 0, "", 0, 0, 0, "{}", "[]", 0, "[]", "{}", "{}"])
 check(f"a new player's row has every column the server writes ({cols})", db.execute("SELECT COUNT(*) FROM gacha_users").fetchone()[0] == 2)
 try: db.execute("UPDATE gacha_users SET packs = -1 WHERE id = 'a'"); neg = False
 except sqlite3.IntegrityError: neg = True

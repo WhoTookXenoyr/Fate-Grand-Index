@@ -18,7 +18,7 @@
              currency, packs since the pity tier (dry), album sizes for friends (score), showcase, version, (step 4)
              the daily streak and the rewards taken, and (step 5) today's missions (gacha_users); their cards (gacha_cards: one row a card, n copies; a Craft Essence is 100000 + its number);
              trades between friends (gacha_trades: a offers give for want, b answers) */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 const V1 = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS users (
@@ -67,7 +67,24 @@ const V4 = [
 const V5 = [
   `ALTER TABLE gacha_users ADD COLUMN mis TEXT NOT NULL DEFAULT '{}'`
 ];
-const STEPS = [V1, V2, V3, V4, V5];
+// 6 (0.69.0, the Packs' market and shops): what the market has seen of each card (heat: buys less sells, fading; owners:
+// how many players had it, counted now and then), everyone's shops (a card held while it's up), a player's market
+// state (this stock's buys, today's sells), and cards by number for counting owners.
+const V6 = [
+  `CREATE TABLE IF NOT EXISTS gacha_market (
+     sid INTEGER PRIMARY KEY, heat REAL NOT NULL DEFAULT 0, at INTEGER NOT NULL DEFAULT 0, buys INTEGER NOT NULL DEFAULT 0,
+     sells INTEGER NOT NULL DEFAULT 0, owners INTEGER NOT NULL DEFAULT -1, owners_at INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS gacha_shop (
+     id TEXT PRIMARY KEY, seller TEXT NOT NULL, sid INTEGER NOT NULL, price INTEGER NOT NULL DEFAULT 0 CHECK (price >= 0),
+     want INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'open', buyer TEXT NOT NULL DEFAULT '', buyer_name TEXT NOT NULL DEFAULT '',
+     tok TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS gacha_shop_open ON gacha_shop (state, created)`,
+  `CREATE INDEX IF NOT EXISTS gacha_shop_sid ON gacha_shop (sid, state)`,
+  `CREATE INDEX IF NOT EXISTS gacha_shop_seller ON gacha_shop (seller, state)`,
+  `CREATE INDEX IF NOT EXISTS gacha_cards_sid ON gacha_cards (sid, n)`,
+  `ALTER TABLE gacha_users ADD COLUMN mkt TEXT NOT NULL DEFAULT '{}'`
+];
+const STEPS = [V1, V2, V3, V4, V5, V6];
 let ready = false;
 const schemaVersion = async (db) => { try { const r = await db.prepare("SELECT v FROM meta WHERE k = 'schema'").first(); return r ? Number(r.v) || 0 : 0; } catch (e) { return 0; } };
 export async function ensureSchema(db) {

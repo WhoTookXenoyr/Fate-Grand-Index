@@ -241,6 +241,10 @@ html.pk-staged #toast { z-index: 90; }
 .pk-stage { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; overflow: auto; color: #f4efe6;
   background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--pc, #3c6fd6) 26%, #0d1024) 0%, #06070f 70%); }
 .pk-stage::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(1px 1px at 12% 22%, #fff8, transparent), radial-gradient(1px 1px at 72% 18%, #fff6, transparent), radial-gradient(1.5px 1.5px at 38% 74%, #fff5, transparent), radial-gradient(1px 1px at 88% 66%, #fff7, transparent), radial-gradient(1px 1px at 22% 88%, #fff5, transparent); }
+/* (by hand: no text selection or picture drag on the stage; the pack and a card's corner take the touch, not the scroll) */
+.pk-stage { -webkit-user-select: none; user-select: none; }
+.pk-stage img { -webkit-user-drag: none; }
+.pk-sealed { touch-action: none; }
 .pk-stage-in { position: relative; width: min(1100px, 100%); padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .pk-stage-in.pack { min-height: 100vh; justify-content: center; }
 .pk-sealed { position: relative; width: clamp(160px, 34vw, 240px); padding: 0; border: 0; background: none; cursor: pointer; animation: pkFloat 3.2s ease-in-out infinite; }
@@ -252,12 +256,79 @@ html.pk-staged #toast { z-index: 90; }
 .pk-sealed .pk-box-n { font-size: clamp(14px, 2.4vw, 19px); }
 .pk-sealed .pk-box-k { top: 20%; font-size: 13px; }
 .pk-sealed .pk-box-foil { animation: pkFoil 2.6s ease-in-out infinite; }
-.pk-flap { position: absolute; left: 0; right: 0; top: 0; height: 15%; z-index: 5; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.08)); border-bottom: 2px dashed rgba(255,255,255,.55); transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .45s; }
+/* the strip to tear: 12 pieces; a piece lifts as the tear passes it (--tp, 0 to 1, from the side the drag began) */
+.pk-seal-w { position: relative; display: grid; justify-items: center; }
+.pk-strip { position: absolute; left: 0; right: 0; top: 0; height: 15%; z-index: 5; display: flex; }
+.pk-strip i { flex: 1; --k: var(--j); background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.08)); border-bottom: 2px dashed rgba(255,255,255,.55);
+  transform-origin: 50% 100%; --l: clamp(0, var(--tp, 0) * 12 - var(--k), 1);
+  transform: translateY(calc(var(--l) * -55%)) rotate(calc(var(--l) * -9deg)); opacity: calc(1 - var(--l) * .35); transition: transform .3s cubic-bezier(.3,.7,.2,1), opacity .3s; }
+.pk-strip[data-dir="l"] i { --k: var(--jr); transform: translateY(calc(var(--l) * -55%)) rotate(calc(var(--l) * 9deg)); }
+.pk-sealed.ripping .pk-strip i { transition: none; }
+/* (the tear's front: a spark that rides along it) */
+.pk-rip { position: absolute; left: 0; right: 0; top: 15%; z-index: 6; height: 0; pointer-events: none; opacity: 0; transform: translateX(calc(var(--tp, 0) * 100%)); }
+.pk-strip[data-dir="l"] ~ .pk-rip { transform: translateX(calc((1 - var(--tp, 0)) * 100%)); }
+.pk-rip i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, rgba(255,240,200,.6) 45%, transparent 70%); }
+.pk-sealed.ripping .pk-rip { opacity: 1; }
+.pk-sealed.ripping { animation-play-state: paused; }
 .pk-sealed:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
 .pk-sealed[aria-busy="true"] { cursor: progress; }
 .pk-hint { margin: 0; opacity: .78; font-weight: 600; }
 .pk-stage-in.pack.torn .pk-sealed { animation: none; transform: translateY(18px) scale(.92); opacity: 0; transition: transform .5s ease-in, opacity .5s ease-in .1s; }
-.pk-stage-in.pack.torn .pk-flap { transform: translate(14%, -160%) rotate(-14deg); opacity: 0; }
+/* (the strip comes away whole) */
+.pk-stage-in.pack.ripped .pk-strip i { --l: 1; transform: translate(calc(40% + var(--j) * 4%), -260%) rotate(-16deg); opacity: 0; transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .45s .05s; }
+.pk-stage-in.pack.ripped .pk-rip { opacity: 0; }
+
+/* ---------- fake-outs: only when something big is inside ---------- */
+.pk-fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.pk-fx > * { position: absolute; opacity: 0; }
+.pk-crack { inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pk-crack path { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0; filter: drop-shadow(0 0 3px var(--tc, #fff)); }
+.pk-leak { inset: -10%; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--tc, #fff) 85%, #fff) 0%, color-mix(in srgb, var(--tc, #fff) 50%, transparent) 30%, transparent 62%); }
+.pk-heat { inset: 0; background: linear-gradient(0deg, rgba(255,150,40,1) 0%, rgba(255,80,0,.75) 28%, rgba(160,30,0,.4) 58%, transparent 88%); }
+.pk-heat::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 34px 8px rgba(255,130,30,.95), inset 0 -40px 50px -10px rgba(255,210,120,.8); }
+.pk-gl { left: -6%; right: -6%; height: 9%; background: linear-gradient(90deg, rgba(255,0,90,.75), rgba(0,240,255,.75)); }
+.pk-gl.a { top: 22%; } .pk-gl.b { top: 51%; height: 5%; } .pk-gl.c { top: 73%; height: 12%; }
+.pk-rb { inset: 0; background: linear-gradient(120deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff, #ff6b6b); }
+.pk-embers { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; pointer-events: none; }
+.pk-embers i { position: absolute; bottom: 4%; left: calc(8% + var(--e) * 9%); width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle, #fff3c4 0 30%, #ff9a2e 55%, transparent 72%); opacity: 0; }
+/* crack: it shakes, splits in stages, light pours through */
+.fake-crack .pk-sealed { animation: pkShake .5s cubic-bezier(.36,.07,.19,.97) 2 both; }
+.fake-crack .pk-crack, .fake-crack .pk-leak { opacity: 1; }
+.fake-crack .pk-crack path { animation: pkCrackIn .12s ease-out both; animation-delay: calc(var(--d) * 220ms + 120ms); }
+.fake-crack .pk-leak { opacity: 0; animation: pkLeak 1.2s ease-in .5s both; }
+/* fire: it heats from the bottom, embers rise, it shudders */
+.fake-fire .pk-sealed { animation: pkShake .7s cubic-bezier(.36,.07,.19,.97) 2 both; }
+.fake-fire .pk-heat { animation: pkLeak .55s ease-out both; }
+.fake-fire .pk-embers i { animation: pkEmber 1.1s ease-out both; animation-delay: calc(var(--e) * 90ms); }
+.fake-fire .pk-leak { animation: pkLeak .8s ease-in .6s both; }
+/* glitch: it stutters sideways, colour bands tear across it, then it shows its colours */
+.fake-glitch .pk-sealed { animation: pkGlitch .9s steps(1) both; }
+.fake-glitch .pk-gl { animation: pkBand .9s steps(1) both; }
+.fake-glitch .pk-gl.b { animation-delay: .12s; } .fake-glitch .pk-gl.c { animation-delay: .25s; }
+.fake-glitch .pk-rb { animation: pkLeak .7s ease-in 1s both; }
+.pk-godtag { position: absolute; top: -18px; left: 50%; z-index: 7; padding: 4px 14px; border-radius: 999px; background: linear-gradient(90deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); color: #14141f; font: 800 14px/1.3 var(--f-body); opacity: 0; transform: translate(-50%, 8px) scale(.9); }
+.fake-glitch .pk-godtag { opacity: 1; transform: translate(-50%, 0) scale(1); transition: transform .4s cubic-bezier(.2,1.4,.4,1) 1.1s, opacity .3s 1.1s; }
+.pk-godline { background: linear-gradient(90deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes pkShake { 0%, 100% { transform: translate(0, 0) rotate(0); } 15% { transform: translate(-4px, 1px) rotate(-1.5deg); } 30% { transform: translate(5px, -1px) rotate(1.8deg); } 45% { transform: translate(-6px, 2px) rotate(-2deg); } 60% { transform: translate(5px, 0) rotate(1.5deg); } 75% { transform: translate(-3px, -1px) rotate(-1deg); } 90% { transform: translate(2px, 1px) rotate(.5deg); } }
+@keyframes pkCrackIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pkLeak { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pkEmber { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--e) - 4.5) * 4px), -260px) scale(.3); } }
+@keyframes pkGlitch { 0% { transform: translate(0); } 10% { transform: translate(-9px, 2px) skewX(-6deg); } 20% { transform: translate(7px, -1px); } 32% { transform: translate(-3px, 0) skewX(8deg); } 44% { transform: translate(10px, 1px); } 56% { transform: translate(0); } 64% { transform: translate(-12px, -2px) skewX(-10deg); } 76% { transform: translate(4px, 0); } 88% { transform: translate(-2px, 1px); } 100% { transform: translate(0); } }
+@keyframes pkBand { 0% { opacity: 0; transform: translateX(0); } 12% { opacity: .9; transform: translateX(-8%); } 25% { opacity: 0; } 38% { opacity: .8; transform: translateX(10%); } 50% { opacity: 0; } 66% { opacity: .9; transform: translateX(-4%); } 80%, 100% { opacity: 0; transform: translateX(0); } }
+
+/* ---------- peeking: a face-down card's corner drags back (--s, 0 to 1) to show its tier's colour ---------- */
+.pk-peel { position: absolute; right: 0; bottom: 0; width: 50%; aspect-ratio: 1; overflow: hidden; touch-action: none; cursor: grab; border-bottom-right-radius: calc(var(--cw) * .06); }
+.pk-peel i { position: absolute; inset: 0; transform-origin: 100% 100%; transform: scale(max(var(--s, 0), var(--hint, 0))); }
+.pk-flip:not(.peeling) .pk-peel i { transition: transform .28s cubic-bezier(.3,.7,.2,1); }
+.pk-flip:not(.on):hover { --hint: .14; }
+.pk-peel .u { clip-path: polygon(100% 0, 100% 100%, 0 100%); background: linear-gradient(135deg, rgba(0,0,0,.5), transparent 38%), linear-gradient(315deg, color-mix(in srgb, var(--tc, #9aa4b1) 70%, #fff), var(--tc, #9aa4b1)); }
+.pk-peel[data-rb] .u { background: linear-gradient(135deg, rgba(0,0,0,.45), transparent 38%), linear-gradient(315deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); }
+.pk-flip.is-hi .pk-peel .u, .pk-flip.is-top .pk-peel .u { background: linear-gradient(135deg, rgba(0,0,0,.45), transparent 38%), repeating-linear-gradient(118deg, transparent 0 5px, rgba(255,255,255,.45) 6px 8px, transparent 9px 15px), linear-gradient(315deg, #ffffff, color-mix(in srgb, var(--tc, #f2c14e) 60%, #b5f2ff), var(--tc, #f2c14e), color-mix(in srgb, var(--tc, #f2c14e) 50%, #ff9de2)); }
+.pk-peel .f { clip-path: polygon(0 0, 100% 0, 0 100%); background: linear-gradient(315deg, #aab5e6 0%, #56619f 42%, #1c2456 100%); }
+.pk-flip.peeling { cursor: grabbing; }
+/* (face down, the face can't take the pointer: the back and its corner do) */
+.pk-flip:not(.on) > .pk-face { pointer-events: none; }
+.pk-flip:not(.on) { cursor: pointer; }
 .pk-stage-in.pack.torn .pk-hint { opacity: 0; transition: opacity .2s; }
 @keyframes pkFloat { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
 @keyframes pkFoil { 0% { transform: translateX(-30%); } 100% { transform: translateX(30%); } }
@@ -280,8 +351,8 @@ html.pk-staged #toast { z-index: 90; }
 .pk-flip:focus-visible { outline: 3px solid #fff; outline-offset: 5px; border-radius: 10px; }
 /* the back: midnight with a gold sigil */
 .pk-back { aspect-ratio: 5 / 7; border-radius: calc(var(--cw) * .06); background: radial-gradient(circle at 50% 46%, #2a3c8a 0%, #121a44 55%, #0a0f2a 100%); box-shadow: inset 0 0 0 calc(var(--cw) * .03) #c9a64e, inset 0 0 0 calc(var(--cw) * .045) #0a0f2a, inset 0 0 0 calc(var(--cw) * .052) #8f7330, 0 18px 30px -18px rgba(0,0,0,.8); position: relative; }
-.pk-back i { position: absolute; left: 50%; top: 46%; width: 44%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid #d8b75e; box-shadow: 0 0 0 6px rgba(216,183,94,.18), inset 0 0 0 7px rgba(216,183,94,.25); }
-.pk-back i::after { content: ""; position: absolute; inset: 32%; border-radius: 50%; background: #d8b75e; box-shadow: 0 0 14px #f5d98a; }
+.pk-back > i { position: absolute; left: 50%; top: 46%; width: 44%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid #d8b75e; box-shadow: 0 0 0 6px rgba(216,183,94,.18), inset 0 0 0 7px rgba(216,183,94,.25); }
+.pk-back > i::after { content: ""; position: absolute; inset: 32%; border-radius: 50%; background: #d8b75e; box-shadow: 0 0 14px #f5d98a; }
 .pk-flip:not(.on):hover > .pk-back { transform: translateY(-6px); }
 .pk-flip.is-hi:not(.on) > .pk-back, .pk-flip.is-top:not(.on) > .pk-back { box-shadow: inset 0 0 0 calc(var(--cw) * .03) #c9a64e, inset 0 0 0 calc(var(--cw) * .045) #0a0f2a, inset 0 0 0 calc(var(--cw) * .052) #8f7330, 0 18px 30px -18px rgba(0,0,0,.8); }
 /* the top tier's moment */
@@ -311,8 +382,8 @@ html.pk-staged #toast { z-index: 90; }
 html .pk-stage .btn.primary { /* (html: past the New look's gradient) */ background: #f4efe6; color: #141420; border-color: #f4efe6; }
 .pk-stage .pk-cap { color: #f4efe6; }
 @media (prefers-reduced-motion: reduce) {
-  .pk-sealed, .pk-sealed .pk-box-foil, .pk-row > li, .pk-burst, .pk-burst i, .pk-stage-in.bursting::before { animation: none !important; }
-  .pk-flip > .pk-back, .pk-flip > .pk-face, .pk-flap, .pk-stage-in.pack.torn .pk-sealed { transition: none !important; }
+  .pk-sealed, .pk-sealed .pk-box-foil, .pk-row > li, .pk-burst, .pk-burst i, .pk-stage-in.bursting::before, .pk-fx *, .pk-embers i { animation: none !important; }
+  .pk-flip > .pk-back, .pk-flip > .pk-face, .pk-strip i, .pk-stage-in.pack.torn .pk-sealed, .pk-peel i { transition: none !important; }
 }
 
 /* ---------- Rewards: milestones of different cards, and class sets ---------- */
@@ -409,3 +480,38 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
   .pk-cv-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .pk-cv-card.ease { transition: none; } }
+
+/* ---------- Market: the stock, selling, everyone's shops ---------- */
+.pk-msub { margin: 0 0 16px; }
+.pk-mk-top { margin: 0 0 14px; color: var(--muted); max-width: 72ch; }
+.pk-mk-top b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.pk-mk-stock { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.pk-mk-c { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.pk-mk-c .pk-card { --cw: 132px; }
+.pk-mk-art { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
+.pk-mk-art:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pk-mk-c.bought .pk-mk-art { opacity: .55; }
+.pk-mk-p { margin: 0; font-variant-numeric: tabular-nums; }
+.pk-mk-p b { font-size: 1.1em; }
+.pk-mk-h { margin: 0; color: var(--muted); font-size: 12.5px; }
+.pk-tr { margin-left: 4px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pk-tr.up { color: #c8354b; } .pk-tr.dn { color: #2e8b57; }
+.pk-mk-sell, .pk-shop { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 900px; }
+.pk-mk-sell > li, .pk-shop-l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.pk-mk-n { display: grid; flex: 1 1 200px; min-width: 0; line-height: 1.3; }
+.pk-mk-n small { color: var(--muted); }
+.pk-mk-n .pk-dot { margin-right: 4px; }
+.pk-shop-p { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.pk-shop-l.sold, .pk-shop-l.cancelled { opacity: .7; }
+.pk-shop-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; }
+.pk-shop-top p { margin: 0; flex: 1 1 260px; }
+.pk-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pk-link:hover b { text-decoration: underline; }
+/* (putting a card in your shop, on its page) */
+.pk-cv-shop fieldset { margin: 18px 0 0; padding: 14px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; display: grid; gap: 10px; }
+.pk-cv-shop legend { padding: 0 6px; font-weight: 700; }
+.pk-cv-shop label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pk-cv-shop input[type="number"] { width: 110px; }
+.pk-cv-shop input:not([type="radio"]) { padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); color: #eef1f7; font: inherit; }
+.pk-cv-shop .muted { color: rgba(238,241,247,.6); margin: 0; font-size: 13px; }
+@media (max-width: 520px) { .pk-mk-stock { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pk-mk-c .pk-card { --cw: 120px; } }

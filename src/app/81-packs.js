@@ -786,8 +786,9 @@ function pkShopsHTML() {
   const c = PK.cfg, dn = esc(c.dust.name);
   if (!c.shop || !c.shop.on) return `<p class="muted">The shops are closed.</p>`;
   if (!PK.shop) { pkMarketLoad(); return `<p class="muted">Looking through the shops…</p>`; }
-  const me = API.user ? API.user.id : "", h = pkHave();
-  const row = (l) => { const [lid, id, price, want, name, seller, created] = l, x = pkInfo(id), t = pkTierBy(pkTierOfNo(id)), mine = seller === me;
+  const h = pkHave();
+  // (the server says whether a listing is yours, not whose account it is)
+  const row = (l) => { const [lid, id, price, want, name, yours, created] = l, x = pkInfo(id), t = pkTierBy(pkTierOfNo(id)), mine = yours === true;
     const can = mine ? false : want ? (h.get(want) || 0) > 0 : PK.me.dust >= price;
     return `<li class="pk-shop-l"${pkTierAttr(t)} style="${pkTierStyle(t)}">${pkThumb(id)}<span class="pk-mk-n"><button type="button" class="pk-link" data-action="pk-card" data-no="${id}"><b>${esc(x.n)}</b></button><small><i class="pk-dot"></i>${esc((t || {}).name || "")} · ${mine ? "your shop" : "from <b>" + esc(name) + "</b>"} · ${frAgo(created)}</small></span>
       <span class="pk-shop-p">${want ? `for ${pkThumb(want)} <small>${esc(pkInfo(want).n)}</small>` : `<b>${pkNum(price)}</b> ${dn}`}</span>
@@ -810,7 +811,7 @@ function pkShopFormHTML(id) {
     <fieldset><legend>Put it in your shop</legend>
       <label><input type="radio" name="pk-sh-k" value="price"${f.want ? "" : " checked"} data-pk-in="shk"> For <input type="number" min="1" max="1000000" data-pk-in="shp" value="${f.price || suggest}" aria-label="Price in ${dn}"> ${dn}</label>
       <label><input type="radio" name="pk-sh-k" value="want"${f.want ? " checked" : ""} data-pk-in="shk"> For a card: <input data-pk-in="shw" value="${esc(f.wantQ || "")}" placeholder="a servant's number, or ce48" aria-label="The card you want for it"></label>
-      <p class="muted">It leaves your album while it's up, and comes back if you take it back.</p>
+      <p class="muted">Everyone who opens the shops sees it, with your name. It leaves your album while it's up, and comes back if you take it back.</p>
       <div class="pk-cv-acts"><button type="button" class="btn primary" data-action="pk-sh-put" data-no="${id}">Put it up</button><button type="button" class="btn ghost" data-action="pk-sh-x">Not now</button></div></fieldset></form>`;
 }
 

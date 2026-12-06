@@ -120,6 +120,13 @@ const A2 = 2; // Altria: crafting 800
 const P = (row, players, t) => g.priceOf(cfg, A2, row, players, t);
 out.price = {none: P(null, 10, T0), nobody: P({heat: 0, at: T0, owners: 0}, 10, T0), all: P({heat: 0, at: T0, owners: 10}, 10, T0), hot: P({heat: 10, at: T0, owners: 5}, 10, T0),
   cooled: P({heat: 10, at: T0 - 2 * 86400000, owners: 5}, 10, T0), cold: P({heat: -50, at: T0, owners: 5}, 10, T0), sell: g.sellOf(cfg, 800), cfg: cfg.market, shop: cfg.shop};
+// CPU (Workers Free: 10 ms a request): an owner's longest lists, 12 pack types, a god pack
+const W = C(g.DEFAULT_CFG), allSv = Array.from({length: 600}, (_, i) => i + 1), allCe = Array.from({length: 600}, (_, i) => i + 1);
+W.packs = Array.from({length: 12}, (_, i) => Object.assign(C(g.DEFAULT_CFG.packs[0]), {id: "p" + i, name: "Pack " + i, only: allSv, onlyCe: allCe, ce: 30, feat: {cards: [2, 8, 11, 12, 37, 60, 70, 76, 84, 85, 91, g.CE + 48], share: 50}}));
+W.god = {odds: 1000, rates: {t4: 1, t5: 1}, only: allSv, onlyCe: allCe};
+const ms = (f) => { const t = []; for (let i = 0; i < 7; i++) { const a = process.hrtime.bigint(); f(); t.push(Number(process.hrtime.bigint() - a) / 1e6); } t.sort((a, b) => a - b); return Math.round(t[3] * 100) / 100; };
+const wc = g.cfgClean(C(W));
+out.cpu = {clean: ms(() => g.cfgClean(C(W))), draw10: ms(() => g.drawPacks(wc, wc.packs[5], 10, 0)), odds: ms(() => g.odds(wc))};
 // score
 out.pts = [g.cardScore(cfg, 2, 1), g.cardScore(cfg, 2, 3), g.cardScore(cfg, 2, 5), g.cardScore(cfg, 2, 9), g.cardScore(cfg, g.CE + 34, 4), g.cardScore(cfg, 2, 0), cfg.points];
 // NP levels
@@ -220,6 +227,8 @@ if o:
     check(f"and sold a lot, less, down to ×0.6 ({pr['cold']})", abs(pr["cold"] - round(base * 0.6 * d)) <= 2)
     check(f"the market pays 40% of its price, so selling back always loses ({pr['sell']})", pr["sell"] == 320)
     check(f"the market's and shops' settings ({pr['cfg']}, {pr['shop']})", pr["cfg"] == {"on": True, "stock": 8, "hours": 6, "sell": 40, "swing": 15, "cap": 20} and pr["shop"] == {"on": True, "fee": 5, "max": 10})
+    cpu = o["cpu"]
+    check(f"CPU with an owner's longest lists (12 pack types, 600-card lists, a god pack): checking it, 10 packs, the chances, well inside Workers' 10 ms once cached ({cpu} ms, median of 7)", cpu["draw10"] < 8 and cpu["odds"] < 8 and cpu["clean"] < 60)
     check(f"score: Altria 40 at NP1, 60 at NP3, 80 at NP5 and past it; a 5★ Craft Essence (Epic, 15) 3.75; none for none ({o['pts']})",
           o["pts"][:6] == [40, 60, 80, 80, 3.75, 0] and o["pts"][6] == {"t1": 1, "t2": 2, "t3": 5, "t4": 15, "t5": 40})
     check(f"NP levels: a servant's first 5 copies stay, a Craft Essence's first; NP is 1 to 5 ({o['keep']})", o["keep"] == [5, 1, 5, 1])

@@ -10,6 +10,8 @@ Cloudflare (tests/api/hosted.py) with DOC_QUOTA_MB=1.
   the feed) at most READS_PER_HOUR rows an hour per account, or per address without an account (300 for this test, on
   a second server), a pull that finds nothing new not counted; the same news told to friends once a day, and an
   account keeping its newest 200.
+- 0.69.0 (the daily security log, 6 Dec): the Packs' routes that change something read the player's album, and those
+  reads count too, so a showcase changed over and over is held back within the hour.
 
     python3 tests/api/test_hosted_limits.py
 """
@@ -146,6 +148,14 @@ def reads(base, state):
             n = con.execute("SELECT COUNT(*) FROM activity WHERE user_id = ?", (tid,)).fetchone()[0]; con.close(); break
         except sqlite3.Error: continue
     check(f"an account keeps its newest 200 ({n} after 212)", n == 200)
+
+    P = account(base, "Packer")
+    s, r, _ = P.post("/api/gacha/open", {"pack": "std", "n": 5})
+    ids = [c[0] for c in r.get("me", {}).get("cards", [])][:1]
+    codes = [P.post("/api/gacha/show", {"cards": ids})[0] for _ in range(30)]
+    check(f"Packs: a showcase changed over and over reads the album each time, and that counts: held back within the hour ({s}, {codes})", s == 200 and codes[0] == 200 and 429 in codes and codes.index(429) > 3)
+    s, r, _ = P.post("/api/gacha/show", {"cards": ids})
+    check(f"in reading's words ({s}, {r.get('message', '')[:50]!r})", s == 429 and "reading" in r.get("message", ""))
 
 if __name__ == "__main__":
     with hosted.server(seeded=False, bindings={"DOC_QUOTA_MB": "1"}) as (base, mport): run(base)

@@ -166,9 +166,10 @@ function traitPanelHTML() {
 const CHANGES = [
   {v: "0.69.0-beta", d: "5 Dec 2026", t: "Packs", i: [
     "<b>Packs</b> (on the hosted site, with an account): open packs of servants and Craft Essences and fill an album. A pack comes every 4 hours and they stack up to 8 while you're away, plus 2 more each day and the odd gift. New Masters start with 5.",
-    "Opening one is a little ceremony: tear the pack, then turn the cards over one at a time (or all at once). An Epic or Legendary card dims the room with light pouring from behind it, and a Legendary rises to the front. With reduced motion on, they just appear.",
+    "Opening one is a little ceremony: drag across the top of the pack to tear it open (or just tap it), then turn the cards over one at a time (or all at once). Drag a face-down card's corner back to peek at its colour first. A pack with an Epic inside may crack before it opens, and one with a Legendary may catch fire. An Epic or Legendary card dims the room with light pouring from behind it, and a Legendary rises to the front. With reduced motion on, they just appear.",
     "Every card has a tier, Common to Legendary, with its chances shown on the pack. The last card of a servant pack is Rare or better, and after 29 packs without a Legendary the 30th has one.",
-    "<b>Banners:</b> some packs feature a few cards, with their own chances on the pack and a countdown to when the banner opens or ends.",
+    "<b>Banners:</b> some packs feature a few cards, with their own chances on the pack and a countdown to when the banner opens or ends. Now and then a pack might turn out to be something much rarer.",
+    "<b>Market:</b> the market sells a few cards at a time (new stock every few hours) and buys your spares, at prices that move with what players buy and sell and how many have the card. <b>Shops</b> are everyone's: put a card up for Fragments or for a card you want, and buy from anyone's.",
     "<b>Rewards:</b> three daily missions (open 3 packs, turn up an Epic or better, add a new card) for a pack each. Finish every servant of a class in a tier (all the Legendary Sabers, say), or reach so many different cards, and take the packs it brings. Taking today's packs 7 days in a row brings 3 more.",
     "<b>Sound</b>, if you want it: soft sounds for tearing, turning and the big pulls. It's off until you turn it on.",
     "A dot on the Packs tab says something's waiting: today's packs, a full timer, a reward, a mission or a gift. It goes once you look.",

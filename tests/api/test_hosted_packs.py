@@ -560,6 +560,11 @@ def ui_part(base):
         check(f"the owner's banner settings: featured servants and its dates ({ob})", ob["v"] == "2" and ob["from"])
         if SHOTS:
             pg.locator(f'#packs [data-pk-in="pfs-{ob["i"]}"]').scroll_into_view_if_needed(); pg.screenshot(path=f"{SHOTS}/packs-owner-banner.png")
+        pg.click('#packs [data-action="pk-o-view"][data-v="rules"]'); pg.wait_for_timeout(400)
+        pg.fill('#packs [data-pk-in="mks"]', "10"); pg.fill('#packs [data-pk-in="shf"]', "8"); pg.wait_for_timeout(100)
+        pg.click('#packs [data-action="pk-o-save"]'); pg.wait_for_timeout(1500)
+        c3 = pg.evaluate("window.__fgiPacks.state().cfg")
+        check(f"the owner's market and shop settings: 10 in stock, 8% kept back ({c3['market']}, {c3['shop']})", c3["market"]["stock"] == 10 and c3["shop"]["fee"] == 8)
         pg.click('#packs [data-action="pk-o-view"][data-v="rewards"]'); pg.wait_for_timeout(400)
         pg.click('#packs [data-action="pk-o-madd"]'); pg.wait_for_timeout(200)
         pg.fill('#packs [data-pk-in="skd"]', "5"); pg.wait_for_timeout(100)

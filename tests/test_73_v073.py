@@ -28,6 +28,9 @@ out.packRates = cep(g.cfgClean(pr)).kinds[0].card;
 // drawing: 3,000 CE packs, no Legendary CE ever (its CE rate is 0); the pity still comes from servants' tiers
 let got = new Set(); for (let i = 0; i < 3000; i++) for (const x of g.draw(c, c.packs[1], 1, 0).cards) got.add(x.t);
 out.drawn = [...got].sort();
+// (Noyr: the market's stock up to 128 cards, from 24)
+const big = g.cfgClean(Object.assign(JSON.parse(JSON.stringify(D)), {market: Object.assign({}, D.market, {stock: 500})}));
+out.stockMax = big.market.stock; out.stock128 = g.stockOf(g.cfgClean(Object.assign(JSON.parse(JSON.stringify(D)), {market: Object.assign({}, D.market, {stock: 128})})), 1796600000000).ids.length;
 console.log(JSON.stringify(out));
 """
 tmp = tempfile.mkdtemp(prefix="fgi-cerate-")
@@ -55,8 +58,11 @@ if o:
     check(f"a pack type's own rates come before the CE rates ({o['packRates']})", o["packRates"] == {"t1": 25, "t2": 25, "t3": 25, "t4": 25})
     check(f"drawing 3,000 CE packs: only the tiers with a CE rate ({o['drawn']})", o["drawn"] == ["t1", "t3", "t4"])
 
+    check(f"the market holds up to 128 cards ({o['stockMax']}), and a stock of 128 fills ({o['stock128']})", o["stockMax"] == 128 and o["stock128"] == 128)
+
 pk = open(os.path.join(ROOT, "src", "app", "81-packs.js"), encoding="utf-8").read()
 check("Owner → Tiers and chances: a CE rate and CE chance column", "<th>CE rate</th><th>CE chance</th>" in pk and 'data-pk-in="tcr-${i}"' in pk)
+check("Owner → the market: up to 128 cards in stock", 'max="128" data-pk-in="mks"' in pk)
 check("an empty CE rate is saved as none (the same as servants)", 'd.tiers[m[2]].ceRate = v.trim() === "" ? null' in pk)
 
 print(f"\n{len(fails)} failed" if fails else "\nall passed")

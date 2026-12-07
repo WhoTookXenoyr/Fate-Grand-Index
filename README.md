@@ -266,6 +266,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Noyr (7 Dec 2026):** "Can't we do a separate tier chance to apply it on every CE in 'Tiers & chances'?"
 - **Server** (`server/gacha.js`): a tier has `ceRate` beside `rate` (`null`: the same as `rate`, so a config saved before draws as it did). `tierRate(t, ce)` picks one; `weights()` takes the kind (servant or Craft Essence), so the CE pack, the CE slot of servant packs, a pack's last card, the chances shown (`odds`) and the pity check all use it. A pack type's own rates still come before both.
 - **Owner → Tiers and chances:** a CE rate (empty: the same as servants; the box shows the servants' rate greyed) and the CE chance it gives, beside Rate and Chance.
+- **The market** holds up to 128 cards in stock (was 24; Noyr). A market page recounts owners for at most 40 cards a load, as before, so a bigger stock costs no more per request.
 - Tests: `tests/test_73_v073.py` (Node: the config, the chances, drawing; the owner page's wiring).
 
 ## 0.72.0-beta: bots for the Packs (7 Dec 2026)

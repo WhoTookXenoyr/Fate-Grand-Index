@@ -31608,7 +31608,7 @@ function pkOwnRulesHTML(d) {
       <label>New players see cards as <select data-pk-in="look"><option value="frame"${d.look === "frame" ? " selected" : ""}>Saint Graph</option><option value="tcg"${d.look === "tcg" ? " selected" : ""}>Trading card</option></select> (each player can switch)</label></fieldset>
     <fieldset><legend>The market</legend>
       <label><input type="checkbox" data-pk-in="mko"${d.market.on ? " checked" : ""}> Open</label>
-      <label><input type="number" min="0" max="24" data-pk-in="mks" value="${d.market.stock}"> cards in stock, new every <input type="number" min="1" max="72" data-pk-in="mkh" value="${d.market.hours}"> hours</label>
+      <label><input type="number" min="0" max="128" data-pk-in="mks" value="${d.market.stock}"> cards in stock, new every <input type="number" min="1" max="72" data-pk-in="mkh" value="${d.market.hours}"> hours</label>
       <label>It pays <input type="number" min="1" max="90" data-pk-in="mkp" value="${d.market.sell}">% of its price for a card, up to <input type="number" min="0" max="500" data-pk-in="mkc" value="${d.market.cap}"> cards a player a day</label>
       <label>Prices drift up to <input type="number" min="0" max="50" data-pk-in="mkw" value="${d.market.swing}">% from day to day</label>
       <p class="muted">A card's price is its crafting cost, more when few players have it and when it's been bought lately, less when it's been sold.</p></fieldset>

@@ -215,7 +215,7 @@ export function cfgClean(raw) {
   c.points = {}; for (const x of c.tiers) c.points[x.id] = int(pt[x.id], 0, 100000, 0);
   c.fake = int(raw.fake, 0, 100, 100);
   const mk = raw.market || DEFAULT_CFG.market, sh = raw.shop || DEFAULT_CFG.shop;
-  c.market = {on: mk.on !== false, stock: int(mk.stock, 0, 24, 8), hours: int(mk.hours, 1, 72, 6), sell: int(mk.sell, 1, 90, 40), swing: int(mk.swing, 0, 50, 15), cap: int(mk.cap, 0, 500, 20)};
+  c.market = {on: mk.on !== false, stock: int(mk.stock, 0, 128, 8), hours: int(mk.hours, 1, 72, 6), sell: int(mk.sell, 1, 90, 40), swing: int(mk.swing, 0, 50, 15), cap: int(mk.cap, 0, 500, 20)};
   c.shop = {on: sh.on !== false, fee: int(sh.fee, 0, 50, 5), max: int(sh.max, 1, 50, 10)};
   const bt = raw.bots || DEFAULT_CFG.bots, seen = new Set();
   c.bots = {on: bt.on !== false, pace: int(bt.pace, 10, 1440, 30), tag: ["auto", "on", "off"].includes(bt.tag) ? bt.tag : "auto",

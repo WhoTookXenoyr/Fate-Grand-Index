@@ -5,6 +5,7 @@
    friends, as is their picture; activity only when feed is on. */
 import {fail, json, now, body, clean, cleanName, okName, nameKey, randomToken} from "./util.js";
 import {needUser, sessionUser, me, throttle, reader, reading, readRows} from "./auth.js";
+import {getCfg, botsOn, botTag} from "./gacha.js";
 
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
 async function friendState(env, me, other) {
@@ -181,10 +182,14 @@ export async function friendSupports(ctx) {
 export async function feed(ctx) {
   const env = ctx.env, u = await needUser(ctx);
   await reading(ctx, u.id);
-  const rows = (await env.DB.prepare(`SELECT a.id AS aid, a.at, a.kind, a.data, x.id, x.name FROM activity a JOIN users x ON x.id = a.user_id
+  // (0.72.0: and the Packs' bots' big pulls, for everyone; marked as bots only with their tag on)
+  const cfg = await getCfg(env), bots = botsOn(cfg), tag = bots.length && (await botTag(env, cfg, now())), bn = new Map(bots.map((b) => [b.id, b.name]));
+  const rows = (await env.DB.prepare(`SELECT * FROM (SELECT a.id AS aid, a.at, a.kind, a.data, x.id, x.name FROM activity a JOIN users x ON x.id = a.user_id
      JOIN friends f ON f.state = 'accepted' AND ((f.a = ?1 AND f.b = a.user_id) OR (f.b = ?1 AND f.a = a.user_id))
-     WHERE x.feed = 1 AND a.at > ?2 ORDER BY a.at DESC, a.id DESC LIMIT 60`).bind(u.id, now() - 30 * 86400000).all()).results || [];
+     WHERE x.feed = 1 AND a.at > ?2
+     UNION ALL SELECT a.id AS aid, a.at, a.kind, a.data, a.user_id AS id, '' AS name FROM activity a WHERE a.user_id IN (SELECT value FROM json_each(?3)) AND a.at > ?2)
+     ORDER BY at DESC, aid DESC LIMIT 60`).bind(u.id, now() - 30 * 86400000, JSON.stringify([...bn.keys()])).all()).results || [];
   await readRows(ctx, u.id, rows.length);
-  return new Response('{"items":[' + rows.map((r) => '{"id":' + r.aid + ',"at":' + r.at + ',"kind":' + JSON.stringify(r.kind) + ',"user":' + JSON.stringify({id: r.id, name: r.name}) + ',"data":' + (r.data || "null") + "}").join(",") + "]}",
+  return new Response('{"items":[' + rows.map((r) => '{"id":' + r.aid + ',"at":' + r.at + ',"kind":' + JSON.stringify(r.kind) + ',"user":' + JSON.stringify(Object.assign({id: r.id, name: bn.get(r.id) || r.name}, tag && bn.has(r.id) ? {bot: true} : {})) + ',"data":' + (r.data || "null") + "}").join(",") + "]}",
     {headers: {"content-type": "application/json; charset=utf-8", "cache-control": "no-store"}});
 }

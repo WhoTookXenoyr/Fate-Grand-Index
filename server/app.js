@@ -64,9 +64,10 @@ const ROUTES = [
   ["GET", /^gacha\/trades$/, ga.trades],
   ["POST", /^gacha\/trades$/, ga.offer],
   ["POST", /^gacha\/trades\/([a-z0-9]{16})\/(accept|decline|cancel)$/, (c, m) => ga.answer(c, m[1], m[2])],
-  ["GET", /^gacha\/u\/([a-z0-9]{16})$/, (c, m) => ga.album(c, m[1])],
+  ["GET", /^gacha\/u\/([a-z0-9]{16}|bot\d\d)$/, (c, m) => ga.album(c, m[1])],
   ["PUT", /^gacha\/cfg$/, ga.saveCfg],
   ["POST", /^gacha\/reset$/, ga.resetAlbums],
+  ["POST", /^gacha\/bots\/turn$/, ga.botsTurn],
   ["GET", /^gacha\/stats$/, ga.stats]
 ];
 

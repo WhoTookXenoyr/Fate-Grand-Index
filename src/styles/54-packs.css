@@ -227,6 +227,10 @@ img.pk-broken { visibility: hidden; }
 .pk-o-rules legend { font-weight: 700; padding: 0 6px; }
 .pk-o-rules label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pk-o-rules input[type="number"] { width: 90px; }
+/* 0.72.0: bots (Owner → Bots), and their tag on names when it's shown */
+.pk-bot { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 17px; vertical-align: 1px; color: var(--ink); background: color-mix(in srgb, var(--line) 70%, transparent); }
+.pk-o-bt td { vertical-align: top; } .pk-o-bt input:not([type]) { width: 19ch; } .pk-o-bt small { display: block; margin-top: 4px; max-width: 24ch; }
+.pk-o-bt tr.off td:not(:nth-child(4)) { opacity: .55; } .pk-o-bst { font-size: 13px; max-width: 26ch; }
 /* 0.71.0: a whole list at once (Owner → Which card where) */
 .pk-o-list { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
 .pk-o-list summary { cursor: pointer; font-weight: 700; } .pk-o-list[open] summary { margin-bottom: 8px; }

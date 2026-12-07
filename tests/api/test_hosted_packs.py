@@ -106,6 +106,18 @@ def api_part(base, codes):
     check("a cover: a servant's art and a class emblem", r["cfg"]["packs"][2]["cover"] == {"no": 2, "cls": "Saber"})
     s, r, _ = A.post("/api/gacha/claim", {"what": "gift"})
     check(f"the gift, once ({s}, {r.get('got')})", s == 200 and r["got"] == 3 and r["me"]["packs"] == 5 and A.post("/api/gacha/claim", {"what": "gift"})[0] == 409)
+    # (0.73.0: a save from a page that loaded an older config is refused, instead of putting that config back)
+    s, h, _ = O.get("/api/gacha")
+    at0 = h.get("cfgAt")
+    check(f"the owner gets when the config was saved ({at0}); a player doesn't ({A.get('/api/gacha')[1].get('cfgAt')})", isinstance(at0, int) and at0 > 0 and A.get("/api/gacha")[1].get("cfgAt") is None)
+    cur = {k: v for k, v in h["cfg"].items() if k not in ("odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity", "svClass")}
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, daily=4), "base": at0})
+    at1 = r.get("cfgAt")
+    check(f"a save from the config just loaded goes through and says when ({s}, {at1})", s == 200 and r["cfg"]["daily"] == 4 and isinstance(at1, int) and at1 >= at0)
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, daily=1), "base": at0 - 1})
+    check(f"a save from an older page is refused and changes nothing ({s}: {r.get('message')})", s == 409 and r.get("error") == "cfg_changed" and O.get("/api/gacha")[1]["cfg"]["daily"] == 4)
+    s, r, _ = O.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, daily=3), "base": at1})
+    check(f"…and one from the newest goes through ({s})", s == 200 and r["cfg"]["daily"] == 3)
 
     # ---------- pity, duplicates, Fragments, crafting, Craft Essences ----------
     s, r, _ = A.post("/api/gacha/open", {"pack": "std", "n": 2})

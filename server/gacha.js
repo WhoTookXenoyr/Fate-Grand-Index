@@ -138,7 +138,9 @@ export function cfgClean(raw) {
     ids.add(t.id);
     const name = clean(t.name, 24); if (!name) bad("Tier " + (i + 1) + " needs a name.");
     if (!isColor(t.color)) bad(name + ": a colour is #rrggbb, or rainbow.");
-    return {id: t.id, name: name, color: t.color.toLowerCase(), rate: numIn(t.rate, 0, 100000, 0)};
+    // (0.73.0, Noyr: "a separate tier chance to apply it on every CE": ceRate, the tier's rate for Craft Essences;
+    // none (null) is the same as its rate, as before)
+    return {id: t.id, name: name, color: t.color.toLowerCase(), rate: numIn(t.rate, 0, 100000, 0), ceRate: t.ceRate == null || t.ceRate === "" ? null : numIn(t.ceRate, 0, 100000, 0)};
   });
   const tierOk = (v) => v === "x" || ids.has(v), first = c.tiers[0].id;
   const byR = (src, keys, dflt) => Object.fromEntries(keys.map((r) => { const v = src && src[r]; return [r, tierOk(v) ? v : dflt[r] && tierOk(dflt[r]) ? dflt[r] : first]; }));
@@ -213,7 +215,7 @@ export function cfgClean(raw) {
   c.points = {}; for (const x of c.tiers) c.points[x.id] = int(pt[x.id], 0, 100000, 0);
   c.fake = int(raw.fake, 0, 100, 100);
   const mk = raw.market || DEFAULT_CFG.market, sh = raw.shop || DEFAULT_CFG.shop;
-  c.market = {on: mk.on !== false, stock: int(mk.stock, 0, 24, 8), hours: int(mk.hours, 1, 72, 6), sell: int(mk.sell, 1, 90, 40), swing: int(mk.swing, 0, 50, 15), cap: int(mk.cap, 0, 500, 20)};
+  c.market = {on: mk.on !== false, stock: int(mk.stock, 0, 128, 8), hours: int(mk.hours, 1, 72, 6), sell: int(mk.sell, 1, 90, 40), swing: int(mk.swing, 0, 50, 15), cap: int(mk.cap, 0, 500, 20)};
   c.shop = {on: sh.on !== false, fee: int(sh.fee, 0, 50, 5), max: int(sh.max, 1, 50, 10)};
   const bt = raw.bots || DEFAULT_CFG.bots, seen = new Set();
   c.bots = {on: bt.on !== false, pace: int(bt.pace, 10, 1440, 30), tag: ["auto", "on", "off"].includes(bt.tag) ? bt.tag : "auto",
@@ -312,18 +314,21 @@ function featOf(pk, k) {
   if (f.size) for (const [t, list] of k.by) { const x = list.filter((id) => f.has(id)); if (x.length) m.set(t, x); }
   return m;
 }
-// [tier, weight] for the tiers with cards in them (from: only that tier and better; falls back to every tier)
-function weights(cfg, pk, by, from) {
+// a tier's own rate for servants (ce false) or Craft Essences (ce true: its ceRate, when it has one)
+export const tierRate = (t, ce) => (ce && t.ceRate != null ? t.ceRate : t.rate);
+// [tier, weight] for the tiers with cards in them (from: only that tier and better; falls back to every tier); a pack
+// type's own rates come before the tiers' (for both kinds of card)
+function weights(cfg, pk, by, from, ce) {
   const at = from ? cfg.tiers.findIndex((t) => t.id === from) : 0;
-  const w = cfg.tiers.map((t, i) => [t.id, i >= at && by.get(t.id).length ? (pk.rates && pk.rates[t.id] != null ? pk.rates[t.id] : t.rate) : 0]).filter((x) => x[1] > 0);
-  return w.length || !from ? w : weights(cfg, pk, by, "");
+  const w = cfg.tiers.map((t, i) => [t.id, i >= at && by.get(t.id).length ? (pk.rates && pk.rates[t.id] != null ? pk.rates[t.id] : tierRate(t, ce)) : 0]).filter((x) => x[1] > 0);
+  return w.length || !from ? w : weights(cfg, pk, by, "", ce);
 }
 // the kinds of card a pack can give: [{ce, share, by}]
 function kinds(cfg, pk) { return memo(pk, cfg, "kinds", () => kindsMake(cfg, pk)); }
 function kindsMake(cfg, pk) {
   const out = [];
-  if (pk.ce < 100) { const by = poolOf(cfg, pk, false); if (weights(cfg, pk, by, "").length) out.push({ce: false, share: 100 - pk.ce, by: by}); }
-  if (pk.ce > 0) { const by = poolOf(cfg, pk, true); if (weights(cfg, pk, by, "").length) out.push({ce: true, share: pk.ce, by: by}); }
+  if (pk.ce < 100) { const by = poolOf(cfg, pk, false); if (weights(cfg, pk, by, "", false).length) out.push({ce: false, share: 100 - pk.ce, by: by}); }
+  if (pk.ce > 0) { const by = poolOf(cfg, pk, true); if (weights(cfg, pk, by, "", true).length) out.push({ce: true, share: pk.ce, by: by}); }
   return out;
 }
 const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -331,14 +336,14 @@ function pick(w) { const sum = w.reduce((a, x) => a + x[1], 0); let r = rnd() * 
 const ixOf = (cfg, t) => cfg.tiers.findIndex((x) => x.id === t);
 const atLeast = (cfg, t, min) => ixOf(cfg, t) >= ixOf(cfg, min);
 // a kind of card that has the pity tier or better in it
-const hasPity = (cfg, k) => cfg.tiers.some((t) => atLeast(cfg, t.id, cfg.pity.tier) && t.rate > 0 && k.by.get(t.id).length);
+const hasPity = (cfg, k) => cfg.tiers.some((t) => atLeast(cfg, t.id, cfg.pity.tier) && tierRate(t, k.ce) > 0 && k.by.get(t.id).length);
 // n packs: the cards, and the pity count after them
 export function draw(cfg, pk, n, dry) {
   const ks = kinds(cfg, pk), out = [], pityK = cfg.pity.packs > 0 ? (ks.find((k) => !k.ce && hasPity(cfg, k)) || ks.find((k) => hasPity(cfg, k))) : null;
   ks.forEach((k) => (k.feat = featOf(pk, k)));
   // a featured card of the tier drawn comes `share`% of the time; the rest are the tier's other cards
   const one = (k, from) => {
-    const t = pick(weights(cfg, pk, k.by, from)), list = k.by.get(t), fl = k.feat.get(t);
+    const t = pick(weights(cfg, pk, k.by, from, k.ce)), list = k.by.get(t), fl = k.feat.get(t);
     if (!fl) return {no: list[Math.floor(rnd() * list.length)], t: t};
     const rest = list.filter((id) => !fl.includes(id));
     const no = !rest.length || rnd() * 100 < pk.feat.share ? fl[Math.floor(rnd() * fl.length)] : rest[Math.floor(rnd() * rest.length)];
@@ -363,7 +368,7 @@ export function odds(cfg) {
   return cfg.packs.filter((p) => p.on).map((p) => {
     const pc = (w) => { const s = w.reduce((a, x) => a + x[1], 0); return Object.fromEntries(w.map((x) => [x[0], Math.round(x[1] / s * 100000) / 1000])); };
     return {id: p.id, kinds: kinds(cfg, p).map((k) => {
-      const card = pc(weights(cfg, p, k.by, "")), last = p.last ? pc(weights(cfg, p, k.by, p.last)) : null, feat = [];
+      const card = pc(weights(cfg, p, k.by, "", k.ce)), last = p.last ? pc(weights(cfg, p, k.by, p.last, k.ce)) : null, feat = [];
       // each featured card's own chance: its tier's, times the share (all of it when the tier has nothing else), shared out
       for (const [t, fl] of featOf(p, k)) {
         const part = (k.by.get(t).length > fl.length ? p.feat.share / 100 : 1) / fl.length, r = (x) => Math.round(x * part * 1000) / 1000;
@@ -511,10 +516,14 @@ export async function home(ctx) {
   const cfg = await getCfg(env), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id);
   const tr = await env.DB.prepare("SELECT SUM(b = ?1) AS inbox, SUM(a = ?1) AS outbox FROM gacha_trades WHERE (a = ?1 OR b = ?1) AND state = 'open' AND created > ?2").bind(u.id, now() - TRADE_DAYS * DAY).first();
   await readRows(ctx, u.id, have.size + 3);
-  const own = isOwner(env, u), pub = publicCfg(cfg);
+  const own = isOwner(env, u);
+  // (0.73.0: the owner gets the saved config itself, not this isolate's copy of it, and when it was saved: a save from
+  // a page that loaded an older one is refused, rather than putting back what someone else saved since)
+  const row = own ? await env.DB.prepare("SELECT v, at FROM gacha_cfg WHERE k = 'cfg'").first() : null;
+  const oc = row ? cfgClean(JSON.parse(row.v)) : cfg, pub = publicCfg(own && env.GACHA_BOTS !== "off" ? oc : cfg);
   await botsMaybe(ctx, cfg);
   // (players see who the bots are, not how they play)
-  return json({cfg: own ? pub : Object.assign({}, pub, {bots: botsPub(cfg)}), me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: own, feed: !!u.feed});
+  return json({cfg: own ? pub : Object.assign({}, pub, {bots: botsPub(cfg)}), cfgAt: own ? (row ? Number(row.at) || 0 : 0) : undefined, me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: own, feed: !!u.feed});
 }
 
 // POST /api/gacha/open {pack, n}: open n packs (1–10) of a type
@@ -1193,11 +1202,15 @@ export async function saveCfg(ctx) {
   const env = ctx.env, u = await needUser(ctx);
   if (!isOwner(env, u)) fail(403, "not_owner", "Only the site's owner changes the Packs.");
   await throttle(env, "gacha-cfg:" + u.id, CFG_SAVES, HOUR, 1, (m) => "That's a lot of saves for one hour. Try again in " + m + " minutes.");
-  const b = await body(ctx.request, 300000), c = cfgClean(b.cfg), v = JSON.stringify(c);
+  const b = await body(ctx.request, 300000), c = cfgClean(b.cfg), v = JSON.stringify(c), t = now();
   await room(env, v.length);
-  await env.DB.prepare("INSERT INTO gacha_cfg (k, v, at) VALUES ('cfg', ?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v, at = excluded.at").bind(v, now()).run();
+  // (0.73.0: base, when the page sends it, is when the config it started from was saved; one saved since is kept, and
+  // the page is told to reload, instead of being overwritten by an older copy. The write checks it too.)
+  const base = b.base == null ? null : Number(b.base) || 0;
+  const r = await env.DB.prepare("INSERT INTO gacha_cfg (k, v, at) VALUES ('cfg', ?1, ?2) ON CONFLICT (k) DO UPDATE SET v = excluded.v, at = excluded.at" + (base == null ? "" : " WHERE gacha_cfg.at = ?3")).bind(...[v, t].concat(base == null ? [] : [base])).run();
+  if (base != null && !(r && r.meta && r.meta.changes)) fail(409, "cfg_changed", "The Packs' settings were saved from somewhere else since this page loaded them, so this didn't save. Reload the page to get them, then make your change again.");
   cache = {cfg: c, at: now()};
-  return json({cfg: publicCfg(c)});
+  return json({cfg: publicCfg(c), cfgAt: t});
 }
 // every player at once (?1 now, ?2 the timer's ms a pack, ?3 its cap, ?4 the new version): the timer first, as settle()
 // does (it stops at the cap; packs past it stay), then the packs opened on top. tests/test_71 runs it against settle().

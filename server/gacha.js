@@ -1077,10 +1077,13 @@ export async function botTurn(env, cfg, bot, t) {
   const stock = spares.filter(([id]) => !botLikes(bot, id)).slice(0, 3).map((x) => x[0]);
   const toList = spares.filter(([id, k]) => !botLikes(bot, id) && craftCost(cfg, id) && k - (stock.includes(id) ? 1 : 0) >= 1).slice(0, slots).map((x) => x[0]);
   if (bot.style === "flipper" && toList.length < slots) for (const [id, k] of [...have].filter(([id, k]) => k > 0 && !botLikes(bot, id) && !toList.includes(id) && tierOf(cfg, id) !== "x" && craftCost(cfg, id)).sort((a, b) => V(b[0]) - V(a[0]))) { if (toList.length >= slots) break; toList.push(id); }
-  const brk = spares.filter(([id]) => !botLikes(bot, id)).map(([id, k]) => [id, k - (toList.includes(id) ? 1 : 0) - (stock.includes(id) ? 1 : 0)]).filter(([, k]) => k > 0);
+  // (200 kinds at most a turn: the rest next time, so a batch stays small)
+  const brk = spares.filter(([id]) => !botLikes(bot, id)).map(([id, k]) => [id, k - (toList.includes(id) ? 1 : 0) - (stock.includes(id) ? 1 : 0)]).filter(([, k]) => k > 0).slice(0, 200);
   const got = brk.reduce((a, [id, k]) => a + breakValue(cfg, id) * k, 0);
   if (brk.length) log.push("broke " + brk.reduce((a, x) => a + x[1], 0) + " spare cards for " + got + " " + cfg.dust.name);
-  have = plus(plus(have, brk, -1), toList.map((id) => [id, 1]), -1);
+  // (have is this turn's own copy, from plus above: changed in place)
+  for (const [id, k] of brk) have.set(id, have.get(id) - k);
+  for (const id of toList) have.set(id, have.get(id) - 1);
   // its showcase: its three best
   const show = [...have].filter(([, k]) => k > 0).map(([id, k]) => [id, cardScore(cfg, id, k)]).sort((a, b) => b[1] - a[1]).slice(0, SHOWCASE).map((x) => x[0]);
   Object.assign(sets, {dust: g.dust + got, score: scoreOf(cfg, have), show: JSON.stringify(show)});

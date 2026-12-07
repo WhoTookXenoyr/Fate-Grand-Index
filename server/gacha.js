@@ -40,7 +40,7 @@
    (claims, rewards, breaking, crafting, the showcase, answering a trade) 300 an hour, 40 trade offers an hour and 10
    open at once, the owner's config 600 saves an hour (0.70.0: tuning rates takes many; 60 ran out), resetting every
    album 10 an hour. Reads count against READS_PER_HOUR like a roster. New rows check the site's ceiling (space.js room) and are counted in it (kept). */
-import {fail, json, now, body, clean, randomId} from "./util.js";
+import {fail, json, now, body, clean, randomId, HttpError} from "./util.js";
 import {needUser, throttle, isOwner, reading, readRows} from "./auth.js";
 import {room} from "./space.js";
 import {ACT_KEEP} from "./sync.js";
@@ -55,6 +55,10 @@ export const MIS_KINDS = ["open", "tier", "new", "break", "craft", "trade"];
 const ROW = 48; // what a card counts for in the site's ceiling (space.js kept)
 const SV_BY = new Map(POOL.map((p) => [p[0], p])), CE_BY = new Map(CE_POOL.map((p) => [p[0], p]));
 const CE_KINDS = ["N", "E", "R", "B", "V", "C", "X", "M", "U"];
+// 0.72.0: bots (built into the server: no accounts). Ids bot01–bot99: never a real id (those are 16 letters and digits).
+export const BOT_MAX = 12, BOT_DUST = 300, BOT_TAG_AT = 100, BOT_TURNS = 60;
+export const BOT_STYLES = ["collector", "haggler", "spender", "flipper", "generous"];
+export const isBot = (id) => typeof id === "string" && /^bot\d\d$/.test(id);
 const isCe = (id) => id >= CE;
 const entry = (id) => (isCe(id) ? CE_BY.get(id - CE) : SV_BY.get(id));
 
@@ -105,7 +109,16 @@ export const DEFAULT_CFG = {
   // drift (±%), cards it buys from a player a day; the shops (Noyr: "Everyone, with names"): the cut kept from a sale
   // for Fragments (%), cards up a player
   market: {on: true, stock: 8, hours: 6, sell: 40, swing: 15, cap: 20},
-  shop: {on: true, fee: 5, max: 10}
+  shop: {on: true, fee: 5, max: 10},
+  // (Noyr, 7 Dec: "A few with personalities"; no bot tag "for now, add when we hit 100 players": auto)
+  bots: {on: true, pace: 30, tag: "auto", list: [
+    {id: "bot01", name: "Altria Face Hunter", style: "collector", taste: "Saber", on: true},
+    {id: "bot02", name: "GudaGuda Haggler", style: "haggler", taste: "", on: true},
+    {id: "bot03", name: "Quartz Whale", style: "spender", taste: "", on: true},
+    {id: "bot04", name: "Mad Enhancement", style: "collector", taste: "Berserker", on: true},
+    {id: "bot05", name: "Rayshift Reseller", style: "flipper", taste: "", on: true},
+    {id: "bot06", name: "Teatime Librarian", style: "generous", taste: "ce", on: true}
+  ]}
 };
 const isId = (s) => typeof s === "string" && /^[a-z0-9_-]{1,12}$/.test(s);
 const isColor = (s) => typeof s === "string" && (/^#[0-9a-f]{6}$/i.test(s) || s === "rainbow");
@@ -202,6 +215,11 @@ export function cfgClean(raw) {
   const mk = raw.market || DEFAULT_CFG.market, sh = raw.shop || DEFAULT_CFG.shop;
   c.market = {on: mk.on !== false, stock: int(mk.stock, 0, 24, 8), hours: int(mk.hours, 1, 72, 6), sell: int(mk.sell, 1, 90, 40), swing: int(mk.swing, 0, 50, 15), cap: int(mk.cap, 0, 500, 20)};
   c.shop = {on: sh.on !== false, fee: int(sh.fee, 0, 50, 5), max: int(sh.max, 1, 50, 10)};
+  const bt = raw.bots || DEFAULT_CFG.bots, seen = new Set();
+  c.bots = {on: bt.on !== false, pace: int(bt.pace, 10, 1440, 30), tag: ["auto", "on", "off"].includes(bt.tag) ? bt.tag : "auto",
+    list: (Array.isArray(bt.list) ? bt.list : []).filter((b) => b && isBot(b.id) && !seen.has(b.id) && seen.add(b.id)).slice(0, BOT_MAX)
+      .map((b) => ({id: b.id, name: clean(b.name, 24) || "Master " + b.id.slice(3), style: BOT_STYLES.includes(b.style) ? b.style : "collector",
+        taste: b.taste === "ce" || CLASSES.includes(b.taste) ? b.taste : "", on: b.on !== false}))};
   const gd = raw.god || {}, gr = {};
   for (const x of c.tiers) { const w = Number(gd.rates && gd.rates[x.id]); if (Number.isFinite(w) && w > 0) gr[x.id] = Math.min(1e6, Math.round(w * 1000) / 1000); }
   c.god = {odds: int(gd.odds, 0, 1e6, 0), name: clean(gd.name, 40) || "God pack", rates: gr, only: list(gd.only, SV_BY), onlyCe: list(gd.onlyCe, CE_BY), ce: int(gd.ce, 0, 100, 0),
@@ -220,7 +238,10 @@ export async function getCfg(env) {
   if (cache.cfg && now() - cache.at < 30000) return cache.cfg;
   let c = null;
   try { const r = await env.DB.prepare("SELECT v FROM gacha_cfg WHERE k = 'cfg'").first(); if (r) c = cfgClean(JSON.parse(r.v)); } catch (e) { c = null; }
-  cache = {cfg: c || cfgClean(DEFAULT_CFG), at: now()};
+  c = c || cfgClean(DEFAULT_CFG);
+  // (GACHA_BOTS=off: no bots, whatever the config says; the hosted tests' default)
+  if (env.GACHA_BOTS === "off" && c.bots.on) c = Object.assign({}, c, {bots: Object.assign({}, c.bots, {on: false})});
+  cache = {cfg: c, at: now()};
   return cache.cfg;
 }
 
@@ -490,7 +511,10 @@ export async function home(ctx) {
   const cfg = await getCfg(env), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id);
   const tr = await env.DB.prepare("SELECT SUM(b = ?1) AS inbox, SUM(a = ?1) AS outbox FROM gacha_trades WHERE (a = ?1 OR b = ?1) AND state = 'open' AND created > ?2").bind(u.id, now() - TRADE_DAYS * DAY).first();
   await readRows(ctx, u.id, have.size + 3);
-  return json({cfg: publicCfg(cfg), me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: isOwner(env, u), feed: !!u.feed});
+  const own = isOwner(env, u), pub = publicCfg(cfg);
+  await botsMaybe(ctx, cfg);
+  // (players see who the bots are, not how they play)
+  return json({cfg: own ? pub : Object.assign({}, pub, {bots: botsPub(cfg)}), me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: own, feed: !!u.feed});
 }
 
 // POST /api/gacha/open {pack, n}: open n packs (1–10) of a type
@@ -629,9 +653,11 @@ export async function board(ctx) {
   await reading(ctx, u.id);
   const r = (await env.DB.prepare(`SELECT x.id, x.name, g.score, g.show, g.opened FROM users x JOIN gacha_users g ON g.id = x.id
      WHERE x.id = ?1 OR x.id IN (SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friends WHERE (a = ?1 OR b = ?1) AND state = 'accepted') LIMIT 300`).bind(u.id).all()).results || [];
-  await readRows(ctx, u.id, r.length + 2);
-  // (by score, then album size: Noyr, "Rank by score")
-  const b = r.map((x) => Object.assign({id: x.id, name: x.name, me: x.id === u.id, opened: x.opened, show: parse(x.show, [])}, parse(x.score, {})));
+  const cfg = await getCfg(env), bots = botsOn(cfg), tag = bots.length && (await botTag(env, cfg, now()));
+  const br = bots.length ? (await env.DB.prepare("SELECT id, score, show, opened FROM gacha_users WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(bots.map((x) => x.id))).all()).results || [] : [];
+  await readRows(ctx, u.id, r.length + br.length + 2);
+  // (by score, then album size: Noyr, "Rank by score"; the bots with everyone, marked only with the tag on)
+  const b = r.concat(br.map((x) => Object.assign({}, x, {name: botOf(cfg, x.id).name, bot: true}))).map((x) => Object.assign({id: x.id, name: x.name, me: x.id === u.id, opened: x.opened, show: parse(x.show, [])}, x.bot && tag ? {bot: true} : {}, parse(x.score, {})));
   b.sort((x, y) => (y.pts || 0) - (x.pts || 0) || ((y.sv || 0) + (y.ce || 0)) - ((x.sv || 0) + (x.ce || 0)) || (y.top || 0) - (x.top || 0));
   return json({board: b});
 }
@@ -640,7 +666,7 @@ export async function board(ctx) {
 export async function album(ctx, id) {
   const env = ctx.env, u = await needUser(ctx);
   await reading(ctx, u.id);
-  if (id !== u.id && !(await friends(env, u.id, id))) fail(403, "not_friends", "Only friends see each other's cards.");
+  if (isBot(id) ? !botOf(await getCfg(env), id) : id !== u.id && !(await friends(env, u.id, id))) fail(403, "not_friends", "Only friends see each other's cards.");
   const cards = await cardsOf(env, id), g = await env.DB.prepare("SELECT show FROM gacha_users WHERE id = ?").bind(id).first();
   await readRows(ctx, u.id, cards.length + 2);
   return json({cards: cards.map((c) => [c.sid, c.n]), show: parse(g && g.show, [])});
@@ -662,7 +688,9 @@ export async function trades(ctx) {
   const r = (await env.DB.prepare(`SELECT g.*, (SELECT name FROM users WHERE id = CASE WHEN g.a = ?1 THEN g.b ELSE g.a END) AS name FROM gacha_trades g
      WHERE (g.a = ?1 OR g.b = ?1) AND (g.state = 'open' OR g.done > ?2) ORDER BY g.created DESC LIMIT 60`).bind(u.id, t - KEEP_CLOSED_DAYS * DAY).all()).results || [];
   await readRows(ctx, u.id, r.length + 1);
-  return json({trades: r.map((x) => Object.assign(tradeOut(x, u.id), x.state === "open" && x.created < t - TRADE_DAYS * DAY ? {state: "expired"} : {}))});
+  const cfg = await getCfg(env), tag = await botTag(env, cfg, t), other = (x) => (x.a === u.id ? x.b : x.a);
+  return json({trades: r.map((x) => Object.assign(tradeOut(x, u.id), isBot(other(x)) ? Object.assign({name: (cfg.bots.list.find((b) => b.id === other(x)) || {}).name || "someone"}, tag ? {bot: true} : {}) : {},
+    x.state === "open" && x.created < t - TRADE_DAYS * DAY ? {state: "expired"} : {}))});
 }
 
 // POST /api/gacha/trades {to, give, want}: offer cards of yours for cards of theirs
@@ -671,7 +699,8 @@ export async function offer(ctx) {
   await throttle(env, "gacha-offer:" + u.id, OFFERS_PER_HOUR, HOUR, 1, (m) => "That's a lot of offers for one hour. Try again in " + m + " minutes."); await reading(ctx, u.id);
   const cfg = await getCfg(env); if (!cfg.trades) fail(403, "no_trades", "Trading is off for now.");
   const to = clean(b.to, 16);
-  if (!/^[a-z0-9]{16}$/.test(to) || to === u.id || !(await friends(env, u.id, to))) fail(403, "not_friends", "You can trade with friends only.");
+  // (0.72.0: or a bot, anyone's to trade with)
+  if (isBot(to) ? !botOf(cfg, to) : !/^[a-z0-9]{16}$/.test(to) || to === u.id || !(await friends(env, u.id, to))) fail(403, "not_friends", "You can trade with friends only.");
   const give = lines(b.give), want = lines(b.want);
   if (!give.length && !want.length) fail(400, "empty", "Put a card on at least one side.");
   const t = now(), open = await env.DB.prepare("SELECT COUNT(*) AS n FROM gacha_trades WHERE a = ? AND state = 'open' AND created > ?").bind(u.id, t - TRADE_DAYS * DAY).first();
@@ -687,6 +716,26 @@ export async function offer(ctx) {
   return json({id: id});
 }
 
+// a trade going through (a player accepting, or a bot's turn): every move needs both sides' new versions
+async function tradeDo(env, cfg, r, t, pay) {
+  const give = parse(r.give, []), want = parse(r.want, []);
+  const ga = await mine(env, cfg, r.a), gb = await mine(env, cfg, r.b), ha = await haveOf(env, r.a, pay), hb = await haveOf(env, r.b, pay);
+  if (!enough(ha, give)) fail(409, "not_theirs", "They don't have all of those cards any more.");
+  if (!enough(hb, want)) fail(409, "not_yours", "You don't have all of those cards any more.");
+  const newRows = give.filter(([no]) => !hb.has(no)).length + want.filter(([no]) => !ha.has(no)).length;
+  await room(env, newRows * ROW + (ga.fresh ? 64 : 0) + (gb.fresh ? 64 : 0));
+  const aAfter = plus(plus(ha, give, -1), want, 1), bAfter = plus(plus(hb, want, -1), give, 1);
+  const sa = {score: scoreOf(cfg, aAfter), mis: misBump(ga, t, {trade: 1})}, sb = {score: scoreOf(cfg, bAfter), mis: misBump(gb, t, {trade: 1})};
+  const LA = lock(env, ga, sa), LB = lock(env, gb, sb);
+  // (every move needs both sides' new versions: if either changed in the meantime, nothing moves)
+  const both = locked(r.a, LA.v) + " AND " + locked(r.b, LB.v);
+  const st = [LA.st, LB.st, env.DB.prepare("UPDATE gacha_trades SET state = 'done', done = ?2 WHERE id = ?1 AND state = 'open' AND " + both).bind(r.id, t)];
+  give.forEach(([no, k]) => st.push(lose(env, r.a, LA.v, no, k, locked(r.b, LB.v)), gain(env, r.b, LB.v, no, k, t, locked(r.a, LA.v))));
+  want.forEach(([no, k]) => st.push(lose(env, r.b, LB.v, no, k, locked(r.a, LA.v)), gain(env, r.a, LA.v, no, k, t, locked(r.b, LB.v))));
+  const res = await commit(env, st);
+  if (!res[1].meta || res[1].meta.changes !== 1 || !res[2].meta || res[2].meta.changes !== 1) fail(409, "changed", "Something changed at the same moment. Try again.");
+  return {gb: gb, sb: sb, bAfter: bAfter};
+}
 // POST /api/gacha/trades/<id>/<accept | decline | cancel>
 export async function answer(ctx, id, act) {
   const env = ctx.env, u = await needUser(ctx);
@@ -703,23 +752,10 @@ export async function answer(ctx, id, act) {
   if (r.b !== u.id) fail(403, "not_yours", "Only who got the offer can accept it.");
   if (r.created < t - TRADE_DAYS * DAY) fail(409, "expired", "That offer is more than " + TRADE_DAYS + " days old.");
   const cfg = await getCfg(env); if (!cfg.trades) fail(403, "no_trades", "Trading is off for now.");
-  if (!(await friends(env, r.a, r.b))) fail(403, "not_friends", "You aren't friends any more.");
-  const give = parse(r.give, []), want = parse(r.want, []);
-  const ga = await mine(env, cfg, r.a), gb = await mine(env, cfg, r.b), ha = await haveOf(env, r.a, payer(ctx, u)), hb = await haveOf(env, r.b, payer(ctx, u));
-  if (!enough(ha, give)) fail(409, "not_theirs", "They don't have all of those cards any more.");
-  if (!enough(hb, want)) fail(409, "not_yours", "You don't have all of those cards any more.");
-  const newRows = give.filter(([no]) => !hb.has(no)).length + want.filter(([no]) => !ha.has(no)).length;
-  await room(env, newRows * ROW + (ga.fresh ? 64 : 0) + (gb.fresh ? 64 : 0));
-  const aAfter = plus(plus(ha, give, -1), want, 1), bAfter = plus(plus(hb, want, -1), give, 1);
-  const sa = {score: scoreOf(cfg, aAfter), mis: misBump(ga, t, {trade: 1})}, sb = {score: scoreOf(cfg, bAfter), mis: misBump(gb, t, {trade: 1})};
-  const LA = lock(env, ga, sa), LB = lock(env, gb, sb);
-  // (every move needs both sides' new versions: if either changed in the meantime, nothing moves)
-  const both = locked(r.a, LA.v) + " AND " + locked(r.b, LB.v);
-  const st = [LA.st, LB.st, env.DB.prepare("UPDATE gacha_trades SET state = 'done', done = ?2 WHERE id = ?1 AND state = 'open' AND " + both).bind(id, t)];
-  give.forEach(([no, k]) => st.push(lose(env, r.a, LA.v, no, k, locked(r.b, LB.v)), gain(env, r.b, LB.v, no, k, t, locked(r.a, LA.v))));
-  want.forEach(([no, k]) => st.push(lose(env, r.b, LB.v, no, k, locked(r.a, LA.v)), gain(env, r.a, LA.v, no, k, t, locked(r.b, LB.v))));
-  const res = await commit(env, st);
-  if (!res[1].meta || res[1].meta.changes !== 1 || !res[2].meta || res[2].meta.changes !== 1) fail(409, "changed", "Something changed at the same moment. Try again.");
+  // (0.72.0: a bot is anyone's to trade with)
+  if (!isBot(r.a) && !isBot(r.b) && !(await friends(env, r.a, r.b))) fail(403, "not_friends", "You aren't friends any more.");
+  if ((isBot(r.a) && !botOf(cfg, r.a)) || (isBot(r.b) && !botOf(cfg, r.b))) fail(409, "gone", "They aren't trading any more.");
+  const {gb, sb, bAfter} = await tradeDo(env, cfg, r, t, payer(ctx, u));
   return json({ok: true, me: stateOf(cfg, Object.assign({}, gb, sb), t, bAfter)});
 }
 
@@ -858,11 +894,12 @@ export async function shop(ctx) {
   if (!cfg.shop.on) fail(409, "closed", "The shops are closed.");
   const ids = (url.searchParams.get("ids") || "").split(",").map(Number).filter((n) => entry(n)).slice(0, 300);
   await reading(ctx, u.id);
-  const q = "SELECT s.id, s.sid, s.price, s.want, s.seller, s.created, u.name FROM gacha_shop s JOIN users u ON u.id = s.seller WHERE s.state = 'open'" + (ids.length ? " AND s.sid IN (SELECT value FROM json_each(?))" : "") + " ORDER BY s.created DESC LIMIT " + SHOP_PAGE;
-  const list = (await (ids.length ? env.DB.prepare(q).bind(JSON.stringify(ids)) : env.DB.prepare(q)).all()).results || [];
+  const bots = botsOn(cfg), bj = JSON.stringify(bots.map((x) => x.id)), tag = bots.length && (await botTag(env, cfg, now()));
+  const q = "SELECT s.id, s.sid, s.price, s.want, s.seller, s.created, u.name FROM gacha_shop s LEFT JOIN users u ON u.id = s.seller WHERE s.state = 'open' AND (u.id IS NOT NULL OR s.seller IN (SELECT value FROM json_each(?)))" + (ids.length ? " AND s.sid IN (SELECT value FROM json_each(?))" : "") + " ORDER BY s.created DESC LIMIT " + SHOP_PAGE;
+  const list = ((await (ids.length ? env.DB.prepare(q).bind(bj, JSON.stringify(ids)) : env.DB.prepare(q).bind(bj)).all()).results || []).map((x) => (isBot(x.seller) ? Object.assign(x, {name: botOf(cfg, x.seller).name, bot: !!tag}) : x));
   const mineR = (await env.DB.prepare("SELECT id, sid, price, want, state, buyer_name, created, done FROM gacha_shop WHERE seller = ? AND (state = 'open' OR done > ?) ORDER BY created DESC LIMIT 40").bind(u.id, now() - 30 * DAY).all()).results || [];
   await readRows(ctx, u.id, list.length + mineR.length + 1);
-  return json({list: list.map((x) => [x.id, x.sid, x.price, x.want, x.name, x.seller === u.id, x.created]), mine: mineR.map((x) => [x.id, x.sid, x.price, x.want, x.state, x.buyer_name, x.state === "open" ? x.created : x.done])});
+  return json({list: list.map((x) => [x.id, x.sid, x.price, x.want, x.name, x.seller === u.id, x.created].concat(x.bot ? [1] : [])), mine: mineR.map((x) => [x.id, x.sid, x.price, x.want, x.state, x.buyer_name, x.state === "open" ? x.created : x.done])});
 }
 // POST /api/gacha/shop {sid, price, want}: put a card up (for Fragments, or for a card)
 export async function shopPut(ctx) {
@@ -883,6 +920,30 @@ export async function shopPut(ctx) {
     env.DB.prepare("INSERT INTO gacha_shop (id, seller, sid, price, want, created) SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM gacha_users WHERE id = ? AND ver = ?)").bind(lid, u.id, id, price, want, t, u.id, L.v)]);
   return json({id: lid, me: stateOf(cfg, Object.assign({}, g, sets), t, after)});
 }
+// buying a listing (a player's, or a bot's turn): one batch, the listing claimed with a token first; the buyer's
+// version moves, and the seller's too, so a change of theirs at the same moment starts again
+async function shopBuy(env, cfg, who, g, have, l, t, pay) {
+  const tok = randomId(12), T = "EXISTS (SELECT 1 FROM gacha_shop WHERE id = ? AND tok = ?)";
+  if (l.want ? !((have.get(l.want) || 0) > 0) : g.dust < l.price) fail(409, "short", l.want ? "You need the card it's up for." : "That's " + l.price + " " + cfg.dust.name + "; you have " + g.dust + ".");
+  const sHave = l.want ? await haveOf(env, l.seller, pay) : null;
+  const lines = l.want ? [[l.sid, 1], [l.want, -1]] : [[l.sid, 1]];
+  const after = plus(have, lines.map(([a, k]) => [a, k]), 1), had = (have.get(l.sid) || 0) > 0;
+  const sets = {score: scoreOf(cfg, after)}, L = lock(env, g, sets), fee = l.want ? 0 : Math.floor(l.price * cfg.shop.fee / 100), sv = randomId(12);
+  await room(env, 48 * 2 + (g.fresh ? 64 : 0));
+  const st = [L.st,
+    env.DB.prepare("UPDATE gacha_shop SET state = 'sold', buyer = ?, buyer_name = ?, tok = ?, done = ? WHERE id = ? AND state = 'open' AND EXISTS (SELECT 1 FROM gacha_users WHERE id = ? AND ver = ?)").bind(who.id, who.name || "", tok, t, l.id, who.id, L.v),
+    env.DB.prepare("INSERT INTO gacha_cards (user_id, sid, n, first) SELECT ?, ?, 1, ? WHERE " + T + " ON CONFLICT(user_id, sid) DO UPDATE SET n = n + 1").bind(who.id, l.sid, t, l.id, tok),
+    // (the seller's version moves, so a change of theirs at this moment starts again; Fragments or the card arrive)
+    env.DB.prepare("UPDATE gacha_users SET dust = dust + ?, ver = ?" + (l.want ? ", score = ?" : "") + " WHERE id = ? AND " + T).bind(...[l.price - fee, sv].concat(l.want ? [scoreOf(cfg, plus(sHave, [[l.want, 1]], 1))] : []).concat([l.seller, l.id, tok]))];
+  if (l.price) st.push(env.DB.prepare("UPDATE gacha_users SET dust = dust - ? WHERE id = ? AND " + T).bind(l.price, who.id, l.id, tok));
+  if (l.want) {
+    st.push(env.DB.prepare("UPDATE gacha_cards SET n = n - 1 WHERE user_id = ? AND sid = ? AND " + T).bind(who.id, l.want, l.id, tok));
+    st.push(env.DB.prepare("INSERT INTO gacha_cards (user_id, sid, n, first) SELECT ?, ?, 1, ? WHERE " + T + " ON CONFLICT(user_id, sid) DO UPDATE SET n = n + 1").bind(l.seller, l.want, t, l.id, tok));
+  }
+  await commit(env, st);
+  if (((await env.DB.prepare("SELECT tok FROM gacha_shop WHERE id = ?").bind(l.id).first()) || {}).tok !== tok) fail(409, "gone", "Someone else got it first.");
+  return {after: after, sets: Object.assign(sets, {dust: g.dust - l.price}), had: had, ver: L.v};
+}
 // POST /api/gacha/shop/<id>/buy and /cancel
 export async function shopAct(ctx, id, act) {
   const env = ctx.env, u = await needUser(ctx); await body(ctx.request, 100);
@@ -902,28 +963,225 @@ export async function shopAct(ctx, id, act) {
     return json({ok: true, me: stateOf(cfg, Object.assign({}, g, sets), t, after)});
   }
   if (l.seller === u.id) fail(409, "yours", "That's in your own shop.");
-  if (l.want ? !((have.get(l.want) || 0) > 0) : g.dust < l.price) fail(409, "short", l.want ? "You need the card it's up for." : "That's " + l.price + " " + cfg.dust.name + "; you have " + g.dust + ".");
-  const seller = await mine(env, cfg, l.seller), sHave = l.want ? await haveOf(env, l.seller, payer(ctx, u)) : null;
-  const lines = l.want ? [[l.sid, 1], [l.want, -1]] : [[l.sid, 1]];
-  const after = plus(have, lines.map(([a, k]) => [a, k]), 1), had = (have.get(l.sid) || 0) > 0;
-  const sets = {score: scoreOf(cfg, after)}, L = lock(env, g, sets), fee = l.want ? 0 : Math.floor(l.price * cfg.shop.fee / 100), sv = randomId(12);
+  if (isBot(l.seller) && !botOf(cfg, l.seller)) fail(409, "gone", "That's gone from the shop.");
   const me = await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(u.id).first();
-  await room(env, 48 * 2);
-  const st = [L.st,
-    env.DB.prepare("UPDATE gacha_shop SET state = 'sold', buyer = ?, buyer_name = ?, tok = ?, done = ? WHERE id = ? AND state = 'open' AND EXISTS (SELECT 1 FROM gacha_users WHERE id = ? AND ver = ?)").bind(u.id, (me && me.name) || "", tok, t, l.id, u.id, L.v),
-    env.DB.prepare("INSERT INTO gacha_cards (user_id, sid, n, first) SELECT ?, ?, 1, ? WHERE " + T + " ON CONFLICT(user_id, sid) DO UPDATE SET n = n + 1").bind(u.id, l.sid, t, l.id, tok),
-    // (the seller's version moves, so a change of theirs at this moment starts again; Fragments or the card arrive)
-    env.DB.prepare("UPDATE gacha_users SET dust = dust + ?, ver = ?" + (l.want ? ", score = ?" : "") + " WHERE id = ? AND " + T).bind(...[l.price - fee, sv].concat(l.want ? [scoreOf(cfg, plus(sHave, [[l.want, 1]], 1))] : []).concat([l.seller, l.id, tok]))];
-  if (l.price) st.push(env.DB.prepare("UPDATE gacha_users SET dust = dust - ? WHERE id = ? AND " + T).bind(l.price, u.id, l.id, tok));
-  if (l.want) {
-    st.push(env.DB.prepare("UPDATE gacha_cards SET n = n - 1 WHERE user_id = ? AND sid = ? AND " + T).bind(u.id, l.want, l.id, tok));
-    st.push(env.DB.prepare("INSERT INTO gacha_cards (user_id, sid, n, first) SELECT ?, ?, 1, ? WHERE " + T + " ON CONFLICT(user_id, sid) DO UPDATE SET n = n + 1").bind(l.seller, l.want, t, l.id, tok));
-  }
-  void seller;
-  await commit(env, st);
-  if (((await env.DB.prepare("SELECT tok FROM gacha_shop WHERE id = ?").bind(l.id).first()) || {}).tok !== tok) fail(409, "gone", "Someone else got it first.");
+  const {after, sets, had} = await shopBuy(env, cfg, {id: u.id, name: (me && me.name) || ""}, g, have, l, t, payer(ctx, u));
   const n = after.get(l.sid) || 0;
-  return json({card: Object.assign({no: l.sid, t: tierOf(cfg, l.sid), isNew: !had}, !isCe(l.sid) && had && n <= cfg.np ? {np: n} : {}), paid: l.price, me: stateOf(cfg, Object.assign({}, g, sets, {dust: g.dust - l.price}), t, after)});
+  return json({card: Object.assign({no: l.sid, t: tierOf(cfg, l.sid), isNew: !had}, !isCe(l.sid) && had && n <= cfg.np ? {np: n} : {}), paid: l.price, me: stateOf(cfg, Object.assign({}, g, sets), t, after)});
+}
+
+/* ---------- bots (0.72.0) ----------
+   Noyr (7 Dec 2026): "i got only one player playnig F/GI packs, how do I make or how do we make bot accounts, automated
+   bot accounts so we can trade, interact with their shop and etc." His answers: built into the server; they run shops,
+   buy from yours, answer and send trades, and show up as players (the board, the feed, showcases); a few with
+   personalities; no bot tag "for now, add when we hit 100 players" (tag "auto": on from BOT_TAG_AT real players; the
+   owner can set it on or off).
+   A bot is a row in gacha_users (id bot01–bot99) with an album, Fragments and listings like anyone's, and no account:
+   nobody can sign in as one. Its name, style and taste are in the config. Bots take turns: when someone opens the
+   Packs and the last turn is `pace` minutes old, the next bot plays (one request claims the turn; the work runs after
+   the answer, with waitUntil). A turn: its packs (the timer and today's packs, like a player's; a spender gets one
+   more) opened in one go; spare copies broken, a couple kept to sell and one each of its best three to trade; its showcase and score; a listing or two; at
+   most one buy from someone's shop (the better the deal, the likelier); now and then an offer of its own to a player
+   who plays; and offers waiting for any bot answered by that bot. A bot values a card at its crafting cost with the
+   day's drift (botValue), a card of its taste a quarter more; its style sets how much it pays, asks and needs from a
+   trade (BOT_STYLE). Bots' writes skip the players' limits (the server's own, a few statements a turn); their rows
+   count in the site's ceiling like anyone's. GACHA_BOTS=off (the hosted tests' default) keeps them out. */
+const BOT_STYLE = {
+  collector: {buy: 0.95, like: 1.3, ask: [1.0, 1.15], accept: 0.9},
+  haggler: {buy: 0.8, like: 0.95, ask: [1.15, 1.35], accept: 1.15},
+  spender: {buy: 1.15, like: 1.35, ask: [0.85, 1.0], accept: 0.85},
+  flipper: {buy: 0.85, like: 1.0, ask: [1.1, 1.3], accept: 1.05},
+  generous: {buy: 1.0, like: 1.2, ask: [0.8, 0.95], accept: 0.75}
+};
+export const botsOn = (cfg) => (cfg.bots && cfg.bots.on ? cfg.bots.list.filter((b) => b.on) : []);
+export const botOf = (cfg, id) => (isBot(id) && botsOn(cfg).find((b) => b.id === id)) || null;
+// what players get: who the bots are (a name, nothing about how they play)
+export const botsPub = (cfg) => ({list: botsOn(cfg).map((b) => ({id: b.id, name: b.name}))});
+// real players (bots' ids are 5 long), counted every 10 minutes in this isolate
+let realN = {n: 0, at: 0};
+export async function realPlayers(env, t) {
+  if (t - realN.at < 10 * 60000) return realN.n;
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM gacha_users WHERE LENGTH(id) = 16").first();
+  realN = {n: Number(r && r.n) || 0, at: t};
+  return realN.n;
+}
+// whether players see that a bot is one
+export async function botTag(env, cfg, t) { const m = cfg.bots.tag; return m === "on" || (m === "auto" && (await realPlayers(env, t)) >= BOT_TAG_AT); }
+// what a bot thinks a card is worth: its crafting cost (none: by its tier's place) with the day's drift
+export function botValue(cfg, id, t) {
+  const c = craftCost(cfg, id), ix = cfg.tiers.findIndex((x) => x.id === tierOf(cfg, id));
+  const base = c || 20 * Math.pow(2 + Math.max(0, ix), 2);
+  return Math.max(1, Math.round(base * (1 + (seeded("d" + today(t) + ":" + id) * 2 - 1) * cfg.market.swing / 100)));
+}
+export const botLikes = (bot, id) => !!bot.taste && (bot.taste === "ce" ? isCe(id) : !isCe(id) && CLASSES[(SV_BY.get(id) || [])[2]] === bot.taste);
+export const botWorth = (cfg, bot, lines, t) => lines.reduce((a, [id, k]) => a + botValue(cfg, id, t) * (botLikes(bot, id) ? 1.25 : 1) * k, 0);
+// an offer to a bot (give: what comes to it; want: what it gives): yes when it gets enough back for its style; a gift
+// is always welcome; its last copy of a card it likes goes only for half again as much
+export function botAccepts(cfg, bot, give, want, have, t) {
+  if (!enough(have, want) || !give.every(([id]) => tierOf(cfg, id) !== "x")) return false;
+  const inV = botWorth(cfg, bot, give, t), outV = botWorth(cfg, bot, want, t);
+  if (!outV) return inV > 0;
+  const last = want.some(([id, k]) => botLikes(bot, id) && (have.get(id) || 0) <= k);
+  return inV >= outV * (BOT_STYLE[bot.style] || BOT_STYLE.collector).accept * (last ? 1.5 : 1);
+}
+// a listing to a bot: above 1, how good a deal (what it's worth to the bot over what it costs); 0, no
+export function botBuyScore(cfg, bot, l, have, dust, t) {
+  if (tierOf(cfg, l.sid) === "x") return 0;
+  const S = BOT_STYLE[bot.style] || BOT_STYLE.collector, v = botValue(cfg, l.sid, t) * (botLikes(bot, l.sid) ? S.like : S.buy);
+  if (l.want) { if ((have.get(l.want) || 0) - keepOf(cfg, l.want) < 1 || botLikes(bot, l.want)) return 0; const w = botValue(cfg, l.want, t); return v >= w ? v / w : 0; }
+  return l.price > 0 && l.price <= dust && l.price <= v ? v / l.price : 0;
+}
+// the cards of a taste (every card, without one)
+const tasteIds = new Map();
+const tasteOf = (taste) => { if (!tasteIds.has(taste)) tasteIds.set(taste, !taste ? ALL_CARDS : taste === "ce" ? CE_POOL.map((p) => CE + p[0]) : POOL.filter((p) => CLASSES[p[2]] === taste).map((p) => p[0])); return tasteIds.get(taste); };
+// a card a bot would take in a swap: one of its taste (any, without one) it lacks, worth 0.6–1.4 of v (up to 80 tries)
+function botWantFor(cfg, bot, v, have, t) {
+  const ids = tasteOf(bot.taste);
+  for (let i = 0; i < 80 && ids.length; i++) {
+    const id = ids[Math.floor(rnd() * ids.length)];
+    if (have.get(id) > 0 || tierOf(cfg, id) === "x" || !craftCost(cfg, id)) continue;
+    const w = botValue(cfg, id, t); if (w >= v * 0.6 && w <= v * 1.4) return id;
+  }
+  return 0;
+}
+const userName = async (env, id) => ((await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(id).first()) || {}).name || "someone";
+const cardName = (id) => { const p = entry(id); return p ? (isCe(id) ? "CE " + (id - CE) : "No. " + id) : String(id); };
+// one bot's turn; what it did, for the owner
+export async function botTurn(env, cfg, bot, t) {
+  const S = BOT_STYLE[bot.style] || BOT_STYLE.collector, log = [], vm = new Map(), V = (id) => { if (!vm.has(id)) vm.set(id, botValue(cfg, id, t)); return vm.get(id); };
+  let g = await mine(env, cfg, bot.id), have = await haveOf(env, bot.id);
+  if (g.fresh) g = Object.assign({}, g, {dust: BOT_DUST});
+  // its packs: the timer, today's (and a spender's one more), opened in one go: a pack type of its taste if there is one
+  const s = settle(cfg, g, t); let packs = s.packs; const sets = {tick: s.tick};
+  if (cfg.daily > 0 && g.daily < today(t)) { packs += cfg.daily; sets.daily = today(t); }
+  if (bot.style === "spender") packs += 1;
+  const can = cfg.packs.filter((p) => p.on && !windowOf(p, t) && p.cost <= packs), ce = bot.taste === "ce";
+  const pk = can.find((p) => (ce ? p.ce >= 100 : bot.taste && p.classes.includes(bot.taste))) || can.find((p) => (p.ce >= 100) === ce) || can[0];
+  const n = pk ? Math.min(MAX_AT_ONCE, Math.floor(packs / pk.cost)) : 0, gained = new Map(), st = [];
+  let news = [];
+  sets.packs = packs;
+  if (n > 0) {
+    const d = drawPacks(cfg, pk, n, g.dry || 0), top = cfg.tiers[cfg.tiers.length - 1].id;
+    d.cards.forEach((c) => gained.set(c.no, (gained.get(c.no) || 0) + 1));
+    Object.assign(sets, {packs: packs - n * pk.cost, opened: g.opened + n, dry: d.dry});
+    news = [...new Set(d.cards.filter((c) => !isCe(c.no) && c.t === top).map((c) => c.no))].slice(0, 3);
+    log.push("opened " + n + " × " + pk.name);
+  }
+  const newRows = [...gained.keys()].filter((id) => !(have.get(id) > 0)).length;
+  have = plus(have, [...gained], 1);
+  // spare copies: the best couple kept to sell (a flipper sells any card it doesn't love), the rest broken
+  const open = cfg.shop.on ? Number(((await env.DB.prepare("SELECT COUNT(*) AS n FROM gacha_shop WHERE seller = ? AND state = 'open'").bind(bot.id).first()) || {}).n) || 0 : 0;
+  const slots = cfg.shop.on ? Math.max(0, Math.min(2, Math.min(cfg.shop.max, 4) - open)) : 0;
+  const spares = [...have].map(([id, k]) => [id, k - keepOf(cfg, id)]).filter(([id, k]) => k > 0 && tierOf(cfg, id) !== "x").sort((a, b) => V(b[0]) - V(a[0]));
+  // (one spare each of its three best kept back to trade with: only what's past that goes up or breaks)
+  const stock = spares.filter(([id]) => !botLikes(bot, id)).slice(0, 3).map((x) => x[0]);
+  const toList = spares.filter(([id, k]) => !botLikes(bot, id) && craftCost(cfg, id) && k - (stock.includes(id) ? 1 : 0) >= 1).slice(0, slots).map((x) => x[0]);
+  if (bot.style === "flipper" && toList.length < slots) for (const [id, k] of [...have].filter(([id, k]) => k > 0 && !botLikes(bot, id) && !toList.includes(id) && tierOf(cfg, id) !== "x" && craftCost(cfg, id)).sort((a, b) => V(b[0]) - V(a[0]))) { if (toList.length >= slots) break; toList.push(id); }
+  const brk = spares.filter(([id]) => !botLikes(bot, id)).map(([id, k]) => [id, k - (toList.includes(id) ? 1 : 0) - (stock.includes(id) ? 1 : 0)]).filter(([, k]) => k > 0);
+  const got = brk.reduce((a, [id, k]) => a + breakValue(cfg, id) * k, 0);
+  if (brk.length) log.push("broke " + brk.reduce((a, x) => a + x[1], 0) + " spare cards for " + got + " " + cfg.dust.name);
+  have = plus(plus(have, brk, -1), toList.map((id) => [id, 1]), -1);
+  // its showcase: its three best
+  const show = [...have].filter(([, k]) => k > 0).map(([id, k]) => [id, cardScore(cfg, id, k)]).sort((a, b) => b[1] - a[1]).slice(0, SHOWCASE).map((x) => x[0]);
+  Object.assign(sets, {dust: g.dust + got, score: scoreOf(cfg, have), show: JSON.stringify(show)});
+  const L = lock(env, g, sets);
+  st.push(L.st);
+  gained.forEach((k, no) => st.push(gain(env, bot.id, L.v, no, k, t)));
+  brk.forEach(([no, k]) => st.push(lose(env, bot.id, L.v, no, k)));
+  for (const id of toList) {
+    const v = V(id), want = rnd() < 0.25 ? botWantFor(cfg, bot, v, have, t) : 0;
+    const price = want ? 0 : Math.max(1, Math.round(v * (S.ask[0] + rnd() * (S.ask[1] - S.ask[0]))));
+    st.push(lose(env, bot.id, L.v, id, 1), env.DB.prepare("INSERT INTO gacha_shop (id, seller, sid, price, want, created) SELECT ?, ?, ?, ?, ?, ? WHERE " + locked(bot.id, L.v)).bind(randomId(16), bot.id, id, price, want, t));
+    log.push("put " + cardName(id) + " up for " + (want ? cardName(want) : price + " " + cfg.dust.name));
+  }
+  // the feed hears about a top-tier servant (each once a day)
+  if (news.length) {
+    const told = new Set(((await env.DB.prepare("SELECT data FROM activity WHERE user_id = ? AND kind = 'pulled' AND at > ? LIMIT 50").bind(bot.id, t - DAY).all()).results || []).map((r) => (parse(r.data, {}) || {}).sid));
+    const tn = cfg.tiers[cfg.tiers.length - 1].name;
+    news = news.filter((no) => !told.has(no));
+    news.forEach((no) => st.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) SELECT ?1, ?2, 'pulled', ?3 WHERE " + locked(bot.id, L.v)).bind(bot.id, t, JSON.stringify({sid: no, tier: tn}))));
+    if (news.length) st.push(env.DB.prepare("DELETE FROM activity WHERE user_id = ?1 AND id NOT IN (SELECT id FROM activity WHERE user_id = ?1 ORDER BY at DESC, id DESC LIMIT ?2)").bind(bot.id, ACT_KEEP));
+  }
+  await room(env, newRows * ROW + toList.length * 96 + news.length * 100 + (g.fresh ? 64 : 0));
+  await commit(env, st);
+  g = Object.assign({}, g, sets, {ver: L.v, fresh: false});
+  // one buy from someone's shop: players' listings (another bot's, now and then)
+  if (cfg.shop.on) {
+    const ls = (await env.DB.prepare("SELECT * FROM gacha_shop WHERE state = 'open' AND seller <> ? ORDER BY created DESC LIMIT 40").bind(bot.id).all()).results || [];
+    let best = null, bs = 0;
+    for (const x of ls) { if (isBot(x.seller) && (!botOf(cfg, x.seller) || rnd() > 0.15)) continue; const sc = botBuyScore(cfg, bot, x, have, g.dust, t); if (sc > bs) { bs = sc; best = x; } }
+    if (best && rnd() < Math.min(0.95, 0.3 + (bs - 1) * 2)) {
+      try {
+        const r = await shopBuy(env, cfg, {id: bot.id, name: bot.name}, g, have, best, t, null);
+        have = r.after; g = Object.assign({}, g, r.sets, {ver: r.ver});
+        log.push("bought " + cardName(best.sid) + " from " + (isBot(best.seller) ? (botOf(cfg, best.seller) || {}).name : await userName(env, best.seller)) + "'s shop for " + (best.want ? cardName(best.want) : best.price + " " + cfg.dust.name));
+      } catch (e) { if (!(e instanceof HttpError)) throw e; }
+    }
+  }
+  // now and then, an offer of its own to someone who plays: a card of theirs it likes and lacks, for spares worth about as much
+  if (cfg.trades && rnd() < 0.25) {
+    const p = await env.DB.prepare("SELECT id FROM gacha_users WHERE LENGTH(id) = 16 AND opened > 0 ORDER BY RANDOM() LIMIT 1").first();
+    if (p && !(await env.DB.prepare("SELECT 1 AS x FROM gacha_trades WHERE a = ? AND b = ? AND state = 'open' AND created > ? LIMIT 1").bind(bot.id, p.id, t - TRADE_DAYS * DAY).first())) {
+      const theirs = await cardsOf(env, p.id), cand = [];
+      for (let i = 0; i < 200 && theirs.length; i++) { const c = theirs[Math.floor(rnd() * theirs.length)]; if (c.n > 0 && !(have.get(c.sid) > 0) && tierOf(cfg, c.sid) !== "x" && craftCost(cfg, c.sid) && (!bot.taste || botLikes(bot, c.sid))) { cand.push(c.sid); if (cand.length >= 8) break; } }
+      if (cand.length) {
+        // (its spares, each worth no more than 1.3 times the card it wants; together 0.9–1.3 times it)
+        const target = cand[Math.floor(rnd() * cand.length)], need = V(target) * (0.95 + rnd() * 0.25), give = []; let sum = 0;
+        for (const [id, k] of [...have].map(([id, k]) => [id, k - keepOf(cfg, id)]).filter(([id, k]) => k > 0 && !botLikes(bot, id) && tierOf(cfg, id) !== "x" && V(id) <= need * 1.3).sort((a, b) => V(b[0]) - V(a[0]))) {
+          if (sum >= need || give.length >= TRADE_LINES) break;
+          const v = V(id), take = Math.max(1, Math.min(k, Math.ceil((need - sum) / v), Math.floor((need * 1.3 - sum) / v)));
+          if (sum + v * take > need * 1.3) continue;
+          give.push([id, take]); sum += v * take;
+        }
+        if (give.length && sum >= need * 0.9 && sum <= need * 1.3) {
+          await room(env, 160);
+          await env.DB.prepare("INSERT INTO gacha_trades (id, a, b, give, want, state, created) VALUES (?, ?, ?, ?, ?, 'open', ?)").bind(randomId(16), bot.id, p.id, JSON.stringify(give), JSON.stringify([[target, 1]]), t).run();
+          log.push("offered " + give.map(([id, k]) => (k > 1 ? k + " × " : "") + cardName(id)).join(", ") + " to " + (await userName(env, p.id)) + " for " + cardName(target));
+        }
+      }
+    }
+  }
+  // offers waiting for bots (any bot's, oldest first), answered by the bot they're for
+  if (cfg.trades) {
+    const ids = botsOn(cfg).map((b) => b.id);
+    const offs = (await env.DB.prepare("SELECT * FROM gacha_trades WHERE state = 'open' AND created > ? AND b IN (SELECT value FROM json_each(?)) ORDER BY created LIMIT 3").bind(t - TRADE_DAYS * DAY, JSON.stringify(ids)).all()).results || [];
+    for (const r of offs) {
+      const b = botOf(cfg, r.b), bh = r.b === bot.id ? have : await haveOf(env, r.b), who = await userName(env, r.a);
+      if (b && botAccepts(cfg, b, parse(r.give, []), parse(r.want, []), bh, t)) {
+        try { const x = await tradeDo(env, cfg, r, t, null); if (r.b === bot.id) { have = x.bAfter; g = await mine(env, cfg, bot.id); } log.push(b.name + " accepted " + who + "'s offer"); continue; }
+        catch (e) { if (!(e instanceof HttpError)) throw e; }
+      }
+      await env.DB.prepare("UPDATE gacha_trades SET state = 'declined', done = ? WHERE id = ? AND state = 'open'").bind(t, r.id).run();
+      log.push((b ? b.name : r.b) + " declined " + who + "'s offer");
+    }
+  }
+  return log;
+}
+// when the next bot's turn is due (pace minutes since the last), one request claims it and the bot plays after the answer
+let botSeen = 0;
+export async function botsMaybe(ctx, cfg) {
+  const on = botsOn(cfg), t = now(), pace = cfg.bots.pace * 60000;
+  if (!on.length || t - botSeen < pace) return;
+  const env = ctx.env, r = await env.DB.prepare("SELECT v, at FROM gacha_cfg WHERE k = 'bots'").first();
+  if (r && t - r.at < pace) { botSeen = r.at; return; }
+  const i = r ? Number(r.v) || 0 : 0;
+  const won = r ? await env.DB.prepare("UPDATE gacha_cfg SET v = ?, at = ? WHERE k = 'bots' AND at = ?").bind(String(i + 1), t, r.at).run()
+    : await env.DB.prepare("INSERT INTO gacha_cfg (k, v, at) VALUES ('bots', '1', ?) ON CONFLICT(k) DO NOTHING").bind(t).run();
+  botSeen = t;
+  if (!won.meta || won.meta.changes !== 1) return;
+  const job = botTurn(env, cfg, on[i % on.length], t).catch((e) => console.error("bot turn:", e && (e.message || e)));
+  if (ctx.waitUntil) ctx.waitUntil(job); else await job;
+}
+// POST /api/gacha/bots/turn {id?}: the owner lets a bot play now (that one, or the next), and sees what it did
+export async function botsTurn(ctx) {
+  const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 200);
+  if (!isOwner(env, u)) fail(403, "not_owner", "Only the site's owner runs the bots.");
+  await throttle(env, "gacha-bots:" + u.id, BOT_TURNS, HOUR, 1, (m) => "That's a lot of bot turns for one hour. Try again in " + m + " minutes.");
+  const cfg = await getCfg(env), on = botsOn(cfg);
+  if (!on.length) fail(409, "no_bots", cfg.bots.on ? "Every bot is switched off." : "Bots are switched off.");
+  const r = await env.DB.prepare("SELECT v FROM gacha_cfg WHERE k = 'bots'").first(), i = r ? Number(r.v) || 0 : 0;
+  const bot = (b.id && on.find((x) => x.id === b.id)) || on[i % on.length];
+  return json({bot: bot.name, log: await botTurn(env, cfg, bot, now())});
 }
 
 /* ---------- the owner ---------- */
@@ -975,11 +1233,14 @@ export async function resetAlbums(ctx) {
 export async function stats(ctx) {
   const env = ctx.env, u = await needUser(ctx);
   if (!isOwner(env, u)) fail(403, "not_owner", "Only the site's owner sees this.");
-  const p = await env.DB.prepare("SELECT COUNT(*) AS players, COALESCE(SUM(opened), 0) AS opened FROM gacha_users").first();
+  const p = await env.DB.prepare("SELECT SUM(LENGTH(id) = 16) AS players, COALESCE(SUM(opened), 0) AS opened FROM gacha_users").first();
+  const cfg = await getCfg(env), bl = cfg.bots.list.map((x) => x.id);
+  const br = bl.length ? (await env.DB.prepare("SELECT g.id, g.opened, g.dust, g.score, (SELECT COUNT(*) FROM gacha_shop s WHERE s.seller = g.id AND s.state = 'open') AS up FROM gacha_users g WHERE g.id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(bl)).all()).results || [] : [];
+  const turn = await env.DB.prepare("SELECT at FROM gacha_cfg WHERE k = 'bots'").first();
   const c = await env.DB.prepare("SELECT COUNT(*) AS rows, COALESCE(SUM(n), 0) AS cards FROM gacha_cards").first();
   const tr = await env.DB.prepare("SELECT COUNT(*) AS n, SUM(state = 'done') AS done FROM gacha_trades").first();
   const sh = await env.DB.prepare("SELECT SUM(state = 'open') AS open, SUM(state = 'sold') AS sold FROM gacha_shop").first();
   const mk = await env.DB.prepare("SELECT COALESCE(SUM(buys), 0) AS buys, COALESCE(SUM(sells), 0) AS sells FROM gacha_market").first();
-  return json({players: Number(p.players), opened: Number(p.opened), cards: Number(c.cards), kinds: Number(c.rows), trades: Number(tr.n) || 0, tradesDone: Number(tr.done) || 0,
+  return json({players: Number(p.players) || 0, bots: br.map((x) => ({id: x.id, opened: x.opened, dust: x.dust, up: Number(x.up) || 0, pts: (parse(x.score, {}) || {}).pts || 0})), botTurn: turn ? turn.at : 0, botTag: await botTag(env, cfg, now()), opened: Number(p.opened), cards: Number(c.cards), kinds: Number(c.rows), trades: Number(tr.n) || 0, tradesDone: Number(tr.done) || 0,
     shopOpen: Number(sh.open) || 0, shopSold: Number(sh.sold) || 0, marketBuys: Number(mk.buys) || 0, marketSells: Number(mk.sells) || 0});
 }

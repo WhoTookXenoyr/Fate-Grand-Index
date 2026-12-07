@@ -20,6 +20,8 @@ def server(seeded=True, d1_pics=False, bindings=None, state=None):
     keep = state is not None
     state = state or tempfile.mkdtemp(prefix="fgi-hosted-")
     env = dict(os.environ, WRANGLER_SEND_METRICS="false", NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+    # (0.72.0: the Packs' bots stay out unless a test asks for them: they'd change what other tests count)
+    bindings = dict({"GACHA_BOTS": "off"}, **(bindings or {}))
     cmd = serve.command(port=port, seeded=seeded, d1_pics=d1_pics, mock_oauth="http://127.0.0.1:%d" % mport, state=state, bindings=bindings)
     log = open(os.path.join(state, "wrangler.log"), "w")
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)

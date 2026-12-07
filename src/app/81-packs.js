@@ -914,19 +914,25 @@ function pkOwnerHTML() {
   </div>`;
 }
 function pkOwnTiersHTML(d) {
+  // (0.73.0: Craft Essences can have their own rate in each tier; empty: the same as servants)
+  const cr = (t) => (t.ceRate != null ? t.ceRate : t.rate);
   const sv = pkOwnerRows("sv"), ce = pkOwnerRows("ce"), sum = d.tiers.reduce((s, t) => s + (sv.some((x) => x.t === t.id) ? t.rate : 0), 0);
+  const csum = d.tiers.reduce((s, t) => s + (ce.some((x) => x.t === t.id) ? cr(t) : 0), 0);
   const tr = (t, i) => {
     const n = sv.filter((x) => x.t === t.id).length, nc = ce.filter((x) => x.t === t.id).length, pct = n && sum ? Math.round(t.rate / sum * 1000) / 10 : 0;
+    const cpct = nc && csum ? Math.round(cr(t) / csum * 1000) / 10 : 0;
     return `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}">
       <td class="pk-o-mv"><button type="button" data-action="pk-o-tmove" data-k="${i}" data-v="-1" aria-label="Lower ${esc(t.name)}" ${i ? "" : "disabled"}>↓</button><button type="button" data-action="pk-o-tmove" data-k="${i}" data-v="1" aria-label="Raise ${esc(t.name)}" ${i < d.tiers.length - 1 ? "" : "disabled"}>↑</button></td>
       <td><input data-pk-in="tn-${i}" value="${esc(t.name)}" maxlength="24" aria-label="Tier ${i + 1}'s name"></td>
       <td><span class="pk-o-col"><input type="color" data-pk-in="tc-${i}" value="${t.color === "rainbow" ? "#e0b04e" : esc(t.color)}" aria-label="${esc(t.name)}'s colour"${t.color === "rainbow" ? " disabled" : ""}><label><input type="checkbox" data-pk-in="trb-${i}"${t.color === "rainbow" ? " checked" : ""}> Rainbow</label></span></td>
       <td><input type="number" min="0" step="0.1" data-pk-in="tr-${i}" value="${t.rate}" aria-label="${esc(t.name)}'s rate"></td>
-      <td class="pk-o-n">${n ? pct + "%" : "–"}</td><td><input type="number" min="0" data-pk-in="tp-${i}" value="${(d.points || {})[t.id] || 0}" aria-label="${esc(t.name)}'s points"></td><td class="pk-o-n">${n}</td><td class="pk-o-n">${nc}</td>
+      <td class="pk-o-n">${n ? pct + "%" : "–"}</td>
+      <td><input type="number" min="0" step="0.1" data-pk-in="tcr-${i}" value="${t.ceRate != null ? t.ceRate : ""}" placeholder="${t.rate}" aria-label="${esc(t.name)}'s rate for Craft Essences (empty: the same as servants)"></td>
+      <td class="pk-o-n">${nc ? cpct + "%" : "–"}</td><td><input type="number" min="0" data-pk-in="tp-${i}" value="${(d.points || {})[t.id] || 0}" aria-label="${esc(t.name)}'s points"></td><td class="pk-o-n">${n}</td><td class="pk-o-n">${nc}</td>
       <td><button type="button" class="btn ghost sm" data-action="pk-o-tdel" data-k="${i}"${d.tiers.length > 1 ? "" : " disabled"}>Remove</button></td></tr>`;
   };
-  return `<p class="muted">Highest first. A card's tier is drawn by these rates (only tiers with cards in them count), then a card of that tier at random. The top tier gets the full-screen moment and the friends' feed. Points are a card's score: each NP above 1 adds a quarter (NP5 counts twice), and a Craft Essence counts what it's worth (Timer and Fragments).</p>
-    <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th></th><th>Name</th><th>Colour</th><th>Rate</th><th>Chance</th><th>Points</th><th>Servants</th><th>CEs</th><th></th></tr></thead><tbody>${d.tiers.map(tr).reverse().join("")}</tbody></table></div>
+  return `<p class="muted">Highest first. A card's tier is drawn by these rates (only tiers with cards in them count), then a card of that tier at random. Craft Essences use their own rates (CE rate) in every pack, the CE slot of servant packs too; leave one empty for the same rate as servants. A pack type with its own rates uses those for both. The top tier gets the full-screen moment and the friends' feed. Points are a card's score: each NP above 1 adds a quarter (NP5 counts twice), and a Craft Essence counts what it's worth (Timer and Fragments).</p>
+    <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th></th><th>Name</th><th>Colour</th><th>Rate</th><th>Chance</th><th>CE rate</th><th>CE chance</th><th>Points</th><th>Servants</th><th>CEs</th><th></th></tr></thead><tbody>${d.tiers.map(tr).reverse().join("")}</tbody></table></div>
     <p><button type="button" class="btn ghost sm" data-action="pk-o-tadd"${d.tiers.length < 10 ? "" : " disabled"}>Add a tier</button></p>
     <h3>FGO's rarity to your tiers</h3><p class="muted">Every card goes in the tier of its ★, unless you set it on its own under Which card where.</p>
     <div class="pk-o-by"><b>Servants</b>${["5", "4", "3", "2", "1", "0"].map((r) => `<label>${r}★<select data-pk-in="by-${r}">${pkTierOpts(d, d.byRarity[r])}</select></label>`).join("")}</div>
@@ -1383,6 +1389,7 @@ function pkOwnField(t, redraw) {
   else if (m && m[1] === "tc") d.tiers[m[2]].color = v;
   else if (m && m[1] === "trb") d.tiers[m[2]].color = t.checked ? "rainbow" : "#e0b04e";
   else if (m && m[1] === "tr") d.tiers[m[2]].rate = Math.max(0, n || 0);
+  else if (m && m[1] === "tcr") d.tiers[m[2]].ceRate = v.trim() === "" ? null : Math.max(0, n || 0);
   else if (m && m[1] === "tp") { d.points = d.points || {}; d.points[d.tiers[m[2]].id] = Math.max(0, Math.floor(n) || 0); }
   else if (m && m[1] === "bn") d.bots.list[m[2]].name = v;
   else if (m && m[1] === "bs") d.bots.list[m[2]].style = v;

@@ -138,7 +138,9 @@ export function cfgClean(raw) {
     ids.add(t.id);
     const name = clean(t.name, 24); if (!name) bad("Tier " + (i + 1) + " needs a name.");
     if (!isColor(t.color)) bad(name + ": a colour is #rrggbb, or rainbow.");
-    return {id: t.id, name: name, color: t.color.toLowerCase(), rate: numIn(t.rate, 0, 100000, 0)};
+    // (0.73.0, Noyr: "a separate tier chance to apply it on every CE": ceRate, the tier's rate for Craft Essences;
+    // none (null) is the same as its rate, as before)
+    return {id: t.id, name: name, color: t.color.toLowerCase(), rate: numIn(t.rate, 0, 100000, 0), ceRate: t.ceRate == null || t.ceRate === "" ? null : numIn(t.ceRate, 0, 100000, 0)};
   });
   const tierOk = (v) => v === "x" || ids.has(v), first = c.tiers[0].id;
   const byR = (src, keys, dflt) => Object.fromEntries(keys.map((r) => { const v = src && src[r]; return [r, tierOk(v) ? v : dflt[r] && tierOk(dflt[r]) ? dflt[r] : first]; }));
@@ -312,18 +314,21 @@ function featOf(pk, k) {
   if (f.size) for (const [t, list] of k.by) { const x = list.filter((id) => f.has(id)); if (x.length) m.set(t, x); }
   return m;
 }
-// [tier, weight] for the tiers with cards in them (from: only that tier and better; falls back to every tier)
-function weights(cfg, pk, by, from) {
+// a tier's own rate for servants (ce false) or Craft Essences (ce true: its ceRate, when it has one)
+export const tierRate = (t, ce) => (ce && t.ceRate != null ? t.ceRate : t.rate);
+// [tier, weight] for the tiers with cards in them (from: only that tier and better; falls back to every tier); a pack
+// type's own rates come before the tiers' (for both kinds of card)
+function weights(cfg, pk, by, from, ce) {
   const at = from ? cfg.tiers.findIndex((t) => t.id === from) : 0;
-  const w = cfg.tiers.map((t, i) => [t.id, i >= at && by.get(t.id).length ? (pk.rates && pk.rates[t.id] != null ? pk.rates[t.id] : t.rate) : 0]).filter((x) => x[1] > 0);
-  return w.length || !from ? w : weights(cfg, pk, by, "");
+  const w = cfg.tiers.map((t, i) => [t.id, i >= at && by.get(t.id).length ? (pk.rates && pk.rates[t.id] != null ? pk.rates[t.id] : tierRate(t, ce)) : 0]).filter((x) => x[1] > 0);
+  return w.length || !from ? w : weights(cfg, pk, by, "", ce);
 }
 // the kinds of card a pack can give: [{ce, share, by}]
 function kinds(cfg, pk) { return memo(pk, cfg, "kinds", () => kindsMake(cfg, pk)); }
 function kindsMake(cfg, pk) {
   const out = [];
-  if (pk.ce < 100) { const by = poolOf(cfg, pk, false); if (weights(cfg, pk, by, "").length) out.push({ce: false, share: 100 - pk.ce, by: by}); }
-  if (pk.ce > 0) { const by = poolOf(cfg, pk, true); if (weights(cfg, pk, by, "").length) out.push({ce: true, share: pk.ce, by: by}); }
+  if (pk.ce < 100) { const by = poolOf(cfg, pk, false); if (weights(cfg, pk, by, "", false).length) out.push({ce: false, share: 100 - pk.ce, by: by}); }
+  if (pk.ce > 0) { const by = poolOf(cfg, pk, true); if (weights(cfg, pk, by, "", true).length) out.push({ce: true, share: pk.ce, by: by}); }
   return out;
 }
 const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
@@ -331,14 +336,14 @@ function pick(w) { const sum = w.reduce((a, x) => a + x[1], 0); let r = rnd() * 
 const ixOf = (cfg, t) => cfg.tiers.findIndex((x) => x.id === t);
 const atLeast = (cfg, t, min) => ixOf(cfg, t) >= ixOf(cfg, min);
 // a kind of card that has the pity tier or better in it
-const hasPity = (cfg, k) => cfg.tiers.some((t) => atLeast(cfg, t.id, cfg.pity.tier) && t.rate > 0 && k.by.get(t.id).length);
+const hasPity = (cfg, k) => cfg.tiers.some((t) => atLeast(cfg, t.id, cfg.pity.tier) && tierRate(t, k.ce) > 0 && k.by.get(t.id).length);
 // n packs: the cards, and the pity count after them
 export function draw(cfg, pk, n, dry) {
   const ks = kinds(cfg, pk), out = [], pityK = cfg.pity.packs > 0 ? (ks.find((k) => !k.ce && hasPity(cfg, k)) || ks.find((k) => hasPity(cfg, k))) : null;
   ks.forEach((k) => (k.feat = featOf(pk, k)));
   // a featured card of the tier drawn comes `share`% of the time; the rest are the tier's other cards
   const one = (k, from) => {
-    const t = pick(weights(cfg, pk, k.by, from)), list = k.by.get(t), fl = k.feat.get(t);
+    const t = pick(weights(cfg, pk, k.by, from, k.ce)), list = k.by.get(t), fl = k.feat.get(t);
     if (!fl) return {no: list[Math.floor(rnd() * list.length)], t: t};
     const rest = list.filter((id) => !fl.includes(id));
     const no = !rest.length || rnd() * 100 < pk.feat.share ? fl[Math.floor(rnd() * fl.length)] : rest[Math.floor(rnd() * rest.length)];
@@ -363,7 +368,7 @@ export function odds(cfg) {
   return cfg.packs.filter((p) => p.on).map((p) => {
     const pc = (w) => { const s = w.reduce((a, x) => a + x[1], 0); return Object.fromEntries(w.map((x) => [x[0], Math.round(x[1] / s * 100000) / 1000])); };
     return {id: p.id, kinds: kinds(cfg, p).map((k) => {
-      const card = pc(weights(cfg, p, k.by, "")), last = p.last ? pc(weights(cfg, p, k.by, p.last)) : null, feat = [];
+      const card = pc(weights(cfg, p, k.by, "", k.ce)), last = p.last ? pc(weights(cfg, p, k.by, p.last, k.ce)) : null, feat = [];
       // each featured card's own chance: its tier's, times the share (all of it when the tier has nothing else), shared out
       for (const [t, fl] of featOf(p, k)) {
         const part = (k.by.get(t).length > fl.length ? p.feat.share / 100 : 1) / fl.length, r = (x) => Math.round(x * part * 1000) / 1000;

@@ -6048,9 +6048,10 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
 
 /* Noyr's emblem is the whole star: laid over the frame's own, the two stars meet (0.64.0 to 0.66; only a fallback now) */
 .cf-grand.cf-f > .cf-cls.gg-hd { width: 21.5%; top: 92.5%; }
-/* 0.67.0: Noyr's class icon without a frame, inside the frame's own star. 7 Dec 2026: 16% (82 of 512), was 12.5%: the icons
-   are drawn in about 70% of their square, so at 12.5% the class filled only 40% of the star; now it fills its body */
-.cf-grand.cf-f > .cf-cls.gg-mk { width: 16%; top: 92.57%; }
+/* 0.67.0: Noyr's class icon without a frame, inside the frame's own star. 7 Dec 2026: sized as on Noyr's star emblems,
+   where the icon's square is 0.81 of the star's width; the frame's star is 115 of 512 wide (199–314), so 93 px = 18.2%
+   (was 12.5%) */
+.cf-grand.cf-f > .cf-cls.gg-mk { width: 18.2%; top: 92.57%; }
 .cf-grand.cf-f > .cf-cls.gg-mk img { filter: drop-shadow(0 1px 1.5px rgba(10, 25, 60, .75)); }
 
 /* the card's back: the Grand class's card, and the button that turns it over (the turn is a transform: the card turns

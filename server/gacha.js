@@ -516,10 +516,14 @@ export async function home(ctx) {
   const cfg = await getCfg(env), g = await mine(env, cfg, u.id), have = await haveOf(env, u.id);
   const tr = await env.DB.prepare("SELECT SUM(b = ?1) AS inbox, SUM(a = ?1) AS outbox FROM gacha_trades WHERE (a = ?1 OR b = ?1) AND state = 'open' AND created > ?2").bind(u.id, now() - TRADE_DAYS * DAY).first();
   await readRows(ctx, u.id, have.size + 3);
-  const own = isOwner(env, u), pub = publicCfg(cfg);
+  const own = isOwner(env, u);
+  // (0.73.0: the owner gets the saved config itself, not this isolate's copy of it, and when it was saved: a save from
+  // a page that loaded an older one is refused, rather than putting back what someone else saved since)
+  const row = own ? await env.DB.prepare("SELECT v, at FROM gacha_cfg WHERE k = 'cfg'").first() : null;
+  const oc = row ? cfgClean(JSON.parse(row.v)) : cfg, pub = publicCfg(own && env.GACHA_BOTS !== "off" ? oc : cfg);
   await botsMaybe(ctx, cfg);
   // (players see who the bots are, not how they play)
-  return json({cfg: own ? pub : Object.assign({}, pub, {bots: botsPub(cfg)}), me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: own, feed: !!u.feed});
+  return json({cfg: own ? pub : Object.assign({}, pub, {bots: botsPub(cfg)}), cfgAt: own ? (row ? Number(row.at) || 0 : 0) : undefined, me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: own, feed: !!u.feed});
 }
 
 // POST /api/gacha/open {pack, n}: open n packs (1–10) of a type
@@ -1198,11 +1202,15 @@ export async function saveCfg(ctx) {
   const env = ctx.env, u = await needUser(ctx);
   if (!isOwner(env, u)) fail(403, "not_owner", "Only the site's owner changes the Packs.");
   await throttle(env, "gacha-cfg:" + u.id, CFG_SAVES, HOUR, 1, (m) => "That's a lot of saves for one hour. Try again in " + m + " minutes.");
-  const b = await body(ctx.request, 300000), c = cfgClean(b.cfg), v = JSON.stringify(c);
+  const b = await body(ctx.request, 300000), c = cfgClean(b.cfg), v = JSON.stringify(c), t = now();
   await room(env, v.length);
-  await env.DB.prepare("INSERT INTO gacha_cfg (k, v, at) VALUES ('cfg', ?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v, at = excluded.at").bind(v, now()).run();
+  // (0.73.0: base, when the page sends it, is when the config it started from was saved; one saved since is kept, and
+  // the page is told to reload, instead of being overwritten by an older copy. The write checks it too.)
+  const base = b.base == null ? null : Number(b.base) || 0;
+  const r = await env.DB.prepare("INSERT INTO gacha_cfg (k, v, at) VALUES ('cfg', ?1, ?2) ON CONFLICT (k) DO UPDATE SET v = excluded.v, at = excluded.at" + (base == null ? "" : " WHERE gacha_cfg.at = ?3")).bind(...[v, t].concat(base == null ? [] : [base])).run();
+  if (base != null && !(r && r.meta && r.meta.changes)) fail(409, "cfg_changed", "The Packs' settings were saved from somewhere else since this page loaded them, so this didn't save. Reload the page to get them, then make your change again.");
   cache = {cfg: c, at: now()};
-  return json({cfg: publicCfg(c)});
+  return json({cfg: publicCfg(c), cfgAt: t});
 }
 // every player at once (?1 now, ?2 the timer's ms a pack, ?3 its cap, ?4 the new version): the timer first, as settle()
 // does (it stops at the cap; packs past it stay), then the packs opened on top. tests/test_71 runs it against settle().

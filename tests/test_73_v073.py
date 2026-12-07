@@ -63,6 +63,10 @@ if o:
 pk = open(os.path.join(ROOT, "src", "app", "81-packs.js"), encoding="utf-8").read()
 check("Owner → Tiers and chances: a CE rate and CE chance column", "<th>CE rate</th><th>CE chance</th>" in pk and 'data-pk-in="tcr-${i}"' in pk)
 check("Owner → the market: up to 128 cards in stock", 'max="128" data-pk-in="mks"' in pk)
+check("Owner: an untouched draft is dropped when the Packs load again, and a save sends what it started from",
+      "if (PK.draft && !pkDirty()) PK.draft = null; PK.cfg = j.cfg; PK.cfgAt = j.cfgAt;" in pk and "{cfg: d, base: PK.cfgAt}" in pk)
+gs = open(os.path.join(ROOT, "server", "gacha.js"), encoding="utf-8").read()
+check("server: a save with an older base is refused (409 cfg_changed), checked in the write itself", "WHERE gacha_cfg.at = ?3" in gs and '"cfg_changed"' in gs)
 check("an empty CE rate is saved as none (the same as servants)", 'd.tiers[m[2]].ceRate = v.trim() === "" ? null' in pk)
 
 print(f"\n{len(fails)} failed" if fails else "\nall passed")

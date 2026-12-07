@@ -30627,7 +30627,8 @@ if (HOSTED) (function () {
 async function pkLoad() {
   if (!API.user || PK.busy) return;
   PK.busy = true;
-  try { const j = await api("GET", "gacha"); PK.cfg = j.cfg; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; if (j.me && j.me.now) PK.skew = j.me.now - Date.now(); }
+  // (0.73.0: an untouched draft is dropped, so it never holds an older config than the one just loaded)
+  try { const j = await api("GET", "gacha"); if (PK.draft && !pkDirty()) PK.draft = null; PK.cfg = j.cfg; PK.cfgAt = j.cfgAt; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; if (j.me && j.me.now) PK.skew = j.me.now - Date.now(); }
   catch (e) { PK.err = e.message || "The Packs couldn't load. Try again in a moment."; }
   PK.busy = false; pkRender(); pkDot();
 }
@@ -31705,7 +31706,7 @@ async function pkOwnReset() {
 async function pkOwnSave(extra) {
   const d = pkDraft(); if (extra) Object.assign(d, extra);
   PK.oMsg = ""; PK.ownStale = false;
-  try { const j = await api("PUT", "gacha/cfg", {cfg: d}); PK.cfg = j.cfg; PK.draft = null; toast(extra && extra.gift ? "The gift is out: every player can take it now." : "Saved: everyone has the new Packs now."); pkLoad(); }
+  try { const j = await api("PUT", "gacha/cfg", PK.cfgAt != null ? {cfg: d, base: PK.cfgAt} : {cfg: d}); PK.cfg = j.cfg; PK.cfgAt = j.cfgAt; PK.draft = null; toast(extra && extra.gift ? "The gift is out: every player can take it now." : "Saved: everyone has the new Packs now."); pkLoad(); }
   catch (e) { PK.oMsg = e.message || "That didn't save."; }
   pkRender();
 }

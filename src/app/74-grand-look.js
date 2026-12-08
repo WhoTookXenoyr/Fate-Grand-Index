@@ -110,6 +110,7 @@ function ggFrameDecor() {
   const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), mk = ggMark(s.cls);
   if (img && (cid || mk)) {
     img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.remove("gg-hd"); cls.classList.toggle("gg-mk", !!mk);
+    cls.dataset.gg = mk ? GG_ICON[s.cls] : ""; // which icon, for the one drawn off its square's centre (49-grand-look.css)
     // what to try next if a picture can't be loaded; the badge after them all
     const next = [];
     if (mk && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");

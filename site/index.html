@@ -6054,6 +6054,9 @@ html.gg-look .cls-badge { border-color: color-mix(in srgb, var(--gg-gold) 75%, t
    so 19.6% (was 12.5%) */
 .cf-grand.cf-f > .cf-cls.gg-mk { width: 19.6%; top: 92.57%; }
 .cf-grand.cf-f > .cf-cls.gg-mk img { filter: drop-shadow(0 1px 1.5px rgba(10, 25, 60, .75)); }
+/* Foreigner's star is drawn low and to the left of its square (its long ray takes the top right): moved 7.8 of 200 px
+   right and up, as on Noyr's own Foreigner star emblem (icon-foreigner), so the star sits in the frame's star */
+.cf-grand.cf-f > .cf-cls.gg-mk[data-gg="foreigner"] img { transform: translate(3.9%, -3.9%); }
 
 /* the card's back: the Grand class's card, and the button that turns it over (the turn is a transform: the card turns
    through its edge and the back is there when it comes round) */
@@ -29591,6 +29594,7 @@ function ggFrameDecor() {
   const cid = ggGid(s.cls), cls = box.querySelector(":scope > .cf-cls"), img = cls && cls.querySelector("img"), mk = ggMark(s.cls);
   if (img && (cid || mk)) {
     img.removeAttribute("data-fb"); cls.classList.add("aa"); cls.classList.remove("gg-hd"); cls.classList.toggle("gg-mk", !!mk);
+    cls.dataset.gg = mk ? GG_ICON[s.cls] : ""; // which icon, for the one drawn off its square's centre (49-grand-look.css)
     // what to try next if a picture can't be loaded; the badge after them all
     const next = [];
     if (mk && cid) next.push(CF_AA + "class3_" + (10000 + cid) + ".png");

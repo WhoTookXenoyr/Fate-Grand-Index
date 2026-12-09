@@ -590,6 +590,27 @@ def ui_part(base):
         check(f"the owner's rewards: a milestone added, a streak of 5, a fourth mission: a trade ({c2['miles']}, {c2['streak']}, {[m['kind'] for m in c2['missions']]})",
               len(c2["miles"]) == 3 and c2["miles"][-1][0] == 10000 and c2["streak"]["days"] == 5 and [m["kind"] for m in c2["missions"]] == ["open", "tier", "new", "trade"])
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-owner-rewards.png")
+        # (0.73.1, the 8 Dec security check: a draft keeps the config it was made from. Changes open in this tab, a save
+        # from somewhere else, then this tab reloads the Packs in the background (back to the tab after a minute): its
+        # Save must still be refused, not pass with the newer cfgAt the reload brought and put the older settings back)
+        pg.click('#packs [data-action="pk-o-view"][data-v="tiers"]'); pg.wait_for_timeout(400)
+        pg.fill('#packs [data-pk-in="tn-3"]', "Stale"); pg.wait_for_timeout(200)
+        O2 = login(base, ACCTS[0][1]); s, h, _ = O2.get("/api/gacha")
+        cur = {k: v for k, v in h["cfg"].items() if k not in ("odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity", "svClass")}
+        s, r, _ = O2.call("PUT", "/api/gacha/cfg", {"cfg": dict(cur, daily=2), "base": h["cfgAt"]})
+        check(f"meanwhile, a save from another device ({s})", s == 200)
+        pg.evaluate("window.__fgiPacks.load()"); pg.wait_for_timeout(500)
+        st = pg.evaluate("[window.__fgiPacks.state().cfgAt, window.__fgiPacks.state().draftAt, (document.querySelector('#packs .pk-own-save .pk-err') || {}).textContent || '']")
+        check(f"a background reload keeps the draft's own base, and the owner is told before saving ({st[0]}, {st[1]}, {st[2][:60]})", st[0] != st[1] and "saved from somewhere else" in st[2])
+        pg.click('#packs [data-action="pk-o-save"]'); pg.wait_for_timeout(1500)
+        sv = O2.get("/api/gacha")[1]["cfg"]
+        msg = pg.evaluate("(document.querySelector('#packs .pk-own-save .pk-err') || {}).textContent || ''")
+        check(f"…and its Save is refused: the newer settings stay ({sv['daily']}, {sv['tiers'][3]['name']}, {msg[:40]})", sv["daily"] == 2 and sv["tiers"][3]["name"] != "Stale" and "Undo changes" in msg)
+        pg.click('#packs [data-action="pk-o-undo"]'); pg.wait_for_timeout(300)
+        pg.fill('#packs [data-pk-in="tn-3"]', "Fresh"); pg.wait_for_timeout(200)
+        pg.click('#packs [data-action="pk-o-save"]'); pg.wait_for_timeout(1500)
+        sv = O2.get("/api/gacha")[1]["cfg"]
+        check(f"after Undo, a change made on the new settings saves, and keeps the other device's ({sv['daily']}, {sv['tiers'][3]['name']})", sv["daily"] == 2 and sv["tiers"][3]["name"] == "Fresh")
         ctx.close()
         # a phone, as Bob: the Friends page and the Packs page
         ctx, pg = browser_ctx(b, w=390, h=844, mobile=True); pics(pg)

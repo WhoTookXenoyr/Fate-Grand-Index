@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.73.1-beta";
+const APP_VER = "0.74.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.74.0-beta", d: "9 Dec 2026", t: "Super and Ultra cards", i: [
+    "Packs: any card you pull can come out as a rare Super or Ultra card, with a moving foil and its own reveal. It's worth many times the usual card in score, Fragments, the market and the shops, and it can't be crafted.",
+    "Owner: set each one's chance and multiplier under Pack types. Both start off."
+  ]},
   {v: "0.73.1-beta", d: "9 Dec 2026", t: "Packs settings stay safe", i: [
     "Owner: changes you started in one tab can no longer put back older Packs settings after they were saved from another tab or device. You're told right away, and Undo changes brings in the new settings."
   ]},

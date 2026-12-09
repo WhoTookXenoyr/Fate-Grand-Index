@@ -59,8 +59,21 @@ const CE_KINDS = ["N", "E", "R", "B", "V", "C", "X", "M", "U"];
 export const BOT_MAX = 12, BOT_DUST = 300, BOT_TAG_AT = 100, BOT_TURNS = 60;
 export const BOT_STYLES = ["collector", "haggler", "spender", "flipper", "generous"];
 export const isBot = (id) => typeof id === "string" && /^bot\d\d$/.test(id);
-const isCe = (id) => id >= CE;
-const entry = (id) => (isCe(id) ? CE_BY.get(id - CE) : SV_BY.get(id));
+/* 0.74.0: Super and Ultra cards (Noyr, 9 Dec 2026: "a 1 in 100000 or 10000 chance you can pack a Super card, which can
+   increase the value by 10x or 50x"; then "Super 10x plus Ultra 50x"). Every card drawn gets its own roll: Ultra
+   first (1 in sup[1].odds), else Super (1 in sup[0].odds); 0 is off, as both start. A Super is a card of its own, its
+   id the card's plus SUP (Ultra: plus 2 × SUP), so every route that moves cards (trades, shops, the market, breaking)
+   moves it as it is, and only the server can make one. It's worth `mult` times the card: score, Fragments when it
+   breaks, its market price and what bots think of it. It can't be crafted or bought from the market's stock, and it
+   doesn't count towards an album's size, sets, milestones or the card's NP; its first copy stays, like a Craft
+   Essence's. */
+export const SUP = 1000000, SUP_LEVELS = 2;
+export const supOf = (id) => Math.floor(id / SUP);
+export const baseOf = (id) => id % SUP;
+const isCe = (id) => baseOf(id) >= CE;
+const entry = (id) => (!Number.isInteger(id) || id < 0 || supOf(id) > SUP_LEVELS ? undefined : isCe(id) ? CE_BY.get(baseOf(id) - CE) : SV_BY.get(baseOf(id)));
+// what a card's worth is multiplied by: 1, or its Super level's `mult`
+export const multOf = (cfg, id) => { const l = supOf(id); return l > 0 && cfg.sup && cfg.sup[l - 1] ? cfg.sup[l - 1].mult : 1; };
 
 /* ---------- the owner's config ---------- */
 export const DEFAULT_CFG = {
@@ -103,6 +116,8 @@ export const DEFAULT_CFG = {
   // the god pack (Noyr: "a 1 in 1000 god pack (I'll make it, just give me the materials)"; "Empty until I set it"):
   // 1 in `odds` packs of the listed types (none: all) is drawn by its own rates and cards instead; 0: off
   god: {odds: 0, name: "God pack", rates: {}, only: [], onlyCe: [], ce: 0, packs: []},
+  // Super and Ultra cards (0.74.0): 1 in `odds` cards drawn (0: off, until the owner sets it), worth `mult` times
+  sup: [{name: "Super", odds: 0, mult: 10}, {name: "Ultra", odds: 0, mult: 50}],
   // fake-outs (Noyr: "Only when something big is inside"): the share of packs with an Epic or better that crack or ignite
   fake: 100,
   // the market (Noyr: "A shop with moving prices"): cards in stock, hours a stock, % of its price it pays, its daily
@@ -167,7 +182,7 @@ export function cfgClean(raw) {
     if (p.rates && typeof p.rates === "object") { rates = {}; for (const t of c.tiers) if (p.rates[t.id] != null) rates[t.id] = numIn(p.rates[t.id], 0, 100000, 0); if (!Object.keys(rates).length) rates = null; }
     const cv = p.cover || {}, ft = p.feat || {};
     // a banner: featured cards (servants' numbers, CE + a Craft Essence's) and the dates it's open (0: no limit)
-    const feat = Array.isArray(ft.cards) ? Array.from(new Set(ft.cards.map(Number).filter((n) => entry(n)))) : [];
+    const feat = Array.isArray(ft.cards) ? Array.from(new Set(ft.cards.map(Number).filter((n) => entry(n) && !supOf(n)))) : [];
     if (feat.length > MAX_FEAT) bad(name + ": feature up to " + MAX_FEAT + " cards.");
     const from = int(p.from, 0, 9e15, 0), to = int(p.to, 0, 9e15, 0);
     if (from && to && to <= from) bad(name + ": the banner has to end after it starts.");
@@ -226,6 +241,8 @@ export function cfgClean(raw) {
   for (const x of c.tiers) { const w = Number(gd.rates && gd.rates[x.id]); if (Number.isFinite(w) && w > 0) gr[x.id] = Math.min(1e6, Math.round(w * 1000) / 1000); }
   c.god = {odds: int(gd.odds, 0, 1e6, 0), name: clean(gd.name, 40) || "God pack", rates: gr, only: list(gd.only, SV_BY), onlyCe: list(gd.onlyCe, CE_BY), ce: int(gd.ce, 0, 100, 0),
     packs: Array.isArray(gd.packs) ? gd.packs.filter((id) => c.packs.some((p) => p.id === id)) : []};
+  const sp = Array.isArray(raw.sup) ? raw.sup : DEFAULT_CFG.sup;
+  c.sup = DEFAULT_CFG.sup.map((d, i) => { const x = sp[i] || {}; return {name: clean(x.name, 16) || d.name, odds: int(x.odds, 0, 1e7, 0), mult: int(x.mult, 1, 1000, d.mult)}; });
   if (c.god.odds > 0) {
     if (!Object.keys(gr).length) bad("Give the god pack's tiers a rate, or set it to 0 (off).");
     for (const p of c.packs) if (godCan(c, p) && !kinds(c, godOf(c, p)).length) bad("The god pack can't give anything in " + p.name + ": give a tier with cards a rate, or list its cards.");
@@ -260,9 +277,9 @@ export function tierOf(cfg, id) {
   if (p[3] && !cfg.jp) return "x";
   const a = cfg.assign[p[0]]; return a !== undefined ? a : cfg.byRarity[String(Math.min(5, Math.max(0, p[1])))];
 }
-const worth = (cfg, id, v) => (isCe(id) ? (v > 0 ? Math.max(1, Math.round(v * cfg.ce.worth / 100)) : 0) : v);
-// the copies of a card that stay: a servant's NP levels, a Craft Essence's first
-export const keepOf = (cfg, id) => (isCe(id) ? 1 : cfg.np);
+const worth = (cfg, id, v) => (isCe(id) ? (v > 0 ? Math.max(1, Math.round(v * cfg.ce.worth / 100)) : 0) : v) * multOf(cfg, id);
+// the copies of a card that stay: a servant's NP levels, a Craft Essence's first (a Super's first)
+export const keepOf = (cfg, id) => (isCe(id) || supOf(id) ? 1 : cfg.np);
 export const breakValue = (cfg, id) => worth(cfg, id, cfg.dust.get[tierOf(cfg, id)] || 0);
 export const craftCost = (cfg, id) => worth(cfg, id, cfg.dust.cost[tierOf(cfg, id)] || 0);
 // a pack type's cards by tier, for servants (ce false) or Craft Essences (ce true)
@@ -304,9 +321,16 @@ export function drawPacks(cfg, pk, n, dry) {
   for (let i = 0; i < n; i++) {
     const isGod = gp && rnd() * cfg.god.odds < 1, d = draw(cfg, isGod ? gp : pk, 1, dry);
     if (isGod) { gods.push(i); d.cards.forEach((c) => (c.god = true)); }
+    d.cards.forEach((c) => { const l = supRoll(cfg); if (l) { c.no += l * SUP; c.sup = l; } });
     dry = d.dry; cards.push(...d.cards);
   }
   return {cards: cards, dry: dry, gods: gods};
+}
+// a card's Super roll: 2 (Ultra), 1 (Super) or 0, each on its own odds
+export function supRoll(cfg) {
+  const s = cfg.sup || [];
+  for (let l = s.length; l >= 1; l--) if (s[l - 1].odds > 0 && rnd() * s[l - 1].odds < 1) return l;
+  return 0;
 }
 // a kind's featured cards by tier: {tier: [ids]}
 function featOf(pk, k) {
@@ -425,7 +449,7 @@ function setsOf(cfg) {
 export function rewardsOf(cfg, have) {
   const out = [], owned = (id) => (have.get(id) || 0) > 0;
   for (const [k, x] of setsOf(cfg)) out.push([k, x.cards.filter(owned).length, x.cards.length, cfg.sets.packs[x.t], cfg.sets.dust[x.t]]);
-  let n = 0; for (const [id, k] of have) if (k > 0 && tierOf(cfg, id) !== "x") n++;
+  let n = 0; for (const [id, k] of have) if (k > 0 && !supOf(id) && tierOf(cfg, id) !== "x") n++;
   for (const m of cfg.miles) out.push(["m:" + m[0], Math.min(n, m[0]), m[0], m[1], m[2]]);
   return out;
 }
@@ -476,13 +500,15 @@ const payer = (ctx, u) => ({ctx: ctx, uid: u.id});
 export function cardScore(cfg, id, n) {
   const t = tierOf(cfg, id), p = (cfg.points && cfg.points[t]) || 0;
   if (!(n > 0) || t === "x" || !p) return 0;
+  // (a Super: its points times its level's mult, once)
+  if (supOf(id)) return Math.round((isCe(id) ? p * cfg.ce.worth / 100 : p) * multOf(cfg, id) * 100) / 100;
   return Math.round((isCe(id) ? p * cfg.ce.worth / 100 : p * (3 + Math.min(n, cfg.np)) / 4) * 100) / 100;
 }
 // how much of the album someone has (for friends' board): score, servants, Craft Essences, cards of the top tier
 function scoreOf(cfg, have) {
-  const top = cfg.tiers[cfg.tiers.length - 1].id; let sv = 0, ce = 0, tp = 0, pts = 0;
-  for (const [id, n] of have) { if (!(n > 0)) continue; const t = tierOf(cfg, id); if (t === "x") continue; if (isCe(id)) ce++; else sv++; if (t === top) tp++; pts += cardScore(cfg, id, n); }
-  return JSON.stringify({sv: sv, ce: ce, top: tp, pts: Math.round(pts * 100) / 100});
+  const top = cfg.tiers[cfg.tiers.length - 1].id; let sv = 0, ce = 0, tp = 0, pts = 0, sup = 0;
+  for (const [id, n] of have) { if (!(n > 0)) continue; const t = tierOf(cfg, id); if (t === "x") continue; pts += cardScore(cfg, id, n); if (supOf(id)) { sup++; continue; } if (isCe(id)) ce++; else sv++; if (t === top) tp++; }
+  return JSON.stringify(Object.assign({sv: sv, ce: ce, top: tp, pts: Math.round(pts * 100) / 100}, sup ? {sup: sup} : {}));
 }
 const parse = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
 const plus = (have, lines, sign) => { const m = new Map(have); for (const [no, k] of lines) m.set(no, (m.get(no) || 0) + sign * k); const f = firstOf.get(have); if (f) firstOf.set(m, f); return m; };
@@ -526,6 +552,11 @@ export async function home(ctx) {
   return json({cfg: own ? pub : Object.assign({}, pub, {bots: botsPub(cfg)}), cfgAt: own ? (row ? Number(row.at) || 0 : 0) : undefined, me: Object.assign(stateOf(cfg, g, now(), have), {trades: {inbox: Number(tr && tr.inbox) || 0, outbox: Number(tr && tr.outbox) || 0}}), owner: own, feed: !!u.feed});
 }
 
+// what friends hear about from a pull: a servant of the top tier, and any Super or Ultra (those first; three at most)
+const newsOf = (cfg, cards, top) => [...new Set(cards.filter((c) => c.sup).sort((a, b) => b.sup - a.sup).map((c) => c.no)
+  .concat(cards.filter((c) => !isCe(c.no) && !c.sup && c.t === top).map((c) => c.no)))].slice(0, 3);
+// (the feed line: sid is the card itself, with sup its level's name)
+const newsData = (cfg, no) => Object.assign({sid: no, tier: (cfg.tiers.find((x) => x.id === tierOf(cfg, no)) || {}).name || ""}, supOf(no) ? {sup: cfg.sup[supOf(no) - 1].name} : {});
 // POST /api/gacha/open {pack, n}: open n packs (1–10) of a type
 export async function open(ctx) {
   const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 2000);
@@ -542,7 +573,7 @@ export async function open(ctx) {
   d.cards.forEach((c) => {
     const before = (have.get(c.no) || 0) + (count.get(c.no) || 0);
     c.isNew = before === 0;
-    if (!isCe(c.no) && before >= 1 && before < cfg.np) c.np = before + 1;
+    if (!isCe(c.no) && !c.sup && before >= 1 && before < cfg.np) c.np = before + 1;
     count.set(c.no, (count.get(c.no) || 0) + 1);
   });
   await room(env, d.cards.filter((c) => c.isNew).length * ROW + (g.fresh ? 64 : 0));
@@ -550,15 +581,14 @@ export async function open(ctx) {
     mis: misBump(g, t, {open: n, new: d.cards.filter((c) => c.isNew).length, t: d.cards.map((c) => c.t)})};
   const L = lock(env, g, sets), st = [L.st].concat([...count].map(([no, k]) => gain(env, u.id, L.v, no, k, t)));
   // friends hear about a servant from the top tier (with activity on; each servant once a day, three at most a time)
-  const top = cfg.tiers[cfg.tiers.length - 1].id, news = [...new Set(d.cards.filter((c) => !isCe(c.no) && c.t === top).map((c) => c.no))].slice(0, 3);
+  const top = cfg.tiers[cfg.tiers.length - 1].id, news = newsOf(cfg, d.cards, top);
   if (u.feed && news.length) {
     const told = new Set(((await env.DB.prepare("SELECT data FROM activity WHERE user_id = ? AND kind = 'pulled' AND at > ? LIMIT 50").bind(u.id, t - DAY).all()).results || [])
       .map((r) => { try { return JSON.parse(r.data).sid; } catch (e) { return 0; } }));
     const tell = news.filter((no) => !told.has(no));
     if (tell.length) {
       await room(env, tell.length * 100);
-      const tn = cfg.tiers[cfg.tiers.length - 1].name;
-      tell.forEach((no) => st.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) SELECT ?1, ?2, 'pulled', ?3 WHERE " + locked(u.id, L.v)).bind(u.id, t, JSON.stringify({sid: no, tier: tn}))));
+      tell.forEach((no) => st.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) SELECT ?1, ?2, 'pulled', ?3 WHERE " + locked(u.id, L.v)).bind(u.id, t, JSON.stringify(newsData(cfg, no)))));
       st.push(env.DB.prepare("DELETE FROM activity WHERE user_id = ?1 AND id NOT IN (SELECT id FROM activity WHERE user_id = ?1 ORDER BY at DESC, id DESC LIMIT ?2)").bind(u.id, ACT_KEEP));
     }
   }
@@ -629,6 +659,7 @@ export async function craft(ctx) {
   await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR); await reading(ctx, u.id);
   const cfg = await getCfg(env), id = Number(b.no), tr = tierOf(cfg, id);
   if (!entry(id) || tr === "x" || !cfg.tiers.some((t) => t.id === tr)) fail(404, "no_card", "That card isn't in the Packs.");
+  if (supOf(id)) fail(409, "no_craft", "A " + cfg.sup[supOf(id) - 1].name + " card can't be crafted: it only comes from packs.");
   const cost = craftCost(cfg, id); if (!(cost > 0)) fail(409, "no_craft", "That tier can't be crafted.");
   const g = await mine(env, cfg, u.id);
   if (g.dust < cost) fail(409, "no_dust", "That takes " + cost + " " + cfg.dust.name + ". You have " + g.dust + ".");
@@ -914,7 +945,7 @@ export async function shop(ctx) {
 export async function shopPut(ctx) {
   const env = ctx.env, u = await needUser(ctx), b = await body(ctx.request, 2000);
   await throttle(env, "gacha:" + u.id, CHANGES_PER_HOUR, HOUR); await reading(ctx, u.id);
-  const cfg = await getCfg(env), t = now(), id = Number(b.sid), want = Number(b.want) || 0, price = want ? 0 : int(b.price, 0, 1000000, 0);
+  const cfg = await getCfg(env), t = now(), id = Number(b.sid), want = Number(b.want) || 0, price = want ? 0 : int(b.price, 0, 1e9, 0);
   if (!cfg.shop.on) fail(409, "closed", "The shops are closed.");
   if (tierOf(cfg, id) === "x") fail(400, "bad_card", "That card isn't in the Packs.");
   if (want && (tierOf(cfg, want) === "x" || want === id)) fail(400, "bad_want", "Ask for a card in the Packs, and not the same one.");
@@ -1022,7 +1053,7 @@ export function botValue(cfg, id, t) {
   const base = c || 20 * Math.pow(2 + Math.max(0, ix), 2);
   return Math.max(1, Math.round(base * (1 + (seeded("d" + today(t) + ":" + id) * 2 - 1) * cfg.market.swing / 100)));
 }
-export const botLikes = (bot, id) => !!bot.taste && (bot.taste === "ce" ? isCe(id) : !isCe(id) && CLASSES[(SV_BY.get(id) || [])[2]] === bot.taste);
+export const botLikes = (bot, id) => !!bot.taste && (bot.taste === "ce" ? isCe(id) : !isCe(id) && CLASSES[(SV_BY.get(baseOf(id)) || [])[2]] === bot.taste);
 export const botWorth = (cfg, bot, lines, t) => lines.reduce((a, [id, k]) => a + botValue(cfg, id, t) * (botLikes(bot, id) ? 1.25 : 1) * k, 0);
 // an offer to a bot (give: what comes to it; want: what it gives): yes when it gets enough back for its style; a gift
 // is always welcome; its last copy of a card it likes goes only for half again as much
@@ -1054,7 +1085,7 @@ function botWantFor(cfg, bot, v, have, t) {
   return 0;
 }
 const userName = async (env, id) => ((await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(id).first()) || {}).name || "someone";
-const cardName = (id) => { const p = entry(id); return p ? (isCe(id) ? "CE " + (id - CE) : "No. " + id) : String(id); };
+const cardName = (id) => { const p = entry(id), b = baseOf(id); return p ? ["", "Super ", "Ultra "][supOf(id)] + (isCe(id) ? "CE " + (b - CE) : "No. " + b) : String(id); };
 // one bot's turn; what it did, for the owner
 export async function botTurn(env, cfg, bot, t) {
   const S = BOT_STYLE[bot.style] || BOT_STYLE.collector, log = [], vm = new Map(), V = (id) => { if (!vm.has(id)) vm.set(id, botValue(cfg, id, t)); return vm.get(id); };
@@ -1073,7 +1104,7 @@ export async function botTurn(env, cfg, bot, t) {
     const d = drawPacks(cfg, pk, n, g.dry || 0), top = cfg.tiers[cfg.tiers.length - 1].id;
     d.cards.forEach((c) => gained.set(c.no, (gained.get(c.no) || 0) + 1));
     Object.assign(sets, {packs: packs - n * pk.cost, opened: g.opened + n, dry: d.dry});
-    news = [...new Set(d.cards.filter((c) => !isCe(c.no) && c.t === top).map((c) => c.no))].slice(0, 3);
+    news = newsOf(cfg, d.cards, top);
     log.push("opened " + n + " × " + pk.name);
   }
   const newRows = [...gained.keys()].filter((id) => !(have.get(id) > 0)).length;
@@ -1109,9 +1140,8 @@ export async function botTurn(env, cfg, bot, t) {
   // the feed hears about a top-tier servant (each once a day)
   if (news.length) {
     const told = new Set(((await env.DB.prepare("SELECT data FROM activity WHERE user_id = ? AND kind = 'pulled' AND at > ? LIMIT 50").bind(bot.id, t - DAY).all()).results || []).map((r) => (parse(r.data, {}) || {}).sid));
-    const tn = cfg.tiers[cfg.tiers.length - 1].name;
     news = news.filter((no) => !told.has(no));
-    news.forEach((no) => st.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) SELECT ?1, ?2, 'pulled', ?3 WHERE " + locked(bot.id, L.v)).bind(bot.id, t, JSON.stringify({sid: no, tier: tn}))));
+    news.forEach((no) => st.push(env.DB.prepare("INSERT INTO activity (user_id, at, kind, data) SELECT ?1, ?2, 'pulled', ?3 WHERE " + locked(bot.id, L.v)).bind(bot.id, t, JSON.stringify(newsData(cfg, no)))));
     if (news.length) st.push(env.DB.prepare("DELETE FROM activity WHERE user_id = ?1 AND id NOT IN (SELECT id FROM activity WHERE user_id = ?1 ORDER BY at DESC, id DESC LIMIT ?2)").bind(bot.id, ACT_KEEP));
   }
   await room(env, newRows * ROW + toList.length * 96 + news.length * 100 + (g.fresh ? 64 : 0));

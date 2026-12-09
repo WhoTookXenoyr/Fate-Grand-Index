@@ -35,7 +35,8 @@
    Motion: transform and opacity only; none with reduced motion. */
 const PK = {loaded: false, busy: false, err: "", cfg: null, me: null, owner: false, feed: false, at: 0, view: "open", odds: null,
   f: {kind: "sv", tier: "", cls: "", have: "all", q: ""}, sel: null, trades: null, tNew: null, board: null, boardAt: 0,
-  draft: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null, skew: 0, winKey: "", ticks: 0, cv: null};
+  draft: null, draftAt: null, oView: "tiers", oKind: "sv", oMsg: "", stats: null, o: {q: "", r: "", c: "", t: ""}, stage: null, timer: 0, uid: null, skew: 0, winKey: "", ticks: 0, cv: null};
+const PK_STALE = "The Packs' settings were saved from somewhere else (another tab or device) since you started these changes, so saving them now would put back the older settings and won't go through. Press Undo changes to get the new settings, then make your change again.";
 const PK_CE = 100000, PK_JP_IMG = "https://static.atlasacademy.io/JP/", PK_LOOK_KEY = "spirit-origin-list:v1:packs-look";
 const PK_KIND_N = {N: "Summon", E: "Event summon", R: "Event reward", B: "Bond", V: "Valentine", C: "Campaign", X: "EXP", M: "Mana Prism shop", U: "Other"};
 const pkNum = (n) => Number(n || 0).toLocaleString("en-US");
@@ -105,8 +106,11 @@ if (HOSTED) (function () {
 async function pkLoad() {
   if (!API.user || PK.busy) return;
   PK.busy = true;
-  // (0.73.0: an untouched draft is dropped, so it never holds an older config than the one just loaded)
-  try { const j = await api("GET", "gacha"); if (PK.draft && !pkDirty()) PK.draft = null; PK.cfg = j.cfg; PK.cfgAt = j.cfgAt; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; if (j.me && j.me.now) PK.skew = j.me.now - Date.now(); }
+  // (0.73.0: an untouched draft is dropped, so it never holds an older config than the one just loaded. 0.73.1: a draft
+  // with changes keeps the cfgAt it was made from (PK.draftAt), which is what its save sends as base; PK.cfgAt is only
+  // the newest one loaded. When the two differ, the owner is told before pressing Save.)
+  try { const j = await api("GET", "gacha"); if (PK.draft && !pkDirty()) PK.draft = null; PK.cfg = j.cfg; PK.cfgAt = j.cfgAt;
+    if (PK.draft && PK.draftAt != null && j.cfgAt != null && j.cfgAt !== PK.draftAt) PK.oMsg = PK_STALE; PK.me = j.me; PK.owner = !!j.owner; PK.feed = !!j.feed; PK.at = Date.now(); PK.loaded = true; PK.err = ""; if (j.me && j.me.now) PK.skew = j.me.now - Date.now(); }
   catch (e) { PK.err = e.message || "The Packs couldn't load. Try again in a moment."; }
   PK.busy = false; pkRender(); pkDot();
 }
@@ -886,7 +890,7 @@ function pkTradeStart(to, give, want) {
 /* ---------- Owner ---------- */
 const PK_PUB = ["odds", "classes", "ceKinds", "extra", "list", "rarity", "ceRarity", "svClass"];
 const pkCopy = (o) => JSON.parse(JSON.stringify(o));
-function pkDraft() { if (!PK.draft) { const c = pkCopy(PK.cfg); PK_PUB.forEach((k) => delete c[k]); PK.draft = c; } return PK.draft; }
+function pkDraft() { if (!PK.draft) { const c = pkCopy(PK.cfg); PK_PUB.forEach((k) => delete c[k]); PK.draft = c; PK.draftAt = PK.cfgAt; } return PK.draft; }
 const pkDirty = () => PK.draft && JSON.stringify(PK.draft) !== JSON.stringify(Object.fromEntries(Object.entries(PK.cfg).filter(([k]) => !PK_PUB.includes(k))));
 // every card of a kind (left out ones too) with the draft's tier: by ★ (and a Craft Essence's kind), else one by one
 function pkOwnerRows(kind) {
@@ -1184,8 +1188,13 @@ async function pkOwnReset() {
 async function pkOwnSave(extra) {
   const d = pkDraft(); if (extra) Object.assign(d, extra);
   PK.oMsg = ""; PK.ownStale = false;
-  try { const j = await api("PUT", "gacha/cfg", PK.cfgAt != null ? {cfg: d, base: PK.cfgAt} : {cfg: d}); PK.cfg = j.cfg; PK.cfgAt = j.cfgAt; PK.draft = null; toast(extra && extra.gift ? "The gift is out: every player can take it now." : "Saved: everyone has the new Packs now."); pkLoad(); }
-  catch (e) { PK.oMsg = e.message || "That didn't save."; }
+  // (0.73.1: base is when the config this draft was made from was saved, not the newest one a reload brought in since)
+  const base = PK.draftAt != null ? PK.draftAt : PK.cfgAt;
+  try { const j = await api("PUT", "gacha/cfg", base != null ? {cfg: d, base: base} : {cfg: d}); PK.cfg = j.cfg; PK.cfgAt = j.cfgAt; PK.draft = null; PK.draftAt = null; toast(extra && extra.gift ? "The gift is out: every player can take it now." : "Saved: everyone has the new Packs now."); pkLoad(); }
+  catch (e) {
+    if (e.error === "cfg_changed") { PK.oMsg = PK_STALE; toast("Not saved: the Packs' settings changed somewhere else since you started."); pkLoad(); }
+    else PK.oMsg = e.message || "That didn't save.";
+  }
   pkRender();
 }
 
@@ -1307,7 +1316,7 @@ document.addEventListener("click", async (e) => {
     catch (err) { toast(err.message || "The bot couldn't play."); }
     PK.botBusy = false; pkRender(); return;
   }
-  if (a === "pk-o-undo") { PK.draft = null; PK.oMsg = ""; pkRender(); return; }
+  if (a === "pk-o-undo") { PK.draft = null; PK.draftAt = null; PK.oMsg = ""; pkRender(); return; }
   if (a === "pk-o-save") { pkOwnSave(); return; }
   if (a === "pk-o-reset") { pkOwnReset(); return; }
   if (a === "pk-o-copy") {
@@ -1533,5 +1542,5 @@ document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagNa
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.tab === "packs" && API.user && Date.now() - PK.at > 60000 && !PK.stage) pkLoad(); });
 // for the tests
 window.__fgiPacks = {card: (id) => pkViewOpen(id), fakeOf: (ts, god) => pkFakeOf(ts.map((t) => ({t: t})), god), view: () => PK.cv ? Object.assign({}, PK.cv, {from: undefined}) : null, chance: (id) => PK.cfg.packs.map((p) => [p.id, pkChance(id, p)]), score: (id, n) => pkScore(id, n),
-  dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst, fake: PK.stage.fake, god: PK.stage.god} : null, draft: PK.draft, board: PK.board}),
+  dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, cfgAt: PK.cfgAt, draftAt: PK.draftAt, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst, fake: PK.stage.fake, god: PK.stage.god} : null, draft: PK.draft, board: PK.board}),
   load: () => pkLoad()};

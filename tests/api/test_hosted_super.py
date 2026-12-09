@@ -169,6 +169,20 @@ def ui_part(base):
         pg.click('#packs [data-action="pk-o-save"]'); pg.wait_for_timeout(1500)
         r = O.get("/api/gacha")[1]["cfg"]
         check(f"saved: Legendary is 10% of every servant card ({r['tiers'][4]['rate']}, {r['odds'][0]['kinds'][0]['card']})", r["tiers"][4]["rate"] == 10 and r["odds"][0]["kinds"][0]["card"]["t5"] == 10)
+        # a pack type's own rates, and the god pack's, in % too
+        pg.click('#packs [data-action="pk-o-view"][data-v="packs"]'); pg.wait_for_timeout(600)
+        pg.evaluate("document.querySelectorAll('#packs details').forEach((x) => x.open = true)")
+        pg.check('#packs input[data-pk-in="pr-0"]'); pg.wait_for_timeout(600)
+        pg.evaluate("document.querySelectorAll('#packs details').forEach((x) => x.open = true)")
+        pg.fill('#packs input[data-pk-in="ppc-0-t5"]', "20"); pg.press('#packs input[data-pk-in="ppc-0-t5"]', "Tab"); pg.wait_for_timeout(400)
+        pp = pg.evaluate("['t1', 't2', 't3', 't4', 't5'].map((t) => Number(document.querySelector(`#packs input[data-pk-in=ppc-0-${t}]`).value))")
+        check(f"a pack type's own rates in %: Legendary 20, the rest in proportion, 100 in all ({pp})", pp[4] == 20 and abs(sum(pp) - 100) < 0.01)
+        pg.fill('#packs input[data-pk-in="gpc-t4"]', "30"); pg.press('#packs input[data-pk-in="gpc-t4"]', "Tab"); pg.wait_for_timeout(400)
+        gp = pg.evaluate("['t4', 't5'].map((t) => [Number(document.querySelector(`#packs input[data-pk-in=gdr-${t}]`).value), Number(document.querySelector(`#packs input[data-pk-in=gpc-${t}]`).value)])")
+        check(f"the god pack's in %: with no rates yet, the one typed is all of it ({gp})", gp == [[100, 100], [0, 0]])
+        pg.click('#packs [data-action="pk-o-save"]'); pg.wait_for_timeout(1500)
+        r = O.get("/api/gacha")[1]["cfg"]
+        check(f"saved ({r['packs'][0]['rates']}, {r['god']['rates']})", r["packs"][0]["rates"]["t5"] == 20 and r["god"]["rates"] == {"t4": 100})
         b.close()
 
 def main():

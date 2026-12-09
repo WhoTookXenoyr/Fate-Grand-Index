@@ -73,6 +73,8 @@ const PKFX = (() => {
           g.strokeStyle = p.col; g.lineWidth = s; g.lineCap = "round";
           g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * L, p.y - p.vy * L); g.stroke();
           g.drawImage(sprite(p.col), p.x - s * 2.5, p.y - s * 2.5, s * 5, s * 5);
+        } else if (p.kind === "drop") { // rain: a thin line, no glow
+          g.globalCompositeOperation = "source-over"; g.strokeStyle = p.col; g.lineWidth = s; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * (p.len || 0.03), p.y - p.vy * (p.len || 0.03)); g.stroke();
         } else if (p.kind === "star") {
           g.globalCompositeOperation = "lighter"; g.strokeStyle = p.col; g.lineWidth = Math.max(0.6, s * 0.12);
           g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
@@ -327,8 +329,8 @@ const PKFX = (() => {
       if (S.pack) { S.hero.style.display = "none"; S.cx = S.slot.x; S.cy = S.slot.y; S.cw = r.width; S.ch = r.height; }
       else {
         root.querySelector(".fx-cb").innerHTML = o.back || ""; root.querySelector(".fx-cf").innerHTML = o.face || "";
-        const ch = Math.min(S.H * 0.52, 470), cw = ch * (r.width / r.height);
-        S.cw = cw; S.ch = ch; S.cx = S.W / 2; S.cy = S.H * 0.54;
+        const ch = Math.min(S.H * (seq.ch || 0.52), 470), cw = ch * (r.width / r.height);
+        S.cw = cw; S.ch = ch; S.cx = S.W / 2; S.cy = S.H * (seq.cy || 0.54);
         S.hero.style.setProperty("--cw", r.width + "px");
         Object.assign(S.hero.style, {width: r.width + "px", height: r.height + "px", left: (S.slot.x - r.width / 2) + "px", top: (S.slot.y - r.height / 2) + "px"});
         S.k = cw / r.width; // how much the card grows
@@ -380,6 +382,9 @@ const PKFX = (() => {
     const au = h.aura ? h.aura(S, t) : 0;
     S.aura.style.opacity = clamp(au).toFixed(3); S.aura.style.setProperty("--ac", h.auraCol || S.pal.main || "#fff");
     // (a filter on the turning card would flatten it and show its back from behind: each side gets it instead)
+    // op: the card's opacity; clip: how much of it is built, from the bottom up (the face sits in the back slot when it doesn't turn)
+    S.hero.style.opacity = h.op ? clamp(h.op(S, t)).toFixed(3) : "";
+    if (h.clip) { const c = clamp(h.clip(S, t)), v = c >= 1 ? "" : `inset(${((1 - c) * 100).toFixed(2)}% 0 0 0)`; if (v !== S.cl) { S.cl = v; S.card.querySelector(".fx-cb").style.clipPath = v; } }
     const br = h.bright ? `brightness(${Math.max(0, 1 + h.bright(S, t)).toFixed(3)})` : "";
     if (br !== S.br) { S.br = br; S.card.querySelectorAll(".fx-side").forEach((e) => (e.style.filter = br)); }
   }

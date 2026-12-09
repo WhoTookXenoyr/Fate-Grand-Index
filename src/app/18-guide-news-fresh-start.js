@@ -164,10 +164,11 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
-  {v: "0.75.0-beta", d: "9 Dec 2026", t: "Grand reveals", i: [
+  {v: "0.75.0-beta", d: "9 Dec 2026", t: "Grand reveals and the Mana Storm", i: [
     "Packs: new fake-outs and reveals. A pack with something big inside freezes, cracks and breaks, and the top tier's packs light up and grow a halo before they open.",
     "The tier below the top now gets a 5 second reveal: the card is sealed in crystal that cracks and shatters. The top tier gets 10 seconds: golden gates lock the card away, unseal, open on a sky, and wings unfold from it.",
-    "Super and Ultra cards get the biggest one, 10 seconds: beams of light into a turning crystal, then your whole screen shatters. The tiers in between get a chime of their own, and every sound is new (turn sound on with the speaker button)."
+    "Super and Ultra cards get the biggest one, 10 seconds: beams of light into a turning crystal, then your whole screen shatters. The tiers in between get a chime of their own, and every sound is new (turn sound on with the speaker button).",
+    "Summoning: a new ceremony, the Mana Storm. Every lightning strike builds your card and burns a mana circle into the ground. A ★4 waits dark until three bolts power it on; a ★5 storms gold, then the sky goes black and a rainbow bolt brings it to life. It has sounds of its own (Sound on the ceremony or on the Summoning page), and each card you pull chimes as it turns over."
   ]},
   {v: "0.74.0-beta", d: "9 Dec 2026", t: "Super and Ultra cards", i: [
     "Packs: any card you pull can come out as a rare Super or Ultra card, with a moving foil and its own reveal. It's worth many times the usual card in score, Fragments, the market and the shops, and it can't be crafted.",

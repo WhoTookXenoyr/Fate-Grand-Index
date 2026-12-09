@@ -24,9 +24,10 @@ with sync_playwright() as p:
 
     # ---------- the rite: what each rarity gets ----------
     P = pg.evaluate("[5, 4, 3, 2, 1].map((r) => window.__fgiSummon.plan(r, 's')).concat([5, 4, 3].map((r) => window.__fgiSummon.plan(r, 'c')))")
-    check(f"a ★5 servant: five layers, the long rite ({P[0]})", P[0]["layers"] == 5 and 12 <= P[0]["seconds"] <= 16)
-    check(f"a ★4 servant: four layers, a little shorter ({P[1]})", P[1]["layers"] == 4 and 8.5 <= P[1]["seconds"] < P[0]["seconds"])
-    check(f"a ★3 servant: three layers, brisk ({P[2]})", P[2]["layers"] == 3 and 2 <= P[2]["seconds"] <= 5)
+    # (0.75.0: the rite became the Mana Storm: ★5 10 s, ★4 6.5 s, ★3 and Craft Essences 3 s)
+    check(f"a ★5 servant: the rainbow storm, the long one ({P[0]})", P[0]["level"] == 5 and P[0]["seconds"] == 10)
+    check(f"a ★4 servant: the gold storm, a little shorter ({P[1]})", P[1]["level"] == 4 and P[1]["seconds"] == 6.5)
+    check(f"a ★3 servant: the short storm ({P[2]})", P[2]["level"] == 3 and P[2]["seconds"] == 3)
     check(f"★1 and ★2: no rite ({P[3]}, {P[4]})", P[3]["seconds"] == 0 and P[4]["seconds"] == 0)
     check(f"Craft Essences are quicker than servants of their rarity ({[x['seconds'] for x in P[5:]]})", P[5]["seconds"] < P[0]["seconds"] / 2 and P[6]["seconds"] < P[1]["seconds"] / 2 and P[7]["seconds"] <= P[2]["seconds"])
     check(f"rainbow for a ★5 servant, gold for ★4 ({P[0]['tier']}, {P[1]['tier']})", P[0]["tier"] != P[1]["tier"] and P[1]["tier"] != P[2]["tier"])

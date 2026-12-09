@@ -971,25 +971,64 @@ function pkOwnerHTML() {
     <div class="pk-own-save${dirty ? " on" : ""}">${PK.oMsg ? `<p class="pk-err" role="alert">${esc(PK.oMsg)}</p>` : ""}<button type="button" class="btn primary" data-action="pk-o-save"${dirty ? "" : " disabled"}>Save for everyone</button><button type="button" class="btn ghost" data-action="pk-o-undo"${dirty ? "" : " disabled"}>Undo changes</button></div>
   </div>`;
 }
+// (chances as percentages, editable: a share to 4 decimals, so a 1 in 3,000 tier still shows; the rates become the
+// percentages themselves once one is typed)
+const pkPctR = (x) => Math.round(x * 10000) / 10000;
+const pkPctIn = (k, v, label) => `<span class="pk-o-pct"><input type="number" min="0" max="100" step="any" data-pk-in="${k}" value="${v}" aria-label="${esc(label)}, in %">%</span>`;
+// a tier's chance set to p%: the tiers with cards (of that kind) become percentages adding up to 100, this one p, the
+// others keeping their proportions (all of them evenly when the rest were 0). Craft Essences: every counted tier gets a
+// CE rate of its own.
+function pkPctSpread(on, me, p, get, put) {
+  if (!on.includes(me) || !Number.isFinite(p)) return;
+  p = Math.min(100, Math.max(0, p));
+  const rest = on.filter((t) => t !== me), was = rest.reduce((s, t) => s + get(t), 0);
+  // (the others at 0: they stay 0, and this one is all of it)
+  rest.forEach((t) => put(t, was > 0 ? pkPctR(get(t) / was * (100 - p)) : 0));
+  put(me, was > 0 ? pkPctR(p) : 100);
+}
+// the tiers that count for a kind of card (servants, or Craft Essences): the ones with cards in them
+const pkPctOn = (d, ce) => { const rows = pkOwnerRows(ce ? "ce" : "sv"); return d.tiers.filter((t) => rows.some((x) => x.t === t.id)); };
+function pkSetPct(d, i, p, ce) {
+  pkPctSpread(pkPctOn(d, ce), d.tiers[i], p, (t) => (ce ? (t.ceRate != null ? t.ceRate : t.rate) : t.rate), (t, v) => { if (ce) t.ceRate = v; else t.rate = v; });
+}
+// a pack type's own rates (its kind: Craft Essences for a Craft Essence pack, else servants), and the god pack's
+const pkPackGet = (P) => (t) => (P.rates && P.rates[t.id] != null ? P.rates[t.id] : t.rate);
+const pkGodGet = (d) => (t) => ((d.god && d.god.rates[t.id]) || 0);
+const pkGodPut = (d) => (t, v) => { if (v > 0) d.god.rates[t.id] = v; else delete d.god.rates[t.id]; };
+const pkPctOf = (on, get, t) => { const s = on.reduce((a, x) => a + get(x), 0); return on.includes(t) ? (s ? pkPctR(get(t) / s * 100) : 0) : null; };
+// (after a chance is typed: the other tiers' rates and chances in place, without drawing the page again, which would
+// swallow a press on Save or the next box's focus)
+function pkPctSync() {
+  const d = pkDraft(), sv = pkOwnerRows("sv"), ce = pkOwnerRows("ce"), cr = (t) => (t.ceRate != null ? t.ceRate : t.rate);
+  const sum = d.tiers.reduce((s, t) => s + (sv.some((x) => x.t === t.id) ? t.rate : 0), 0), csum = d.tiers.reduce((s, t) => s + (ce.some((x) => x.t === t.id) ? cr(t) : 0), 0);
+  const set = (k, v) => { const el = document.querySelector(`#packs input[data-pk-in="${k}"]`); if (el && el !== document.activeElement) el.value = v; };
+  d.tiers.forEach((t, i) => {
+    set("tr-" + i, t.rate); set("tcr-" + i, t.ceRate != null ? t.ceRate : "");
+    if (sum) set("tpc-" + i, pkPctR(t.rate / sum * 100));
+    if (csum) set("tcpc-" + i, pkPctR(cr(t) / csum * 100));
+  });
+  d.packs.forEach((P, i) => { if (!P.rates) return; const on = pkPctOn(d, P.ce >= 100), g = pkPackGet(P); d.tiers.forEach((t) => { set("prt-" + i + "-" + t.id, g(t)); const v = pkPctOf(on, g, t); if (v != null) set("ppc-" + i + "-" + t.id, v); }); });
+  if (d.god) { const on = pkPctOn(d, false), g = pkGodGet(d); d.tiers.forEach((t) => { set("gdr-" + t.id, g(t)); const v = pkPctOf(on, g, t); if (v != null) set("gpc-" + t.id, v); }); }
+}
 function pkOwnTiersHTML(d) {
   // (0.73.0: Craft Essences can have their own rate in each tier; empty: the same as servants)
   const cr = (t) => (t.ceRate != null ? t.ceRate : t.rate);
   const sv = pkOwnerRows("sv"), ce = pkOwnerRows("ce"), sum = d.tiers.reduce((s, t) => s + (sv.some((x) => x.t === t.id) ? t.rate : 0), 0);
   const csum = d.tiers.reduce((s, t) => s + (ce.some((x) => x.t === t.id) ? cr(t) : 0), 0);
   const tr = (t, i) => {
-    const n = sv.filter((x) => x.t === t.id).length, nc = ce.filter((x) => x.t === t.id).length, pct = n && sum ? Math.round(t.rate / sum * 1000) / 10 : 0;
-    const cpct = nc && csum ? Math.round(cr(t) / csum * 1000) / 10 : 0;
+    const n = sv.filter((x) => x.t === t.id).length, nc = ce.filter((x) => x.t === t.id).length, pct = n && sum ? pkPctR(t.rate / sum * 100) : 0;
+    const cpct = nc && csum ? pkPctR(cr(t) / csum * 100) : 0;
     return `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}">
       <td class="pk-o-mv"><button type="button" data-action="pk-o-tmove" data-k="${i}" data-v="-1" aria-label="Lower ${esc(t.name)}" ${i ? "" : "disabled"}>↓</button><button type="button" data-action="pk-o-tmove" data-k="${i}" data-v="1" aria-label="Raise ${esc(t.name)}" ${i < d.tiers.length - 1 ? "" : "disabled"}>↑</button></td>
       <td><input data-pk-in="tn-${i}" value="${esc(t.name)}" maxlength="24" aria-label="Tier ${i + 1}'s name"></td>
       <td><span class="pk-o-col"><input type="color" data-pk-in="tc-${i}" value="${t.color === "rainbow" ? "#e0b04e" : esc(t.color)}" aria-label="${esc(t.name)}'s colour"${t.color === "rainbow" ? " disabled" : ""}><label><input type="checkbox" data-pk-in="trb-${i}"${t.color === "rainbow" ? " checked" : ""}> Rainbow</label></span></td>
-      <td><input type="number" min="0" step="0.1" data-pk-in="tr-${i}" value="${t.rate}" aria-label="${esc(t.name)}'s rate"></td>
-      <td class="pk-o-n">${n ? pct + "%" : "–"}</td>
-      <td><input type="number" min="0" step="0.1" data-pk-in="tcr-${i}" value="${t.ceRate != null ? t.ceRate : ""}" placeholder="${t.rate}" aria-label="${esc(t.name)}'s rate for Craft Essences (empty: the same as servants)"></td>
-      <td class="pk-o-n">${nc ? cpct + "%" : "–"}</td><td><input type="number" min="0" data-pk-in="tp-${i}" value="${(d.points || {})[t.id] || 0}" aria-label="${esc(t.name)}'s points"></td><td class="pk-o-n">${n}</td><td class="pk-o-n">${nc}</td>
+      <td><input type="number" min="0" step="any" data-pk-in="tr-${i}" value="${t.rate}" aria-label="${esc(t.name)}'s rate"></td>
+      <td class="pk-o-n">${n ? pkPctIn("tpc-" + i, pct, t.name + "'s chance for servants") : "–"}</td>
+      <td><input type="number" min="0" step="any" data-pk-in="tcr-${i}" value="${t.ceRate != null ? t.ceRate : ""}" placeholder="${t.rate}" aria-label="${esc(t.name)}'s rate for Craft Essences (empty: the same as servants)"></td>
+      <td class="pk-o-n">${nc ? pkPctIn("tcpc-" + i, cpct, t.name + "'s chance for Craft Essences") : "–"}</td><td><input type="number" min="0" data-pk-in="tp-${i}" value="${(d.points || {})[t.id] || 0}" aria-label="${esc(t.name)}'s points"></td><td class="pk-o-n">${n}</td><td class="pk-o-n">${nc}</td>
       <td><button type="button" class="btn ghost sm" data-action="pk-o-tdel" data-k="${i}"${d.tiers.length > 1 ? "" : " disabled"}>Remove</button></td></tr>`;
   };
-  return `<p class="muted">Highest first. A card's tier is drawn by these rates (only tiers with cards in them count), then a card of that tier at random. Craft Essences use their own rates (CE rate) in every pack, the CE slot of servant packs too; leave one empty for the same rate as servants. A pack type with its own rates uses those for both. The top tier gets the full-screen moment and the friends' feed. Points are a card's score: each NP above 1 adds a quarter (NP5 counts twice), and a Craft Essence counts what it's worth (Timer and Fragments).</p>
+  return `<p class="muted">Highest first. Type a rate, or a chance in % (Noyr: "a way to edit the rates in packs using percentages"): a chance sets that tier's share and keeps the others in proportion, so the chances still add up to 100%. A card's tier is drawn by these rates (only tiers with cards in them count), then a card of that tier at random. Craft Essences use their own rates (CE rate) in every pack, the CE slot of servant packs too; leave one empty for the same rate as servants. A pack type with its own rates uses those for both. The top tier gets the full-screen moment and the friends' feed. Points are a card's score: each NP above 1 adds a quarter (NP5 counts twice), and a Craft Essence counts what it's worth (Timer and Fragments).</p>
     <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th></th><th>Name</th><th>Colour</th><th>Rate</th><th>Chance</th><th>CE rate</th><th>CE chance</th><th>Points</th><th>Servants</th><th>CEs</th><th></th></tr></thead><tbody>${d.tiers.map(tr).reverse().join("")}</tbody></table></div>
     <p><button type="button" class="btn ghost sm" data-action="pk-o-tadd"${d.tiers.length < 10 ? "" : " disabled"}>Add a tier</button></p>
     <h3>FGO's rarity to your tiers</h3><p class="muted">Every card goes in the tier of its ★, unless you set it on its own under Which card where.</p>
@@ -1085,14 +1124,14 @@ function pkOwnPacksHTML(d) {
       <label class="pk-fl">Craft Essences' numbers <input data-pk-in="poc-${i}" value="${esc(p.onlyCe.join(", "))}" placeholder="e.g. 48, 75"></label></details>
     ${pkOwnBannerHTML(p, i)}
     <details${p.rates ? " open" : ""}><summary>Chances of its own${p.rates ? "" : " (it uses the tiers' rates)"}</summary><label><input type="checkbox" data-pk-in="pr-${i}"${p.rates ? " checked" : ""}> Use its own rates</label>
-      ${p.rates ? `<div class="pk-o-by">${d.tiers.map((t) => `<label${pkTierAttr(t)} style="${pkTierStyle(t)}"><i class="pk-dot"></i>${esc(t.name)}<input type="number" min="0" step="0.1" data-pk-in="prt-${i}-${esc(t.id)}" value="${p.rates[t.id] != null ? p.rates[t.id] : t.rate}"></label>`).join("")}</div>` : ""}</details>
+      ${p.rates ? `<div class="pk-o-by">${d.tiers.map((t) => `<label${pkTierAttr(t)} style="${pkTierStyle(t)}"><i class="pk-dot"></i>${esc(t.name)}<input type="number" min="0" step="any" data-pk-in="prt-${i}-${esc(t.id)}" value="${p.rates[t.id] != null ? p.rates[t.id] : t.rate}" aria-label="${esc(t.name)}'s rate in ${esc(p.name)}">${(() => { const on = pkPctOn(d, p.ce >= 100), v = pkPctOf(on, pkPackGet(p), t); return v != null ? pkPctIn("ppc-" + i + "-" + t.id, v, t.name + "'s chance in " + p.name) : ""; })()}</label>`).join("")}</div>` : ""}</details>
     </div></li>`;
   const g = d.god || {odds: 0, rates: {}, only: [], onlyCe: [], ce: 0, packs: [], name: "God pack"};
   const god = `<fieldset class="pk-o-god"><legend>God pack</legend>
     <p class="muted">Off until you give it a chance. When a pack turns into it, every card comes from its own rates (and its own cards, if you list them) instead of the pack's. Players see the chance on each pack it can turn up in, and it glitches before it opens.</p>
     <div class="pk-o-row"><label>1 in <input type="number" min="0" max="1000000" data-pk-in="gdo" value="${g.odds}"> packs (0: off)</label><label>Name <input data-pk-in="gdn" value="${esc(g.name)}" maxlength="40"></label><label>Craft Essences <input type="number" min="0" max="100" data-pk-in="gdc" value="${g.ce}">%</label></div>
     <div class="pk-o-row pk-o-cls"><span>In</span>${d.packs.map((p) => `<label><input type="checkbox" data-pk-in="gdp-${esc(p.id)}"${!g.packs.length || g.packs.includes(p.id) ? " checked" : ""}> ${esc(p.name)}</label>`).join("")}<small class="muted">(all ticked: every pack type)</small></div>
-    <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th>Tier</th><th>Rate in the god pack</th></tr></thead><tbody>${d.tiers.slice().reverse().map((t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th><td><input type="number" min="0" step="0.1" data-pk-in="gdr-${esc(t.id)}" value="${g.rates[t.id] || 0}" aria-label="${esc(t.name)} in the god pack"></td></tr>`).join("")}</tbody></table></div>
+    <div class="pk-o-scroll"><table class="pk-o-t"><thead><tr><th>Tier</th><th>Rate in the god pack</th><th>Chance</th></tr></thead><tbody>${d.tiers.slice().reverse().map((t) => `<tr${pkTierAttr(t)} style="${pkTierStyle(t)}"><th><i class="pk-dot"></i>${esc(t.name)}</th><td><input type="number" min="0" step="any" data-pk-in="gdr-${esc(t.id)}" value="${g.rates[t.id] || 0}" aria-label="${esc(t.name)} in the god pack"></td><td>${(() => { const v = pkPctOf(pkPctOn(d, false), pkGodGet(d), t); return v != null ? pkPctIn("gpc-" + t.id, v, t.name + "'s chance in the god pack") : "–"; })()}</td></tr>`).join("")}</tbody></table></div>
     <label class="pk-fl">Only these servants' numbers <input data-pk-in="gds" value="${esc(g.only.join(", "))}" placeholder="empty: the pack's own"></label>
     <label class="pk-fl">Only these Craft Essences' numbers <input data-pk-in="gdce" value="${esc(g.onlyCe.join(", "))}" placeholder="empty: the pack's own"></label></fieldset>`;
   // 0.74.0: Super and Ultra cards (Noyr: "Super 10x plus Ultra 50x"; 1 in 10,000 and 1 in 100,000 to start)
@@ -1427,6 +1466,9 @@ document.addEventListener("input", (e) => {
   // (the shops: a search asks the server, a moment after typing stops)
   if (k === "mq") { PK.mq = t.value; clearTimeout(PK.mqT); PK.mqT = setTimeout(() => { PK.shop = null; pkRender(); }, 350); return; }
   if (!PK.owner || t.type === "checkbox" || t.tagName === "SELECT") return;
+  // (a chance in % moves the other tiers too: it lands when you leave the box, not at each key, so 1 → 10 → 100 on the
+  // way to 100 doesn't lose the others' proportions)
+  if (/^(tc?pc|ppc|gpc)-/.test(k)) return;
   // (typed settings land in the draft without drawing the page again, so typing isn't interrupted)
   pkOwnField(t, false);
 });
@@ -1443,6 +1485,7 @@ document.addEventListener("change", (e) => {
   // the focus has gone somewhere other than a button; see focusout below)
   const typed = t.tagName === "INPUT" && !/^(checkbox|color)$/.test(t.type);
   pkOwnField(t, !typed); if (typed) PK.ownStale = true;
+  if (/^(tc?pc|ppc|gpc)-/.test(k)) pkPctSync();
 });
 // (the list's box stays open or shut across redraws)
 document.addEventListener("toggle", (e) => { const t = e.target; if (t && t.matches && t.matches('#packs details[data-pk-det="list"]')) PK.oListOpen = t.open; }, true);
@@ -1459,6 +1502,7 @@ function pkOwnField(t, redraw) {
   else if (m && m[1] === "tc") d.tiers[m[2]].color = v;
   else if (m && m[1] === "trb") d.tiers[m[2]].color = t.checked ? "rainbow" : "#e0b04e";
   else if (m && m[1] === "tr") d.tiers[m[2]].rate = Math.max(0, n || 0);
+  else if (m && (m[1] === "tpc" || m[1] === "tcpc")) { if (v.trim() !== "") pkSetPct(d, Number(m[2]), n, m[1] === "tcpc"); }
   else if (m && m[1] === "tcr") d.tiers[m[2]].ceRate = v.trim() === "" ? null : Math.max(0, n || 0);
   else if (m && m[1] === "tp") { d.points = d.points || {}; d.points[d.tiers[m[2]].id] = Math.max(0, Math.floor(n) || 0); }
   else if (m && m[1] === "bn") d.bots.list[m[2]].name = v;
@@ -1494,6 +1538,7 @@ function pkOwnField(t, redraw) {
   else if (m && m[1] === "poc") P.onlyCe = pkNums(v, (x) => PK.cfg.ceRarity[x] != null);
   else if (m && m[1] === "pr") P.rates = t.checked ? Object.fromEntries(d.tiers.map((x) => [x.id, x.rate])) : null;
   else if (m && m[1] === "prt") { if (P.rates) P.rates[m[3]] = Math.max(0, n || 0); }
+  else if (m && m[1] === "ppc") { if (P.rates && v.trim() !== "") { const on = pkPctOn(d, P.ce >= 100), g = pkPackGet(P), tt = d.tiers.find((x) => x.id === m[3]); on.forEach((x) => (P.rates[x.id] = g(x))); pkPctSpread(on, tt, n, g, (x, w) => (P.rates[x.id] = w)); } }
   else if (m && (m[1] === "pfs" || m[1] === "pfc")) {
     const f = P.feat || {cards: [], share: 50}, ce = m[1] === "pfc", keep = f.cards.filter((id) => pkIsCe(id) !== ce);
     const add = ce ? pkNums(v, (x) => PK.cfg.ceRarity[x] != null).map((x) => PK_CE + x) : pkNums(v, (x) => PK.cfg.rarity[x] != null);
@@ -1518,6 +1563,7 @@ function pkOwnField(t, redraw) {
   else if (/^su[01][nom]$/.test(k)) { const x = pkSupDraft(d)[Number(k[2])], f = k[3]; if (f === "n") x.name = v; else if (f === "o") x.odds = Math.min(1e7, Math.max(0, Math.floor(n) || 0)); else x.mult = Math.min(1000, Math.max(1, Math.floor(n) || 1)); }
   else if (k === "gdn") d.god.name = v;
   else if (k === "gdc") d.god.ce = Math.min(100, Math.max(0, Math.floor(n) || 0));
+  else if (k.startsWith("gpc-")) { if (v.trim() !== "") pkPctSpread(pkPctOn(d, false), d.tiers.find((x) => x.id === k.slice(4)), n, pkGodGet(d), pkGodPut(d)); }
   else if (k.startsWith("gdr-")) { const w = Math.max(0, n || 0); if (w) d.god.rates[k.slice(4)] = w; else delete d.god.rates[k.slice(4)]; }
   else if (k === "gds") d.god.only = pkNums(v, (x) => PK.cfg.rarity[x] != null);
   else if (k === "gdce") d.god.onlyCe = pkNums(v, (x) => PK.cfg.ceRarity[x] != null);

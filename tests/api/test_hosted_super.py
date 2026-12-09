@@ -5,17 +5,23 @@ The server's rules, by API: both start off (no card is ever one); the owner's od
 with odds of 1 every card is one, as a card of its own (its id plus 1,000,000; Ultra plus 2,000,000) in the same tier;
 Ultra rolls first; score, Fragments and the board count the multiplier; a Super can't be crafted, doesn't raise the
 card's NP, keeps its first copy and isn't a featured card; a Super goes through a shop to another player as it is.
-Then the page: the stage holds a face-down Super for a moment and calls its name, the card wears its foil and badge,
+Then the page: the stage lifts a face-down Super for its 10 s reveal (0.75.0) and calls its name, the card wears its foil and badge,
 the summary says so, the album shows your Supers, and a Super's own view says what it's worth.
 
     python3 tests/api/test_hosted_super.py [screenshot folder]
 """
-import os, shutil, sys, tempfile
+import os, shutil, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hosted
 from test_api import Client, key_of
 from test_hosted_ui import browser_ctx, sign_in, errs
 from playwright.sync_api import sync_playwright
+
+def till(pg, js, ms=6000):
+    for _ in range(ms // 100):
+        if pg.evaluate(js): return True
+        pg.wait_for_timeout(100)
+    return False
 
 fails = []
 def check(label, ok):
@@ -123,18 +129,22 @@ def ui_part(base):
         check(f"each pack's chances say Super's ({odds})", "Super 1 in 1 cards, worth ×10" in odds)
         pg.click('#packs [data-action="pk-open"][data-id="solo"][data-n="1"]'); pg.wait_for_timeout(1500)
         st = pg.evaluate("window.__fgiPacks.state().stage")
-        check(f"the pack always does something with a Super inside ({st and st.get('fake')})", st and st.get("fake") == "fire")
-        pg.click("#pk-stage [data-action='pk-tear']"); pg.wait_for_timeout(2600)
-        pg.click('#pk-stage .pk-flip[data-k="0"]'); pg.wait_for_timeout(300)
-        hold = pg.evaluate("[!!document.querySelector('#pk-stage .pk-flip[data-k=\"0\"].sup-hold'), window.__fgiPacks.state().stage.flipped.length]")
-        check(f"a face-down Super shakes a moment before it turns ({hold})", hold[0] is True and hold[1] == 0)
-        pg.wait_for_timeout(1000)
-        call = pg.evaluate("(document.querySelector('#pk-stage .pk-sup-call') || {}).textContent || ''")
-        check(f"then it turns, and its name is called ({call})", call == "Super!")
+        check(f"the pack always fakes out with a Super inside ({st and st.get('fake')})", st and st.get("fake") == 3)
+        pg.click("#pk-stage [data-action='pk-tear']")
+        till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()", 8000); pg.wait_for_timeout(900)
+        t0 = time.time(); pg.click('#pk-stage .pk-flip[data-k="0"]'); pg.wait_for_timeout(300)
+        hold = pg.evaluate("[window.__fgiPacks.state().stage.hold, window.__fgiPacks.state().stage.flipped.length, document.querySelectorAll('.fx-root .fx-hero').length]")
+        check(f"a Super lifts out face down for its reveal ({hold})", hold == [0, 0, 1])
+        pg.wait_for_timeout(7200)
+        call = pg.evaluate("[(document.querySelector('.fx-title b') || {}).textContent, (document.querySelector('.fx-title small') || {}).textContent]")
+        check(f"then it turns, and its name is called with its worth ({call})", call == ["SUPER", "×10"])
+        till(pg, "window.__fgiPacks.state().stage.flipped.includes(0)", 6000); took = time.time() - t0
+        check(f"a Super's reveal takes 10 s ({took:.1f})", 9.6 < took < 11.5)
         card = pg.evaluate("(() => { const c = document.querySelector('#pk-stage .pk-flip[data-k=\"0\"] .pk-card'); return c && [c.classList.contains('sup'), (c.querySelector('.pk-supb') || {}).textContent, !!c.querySelector('.pk-foil')]; })()")
         check(f"the card wears its foil and badge ({card})", card == [True, "Super ×10", True])
         if SHOTS: pg.wait_for_timeout(700); pg.screenshot(path=f"{SHOTS}/super-reveal.png")
-        pg.click("#pk-stage [data-action='pk-flip-all']"); pg.wait_for_timeout(13000)
+        pg.evaluate("window.__fgiPacks.fxSpeed(10)")
+        pg.click("#pk-stage [data-action='pk-flip-all']"); till(pg, "!!document.querySelector('#pk-stage [data-action=\"pk-done\"]')", 30000)
         summ = pg.evaluate("(document.querySelector('#pk-stage .pk-sum p') || {}).textContent || ''")
         check(f"the summary says so ({summ})", summ.startswith("5 × Super!"))
         if SHOTS: pg.screenshot(path=f"{SHOTS}/super-summary.png")

@@ -529,3 +529,53 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
 .pk-cv-shop input:not([type="radio"]) { padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); color: #eef1f7; font: inherit; }
 .pk-cv-shop .muted { color: rgba(238,241,247,.6); margin: 0; font-size: 13px; }
 @media (max-width: 520px) { .pk-mk-stock { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pk-mk-c .pk-card { --cw: 120px; } }
+
+/* 0.74.0: Super and Ultra cards (Noyr: "a Super card ... 10x or 50x"). Super: a cool prismatic foil; Ultra: gold with
+   the rainbow. The foil is a wide band sliding across the card (transform only), over the art; none with reduced
+   motion (it stays, still). The badge names the level and its multiplier. */
+.pk-card.sup { --sf: linear-gradient(115deg, transparent 20%, rgba(140,220,255,.55) 32%, rgba(255,140,240,.5) 40%, rgba(255,255,255,.75) 46%, rgba(150,255,200,.5) 52%, rgba(120,170,255,.55) 60%, transparent 72%); --sb: linear-gradient(90deg, #9fe7ff, #d7b8ff, #ffffff, #a8ffd8); }
+.pk-card.sup-2 { --sf: linear-gradient(115deg, transparent 16%, rgba(255,94,122,.55) 28%, rgba(255,210,90,.7) 36%, rgba(255,255,255,.85) 44%, rgba(95,224,142,.55) 52%, rgba(106,168,255,.6) 60%, rgba(196,139,255,.55) 68%, transparent 80%); --sb: linear-gradient(90deg, #ffd166, #ff9eb0, #fff3c2, #9cc7ff, #ffd166); }
+.pk-foil { position: absolute; inset: 0; z-index: 4; border-radius: calc(var(--cw) * .06); overflow: hidden; pointer-events: none; mix-blend-mode: color-dodge; }
+.pk-card.sg .pk-foil { bottom: auto; aspect-ratio: 512 / 875; border-radius: 1.6cqw; }
+.pk-foil::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: -150%; width: 300%; background: var(--sf); animation: pkFoil 3.2s ease-in-out infinite; }
+.pk-card.sup-2 .pk-foil::before { animation-duration: 2.2s; }
+.pk-foil::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 2px, transparent 2px 7px); }
+@keyframes pkFoil { 0% { transform: translateX(-20%); } 50% { transform: translateX(45%); } 100% { transform: translateX(-20%); } }
+.pk-card.sup.tcg { background: var(--sb); box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 0 26px -4px rgba(170,220,255,.8), 0 16px 30px -18px rgba(0,0,0,.7); }
+.pk-card.sup-2.tcg { box-shadow: 0 0 0 2px #ffe08a, 0 0 34px -2px rgba(255,200,90,.9), 0 16px 30px -18px rgba(0,0,0,.7); }
+.pk-card.sup.sg .pk-sg { box-shadow: 0 0 0 3px #bfeaff, 0 0 26px -4px rgba(170,220,255,.85), 0 16px 30px -18px rgba(0,0,0,.7); }
+.pk-card.sup-2.sg .pk-sg { box-shadow: 0 0 0 3px #ffe08a, 0 0 34px -2px rgba(255,200,90,.9), 0 16px 30px -18px rgba(0,0,0,.7); }
+.pk-card.sup::before { content: ""; position: absolute; inset: -24%; z-index: -1; border-radius: 30%; background: radial-gradient(closest-side, rgba(170,220,255,.8), transparent); opacity: .9; }
+.pk-card.sup-2::before { background: radial-gradient(closest-side, rgba(255,205,100,.9), rgba(255,120,200,.35) 60%, transparent); }
+.pk-supb { position: absolute; bottom: -9px; left: 50%; z-index: 6; transform: translateX(-50%); padding: 2px 11px; border-radius: 999px; background: var(--sb, #bfeaff); color: #14121c; font: 900 12px/1.4 var(--f-body); font-style: normal; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 4px 12px -4px rgba(0,0,0,.7); }
+.pk-cap-b { display: flex; gap: 6px; align-items: center; }
+.pk-cap-b .pk-tier { margin-bottom: 0; }
+.pk-card.sg .pk-supb { position: static; transform: none; padding: 1px 8px; font-size: calc(var(--cw) * .048); }
+/* the word for it, anywhere (the summary, the feed, the odds) */
+.pk-supw { font-weight: 900; background: linear-gradient(90deg, #4fb6e8, #a77bf0, #43c995); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pk-supw.sup-2 { background-image: linear-gradient(90deg, #e09a1c, #ff5e7a, #6aa8ff, #e09a1c); }
+.pk-stage .pk-supw, .pk-cv-sup.pk-supw { background-image: var(--sb, linear-gradient(90deg, #9fe7ff, #d7b8ff, #ffffff, #a8ffd8)); }
+.pk-stage .pk-supw.sup-2, .pk-cv-sup.pk-supw.sup-2 { background-image: linear-gradient(90deg, #ffd166, #ff9eb0, #fff3c2, #9cc7ff, #ffd166); }
+.pk-cv-sup { padding: 2px 0; margin-right: 8px; font-size: 1.05em; text-transform: uppercase; letter-spacing: .05em; }
+.pk-sup-odds { margin: 8px 0 0; font-size: 13px; }
+/* small: the album, thumbs, trade lines */
+.pk-c.sup::after, .pk-th.sup { box-shadow: inset 0 0 0 3px #bfeaff, 0 0 12px -2px rgba(170,220,255,.9); }
+.pk-c.sup-2::after, .pk-th.sup-2 { box-shadow: inset 0 0 0 3px #ffe08a, 0 0 14px -2px rgba(255,200,90,.95); }
+.pk-c.sup::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, transparent 30%, rgba(180,230,255,.45) 45%, rgba(255,170,240,.4) 55%, transparent 70%); mix-blend-mode: color-dodge; pointer-events: none; }
+.pk-c.sup-2::before { background: linear-gradient(135deg, transparent 25%, rgba(255,210,90,.55) 40%, rgba(255,120,170,.4) 52%, rgba(120,180,255,.45) 62%, transparent 75%); }
+.pk-c > .pk-supm { position: absolute; left: 3px; bottom: 3px; z-index: 2; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #9fe7ff, #d7b8ff); color: #14121c; font: 900 10px/1 var(--f-body); font-style: normal; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.pk-c > .pk-supm.sup-2 { left: 22px; background: linear-gradient(135deg, #ffd166, #ff9eb0); }
+.pk-c > .pk-supm.sup-2:first-of-type { left: 3px; }
+.pk-line.sup { box-shadow: inset 0 0 0 1.5px #9fd8f5; }
+.pk-line.sup-2 { box-shadow: inset 0 0 0 1.5px #f0c254; }
+/* the reveal: a face-down Super shakes, then its burst calls its name */
+.pk-flip.sup-hold > .pk-back { animation: pkSupShake .9s ease-in-out both; }
+@keyframes pkSupShake { 0%, 100% { transform: none; } 15% { transform: rotate(-3deg) scale(1.03); } 30% { transform: rotate(3deg) scale(1.05); } 45% { transform: rotate(-4deg) scale(1.07); } 60% { transform: rotate(4deg) scale(1.09); } 80% { transform: rotate(-2deg) scale(1.1); } }
+.pk-burst.sup i { background: repeating-conic-gradient(from 0deg, rgba(160,225,255,.6) 0deg 5deg, transparent 5deg 11deg, rgba(220,170,255,.55) 11deg 16deg, transparent 16deg 22deg, rgba(255,255,255,.6) 22deg 26deg, transparent 26deg 32deg); opacity: .7; }
+.pk-burst.sup-2 i { background: repeating-conic-gradient(from 0deg, rgba(255,210,90,.7) 0deg 5deg, transparent 5deg 10deg, rgba(255,94,122,.55) 10deg 15deg, transparent 15deg 20deg, rgba(106,168,255,.6) 20deg 25deg, transparent 25deg 30deg); opacity: .8; }
+.pk-sup-call { position: fixed; z-index: 4; left: 50%; top: 9vh; pointer-events: none; transform: translateX(-50%); font: 900 clamp(28px, 7vw, 64px)/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(170,220,255,.95), 0 0 42px rgba(200,160,255,.8); animation: pkSupCall .6s cubic-bezier(.2,1.4,.4,1) both; }
+.pk-sup-call.sup-2 { color: #fff3c2; text-shadow: 0 0 18px rgba(255,200,90,1), 0 0 46px rgba(255,110,170,.85); }
+@keyframes pkSupCall { from { opacity: 0; transform: translateX(-50%) scale(.4); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .pk-foil::before, .pk-flip.sup-hold > .pk-back, .pk-sup-call { animation: none !important; }
+}

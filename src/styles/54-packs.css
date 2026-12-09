@@ -579,3 +579,7 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
 @media (prefers-reduced-motion: reduce) {
   .pk-foil::before, .pk-flip.sup-hold > .pk-back, .pk-sup-call { animation: none !important; }
 }
+
+/* owner: a tier's chance, typed as a percentage */
+.pk-o-pct { display: inline-flex; align-items: center; gap: 3px; }
+.pk-own .pk-o-pct input { width: 84px; min-height: 30px; padding: 2px 6px; text-align: right; }

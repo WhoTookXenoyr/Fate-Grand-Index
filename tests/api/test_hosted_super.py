@@ -130,7 +130,7 @@ def ui_part(base):
         pg.click('#packs [data-action="pk-open"][data-id="solo"][data-n="1"]'); pg.wait_for_timeout(1500)
         st = pg.evaluate("window.__fgiPacks.state().stage")
         check(f"the pack always fakes out with a Super inside ({st and st.get('fake')})", st and st.get("fake") == 3)
-        pg.click("#pk-stage [data-action='pk-tear']")
+        pg.click("#pk-stage [data-action='pk-tear']", force=True)  # the sealed pack floats, so it is never 'stable'
         till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()", 8000); pg.wait_for_timeout(900)
         t0 = time.time(); pg.click('#pk-stage .pk-flip[data-k="0"]'); pg.wait_for_timeout(300)
         hold = pg.evaluate("[window.__fgiPacks.state().stage.hold, window.__fgiPacks.state().stage.flipped.length, document.querySelectorAll('.fx-root .fx-hero').length]")

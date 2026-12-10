@@ -8,7 +8,7 @@ rewards (a class set, milestones, the daily streak, daily missions), the owner's
 taking its cards along.
 Then the page: the Packs tab, opening a pack (the stage, turning the cards, the summary), the album and both card
 looks, a card's own view (spin, flip, its numbers and chances), tearing a pack by hand, peeking under a card's corner,
-the fake-outs (fire for a Legendary, a god pack's glitch), banners on the shelf, the Rewards tab, the sound switch,
+the fake-outs and the top tiers' reveals (0.75.0: drawn by 82-pack-fx.js; a top-tier card's takes 10 s), banners on the shelf, the Rewards tab, the sound switch,
 the dot, the owner's panel saving a change, and a phone.
 
     python3 tests/api/test_hosted_packs.py [screenshot folder]
@@ -401,6 +401,8 @@ def ui_part(base):
         n0 = pg.evaluate("window.__fgiPacks.state().me.packs")
         check(f"the owner's packs ({n0})", n0 >= 2)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-open.png")
+        # (the reveals run fast here, but for the top tier's one, timed below)
+        pg.evaluate("window.__fgiPacks.fxSpeed(10)")
         pg.click('#packs [data-action="pk-open"][data-id="std"][data-n="1"]'); pg.wait_for_timeout(1200)
         st = pg.evaluate("window.__fgiPacks.state().stage")
         check(f"the stage: the pack first, its cards already drawn ({st and st['phase']}, {st and len(st['cards'])})", st and st["phase"] == "pack" and len(st["cards"]) == 5)
@@ -430,10 +432,10 @@ def ui_part(base):
         st = pg.evaluate("window.__fgiPacks.state().stage")
         check(f"let go: it falls back, and stays face down ({st['flipped']})", 1 not in st["flipped"] and pg.evaluate("document.querySelector(\"#pk-stage .pk-flip[data-k='1']\").style.getPropertyValue('--s')") == "0")
         fo = pg.evaluate("[['t3'], ['t4'], ['t5', 't2'], ['t1']].map((ts) => window.__fgiPacks.fakeOf(ts, false)).concat([window.__fgiPacks.fakeOf(['t1'], true)])")
-        check(f"fake-outs only when something big is inside: none for a Rare, a crack for an Epic, fire for a Legendary, a glitch for a god pack ({fo})", fo == ["", "crack", "fire", "", "glitch"])
-        pg.click("#pk-stage .pk-flip[data-k='0']"); pg.wait_for_timeout(2200)
-        check("a card turned over", pg.evaluate("window.__fgiPacks.state().stage.flipped.length") >= 1)
-        pg.click('#pk-stage [data-action="pk-flip-all"]'); pg.wait_for_timeout(5500)
+        check(f"fake-outs only when something big is inside: none for a Rare, the tier below the top's for an Epic, the top's for a Legendary and a god pack ({fo})", fo == [0, 1, 2, 0, 2])
+        pg.click("#pk-stage .pk-flip[data-k='0']")
+        check("a card turned over", till(pg, "window.__fgiPacks.state().stage.flipped.length >= 1", 8000))
+        pg.click('#pk-stage [data-action="pk-flip-all"]'); till(pg, "!!document.querySelector('#pk-stage [data-action=\"pk-done\"]')", 20000)
         check("Turn them all over: every card, then what you got", pg.locator("#pk-stage .pk-flip.on").count() == 5 and pg.locator('#pk-stage [data-action="pk-done"]').count() == 1)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-revealed.png")
         pg.click("#pk-stage .pk-flip.on[data-k='0']"); pg.wait_for_timeout(500)
@@ -448,34 +450,46 @@ def ui_part(base):
         check("Esc closes the stage, back on the page", pg.locator("#pk-stage").count() == 0 and not pg.evaluate("document.documentElement.classList.contains('pk-staged')"))
         # the top tier's moment: the Altria pack gives nothing else
         # (the sealed pack floats on purpose, so a click doesn't wait for it to be still: a busy runner never saw it still)
+        pg.evaluate("window.__fgiPacks.fxSpeed(1)")
         pg.click('#packs [data-action="pk-open"][data-id="solo"][data-n="1"]'); pg.wait_for_timeout(1200)
-        pg.click("#pk-stage .pk-sealed", force=True); pg.wait_for_timeout(900)
-        check(f"a pack of Legendaries catches fire before it opens ({pg.evaluate('window.__fgiPacks.state().stage.fake')})", pg.locator("#pk-stage .pk-stage-in.fake-fire").count() == 1)
-        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-fire.png")
+        pg.click("#pk-stage .pk-sealed", force=True); pg.wait_for_timeout(1200)
+        check(f"a pack of Legendaries fakes out before it opens, over the stage ({pg.evaluate('window.__fgiPacks.state().stage.fake')})", pg.evaluate("window.__fgiPacks.state().stage.fake") == 2 and pg.locator("#pk-stage .pk-stage-in.fake").count() == 1 and pg.locator(".fx-root canvas").count() == 2)
+        if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-fake.png")
         till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()"); pg.wait_for_timeout(900)
-        pg.click("#pk-stage .pk-flip[data-k='2']"); pg.wait_for_timeout(700)
+        check("and its overlay is gone once the cards are out", pg.locator(".fx-root").count() == 0)
+        t0 = time.time(); pg.click("#pk-stage .pk-flip[data-k='2']"); pg.wait_for_timeout(700)
         st = pg.evaluate("window.__fgiPacks.state().stage")
-        check(f"a top-tier card: the screen dims and light pours from behind it ({st and st['burst']})", st and st["burst"] == 2 and pg.locator("#pk-stage .pk-burst.top").count() == 1 and pg.locator("#pk-stage .pk-flip.rise").count() == 1)
+        check(f"a top-tier card: it lifts out of its row for its reveal ({st and st['hold']})", st and st["hold"] == 2 and 2 not in st["flipped"] and pg.locator(".fx-root .fx-hero .pk-face .pk-card").count() == 1
+              and pg.evaluate("document.querySelector(\"#pk-stage .pk-flip[data-k='2']\").style.visibility") == "hidden")
+        pg.click("#pk-stage .pk-flip[data-k='3']", force=True); pg.wait_for_timeout(200)
+        check("no other card turns while it plays", 3 not in pg.evaluate("window.__fgiPacks.state().stage.flipped"))
+        pg.wait_for_timeout(7100)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-moment.png")
-        pg.wait_for_timeout(1600)
-        check("then it settles", pg.locator("#pk-stage .pk-burst").count() == 0)
+        title = pg.evaluate("(document.querySelector('.fx-title b') || {}).textContent")
+        check(f"past 5 s it's still playing, and calls the tier ({title})", pg.evaluate("window.__fgiPacks.state().stage.hold") == 2 and title == "LEGENDARY")
+        till(pg, "window.__fgiPacks.state().stage.flipped.includes(2)", 8000); took = time.time() - t0
+        check(f"the top tier's reveal takes 10 s ({took:.1f})", 9.6 < took < 11.5)
+        check("then it settles: turned over in its row, the overlay gone", pg.locator("#pk-stage .pk-flip.on[data-k='2']").count() == 1 and pg.locator(".fx-root").count() == 0)
+        pg.evaluate("window.__fgiPacks.fxSpeed(10)")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         # a banner pack: its featured cards are marked
         pg.click('#packs [data-action="pk-open"][data-id="ban"][data-n="1"]'); pg.wait_for_timeout(1200)
         pg.click("#pk-stage .pk-sealed", force=True); till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()"); pg.wait_for_timeout(900)
-        pg.click('#pk-stage [data-action="pk-flip-all"]'); pg.wait_for_timeout(9000)
+        pg.click('#pk-stage [data-action="pk-flip-all"]'); till(pg, "!!document.querySelector('#pk-stage [data-action=\"pk-done\"]')", 30000)
         nf = pg.evaluate("window.__fgiPacks.state().stage.cards.filter((c) => c.feat).length")
         check(f"a banner's featured cards say so ({nf})", pg.locator("#pk-stage .pk-feat").count() == nf)
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-banner-cards.png")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
-        # a god pack: it glitches, shows its name, and says so at the end
+        # a god pack: it fakes out as the top tier does, shows its name, and says so at the end
+        pg.evaluate("window.__fgiPacks.fxSpeed(1)")
         pg.click('#packs [data-action="pk-open"][data-id="gp"][data-n="1"]'); pg.wait_for_timeout(1200)
-        pg.click("#pk-stage .pk-sealed", force=True); pg.wait_for_timeout(1500)
-        g = pg.evaluate("[window.__fgiPacks.state().stage.fake, !!document.querySelector('#pk-stage .fake-glitch'), (document.querySelector('#pk-stage .pk-godtag') || {}).textContent]")
-        check(f"a god pack glitches and shows its name ({g})", g == ["glitch", True, "Grail pack"])
+        pg.click("#pk-stage .pk-sealed", force=True); pg.wait_for_timeout(450)
+        g = pg.evaluate("[window.__fgiPacks.state().stage.fake, !!document.querySelector('#pk-stage .fake-god'), (document.querySelector('#pk-stage .pk-godtag') || {}).textContent]")
+        check(f"a god pack fakes out and shows its name ({g})", g == [2, True, "Grail pack"])
+        pg.evaluate("window.__fgiPacks.fxSpeed(10)")
         if SHOTS: pg.screenshot(path=f"{SHOTS}/packs-god.png")
         till(pg, "(() => { const s = window.__fgiPacks.state().stage; return !!s && s.phase === 'cards'; })()"); pg.wait_for_timeout(900)
-        pg.click('#pk-stage [data-action="pk-flip-all"]'); pg.wait_for_timeout(9500)
+        pg.click('#pk-stage [data-action="pk-flip-all"]'); till(pg, "!!document.querySelector('#pk-stage [data-action=\"pk-done\"]')", 60000)
         check("and says so at the end", "Grail pack!" in (pg.evaluate("(document.querySelector('#pk-stage .pk-godline') || {}).textContent") or ""))
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         if SHOTS:

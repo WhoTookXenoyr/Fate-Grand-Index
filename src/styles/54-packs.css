@@ -292,43 +292,6 @@ html.pk-staged #toast { z-index: 90; }
 .pk-stage-in.pack.ripped .pk-strip i { --l: 1; transform: translate(calc(40% + var(--j) * 4%), -260%) rotate(-16deg); opacity: 0; transition: transform .45s cubic-bezier(.3,.7,.2,1), opacity .45s .05s; }
 .pk-stage-in.pack.ripped .pk-rip { opacity: 0; }
 
-/* ---------- fake-outs: only when something big is inside ---------- */
-.pk-fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.pk-fx > * { position: absolute; opacity: 0; }
-.pk-crack { inset: 0; width: 100%; height: 100%; overflow: visible; }
-.pk-crack path { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0; filter: drop-shadow(0 0 3px var(--tc, #fff)); }
-.pk-leak { inset: -10%; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--tc, #fff) 85%, #fff) 0%, color-mix(in srgb, var(--tc, #fff) 50%, transparent) 30%, transparent 62%); }
-.pk-heat { inset: 0; background: linear-gradient(0deg, rgba(255,150,40,1) 0%, rgba(255,80,0,.75) 28%, rgba(160,30,0,.4) 58%, transparent 88%); }
-.pk-heat::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 34px 8px rgba(255,130,30,.95), inset 0 -40px 50px -10px rgba(255,210,120,.8); }
-.pk-gl { left: -6%; right: -6%; height: 9%; background: linear-gradient(90deg, rgba(255,0,90,.75), rgba(0,240,255,.75)); }
-.pk-gl.a { top: 22%; } .pk-gl.b { top: 51%; height: 5%; } .pk-gl.c { top: 73%; height: 12%; }
-.pk-rb { inset: 0; background: linear-gradient(120deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff, #ff6b6b); }
-.pk-embers { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; pointer-events: none; }
-.pk-embers i { position: absolute; bottom: 4%; left: calc(8% + var(--e) * 9%); width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle, #fff3c4 0 30%, #ff9a2e 55%, transparent 72%); opacity: 0; }
-/* crack: it shakes, splits in stages, light pours through */
-.fake-crack .pk-sealed { animation: pkShake .5s cubic-bezier(.36,.07,.19,.97) 2 both; }
-.fake-crack .pk-crack, .fake-crack .pk-leak { opacity: 1; }
-.fake-crack .pk-crack path { animation: pkCrackIn .12s ease-out both; animation-delay: calc(var(--d) * 220ms + 120ms); }
-.fake-crack .pk-leak { opacity: 0; animation: pkLeak 1.2s ease-in .5s both; }
-/* fire: it heats from the bottom, embers rise, it shudders */
-.fake-fire .pk-sealed { animation: pkShake .7s cubic-bezier(.36,.07,.19,.97) 2 both; }
-.fake-fire .pk-heat { animation: pkLeak .55s ease-out both; }
-.fake-fire .pk-embers i { animation: pkEmber 1.1s ease-out both; animation-delay: calc(var(--e) * 90ms); }
-.fake-fire .pk-leak { animation: pkLeak .8s ease-in .6s both; }
-/* glitch: it stutters sideways, colour bands tear across it, then it shows its colours */
-.fake-glitch .pk-sealed { animation: pkGlitch .9s steps(1) both; }
-.fake-glitch .pk-gl { animation: pkBand .9s steps(1) both; }
-.fake-glitch .pk-gl.b { animation-delay: .12s; } .fake-glitch .pk-gl.c { animation-delay: .25s; }
-.fake-glitch .pk-rb { animation: pkLeak .7s ease-in 1s both; }
-.pk-godtag { position: absolute; top: -18px; left: 50%; z-index: 7; padding: 4px 14px; border-radius: 999px; background: linear-gradient(90deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); color: #14141f; font: 800 14px/1.3 var(--f-body); opacity: 0; transform: translate(-50%, 8px) scale(.9); }
-.fake-glitch .pk-godtag { opacity: 1; transform: translate(-50%, 0) scale(1); transition: transform .4s cubic-bezier(.2,1.4,.4,1) 1.1s, opacity .3s 1.1s; }
-.pk-godline { background: linear-gradient(90deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-@keyframes pkShake { 0%, 100% { transform: translate(0, 0) rotate(0); } 15% { transform: translate(-4px, 1px) rotate(-1.5deg); } 30% { transform: translate(5px, -1px) rotate(1.8deg); } 45% { transform: translate(-6px, 2px) rotate(-2deg); } 60% { transform: translate(5px, 0) rotate(1.5deg); } 75% { transform: translate(-3px, -1px) rotate(-1deg); } 90% { transform: translate(2px, 1px) rotate(.5deg); } }
-@keyframes pkCrackIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pkLeak { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pkEmber { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--e) - 4.5) * 4px), -260px) scale(.3); } }
-@keyframes pkGlitch { 0% { transform: translate(0); } 10% { transform: translate(-9px, 2px) skewX(-6deg); } 20% { transform: translate(7px, -1px); } 32% { transform: translate(-3px, 0) skewX(8deg); } 44% { transform: translate(10px, 1px); } 56% { transform: translate(0); } 64% { transform: translate(-12px, -2px) skewX(-10deg); } 76% { transform: translate(4px, 0); } 88% { transform: translate(-2px, 1px); } 100% { transform: translate(0); } }
-@keyframes pkBand { 0% { opacity: 0; transform: translateX(0); } 12% { opacity: .9; transform: translateX(-8%); } 25% { opacity: 0; } 38% { opacity: .8; transform: translateX(10%); } 50% { opacity: 0; } 66% { opacity: .9; transform: translateX(-4%); } 80%, 100% { opacity: 0; transform: translateX(0); } }
 
 /* ---------- peeking: a face-down card's corner drags back (--s, 0 to 1) to show its tier's colour ---------- */
 .pk-peel { position: absolute; right: 0; bottom: 0; width: 50%; aspect-ratio: 1; overflow: hidden; touch-action: none; cursor: grab; border-bottom-right-radius: calc(var(--cw) * .06); }
@@ -369,25 +332,6 @@ html.pk-staged #toast { z-index: 90; }
 .pk-back > i::after { content: ""; position: absolute; inset: 32%; border-radius: 50%; background: #d8b75e; box-shadow: 0 0 14px #f5d98a; }
 .pk-flip:not(.on):hover > .pk-back { transform: translateY(-6px); }
 .pk-flip.is-hi:not(.on) > .pk-back, .pk-flip.is-top:not(.on) > .pk-back { box-shadow: inset 0 0 0 calc(var(--cw) * .03) #c9a64e, inset 0 0 0 calc(var(--cw) * .045) #0a0f2a, inset 0 0 0 calc(var(--cw) * .052) #8f7330, 0 18px 30px -18px rgba(0,0,0,.8); }
-/* the top tier's moment */
-.pk-stage-in.bursting::before { content: ""; position: fixed; inset: 0; z-index: 0; background: rgba(2,2,8,.62); animation: pkDim .35s ease-out both; pointer-events: none; }
-.pk-stage-in.bursting .pk-row > li { position: relative; z-index: 1; }
-.pk-stage-in.bursting .pk-flip:not(.rise) { opacity: .55; transition: opacity .3s; }
-.pk-flip.rise { z-index: 3; }
-.pk-flip.rise > .pk-face, .pk-flip.rise > .pk-back { transition: transform .7s cubic-bezier(.2,.9,.2,1); }
-.pk-flip.rise.on > .pk-face { transform: translateY(-14px) scale(1.16); }
-.pk-burst { position: fixed; left: 50%; top: 46%; z-index: 0; width: 150vmax; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; animation: pkBurstIn .5s ease-out both; }
-.pk-burst i { position: absolute; inset: 0; border-radius: 50%; opacity: .5;
-  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tc) 60%, transparent) 0deg 5deg, transparent 5deg 18deg);
-  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0,0,0,.55) 30%, transparent 70%); mask-image: radial-gradient(closest-side, #000 0%, rgba(0,0,0,.55) 30%, transparent 70%);
-  animation: pkSpin 14s linear infinite; }
-.pk-burst i + i { opacity: .32; animation-direction: reverse; animation-duration: 22s; }
-.pk-burst[data-rb] i { background: repeating-conic-gradient(from 0deg, rgba(255,94,122,.55) 0deg 5deg, transparent 5deg 12deg, rgba(247,227,91,.5) 12deg 17deg, transparent 17deg 24deg, rgba(106,168,255,.55) 24deg 29deg, transparent 29deg 36deg); }
-.pk-burst:not(.top) { width: 90vmax; }
-.pk-burst:not(.top) i { opacity: .3; }
-@keyframes pkSpin { to { transform: rotate(360deg); } }
-@keyframes pkBurstIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-@keyframes pkDim { from { opacity: 0; } to { opacity: 1; } }
 .pk-sum { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; text-align: center; }
 .pk-sum p { margin: 0; font-weight: 600; }
 .pk-sum p span { margin: 0 4px; }
@@ -396,7 +340,7 @@ html.pk-staged #toast { z-index: 90; }
 html .pk-stage .btn.primary { /* (html: past the New look's gradient) */ background: #f4efe6; color: #141420; border-color: #f4efe6; }
 .pk-stage .pk-cap { color: #f4efe6; }
 @media (prefers-reduced-motion: reduce) {
-  .pk-sealed, .pk-sealed .pk-box-foil, .pk-row > li, .pk-burst, .pk-burst i, .pk-stage-in.bursting::before, .pk-fx *, .pk-embers i { animation: none !important; }
+  .pk-sealed, .pk-sealed .pk-box-foil, .pk-row > li { animation: none !important; }
   .pk-flip > .pk-back, .pk-flip > .pk-face, .pk-strip i, .pk-stage-in.pack.torn .pk-sealed, .pk-peel i { transition: none !important; }
 }
 
@@ -568,18 +512,32 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
 .pk-c > .pk-supm.sup-2:first-of-type { left: 3px; }
 .pk-line.sup { box-shadow: inset 0 0 0 1.5px #9fd8f5; }
 .pk-line.sup-2 { box-shadow: inset 0 0 0 1.5px #f0c254; }
-/* the reveal: a face-down Super shakes, then its burst calls its name */
-.pk-flip.sup-hold > .pk-back { animation: pkSupShake .9s ease-in-out both; }
-@keyframes pkSupShake { 0%, 100% { transform: none; } 15% { transform: rotate(-3deg) scale(1.03); } 30% { transform: rotate(3deg) scale(1.05); } 45% { transform: rotate(-4deg) scale(1.07); } 60% { transform: rotate(4deg) scale(1.09); } 80% { transform: rotate(-2deg) scale(1.1); } }
-.pk-burst.sup i { background: repeating-conic-gradient(from 0deg, rgba(160,225,255,.6) 0deg 5deg, transparent 5deg 11deg, rgba(220,170,255,.55) 11deg 16deg, transparent 16deg 22deg, rgba(255,255,255,.6) 22deg 26deg, transparent 26deg 32deg); opacity: .7; }
-.pk-burst.sup-2 i { background: repeating-conic-gradient(from 0deg, rgba(255,210,90,.7) 0deg 5deg, transparent 5deg 10deg, rgba(255,94,122,.55) 10deg 15deg, transparent 15deg 20deg, rgba(106,168,255,.6) 20deg 25deg, transparent 25deg 30deg); opacity: .8; }
-.pk-sup-call { position: fixed; z-index: 4; left: 50%; top: 9vh; pointer-events: none; transform: translateX(-50%); font: 900 clamp(28px, 7vw, 64px)/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(170,220,255,.95), 0 0 42px rgba(200,160,255,.8); animation: pkSupCall .6s cubic-bezier(.2,1.4,.4,1) both; }
-.pk-sup-call.sup-2 { color: #fff3c2; text-shadow: 0 0 18px rgba(255,200,90,1), 0 0 46px rgba(255,110,170,.85); }
-@keyframes pkSupCall { from { opacity: 0; transform: translateX(-50%) scale(.4); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @media (prefers-reduced-motion: reduce) {
-  .pk-foil::before, .pk-flip.sup-hold > .pk-back, .pk-sup-call { animation: none !important; }
+  .pk-foil::before { animation: none !important; }
 }
 
 /* owner: a tier's chance, typed as a percentage */
 .pk-o-pct { display: inline-flex; align-items: center; gap: 3px; }
 .pk-own .pk-o-pct input { width: 84px; min-height: 30px; padding: 2px 6px; text-align: right; }
+
+/* ---------- 0.75.0: the reveals (82-pack-fx.js) ----------
+   Over the stage: a canvas behind the card, the card lifted from its slot (the hero), a canvas in front, the name. The
+   script moves them a frame at a time; the god pack's tag shows while its pack fakes out. */
+.pk-stage-in.dealt .pk-row > li { animation: none; }
+.pk-flip.now > * { transition: none !important; }
+.pk-godtag { position: absolute; top: -18px; left: 50%; z-index: 7; padding: 4px 14px; border-radius: 999px; background: linear-gradient(90deg, #ff6b6b, #ffd166, #6be38c, #5ec8ff, #b388ff); color: #14141f; font: 800 14px/1.3 var(--f-body); opacity: 0; transform: translate(-50%, 8px) scale(.9); }
+.pk-stage-in.pack.fake-god .pk-godtag { opacity: 1; transform: translate(-50%, 0) scale(1); transition: transform .4s cubic-bezier(.2,1.4,.4,1) .6s, opacity .3s .6s; }
+.fx-root { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.fx-b, .fx-f { position: absolute; left: 0; top: 0; }
+.fx-hero { position: absolute; perspective: 1400px; transform-origin: 50% 50%; will-change: transform; }
+.fx-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.fx-side { position: absolute; inset: 0; display: grid; align-items: start; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fx-side > * { width: 100%; }
+.fx-side .pk-face { display: block; }
+.fx-side .pk-face .pk-card { --cw: inherit; width: 100%; }
+.fx-cf { transform: rotateY(180deg); }
+.fx-aura { position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, var(--ac, #fff) 0%, color-mix(in srgb, var(--ac, #fff) 40%, transparent) 45%, transparent 100%); opacity: 0; mix-blend-mode: screen; }
+.fx-title { position: absolute; left: 50%; top: max(3vh, 14px); text-align: center; white-space: nowrap; opacity: 0; color: #fff; transform-origin: 50% 50%; }
+.fx-title b { display: block; font: 800 clamp(34px, 6.5vw, 70px)/1 Cinzel, Georgia, serif; text-transform: uppercase; text-shadow: 0 0 2px rgba(30,14,0,.95), 0 2px 6px rgba(0,0,0,.7), 0 0 14px var(--tc), 0 0 40px var(--tc), 0 3px 0 rgba(0,0,0,.45); }
+.fx-title small { display: block; margin-top: 4px; font: 800 clamp(18px, 3vw, 30px)/1 var(--f-body); color: #fff; text-shadow: 0 0 12px var(--tc); }
+.fx-title.slam b { font-family: var(--f-body); font-style: italic; font-size: clamp(40px, 8vw, 88px); letter-spacing: .06em; }

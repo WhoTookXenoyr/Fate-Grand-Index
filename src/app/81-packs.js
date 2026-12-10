@@ -30,8 +30,9 @@
      daily bonus, starting packs, pity, the currency (and what Craft Essences are worth), JP's cards, trading, the look
      new players see, a gift for everyone, and how it's going.
    Card looks (PK_LOOK, this browser): F/GI's Saint Graph frames (46-card-frames.js) or trading cards.
-   Sound (PK_SOUND_KEY, this browser, off at first): made with Web Audio as it plays (a tear, a flip, a chime by tier,
-   a swell for the top tiers), no files.
+   Sound (PK_SOUND_KEY, this browser, off at first): made with Web Audio as it plays (82-pack-fx.js: a tear, the deal,
+   a chime by tier, the reveals' own), no files.
+   0.75.0: the fake-outs and the top tiers' reveals are 82-pack-fx.js's (Shattered Seal; Heaven's Gate for the top tier).
    Motion: transform and opacity only; none with reduced motion. */
 const PK = {loaded: false, busy: false, err: "", cfg: null, me: null, owner: false, feed: false, at: 0, view: "open", odds: null,
   f: {kind: "sv", tier: "", cls: "", have: "all", q: ""}, sel: null, trades: null, tNew: null, board: null, boardAt: 0,
@@ -216,56 +217,28 @@ const pkThumb = (id, extra) => { const x = pkInfo(id), t = pkTierBy(pkTierOfNo(i
 
 /* ---------- sound: Noyr, "Soft, off by default". Made with Web Audio as it plays; no files ---------- */
 const PK_SOUND_KEY = "spirit-origin-list:v1:packs-sound";
-let pkSoundMem = null, pkAudio = null, pkMaster = null;
+let pkSoundMem = null;
 function pkSoundOn() { if (pkSoundMem == null) { try { pkSoundMem = localStorage.getItem(PK_SOUND_KEY) === "1"; } catch (e) { pkSoundMem = false; } } return pkSoundMem; }
 function pkSoundSet(v) { pkSoundMem = !!v; try { localStorage.setItem(PK_SOUND_KEY, v ? "1" : "0"); } catch (e) {} }
 const pkSoundBtn = (stage) => `<button type="button" class="pk-snd${stage ? " on-stage" : ""}" data-action="pk-sound" aria-pressed="${pkSoundOn()}" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>${stage ? "" : "<span>Sound</span>"}</button>`;
-// (only once turned on, and only after a press: browsers start sound with one)
-function pkAc() {
-  if (!pkSoundOn()) return null;
-  try {
-    if (!pkAudio) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; pkAudio = new C(); pkMaster = pkAudio.createGain(); pkMaster.gain.value = 0.5; pkMaster.connect(pkAudio.destination); }
-    if (pkAudio.state === "suspended") pkAudio.resume();
-    return pkAudio;
-  } catch (e) { return null; }
-}
-// a soft note: a quick rise and a long fade
-function pkTone(ac, f, at, len, vol, type) {
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type || "sine"; o.frequency.value = f;
-  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-  o.connect(g); g.connect(pkMaster); o.start(at); o.stop(at + len + 0.05);
-}
-// a breath of noise through a band that slides from f0 to f1 (paper tearing, a card turning)
-function pkHiss(ac, at, len, f0, f1, vol) {
-  const n = Math.max(1, Math.floor(ac.sampleRate * len)), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
-  src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.1; bp.frequency.setValueAtTime(f0, at); bp.frequency.exponentialRampToValueAtTime(f1, at + len);
-  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + len * 0.15); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-  src.connect(bp); bp.connect(g); g.connect(pkMaster); src.start(at); src.stop(at + len + 0.02);
-}
-const PK_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98];
-// tear (and a rip a piece while tearing by hand), flip (lvl: 0 for the low tiers, up to 3 for the top: a chime that
-// climbs), moment (lvl 2: the top tier), claim; the fake-outs' crack, ignite and glitch
+// (0.75.0: made by 82-pack-fx.js, which plays only while pkSoundOn() and only after a press: browsers start sound
+// with one). tear, rip (a piece while tearing by hand), deal (n cards), flip (lvl: the card's tier, counted down from the
+// top: 2 Legendary, 3 Insane, 4 Epic have a chime of their own, Noyr: "For Epic and Insane ... just make a simple chime";
+// the top two have their reveal instead), claim, on
 function pkSound(kind, lvl) {
-  const ac = pkAc(); if (!ac) return;
-  const t = ac.currentTime + 0.01;
+  if (!pkSoundOn() || typeof PKFX === "undefined") return;
+  const A = PKFX.A, R = PKFX_REVEAL;
   try {
-    if (kind === "tear") { pkHiss(ac, t, 0.32, 3200, 900, 0.22); pkHiss(ac, t + 0.12, 0.22, 1800, 600, 0.12); }
-    else if (kind === "flip") { pkHiss(ac, t, 0.09, 2600, 5200, 0.08); if (lvl > 0) pkTone(ac, PK_NOTES[Math.min(PK_NOTES.length - 1, lvl * 2)], t + 0.05, 0.45, 0.04 + 0.015 * lvl); }
-    else if (kind === "moment") {
-      const top = lvl >= 2;
-      [261.63, 329.63, 392, top ? 523.25 : 0].filter(Boolean).forEach((f, i) => pkTone(ac, f, t + i * 0.06, top ? 2.2 : 1.4, 0.06, "triangle"));
-      (top ? [1046.5, 1318.51, 1567.98, 2093] : [1046.5, 1318.51]).forEach((f, i) => pkTone(ac, f, t + 0.25 + i * 0.11, 0.6, 0.035));
-    } else if (kind === "claim") { pkTone(ac, 659.25, t, 0.3, 0.05); pkTone(ac, 987.77, t + 0.09, 0.45, 0.05); }
-    else if (kind === "on") pkTone(ac, 880, t, 0.25, 0.05);
-    else if (kind === "rip") pkHiss(ac, t, 0.05, 2600, 1800, 0.05);
-    else if (kind === "crack") { pkHiss(ac, t, 0.06, 4200, 2000, 0.2); pkHiss(ac, t + 0.18, 0.08, 3600, 1400, 0.16); pkTone(ac, 98, t, 0.5, 0.08, "triangle"); pkHiss(ac, t + 0.5, 0.05, 5000, 3000, 0.12); }
-    else if (kind === "ignite") { pkHiss(ac, t, 1.2, 400, 2400, 0.16); pkTone(ac, 73.4, t, 1.3, 0.07, "triangle"); pkTone(ac, 110, t + 0.3, 1, 0.05, "triangle"); }
-    else if (kind === "glitch") { [0, 0.11, 0.19, 0.34, 0.41, 0.6].forEach((d, i) => pkTone(ac, [1760, 440, 2637, 220, 1318, 3520][i], t + d, 0.06, 0.035, "square")); pkHiss(ac, t + 0.7, 0.5, 6000, 900, 0.1); }
+    if (kind === "tear") R.tear();
+    else if (kind === "deal") R.deal(lvl || 5);
+    else if (kind === "flip") (lvl === 2 ? R.chime.legend : lvl === 3 ? R.chime.insane : lvl === 4 ? R.chime.epic : R.chime.low)();
+    else if (kind === "claim") R.done();
+    else if (kind === "on") A.bell({f: "E6", vol: 0.04, dur: 1});
+    else if (kind === "rip") A.noise({dur: 0.05, f0: 2600, f1: 1800, q: 1.2, vol: 0.06});
   } catch (e) { /* no sound, nothing else changes */ }
 }
+// a card's tier counted down from the top (0 the top tier)
+const pkFromTop = (c) => pkTiers().length - 1 - pkTierIx(c.t);
 
 /* ---------- drawing the page ---------- */
 const pkTab = (v, label, n) => `<button type="button" role="tab" data-action="pk-view" data-v="${v}" aria-selected="${PK.view === v}">${label}${n ? `<small>${n}</small>` : ""}</button>`;
@@ -487,13 +460,10 @@ function pkStageHTML(st) {
   if (st.phase === "pack") {
     const best = st.cards.reduce((b, c) => Math.max(b, pkTierIx(c.t)), -1), bt = pkTiers()[best];
     const seg = Array.from({length: 12}, (_, j) => `<i style="--j:${j};--jr:${11 - j}"></i>`).join("");
-    const cracks = `<svg class="pk-crack" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path style="--d:0" d="M52 22 L46 44 L57 61 L47 83"/><path style="--d:1" d="M47 83 L55 104 L44 126 L50 140"/><path style="--d:1" d="M57 61 L74 70 L88 66"/><path style="--d:2" d="M46 44 L28 52 L14 47"/><path style="--d:2" d="M55 104 L70 114 L83 129"/><path style="--d:3" d="M44 126 L28 131"/></svg>`;
     return `<div class="pk-stage-in pack" style="--pc:${p.color}">${pkSoundBtn(true)}
     <div class="pk-seal-w"${bt ? pkTierAttr(bt) + ` style="${pkTierStyle(bt)}"` : ""}>
       <button type="button" class="pk-sealed" data-action="pk-tear" aria-label="Open the ${esc(p.name)}${st.n > 1 ? " (" + st.n + ")" : ""}"${st.busy ? ` aria-busy="true"` : ""}>${pkBoxHTML(p, st.n > 1 ? "×" + st.n : p.size)}
-        <span class="pk-strip" aria-hidden="true">${seg}</span><span class="pk-rip" aria-hidden="true"><i></i></span>
-        <span class="pk-fx" aria-hidden="true">${cracks}<i class="pk-leak"></i><i class="pk-heat"></i><i class="pk-gl a"></i><i class="pk-gl b"></i><i class="pk-gl c"></i><i class="pk-rb"></i></span></button>
-      <span class="pk-embers" aria-hidden="true">${Array.from({length: 10}, (_, j) => `<i style="--e:${j}"></i>`).join("")}</span>
+        <span class="pk-strip" aria-hidden="true">${seg}</span><span class="pk-rip" aria-hidden="true"><i></i></span></button>
       ${st.god ? `<span class="pk-godtag" aria-hidden="true">${esc(PK.cfg.god.name || "God pack")}</span>` : ""}
     </div>
     <p class="pk-hint">${st.busy ? "Drawing your cards…" : "Drag across the top to tear it open, or tap it"}</p></div>`;
@@ -502,7 +472,7 @@ function pkStageHTML(st) {
   const cards = st.cards.map((c, i) => {
     const on = st.flipped.has(i), ix = pkTierIx(c.t), lab = on ? esc(pkInfo(c.no).n) + ", " + esc((pkTierBy(c.t) || {}).name || "") + ": open its page" : "Card " + (i + 1) + ", face down: turn it over";
     const tb = pkTierBy(c.t);
-    return `<li style="--i:${i}"><button type="button" class="pk-flip${on ? " on" : ""}${ix === n - 1 ? " is-top" : ix === n - 2 && n > 2 ? " is-hi" : ""}${c.sup ? " is-sup sup-" + c.sup : ""}${st.rise === i ? " rise" : ""}" data-action="pk-flip" data-k="${i}" aria-label="${lab}">
+    return `<li style="--i:${i}"><button type="button" class="pk-flip${on ? " on" : ""}${ix === n - 1 ? " is-top" : ix === n - 2 && n > 2 ? " is-hi" : ""}${c.sup ? " is-sup sup-" + c.sup : ""}" data-action="pk-flip" data-k="${i}" aria-label="${lab}">
       <span class="pk-back" aria-hidden="true"><i></i>${on ? "" : `<span class="pk-peel"${tb ? pkTierAttr(tb) + ` style="${pkTierStyle(tb)}"` : ""}><i class="u"></i><i class="f"></i></span>`}</span><span class="pk-face">${pkCardHTML(c.no, c.t, c)}</span></button></li>`;
   }).join("");
   const sum = () => {
@@ -512,9 +482,8 @@ function pkStageHTML(st) {
     return `<div class="pk-sum"><p>${sups.map(([l, k]) => `<b class="pk-supw sup-${l}">${k > 1 ? k + " × " : ""}${esc(pkSupName(l))}!</b> · `).join("")}${st.god ? `<b class="pk-godline">${esc(PK.cfg.god.name || "God pack")}!</b> · ` : ""}${nw ? `<b>${nw} new</b> · ` : ""}${pkTiers().slice().reverse().filter((t) => by.get(t.id)).map((t) => `<span${pkTierAttr(t)} style="${pkTierStyle(t)}"><i class="pk-dot"></i>${by.get(t.id)} ${esc(t.name)}</span>`).join(" ")}</p>
       <div>${can >= 1 ? `<button type="button" class="btn primary" data-action="pk-again">Open another</button>` : ""}<button type="button" class="btn ghost" data-action="pk-done">Done</button></div></div>`;
   };
-  const bt = st.burst != null ? pkTierBy(st.cards[st.burst].t) : null, bs = st.burst != null ? st.cards[st.burst].sup || 0 : 0;
-  const burst = bt ? `<div class="pk-burst${st.burstTop ? " top" : ""}${bs ? " sup sup-" + bs : ""}"${pkTierAttr(bt)} style="${pkTierStyle(bt)}" aria-hidden="true"><i></i><i></i></div>${bs ? `<b class="pk-sup-call sup-${bs}" aria-hidden="true">${esc(pkSupName(bs))}!</b>` : ""}` : "";
-  return `<div class="pk-stage-in cards${many ? " many" : ""}${bt ? " bursting" : ""}" style="--pc:${p.color}">${burst}${pkSoundBtn(true)}
+  const dealt = st.dealt; st.dealt = true;
+  return `<div class="pk-stage-in cards${many ? " many" : ""}${dealt ? " dealt" : ""}" style="--pc:${p.color}">${pkSoundBtn(true)}
     <ul class="pk-row">${cards}</ul>
     ${all ? sum() : `<div class="pk-sum"><button type="button" class="btn primary" data-action="pk-flip-all">Turn them all over</button></div>`}</div>`;
 }
@@ -531,9 +500,10 @@ function pkStageDraw(focusKey) {
 }
 async function pkOpen(id, n) {
   if (PK.stage && PK.stage.busy) return;
+  if (typeof PKFX !== "undefined") PKFX.stop();
   const p = PK.cfg.packs.find((x) => x.id === id); if (!p) return;
   const from = PK.stage ? PK.stage.from : document.activeElement;
-  PK.stage = {pack: p, n: n, cards: [], flipped: new Set(), phase: "pack", busy: true, from: from, burst: null, rise: null};
+  PK.stage = {pack: p, n: n, cards: [], flipped: new Set(), phase: "pack", busy: true, from: from, hold: null};
   pkStageDraw();
   const j = await pkCall("POST", "gacha/open", {pack: id, n: n});
   if (!j) { PK.stage = null; pkStageDraw(); pkRender(); return; }
@@ -545,82 +515,102 @@ async function pkOpen(id, n) {
   if (REDUCED()) { PK.stage.phase = "cards"; PK.stage.cards.forEach((c, i) => PK.stage.flipped.add(i)); }
   pkStageDraw();
 }
-// a fake-out (Noyr: "Only when something big is inside"): the plain-looking pack cracks for an Epic or better, ignites
-// for a Legendary, glitches for a god pack; for the owner's share of those packs (cfg.fake, %)
+// a fake-out (Noyr: "Only when something big is inside"), a level for PKFX_REVEAL.fake: 4 an Ultra inside, 3 a Super,
+// 2 a god pack or the top tier, 1 the tier below it (0: none); the tiers' only for the owner's share of packs (cfg.fake, %)
 function pkFakeOf(cards, god) {
-  if (god) return "glitch";
-  // (a Super or Ultra inside: the pack always does something)
-  if (cards.some((c) => c.sup)) return cards.some((c) => c.sup === 2) ? "glitch" : "fire";
+  if (cards.some((c) => c.sup === 2)) return 4;
+  if (cards.some((c) => c.sup)) return 3;
+  if (god) return 2;
   const n = pkTiers().length, best = cards.reduce((b, c) => Math.max(b, pkTierIx(c.t)), -1);
-  if (n < 3 || best < n - 2 || Math.random() * 100 >= (PK.cfg.fake == null ? 100 : PK.cfg.fake)) return "";
-  return best === n - 1 ? "fire" : "crack";
+  if (n < 3 || best < n - 2 || Math.random() * 100 >= (PK.cfg.fake == null ? 100 : PK.cfg.fake)) return 0;
+  return best === n - 1 ? 2 : 1;
 }
+// the reveals' colours, and the name they call: the tier's, or Super's or Ultra's with what it's worth
+const PK_FX_PAL = {
+  myst: {main: "#b57bff", hi: "#efe2ff", alt: "#6fdcff"},
+  god: {main: "#ffc94a", hi: "#fff4c8", alt: "#ff9a3c"},
+  sup: {main: "#8fe6ff", hi: "#ffffff", alt: "#d1a6ff", rainbow: ["#9ff0ff", "#c9a8ff", "#ffffff", "#a8ffe0", "#ffd0f5", "#7fb8ff"]},
+  ult: {main: "#ffd35a", hi: "#fff7d6", alt: "#ff6fa8", rainbow: ["#ff5e7a", "#ffb347", "#f7e35b", "#5fe08e", "#6aa8ff", "#c48bff"], ultra: true}};
+function pkFxPal(c) {
+  const sup = c.sup || 0, top = pkFromTop(c) === 0, base = sup === 2 ? PK_FX_PAL.ult : sup ? PK_FX_PAL.sup : top ? PK_FX_PAL.god : PK_FX_PAL.myst;
+  return Object.assign({}, base, {name: sup ? pkSupName(sup) : (pkTierBy(c.t) || {}).name || "", mult: sup ? "×" + pkMult(c.no) : ""});
+}
+// (a pack's fake-out by its level)
+const pkFakePal = (lv) => Object.assign({name: ""}, lv === 4 ? PK_FX_PAL.ult : lv === 3 ? PK_FX_PAL.sup : lv === 2 ? PK_FX_PAL.god : PK_FX_PAL.myst);
 function pkTear() {
   const st = PK.stage; if (!st || st.busy || st.tearing || st.phase !== "pack") return;
   st.tearing = true;
   const el = document.querySelector("#pk-stage .pk-stage-in.pack");
   pkSound("tear");
-  if (!el || REDUCED()) { st.phase = "cards"; pkStageDraw(); return; }
-  const go = (ms) => setTimeout(() => { if (PK.stage === st) { st.phase = "cards"; pkStageDraw(); } }, ms);
+  const cards = () => { if (PK.stage === st) { st.phase = "cards"; pkStageDraw(); pkSound("deal", st.cards.length); } };
+  if (!el || REDUCED()) { cards(); return; }
   el.classList.add("ripped");
-  if (!st.fake) { setTimeout(() => el.classList.add("torn"), 160); go(680); return; }
-  // (the strip comes away, then the pack does what's in it, then it opens)
-  const hold = st.fake === "glitch" ? 1700 : 1350;
-  setTimeout(() => { if (PK.stage !== st) return; el.classList.add("fake", "fake-" + st.fake); pkSound(st.fake === "fire" ? "ignite" : st.fake); }, 280);
-  setTimeout(() => { if (PK.stage === st) el.classList.add("torn"); }, 280 + hold);
-  go(280 + hold + 520);
+  if (!st.fake || typeof PKFX === "undefined") { setTimeout(() => el.classList.add("torn"), 160); setTimeout(cards, 680); return; }
+  // (the strip comes away, then the pack does what's in it, then the cards)
+  setTimeout(() => {
+    const b = PK.stage === st && el.querySelector(".pk-sealed"); if (!b) return;
+    el.classList.add("fake"); if (st.god) el.classList.add("fake-god");
+    PKFX.play(PKFX_REVEAL.fake(st.fake), {from: b, move: el.querySelector(".pk-seal-w"), pack: true, pal: pkFakePal(st.fake)}).then(cards);
+  }, 280);
 }
-// the top tier's moment: the screen dims, light pours from behind the card, the card rises (lighter for the tier below)
-// (a Super or Ultra: the card shakes face down for a moment first, then the top tier's moment, longer, whatever its tier)
+// the top two tiers' reveals (Noyr: the top tier 10 s "with its own unique unraveling", the one below it 5 s, a Super or
+// an Ultra 10 s, whatever its tier): the card lifts from its slot, plays, turns over and goes back. Gives the promise of
+// its end, or null for a card with none (or with reduced motion). One at a time: the others wait (st.hold).
 function pkMoment(st, i) {
-  const c = st.cards[i], ix = pkTierIx(c.t), n = pkTiers().length, sup = c.sup || 0;
-  if (REDUCED() || (!sup && (n < 3 || ix < n - 2))) return false;
-  const go = () => {
-    if (PK.stage !== st) return;
-    st.burst = i; st.burstTop = sup > 0 || ix === n - 1; st.rise = st.burstTop ? i : null; st.flipped.add(i); st.hold = null;
-    pkSound("moment", st.burstTop ? 2 : 1);
-    pkStageDraw(`.pk-flip[data-k="${i}"]`);
-    setTimeout(() => { if (PK.stage === st && st.burst === i) { st.burst = null; st.rise = null; pkStageDraw(); } }, sup ? 1900 + 900 * sup : st.burstTop ? 1900 : 1100);
-  };
-  if (!sup) { go(); return true; }
-  if (st.hold === i) return true;
+  const c = st.cards[i], d = pkFromTop(c), n = pkTiers().length, sup = c.sup || 0;
+  if (REDUCED() || typeof PKFX === "undefined" || (!sup && (n < 3 || d > 1))) return null;
+  if (st.hold != null) return st.holdP;
+  const b = document.querySelector(`#pk-stage .pk-flip[data-k="${i}"]`); if (!b) return null;
+  const R = PKFX_REVEAL;
   st.hold = i;
-  const b = document.querySelector(`#pk-stage .pk-flip[data-k="${i}"]`); if (b) b.classList.add("sup-hold");
-  pkSound("moment", 1);
-  setTimeout(go, 900);
-  return true;
+  st.holdP = PKFX.play(sup ? R.sup : d === 0 ? R.god : R.myst, {from: b, back: `<span class="pk-back"><i></i></span>`, face: `<span class="pk-face">${pkCardHTML(c.no, c.t, c)}</span>`, pal: pkFxPal(c)}).then(() => {
+    st.hold = null; st.holdP = null;
+    if (PK.stage === st) pkTurned(st, i, true);
+  });
+  return st.holdP;
+}
+// a card is face up: its button turns (at once after a reveal, which turned it already), or the stage is drawn again
+// once they all are (for what you got)
+function pkTurned(st, i, now) {
+  st.flipped.add(i);
+  const b = document.querySelector(`#pk-stage .pk-flip[data-k="${i}"]`);
+  if (!b || st.flipped.size >= st.cards.length) { pkStageDraw(`.pk-flip[data-k="${i}"]`); return; }
+  if (now) b.classList.add("now");
+  b.classList.add("on"); b.setAttribute("aria-label", pkInfo(st.cards[i].no).n + ", " + ((pkTierBy(st.cards[i].t) || {}).name || "") + ": open its page");
+  if (now) { void b.offsetWidth; b.classList.remove("now"); }
+  const nx = document.querySelector("#pk-stage .pk-flip:not(.on)"); if (nx) nx.focus({preventScroll: true});
 }
 function pkFlip(i) {
-  const st = PK.stage; if (!st || st.flipped.has(i)) return;
+  const st = PK.stage; if (!st || st.flipped.has(i) || st.hold != null) return;
   if (pkMoment(st, i)) return;
-  st.flipped.add(i);
-  pkSound("flip", Math.max(0, pkTierIx(st.cards[i].t) - (pkTiers().length - 4)));
-  const b = document.querySelector(`#pk-stage .pk-flip[data-k="${i}"]`);
-  if (b && st.flipped.size < st.cards.length) {
-    b.classList.add("on"); b.setAttribute("aria-label", pkInfo(st.cards[i].no).n + ", " + ((pkTierBy(st.cards[i].t) || {}).name || "") + ": open its page");
-    const nx = document.querySelector("#pk-stage .pk-flip:not(.on)"); if (nx) nx.focus({preventScroll: true});
-  } else pkStageDraw();
+  pkSound("flip", pkFromTop(st.cards[i]));
+  pkTurned(st, i, false);
 }
 function pkFlipAll() {
-  const st = PK.stage; if (!st) return;
+  const st = PK.stage; if (!st || st.hold != null || st.all) return;
   const left = st.cards.map((c, i) => i).filter((i) => !st.flipped.has(i));
   if (REDUCED() || left.length > 15) {
-    // (many at once: they all turn, and the best of them gets its moment)
-    left.forEach((i) => st.flipped.add(i)); pkSound("flip", 0);
+    // (many at once: they all turn, and the best of them gets its reveal)
     const rank = (i) => (st.cards[i].sup || 0) * 100 + pkTierIx(st.cards[i].t), best = left.reduce((b, i) => (rank(i) > rank(b) ? i : b), left[0]);
-    if (left.length && !REDUCED()) { st.flipped.delete(best); if (!pkMoment(st, best)) { st.flipped.add(best); pkStageDraw(); } } else pkStageDraw();
+    left.forEach((i) => { if (i !== best) st.flipped.add(i); }); pkSound("flip", 9);
+    pkStageDraw();
+    if (best != null && !pkMoment(st, best)) pkTurned(st, best, false);
     return;
   }
-  let k = 0;
+  // (one by one; a card with a chime waits for it, a card with a reveal for its end)
+  st.all = true; let k = 0;
   const next = () => {
     if (PK.stage !== st) return;
-    const i = left[k++]; if (i == null) return;
-    const big = pkTierIx(st.cards[i].t) >= pkTiers().length - 2, sup = st.cards[i].sup || 0;
-    pkFlip(i); setTimeout(next, sup ? 1900 + 900 * sup : big ? 1500 : 160);
+    const i = left[k++]; if (i == null) { st.all = false; return; }
+    if (st.flipped.has(i)) { next(); return; }
+    const m = pkMoment(st, i);
+    if (m) { m.then(() => setTimeout(next, 250)); return; }
+    const d = pkFromTop(st.cards[i]); pkFlip(i); setTimeout(next, d >= 2 && d <= 4 ? 420 : 160);
   };
   next();
 }
 function pkStageClose() {
+  if (typeof PKFX !== "undefined") PKFX.stop();
   const st = PK.stage; PK.stage = null; pkStageDraw(); pkRender();
   const back = st && st.from && document.contains(st.from) ? st.from : document.querySelector('#packs [data-action="pk-open"]');
   if (back) back.focus({preventScroll: true});
@@ -652,7 +642,7 @@ function pkStageClose() {
       sb.setPointerCapture(e.pointerId); return;
     }
     const pz = e.target.closest && e.target.closest("#pk-stage .pk-flip:not(.on) .pk-peel"), fb = pz && pz.closest(".pk-flip");
-    if (fb && !REDUCED() && PK.stage.burst == null) {
+    if (fb && !REDUCED() && PK.stage.hold == null) {
       const r = fb.getBoundingClientRect();
       pe = {b: fb, x0: e.clientX, y0: e.clientY, id: e.pointerId, max: r.width * 0.5, moved: false};
       fb.setPointerCapture(e.pointerId); fb.classList.add("peeling"); e.preventDefault();
@@ -1189,7 +1179,7 @@ function pkOwnRulesHTML(d) {
         <td><input type="number" min="0" data-pk-in="dg-${esc(t.id)}" value="${d.dust.get[t.id] || 0}" aria-label="${esc(t.name)}: breaks into"></td><td><input type="number" min="0" data-pk-in="dc-${esc(t.id)}" value="${d.dust.cost[t.id] || 0}" aria-label="${esc(t.name)}: crafting costs"></td></tr>`).join("")}</tbody></table></div>
       <label>Craft Essences are worth <input type="number" min="0" max="100" data-pk-in="cw" value="${d.ce.worth}">% of a servant of the same tier, both ways</label>
       <label>A servant's copies up to NP<input type="number" min="1" max="5" data-pk-in="np" value="${d.np || 1}"> raise its NP; only the ones past it break (1: every copy past the first breaks)</label>
-      <label>Fake-outs: <input type="number" min="0" max="100" data-pk-in="fk" value="${d.fake == null ? 100 : d.fake}">% of packs with an Epic or better crack (a Legendary: catch fire) before they open</label>
+      <label>Fake-outs: <input type="number" min="0" max="100" data-pk-in="fk" value="${d.fake == null ? 100 : d.fake}">% of packs with a card of the top two tiers break or open their gates before they open (a Super, an Ultra or a god pack always does)</label>
       <p class="muted">0 to craft: that tier can't be crafted.</p></fieldset>
     <fieldset><legend>More</legend>
       <label><input type="checkbox" data-pk-in="jp"${d.jp ? " checked" : ""}> JP's cards too (the ${PK.cfg.extra.filter((e) => e[0] < PK_CE).length} servants and ${PK.cfg.extra.filter((e) => e[0] >= PK_CE).length} Craft Essences NA doesn't have yet)</label>
@@ -1328,7 +1318,7 @@ document.addEventListener("click", async (e) => {
   if (a === "pk-open") { pkOpen(b.dataset.id, Number(b.dataset.n) || 1); return; }
   if (a === "pk-tear") { if (PK.dragged) { PK.dragged = false; return; } pkTear(); return; }
   if (a === "pk-flip" && PK.dragged) { PK.dragged = false; return; }
-  if (a === "pk-flip") { const k = Number(b.dataset.k), st = PK.stage; if (st && st.flipped.has(k) && st.burst == null) pkViewOpen(st.cards[k].no); else pkFlip(k); return; }
+  if (a === "pk-flip") { const k = Number(b.dataset.k), st = PK.stage; if (st && st.flipped.has(k) && st.hold == null) pkViewOpen(st.cards[k].no); else pkFlip(k); return; }
   if (a === "pk-flip-all") { pkFlipAll(); return; }
   if (a === "pk-again") { const st = PK.stage; pkOpen(st.pack.id, Math.min(st.n, Math.floor(PK.me.packs / st.pack.cost)) || 1); return; }
   if (a === "pk-done") { pkStageClose(); return; }
@@ -1648,6 +1638,6 @@ PK.timer = setInterval(pkTick, 1000);
 document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.closest && t.closest("#packs, #pk-stage, .pk-fshow")) t.classList.add("pk-broken"); }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.tab === "packs" && API.user && Date.now() - PK.at > 60000 && !PK.stage) pkLoad(); });
 // for the tests
-window.__fgiPacks = {card: (id) => pkViewOpen(id), fakeOf: (ts, god) => pkFakeOf(ts.map((t) => ({t: t})), god), view: () => PK.cv ? Object.assign({}, PK.cv, {from: undefined}) : null, chance: (id) => PK.cfg.packs.map((p) => [p.id, pkChance(id, p)]), score: (id, n) => pkScore(id, n),
-  dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, cfgAt: PK.cfgAt, draftAt: PK.draftAt, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], burst: PK.stage.burst, fake: PK.stage.fake, god: PK.stage.god} : null, draft: PK.draft, board: PK.board}),
+window.__fgiPacks = {card: (id) => pkViewOpen(id), fxSpeed: (v) => PKFX.speed(v), fakeOf: (ts, god) => pkFakeOf(ts.map((t) => ({t: t})), god), view: () => PK.cv ? Object.assign({}, PK.cv, {from: undefined}) : null, chance: (id) => PK.cfg.packs.map((p) => [p.id, pkChance(id, p)]), score: (id, n) => pkScore(id, n),
+  dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, cfgAt: PK.cfgAt, draftAt: PK.draftAt, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], hold: PK.stage.hold, fake: PK.stage.fake, god: PK.stage.god} : null, draft: PK.draft, board: PK.board}),
   load: () => pkLoad()};

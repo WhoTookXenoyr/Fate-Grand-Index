@@ -1,0 +1,26 @@
+/* ================= 0.75.0-beta: the summoning as a Mana Storm (83-summon-storm.js) =================
+   The storm itself is drawn by the reveal engine above this overlay (.fx-root). Here: the dark room, the slot the card
+   is built in (the same size and place as the storm's card, so nothing jumps when it ends), and the end: the card
+   moves up and the panel with Done comes in under it. */
+.summon.st { background: #04050b; }
+.st-bg { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 70%, #0f1630 0%, #070a17 55%, #020308 100%); }
+.summon.st[data-look="gold"] .st-bg { background: radial-gradient(120% 80% at 50% 62%, #2a1d08 0%, #0c0a10 55%, #020308 100%); }
+.summon.st[data-look="rainbow"] .st-bg { background: radial-gradient(120% 80% at 50% 62%, #21163f 0%, #0b0a1c 55%, #020308 100%); }
+.st-stage { position: absolute; inset: 0; margin: 0; display: block; }
+.st-slot { position: absolute; left: 50%; top: 50%; height: min(52vh, 470px); aspect-ratio: 512 / 875; transform: translate(-50%, -50%); visibility: hidden; transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.summon.st.end .st-slot { visibility: visible; transform: translate(-50%, calc(-50% - 10vh)) scale(.74); }
+.summon.st.now .st-slot { transition: none; }
+.summon.st .st-slot .s3-side.face { transform: none; border-radius: 13px; }
+.st-face { position: relative; aspect-ratio: 512 / 875; border-radius: 13px; overflow: hidden; background: #0b1230; box-shadow: 0 22px 46px -18px #000; }
+.st-slot .st-face { position: absolute; inset: 0; }
+.st-stage .sm-info { position: absolute; left: 50%; bottom: max(7vh, 24px); width: min(90vw, 520px); transform: translate(-50%, 14px); }
+.summon.st.info .st-stage .sm-info { transform: translate(-50%, 0); }
+.st-ctl { position: fixed; z-index: 90; top: calc(env(safe-area-inset-top, 0px) + 16px); right: 16px; display: flex; gap: 8px; }
+.st-ctl .sm-skip { position: static; }
+.st-ctl .sm-snd { color: #fff; border-color: rgba(255,255,255,.45); background: rgba(5,10,24,.5); }
+.st-ctl .sm-snd[aria-pressed="true"] { border-color: #ffd76a; color: #ffd76a; }
+/* the storm's own caption: the name written under the card, not a title slammed over it */
+.fx-title.sm { top: auto; bottom: max(4vh, 18px); }
+.fx-title.sm b { font: 700 clamp(22px, 3.4vw, 34px)/1.15 var(--f-body); text-transform: none; text-shadow: 0 0 2px #000, 0 2px 8px rgba(0,0,0,.8), 0 0 18px var(--tc); }
+.fx-title.sm small { margin-top: 6px; font-size: clamp(16px, 2.2vw, 22px); color: var(--tc); letter-spacing: .2em; text-shadow: 0 0 10px var(--tc); }
+@media (max-height: 560px) { .summon.st.end .st-slot { transform: translate(-50%, calc(-50% - 16vh)) scale(.55); } }

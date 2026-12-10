@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.74.0-beta";
+const APP_VER = "0.75.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.75.0-beta", d: "9 Dec 2026", t: "Grand reveals and the Mana Storm", i: [
+    "Packs: new fake-outs and reveals. A pack with something big inside freezes, cracks and breaks, and the top tier's packs light up and grow a halo before they open.",
+    "The tier below the top now gets a 5 second reveal: the card is sealed in crystal that cracks and shatters. The top tier gets 10 seconds: golden gates lock the card away, unseal, open on a sky, and wings unfold from it.",
+    "Super and Ultra cards get the biggest one, 10 seconds: beams of light into a turning crystal, then your whole screen shatters. The tiers in between get a chime of their own, and every sound is new (turn sound on with the speaker button).",
+    "Summoning: a new ceremony, the Mana Storm. Every lightning strike builds your card and burns a mana circle into the ground. A ★4 waits dark until three bolts power it on; a ★5 storms gold, then the sky goes black and a rainbow bolt brings it to life. It has sounds of its own (Sound on the ceremony or on the Summoning page), and each card you pull chimes as it turns over."
+  ]},
   {v: "0.74.0-beta", d: "9 Dec 2026", t: "Super and Ultra cards", i: [
     "Packs: any card you pull can come out as a rare Super or Ultra card, with a moving foil and its own reveal. It's worth many times the usual card in score, Fragments, the market and the shops, and it can't be crafted.",
     "Owner: set each one's chance and multiplier under Pack types. Both start off."

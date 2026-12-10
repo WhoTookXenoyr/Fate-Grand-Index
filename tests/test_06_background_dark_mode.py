@@ -151,12 +151,13 @@ with sync_playwright() as p:
     pg.click('#servant-form button[type="submit"]'); pg.wait_for_timeout(900)
     gid = pg.evaluate(LS + ".servants.find(s=>s.name==='Test Guest').id")
     go_tab(pg, "summon"); pg.wait_for_timeout(600); pg.click(f'.smg [data-action="summon"][data-id="{gid}"]')
-    # 0.52.0: the rite. The card rises back first, turns over to its class, then the palette sinks off the picture
-    pg.wait_for_function("document.getElementById('summon').classList.contains('card')", timeout=20000); pg.wait_for_timeout(400)
-    check("the card shows the blue back", pg.locator(".s3-side.back img").count() == 1 and "webp" in pg.locator(".s3-side.back img").first.get_attribute("src")[:30])
+    # 0.75.0: the Mana Storm. Every lightning strike builds the card a band at a time, face up, then it comes alive
+    pg.wait_for_function("!!document.querySelector('.fx-root .fx-cb .st-face')", timeout=20000); pg.wait_for_timeout(2300)
+    clip = pg.evaluate("document.querySelector('.fx-root .fx-cb').style.clipPath")
+    check(f"the storm builds the card from the bottom up, face up ({clip!r})", clip.startswith("inset(") and pg.locator(".fx-root .fx-cb img.s3-art").count() == 1)
     pg.screenshot(path=f"{sp}/v9-sum-a.png")
     pg.wait_for_function("document.getElementById('summon').classList.contains('unveil')", timeout=20000)
-    check("the back opens onto the art", pg.evaluate("document.getElementById('summon').classList.contains('unveil')"))
+    check("when it ends the whole card stands in its place, with the art", pg.evaluate("document.getElementById('summon').classList.contains('unveil')") and pg.locator("#summon .st-slot img.s3-art").count() == 1 and pg.locator(".fx-root").count() == 0)
     pg.screenshot(path=f"{sp}/v9-sum-b.png")
     pg.wait_for_function("document.getElementById('summon').classList.contains('hss')", timeout=20000); pg.wait_for_timeout(600)
     hss = pg.locator(".sm-hss").inner_text()

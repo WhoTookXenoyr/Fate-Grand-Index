@@ -17,8 +17,24 @@ import re
 _S = json.loads(re.search(r"^const ATLAS_S = (.*?);?$", open(f"{sp}/atlas_data.js", encoding="utf-8").read(), re.M).group(1))
 TUT_SKILL = re.sub(r"\s+[A-E](?:\+*|-)?$|\s+EX$", "", next(x for x in _S if x["no"] == 427)["sk"][0]["n"])
 SEEDED = f"{URL}/_seeded.html"
-_UP = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server", "upcoming_data.js"), encoding="utf-8").read()
-KITS = [x for x in json.loads(re.search(r"^export const UPCOMING = (.*?);?$", _UP, re.M).group(1)) if x["no"] in (429, 430)]
+# 11 Dec 2026: the servants coming to NA are a frozen copy (tests/fixtures/upcoming.json), put into the page in place of
+# the build's own (freeze below). Before, the test used the build's list, so each time NA released one of them the NA
+# data pull request failed this test until someone rewrote it (Louhi and Abigail Williams (Santa) on 11 Dec).
+FIX = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "upcoming.json"), encoding="utf-8"))
+KITS = FIX["kits"]
+_FROZEN = {x["no"] for x in FIX["cards"]}
+def _freeze_page(route):
+    # the page as built, with ATLAS_UP swapped for the frozen cards, and those servants out of NA's list if NA has them
+    html = route.fetch().text()
+    def sub(name, f):
+        nonlocal html
+        m = re.search(r"^const ATLAS_%s = RG\.data \? RG\.data\.%s : (.*);$" % (name, name), html, re.M)
+        if not m: raise SystemExit("can't find ATLAS_%s in the page" % name)
+        html = html[:m.start(1)] + json.dumps(f(json.loads(m.group(1))), ensure_ascii=False, separators=(",", ":")) + html[m.end(1):]
+    sub("UP", lambda _: FIX["cards"])
+    sub("S", lambda s: [x for x in s if x["no"] not in _FROZEN])
+    route.fulfill(body=html, content_type="text/html; charset=utf-8")
+def freeze(pg): pg.route("**/_seeded.html*", _freeze_page)
 errs, fails = [], []
 def check(label, ok):
     print(("PASS " if ok else "FAIL ") + label)
@@ -27,14 +43,14 @@ INIT = "localStorage.setItem('spirit-origin-list:v1:intro','1');localStorage.set
 KEY = "spirit-origin-list:v1"
 up = lambda pg: {x["no"]: x for x in pg.evaluate("window.__fgiUpcoming.all()")}
 # (Tutankhamun and Van Gogh (Miner) came out on NA on 12 Nov 2026 and are NA's own servants since the NA data of 13 Nov;
-# the three still to come are Christmas 2026's and Phantasmoon. The wiki gives Christmas 2026 a date here.)
+# the three in the frozen list are Christmas 2026's and Phantasmoon. The wiki gives Christmas 2026 a date here.)
 XMAS = "Date.parse('2026-12-09T09:00:00Z')"
 WIKI = "window.__fgiUpcoming.wiki([{n: 'Christmas 2026', s: Math.floor(Date.parse('2026-12-09T09:00:00Z') / 1000), e: 0, pick: [{n: 'Louhi', c: 'Berserker', k: 'pickup'}, {n: 'Abigail Williams (Santa)', c: 'Pretender', k: 'pickup'}]}])"
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1440, "height": 900})
     pg = ctx.new_page(); pg.add_init_script(INIT); pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.route("https://**", lambda r: r.abort())
+    pg.route("https://**", lambda r: r.abort()); freeze(pg)
     pg.goto(SEEDED + "#past"); pg.wait_for_timeout(1600)
     pg.evaluate(f"window.__fgiUpcoming.setNow({XMAS} - 3 * 86400e3 - 5 * 3600e3)")
     roster = json.dumps(pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).servants"), sort_keys=True)
@@ -110,7 +126,7 @@ with sync_playwright() as p:
 
     # ---------- a phone, dark ----------
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, color_scheme="dark")
-    pg = ctx.new_page(); pg.add_init_script(INIT); pg.on("pageerror", lambda e: errs.append(str(e))); pg.route("https://**", lambda r: r.abort())
+    pg = ctx.new_page(); pg.add_init_script(INIT); pg.on("pageerror", lambda e: errs.append(str(e))); pg.route("https://**", lambda r: r.abort()); freeze(pg)
     pg.goto(SEEDED + "#past"); pg.wait_for_timeout(1600)
     pg.evaluate("document.querySelector('.up-card[data-no=\"430\"]').click()"); pg.wait_for_timeout(500)
     w = pg.evaluate("[document.scrollingElement.scrollWidth, innerWidth]")

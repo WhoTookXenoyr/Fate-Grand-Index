@@ -23,8 +23,14 @@ IMG = "https://static.atlasacademy.io/NA/"
 camel = lambda c: {"Moon Cancer": "moonCancer", "Alter Ego": "alterEgo"}.get(c, c[:1].lower() + c[1:])
 top = max(x["no"] for x in ATL)
 atlas_name = lambda n: re.sub(r" \((Male|Female)\)$", "", n)  # how Atlas Academy names them
+# 11 Dec 2026: the stand-in's list of NA's servants ends with the two Kishinami Hakunos (424 and 425), so On NA now's
+# newest servants (the two test arrivals, then the six newest) always has them for the check of their names below.
+# Before, it served all of NA's, and once NA had servants after 428 (Louhi and Abigail Williams (Santa), 11 Dec) the
+# Kishinamis dropped out of the newest and the NA data pull request failed here. "top" stays NA's real newest, so the
+# test arrivals are still servants this file doesn't have.
+KH_TOP = max(x["no"] for x in ATL if x["n"].startswith("Kishinami Hakuno"))
 svts = [{"id": x["id"], "collectionNo": x["no"], "name": atlas_name(x["n"]), "originalName": x["n"], "type": "heroine" if x["no"] == 1 else "normal", "flag": "normal",
-         "className": camel(x["c"]), "rarity": x["r"], "atkMax": 10000, "hpMax": 12000, "face": IMG + x["f"]} for x in ATL]
+         "className": camel(x["c"]), "rarity": x["r"], "atkMax": 10000, "hpMax": 12000, "face": IMG + x["f"]} for x in ATL if x["no"] <= KH_TOP]
 NEW_S = [{"id": 9990100, "collectionNo": top + 1, "name": "Test Arrival Lancer", "originalName": "Test Arrival Lancer", "type": "normal", "flag": "normal", "className": "lancer", "rarity": 5, "atkMax": 12000, "hpMax": 14000, "face": IMG + "Faces/f_9990100.png"},
          {"id": 9990200, "collectionNo": top + 2, "name": "Test Arrival Beast", "originalName": "Test Arrival Beast", "type": "normal", "flag": "normal", "className": "beastII", "rarity": 4, "atkMax": 9000, "hpMax": 11000, "face": IMG + "Faces/f_9990200.png"},
          {"id": 9990300, "collectionNo": 0, "name": "Enemy-only Shadow", "originalName": "x", "type": "enemy", "flag": "normal", "className": "saber", "rarity": 0, "atkMax": 1, "hpMax": 1, "face": ""}]

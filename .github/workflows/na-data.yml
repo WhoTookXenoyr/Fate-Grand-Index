@@ -13,6 +13,8 @@ name: NA data
 # 0.62.0 (the two regions): JP's data comes with it (tools/fetch_jp.py, into data/atlas/jp/; tools/gen_atlas.py
 # --region jp makes src/data/atlas_jp.json, the file the page loads for the JP Chaldea). Same schedule, same pull
 # request, same approval click. A JP download that fails doesn't stop NA's.
+# 11 Dec 2026: after every push to main while its pull request is open, na-data-follow.yml runs it on main with
+# "force", so the pull request is rebuilt on the new main and never stays in conflict.
 # It can also be run from the Actions tab ("Run workflow"). GitHub turns off schedules in a public repo after 60 days
 # without a commit; "Run workflow" turns this one on again.
 on:
@@ -120,7 +122,7 @@ jobs:
           [ -f na_summary.md ] || echo "NA's game data hasn't changed." > na_summary.md
           if [ -f jp_summary.md ]; then { echo; cat jp_summary.md; } >> na_summary.md; fi
           { echo "NA data: $(date -u +'%d %b %Y') (tools/fetch_na.py)"; echo; cat na_summary.md; } > /tmp/na_msg.txt
-          { cat na_summary.md; echo; echo "Data only, made by the NA data job (.github/workflows/na-data.yml) from Atlas Academy's NA export. It's rebuilt on top of main whenever NA's data changes again, until it's merged. The version isn't changed: that's yours to decide when you release."; echo; echo "**To merge it:** GitHub holds the tests on a pull request from the bot until someone with write access approves them. Click **Awaiting approval** (top right), then **Approve workflows to run**. It merges itself once the tests pass. Each time the job updates it, it needs that click again. (The job also starts a test run by itself, under Actions → Build and test, for a quick result; GitHub doesn't count that one for the merge.)"; } > /tmp/na_body.md
+          { cat na_summary.md; echo; echo "Data only, made by the NA data job (.github/workflows/na-data.yml) from Atlas Academy's NA export. It's rebuilt on top of main whenever NA's data changes again and after every merge into main (na-data-follow.yml), until it's merged. The version isn't changed: that's yours to decide when you release."; echo; echo "**To merge it:** GitHub holds the tests on a pull request from the bot until someone with write access approves them. Click **Awaiting approval** (top right), then **Approve workflows to run**. It merges itself once the tests pass. Each time the job updates it, it needs that click again. (The job also starts a test run by itself, under Actions → Build and test, for a quick result; GitHub doesn't count that one for the merge.)"; } > /tmp/na_body.md
           cat na_summary.md >> "$GITHUB_STEP_SUMMARY"
           tools/bot_commit.sh na-data "NA data: $(date -u +'%d %b %Y')" /tmp/na_msg.txt /tmp/na_body.md data/atlas src/data/atlas_data.js $(ls src/data/atlas_jp.json 2>/dev/null) server/upcoming_data.js server/gacha_pool.js dist site
 

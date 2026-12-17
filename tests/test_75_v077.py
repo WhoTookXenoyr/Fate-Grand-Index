@@ -77,6 +77,19 @@ with sync_playwright() as p:
     check(f"and what's left ({line!r})", "still needs" in line and "Lv 92 → 100" in line)
     check("nothing Grand: no crown, no Grand page", pg.locator("#dossier .gg-badge, #dossier .gg-plus, #list .gg-mark").count() == 0 and not pg.evaluate("document.documentElement.classList.contains('gg-look')"))
     check("the calculators don't add anything", pg.evaluate("window.__fgiGrand.bonus('miyamoto-musashi')") is None)
+    # every other servant's page: Make Future Grand <their slot>
+    pg.click('[data-action="select"][data-id="artoria"]'); pg.wait_for_timeout(500)
+    mk = pg.locator('#dossier [data-action="fg-me"]')
+    check(f"Artoria's page offers the slot, naming who has it ({pg.locator('#dossier .fg-make').inner_text()!r})", mk.count() == 1 and "Make Future Grand Saber" in mk.inner_text() and "Miyamoto Musashi" in pg.locator("#dossier .fg-make").inner_text())
+    mk.click(); pg.wait_for_timeout(400)
+    who = {s["id"]: s["who"] for s in pg.evaluate("window.__fgiFuture.slots()")}
+    check("pressing it makes her the Future Grand Saber, and her page says so", who[1] == "artoria" and pg.locator("#dossier .fg-tag").count() == 1 and pg.locator('#dossier [data-action="fg-me"]').count() == 0)
+    pg.click('#toast .toast-btn'); pg.wait_for_timeout(400)
+    who = {s["id"]: s["who"] for s in pg.evaluate("window.__fgiFuture.slots()")}
+    check("Undo gives Musashi her slot back", who[1] == "miyamoto-musashi")
+    pg.click('[data-action="select"][data-id="oberon"]'); pg.wait_for_timeout(500)
+    check("an Extra servant gets an empty Extra slot", "Make Future Grand Extra 2" in pg.locator('#dossier [data-action="fg-me"]').inner_text())
+    pg.click('[data-action="select"][data-id="miyamoto-musashi"]'); pg.wait_for_timeout(500)
     pg.click('#dossier .fg-tag'); pg.wait_for_timeout(400)
     check("the tag opens Future Grands", pg.evaluate("window.__fgiFuture.home().on"))
 

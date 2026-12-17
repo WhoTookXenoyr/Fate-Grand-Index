@@ -230,7 +230,13 @@ function fgDecor() {
   d.querySelectorAll(".fg-tag, .fg-line").forEach((x) => x.remove());
   if (!s || !fgOn() || S.editing) return;
   const g = fgSlotOf(s), stats = d.querySelector(".stat-grid"), meta = d.querySelector(".d-head .d-meta");
-  if (!g) return;
+  if (!g) {
+    // (Noyr, 17 Dec 2026: a button on every servant's page) their class's slot, an empty one first for the Extra classes
+    const slot = fgSlotsFor(s)[0]; if (!slot || s.wish || S.readOnly || !stats) return;
+    const had = fgWho(slot), n = fgNeed(s);
+    stats.insertAdjacentHTML("afterend", `<p class="fg-line fg-make">${FG_ICON}<span>${n.ok ? "Meets JP's Grand bar (Lv " + FG_LV + ", skills 10/10/10)." : "For JP's Grand bar: " + esc(n.miss.join(", ")) + "."}${had ? ` Your ${esc(fgName(slot))} is ${esc(had.name)} now.` : ""}</span><button type="button" class="btn ghost sm" data-action="fg-me" data-id="${esc(s.id)}">Make ${esc(fgName(slot))}</button></p>`);
+    return;
+  }
   const n = fgNeed(s);
   if (meta) meta.insertAdjacentHTML("afterbegin", `<button type="button" class="tag fg-tag" data-action="fg-home" data-v="1" title="Your Future Grands">${FG_ICON}${esc(fgName(g))}</button>`);
   if (stats) stats.insertAdjacentHTML("afterend", `<p class="fg-line${n.ok ? " ok" : ""}">${FG_ICON}<span>${n.ok ? `Your ${esc(fgName(g))} meets JP's bar (Lv ${FG_LV}, skills 10/10/10).` : `Your ${esc(fgName(g))} still needs ${esc(n.miss.join(", "))}.`}</span></p>`);

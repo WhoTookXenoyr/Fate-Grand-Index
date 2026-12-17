@@ -7231,6 +7231,8 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
 .fg-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
 .fg-line svg { flex: none; }
 @media (max-width: 720px) { .fg-grid { grid-template-columns: minmax(0, 1fr); } }
+.fg-make { flex-wrap: wrap; }
+.fg-make > span { flex: 1; min-width: 12em; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -14004,7 +14006,7 @@ function traitPanelHTML() {
 const CHANGES = [
   {v: "0.77.0-beta", d: "17 Dec 2026", t: "Future Grands", i: [
     "NA Chaldea: the Servants page has <b>Servants | Future Grands</b> at the top. Pick a servant for each class (and four for the Extra classes), the way JP's Grand Graph has them, and see what each one still needs for JP's bar: Lv 100 and all three skills at 10. It counts the Grails, Gold Embers, QP and skill materials left, against what you have on the Materials page, and adds them all up.",
-    "<b>Add Lv 100 and 10/10/10 to their plan</b> puts it in their Planner, so the Materials page counts it too. Their page says they're your Future Grand and what's left. Nothing Grand happens to them on NA: no crown, frame or bonus until the Grand Graph gets there. Your picks sync with your account."
+    "<b>Add Lv 100 and 10/10/10 to their plan</b> puts it in their Planner, so the Materials page counts it too. Their page says they're your Future Grand and what's left, and every other servant's page has <b>Make Future Grand</b> for their class's slot. Nothing Grand happens to them on NA: no crown, frame or bonus until the Grand Graph gets there. Your picks sync with your account."
   ]},
   {v: "0.76.0-beta", d: "17 Dec 2026", t: "Base stats, Mystic Code levels and Collect all", i: [
     "A servant's page shows their base stats above the Deck: Star Absorption, Star Generation, NP Charge ATK, NP Charge DEF and Death Rate, from NA's data. A <b>Past Chaldea</b> button beside Compare opens the same servant there.",
@@ -33746,7 +33748,13 @@ function fgDecor() {
   d.querySelectorAll(".fg-tag, .fg-line").forEach((x) => x.remove());
   if (!s || !fgOn() || S.editing) return;
   const g = fgSlotOf(s), stats = d.querySelector(".stat-grid"), meta = d.querySelector(".d-head .d-meta");
-  if (!g) return;
+  if (!g) {
+    // (Noyr, 17 Dec 2026: a button on every servant's page) their class's slot, an empty one first for the Extra classes
+    const slot = fgSlotsFor(s)[0]; if (!slot || s.wish || S.readOnly || !stats) return;
+    const had = fgWho(slot), n = fgNeed(s);
+    stats.insertAdjacentHTML("afterend", `<p class="fg-line fg-make">${FG_ICON}<span>${n.ok ? "Meets JP's Grand bar (Lv " + FG_LV + ", skills 10/10/10)." : "For JP's Grand bar: " + esc(n.miss.join(", ")) + "."}${had ? ` Your ${esc(fgName(slot))} is ${esc(had.name)} now.` : ""}</span><button type="button" class="btn ghost sm" data-action="fg-me" data-id="${esc(s.id)}">Make ${esc(fgName(slot))}</button></p>`);
+    return;
+  }
   const n = fgNeed(s);
   if (meta) meta.insertAdjacentHTML("afterbegin", `<button type="button" class="tag fg-tag" data-action="fg-home" data-v="1" title="Your Future Grands">${FG_ICON}${esc(fgName(g))}</button>`);
   if (stats) stats.insertAdjacentHTML("afterend", `<p class="fg-line${n.ok ? " ok" : ""}">${FG_ICON}<span>${n.ok ? `Your ${esc(fgName(g))} meets JP's bar (Lv ${FG_LV}, skills 10/10/10).` : `Your ${esc(fgName(g))} still needs ${esc(n.miss.join(", "))}.`}</span></p>`);

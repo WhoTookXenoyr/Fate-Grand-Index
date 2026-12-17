@@ -166,7 +166,7 @@ function traitPanelHTML() {
 const CHANGES = [
   {v: "0.77.0-beta", d: "17 Dec 2026", t: "Future Grands", i: [
     "NA Chaldea: the Servants page has <b>Servants | Future Grands</b> at the top. Pick a servant for each class (and four for the Extra classes), the way JP's Grand Graph has them, and see what each one still needs for JP's bar: Lv 100 and all three skills at 10. It counts the Grails, Gold Embers, QP and skill materials left, against what you have on the Materials page, and adds them all up.",
-    "<b>Add Lv 100 and 10/10/10 to their plan</b> puts it in their Planner, so the Materials page counts it too. Their page says they're your Future Grand and what's left. Nothing Grand happens to them on NA: no crown, frame or bonus until the Grand Graph gets there. Your picks sync with your account."
+    "<b>Add Lv 100 and 10/10/10 to their plan</b> puts it in their Planner, so the Materials page counts it too. Their page says they're your Future Grand and what's left, and every other servant's page has <b>Make Future Grand</b> for their class's slot. Nothing Grand happens to them on NA: no crown, frame or bonus until the Grand Graph gets there. Your picks sync with your account."
   ]},
   {v: "0.76.0-beta", d: "17 Dec 2026", t: "Base stats, Mystic Code levels and Collect all", i: [
     "A servant's page shows their base stats above the Deck: Star Absorption, Star Generation, NP Charge ATK, NP Charge DEF and Death Rate, from NA's data. A <b>Past Chaldea</b> button beside Compare opens the same servant there.",

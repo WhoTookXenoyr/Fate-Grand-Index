@@ -46,5 +46,5 @@
 .fg-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
 .fg-line svg { flex: none; }
 @media (max-width: 720px) { .fg-grid { grid-template-columns: minmax(0, 1fr); } }
-.fg-make { flex-wrap: wrap; }
-.fg-make > span { flex: 1; min-width: 12em; }
+.fg-make { display: inline-flex; align-items: center; gap: 6px; }
+.fg-make svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }

@@ -64,7 +64,9 @@ with sync_playwright() as p:
     # what sticks to the top sticks below the bar
     pg.click('nav.tabs .tab[data-tab="servants"]'); pg.wait_for_timeout(600)
     pg.click("#list > .row >> nth=0"); pg.wait_for_timeout(600)
-    pg.evaluate("window.scrollTo(0, 420)"); pg.wait_for_timeout(500)
+    # (0.77.0: the NA Servants page has the Servants | Future Grands switch above the toolbar, 48 px, so it scrolls
+    # 520 px to be past the point where the panel starts to stick, as 420 px was before)
+    pg.evaluate("window.scrollTo(0, 520)"); pg.wait_for_timeout(500)
     dy = pg.evaluate("document.getElementById('dossier').getBoundingClientRect().top")
     check(f"the servant's panel sticks below the bar, 16 px under it ({dy})", abs(dy - 76) <= 1)
     pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)

@@ -7231,8 +7231,8 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
 .fg-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
 .fg-line svg { flex: none; }
 @media (max-width: 720px) { .fg-grid { grid-template-columns: minmax(0, 1fr); } }
-.fg-make { flex-wrap: wrap; }
-.fg-make > span { flex: 1; min-width: 12em; }
+.fg-make { display: inline-flex; align-items: center; gap: 6px; }
+.fg-make svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -33745,14 +33745,16 @@ document.addEventListener("click", (e) => {
 function fgDecor() {
   const d = document.getElementById("dossier"), id = typeof shownId === "function" ? shownId() : null, s = id && S.servants.find((x) => x.id === id);
   if (!d) return;
-  d.querySelectorAll(".fg-tag, .fg-line").forEach((x) => x.remove());
+  d.querySelectorAll(".fg-tag, .fg-line, .fg-make").forEach((x) => x.remove());
   if (!s || !fgOn() || S.editing) return;
   const g = fgSlotOf(s), stats = d.querySelector(".stat-grid"), meta = d.querySelector(".d-head .d-meta");
   if (!g) {
-    // (Noyr, 17 Dec 2026: a button on every servant's page) their class's slot, an empty one first for the Extra classes
-    const slot = fgSlotsFor(s)[0]; if (!slot || s.wish || S.readOnly || !stats) return;
+    // (Noyr, 17 Dec 2026: a button on every servant's page) beside Compare, so the page is no taller (its panel sticks
+    // below the bar only while it fits the window); what they'd still need, and who has the slot, in its tooltip
+    const slot = fgSlotsFor(s)[0], acts = d.querySelector(".d-head-actions"); if (!slot || s.wish || S.readOnly || !acts) return;
     const had = fgWho(slot), n = fgNeed(s);
-    stats.insertAdjacentHTML("afterend", `<p class="fg-line fg-make">${FG_ICON}<span>${n.ok ? "Meets JP's Grand bar (Lv " + FG_LV + ", skills 10/10/10)." : "For JP's Grand bar: " + esc(n.miss.join(", ")) + "."}${had ? ` Your ${esc(fgName(slot))} is ${esc(had.name)} now.` : ""}</span><button type="button" class="btn ghost sm" data-action="fg-me" data-id="${esc(s.id)}">Make ${esc(fgName(slot))}</button></p>`);
+    const tip = (n.ok ? "Meets JP's Grand bar (Lv " + FG_LV + ", skills 10/10/10)." : "For JP's Grand bar: " + n.miss.join(", ") + ".") + (had ? " Your " + fgName(slot) + " is " + had.name + " now." : "");
+    acts.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm fg-make" data-action="fg-me" data-id="${esc(s.id)}" title="${esc(tip)}">${FG_ICON}<span>Make ${esc(fgName(slot))}</span></button>`);
     return;
   }
   const n = fgNeed(s);

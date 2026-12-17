@@ -80,7 +80,7 @@ with sync_playwright() as p:
     # every other servant's page: Make Future Grand <their slot>
     pg.click('[data-action="select"][data-id="artoria"]'); pg.wait_for_timeout(500)
     mk = pg.locator('#dossier [data-action="fg-me"]')
-    check(f"Artoria's page offers the slot, naming who has it ({pg.locator('#dossier .fg-make').inner_text()!r})", mk.count() == 1 and "Make Future Grand Saber" in mk.inner_text() and "Miyamoto Musashi" in pg.locator("#dossier .fg-make").inner_text())
+    check(f"Artoria's page offers the slot beside Compare, naming who has it ({mk.get_attribute('title')!r})", mk.count() == 1 and "Make Future Grand Saber" in mk.inner_text() and "Miyamoto Musashi" in mk.get_attribute("title") and pg.locator("#dossier .d-head-actions .fg-make").count() == 1)
     mk.click(); pg.wait_for_timeout(400)
     who = {s["id"]: s["who"] for s in pg.evaluate("window.__fgiFuture.slots()")}
     check("pressing it makes her the Future Grand Saber, and her page says so", who[1] == "artoria" and pg.locator("#dossier .fg-tag").count() == 1 and pg.locator('#dossier [data-action="fg-me"]').count() == 0)

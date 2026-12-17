@@ -270,7 +270,7 @@ document.addEventListener("click", (e) => {
   if (a === "sm-reveal") { const l = document.querySelector(".smr-list"); if (l) { l.classList.add("now"); smDealT = 0; } b.remove(); return; }
   if (a === "sm-reset") {
     const before = JSON.parse(JSON.stringify(SM));
-    Object.assign(SM, smBlank(), {batch: SM.batch}); smSave(); renderSummon();
+    Object.assign(SM, smBlank(), {batch: SM.batch}); if (!SM.ban) SM.banOwn = Math.floor(Date.now() / 1000); smSave(); renderSummon();
     toastAction("New banner: the counts start from 0.", "Undo", () => { Object.keys(SM).forEach((k) => delete SM[k]); Object.assign(SM, before); smSave(); renderSummon(); });
     return;
   }

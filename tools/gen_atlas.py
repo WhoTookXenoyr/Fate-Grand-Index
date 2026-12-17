@@ -641,6 +641,11 @@ for x in S + U:
            "sk": sk, "ps": ps, "np": npo,
            "im": [p(asc[k]) for k in sorted(asc, key=int)], "cs": [p(cos[k]) for k in sorted(cos, key=int)],
            "f": p(face.get("1") or next(iter(face.values()), "")), "sa": x.get("starAbsorb"), "sg": x.get("starGen"), "dt": x.get("instantDeathChance"), "gc": x.get("growthCurve")}
+    # 0.76.0: NP charge per hit when attacking ("na") and when hit ("nd"), in hundredths of a percent, from the main NP's
+    # npGain (the same at every NP level for every NA servant), shown with the other base stats on the servant's page
+    ng = next((v["npGain"] for v in [n] + nps if v.get("npGain")), None) if nps else None
+    if ng and (ng.get("arts") or [None])[0] is not None: rec["na"] = ng["arts"][0]
+    if ng and (ng.get("defence") or [None])[0] is not None: rec["nd"] = ng["defence"][0]
     if x["type"] == "heroine": rec["h"] = 1
     # 0.25.0: the costumes' NA names, in the order of "cs" (the servant icons match a costume slot to one by its name)
     if cos:

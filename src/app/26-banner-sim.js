@@ -62,9 +62,9 @@ smRates = function () {
 const smSetFeat22 = smSetFeat;
 // (with its own Undo, which brings the NA banner back too)
 smSetFeat = function (r, id, why) {
-  if (!SM.ban) return smSetFeat22(r, id, why);
+  if (!SM.ban) { SM.banOwn = Math.floor(Date.now() / 1000); return smSetFeat22(r, id, why); } // (0.76.0: your own pick stays)
   const before = JSON.parse(JSON.stringify(SM));
-  delete SM.ban; delete SM.banPrev; SM["f" + r] = id || "";
+  delete SM.ban; delete SM.banPrev; SM["f" + r] = id || ""; SM.banOwn = Math.floor(Date.now() / 1000);
   Object.assign(SM, smBlank(), {batch: SM.batch}); smSave(); renderSummon();
   const s = id ? S.servants.find((x) => x.id === id) : null;
   toastAction((s ? s.name + " is the featured ★" + r + "." : "No ★" + r + " rate-up.") + " Back to your own banner: the counts start from 0.", "Undo", () => { Object.keys(SM).forEach((k) => delete SM[k]); Object.assign(SM, before); smSave(); renderSummon(); });
@@ -140,6 +140,34 @@ document.addEventListener("click", (e) => {
   if (b.dataset.action === "ev-sim") { banSimulate(b.dataset.g); return; }
   const before = JSON.parse(JSON.stringify(SM));
   const p = SM.banPrev || {}; delete SM.ban; delete SM.banPrev;
-  Object.assign(SM, {f5: p.f5 === undefined ? SM.f5 : p.f5, f4: p.f4 === undefined ? SM.f4 : p.f4, f3: p.f3 === undefined ? SM.f3 : p.f3}, smBlank(), {batch: SM.batch}); smSave(); renderSummon();
+  Object.assign(SM, {f5: p.f5 === undefined ? SM.f5 : p.f5, f4: p.f4 === undefined ? SM.f4 : p.f4, f3: p.f3 === undefined ? SM.f3 : p.f3}, smBlank(), {batch: SM.batch});
+  SM.banOwn = Math.floor(Date.now() / 1000); // (0.76.0: only a banner that opens after this is loaded by itself)
+  smSave(); renderSummon();
   toastAction("Back to your own banner. The counts start from 0.", "Undo", () => { Object.keys(SM).forEach((k) => delete SM[k]); Object.assign(SM, before); smSave(); renderSummon(); });
 });
+
+/* ---------- 0.76.0: NA's current banner, loaded by itself ----------
+   With live updates on, a Summoning page with no summons counted on its banner yet starts on NA's
+   first current banner (the one Home shows first: open now, closing soonest, not Friend Points, with someone featured).
+   One loaded this way moves on to the next current banner when it closes. After "Back to your own banner" (SM.banOwn,
+   when) only a banner that opens later is loaded by itself. */
+function banCurrent() {
+  const d = live && live.data, now = Date.now() / 1000; if (!d || !Array.isArray(d.ba)) return null;
+  return d.ba.filter((b) => b.s <= now && b.e > now && b.t !== "Friend Points" && (b.ft || []).some((x) => !x.ce)).sort((a, b) => a.e - b.e)[0] || null;
+}
+function banAuto() {
+  if (S.readOnly || typeof FV !== "undefined" && FV.on) return false;
+  const b = banCurrent(); if (!b || (SM.banOwn && b.s <= SM.banOwn)) return false;
+  const now = Date.now() / 1000;
+  if (SM.ban) { if (!(SM.ban.auto && SM.ban.e && SM.ban.e <= now && SM.ban.id !== b.id)) return false; }
+  else if ((SM.n || 0) > 0) return false; // (your own rate-ups are kept in banPrev and come back with "Back to your own banner")
+  if (!SM.ban) SM.banPrev = {f5: SM.f5, f4: SM.f4, f3: SM.f3};
+  SM.ban = {id: b.id, n: liveText(b.n), s: b.s, e: b.e, ft: b.ft.map((x) => Object.assign({}, x)), auto: 1};
+  Object.assign(SM, smBlank(), {batch: SM.batch}); smSave();
+  return true;
+}
+const renderSummon76 = renderSummon;
+renderSummon = function () {
+  if (S.tab === "summon" && S.dbState === "ok" && banAuto()) setTimeout(() => toast(SM.ban.n + ": " + RGN + "'s current banner is loaded. \"Back to your own banner\" under Banner picks your own rate-ups."), 0);
+  return renderSummon76.apply(this, arguments);
+};

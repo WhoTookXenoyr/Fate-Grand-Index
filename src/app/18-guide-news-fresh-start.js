@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.75.0-beta";
+const APP_VER = "0.76.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.76.0-beta", d: "17 Dec 2026", t: "Base stats, Mystic Code levels and Collect all", i: [
+    "A servant's page shows their base stats above the Deck: Star Absorption, Star Generation, NP Charge ATK, NP Charge DEF and Death Rate, from NA's data. A <b>Past Chaldea</b> button beside Compare opens the same servant there.",
+    "Versus: in the servant picker, Your servants, Guests, each friend's servants and NA servants each have a coloured header.",
+    "Battle: the enemies' boxes stay inside their card, and with a Mystic Code equipped the enemies get the whole width. <b>An NA quest</b> loads your next story battle by itself (where you are on the Story page), and the Story page's next fight has <b>Try it in Battle</b>.",
+    "Packs, Rewards: <b>Collect all</b> at the top as soon as one reward is ready, with how many it takes.",
+    "Summoning: the Featured ★5, ★4 and ★3 boxes have the page's colours, with gold, silver and bronze. With live updates on, NA's current banner is loaded by itself; Back to your own banner keeps your own rate-ups.",
+    "Mystic Codes: keep track of each one's level with <b>+1 Level</b>, and tick <b>At my levels</b> to see, sort and use every Mystic Code at its own level instead of the one picked at the top. The levels sync with your account."
+  ]},
   {v: "0.75.0-beta", d: "9 Dec 2026", t: "Grand reveals and the Mana Storm", i: [
     "Packs: new fake-outs and reveals. A pack with something big inside freezes, cracks and breaks, and the top tier's packs light up and grow a halo before they open.",
     "The tier below the top now gets a 5 second reveal: the card is sealed in crystal that cracks and shatters. The top tier gets 10 seconds: golden gates lock the card away, unseal, open on a sky, and wings unfold from it.",

@@ -109,7 +109,7 @@ with sync_playwright() as p:
 
     # ---------- windows over the page ----------
     pg.click('#side .tab[data-tab="past"]'); pg.wait_for_timeout(1200)
-    pg.locator('[data-action="pc-open"]').first.click(); pg.wait_for_timeout(120)
+    pg.locator('#view-past [data-action="pc-open"]').first.click(); pg.wait_for_timeout(120)
     check("Past Chaldea's window drops in", pg.evaluate("(() => { const d = document.querySelector('.pcd:not([hidden])'); return !!d && d.classList.contains('pcd-drop'); })()"))
     check("the menu waits behind it", inert(pg, "#side") is True and inert(pg, ".shell") is True)
     pg.wait_for_timeout(900)

@@ -85,6 +85,27 @@ async function btLoadQuest(q, ph) {
   } catch (e) { BT.quest = null; BT.questErr = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
   finally { BT.questBusy = false; btRender(); }
 }
+// 0.76.0: your next battle in the story (the Story page's place: a chapter, and the section and battle you're on, or its
+// first battle when only the chapter is set), loaded as the quest. Done by itself when "An NA quest" has nothing picked yet.
+const btStoryPos = () => typeof ST !== "undefined" && ST.pos && STORY_BY.has(ST.pos.w) ? ST.pos : null;
+function btStoryFight(war, pos) {
+  const all = fightsOf(war); if (!all.length) return null;
+  return all.find(([q, p]) => q.id === pos.q && p === pos.ph) || (pos.q ? all.find(([q]) => q.id === pos.q) : null) || all[0];
+}
+async function btLoadStory() {
+  const pos = btStoryPos(); if (!pos) return;
+  btPrefs.quest = {w: String(pos.w)}; BT.quest = null; BT.questErr = ""; btSave();
+  await btLoadWar(pos.w);
+  const f = BT.war && btStoryFight(BT.war, pos);
+  if (f) btLoadQuest(f[0].id, f[1]); else { BT.questErr = "Couldn't find your next story battle on Atlas Academy."; btRender(); }
+}
+function btStoryBtnHTML(P) {
+  const pos = btStoryPos(); if (!pos) return `<p class="bt-note bt-story-none">Set where you are on the Story page, and your next story battle can be loaded here.</p>`;
+  const c = STORY_BY.get(pos.w), war = ST.wars[pos.w], f = war ? btStoryFight(war, pos) : null, q = BT.quest;
+  const here = !!(q && f && q.q === f[0].id && q.ph === f[1]);
+  return `<div class="bt-story"><span class="bt-story-k">Your next story battle</span><b>${esc(c.n || c.ln)}${f ? " · " + esc(secLabel(f[0])) + (f[0].pe.length > 1 ? ", battle " + f[1] : "") : ""}</b>
+    <button type="button" class="btn sm${here ? "" : " primary"}" data-bt-act="story-next"${here ? " disabled" : ""}>${here ? "Loaded" : "Load it"}</button></div>`;
+}
 async function btLoadWar(id) {
   BT.warBusy = true; BT.war = null; btRender();
   try { BT.war = await storyWar(id); } catch (e) { BT.war = null; }
@@ -145,6 +166,7 @@ function btQuestHTML(P) {
   const fights = BT.war ? fightsOf(BT.war) : [];
   const q = BT.quest;
   return `<div class="bt-quest">
+    ${btStoryBtnHTML(P)}
     <div class="bt-qrow"><label>Chapter or event <select data-bt-war><option value="">Pick one…</option>
       <optgroup label="Main story">${STORY_CH.map((c) => `<option value="${c.id}"${String(c.id) === String(wid) ? " selected" : ""}>${esc(c.ln)}</option>`).join("")}</optgroup>
       ${ev.length ? `<optgroup label="Events on ${RGN}">${ev.map((x) => `<option value="${x.w[0]}"${String(x.w[0]) === String(wid) ? " selected" : ""}>${esc(liveText(x.n))}</option>`).join("")}</optgroup>` : ""}</select></label>
@@ -295,12 +317,20 @@ function btFight(seedIn) {
   btRender(); if (BT.run) { const v = document.getElementById("view-battle"); if (v) v.scrollIntoView({block: "start"}); btTick(); }
 }
 
+// the Story page's "Try it in Battle": the next fight as the enemies, on the Battle page
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest('[data-action="st-battle"]'); if (!b) return;
+  const P = btSetup(); P.src = "quest"; P.quest = null; btSave(); BT.quest = null; BT.war = null; BT.questErr = "";
+  S.tab = "battle"; renderChrome(); if (typeof syncPageTheme === "function") syncPageTheme();
+  btLoadStory(); const v = document.getElementById("view-battle"); if (v) v.scrollIntoView({block: "start"});
+});
 /* ---------- the page's buttons and fields ---------- */
 document.addEventListener("click", (e) => {
   const box = document.getElementById("battle"); if (!box || !box.contains(e.target)) return;
   const b = e.target.closest("[data-bt-act], [data-bt-src], [data-bt-hpm], [data-bt-speed], [data-bt-at]"); if (!b) return;
   const P = btSetup();
-  if (b.dataset.btSrc) { P.src = b.dataset.btSrc; btSave(); if (P.src === "quest" && P.quest && !BT.quest && P.quest.q) btLoadQuest(P.quest.q, P.quest.ph); if (P.src === "quest" && P.quest && P.quest.w && !BT.war) btLoadWar(P.quest.w); btRender(); return; }
+  if (b.dataset.btAct === "story-next") { btLoadStory(); return; }
+  if (b.dataset.btSrc) { P.src = b.dataset.btSrc; btSave(); if (P.src === "quest" && !(P.quest && (P.quest.q || P.quest.w)) && btStoryPos()) { btLoadStory(); return; } if (P.src === "quest" && P.quest && !BT.quest && P.quest.q) btLoadQuest(P.quest.q, P.quest.ph); if (P.src === "quest" && P.quest && P.quest.w && !BT.war) btLoadWar(P.quest.w); btRender(); return; }
   if (b.dataset.btHpm) { P.hpMul = num(b.dataset.btHpm); btSave(); btRender(); return; }
   if (b.dataset.btSpeed) { btPrefs.speed = num(b.dataset.btSpeed); btSave(); btRender(); if (BT.play) btTick(); return; }
   if (b.dataset.btAt) { btStop(); BT.at = num(b.dataset.btAt); btRender(); return; }

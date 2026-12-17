@@ -304,6 +304,29 @@ function pcNpHTML(x) {
         ${n.oc.length || n.o.length ? `<tr class="oc"><th class="lab">Overcharge Effect</th><td colspan="5">${n.oc.length ? iconLinesHTML(null, n.oc.join("\n"), true) : `<span class="npt-empty">—</span>`}</td></tr>${n.o.length ? `<tr class="oc"><th class="lab">Charge</th>${NP_CHARGE.map((v) => `<th>${v}</th>`).join("")}</tr>${n.o.map((r) => row(r, true)).join("")}` : ""}` : ""}
       </tbody></table></div></div></section>`;
 }
+// 0.76.0: the base stats NA's data has for every servant, as the servant's page shows them above the deck
+function baseStatsOf(x) {
+  if (!x) return [];
+  const pc = (v, d) => (Math.round(v / d * 100) / 100) + "%";
+  return [
+    x.sa != null ? {k: "sa", t: "Star Absorption", v: String(x.sa), h: "How strongly this servant draws critical stars to their cards"} : null,
+    x.sg != null ? {k: "sg", t: "Star Generation", v: pc(x.sg, 10), h: "The base chance per hit to drop a critical star"} : null,
+    x.na != null ? {k: "na", t: "NP Charge ATK", v: pc(x.na, 100), h: "NP gauge gained per hit when attacking (before card and enemy modifiers)"} : null,
+    x.nd != null ? {k: "nd", t: "NP Charge DEF", v: pc(x.nd, 100), h: "NP gauge gained each time an enemy hits this servant"} : null,
+    x.dt != null ? {k: "dt", t: "Death Rate", v: pc(x.dt, 10), h: "Base chance for an instant-death effect to land"} : null
+  ].filter(Boolean);
+}
+function baseStatsHTML(s) {
+  const a = s && atlasOf(s), L = baseStatsOf(a); if (!L.length) return "";
+  return `<section class="d-sec base-sec"><div class="sec-head"><h3>Base stats <small>${esc(RGN)} data for ${esc(a.n)}</small></h3></div>
+    <dl class="base-stats">${L.map((o) => `<div class="bs-${o.k}" title="${esc(o.h)}"><dt>${esc(o.t)}</dt><dd>${esc(o.v)}</dd></div>`).join("")}</dl>
+  </section>`;
+}
+// 0.76.0: beside Compare, a button to the same servant's page in Past Chaldea
+function pcLinkHTML(s) {
+  const a = s && atlasOf(s); if (!a) return "";
+  return `<button class="btn sm pc-link" data-action="pc-open" data-no="${a.no}" title="Open ${esc(a.n)} in Past Chaldea">Past Chaldea</button>`;
+}
 function pcDetailHTML(x) {
   const mine = mineMap().get(x.no), k = Math.min(pcOpen.k || 0, x.im.length + x.cs.length - 1);
   const pics = x.im.map((p, i) => ({p: p, t: "Stage " + (i + 1)})).concat(x.cs.map((p, i) => ({p: p, t: x.cs.length > 1 ? "Costume " + (i + 1) : "Costume"})));
@@ -330,7 +353,7 @@ function pcDetailHTML(x) {
         <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="https://fategrandorder.fandom.com/wiki/${encodeURIComponent(x.n.replace(/ /g, "_"))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
         <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
-        <p class="pcd-facts">${[x.sa != null ? "Star absorption " + x.sa : "", x.sg != null ? "Star generation " + (x.sg / 10) + "%" : "", x.dt != null ? "Death rate " + (x.dt / 10) + "%" : ""].filter(Boolean).map(esc).join(" · ")}</p>
+        <p class="pcd-facts">${baseStatsOf(x).map((o) => esc(o.t + " " + o.v)).join(" · ")}</p>
         <div class="pcd-tags">${tags}${traits.map((t) => tagB("tr", t, t, " t")).join("")}</div>
         ${um.length && !S.readOnly ? `<details class="pcd-link"><summary>Already on your list under another name?</summary><div><select data-pc-linkme="${x.no}" aria-label="Which of your servants is ${esc(x.n)}"><option value="">Pick your servant</option>${um.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.wish ? " (Guest)" : ""}</option>`).join("")}</select></div></details>` : ""}
       </div>

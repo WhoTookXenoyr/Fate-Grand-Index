@@ -201,12 +201,12 @@ const vsFind = (id) => S.servants.find((s) => s.id === id) || FSV.get(id) || nul
 const vsHeroHTML26 = vsHeroHTML;
 vsHeroHTML = function (s, i, ids) {
   // friends' servants lent to the page for this drawing aren't yours: out of "Your servants", into a group per friend
-  let h = vsHeroHTML26.apply(this, arguments).replace(/<option value="f:[^"]*"[^>]*>[^<]*<\/option>/g, "").replace(/<optgroup label="[^"]*"><\/optgroup>/g, "");
+  let h = vsHeroHTML26.apply(this, arguments).replace(/<option value="f:[^"]*"[^>]*>[^<]*<\/option>/g, "").replace(/<optgroup label="[^"]*"[^>]*><\/optgroup>/g, "");
   const fr = Array.from(FSV.values());
   if (fr.length) {
     const opt = (x) => `<option value="${esc(x.id)}"${x.id === s.id ? " selected" : ""}${x.id !== s.id && ids.includes(x.id) ? " disabled" : ""}>${esc(nmText(x))}</option>`;
     const by = new Map(); fr.forEach((x) => { if (!by.has(x.fr.name)) by.set(x.fr.name, []); by.get(x.fr.name).push(x); });
-    const groups = Array.from(by.keys()).map((n) => `<optgroup label="${esc(n)}'s">${by.get(n).map(opt).join("")}</optgroup>`).join("");
+    const groups = Array.from(by.keys()).map((n) => `<optgroup label="${esc(n)}'s" class="og og-friend">${by.get(n).map(opt).join("")}</optgroup>`).join("");
     h = h.replace(/(<select class="vs-sel"[^>]*>[\s\S]*?)(<\/select>)/, "$1" + groups + "$2");
   }
   if (s.fr) h = h.replace(/<button type="button" class="vs-name" data-action="goto"[^>]*>([\s\S]*?)<\/button>/, `<span class="vs-name">$1</span>`).replace(/(<p class="vs-meta">)/, `$1<span class="tag fr-tag">${esc(s.fr.name)}'s</span>${mineHas(s) ? "" : `<button type="button" class="linkish fr-gbtn" data-action="fr-guest" data-k="${esc(s.id)}">Add to my Guests</button>`}`);

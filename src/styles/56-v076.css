@@ -1,0 +1,86 @@
+/* 0.76.0: base stats above the deck */
+.base-stats { margin: 10px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.base-stats > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 70%, transparent); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.base-stats dt { font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.base-stats dd { margin: 0; font-family: var(--f-data); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .base-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .base-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 0.76.0: Versus, the servant picker's groups each have a colour of their own: your servants (gold), Guests (blue),
+   a friend's (green), NA servants (red). Browsers with customizable selects (Chrome 135+) get the picker drawn by
+   the page; elsewhere the colours apply where the browser's own list honours them. */
+.vs-sel optgroup.og { font-weight: 700; font-style: normal; color: var(--og-ink); background: var(--og-bg); }
+.vs-sel optgroup.og option { font-weight: 500; color: var(--ink); background: var(--panel); }
+.vs-sel .og-own { --og-bg: color-mix(in srgb, var(--gold) 45%, var(--panel)); --og-ink: color-mix(in srgb, var(--gold) 45%, var(--ink)); }
+.vs-sel .og-guest { --og-bg: color-mix(in srgb, var(--arts) 42%, var(--panel)); --og-ink: color-mix(in srgb, var(--arts) 45%, var(--ink)); }
+.vs-sel .og-friend { --og-bg: color-mix(in srgb, var(--quick) 42%, var(--panel)); --og-ink: color-mix(in srgb, var(--quick) 45%, var(--ink)); }
+.vs-sel .og-na { --og-bg: color-mix(in srgb, var(--buster) 40%, var(--panel)); --og-ink: color-mix(in srgb, var(--buster) 45%, var(--ink)); }
+@supports (appearance: base-select) {
+  .vs-sel, .vs-sel::picker(select) { appearance: base-select; }
+  .vs-sel { display: flex; align-items: center; gap: 6px; }
+  .vs-sel::picker-icon { color: var(--muted); }
+  .vs-sel::picker(select) { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); padding: 4px; max-height: min(70vh, 520px); box-shadow: 0 14px 34px rgba(0, 0, 0, .22); }
+  /* the group's label is drawn inside the select's own shadow tree, so its band is painted on the group itself */
+  .vs-sel optgroup.og { background: linear-gradient(var(--og-bg), var(--og-bg)) 0 0 / 100% 2em no-repeat; border-radius: 8px; padding: 0; margin: 0 0 4px; line-height: 2em; text-indent: 10px; font-size: 12.5px; letter-spacing: .04em; }
+  .vs-sel optgroup.og option { background: none; padding: 5px 10px 5px 14px; border-radius: 7px; font-size: 13.5px; line-height: 1.35; text-indent: 0; letter-spacing: 0; }
+  .vs-sel optgroup.og option:hover, .vs-sel optgroup.og option:focus-visible { background: var(--sunken); }
+  .vs-sel optgroup.og option:checked { font-weight: 700; }
+  .vs-sel optgroup.og option:disabled { opacity: .45; }
+  .vs-sel option::checkmark { color: var(--og-ink, var(--gold)); }
+}
+
+/* 0.76.0: Battle, the enemies' rows fit their card. The row's widths follow the card (a container), not the window:
+   with the Mystic Code card beside the party, the enemies sit in the narrower column and their eight boxes spilled out. */
+.bt-card { container-type: inline-size; container-name: bt-card; }
+@container bt-card (max-width: 660px) {
+  .bt-erow { grid-template-columns: repeat(4, minmax(0, 1fr)) 30px; row-gap: 4px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+  .bt-erow:last-child { padding-bottom: 0; border-bottom: 0; }
+  .bt-erow > input[type="text"] { grid-column: 1 / span 2; }
+  .bt-erow > .bt-x { grid-column: 5; grid-row: 1; }
+  .bt-erow + .bt-erow label > span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+@container bt-card (max-width: 340px) {
+  .bt-erow { grid-template-columns: repeat(2, minmax(0, 1fr)) 30px; }
+  .bt-erow > input[type="text"] { grid-column: 1 / span 2; }
+  .bt-erow > .bt-x { grid-column: 3; grid-row: 1; }
+}
+/* with the Mystic Code card there too, the enemies take the whole width below the two */
+.bt-setup:has(> section.bt-card:nth-of-type(3)) > .bt-card:has(.bt-src) { grid-column: 1 / -1; }
+
+/* 0.76.0: Packs, Rewards: Collect all, with how many rewards it takes */
+.pk-rw-all { display: inline-flex; align-items: center; gap: 10px; padding-inline: 16px 14px; }
+.pk-rw-all-t { font-weight: 700; }
+.pk-rw-all-n { min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; display: inline-grid; place-items: center; background: var(--gold); color: #fff; font-family: var(--f-data); font-size: 13.5px; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
+.pk-rw-all small { font-size: 12px; font-weight: 500; opacity: .85; }
+
+/* 0.76.0: Summoning, the Featured ★5 / ★4 / ★3 dropdowns had the browser's grey; now the page's own field colour like
+   the Saint Quartz boxes beside them, with the rarity's gold, silver or bronze along the left edge */
+.sms-f select { padding: 6px 10px; border: 1px solid var(--line); border-left: 4px solid var(--sm-r, var(--line)); border-radius: 9px; background-color: var(--panel); color: var(--ink); }
+.sms-f select:disabled { background-color: var(--sunken); color: var(--muted); opacity: 1; }
+.sms-f select option, .sms-f select optgroup { background-color: var(--panel); color: var(--ink); }
+.sms-f:has([data-sm-feat="5"]) { --sm-r: #d4a73a; }
+.sms-f:has([data-sm-feat="4"]) { --sm-r: #a9b3bf; }
+.sms-f:has([data-sm-feat="3"]) { --sm-r: #b0754a; }
+
+/* 0.76.0: Mystic Codes, each one's own level */
+.mc-own { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; padding-bottom: 4px; }
+.mc-own input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--gold); }
+.mc-own span { display: grid; gap: 1px; }
+.mc-own small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.mc-f select:disabled { opacity: .55; }
+.mc-lvt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 2px; padding: 7px 10px; border-radius: 10px; background: var(--sunken); }
+.mc-lvt.on { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+.mc-lvt-k { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: auto; }
+.mc-lvt-v { font-family: var(--f-data); font-size: 16px; font-variant-numeric: tabular-nums; min-width: 6ch; text-align: center; }
+.mc-lvt-v small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.mc-lvt-d { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.mc-lvt-d:disabled { opacity: .4; cursor: default; }
+.mc-lvt-n { flex-basis: 100%; font-size: 11.5px; color: var(--muted); text-align: right; }
+
+/* 0.76.0: the next story battle, from the Story page into Battle */
+.st-next > header { position: relative; }
+.st-next > header .st-to-bt { position: absolute; top: 0; right: 0; }
+@media (max-width: 640px) { .st-next > header .st-to-bt { position: static; margin-top: 8px; } }
+.bt-story { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); }
+.bt-story-k { flex-basis: 100%; font-family: var(--f-data); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.bt-story b { flex: 1 1 200px; min-width: 0; }

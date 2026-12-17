@@ -22,7 +22,18 @@ function mcNorm(raw) {
 let MC_LIST = mcNorm(RG.data && Array.isArray(RG.data.MC) && RG.data.MC.length ? RG.data.MC : MC_NA);  // (0.62.0: JP's own in the JP Chaldea)
 let mcPrefs = (() => { try { const v = JSON.parse(lsGet(MC_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } })();
 const mcSave = () => lsSet(MC_KEY, JSON.stringify(mcPrefs));
-const mcLv = () => clamp(num(mcPrefs.lv) || 10, 1, 10);
+// 0.76.0: each Mystic Code's own level, as far as you've raised it (MC_LV_KEY, synced: {id: level}); with "At my levels"
+// ticked (mcPrefs.own) every one shows, sorts and counts at its own level, the equipped one too, instead of at the
+// one level picked at the top
+const MC_LV_KEY = "spirit-origin-list:v1:mc-levels";
+function mcOwnLvs() { try { const v = JSON.parse(lsGet(MC_LV_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+const mcOwnLv = (id) => clamp(num(mcOwnLvs()[id]) || 1, 1, 10);
+function mcOwnSet(id, lv) { const o = mcOwnLvs(); o[id] = clamp(lv, 1, 10); lsSet(MC_LV_KEY, JSON.stringify(o)); }
+const mcOwnMode = () => !!mcPrefs.own;
+const mcTopLv = () => clamp(num(mcPrefs.lv) || 10, 1, 10);
+const mcLv = () => { const e = mcOwnMode() && mcOn(); return e ? mcOwnLv(e.id) : mcTopLv(); };
+const mcLvOf = (m) => mcOwnMode() ? mcOwnLv(m.id) : mcTopLv();
+if (typeof EXTRA_KEYS !== "undefined") { EXTRA_KEYS.mclevels = MC_LV_KEY; EXTRA_BY_KEY.set(MC_LV_KEY, "mclevels"); }
 const mcById = (id) => MC_LIST.find((m) => m.id === num(id)) || null;
 const mcOn = () => mcById(mcPrefs.id);
 function mcSet(o) { Object.assign(mcPrefs, o); if (!mcById(mcPrefs.id)) delete mcPrefs.id; mcSave(); mcChanged(); }
@@ -78,6 +89,14 @@ if (typeof FOOT_TABS !== "undefined") {
   const i = FOOT_TABS.findIndex((x) => x[0] === "past"); FOOT_TABS.splice(i >= 0 ? i : FOOT_TABS.length, 0, ["mystic", "Mystic Codes"]);
   try { if (typeof foot !== "undefined" && foot) { foot.innerHTML = footHTML(); renderFoot(); } } catch (e) {}
 }
+function mcLvTrackHTML(m) {
+  const lv = mcOwnLv(m.id), shown = mcOwnMode();
+  return `<div class="mc-lvt${shown ? " on" : ""}"><span class="mc-lvt-k">Your level</span>
+      <button type="button" class="mc-lvt-d" data-mc-lvd="${m.id}" aria-label="${esc(m.n)}: one level down"${lv <= 1 ? " disabled" : ""}>−</button>
+      <b class="mc-lvt-v" aria-live="polite">Lv ${lv}<small>/10</small></b>
+      <button type="button" class="btn sm mc-lvt-u" data-mc-lvu="${m.id}"${lv >= 10 ? " disabled" : ""} aria-label="${esc(m.n)}: ${lv >= 10 ? "at the highest level" : "up to Lv " + (lv + 1)}">${lv >= 10 ? "Max level" : "+1 Level"}</button>
+      ${shown ? "" : `<small class="mc-lvt-n">shown at Lv ${mcTopLv()}</small>`}</div>`;
+}
 function mcCardHTML(m, lv, key) {
   const T = mcTot(m, lv), on = mcPrefs.id === m.id, p = (x) => String(Math.round(x * 100) / 100);
   const chips = [["charge", T.charge ? "NP +" + p(T.charge) + "%" + (T.chargeAll && T.chargeAll === T.charge ? " (all allies)" : "") : ""], ["gain", T.gain ? "NP Gain +" + p(T.gain) + "%" : ""], ["np", T.np ? "NP Strength +" + p(T.np) + "%" : ""],
@@ -87,25 +106,28 @@ function mcCardHTML(m, lv, key) {
     <div class="mc-top"><img class="mc-pic" src="${esc(mcPic(m, mcG()))}" alt="" loading="lazy" width="64" height="64">
       <div class="mc-name"><h3>${esc(m.n)}</h3>${chips.length ? `<p class="mc-sum">${chips.map((c) => `<span class="${c[0] === key ? "key" : ""}">${esc(c[1])}</span>`).join("")}</p>` : `<p class="mc-sum none">Nothing for damage or NP</p>`}</div>
       <button type="button" class="btn sm${on ? " primary" : ""}" data-mc-eq="${on ? 0 : m.id}" aria-pressed="${on}">${on ? "Equipped" : "Equip"}</button></div>
+    ${mcLvTrackHTML(m)}
     <ol class="mc-sks">${m.sk.map((sk) => `<li><img class="mc-skic" src="${esc(mcSkPic(sk.ic))}" alt="" loading="lazy" width="36" height="36"><div>
       <p class="mc-skn"><b>${esc(sk.n)}</b> <small>cooldown ${mcCd(sk, lv)}</small></p><p class="mc-skt">${esc(sk.t)}</p>
       <p class="mc-skv">${sk.fx.map((f) => `<span>${esc(mcFxText(f, lv))}</span>`).join("")}</p></div></li>`).join("")}</ol></li>`;
 }
 function mcPageHTML() {
-  const lv = mcLv(), key = MC_SORT.some((s) => s[0] === mcPrefs.sort) ? mcPrefs.sort || "" : "", eq = mcOn();
-  const list = MC_LIST.slice().sort((a, b) => key ? (mcTot(b, lv)[key] - mcTot(a, lv)[key]) || a.id - b.id : a.id - b.id);
-  const top = key ? list.filter((m) => mcTot(m, lv)[key] > 0) : [];
-  const best = key ? (top.length ? `<p class="mc-best">Most ${esc(MC_SORT_T[key])} at Lv ${lv}: ${top.slice(0, 3).map((m, i) => `<b>${esc(m.n)}</b> (+${Math.round(mcTot(m, lv)[key] * 100) / 100}%${key === "charge" && mcTot(m, lv).chargeAll === mcTot(m, lv).charge ? ", to all allies" : ""})`).join(", then ")}.${key === "charge" ? " Charge counts what one servant can get from all three skills." : ""}</p>` : `<p class="mc-best">No Mystic Code gives ${esc(MC_SORT_T[key])}.</p>`) : "";
+  const lv = mcLv(), top0 = mcTopLv(), own = mcOwnMode(), key = MC_SORT.some((s) => s[0] === mcPrefs.sort) ? mcPrefs.sort || "" : "", eq = mcOn();
+  const tot = (m) => mcTot(m, mcLvOf(m));
+  const list = MC_LIST.slice().sort((a, b) => key ? (tot(b)[key] - tot(a)[key]) || a.id - b.id : a.id - b.id);
+  const top = key ? list.filter((m) => tot(m)[key] > 0) : [];
+  const best = key ? (top.length ? `<p class="mc-best">Most ${esc(MC_SORT_T[key])} ${own ? "at your levels" : "at Lv " + top0}: ${top.slice(0, 3).map((m, i) => `<b>${esc(m.n)}</b> (+${Math.round(tot(m)[key] * 100) / 100}%${own ? ", Lv " + mcOwnLv(m.id) : ""}${key === "charge" && tot(m).chargeAll === tot(m).charge ? ", to all allies" : ""})`).join(", then ")}.${key === "charge" ? " Charge counts what one servant can get from all three skills." : ""}</p>` : `<p class="mc-best">No Mystic Code gives ${esc(MC_SORT_T[key])}.</p>`) : "";
   return `<section class="d-sec mc-head">
       <p class="mc-lead">All ${MC_LIST.length} of ${RGN}'s Master outfits and their three skills, at the level you pick. The one you equip counts in the NP calculator on a servant's page, in the damage under a skill in the Workshop, and in the Battle simulator.</p>
       <div class="mc-ctl">
-        <label class="mc-f"><span>Level</span><select data-mc-lv>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `<option value="${i}"${i === lv ? " selected" : ""}>Lv ${i}</option>`).join("")}</select></label>
+        <label class="mc-f"><span>Level</span><select data-mc-lv${own ? ` disabled title="Untick At my levels to show them all at one level"` : ""}>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `<option value="${i}"${i === top0 ? " selected" : ""}>Lv ${i}</option>`).join("")}</select></label>
+        <label class="mc-own"><input type="checkbox" data-mc-own${own ? " checked" : ""}><span>At my levels<small>${own ? "each one at the level you've raised it to" : "untick to show them all at the level picked here"}</small></span></label>
         <label class="mc-f"><span>Sort by</span><select data-mc-sort>${MC_SORT.map((s) => `<option value="${s[0]}"${s[0] === key ? " selected" : ""}>${esc(s[1])}</option>`).join("")}</select></label>
         <div class="seg sm" role="group" aria-label="Master"><button type="button" data-mc-g="f" aria-pressed="${mcG() === "f"}">Female</button><button type="button" data-mc-g="m" aria-pressed="${mcG() === "m"}">Male</button></div>
       </div>
       <p class="mc-eq">${eq ? `Equipped: <b>${esc(eq.n)}</b>, Lv ${lv}. <button type="button" class="linkish" data-mc-eq="0">Take it off</button>` : "Nothing equipped: the calculators count no Mystic Code."}</p>
       ${best}</section>
-    <ol class="mc-grid">${list.map((m) => mcCardHTML(m, lv, key)).join("")}</ol>`;
+    <ol class="mc-grid">${list.map((m) => mcCardHTML(m, mcLvOf(m), key)).join("")}</ol>`;
 }
 function mcRender() { const box = document.getElementById("mystic"); if (box) box.innerHTML = mcPageHTML(); }
 const renderAll62 = renderAll;
@@ -120,7 +142,15 @@ function mcChanged() {
   if (S.tab === "battle" && typeof BT !== "undefined" && !BT.run) { try { btRender(); } catch (e) {} }
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest && e.target.closest("[data-mc-eq], [data-mc-g]"); if (!t) return;
+  const t = e.target.closest && e.target.closest("[data-mc-eq], [data-mc-g], [data-mc-lvu], [data-mc-lvd]"); if (!t) return;
+  if (t.dataset.mcLvu != null || t.dataset.mcLvd != null) {
+    const up = t.dataset.mcLvu != null, id = num(up ? t.dataset.mcLvu : t.dataset.mcLvd), m = mcById(id); if (!m) return;
+    const was = mcOwnLv(id), lv = clamp(was + (up ? 1 : -1), 1, 10); if (lv === was) return;
+    mcOwnSet(id, lv); mcChanged();
+    const b = document.querySelector(`[data-mc-${up && lv < 10 ? "lvu" : "lvd"}="${id}"]`) || document.querySelector(`[data-mc-lvd="${id}"]`); if (b) b.focus({preventScroll: true});
+    if (up) toast(m.n + " is Lv " + lv + (lv === 10 ? ", the highest." : "."));
+    return;
+  }
   if (t.dataset.mcEq != null) {
     const id = num(t.dataset.mcEq), was = mcPrefs.id;
     mcSet({id: id || undefined});
@@ -130,7 +160,10 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", (e) => {
   const t = e.target; if (!t || !t.dataset) return;
-  if (t.dataset.mcLv != null || t.dataset.npcMclv != null || t.dataset.btMclv != null || t.dataset.wsdMclv != null) mcSet({lv: clamp(num(t.value) || 10, 1, 10)});
+  if (t.dataset.mcOwn != null) { mcSet({own: t.checked || undefined}); return; }
+  if (t.dataset.mcLv != null) mcSet({lv: clamp(num(t.value) || 10, 1, 10)});
+  // a calculator's level is the equipped one's own level when "At my levels" is ticked
+  else if (t.dataset.npcMclv != null || t.dataset.btMclv != null || t.dataset.wsdMclv != null) { const e2 = mcOwnMode() && mcOn(); if (e2) { mcOwnSet(e2.id, clamp(num(t.value) || 1, 1, 10)); mcChanged(); } else mcSet({lv: clamp(num(t.value) || 10, 1, 10)}); }
   else if (t.dataset.mcSort != null) { mcPrefs.sort = t.value || undefined; mcSave(); mcRender(); }
   else if (t.dataset.npcMc != null || t.dataset.btMc != null || t.dataset.wsdMc != null) mcSet({id: num(t.value) || undefined});
 });

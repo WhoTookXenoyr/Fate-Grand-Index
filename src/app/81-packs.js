@@ -338,6 +338,12 @@ function pkMisText(x) {
     : x.kind === "break" ? `Break ${n} ${s("card")} into ${esc(PK.cfg.dust.name)}` : x.kind === "craft" ? `Craft ${n === 1 ? "a" : n} ${s("card")}` : `Make ${n === 1 ? "a" : n} ${s("trade")} with a friend`;
 }
 const PK_CLASS_ORDER = ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin", "Berserker", "Shielder", "Ruler", "Avenger", "Moon Cancer", "Alter Ego", "Foreigner", "Pretender", "Beast", "UnBeast"];
+// 0.76.0: one button at the top takes every reward and mission that's ready (one or more), with how many on it
+function pkCollectAllHTML(ready) {
+  const packs = ready.reduce((a, r) => a + r[3], 0), dust = ready.reduce((a, r) => a + r[4], 0), n = ready.length;
+  return `<button type="button" class="btn primary pk-rw-all" data-action="pk-reward-all" aria-label="Collect all ${n} reward${n === 1 ? "" : "s"}: ${esc(pkPrize(packs, dust))}">
+    <span class="pk-rw-all-t">Collect all</span><b class="pk-rw-all-n" aria-hidden="true">${n}</b><small aria-hidden="true">${esc(pkPrize(packs, dust))}</small></button>`;
+}
 function pkRewardsHTML() {
   const m = PK.me, c = PK.cfg, rw = m.rewards || [], got = new Set(m.got || []), ready = pkReady();
   const act = (r) => got.has(r[0]) || r[5] ? `<span class="pk-rw-got">Taken</span>` : r[1] >= r[2] ? `<button type="button" class="btn primary sm" data-action="pk-reward" data-v="${esc(r[0])}">Take ${esc(pkPrize(r[3], r[4]))}</button>` : `<span class="pk-rw-p">${esc(pkPrize(r[3], r[4]))}</span>`;
@@ -358,7 +364,7 @@ function pkRewardsHTML() {
   const misRow = (r) => { const x = c.missions.find((y) => "d:" + y.id === r[0]); return x ? `<li class="${r[5] ? "got" : r[1] >= r[2] ? "ready" : ""}"><span class="pk-mis-t">${pkMisText(x)}<small>${r[1]}/${r[2]}</small></span>${bar(r)}${act(r)}</li>` : ""; };
   return `<div class="pk-rw">
     <div class="pk-rw-top"><p>${ready.length ? `<b>${ready.length} reward${ready.length === 1 ? "" : "s"} ready.</b>` : "Finish a class's servants in a tier, or collect more different cards, and take what it brings here."}${sk.days > 0 && c.daily > 0 ? ` <span class="muted">Taking today's packs ${sk.days} days in a row brings ${sk.packs} more on the ${sk.days}th.</span>` : ""}</p>
-      ${ready.length > 1 ? `<button type="button" class="btn primary" data-action="pk-reward-all">Take them all: ${esc(pkPrize(ready.reduce((a, r) => a + r[3], 0), ready.reduce((a, r) => a + r[4], 0)))}</button>` : ""}</div>
+      ${ready.length ? pkCollectAllHTML(ready) : ""}</div>
     ${mis.length ? `<section class="pk-rw-s"><h3>Today <small>new missions in <b id="pk-mis-day">${pkClock(m.dayEnds - Date.now())}</b></small></h3><ul class="pk-mis">${mis.map(misRow).join("")}</ul></section>` : ""}
     ${miles.length ? `<section class="pk-rw-s"><h3>Different cards <small>you have ${pkNum(n)}</small></h3>
       <ol class="pk-miles">${miles.map((r) => `<li class="${got.has(r[0]) ? "got" : r[1] >= r[2] ? "ready" : ""}"><b>${pkNum(r[2])}</b>${bar(r)}${act(r)}</li>`).join("")}</ol></section>` : ""}
@@ -1307,7 +1313,7 @@ document.addEventListener("click", async (e) => {
   }
   if (a === "pk-reward" || a === "pk-reward-all") {
     b.disabled = true; const j = await pkCall("POST", "gacha/reward", a === "pk-reward" ? {key: b.dataset.v} : {all: true});
-    if (j) { pkSetMe(j.me); pkSound("claim"); toast("Taken: " + pkPrize(j.packs, j.dust) + "."); }
+    if (j) { pkSetMe(j.me); pkSound("claim"); const k = (j.got || []).length; toast((a === "pk-reward-all" && k > 1 ? "Collected " + k + " rewards: " : "Taken: ") + pkPrize(j.packs, j.dust) + "."); }
     pkRender(); return;
   }
   if (a === "pk-set-go") {

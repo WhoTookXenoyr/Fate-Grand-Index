@@ -1675,7 +1675,7 @@ const VS_METRICS = [
 function vsHeroHTML(s, i, ids) {
   const optFor = (x) => `<option value="${esc(x.id)}"${x.id === s.id ? " selected" : ""}${x.id !== s.id && ids.includes(x.id) ? " disabled" : ""}>${esc(nmText(x))}</option>`;
   const own = owned(), wish = wished();
-  const opts = (own.length ? `<optgroup label="Your servants">${own.map(optFor).join("")}</optgroup>` : "") + (wish.length ? `<optgroup label="Guests">${wish.map(optFor).join("")}</optgroup>` : "");
+  const opts = (own.length ? `<optgroup label="Your servants" class="og og-own">${own.map(optFor).join("")}</optgroup>` : "") + (wish.length ? `<optgroup label="Guests" class="og og-guest">${wish.map(optFor).join("")}</optgroup>` : "");
   const k = iconSlot(s), r = clamp(num(s.rarity) || 0, 0, 5), x = EXTRA_ACC[s.cls];
   const art = k ? `<img class="vs-art" src="${esc(artSrc(artOf(s, k)))}" alt="" data-art="1">` : (CLASS_MARK[s.cls] ? `<img class="vs-art mark" src="${CLASS_MARK[s.cls]}" alt="">` : `<span class="vs-art none">${esc(ABBR[s.cls] || "?")}</span>`);
   return `<article class="vs-hero k${i + 1}${x ? " extra" : ""}"${x ? ` style="--acc: rgb(${x.join(",")})"` : ""}>

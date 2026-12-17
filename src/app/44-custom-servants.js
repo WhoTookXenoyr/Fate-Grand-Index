@@ -448,9 +448,9 @@ vsPicks = function () {
 };
 const vsHeroHTML27 = vsHeroHTML;
 vsHeroHTML = function (s, i, ids) {
-  let h = vsHeroHTML27.apply(this, arguments).replace(/<option value="na:[^"]*"[^>]*>[^<]*<\/option>/g, "").replace(/<optgroup label="[^"]*"><\/optgroup>/g, "");
+  let h = vsHeroHTML27.apply(this, arguments).replace(/<option value="na:[^"]*"[^>]*>[^<]*<\/option>/g, "").replace(/<optgroup label="[^"]*"[^>]*><\/optgroup>/g, "");
   const na = ids.filter(isNaId).map(vnaGet).filter(Boolean);
-  if (na.length) h = h.replace(/(<select class="vs-sel"[^>]*>[\s\S]*?)(<\/select>)/, "$1" + `<optgroup label="NA servants">${na.map((x) => `<option value="${esc(x.id)}"${x.id === s.id ? " selected" : ""}${x.id !== s.id && ids.includes(x.id) ? " disabled" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>` + "$2");
+  if (na.length) h = h.replace(/(<select class="vs-sel"[^>]*>[\s\S]*?)(<\/select>)/, "$1" + `<optgroup label="NA servants" class="og og-na">${na.map((x) => `<option value="${esc(x.id)}"${x.id === s.id ? " selected" : ""}${x.id !== s.id && ids.includes(x.id) ? " disabled" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>` + "$2");
   if (s.na) h = h.replace(/<button type="button" class="vs-name" data-action="goto"[^>]*>([\s\S]*?)<\/button>/, `<button type="button" class="vs-name" data-action="ws-pc" data-no="${s.na}" title="Open in Past Chaldea">$1</button>`)
     .replace(/(<p class="vs-meta">)/, `$1<span class="tag na-tag">NA</span>`);
   if (s.custom) h = h.replace(/(<p class="vs-meta">)/, `$1<span class="tag ws-tag">Custom</span>`);

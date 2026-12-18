@@ -97,8 +97,15 @@ def run(base):
         posts = []
         pg.on("request", lambda q: posts.append(q.url) if q.method == "POST" and q.url.endswith("/api/sync") else None)
         pg.goto(base + "/#servants"); pg.wait_for_timeout(2500)
-        sign_in(pg, "pacer@example.test", PW); pg.wait_for_timeout(5000)
-        foot = pg.evaluate("window.__fgiSync.words()")
+        sign_in(pg, "pacer@example.test", PW)
+        # 17 Dec 2026: waits up to 20 s for the held-back words instead of a fixed 5 s. On a slow runner the first sync
+        # after signing in was sometimes still under way ("Syncing…") when the 5 s ran out (PR 75, a data-only change).
+        # (polled from here: the page's Content-Security-Policy stops Playwright's wait_for_function)
+        pg.wait_for_timeout(5000)
+        for _ in range(30):
+            foot = pg.evaluate("window.__fgiSync.words()")
+            if "Syncing picks up again" in foot: break
+            pg.wait_for_timeout(500)
         check(f"the page says why its changes wait ({foot[:90]!r})", "Syncing picks up again" in foot)
         n = len(posts)
         pg.evaluate("window.__fgiSync.now()"); pg.wait_for_timeout(1500)

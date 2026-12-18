@@ -1,0 +1,50 @@
+/* 0.77.0: Future Grands (the NA Chaldea). A to-do list for JP's Grand bar, not a Grand Graph: the page's own colours,
+   no blue and gold, no frames or emblems. */
+#view-servants.fg-on > .toolbar, #view-servants.fg-on > .workspace { display: none; }
+.fg-home[hidden] { display: none; }
+.sv-mode-seg [data-action="fg-home"] svg, .fg-tag svg, .fg-line svg, .fg-ex svg, .fg-picked svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.fg-home-in > .csx-lead { margin: 0 0 12px; }
+.fg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.fg-card { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; min-width: 0; }
+.fg-card:hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.fg-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fg-card.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.fg-card.empty { border-style: dashed; background: transparent; }
+.fg-ch { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fg-ch img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.fg-ch > span { display: flex; flex-direction: column; min-width: 0; }
+.fg-ch b { font-size: 14px; }
+.fg-ch small { color: var(--muted); font-size: 11px; line-height: 1.3; }
+.fg-ex { width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); flex: none; }
+.fg-none { color: var(--muted); font-size: 13px; }
+.fg-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fg-who > span { display: flex; flex-direction: column; min-width: 0; }
+.fg-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fg-who small { color: var(--muted); font: 600 12px/1.3 var(--f-data); font-variant-numeric: tabular-nums; }
+.fg-bar { display: block; height: 6px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
+.fg-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.fg-card.ok .fg-bar i { background: var(--quick); }
+.fg-st { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.fg-ok, .fg-line.ok { color: color-mix(in srgb, var(--quick) 75%, var(--ink)); font-weight: 700; }
+.fg-sheet { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.fg-mine { margin: 0 0 14px; padding: 12px; border-radius: 10px; background: var(--sunken); }
+.fg-steps { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.fg-steps li { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); }
+.fg-steps li b { font-size: 12px; color: var(--muted); }
+.fg-steps li span { font-variant-numeric: tabular-nums; }
+.fg-steps li.done span::after { content: " ✓"; color: var(--quick); font-weight: 700; }
+.fg-done { margin: 12px 0 0; }
+.fg-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.fg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fg-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; }
+.fg-list li.cur { background: var(--sunken); }
+.fg-picked { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-weight: 700; font-size: 13px; }
+.fg-tot { margin-top: 14px; }
+.fg-tot summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; }
+.fg-tot[open] summary { margin-bottom: 10px; }
+.fg-tag { display: inline-flex; align-items: center; gap: 5px; }
+.fg-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+.fg-line svg { flex: none; }
+@media (max-width: 720px) { .fg-grid { grid-template-columns: minmax(0, 1fr); } }
+.fg-make { display: inline-flex; align-items: center; gap: 6px; }
+.fg-make svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }

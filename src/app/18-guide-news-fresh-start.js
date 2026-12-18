@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.76.0-beta";
+const APP_VER = "0.77.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.77.0-beta", d: "17 Dec 2026", t: "Future Grands", i: [
+    "NA Chaldea: the Servants page has <b>Servants | Future Grands</b> at the top. Pick a servant for each class (and four for the Extra classes), the way JP's Grand Graph has them, and see what each one still needs for JP's bar: Lv 100 and all three skills at 10. It counts the Grails, Gold Embers, QP and skill materials left, against what you have on the Materials page, and adds them all up.",
+    "<b>Add Lv 100 and 10/10/10 to their plan</b> puts it in their Planner, so the Materials page counts it too. Their page says they're your Future Grand and what's left, and every other servant's page has <b>Make Future Grand</b> for their class's slot. Nothing Grand happens to them on NA: no crown, frame or bonus until the Grand Graph gets there. Your picks sync with your account."
+  ]},
   {v: "0.76.0-beta", d: "17 Dec 2026", t: "Base stats, Mystic Code levels and Collect all", i: [
     "A servant's page shows their base stats above the Deck: Star Absorption, Star Generation, NP Charge ATK, NP Charge DEF and Death Rate, from NA's data. A <b>Past Chaldea</b> button beside Compare opens the same servant there.",
     "Versus: in the servant picker, Your servants, Guests, each friend's servants and NA servants each have a coloured header.",

@@ -81,7 +81,12 @@ with sync_playwright() as p:
     check(f"opened with a click, Bond 10 has the intro too ({t10})", t10 == "Bond 10")
     check("and the light that crosses the page", pg.evaluate("getComputedStyle(document.querySelector('#dossier .bd-glint')).animationName") not in ("", "none"))
     pg.wait_for_timeout(2000)
-    check(f"behind the page's content, not taking clicks ({o['vz']}, {o['vpe']})", o["vz"] == "-1" and o["vpe"] == "none")
+    # 0.77.1: the veil at 0 and the page's parts at 1, never a negative z-index (Chrome drew that under the page's
+    # background now and then: the rainbow flickered)
+    zs = pg.evaluate("Array.from(document.querySelectorAll('#dossier > :not(.bd-veil)')).map((e) => getComputedStyle(e).zIndex)")
+    check(f"behind the page's content, not taking clicks ({o['vz']}, {o['vpe']}, parts {sorted(set(zs))})", o["vz"] == "0" and o["vpe"] == "none" and zs and all(z in ("1", "2") for z in zs))
+    hit = pg.evaluate("(() => { const b = document.querySelector('#dossier .d-head button, #dossier .d-head .btn'), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && (e === b || b.contains(e))); })()")
+    check("a button on the page is still the one under the pointer", hit)
     check(f"the rainbow moves ({o['rb']})", o["rb"] not in ("", "none"))
     check(f"the website's background gets the rising crystals ({o['bg']})", o["bg"] == ["on", "t10"] and o["bgpe"] == "none")
     a10 = pg.evaluate("getComputedStyle(document.querySelector('#dossier .bd-veil')).getPropertyValue('--a').trim()")

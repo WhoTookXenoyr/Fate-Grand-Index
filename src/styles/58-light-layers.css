@@ -1,0 +1,84 @@
+/* ================= 0.77.2: lighter moving layers =================
+   Noyr (19 Dec 2026): a Bond 10 servant's page flickered, worst on Space Ereshkigal (Lv 100, favourite, Bond 10): for a
+   frame now and then everything inside the servant's window vanished and only its black stayed (seen in Chrome, the
+   app and Firefox, on a 240 Hz 2× screen). The browser was out of graphics memory: several effects moved a sheet far
+   bigger than what it showed (the Bond rainbow was two sheets six times the page's width; the halo's light, the EX and
+   Lv 102 rings were squares as wide as the page and as tall again, turned round; the gold frame's shine and the class
+   emblem's gleam were three times the width), and every moving sheet is kept whole at the screen's resolution. Turning
+   these off together took the flicker away. They're drawn here so the moving part is the paint, not a big sheet:
+   - a sheet that slid now stays put and its background slides (background-position);
+   - a square that turned is now the ring's own size, and the angle of its conic gradient turns (@property).
+   They look the same and follow the frame-rate setting the same way (they're CSS animations); the browser repaints them
+   instead of moving a layer, which costs far less than keeping the big sheets. The Bond background's soft bands of light
+   now drift without tilting back and forth (they keep a fixed tilt), so they need no layer of their own either. */
+@property --lt-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ltTurn { to { --lt-a: 1turn; } }
+
+/* ---------- the Bond 10 / 15 rainbow (31-bond.css): one panel-sized layer with both bands as backgrounds ----------
+   The first band repeats every page width and moves right by one in 30 s; the second (fainter, the other slant) repeats
+   every two widths and moves left by two in 60 s. --bd-w is the page's width (50-bond.js). The slants are the old skews
+   (24° and 30° from upright) as gradient angles, and each band is as wide across as before. */
+#dossier .bd-rb { top: 0; bottom: 0; left: 0; right: 0; transform: none; will-change: auto;
+  background:
+    repeating-linear-gradient(114deg, rgba(255, 112, 150, var(--a)) 0, rgba(255, 186, 112, var(--a)) calc(var(--bd-w, 700px) * .1279), rgba(255, 234, 128, var(--a)) calc(var(--bd-w, 700px) * .2558),
+      rgba(138, 234, 168, var(--a)) calc(var(--bd-w, 700px) * .3928), rgba(112, 204, 255, var(--a)) calc(var(--bd-w, 700px) * .5207), rgba(160, 142, 255, var(--a)) calc(var(--bd-w, 700px) * .6486),
+      rgba(234, 140, 255, var(--a)) calc(var(--bd-w, 700px) * .7765), rgba(255, 112, 150, var(--a)) calc(var(--bd-w, 700px) * .9135)) 0 0 / var(--bd-w, 700px) 100%,
+    repeating-linear-gradient(60deg, rgba(255, 112, 150, calc(var(--a) * .55)) 0, rgba(255, 186, 112, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .2425), rgba(255, 234, 128, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .485),
+      rgba(138, 234, 168, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .7448), rgba(112, 204, 255, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .9873), rgba(160, 142, 255, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * 1.2298),
+      rgba(234, 140, 255, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * 1.4723), rgba(255, 112, 150, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * 1.7321)) 0 0 / calc(var(--bd-w, 700px) * 2) 100%;
+  animation: ltRainbow 60s linear infinite; animation-delay: var(--bd-t, 0s); }
+#dossier .bd-rb.b2 { display: none; }
+@keyframes ltRainbow { from { background-position: 0 0, 0 0; } to { background-position: calc(var(--bd-w, 700px) * 2) 0, calc(var(--bd-w, 700px) * -2) 0; } }
+
+/* ---------- the Bond background's bands of light: a fixed tilt, drifting sideways ---------- */
+.bdb-band { left: 0; width: 100%; border-radius: 0; transform: none; will-change: auto; background-size: 160% 100%; background-repeat: no-repeat; background-position: 50% 0; }
+.bdb-band.b1 { transform: rotate(-4.5deg); animation: ltBand 26s ease-in-out infinite alternate; }
+.bdb-band.b2 { transform: rotate(7deg); animation: ltBand 32s ease-in-out infinite alternate-reverse; }
+.t15 .bdb-band.b3 { transform: rotate(-4.5deg); animation: ltBand 21s ease-in-out infinite alternate-reverse; }
+/* (the band is 160% of the screen, 30% off each side, and drifted 8% of its own width either way: ±12.8% of the screen,
+   which is background-position 71% to 29%) */
+@keyframes ltBand { from { background-position: 71% 0; } to { background-position: 29% 0; } }
+
+/* ---------- the favourite's halo: its light travelling round the ring (45-favourite.css) ---------- */
+.fv-ring > b { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; will-change: auto;
+  background: conic-gradient(from var(--lt-a), transparent 0 58%, color-mix(in srgb, var(--p3) 55%, transparent) 72%, var(--p2) 84%, #fff 90%, transparent 92% 100%);
+  animation: ltTurn 9s linear infinite; }
+
+/* ---------- grail frames (04-motion-summoning.css): the Lv 100 gold slides, the Lv 102 rainbow and the Home card's turn ---------- */
+.scene.gr100 .gr-ring > b, .row.gr100 .gr-ring > b, .ds-frame.gr100 .gr-ring > b { width: 100%; transform: none; will-change: auto; background-size: 300% 100%; animation: ltSlide 3s ease-in-out infinite alternate; }
+@keyframes ltSlide { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.gr-ring > b, .hm-rb > b, .sk-ring > b { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; will-change: auto; }
+.scene.gr102 .gr-ring > b, .row.gr102 .gr-ring > b, .ds-frame.gr102 .gr-ring > b, .hm-rb > b {
+  background: conic-gradient(from var(--lt-a), #e8b93e, #fff3c4, #ff6b8b, #ffd36b, #7dffa8, #6bd0ff, #c48bff, #fff3c4, #e8b93e); animation: ltTurn 7s linear infinite; }
+.scene.gr102 .gr-sweep > b { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; will-change: auto;
+  background: conic-gradient(from var(--lt-a) at 50% 0, rgba(255,107,139,.08), rgba(125,255,168,.08), rgba(107,208,255,.08), rgba(196,139,255,.08), rgba(255,107,139,.08)); animation: ltTurn 14s linear infinite; }
+
+/* ---------- EX skills: the turning rainbow border and the washes ---------- */
+.sk-ring > b { background: conic-gradient(from var(--lt-a), color-mix(in srgb, var(--rb1) var(--skw), var(--line)), color-mix(in srgb, var(--rb2) var(--skw), var(--line)), color-mix(in srgb, var(--rb3) var(--skw), var(--line)),
+  color-mix(in srgb, var(--rb4) var(--skw), var(--line)), color-mix(in srgb, var(--rb5) var(--skw), var(--line)), color-mix(in srgb, var(--rb1) var(--skw), var(--line))); animation: ltTurn 6s linear infinite; }
+.sk-wash { width: 100%; height: 100%; transform: none; will-change: auto; background-size: 180% 180%; animation-name: ltWash; }
+.skill.tier-ex .sk-wash { height: 100%; background-size: 180% 100%; animation-name: ltWashX; }
+@keyframes ltWash { from { background-position: 0 0; } to { background-position: 100% 100%; } }
+@keyframes ltWashX { from { background-position: 0 0; } to { background-position: 100% 0; } }
+
+/* ---------- the class emblem's gleam ---------- */
+.emb-glint { width: 100%; transform: none; background-size: 300% 100%; background-position: 100% 0; }
+.page-emblem.on .emb-glint { animation: ltGlint 9s ease-in-out infinite; }
+@keyframes ltGlint { 0%, 60% { background-position: 100% 0; } 90%, 100% { background-position: 0 0; } }
+
+/* ---------- and the smaller sheets that were always there ---------- */
+/* the light crossing the Bond page: a band of the page's own size whose background crosses it, instead of a tall slanted
+   sheet (the slant of the old skew is in the gradient's angle) */
+.bd10 .bd-glint, .bd15 .bd-glint { top: 0; bottom: 0; left: 0; width: auto; right: 0; transform: none;
+  background: linear-gradient(114deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, 0) 100%) no-repeat;
+  background-size: 38% 100%; background-position: -80% 0; animation: ltGlintBd 10s cubic-bezier(.45, .05, .35, 1) infinite; animation-delay: var(--bd-t, 0s); }
+@keyframes ltGlintBd { 0%, 70% { background-position: -80% 0; } 100% { background-position: 233% 0; } }
+/* the emblem's outline is never shown (opacity 0), so it doesn't need to move */
+.page-emblem .emb-line { animation: none !important; }
+/* the halo's flash only plays on a click (70-favourite.js animates it then), so it isn't kept on a layer of its own */
+.fv-flash { will-change: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bdb-band, .bd-glint, .fv-ring > b, .gr-ring > b, .hm-rb > b, .sk-ring > b, .sk-wash, .emb-glint, .scene.gr102 .gr-sweep > b { animation: none !important; }
+  .fv-ring > b { --lt-a: .6turn; transform: none; }
+}

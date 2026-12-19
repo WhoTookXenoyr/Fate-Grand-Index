@@ -57,6 +57,8 @@ function bdMeasure(d) {
   if (!d) return;
   const cs = getComputedStyle(d), st = d.style;
   st.setProperty("--bd-vh", d.clientHeight + "px");
+  // (0.77.2) and as wide: the rainbow repeats every page width (58-light-layers.css)
+  st.setProperty("--bd-w", d.clientWidth + "px");
   st.setProperty("--bd-pt", cs.paddingTop); st.setProperty("--bd-pl", cs.paddingLeft); st.setProperty("--bd-pr", cs.paddingRight);
   st.setProperty("--bd-gap", cs.rowGap && cs.rowGap !== "normal" ? cs.rowGap : "0px");
 }

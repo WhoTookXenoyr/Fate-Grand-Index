@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.77.1-beta";
+const APP_VER = "0.77.2-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,9 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.77.2-beta", d: "19 Dec 2026", t: "No more flicker on busy servant pages", i: [
+    "A servant's page with several effects at once (Bond 10, your favourite's halo, a Lv 100 frame) could make the browser run out of graphics memory, and their page blinked to plain black for a moment now and then. The Bond rainbow, the halo's light, the grail frames, EX skill borders, the class emblem's gleam and the Bond background's light now take far less of it. They look the same; the Bond background's bands of light drift without tilting."
+  ]},
   {v: "0.77.1-beta", d: "19 Dec 2026", t: "Bond 10 pages stay rainbow", i: [
     "A servant's page at Bond 10 or 15 no longer flickers between its plain black (or white) and the Bond rainbow: the rainbow now always sits over the page's background and under everything on it."
   ]},

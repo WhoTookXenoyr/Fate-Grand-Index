@@ -236,6 +236,9 @@ function wsFromNa(no) {
 }
 
 /* ---------- a kit that came from anywhere (a share code, an old draft): only what the Workshop knows, in range ---------- */
+// (0.80.1) how many effects a skill or Noble Phantasm keeps, and how many passives: it was 10 and 8, and the ones after
+// that were dropped on saving without a word (Noyr's Patatje Met lost its demerits). "+ Add" stops at these.
+const WS_MAX_FX = 40, WS_MAX_PS = 24;
 function wsClean(k0) {
   const k = k0 && typeof k0 === "object" ? k0 : {}, str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]+/g, " ").slice(0, n || 80);
   const nn = (v, a, b, d) => { const x = num(v); return x == null ? d : clamp(x, a, b); };
@@ -255,7 +258,7 @@ function wsClean(k0) {
     return o;
   };
   const np = k.np && typeof k.np === "object" ? k.np : {};
-  const sk3 = (list) => [0, 1, 2].map((i) => { const s = (Array.isArray(list) ? list : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, 10).map((f) => fx(f, false)).filter(Boolean)}); });
+  const sk3 = (list) => [0, 1, 2].map((i) => { const s = (Array.isArray(list) ? list : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, false)).filter(Boolean)}); });
   const o = {v: 1, name: str(k.name, 80), cls: cls, r: r, attr: ATTRS.includes(k.attr) ? k.attr : b.attr,
     order: (Array.isArray(k.order) ? k.order : []).filter((v) => ORDERS.includes(v)), moral: (Array.isArray(k.moral) ? k.moral : []).filter((v) => MORALS.includes(v)),
     gender: GENDERS.includes(k.gender) ? k.gender : "Unknown", traits: Array.from(new Set((Array.isArray(k.traits) ? k.traits : []).map((t) => normTrait(str(t, 40))).filter(Boolean))).slice(0, 30),
@@ -267,9 +270,9 @@ function wsClean(k0) {
       tg: ["AoE", "Single Target", "Support"].includes(np.tg) ? np.tg : b.np.tg, hits: nn(np.hits, 1, 15, 1), mode: ["std", "up", "own"].includes(np.mode) ? np.mode : "std", up: !!np.up,
       dmg: Array.isArray(np.dmg) ? [0, 1, 2, 3, 4].map((i) => nn(np.dmg[i], 0, 1e5, 0)) : b.np.dmg,
       se: np.se && typeof np.se === "object" ? {vs: str(np.se.vs, 40), vals: Array.isArray(np.se.vals) ? [0, 1, 2, 3, 4].map((i) => nn(np.se.vals[i], 0, 1e4, SE_STD[i])) : SE_STD.slice()} : null,
-      fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, 10).map((f) => fx(f, true)).filter(Boolean)},
+      fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, true)).filter(Boolean)},
     sk: sk3(k.sk),
-    ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, 8).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 6), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
+    ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, WS_MAX_PS).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 20), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
     auto: Object.assign({stats: false, growth: false, deck: false, card: false, ps: false, attr: false}, k.auto && typeof k.auto === "object" ? Object.fromEntries(Object.entries(k.auto).map((e) => [e[0], !!e[1]])) : {})};
   // other skills at some stages: a stage or costume belongs to one set at most
   const taken = new Set(), sets = (Array.isArray(k.sets) ? k.sets : []).filter((x) => x && typeof x === "object").slice(0, WS_MAX_SETS).map((x) => ({name: str(x.name, 40).trim(),
@@ -309,9 +312,9 @@ function ksSkillFx(sk, lines, rows, card) {
   });
   // values with no line of their own; if that's too many effects, they go onto the hand-written lines in order
   const left = rows.filter((r, i) => !usedRow.has(i)), val = (f, r) => Object.assign(f, {l: r[0] || "Value", v1: r[1], v10: r[2], u: r[3]});
-  if (out.length + left.length > 10) { const bare = out.filter((f) => f.e === "own" && !String(f.l || "").trim()); while (left.length && bare.length) val(bare.shift(), left.shift()); }
+  if (out.length + left.length > WS_MAX_FX) { const bare = out.filter((f) => f.e === "own" && !String(f.l || "").trim()); while (left.length && bare.length) val(bare.shift(), left.shift()); }
   left.forEach((r) => out.push(val(Object.assign(wsFx("own"), {txt: ""}), r)));
-  return out.slice(0, 10);
+  return out.slice(0, WS_MAX_FX);
 }
 // one skill's name, rank, cooldown, lines and values against what the kit says: what differs
 function ksSkillDiff(f, w) {
@@ -1149,6 +1152,7 @@ ws.addEventListener("click", async (e) => {
     return;
   }
   if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; wsSks()[i] = wsFromPreset(p, k.np.card); wsSaveSoon(); wsRender(); return; }
+  if (a === "fx-add" && (b.dataset.w === "np" ? k.np : k.sk[num(b.dataset.si) || 0]).fx.length >= WS_MAX_FX) { toast("That's " + WS_MAX_FX + " effects, the most it can have."); return; }
   if (a === "fx-add" || a === "fx-change") { W.add = {w: b.dataset.w, si: num(b.dataset.si) || 0, i: a === "fx-change" ? num(b.dataset.i) : null, q: ""}; wsRender(); const q = ws.querySelector("[data-ws-palq]"); if (q) q.focus(); return; }
   if (a === "pal-close") { W.add = null; wsRender(); return; }
   if (a === "fx-pick") {
@@ -1166,6 +1170,7 @@ ws.addEventListener("click", async (e) => {
     if (a === "fx-del") list.splice(i, 1); else if (i > 0) { const t = list[i]; list[i] = list[i - 1]; list[i - 1] = t; }
     wsSaveSoon(); wsRender(); return;
   }
+  if ((a === "ps-add" || a === "ps-own") && k.ps.length >= WS_MAX_PS) { toast("That's " + WS_MAX_PS + " passives, the most a servant can have."); return; }
   if (a === "ps-add") { const p = psLib().find((x) => x.name === b.dataset.v); if (p) { k.ps.push({name: p.name, rank: b.dataset.r || "", e: p.e.slice(), ic: p.ic}); k.auto.ps = false; W.q = ""; wsSaveSoon(); wsRender(); } return; }
   if (a === "ps-del") { k.ps.splice(num(b.dataset.i), 1); k.auto.ps = false; wsSaveSoon(); wsRender(); return; }
   if (a === "ps-own") { const n = (document.getElementById("ws-psn") || {}).value || "", r = (document.getElementById("ws-psr") || {}).value || "", t = (document.getElementById("ws-pse") || {}).value || ""; if (!n.trim()) { toast("Give the passive a name."); return; } k.ps.push({name: n.trim().slice(0, 60), rank: r.trim().slice(0, 8), e: t.trim() ? [t.trim().slice(0, 200)] : [], ic: ""}); k.auto.ps = false; W.q = ""; wsSaveSoon(); wsRender(); return; }

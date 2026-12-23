@@ -34,16 +34,21 @@ const CARD_IC = {
   arts: {up: "Artsupstatus", down: "Artsdown", dmg: "Artsdamageup", boost: "Artsdmgboostup", resDown: "Artsresistdown", resUp: "Artsresistup"},
   quick: {up: "Quickupstatus", down: "Quickdown", dmg: "Quickdamageup", boost: "Quickdmgboostup", resDown: "DmgResistDown", resUp: "Quickresistup"},
 };
+const TAKES_OFF = /\b(?:remov|dispel|strip|nullif|negat)\w* (?:(?!debuff)[\w'’]+ ){0,4}(?:guts|evade|evasion|invinc\w*|taunt|target focus|(?:atk|attack|def|defen[cs]e|buster|arts|quick|crit\w*|np)(?: \w+){0,2} (?:up|buffs?))\b/;
 const ICON_RULES = [
   [/^deals? (?!(?:extra|additional|bonus|more|increased) (?:damage|dmg) (?:to|against|vs)\b)(?:[\w-]+ ){0,4}damage\b/, "NPIconMini"],
   [/(?:deals? )?(?:extra|additional|bonus|more|increased) (?:damage|dmg) (?:to|against|vs)\b/, "Specialpowerup"],
   [/\bon-?guts\b|guts (?:is |gets )?(?:activat|trigger)\w*/, "B:331"],
   [/blessing of kur/, "B:1008"],
   [/sacrific/, "Instapowerdown"],
-  [/delayed debuff/, "DelayedDebuff"],
+  [/delayed debuff|\bon-?np-?(?:activat\w*|use)\b[^,;.]{0,8}debuff/, "DelayedDebuff"],
+  [/\bon-?np-?(?:activat\w*|use)\b[^,;.]{0,8}buff/, "DelayedBuff"],
+  [/\bletharg/, "Sleep"],
   [/(?:attack|atk|mental) debuff res\w*/, (c) => IC_DOWN.test(c) ? "Resistancedown" : "Removalresistup"],
   [/remov\w* (?:all )?(?:poison|curse|burn|charm|stun)s?\b/, "Removedebuff"],
   [/np charge by \d levels?/, "NPOvercharge"],
+  // a buff taken off someone isn't that buff ("remove 1 Guts from all enemies")
+  [TAKES_OFF, "BuffRemoval"],
   [/debuffs?\b[^,;.]{0,12}(?:each|every|per) turn/, "Debuffregen"],
   [/skill (?:cool ?downs?|cd|charge time)|cool ?downs?|\bcd\b|skill reload/, "Skillreloading"],
   [/(?:np|noble phantasm) overcharge|overcharge/, "NPOvercharge"],

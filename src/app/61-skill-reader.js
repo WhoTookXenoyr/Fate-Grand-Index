@@ -24,15 +24,15 @@ const SR_UTIL = [[/\bnp\b[^.]*\b(?:gain|generation|refund)|\bnp gain/, "NP Gain"
 // (0.78.0) … and the ones to look for before anything else, because their words also name a buff that counts:
 // a third entry, true, is one that does raise damage but that these numbers leave out
 const SR_FIRST = [
-  [/\b(?:effects?|buffs?|debuffs?)\b[^.]*\bbelow\b/, "a heading for the lines below"], [/\benem[^.]*\b(?:charge|np gauge)\b/, "enemy charge"], [/sacrific/, "Sacrifice"], [/delayed (?:de)?buff/, "a delayed effect"], [/overcharge|np charge by \d levels?/, "Overcharge"],
+  [/\b(?:effects?|buffs?|debuffs?)\b[^.]*\bbelow\b/, "a heading for the lines below"], [/\benem[^.]*\b(?:charge|np gauge)\b/, "enemy charge"], [/sacrific/, "Sacrifice"], [/delayed (?:de)?buff|\bon-?np-?(?:activat|use)\w* (?:de)?buff/, "a delayed effect"], [/overcharge|np charge by \d levels?/, "Overcharge"],
   [/\b(?:np|noble phantasm)\b[^.]*\b(?:damage|dmg|strength)\b[^.]*\bboost\b/, "NP Strength boost (it multiplies NP Strength up)", true],
   [/extra (?:attack|card)s?\b/, "Extra Attack up", true],
   [/number of hits|hit count|double[^.]*\bhits\b/, "hit count"], [/change[^.]*\bcards?\b|(?:np|noble phantasm) (?:card )?type|type change/, "card type change"],
   [/\b(?:damage|dmg)\b[^.]*\b(?:taken|received)\b|damage cut|damage reduction|less damage|special def/, "Damage Cut"], [/(?:np|noble phantasm|crit\w*) (?:attack |damage |strength )*resist/, "damage resistance"],
   [/(?:ignor|pierc)\w*[^.]*\binvinc/, "Ignore Invincible"], [/(?:ignor|pierc)\w*[^.]*\bdef(?:en[cs]e)?\b/, "Ignore DEF (only matters against a DEF buff)"],
-  [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
+  [TAKES_OFF, "buffs taken off"], [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
   [/taunt|target focus|aggro|draws? [^.]*\battacks?\b/, "Target Focus"], [/cool ?downs?/, "cooldowns"]];
-const SR_STATUS = /\b(?:curse|burn|poison|stun|charm|sleep|terror|fear|confus|paraly|petrif|freez|pig|death|immobili|bleed|skill seal|np seal|seals?)/;
+const SR_STATUS = /\b(?:curse|burn|poison|stun|charm|sleep|letharg|terror|fear|confus|paraly|petrif|freez|pig|death|immobili|bleed|skill seal|np seal|seals?)/;
 const SR_STAT = /\b(?:atk|attack|def|defen[cs]e|buster|arts|quick|crit\w*|np|power)\b/;
 const SR_FOE_ANY = /^(?:(?:all|one|the|your|own|single|target|any|every|each|an?)\s+)*(?:enem\w*|foes?|targets?|yourself|self|allies|ally|party|them|everyone)$/i;
 const srCap = (c) => c.charAt(0).toUpperCase() + c.slice(1).toLowerCase();
@@ -136,6 +136,9 @@ function srRead(f, lv) {
     (x.cards || [""]).forEach((card) => out.push({k: x.k, card: card, v: v, v1: pair[0] * n, v10: pair[1] * n, label: x.cards ? card + (x.k === "res" ? " resistance down" : " up") : x.label, src: from, notes: notes.slice(), others: others, u: flat ? "" : "%"}));
   });
   cls.filter((x) => x.k === "util").forEach((x) => { if (!out.some((o) => o.k === "util" && o.label === x.label)) out.push({k: "util", label: x.label, nc: !!x.nc}); });
+  // a line that only introduces the next ones, or gives a state of your own making ("Option 2: Grants party [Zonnebloem] status")
+  if (!out.length && (/:\s*$/.test(src) || /\boptions?\b[^.]*\bbelow\b/i.test(src))) out.push({k: "util", label: "a heading for the lines below"});
+  if (!out.length && /\[[^\]]+\]\s*(?:status|state|field)\b/i.test(src) && /\b(?:add|grant|appl|give|gain|inflict|chang|turn|set)\w*/i.test(src)) out.push({k: "util", label: "a status of its own"});
   if (!out.length) out.push({k: "none", label: src});
   return out;
 }

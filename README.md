@@ -262,6 +262,10 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.80.1-beta: lost Workshop effects, removed buffs (23 Dec 2026)
+- **Noyr (23 Dec 2026)**: Patatje Met (Van Gogh) lost its demerits. `wsClean`, which every save and reopen goes through, cut a skill's effects at 10 (and passives at 8) without a word. Now `WS_MAX_FX` 40 and `WS_MAX_PS` 24, also in `ksSkillFx`, and adding past them says so.
+- `TAKES_OFF` (`11-skill-icons.js`): "remove 1 Guts from all enemies" is a buff taken off, for the line and skill icons, the reader and the battle simulator, which gave an enemy Invincible for NA's "Remove Invincible for one enemy".
+
 ## 0.80.0-beta: icons of your own (23 Dec 2026)
 - **Noyr (23 Dec 2026)**: asked for a Sunflower Battlefield icon for his Van Gogh, then for custom icons in general instead of one built into the page.
 - An icon of your own is a key like the others (`kit.sk[i].ic`, `lineIcons[line]`), but holds its picture: `U:data:image/webp;base64,…`, 80 px, at most `MY_IC_MAX` characters (`myIconFrom`, `11-skill-icons.js`). So it goes along with the servant in sync, friends' views, backups and share codes with nothing to look up. `isMyIcon` is the gate for all of those: only a small base64 WebP or PNG passes, everything else counts as an icon the page doesn't know.

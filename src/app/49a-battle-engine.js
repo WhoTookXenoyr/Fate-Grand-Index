@@ -117,7 +117,7 @@ const btVsIn = (line) => { const m = /\[([^\]]{1,40})\]/.exec(line); return m ? 
 // one line of an NA skill; `rows` are its value rows ([label, Lv 1, Lv 10, unit]), each used once
 function btReadLine(line, rows) {
   const r = BT_READ.find((x) => x[1].test(line)); if (!r) return null;
-  const k = r[0]; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(line)) return null;
+  const k = r[0]; if (TAKES_OFF.test(line.toLowerCase())) return null; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(line)) return null;
   const t = btTurns(line), def = FX_BY[k === "regen" ? "heal" : k] || {};
   let v = null;
   if (r[2]) { const i = rows.findIndex((x) => x && r[2].test(x[0])); if (i >= 0) { const x = rows[i]; rows[i] = null; v = skVals(num(x[1]) || 0, num(x[2]) || 0); } }
@@ -146,7 +146,7 @@ function btNpNA(np) {
   const dmgAt = (np.e || []).findIndex((x) => /deal .*damage/i.test(x) && !/damage plus/i.test(x));
   (np.e || []).map((l, i) => [l, "np", i]).concat((np.oc || []).map((l) => [l, "oc", 99])).flatMap(([l, from, i]) => /deal .*damage/i.test(l) && !/damage plus/i.test(l) ? [] : btClauses(l).map((c) => [c, from, i])).forEach(([l, from, i]) => {
     const r = BT_READ.find((x) => x[1].test(l)); if (!r) { lines.push(l); return; }
-    const k = r[0]; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(l)) return;
+    const k = r[0]; if (TAKES_OFF.test(l.toLowerCase())) return; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(l)) return;
     const t = btTurns(l);
     let vals = null, by = from;
     if (r[2]) { const j = rows.findIndex((x) => x && x[0] !== "used" && r[2].test(x[1])); if (j >= 0) { vals = rows[j][2]; by = rows[j][0]; rows[j] = ["used"]; } }

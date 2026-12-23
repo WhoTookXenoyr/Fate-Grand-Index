@@ -45,6 +45,13 @@ with sync_playwright() as p:
     got = {t: pg.evaluate("(t) => window.__fgiSkillIcon.line(t)", t) for t in li}
     check(f"their lines' icons too ({[(t, g, li[t]) for t, g in got.items() if g != li[t]]})", got == li)
 
+    rm = ["Chance to remove 1 Guts from all enemies per Curse stack", "Remove Invincible for one enemy"]
+    check("a buff taken off isn't that buff: icon, reading and battle", all(pg.evaluate("(t) => window.__fgiSkillIcon.line(t)", t) == "BuffRemoval" and pg.evaluate("(t) => window.__fgiSkillRead(t).map((x) => x.label)", t) == ["buffs taken off"] and pg.evaluate("(t) => window.__fgiBattle.read(t).length", t) == 0 for t in rm))
+    check("lines that introduce others aren't warned about", all(read(pg, t)[0][0] == U for t in ["Selects one of the options below:", "When field is [Sunflower Battlefield]:", "Option 2: Grants party [Zonnebloem] status (3 turns)"]) and read(pg, "Become very cool")[0][0] == "none")
+
+    dem = {"Grants party On-NP-Activate debuff (3 turns) [Demerit]": "DelayedDebuff", "By using Noble Phantasm, that ally gets inflicted Lethargy status": "Sleep", "Lethargy: 500% Chance to inflict Sleep status for 5 turns [Demerit]": "Sleep"}
+    check("Patatje Met's demerits are debuffs, not an NP effect", all(pg.evaluate("(t) => window.__fgiSkillIcon.line(t)", t) == k and [x[0] for x in read(pg, t)] == [U] for t, k in dem.items()))
+
     # ---------- the skill's icon ----------
     ok, n = pg.evaluate("window.__fgiSkillIcon.na()")
     check(f"NA's own skills: {ok} of {n} get the icon the game gives them (at least 93%)", n > 1000 and ok / n >= 0.93)
@@ -78,6 +85,9 @@ with sync_playwright() as p:
     typ(pg, '[data-wk="sk.0.fx.0.txt"]', "Buster up 30%"); check("and stays while the effects change", src(pg, ".ws-skic .ic").endswith("skill_00303.png"))
     pg.click('.ws-sktabs [data-i="1"]'); pg.wait_for_timeout(200); add_fx(pg, "heal")
     check("the next skill has its own", src(pg, ".ws-skic .ic").endswith("skill_00600.png"))
+    # 0.80.1: more than 10 effects, and more than 8 passives, are all kept
+    pg.click('.ws-sktabs [data-i="2"]'); pg.wait_for_timeout(200)
+    for i in range(13): add_fx(pg, "own"); pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [f'[data-wk="sk.2.fx.{i}.txt"]', f"Effect number {i + 1} [Demerit]"])
     # on their page
     pg.click(".ws-rail [data-i='7']"); pg.wait_for_timeout(300); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1500)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
@@ -86,6 +96,11 @@ with sync_playwright() as p:
     srcs = pg.evaluate("Array.from(document.querySelectorAll('#dossier .skill .sk-ic')).map((i) => i.getAttribute('src').slice(-9))")
     check(f"their page shows them: your pick, then the automatic one ({srcs})", srcs[:2] == ["00303.png", "00600.png"])
     pg.screenshot(path=f"{sp}/v078-page.png")
+    n = pg.evaluate("Array.from(document.querySelectorAll('#dossier .skill .effect .ln')).filter((l) => /Effect number/.test(l.textContent)).length")
+    check(f"all 13 effects of the third skill are on their page ({n})", n == 13)
+    pg.evaluate("document.querySelector('#dossier [data-action=\"ws-edit\"], #dossier [data-action^=\"ws-\"]').click()"); pg.wait_for_timeout(700)
+    pg.click(".ws-rail [data-i='5']"); pg.wait_for_timeout(300); pg.click('.ws-sktabs [data-i="2"]'); pg.wait_for_timeout(300)
+    check("and still there when the Workshop opens them again", pg.locator(".ws-fx").count() == 13 and pg.locator('[data-wk="sk.2.fx.12.txt"]').input_value() == "Effect number 13 [Demerit]")
     # back to automatic, on a phone
     ph = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True); q = ph.new_page(); q.add_init_script(INIT); q.on("pageerror", lambda e: errs.append(str(e)))
     q.route("https://fonts.**", lambda r: r.abort()); q.route("https://api.atlasacademy.io/**", lambda r: r.fulfill(status=404, body="{}")); q.route("https://static.atlasacademy.io/**", lambda r: r.fulfill(path=f"{sp}/ph_face.png", content_type="image/png"))

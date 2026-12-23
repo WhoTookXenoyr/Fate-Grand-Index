@@ -12494,16 +12494,21 @@ const CARD_IC = {
   arts: {up: "Artsupstatus", down: "Artsdown", dmg: "Artsdamageup", boost: "Artsdmgboostup", resDown: "Artsresistdown", resUp: "Artsresistup"},
   quick: {up: "Quickupstatus", down: "Quickdown", dmg: "Quickdamageup", boost: "Quickdmgboostup", resDown: "DmgResistDown", resUp: "Quickresistup"},
 };
+const TAKES_OFF = /\b(?:remov|dispel|strip|nullif|negat)\w* (?:(?!debuff)[\w'’]+ ){0,4}(?:guts|evade|evasion|invinc\w*|taunt|target focus|(?:atk|attack|def|defen[cs]e|buster|arts|quick|crit\w*|np)(?: \w+){0,2} (?:up|buffs?))\b/;
 const ICON_RULES = [
   [/^deals? (?!(?:extra|additional|bonus|more|increased) (?:damage|dmg) (?:to|against|vs)\b)(?:[\w-]+ ){0,4}damage\b/, "NPIconMini"],
   [/(?:deals? )?(?:extra|additional|bonus|more|increased) (?:damage|dmg) (?:to|against|vs)\b/, "Specialpowerup"],
   [/\bon-?guts\b|guts (?:is |gets )?(?:activat|trigger)\w*/, "B:331"],
   [/blessing of kur/, "B:1008"],
   [/sacrific/, "Instapowerdown"],
-  [/delayed debuff/, "DelayedDebuff"],
+  [/delayed debuff|\bon-?np-?(?:activat\w*|use)\b[^,;.]{0,8}debuff/, "DelayedDebuff"],
+  [/\bon-?np-?(?:activat\w*|use)\b[^,;.]{0,8}buff/, "DelayedBuff"],
+  [/\bletharg/, "Sleep"],
   [/(?:attack|atk|mental) debuff res\w*/, (c) => IC_DOWN.test(c) ? "Resistancedown" : "Removalresistup"],
   [/remov\w* (?:all )?(?:poison|curse|burn|charm|stun)s?\b/, "Removedebuff"],
   [/np charge by \d levels?/, "NPOvercharge"],
+  // a buff taken off someone isn't that buff ("remove 1 Guts from all enemies")
+  [TAKES_OFF, "BuffRemoval"],
   [/debuffs?\b[^,;.]{0,12}(?:each|every|per) turn/, "Debuffregen"],
   [/skill (?:cool ?downs?|cd|charge time)|cool ?downs?|\bcd\b|skill reload/, "Skillreloading"],
   [/(?:np|noble phantasm) overcharge|overcharge/, "NPOvercharge"],
@@ -14159,7 +14164,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.80.0-beta";
+const APP_VER = "0.80.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -14322,6 +14327,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.80.1-beta", d: "23 Dec 2026", t: "No more lost effects in the Workshop", i: [
+    "<b>Servant Workshop</b>: a skill or Noble Phantasm with more than 10 effects lost the ones after the tenth when you saved it, and a ninth passive went the same way. They now keep up to 40 effects and 24 passives, and the page tells you if you ever get there. Effects already lost have to be typed in again.",
+    "<b>Remove 1 Guts from all enemies</b> is read as taking a buff off, with that icon, instead of as Guts; the same goes for Evade, Invincible and the rest, in the battle simulator too. Lines that only introduce the next ones (<b>Selects one of the options below:</b>) no longer get a warning."
+  ]},
   {v: "0.80.0-beta", d: "23 Dec 2026", t: "Icons of your own", i: [
     "<b>Your own icons</b>: the icon picker takes your pictures now. Press a skill's icon in the Servant Workshop, or the icon beside an effect line, then <b>Add a picture</b>. It's picked right away and stays in your list for the next skill.",
     "An icon named after something (<b>Sunflower Battlefield</b>) is suggested first on every line that mentions it. <b>Edit</b> renames or removes them. They're in your backups, on your other devices, and go along when you share a servant."
@@ -21696,6 +21705,9 @@ function wsFromNa(no) {
 }
 
 /* ---------- a kit that came from anywhere (a share code, an old draft): only what the Workshop knows, in range ---------- */
+// (0.80.1) how many effects a skill or Noble Phantasm keeps, and how many passives: it was 10 and 8, and the ones after
+// that were dropped on saving without a word (Noyr's Patatje Met lost its demerits). "+ Add" stops at these.
+const WS_MAX_FX = 40, WS_MAX_PS = 24;
 function wsClean(k0) {
   const k = k0 && typeof k0 === "object" ? k0 : {}, str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]+/g, " ").slice(0, n || 80);
   const nn = (v, a, b, d) => { const x = num(v); return x == null ? d : clamp(x, a, b); };
@@ -21715,7 +21727,7 @@ function wsClean(k0) {
     return o;
   };
   const np = k.np && typeof k.np === "object" ? k.np : {};
-  const sk3 = (list) => [0, 1, 2].map((i) => { const s = (Array.isArray(list) ? list : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, 10).map((f) => fx(f, false)).filter(Boolean)}); });
+  const sk3 = (list) => [0, 1, 2].map((i) => { const s = (Array.isArray(list) ? list : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, false)).filter(Boolean)}); });
   const o = {v: 1, name: str(k.name, 80), cls: cls, r: r, attr: ATTRS.includes(k.attr) ? k.attr : b.attr,
     order: (Array.isArray(k.order) ? k.order : []).filter((v) => ORDERS.includes(v)), moral: (Array.isArray(k.moral) ? k.moral : []).filter((v) => MORALS.includes(v)),
     gender: GENDERS.includes(k.gender) ? k.gender : "Unknown", traits: Array.from(new Set((Array.isArray(k.traits) ? k.traits : []).map((t) => normTrait(str(t, 40))).filter(Boolean))).slice(0, 30),
@@ -21727,9 +21739,9 @@ function wsClean(k0) {
       tg: ["AoE", "Single Target", "Support"].includes(np.tg) ? np.tg : b.np.tg, hits: nn(np.hits, 1, 15, 1), mode: ["std", "up", "own"].includes(np.mode) ? np.mode : "std", up: !!np.up,
       dmg: Array.isArray(np.dmg) ? [0, 1, 2, 3, 4].map((i) => nn(np.dmg[i], 0, 1e5, 0)) : b.np.dmg,
       se: np.se && typeof np.se === "object" ? {vs: str(np.se.vs, 40), vals: Array.isArray(np.se.vals) ? [0, 1, 2, 3, 4].map((i) => nn(np.se.vals[i], 0, 1e4, SE_STD[i])) : SE_STD.slice()} : null,
-      fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, 10).map((f) => fx(f, true)).filter(Boolean)},
+      fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, true)).filter(Boolean)},
     sk: sk3(k.sk),
-    ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, 8).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 6), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
+    ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, WS_MAX_PS).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 20), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
     auto: Object.assign({stats: false, growth: false, deck: false, card: false, ps: false, attr: false}, k.auto && typeof k.auto === "object" ? Object.fromEntries(Object.entries(k.auto).map((e) => [e[0], !!e[1]])) : {})};
   // other skills at some stages: a stage or costume belongs to one set at most
   const taken = new Set(), sets = (Array.isArray(k.sets) ? k.sets : []).filter((x) => x && typeof x === "object").slice(0, WS_MAX_SETS).map((x) => ({name: str(x.name, 40).trim(),
@@ -21769,9 +21781,9 @@ function ksSkillFx(sk, lines, rows, card) {
   });
   // values with no line of their own; if that's too many effects, they go onto the hand-written lines in order
   const left = rows.filter((r, i) => !usedRow.has(i)), val = (f, r) => Object.assign(f, {l: r[0] || "Value", v1: r[1], v10: r[2], u: r[3]});
-  if (out.length + left.length > 10) { const bare = out.filter((f) => f.e === "own" && !String(f.l || "").trim()); while (left.length && bare.length) val(bare.shift(), left.shift()); }
+  if (out.length + left.length > WS_MAX_FX) { const bare = out.filter((f) => f.e === "own" && !String(f.l || "").trim()); while (left.length && bare.length) val(bare.shift(), left.shift()); }
   left.forEach((r) => out.push(val(Object.assign(wsFx("own"), {txt: ""}), r)));
-  return out.slice(0, 10);
+  return out.slice(0, WS_MAX_FX);
 }
 // one skill's name, rank, cooldown, lines and values against what the kit says: what differs
 function ksSkillDiff(f, w) {
@@ -22609,6 +22621,7 @@ ws.addEventListener("click", async (e) => {
     return;
   }
   if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; wsSks()[i] = wsFromPreset(p, k.np.card); wsSaveSoon(); wsRender(); return; }
+  if (a === "fx-add" && (b.dataset.w === "np" ? k.np : k.sk[num(b.dataset.si) || 0]).fx.length >= WS_MAX_FX) { toast("That's " + WS_MAX_FX + " effects, the most it can have."); return; }
   if (a === "fx-add" || a === "fx-change") { W.add = {w: b.dataset.w, si: num(b.dataset.si) || 0, i: a === "fx-change" ? num(b.dataset.i) : null, q: ""}; wsRender(); const q = ws.querySelector("[data-ws-palq]"); if (q) q.focus(); return; }
   if (a === "pal-close") { W.add = null; wsRender(); return; }
   if (a === "fx-pick") {
@@ -22626,6 +22639,7 @@ ws.addEventListener("click", async (e) => {
     if (a === "fx-del") list.splice(i, 1); else if (i > 0) { const t = list[i]; list[i] = list[i - 1]; list[i - 1] = t; }
     wsSaveSoon(); wsRender(); return;
   }
+  if ((a === "ps-add" || a === "ps-own") && k.ps.length >= WS_MAX_PS) { toast("That's " + WS_MAX_PS + " passives, the most a servant can have."); return; }
   if (a === "ps-add") { const p = psLib().find((x) => x.name === b.dataset.v); if (p) { k.ps.push({name: p.name, rank: b.dataset.r || "", e: p.e.slice(), ic: p.ic}); k.auto.ps = false; W.q = ""; wsSaveSoon(); wsRender(); } return; }
   if (a === "ps-del") { k.ps.splice(num(b.dataset.i), 1); k.auto.ps = false; wsSaveSoon(); wsRender(); return; }
   if (a === "ps-own") { const n = (document.getElementById("ws-psn") || {}).value || "", r = (document.getElementById("ws-psr") || {}).value || "", t = (document.getElementById("ws-pse") || {}).value || ""; if (!n.trim()) { toast("Give the passive a name."); return; } k.ps.push({name: n.trim().slice(0, 60), rank: r.trim().slice(0, 8), e: t.trim() ? [t.trim().slice(0, 200)] : [], ic: ""}); k.auto.ps = false; W.q = ""; wsSaveSoon(); wsRender(); return; }
@@ -23306,7 +23320,7 @@ const btVsIn = (line) => { const m = /\[([^\]]{1,40})\]/.exec(line); return m ? 
 // one line of an NA skill; `rows` are its value rows ([label, Lv 1, Lv 10, unit]), each used once
 function btReadLine(line, rows) {
   const r = BT_READ.find((x) => x[1].test(line)); if (!r) return null;
-  const k = r[0]; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(line)) return null;
+  const k = r[0]; if (TAKES_OFF.test(line.toLowerCase())) return null; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(line)) return null;
   const t = btTurns(line), def = FX_BY[k === "regen" ? "heal" : k] || {};
   let v = null;
   if (r[2]) { const i = rows.findIndex((x) => x && r[2].test(x[0])); if (i >= 0) { const x = rows[i]; rows[i] = null; v = skVals(num(x[1]) || 0, num(x[2]) || 0); } }
@@ -23335,7 +23349,7 @@ function btNpNA(np) {
   const dmgAt = (np.e || []).findIndex((x) => /deal .*damage/i.test(x) && !/damage plus/i.test(x));
   (np.e || []).map((l, i) => [l, "np", i]).concat((np.oc || []).map((l) => [l, "oc", 99])).flatMap(([l, from, i]) => /deal .*damage/i.test(l) && !/damage plus/i.test(l) ? [] : btClauses(l).map((c) => [c, from, i])).forEach(([l, from, i]) => {
     const r = BT_READ.find((x) => x[1].test(l)); if (!r) { lines.push(l); return; }
-    const k = r[0]; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(l)) return;
+    const k = r[0]; if (TAKES_OFF.test(l.toLowerCase())) return; if (BT_GIVE.has(k) && /\b(?:decrease|reduce|disable|lose|drain|block|seal)\b/i.test(l)) return;
     const t = btTurns(l);
     let vals = null, by = from;
     if (r[2]) { const j = rows.findIndex((x) => x && x[0] !== "used" && r[2].test(x[1])); if (j >= 0) { vals = rows[j][2]; by = rows[j][0]; rows[j] = ["used"]; } }
@@ -26861,15 +26875,15 @@ const SR_UTIL = [[/\bnp\b[^.]*\b(?:gain|generation|refund)|\bnp gain/, "NP Gain"
 // (0.78.0) … and the ones to look for before anything else, because their words also name a buff that counts:
 // a third entry, true, is one that does raise damage but that these numbers leave out
 const SR_FIRST = [
-  [/\b(?:effects?|buffs?|debuffs?)\b[^.]*\bbelow\b/, "a heading for the lines below"], [/\benem[^.]*\b(?:charge|np gauge)\b/, "enemy charge"], [/sacrific/, "Sacrifice"], [/delayed (?:de)?buff/, "a delayed effect"], [/overcharge|np charge by \d levels?/, "Overcharge"],
+  [/\b(?:effects?|buffs?|debuffs?)\b[^.]*\bbelow\b/, "a heading for the lines below"], [/\benem[^.]*\b(?:charge|np gauge)\b/, "enemy charge"], [/sacrific/, "Sacrifice"], [/delayed (?:de)?buff|\bon-?np-?(?:activat|use)\w* (?:de)?buff/, "a delayed effect"], [/overcharge|np charge by \d levels?/, "Overcharge"],
   [/\b(?:np|noble phantasm)\b[^.]*\b(?:damage|dmg|strength)\b[^.]*\bboost\b/, "NP Strength boost (it multiplies NP Strength up)", true],
   [/extra (?:attack|card)s?\b/, "Extra Attack up", true],
   [/number of hits|hit count|double[^.]*\bhits\b/, "hit count"], [/change[^.]*\bcards?\b|(?:np|noble phantasm) (?:card )?type|type change/, "card type change"],
   [/\b(?:damage|dmg)\b[^.]*\b(?:taken|received)\b|damage cut|damage reduction|less damage|special def/, "Damage Cut"], [/(?:np|noble phantasm|crit\w*) (?:attack |damage |strength )*resist/, "damage resistance"],
   [/(?:ignor|pierc)\w*[^.]*\binvinc/, "Ignore Invincible"], [/(?:ignor|pierc)\w*[^.]*\bdef(?:en[cs]e)?\b/, "Ignore DEF (only matters against a DEF buff)"],
-  [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
+  [TAKES_OFF, "buffs taken off"], [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
   [/taunt|target focus|aggro|draws? [^.]*\battacks?\b/, "Target Focus"], [/cool ?downs?/, "cooldowns"]];
-const SR_STATUS = /\b(?:curse|burn|poison|stun|charm|sleep|terror|fear|confus|paraly|petrif|freez|pig|death|immobili|bleed|skill seal|np seal|seals?)/;
+const SR_STATUS = /\b(?:curse|burn|poison|stun|charm|sleep|letharg|terror|fear|confus|paraly|petrif|freez|pig|death|immobili|bleed|skill seal|np seal|seals?)/;
 const SR_STAT = /\b(?:atk|attack|def|defen[cs]e|buster|arts|quick|crit\w*|np|power)\b/;
 const SR_FOE_ANY = /^(?:(?:all|one|the|your|own|single|target|any|every|each|an?)\s+)*(?:enem\w*|foes?|targets?|yourself|self|allies|ally|party|them|everyone)$/i;
 const srCap = (c) => c.charAt(0).toUpperCase() + c.slice(1).toLowerCase();
@@ -26973,6 +26987,9 @@ function srRead(f, lv) {
     (x.cards || [""]).forEach((card) => out.push({k: x.k, card: card, v: v, v1: pair[0] * n, v10: pair[1] * n, label: x.cards ? card + (x.k === "res" ? " resistance down" : " up") : x.label, src: from, notes: notes.slice(), others: others, u: flat ? "" : "%"}));
   });
   cls.filter((x) => x.k === "util").forEach((x) => { if (!out.some((o) => o.k === "util" && o.label === x.label)) out.push({k: "util", label: x.label, nc: !!x.nc}); });
+  // a line that only introduces the next ones, or gives a state of your own making ("Option 2: Grants party [Zonnebloem] status")
+  if (!out.length && (/:\s*$/.test(src) || /\boptions?\b[^.]*\bbelow\b/i.test(src))) out.push({k: "util", label: "a heading for the lines below"});
+  if (!out.length && /\[[^\]]+\]\s*(?:status|state|field)\b/i.test(src) && /\b(?:add|grant|appl|give|gain|inflict|chang|turn|set)\w*/i.test(src)) out.push({k: "util", label: "a status of its own"});
   if (!out.length) out.push({k: "none", label: src});
   return out;
 }

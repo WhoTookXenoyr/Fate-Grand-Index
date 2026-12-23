@@ -256,10 +256,10 @@ function kitNpLines(np) {
   if (se) { oc.unshift("Extra damage against [" + String(se.vs).trim() + "] grows with Overcharge"); ocRows.unshift({label: "Special damage", vals: (Array.isArray(se.vals) && se.vals.length === 5 ? se.vals : SE_STD).map((v) => pctTxt(v))}); }
   return {effect: pre.concat(main, post), oc: oc, rows: rows, ocRows: ocRows};
 }
-function kitDerive(k) {
-  const card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", np = k.np || {};
-  const skillInfo = [0, 1, 2].map((i) => {
-    const sk = (k.sk || [])[i] || {}, fx = (sk.fx || []).filter((f) => FX_BY[f.e]);
+// three of the kit's skills, the way a servant keeps them (s.skillInfo, or a skill set's info)
+function kitSkillInfo(sks, card) {
+  return [0, 1, 2].map((i) => {
+    const sk = (sks || [])[i] || {}, fx = (sk.fx || []).filter((f) => FX_BY[f.e]);
     const scales = fx.filter((f) => FX_BY[f.e].v && Array.isArray(f.v) && num(f.v[0]) != null && num(f.v[1]) != null)
       .map((f) => ({label: fxLabel(f, card), v1: num(f.v[0]), v10: num(f.v[1]), unit: FX_BY[f.e].u === "damage" ? "damage" : FX_BY[f.e].u || null}));
     const own = fx.filter((f) => f.e === "own" && String(f.l || "").trim() && num(f.v1) != null && num(f.v10) != null).map((f) => ({label: String(f.l).trim(), v1: num(f.v1), v10: num(f.v10), unit: f.u || null}));
@@ -267,6 +267,12 @@ function kitDerive(k) {
     return {name: String(sk.name || "").trim() || null, rank: String(sk.rank || "").trim() || null, effect: fx.map((f) => fxLine(f, card)).filter(Boolean).join("\n") || null,
       cd: num(sk.cd), scales: sc, label: first.label || null, v1: first.v1 != null ? first.v1 : null, v10: first.v10 != null ? first.v10 : null, unit: first.unit || null};
   });
+}
+// 0.79.0: a kit can have other skills at some ascension stages or costumes, like U-Olga Marie (k.sets: [{name, slots, sk}];
+// k.sk are the ones everywhere else, k.skBase their name). This is the kit as one of them sees it (0: the usual skills)
+const kitForm = (k, fi) => { const x = fi && k && Array.isArray(k.sets) ? k.sets[fi - 1] : null; return x ? Object.assign({}, k, {sk: x.sk}) : k; };
+function kitDerive(k) {
+  const card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", np = k.np || {}, skillInfo = kitSkillInfo(k.sk, card);
   const passives = (k.ps || []).filter((p) => p && String(p.name || "").trim()).map((p) => ({name: String(p.name).trim() + (p.rank ? " " + p.rank : ""), effect: psLines(p).join("\n") || null}));
   const L = kitNpLines(np), npName = String(np.name || "").trim();
   const o = {
@@ -274,6 +280,7 @@ function kitDerive(k) {
     lawOrder: (k.order || []).filter((v) => ORDERS.includes(v)), moral: (k.moral || []).filter((v) => MORALS.includes(v)),
     traits: Array.from(new Set((k.gender && k.gender !== "Unknown" ? [k.gender] : []).concat((k.traits || []).map(normTrait).filter(Boolean)))), traitsSet: true,
     deck: String(k.deck || "QAABB").split("").map((c) => CARD_OF[c] || ""), skillInfo: skillInfo, passives: passives,
+    skillSets: (k.sets || []).map((x) => ({name: String(x.name || "").trim(), slots: (x.slots || []).slice(), info: kitSkillInfo(x.sk, card)})), skillBaseName: String(k.skBase || "").trim() || null,
     npName: npName || null, npCard: card, npTarget: np.tg || "AoE",
     growth: {type: GROWTH_BY[k.growth] ? k.growth : "linear", hp: (k.hp || []).slice(0, 2).map(num), atk: (k.atk || []).slice(0, 2).map(num)}
   };
@@ -285,9 +292,10 @@ function kitDerive(k) {
 const KIT_CACHE = new WeakMap();
 function customKit(s) {
   if (!s || !s.custom || !s.kit || typeof s.kit !== "object") return null;
-  const hit = KIT_CACHE.get(s.kit); if (hit && hit.s === s) return hit.a;
+  // with skills of their own at some stages, the ones of the stage they're shown at count
+  const fi = skSetIdx(s), hit = KIT_CACHE.get(s.kit); if (hit && hit.s === s && hit.fi === fi) return hit.a;
   // (with anything changed on their page since the Workshop last saved them)
-  const k = kitNow(s) || s.kit, card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", pm = [0, 0, 0, 0, 0];
+  const k0 = kitNow(s) || s.kit, k = kitForm(k0, fi), infos = skInfos(s, fi), card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", pm = [0, 0, 0, 0, 0];
   (k.ps || []).forEach((p) => { const v = psValue(p); if (v) pm[v.slot] += v.v; });
   const t = (s.traits || []).slice(), g = t.includes("Female") ? "Female" : t.includes("Male") ? "Male" : "Unknown";
   const a = {n: s.name, c: s.cls, r: num(s.rarity) || 5, a: s.attr || "", g: g, o: (s.lawOrder || []).slice(), m: (s.moral || []).slice(), t: t, pm: pm, custom: true,
@@ -310,9 +318,10 @@ function customKit(s) {
         return row;
         })()];
       }).filter(Boolean);
-      return {n: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), ic: customSkillIcon({kit: k, skillInfo: s.skillInfo}, i), b: b};
+      return {n: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), ic: customSkillIcon({kit: k0}, i, infos[i] || {}, fi), b: b};
     })};
-  KIT_CACHE.set(s.kit, {s: s, a: a});
+  if (skSets(s).length) a.form = skSetName(s, fi);
+  KIT_CACHE.set(s.kit, {s: s, fi: fi, a: a});
   return a;
 }
 // what a "special attack against …" works against, in the calculator's words: a class, an attribute, else a trait it can't check

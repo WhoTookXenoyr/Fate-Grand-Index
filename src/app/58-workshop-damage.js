@@ -51,7 +51,7 @@ function wsdRows(k, si, lv, npLv) {
   return {B: B, A: A, rows: rows};
 }
 function wsSkDmgHTML() {
-  const k = W.k, si = W.sk, lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
+  const k = kitForm(W.k, W.fm), si = W.sk, lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
   const R = wsdRows(k, si, lv, npLv), changed = R.rows.filter((r) => r.cells.some((c) => c && c.b !== c.a));
   const left = R.B.left.length ? `<p class="ws-dmg-left">${R.B.left.map(esc).join(" · ")}</p>` : "";
   if (!k.sk[si].fx.length) return `<p class="muted">Add an effect and its damage shows here.</p>`;
@@ -70,4 +70,4 @@ wsSkillsHTML = function () {
   return wsSkillsHTML58.apply(this, arguments) + `<div class="ws-field ws-dmg"><p class="ws-lab">What it adds to damage</p><div data-live="skdmg">${wsSkDmgHTML()}</div></div>`;
 };
 // for the tests: the numbers behind the table
-window.__fgiSkillDmg = (si) => { const lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), R = wsdRows(W.k, si, lv, clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5)); return {atk: R.A.atk, cls: R.A.cls, eff: R.A.eff, base: R.A.card, dp: R.A.dp, buffs: R.B, rows: R.rows, np: W.k.np, lv: lv}; };
+window.__fgiSkillDmg = (si) => { const lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), R = wsdRows(kitForm(W.k, W.fm), si, lv, clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5)); return {atk: R.A.atk, cls: R.A.cls, eff: R.A.eff, base: R.A.card, dp: R.A.dp, buffs: R.B, rows: R.rows, np: W.k.np, lv: lv}; };

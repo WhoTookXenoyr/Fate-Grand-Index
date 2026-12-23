@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.78.0-beta";
+const APP_VER = "0.79.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.79.0-beta", d: "23 Dec 2026", t: "Skills that change with ascension", i: [
+    "<b>Servant Workshop</b>: a servant can have other skills at some ascensions, like U-Olga Marie. On the Skills step, press <b>Other skills at some ascensions</b>: a second set starts as a copy of the first, at Stages 3 and 4. Change what differs, pick the stages or costumes it's for, and add more sets if you like.",
+    "Their page shows the skills of the stage you pick, and the damage calculator and Battle use those too. Share codes carry every set. Skill sets you'd already made on a custom servant's page open in the Workshop as well."
+  ]},
   {v: "0.78.0-beta", d: "23 Dec 2026", t: "Skill icons in the Workshop", i: [
     "<b>Servant Workshop</b>: every skill has an icon, picked from its effects as you type them, the way the game does it (a skill gets the icon of its first effect, and two or three cards at once have one of their own). Press the icon to choose another; <b>Automatic</b> goes back. Servants you've already made have them on their page too.",
     "Effects you write yourself are no longer taken for another one. <b>Sacrifice all allies whose NP type is a Quick card</b> isn't Quick up, <b>NP Damage Up Boost</b> isn't NP Strength up, Curse on yourself isn't a special attack, and a condition (<b>when HP is below 50%</b>, <b>per Curse stack</b>) is no longer read as the effect or its number. The damage numbers under a skill follow.",

@@ -4064,6 +4064,18 @@ html.ws-on #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 .ws-sktabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); border-color: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
 .ws-fxn { position: absolute; top: 8px; right: 10px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--sunken); font: 600 11px/20px var(--f-data); font-style: normal; text-align: center; }
 .ws-skhead .ws-field { margin: 0; }
+/* (0.79.0) other skills at some ascension stages */
+.ws-forms { margin: 0 0 16px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--panel) 60%, transparent); }
+.ws-forms.none { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 0; border: 0; background: none; font-size: 13.5px; }
+.ws-forms .ws-seg { max-width: 100%; }
+.ws-forms .ws-seg button { max-width: 100%; }
+.ws-forms .ws-seg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-fm-set { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-top: 12px; }
+.ws-fm-set .ws-mini.wide { flex: 0 1 280px; }
+.ws-fm-set .ws-note { margin: 0; flex: 1 1 220px; align-self: center; }
+.ws-fm-slots { flex: 1 1 100%; }
+.ws-fm-slots .ws-note { margin-top: 8px; }
+.ws-cform { margin: 10px 0 0; font: 500 11.5px var(--f-data); color: var(--muted); }
 /* (0.78.0) a skill's icon */
 .ws-grid3.ws-skhead { grid-template-columns: 92px minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1.2fr); }
 .ws-skicf small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.25; color: var(--muted); }
@@ -8977,7 +8989,14 @@ function npSectionHTML(s) {
 
 /* ---------- skill sets: other skills for a costume, a stage or an NP form ---------- */
 function skSets(s) { return s && Array.isArray(s.skillSets) ? s.skillSets.filter((x) => x && typeof x === "object") : []; }
-function skSetName(s, k) { if (!k) return s.skillBaseName || "Default"; const x = skSets(s)[k - 1]; return (x && x.name) || "Set " + (k + 1); }
+function skSetName(s, k) { if (!k) return s.skillBaseName || "Default"; const x = skSets(s)[k - 1]; return (x && x.name) || (x && slotWords(s, x.slots)) || "Set " + (k + 1); }
+// (0.79.0) "Stage 3", "Stages 3–4", "Stages 1 and 3, Costume": the stages first, then the costumes by name
+function slotWords(s, slots) {
+  const all = Array.isArray(slots) ? slots : [], st = SLOTS.map((x) => x.k).filter((k) => all.includes(k)).map(Number), cos = all.filter((k) => /^c\d*$/.test(k)).sort((a, b) => (Number(a.slice(1)) || 1) - (Number(b.slice(1)) || 1));
+  const run = st.length > 1 && st[st.length - 1] - st[0] === st.length - 1;
+  const t = !st.length ? "" : st.length === 1 ? "Stage " + st[0] : "Stages " + (run ? st[0] + "\u2013" + st[st.length - 1] : st.slice(0, -1).join(", ") + " and " + st[st.length - 1]);
+  return [t].concat(cos.map((k) => { const f = slotsOf(s).find((x) => x.k === k); return f ? f.t : "Costume " + (k.slice(1) || 1); })).filter(Boolean).join(", ");
+}
 // Which set shows: the tab you picked, else the set linked to the stage or costume on screen, else Default.
 function skSetIdx(s) {
   const sets = skSets(s); if (!sets.length) return 0;
@@ -10534,7 +10553,7 @@ function skillHTML(s, i, infos, set) {
   const canTable = rows.some((r) => num(r.v1) != null && num(r.v10) != null) || num(info.cd) != null;
   const party = celebrating(s, i);
   // (0.78.0) a servant you made has an icon on each skill, like NA's in Past Chaldea
-  const ic = s.custom ? customSkillIcon(set ? {} : s, i, info) : "";
+  const ic = s.custom ? customSkillIcon(s, i, info, set) : "";
   return `<article class="skill${tier ? " tier-" + tier : ""}${lv === 10 ? " sk-max" : ""}${party ? " sk-celebrate" : ""}" style="--sk-p:${typeof lv === "number" ? lv / 10 : 0}">
     ${tier === "ex" ? `<i class="sk-ring" aria-hidden="true"><b></b></i>` : ""}${lv === 10 ? skMotes : ""}${party ? skBurstHTML() : ""}
     <header${ic ? ` class="has-ic"` : ""}>${ic ? icHTML(ic, "sk-ic") : ""}<span class="slot">Skill ${i + 1}</span><h4>${rankNameHTML(nr)}</h4>${lv === 10 ? `<span class="lvl lv-max"><i class="lv-rays" aria-hidden="true"></i>Lv 10</span>` : `<span class="lvl">${typeof lv === "number" ? "Lv " + lv : "Locked"}</span>`}</header>
@@ -12621,8 +12640,9 @@ const SK_IC_SAYS = {"K:00301": "Special attack up", "K:00308": "Buster star gath
   "K:00328": "ATK and DEF up", "K:00401": "Debuff resist up", "K:00512": "Seal / remove buffs", "K:00513": "Charge down", "K:00600": "Restore HP", "K:00601": "NP charge", "K:00603": "Gain stars", "K:00604": "Star drop up", "K:00605": "Stars every turn"};
 const skIconLabel = (k) => SK_IC_SAYS[k] || ICON_LABEL(k);
 // the icon of a skill of a servant you made: the one picked in the Workshop, else from what the skill does
-function customSkillIcon(s, i, info) {
-  const mine = s && s.kit && s.kit.sk && s.kit.sk[i] && s.kit.sk[i].ic;
+// (set: which of their skill sets, 0 for the usual one)
+function customSkillIcon(s, i, info, set) {
+  const k = s && s.kit, sk = set ? k && k.sets && k.sets[set - 1] && k.sets[set - 1].sk : k && k.sk, mine = sk && sk[i] && sk[i].ic;
   if (mine && iconKnown(mine)) return mine;
   const f = info || (s && s.skillInfo || [])[i] || {}, lines = effectLines(f.effect);
   return skillIconOf(lines.length ? lines : scalesOf(f).map((r) => r.label || ""), f.name);
@@ -14045,7 +14065,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.78.0-beta";
+const APP_VER = "0.79.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -14208,6 +14228,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.79.0-beta", d: "23 Dec 2026", t: "Skills that change with ascension", i: [
+    "<b>Servant Workshop</b>: a servant can have other skills at some ascensions, like U-Olga Marie. On the Skills step, press <b>Other skills at some ascensions</b>: a second set starts as a copy of the first, at Stages 3 and 4. Change what differs, pick the stages or costumes it's for, and add more sets if you like.",
+    "Their page shows the skills of the stage you pick, and the damage calculator and Battle use those too. Share codes carry every set. Skill sets you'd already made on a custom servant's page open in the Workshop as well."
+  ]},
   {v: "0.78.0-beta", d: "23 Dec 2026", t: "Skill icons in the Workshop", i: [
     "<b>Servant Workshop</b>: every skill has an icon, picked from its effects as you type them, the way the game does it (a skill gets the icon of its first effect, and two or three cards at once have one of their own). Press the icon to choose another; <b>Automatic</b> goes back. Servants you've already made have them on their page too.",
     "Effects you write yourself are no longer taken for another one. <b>Sacrifice all allies whose NP type is a Quick card</b> isn't Quick up, <b>NP Damage Up Boost</b> isn't NP Strength up, Curse on yourself isn't a special attack, and a condition (<b>when HP is below 50%</b>, <b>per Curse stack</b>) is no longer read as the effect or its number. The damage numbers under a skill follow.",
@@ -17901,7 +17925,7 @@ function npcTeamHTML(s, np, I) {
       return `<label class="npc-sk${on ? "" : " off"}"><input type="checkbox" data-npc-sk="${esc(key)}"${on ? " checked" : ""}>${icHTML(k.ic, "npc-ic")}<span class="npc-skm"><b>${esc(k.n)}</b><span>${k.fx.map((b) => npcFxText(b, k.lv, np, me, I)).join("")}</span></span><i class="npc-lv">Lv ${k.lv}</i></label>`; }).join("")}</div>`;
   };
   const face = (a) => a && a.f ? `<img class="npc-face" src="${esc(aimg(a.f))}" alt="" loading="lazy">` : "";
-  return `<div class="npc-who"><div class="npc-wh">${face(me)}<b>${nmHTML(s)}</b><small>own skills</small></div>
+  return `<div class="npc-who"><div class="npc-wh">${face(me)}<b>${nmHTML(s)}</b><small>own skills${me && me.form ? " · " + esc(me.form) : ""}</small></div>
       ${me ? list("me:" + s.id, me, skLevels(s), true, s.name) : `<p class="npc-none">Fill in ${esc(s.name)} from ${RGN} to use its skills here.</p>`}</div>
     ${[0, 1].map((i) => { const src = npcSrc(sup[i]);
       return `<div class="npc-who sup"><div class="npc-wh">${src ? face(src.a) : ""}${npcSupSel(i, src ? src.key : "")}</div>${src ? (src.a ? list(src.key, src.a, src.lv, false, src.n) : `<p class="npc-none">${esc(src.n)} isn't in ${RGN}'s data here.</p>`) : ""}</div>`; }).join("")}`;
@@ -21087,10 +21111,10 @@ function kitNpLines(np) {
   if (se) { oc.unshift("Extra damage against [" + String(se.vs).trim() + "] grows with Overcharge"); ocRows.unshift({label: "Special damage", vals: (Array.isArray(se.vals) && se.vals.length === 5 ? se.vals : SE_STD).map((v) => pctTxt(v))}); }
   return {effect: pre.concat(main, post), oc: oc, rows: rows, ocRows: ocRows};
 }
-function kitDerive(k) {
-  const card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", np = k.np || {};
-  const skillInfo = [0, 1, 2].map((i) => {
-    const sk = (k.sk || [])[i] || {}, fx = (sk.fx || []).filter((f) => FX_BY[f.e]);
+// three of the kit's skills, the way a servant keeps them (s.skillInfo, or a skill set's info)
+function kitSkillInfo(sks, card) {
+  return [0, 1, 2].map((i) => {
+    const sk = (sks || [])[i] || {}, fx = (sk.fx || []).filter((f) => FX_BY[f.e]);
     const scales = fx.filter((f) => FX_BY[f.e].v && Array.isArray(f.v) && num(f.v[0]) != null && num(f.v[1]) != null)
       .map((f) => ({label: fxLabel(f, card), v1: num(f.v[0]), v10: num(f.v[1]), unit: FX_BY[f.e].u === "damage" ? "damage" : FX_BY[f.e].u || null}));
     const own = fx.filter((f) => f.e === "own" && String(f.l || "").trim() && num(f.v1) != null && num(f.v10) != null).map((f) => ({label: String(f.l).trim(), v1: num(f.v1), v10: num(f.v10), unit: f.u || null}));
@@ -21098,6 +21122,12 @@ function kitDerive(k) {
     return {name: String(sk.name || "").trim() || null, rank: String(sk.rank || "").trim() || null, effect: fx.map((f) => fxLine(f, card)).filter(Boolean).join("\n") || null,
       cd: num(sk.cd), scales: sc, label: first.label || null, v1: first.v1 != null ? first.v1 : null, v10: first.v10 != null ? first.v10 : null, unit: first.unit || null};
   });
+}
+// 0.79.0: a kit can have other skills at some ascension stages or costumes, like U-Olga Marie (k.sets: [{name, slots, sk}];
+// k.sk are the ones everywhere else, k.skBase their name). This is the kit as one of them sees it (0: the usual skills)
+const kitForm = (k, fi) => { const x = fi && k && Array.isArray(k.sets) ? k.sets[fi - 1] : null; return x ? Object.assign({}, k, {sk: x.sk}) : k; };
+function kitDerive(k) {
+  const card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", np = k.np || {}, skillInfo = kitSkillInfo(k.sk, card);
   const passives = (k.ps || []).filter((p) => p && String(p.name || "").trim()).map((p) => ({name: String(p.name).trim() + (p.rank ? " " + p.rank : ""), effect: psLines(p).join("\n") || null}));
   const L = kitNpLines(np), npName = String(np.name || "").trim();
   const o = {
@@ -21105,6 +21135,7 @@ function kitDerive(k) {
     lawOrder: (k.order || []).filter((v) => ORDERS.includes(v)), moral: (k.moral || []).filter((v) => MORALS.includes(v)),
     traits: Array.from(new Set((k.gender && k.gender !== "Unknown" ? [k.gender] : []).concat((k.traits || []).map(normTrait).filter(Boolean)))), traitsSet: true,
     deck: String(k.deck || "QAABB").split("").map((c) => CARD_OF[c] || ""), skillInfo: skillInfo, passives: passives,
+    skillSets: (k.sets || []).map((x) => ({name: String(x.name || "").trim(), slots: (x.slots || []).slice(), info: kitSkillInfo(x.sk, card)})), skillBaseName: String(k.skBase || "").trim() || null,
     npName: npName || null, npCard: card, npTarget: np.tg || "AoE",
     growth: {type: GROWTH_BY[k.growth] ? k.growth : "linear", hp: (k.hp || []).slice(0, 2).map(num), atk: (k.atk || []).slice(0, 2).map(num)}
   };
@@ -21116,9 +21147,10 @@ function kitDerive(k) {
 const KIT_CACHE = new WeakMap();
 function customKit(s) {
   if (!s || !s.custom || !s.kit || typeof s.kit !== "object") return null;
-  const hit = KIT_CACHE.get(s.kit); if (hit && hit.s === s) return hit.a;
+  // with skills of their own at some stages, the ones of the stage they're shown at count
+  const fi = skSetIdx(s), hit = KIT_CACHE.get(s.kit); if (hit && hit.s === s && hit.fi === fi) return hit.a;
   // (with anything changed on their page since the Workshop last saved them)
-  const k = kitNow(s) || s.kit, card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", pm = [0, 0, 0, 0, 0];
+  const k0 = kitNow(s) || s.kit, k = kitForm(k0, fi), infos = skInfos(s, fi), card = CARDS.includes(k.np && k.np.card) ? k.np.card : "Buster", pm = [0, 0, 0, 0, 0];
   (k.ps || []).forEach((p) => { const v = psValue(p); if (v) pm[v.slot] += v.v; });
   const t = (s.traits || []).slice(), g = t.includes("Female") ? "Female" : t.includes("Male") ? "Male" : "Unknown";
   const a = {n: s.name, c: s.cls, r: num(s.rarity) || 5, a: s.attr || "", g: g, o: (s.lawOrder || []).slice(), m: (s.moral || []).slice(), t: t, pm: pm, custom: true,
@@ -21141,9 +21173,10 @@ function customKit(s) {
         return row;
         })()];
       }).filter(Boolean);
-      return {n: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), ic: customSkillIcon({kit: k, skillInfo: s.skillInfo}, i), b: b};
+      return {n: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), ic: customSkillIcon({kit: k0}, i, infos[i] || {}, fi), b: b};
     })};
-  KIT_CACHE.set(s.kit, {s: s, a: a});
+  if (skSets(s).length) a.form = skSetName(s, fi);
+  KIT_CACHE.set(s.kit, {s: s, fi: fi, a: a});
   return a;
 }
 // what a "special attack against …" works against, in the calculator's words: a class, an attribute, else a trait it can't check
@@ -21341,7 +21374,7 @@ const WS_STEPS = [
   {k: "start", t: "Start"}, {k: "who", t: "Who they are"}, {k: "stats", t: "Stats & growth"}, {k: "cards", t: "Cards"},
   {k: "np", t: "Noble Phantasm"}, {k: "skills", t: "Skills"}, {k: "ps", t: "Passives"}, {k: "go", t: "Summon"}
 ];
-const W = {open: false, step: 0, k: null, id: null, copy: null, art: null, artNew: [], mode: "", q: "", code: "", sk: 0, add: null, pvLv: null, pvOpen: false, back: null, savedAt: 0, err: "", seen: []};
+const W = {open: false, step: 0, k: null, id: null, copy: null, art: null, artNew: [], mode: "", q: "", code: "", sk: 0, fm: 0, add: null, pvLv: null, pvOpen: false, back: null, savedAt: 0, err: "", seen: []};
 const NP_RANKS = ["EX", "A++", "A+", "A", "B+", "B", "C+", "C", "D", "E"];
 const NP_TYPES = ["Anti-Unit", "Anti-Army", "Anti-Fortress", "Anti-World", "Anti-Country", "Anti-Planet", "Anti-Personnel", "Anti-Team", "Anti-Evil", "Anti-Divine", "Anti-King", "Anti-Dragon", "Barrier", "Fortress"];
 const SK_RANKS = ["EX", "A++", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D", "E"];
@@ -21373,6 +21406,22 @@ const WS_NP_B = ["the Endless Sky", "Burning Roses", "a Thousand Suns", "the Dro
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const wsClone = (o) => JSON.parse(JSON.stringify(o));
 const five = (a, b) => [0, .25, .5, .75, 1].map((f) => Math.round((a + (b - a) * f) * 10) / 10);
+
+/* ---------- the skills being edited: the usual ones, or those of some ascension stages (0.79.0) ---------- */
+const WS_MAX_SETS = 8;
+const wsSets = (k) => (k && Array.isArray(k.sets) ? k.sets : []);
+const wsSks = () => kitForm(W.k, W.fm).sk;
+const wsSkP = () => (W.fm ? "sets." + (W.fm - 1) + ".sk" : "sk");
+const wsSv = () => (W.id && S.servants.find((x) => x.id === W.id)) || {};
+// the stages and costumes a set of skills is for (the usual ones: whatever no other set has)
+function wsFmSlots(fi) {
+  const sets = wsSets(W.k); if (fi) return ((sets[fi - 1] || {}).slots || []).slice();
+  const got = [].concat(...sets.map((x) => x.slots || [])); return SLOTS.map((x) => x.k).filter((k) => !got.includes(k));
+}
+function wsFmName(fi) {
+  const x = fi ? wsSets(W.k)[fi - 1] || {} : {name: W.k.skBase};
+  return String(x.name || "").trim() || slotWords(wsSv(), wsFmSlots(fi)) || (fi ? "No stage yet" : "Usual skills");
+}
 
 /* ---------- a kit ---------- */
 function wsSkill() { return {name: "", rank: "", cd: 7, fx: []}; }
@@ -21568,6 +21617,7 @@ function wsClean(k0) {
     return o;
   };
   const np = k.np && typeof k.np === "object" ? k.np : {};
+  const sk3 = (list) => [0, 1, 2].map((i) => { const s = (Array.isArray(list) ? list : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, 10).map((f) => fx(f, false)).filter(Boolean)}); });
   const o = {v: 1, name: str(k.name, 80), cls: cls, r: r, attr: ATTRS.includes(k.attr) ? k.attr : b.attr,
     order: (Array.isArray(k.order) ? k.order : []).filter((v) => ORDERS.includes(v)), moral: (Array.isArray(k.moral) ? k.moral : []).filter((v) => MORALS.includes(v)),
     gender: GENDERS.includes(k.gender) ? k.gender : "Unknown", traits: Array.from(new Set((Array.isArray(k.traits) ? k.traits : []).map((t) => normTrait(str(t, 40))).filter(Boolean))).slice(0, 30),
@@ -21580,9 +21630,14 @@ function wsClean(k0) {
       dmg: Array.isArray(np.dmg) ? [0, 1, 2, 3, 4].map((i) => nn(np.dmg[i], 0, 1e5, 0)) : b.np.dmg,
       se: np.se && typeof np.se === "object" ? {vs: str(np.se.vs, 40), vals: Array.isArray(np.se.vals) ? [0, 1, 2, 3, 4].map((i) => nn(np.se.vals[i], 0, 1e4, SE_STD[i])) : SE_STD.slice()} : null,
       fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, 10).map((f) => fx(f, true)).filter(Boolean)},
-    sk: [0, 1, 2].map((i) => { const s = (Array.isArray(k.sk) ? k.sk : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, 10).map((f) => fx(f, false)).filter(Boolean)}); }),
+    sk: sk3(k.sk),
     ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, 8).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 6), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
     auto: Object.assign({stats: false, growth: false, deck: false, card: false, ps: false, attr: false}, k.auto && typeof k.auto === "object" ? Object.fromEntries(Object.entries(k.auto).map((e) => [e[0], !!e[1]])) : {})};
+  // other skills at some stages: a stage or costume belongs to one set at most
+  const taken = new Set(), sets = (Array.isArray(k.sets) ? k.sets : []).filter((x) => x && typeof x === "object").slice(0, WS_MAX_SETS).map((x) => ({name: str(x.name, 40).trim(),
+    slots: (Array.isArray(x.slots) ? x.slots : []).filter((q) => typeof q === "string" && /^(?:[1-4]|c[2-8]?)$/.test(q) && !taken.has(q) && taken.add(q)), sk: sk3(x.sk)}));
+  if (sets.length) o.sets = sets;
+  if (str(k.skBase, 40).trim()) o.skBase = str(k.skBase, 40).trim();
   if (num(k.from)) o.from = num(k.from);
   return o;
 }
@@ -21620,6 +21675,42 @@ function ksSkillFx(sk, lines, rows, card) {
   left.forEach((r) => out.push(val(Object.assign(wsFx("own"), {txt: ""}), r)));
   return out.slice(0, 10);
 }
+// one skill's name, rank, cooldown, lines and values against what the kit says: what differs
+function ksSkillDiff(f, w) {
+  // (values in another order are the same values: the kit lists the Workshop's effects' values first)
+  const srt = (x) => x.map((r) => JSON.stringify(r)).sort(), cd = num(f.cd);
+  return {n: String(f.name || "").trim() !== (w.name || "") || String(f.rank || "").trim() !== (w.rank || ""), cd: cd != null && cd !== num(w.cd),
+    fx: !ksSame(effectLines(f.effect), effectLines(w.effect)) || !ksSame(srt(ksRows(f)), srt(ksRows(w)))};
+}
+// three skills as their page has them, into the kit's (sks); true when anything was taken over
+function ksSkillsInto(sks, info, was, card) {
+  let ch = false;
+  [0, 1, 2].forEach((i) => {
+    const f = info[i] || {}, sk = sks[i], d = ksSkillDiff(f, was[i] || {});
+    if (d.n) { sk.name = String(f.name || "").trim(); sk.rank = String(f.rank || "").trim(); ch = true; }
+    if (d.cd) { sk.cd = clamp(Math.round(num(f.cd)), 1, 20); ch = true; }
+    if (d.fx) { sk.fx = ksSkillFx(sk, effectLines(f.effect), ksRows(f), card); ch = true; }
+  });
+  return ch;
+}
+// their page's skill sets into the kit's: a set that reads as one of the kit's is that one (sets may have been added or
+// deleted there), else the one in its place, else a new one
+function ksSetsInto(k, o, was) {
+  const now = skSets(o).slice(0, WS_MAX_SETS), old = wsSets(k), w = was.skillSets, used = new Set(), slots = (x) => (Array.isArray(x.slots) ? x.slots : []);
+  const take = (j) => { used.add(j); return j; };
+  const at = now.map((x) => { const j = w.findIndex((q, i) => !used.has(i) && ksSame(slots(x), q.slots) && String(x.name || "").trim() === q.name && [0, 1, 2].every((n) => { const d = ksSkillDiff((x.info || [])[n] || {}, q.info[n]); return !d.n && !d.cd && !d.fx; })); return j >= 0 ? take(j) : -1; })
+    .map((j, i) => j < 0 && i < old.length && !used.has(i) ? take(i) : j);
+  let ch = now.length !== old.length || at.some((j, i) => j !== i);
+  const next = now.map((x, i) => {
+    const t = at[i] >= 0 ? old[at[i]] : {name: "", slots: [], sk: [wsSkill(), wsSkill(), wsSkill()]}, info = at[i] >= 0 ? w[at[i]].info : kitSkillInfo(t.sk, was.npCard), nm = String(x.name || "").trim();
+    if (nm !== t.name) { t.name = nm; ch = true; }
+    if (!ksSame(slots(x), t.slots)) { t.slots = slots(x).slice(); ch = true; }
+    if (ksSkillsInto(t.sk, x.info || [], info, was.npCard)) ch = true;
+    return t;
+  });
+  if (next.length) k.sets = next; else delete k.sets;
+  return ch;
+}
 function kitSync(o) {
   if (!o || !o.custom || !o.kit || typeof o.kit !== "object") return false;
   const k = wsClean(o.kit), was = kitDerive(k), A = k.auto, np = k.np; let ch = false;
@@ -21655,15 +21746,9 @@ function kitSync(o) {
     npCh = true;
   }
   if (npCh) { if (np.tg !== "Support" && np.mode !== "own") np.dmg = npStdDmg(np.tg, np.card, np.mode === "up") || np.dmg; ch = true; }
-  if (Array.isArray(o.skillInfo)) [0, 1, 2].forEach((i) => {
-    const f = o.skillInfo[i] || {}, w = was.skillInfo[i] || {}, sk = k.sk[i];
-    const n = String(f.name || "").trim(), rk = String(f.rank || "").trim();
-    if (n !== (w.name || "") || rk !== (w.rank || "")) { sk.name = n; sk.rank = rk; ch = true; }
-    const cd = num(f.cd); if (cd != null && cd !== num(w.cd)) { sk.cd = clamp(Math.round(cd), 1, 20); ch = true; }
-    // (values in another order are the same values: the kit lists the Workshop's effects' values first)
-    const lines = effectLines(f.effect), rows = ksRows(f), srt = (x) => x.map((r) => JSON.stringify(r)).sort();
-    if (!ksSame(lines, effectLines(w.effect)) || !ksSame(srt(rows), srt(ksRows(w)))) { sk.fx = ksSkillFx(sk, lines, rows, was.npCard); ch = true; }
-  });
+  if (Array.isArray(o.skillInfo) && ksSkillsInto(k.sk, o.skillInfo, was.skillInfo, was.npCard)) ch = true;
+  if (Array.isArray(o.skillSets) && ksSetsInto(k, o, was)) ch = true;
+  const sb = String(o.skillBaseName || "").trim(); if ("skillBaseName" in o && sb !== (was.skillBaseName || "")) { if (sb) k.skBase = sb; else delete k.skBase; ch = true; }
   if (Array.isArray(o.passives)) {
     const mine = o.passives.filter((p) => p && typeof p === "object" && ksPsName(p));
     const key = (p) => [ksPsName(p), effectLines(p.effect)];
@@ -21725,7 +21810,7 @@ function wsSaveSoon(nav) {
   clearTimeout(wsSaveT);
   wsSaveT = setTimeout(() => {
     if (!W.k) return;
-    try { localStorage.setItem(WS_KEY, JSON.stringify({k: W.k, step: W.step, id: W.id, copy: W.copy, art: W.art, artNew: W.artNew, sk: W.sk, seen: W.seen, t: Date.now()})); W.savedAt = Date.now(); } catch (e) {}
+    try { localStorage.setItem(WS_KEY, JSON.stringify({k: W.k, step: W.step, id: W.id, copy: W.copy, art: W.art, artNew: W.artNew, sk: W.sk, fm: W.fm, seen: W.seen, t: Date.now()})); W.savedAt = Date.now(); } catch (e) {}
     const el = document.getElementById("ws-saved"); if (el) { el.textContent = "Draft saved"; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
   }, 350);
 }
@@ -21749,7 +21834,7 @@ document.body.appendChild(ws);
 function wsOpen(opts) {
   opts = opts || {};
   if (S.readOnly) { toast("This page is view-only for you."); return; }
-  W.back = document.activeElement; W.add = null; W.mode = ""; W.q = ""; W.code = ""; W.err = ""; W.pvOpen = false; W.dirty = false;
+  W.back = document.activeElement; W.add = null; W.mode = ""; W.q = ""; W.code = ""; W.err = ""; W.pvOpen = false; W.dirty = false; W.fm = 0;
   const d = wsDraft();
   if (opts.id) {
     const s = S.servants.find((x) => x.id === opts.id); if (!s) return;
@@ -21779,15 +21864,22 @@ function wsTyped(s, typed, draftK) {
     o = Object.assign({}, s, d, {custom: true, kit: k0});
     ["name", "cls", "rarity", "attr", "lawOrder", "moral", "traits", "deck", "growth", "npName", "npCard", "npTarget", "npTable", "passives"].forEach((f) => { if (!ksSame(typed[f], s[f])) o[f] = typed[f]; });
     o.skillInfo = [0, 1, 2].map((i) => { const t = (typed.skillInfo || [])[i]; return !ksSame(sk(t), sk((s.skillInfo || [])[i])) ? t : d.skillInfo[i]; });
+    // (the draft may have other sets by now: only a set that's still there under its name and stages takes what was typed)
+    o.skillSets = d.skillSets.map((x) => {
+      const j = skSets(s).findIndex((q) => String(q.name || "").trim() === x.name && ksSame(q.slots || [], x.slots)), b = j >= 0 ? skSets(s)[j].info || [] : null, t = j >= 0 ? (skSets(typed)[j] || {}).info || [] : [];
+      return b ? Object.assign({}, x, {info: [0, 1, 2].map((i) => t[i] && !ksSame(sk(t[i]), sk(b[i] || {})) ? t[i] : x.info[i])}) : x;
+    });
   }
   return kitSync(o) && !ksSame(o.kit, k0) ? o.kit : null;
 }
 function wsLoad(d) {
   W.k = wsClean(d.k); if (d.k && d.k.feel === null) W.k.feel = null;
   W.id = d.id && S.servants.some((x) => x.id === d.id) ? d.id : null;
+  // (a draft from before 0.79.0 doesn't know the skill sets on their page: they come along, or saving would drop them)
+  if (W.id && d.fm === undefined && !W.k.sets) { const now = wsClean(kitNow(wsSv()) || {}); if (now.sets) W.k.sets = now.sets; if (now.skBase) W.k.skBase = now.skBase; }
   W.copy = d.copy && typeof d.copy === "object" ? Object.assign(wsCopyDefault(W.k), d.copy) : (W.id ? null : wsCopyDefault(W.k));
   W.art = typeof d.art === "string" ? d.art : null; W.artNew = Array.isArray(d.artNew) ? d.artNew.filter((x) => typeof x === "string") : [];
-  W.step = clamp(num(d.step) || 1, 0, WS_STEPS.length - 1); W.sk = clamp(num(d.sk) || 0, 0, 2);
+  W.step = clamp(num(d.step) || 1, 0, WS_STEPS.length - 1); W.sk = clamp(num(d.sk) || 0, 0, 2); W.fm = clamp(num(d.fm) || 0, 0, wsSets(W.k).length);
   W.seen = Array.isArray(d.seen) ? d.seen.filter((x) => typeof x === "number") : [];
   W.dirty = true;
 }
@@ -21799,7 +21891,7 @@ function wsClose() {
 }
 function wsBegin(k, step, all) {
   if (W.k && !W.id && W.artNew.length) wsFreeArt(W.artNew);
-  W.k = k; W.id = null; W.copy = wsCopyDefault(k); W.art = null; W.artNew = []; W.sk = 0; W.mode = ""; W.pvLv = null;
+  W.k = k; W.id = null; W.copy = wsCopyDefault(k); W.art = null; W.artNew = []; W.sk = 0; W.fm = 0; W.mode = ""; W.pvLv = null;
   W.seen = all ? WS_STEPS.map((x, i) => i) : [0];
   wsGo(step == null ? 1 : step);
 }
@@ -21821,7 +21913,7 @@ const stepDone = (k, i) => {
   if (st === "stats") return k.hp[1] > 0 && k.atk[1] > 0;
   if (st === "cards") return DECKS.includes(k.deck);
   if (st === "np") return !!k.np.name.trim();
-  if (st === "skills") return k.sk.filter((s) => s.fx.length).length === 3;
+  if (st === "skills") return [k.sk].concat(wsSets(k).map((x) => x.sk)).every((l) => l.every((s) => s.fx.length));
   if (st === "ps") return k.ps.length > 0;
   return false;
 };
@@ -21893,9 +21985,9 @@ function wsPvLv() { return clamp(Math.round(num(W.pvLv) || (W.copy ? num(W.copy.
 function wsRec() { return growthRec({growth: {type: W.k.growth, hp: W.k.hp, atk: W.k.atk}, rarity: W.k.r}); }
 function wsCardHTML() {
   const k = W.k, r = k.r, lv = wsPvLv(), M = maxLvOf(r), rec = wsRec(), hp = rec ? statAt(rec, lv, "hp") : null, atk = rec ? statAt(rec, lv, "atk") : null;
-  const art = W.art ? artSrc(W.art) : (W.id ? (() => { const s = S.servants.find((x) => x.id === W.id), sl = s && iconSlot(s); return sl ? artSrc(artOf(s, sl)) : ""; })() : "");
+  const art = W.art ? artSrc(W.art) : (W.id ? (() => { const s = S.servants.find((x) => x.id === W.id), sl = s && (wsSets(k).length && wsFmSlots(W.fm).find((q) => artOf(s, q)) || iconSlot(s)); return sl ? artSrc(artOf(s, sl)) : ""; })() : "");
   const np = k.np, dmg = np.tg !== "Support" && np.dmg ? np.dmg[0] : null, x = EXTRA_ACC[k.cls];
-  const sks = k.sk.map((s, i) => { const nm = [s.name, s.rank].filter(Boolean).join(" "); return `<li${s.fx.length ? "" : ' class="empty"'}>${icHTML(wsSkIcon(i)) || `<i class="ws-dot" aria-hidden="true"></i>`}<span>${esc(nm || "Skill " + (i + 1))}</span>${s.fx.length ? `<small>CD ${clamp(num(s.cd) || 7, 1, 20) - 2}–${clamp(num(s.cd) || 7, 1, 20)}</small>` : ""}</li>`; }).join("");
+  const sks = wsSks().map((s, i) => { const nm = [s.name, s.rank].filter(Boolean).join(" "); return `<li${s.fx.length ? "" : ' class="empty"'}>${icHTML(wsSkIcon(i)) || `<i class="ws-dot" aria-hidden="true"></i>`}<span>${esc(nm || "Skill " + (i + 1))}</span>${s.fx.length ? `<small>CD ${clamp(num(s.cd) || 7, 1, 20) - 2}–${clamp(num(s.cd) || 7, 1, 20)}</small>` : ""}</li>`; }).join("");
   const grails = lv > M ? Math.min(10, lv > 100 ? 5 + Math.ceil((lv - 100) / 2) : Math.ceil((lv - M) / (M >= 90 ? 2 : 5))) : 0;
   return `<div class="ws-card ${RTIER(r)} r${r}${x ? " extra" : ""}"${x ? ` style="--acc: rgb(${x.join(",")})"` : ""}>
     <div class="ws-card-art">
@@ -21912,7 +22004,7 @@ function wsCardHTML() {
       <label class="ws-lvrange"><span class="sr">Level on the card</span><input type="range" min="1" max="120" value="${lv}" data-ws-lv style="--m:${((M - 1) / 119 * 100).toFixed(2)}%;--p:${((lv - 1) / 119 * 100).toFixed(2)}%" aria-label="Level on the card" aria-valuetext="Level ${lv}${lv > M ? ", grailed" : ""}"></label>
       <div class="ws-cdeck" aria-label="Deck ${esc(k.deck)}">${k.deck.split("").map((c) => `<img src="${CARD_IMG[CARD_OF[c]]}" alt="">`).join("")}</div>
       <div class="ws-cnp"><img src="${CARD_IMG[np.card]}" alt="${esc(np.card)}"><div><b>${esc(np.name.trim() || "Noble Phantasm")}</b><small>${esc([np.rank, np.tg === "Support" ? "Support" : np.tg, dmg ? pctTxt(dmg) + " at NP1" : ""].filter(Boolean).join(" · "))}</small></div></div>
-      <ol class="ws-csk">${sks}</ol>
+      ${wsSets(k).length ? `<p class="ws-cform">Skills: ${esc(wsFmName(W.fm))}</p>` : ""}<ol class="ws-csk">${sks}</ol>
       ${wsPowerHTML(true)}
     </div>
   </div>`;
@@ -22110,7 +22202,7 @@ function wsNpPvHTML() {
 }
 // one effect, with what can be set on it
 function wsFxRowHTML(f, w, si, i) {
-  const def = FX_BY[f.e] || FX_BY.own, base = w === "np" ? "np.fx." + i : "sk." + si + ".fx." + i, card = W.k.np.card;
+  const def = FX_BY[f.e] || FX_BY.own, base = w === "np" ? "np.fx." + i : wsSkP() + "." + si + ".fx." + i, card = W.k.np.card;
   const line = fxLine(f, card), unit = def.u === "damage" ? "" : def.u === "%" ? "%" : def.u ? " " + def.u : "";
   const ctl = [];
   if (def.tgs) ctl.push(seg(base + ".tg", def.tgs.split("").map((t) => [t, esc(FX_TG[t].t)]), f.tg, "Who it's for", "sm"));
@@ -22133,24 +22225,25 @@ function wsFxRowHTML(f, w, si, i) {
 }
 const wsNumIn = (path, v, lab, min, max) => `<label class="ws-mini"><span>${lab}</span><input type="number" step="any" data-wk="${path}" data-t="num" value="${esc(v ?? "")}"${min != null ? ` min="${min}"` : ""}${max != null ? ` max="${max}"` : ""}></label>`;
 // a skill's icon: yours, else from its effects as they're typed (skillIconOf, 11-skill-icons.js)
-function wsSkLines(i) { return W.k.sk[i].fx.map((f) => fxLine(f, W.k.np.card) || fxLabel(f, W.k.np.card)).filter(Boolean); }
-const wsSkAuto = (i) => skillIconOf(wsSkLines(i), W.k.sk[i].name);
-const wsSkIcon = (i) => { const m = W.k.sk[i].ic; return m && iconKnown(m) ? m : wsSkAuto(i); };
+function wsSkLines(i) { return wsSks()[i].fx.map((f) => fxLine(f, W.k.np.card) || fxLabel(f, W.k.np.card)).filter(Boolean); }
+const wsSkAuto = (i) => skillIconOf(wsSkLines(i), wsSks()[i].name);
+const wsSkIcon = (i) => { const m = wsSks()[i].ic; return m && iconKnown(m) ? m : wsSkAuto(i); };
 function wsSkIcHTML(i) {
-  const k = wsSkIcon(i), own = !!W.k.sk[i].ic;
+  const k = wsSkIcon(i), own = !!wsSks()[i].ic;
   return `<button type="button" class="ws-skic${own ? " mine" : ""}" data-ws="sk-ic" data-i="${i}" data-fk="sk-ic" aria-label="Skill icon: ${esc(k ? skIconLabel(k) : "none yet")}${own ? ", your pick" : ", automatic"}. Press to change">${icHTML(k) || `<i class="ic-add" aria-hidden="true"></i>`}</button><small>${own ? "Your pick" : k ? esc(skIconLabel(k)) : "Picked as you type"}</small>`;
 }
 function wsSkillsHTML() {
-  const k = W.k, i = W.sk, s = k.sk[i];
-  const tabs = k.sk.map((x, j) => `<button type="button" role="tab" data-ws="sk-tab" data-i="${j}" aria-selected="${j === i}" data-fk="sk-tab=${j}"><span class="ws-tabic" data-live="tabic" data-n="${j}">${icHTML(wsSkIcon(j))}</span><small>Skill ${j + 1}</small><b>${esc([x.name, x.rank].filter(Boolean).join(" ") || "Not made yet")}</b>${x.fx.length ? `<i class="ws-fxn">${x.fx.length}</i>` : ""}</button>`).join("");
+  const i = W.sk, sks = wsSks(), s = sks[i], P = wsSkP() + "." + i;
+  const tabs = sks.map((x, j) => `<button type="button" role="tab" data-ws="sk-tab" data-i="${j}" aria-selected="${j === i}" data-fk="sk-tab=${j}"><span class="ws-tabic" data-live="tabic" data-n="${j}">${icHTML(wsSkIcon(j))}</span><small>Skill ${j + 1}</small><b>${esc([x.name, x.rank].filter(Boolean).join(" ") || "Not made yet")}</b>${x.fx.length ? `<i class="ws-fxn">${x.fx.length}</i>` : ""}</button>`).join("");
   const cd = clamp(num(s.cd) || 7, 1, 20);
   return `<h3>Skills</h3>
+    ${wsFormsHTML()}
     <div class="ws-sktabs" role="tablist" aria-label="Skills">${tabs}</div>
     <div class="ws-grid3 ws-skhead">
       <div class="ws-field ws-skicf"><p class="ws-lab">Icon</p><div data-live="skic">${wsSkIcHTML(i)}</div></div>
-      <label class="ws-f wide"><span class="ws-lab">Name</span><input type="text" data-wk="sk.${i}.name" value="${esc(s.name)}" maxlength="60" placeholder="e.g. Charisma" autocomplete="off"></label>
-      <label class="ws-f"><span class="ws-lab">Rank</span><input type="text" list="ws-skranks" data-wk="sk.${i}.rank" value="${esc(s.rank)}" maxlength="8" placeholder="A+" autocomplete="off" spellcheck="false"></label>
-      <div class="ws-field"><p class="ws-lab">Cooldown <small class="muted">at Lv 1 → 6 → 10: ${cd} → ${Math.max(0, cd - 1)} → ${Math.max(0, cd - 2)}</small></p>${seg("sk." + i + ".cd", [5, 6, 7, 8, 9, 10], cd, "Cooldown", "sm")}</div>
+      <label class="ws-f wide"><span class="ws-lab">Name</span><input type="text" data-wk="${P}.name" value="${esc(s.name)}" maxlength="60" placeholder="e.g. Charisma" autocomplete="off"></label>
+      <label class="ws-f"><span class="ws-lab">Rank</span><input type="text" list="ws-skranks" data-wk="${P}.rank" value="${esc(s.rank)}" maxlength="8" placeholder="A+" autocomplete="off" spellcheck="false"></label>
+      <div class="ws-field"><p class="ws-lab">Cooldown <small class="muted">at Lv 1 → 6 → 10: ${cd} → ${Math.max(0, cd - 1)} → ${Math.max(0, cd - 2)}</small></p>${seg(P + ".cd", [5, 6, 7, 8, 9, 10], cd, "Cooldown", "sm")}</div>
     </div>
     <datalist id="ws-skranks">${SK_RANKS.map((r) => `<option value="${r}"></option>`).join("")}</datalist>
     <ol class="ws-fxs">${s.fx.map((f, j) => wsFxRowHTML(f, "sk", i, j)).join("")}</ol>
@@ -22158,6 +22251,31 @@ function wsSkillsHTML() {
     ${s.fx.length ? `<details class="ws-presets"><summary>Start this skill from a classic</summary>${wsPresetsHTML(i)}</details>` : wsPresetsHTML(i)}
     <datalist id="ws-vs">${WS_VS.map((v) => `<option value="${esc(v)}"></option>`).join("")}</datalist>
     <div class="ws-field"><p class="ws-lab">On their page it reads <small class="muted">at skill level ${W.copy ? W.copy.skills[i] : 10}</small></p><div class="skills ws-skpv" data-live="skpv">${wsSkPvHTML()}</div></div>`;
+}
+// the sets of skills, one per group of stages; with only the usual ones, just the way to add another
+function wsFormsHTML() {
+  const sets = wsSets(W.k), n = sets.length;
+  if (!n) return `<div class="ws-forms none"><button type="button" class="btn sm" data-ws="fm-add" data-fk="fm-add">+ Other skills at some ascensions</button><span class="muted">Like U-Olga Marie, whose skills change at her third ascension.</span></div>`;
+  const fi = W.fm, sv = wsSv(), mine = wsFmSlots(fi), list = slotsOf(sv);
+  sets.forEach((x) => x.slots.forEach((q) => { if (!list.some((y) => y.k === q)) list.push({k: q, t: slotWords(sv, [q])}); }));
+  const tabs = [0].concat(sets.map((x, j) => j + 1)).map((j) => `<button type="button" data-ws="fm" data-i="${j}" aria-pressed="${j === fi}" data-fk="fm=${j}"><span data-live="fmname" data-n="${j}">${esc(wsFmName(j))}</span></button>`).join("");
+  const chips = list.map((x) => {
+    const on = mine.includes(x.k), o = sets.findIndex((y, j) => j + 1 !== fi && y.slots.includes(x.k));
+    return `<button type="button" class="chip${on ? " on" : ""}" data-ws="fm-slot" data-v="${esc(x.k)}" aria-pressed="${on}" data-fk="fm-slot=${esc(x.k)}"${o >= 0 ? ` title="Now with ${esc(wsFmName(o + 1))}; press to move it here"` : ""}>${esc(x.t)}</button>`;
+  }).join("");
+  return `<div class="ws-forms"><p class="ws-lab">Skills by ascension <small class="muted">their page shows the ones of the stage you pick there</small></p>
+    <div class="ws-row"><div class="ws-seg" role="group" aria-label="Which skills to edit">${tabs}</div>${n < WS_MAX_SETS ? `<button type="button" class="btn sm" data-ws="fm-add" data-fk="fm-add">+ Another</button>` : ""}</div>
+    <div class="ws-fm-set"><label class="ws-mini wide"><span>Name (optional)</span><input type="text" data-wk="${fi ? "sets." + (fi - 1) + ".name" : "skBase"}" value="${esc((fi ? sets[fi - 1].name : W.k.skBase) || "")}" maxlength="40" placeholder="${esc(slotWords(sv, mine) || (fi ? "e.g. True form" : "Usual skills"))}" autocomplete="off"></label>
+      ${fi ? `<button type="button" class="btn ghost sm" data-ws="fm-del">Remove these skills</button>
+      <div class="ws-fm-slots"><span class="ws-lab">Shown at</span><div class="ws-sugg" role="group" aria-label="Stages and costumes with these skills">${chips}</div>${mine.length ? "" : `<p class="ws-note">Pick a stage above. Without one, they're only a tab over the skills on their page.</p>`}</div>`
+    : `<p class="ws-note">Used at every stage and costume no other set has.</p>`}</div></div>`;
+}
+function wsFmAdd() {
+  const k = W.k, sets = wsSets(k); if (sets.length >= WS_MAX_SETS) return;
+  // they start as a copy of the skills on screen, at stages 3 and 4 (the third ascension on), else the last one free
+  const free = wsFmSlots(0), slots = ["3", "4"].filter((q) => free.includes(q));
+  if (!slots.length && free.length > 1) slots.push(free[free.length - 1]);
+  k.sets = sets.concat([{name: "", slots: slots, sk: wsClone(wsSks())}]); W.fm = k.sets.length;
 }
 function wsPresetsHTML(i) {
   return `<div class="ws-presets-l">${WS_SK_PRESETS.map((p, j) => `<button type="button" class="ws-preset" data-ws="sk-preset" data-i="${i}" data-j="${j}"><b>${esc(p.name)} ${esc(p.rank)}</b><small>${esc(p.fx.map((x) => FX_BY[x.e].t).join(" + "))}</small></button>`).join("")}</div>`;
@@ -22168,7 +22286,7 @@ function wsTemp() {
 }
 function wsSkPvHTML() {
   const t = wsTemp();
-  return skillHTML(t, W.sk, t.skillInfo, 0).replace(/<button type="button" class="lv-toggle"[\s\S]*?<\/button>/, "");
+  return skillHTML(t, W.sk, W.fm ? t.skillSets[W.fm - 1].info : t.skillInfo, W.fm).replace(/<button type="button" class="lv-toggle"[\s\S]*?<\/button>/, "");
 }
 function wsPsHTML() {
   const k = W.k, mine = new Set(k.ps.map((p) => p.name)), sugg = psFor(k.cls).filter((p) => !mine.has(p.name));
@@ -22195,11 +22313,12 @@ function wsGoHTML() {
     [!!nm, nm ? "Named " + nm : "No name yet", 1],
     [true, k.cls + ", " + "★".repeat(k.r) + ", " + GROWTH_BY[k.growth].t + " growth", 2],
     [!!k.np.name.trim(), k.np.name.trim() ? "Noble Phantasm: " + k.np.name.trim() : "Their Noble Phantasm has no name", 4],
-    [k.sk.every((s) => s.fx.length), k.sk.filter((s) => s.fx.length).length + " of 3 skills do something", 5],
+    [k.sk.every((s) => s.fx.length), k.sk.filter((s) => s.fx.length).length + " of 3 skills do something" + (wsSets(k).length ? " (" + wsFmName(0) + ")" : ""), 5, 0],
+    ...wsSets(k).map((x, j) => { const n = x.sk.filter((s) => s.fx.length).length; return [n === 3 && x.slots.length > 0, n + " of 3 skills do something (" + wsFmName(j + 1) + ")" + (x.slots.length ? "" : ": not at any stage yet"), 5, j + 1]; }),
     [k.ps.length > 0, k.ps.length ? k.ps.length + " passive" + (k.ps.length === 1 ? "" : "s") : "No passives", 6]
   ];
   return `<h3>${W.id ? "Save " + esc(nm || "them") : "Ready to summon " + esc(nm || "them")}</h3>
-    <ul class="ws-checks">${checks.map((x) => `<li class="${x[0] ? "ok" : "todo"}"><span aria-hidden="true">${x[0] ? "✓" : "!"}</span>${esc(x[1])}${x[0] ? "" : ` <button type="button" class="linkish" data-ws="go" data-i="${x[2]}">fix</button>`}</li>`).join("")}</ul>
+    <ul class="ws-checks">${checks.map((x) => `<li class="${x[0] ? "ok" : "todo"}"><span aria-hidden="true">${x[0] ? "✓" : "!"}</span>${esc(x[1])}${x[0] ? "" : ` <button type="button" class="linkish" data-ws="go" data-i="${x[2]}"${x[3] != null ? ` data-fm="${x[3]}"` : ""}>fix</button>`}</li>`).join("")}</ul>
     <div class="ws-field"><p class="ws-lab">Against NA's servants</p><div data-live="meters">${wsPowerHTML(false)}</div></div>
     ${W.id ? "" : `<fieldset class="ws-copy"><legend>Your copy</legend>
       <div class="ws-grid2">
@@ -22237,6 +22356,7 @@ const WS_LIVE = {
   nppv: () => wsNpPvHTML(),
   skpv: () => wsSkPvHTML(),
   skic: () => wsSkIcHTML(W.sk),
+  fmname: (d) => esc(wsFmName(num(d.n))),
   tabic: (d) => icHTML(wsSkIcon(num(d.n))),
   lvout: () => String(W.copy ? W.copy.level : ""),
   fxline: (d) => { const f = wsAt(d.p); return f ? esc(fxLine(f, W.k.np.card)) : ""; },
@@ -22336,7 +22456,7 @@ ws.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest("[data-ws]"); if (!b || !ws.contains(b) || b.disabled) return;
   const a = b.dataset.ws, k = W.k;
   if (a === "close") { wsClose(); return; }
-  if (a === "go") { const i = num(b.dataset.i); if (i === 1 && !k) return; wsGo(i); return; }
+  if (a === "go") { const i = num(b.dataset.i); if (i === 1 && !k) return; if (b.dataset.fm != null) W.fm = num(b.dataset.fm); wsGo(i); return; }
   if (a === "pv") { W.pvOpen = !W.pvOpen; wsRender(); return; }
   if (a === "blank" || a === "na" || a === "code") { W.mode = W.mode === a ? "" : a; W.q = ""; W.err = ""; wsRender(); const f = ws.querySelector(a === "na" ? "#ws-naq" : a === "code" ? "#ws-code" : ".ws-pane button"); if (f) f.focus(); return; }
   if (a === "blank-cls") { ws.querySelectorAll('[data-ws="blank-cls"]').forEach((x) => x.setAttribute("aria-pressed", String(x === b))); W.blankCls = b.dataset.v; return; }
@@ -22351,7 +22471,7 @@ ws.addEventListener("click", async (e) => {
   if (a === "set") {
     const p = b.dataset.p, v = b.dataset.t === "num" ? num(b.dataset.v) : (/\.cd$|\.hits$/.test(p) ? num(b.dataset.v) : b.dataset.v);
     wsSet(p, v);
-    if (/\.tg$/.test(p) && /^(?:sk|np)\./.test(p)) { const f = wsAt(p.replace(/\.tg$/, "")), def = FX_BY[f.e]; if (def && def.v && !/^np\./.test(p)) { const was = f.v; const want = (v === "s" && def.vs ? def.vs : def.v); if (JSON.stringify(was) === JSON.stringify(def.v) || JSON.stringify(was) === JSON.stringify(def.vs)) f.v = want.slice(); } if (def && def.ds != null && f.d === (v === "s" ? def.d : def.ds)) f.d = v === "s" ? def.ds : def.d; }
+    if (/\.tg$/.test(p) && /^(?:sk|np|sets)\./.test(p)) { const f = wsAt(p.replace(/\.tg$/, "")), def = FX_BY[f.e]; if (def && def.v && !/^np\./.test(p)) { const was = f.v; const want = (v === "s" && def.vs ? def.vs : def.v); if (JSON.stringify(was) === JSON.stringify(def.v) || JSON.stringify(was) === JSON.stringify(def.vs)) f.v = want.slice(); } if (def && def.ds != null && f.d === (v === "s" ? def.d : def.ds)) f.d = v === "s" ? def.ds : def.d; }
     wsChanged(p); wsRender(); return;
   }
   if (a === "tog") { const p = b.dataset.p, arr = wsAt(p) || [], v = b.dataset.v, i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); wsSet(p, arr); wsChanged(p); wsRender(); return; }
@@ -22363,19 +22483,38 @@ ws.addEventListener("click", async (e) => {
   if (a === "art-del") { const old = W.art; W.art = null; if (old && W.artNew.includes(old)) { W.artNew = W.artNew.filter((x) => x !== old); wsFreeArt([old]); } wsSaveSoon(); wsRender(); return; }
   if (a === "stats-usual") { k.auto.stats = true; k.feel = {bal: 0, pow: 0}; wsFeelStats(k); wsSaveSoon(); wsRender(); return; }
   if (a === "sk-tab") { W.sk = num(b.dataset.i); wsRender(); return; }
+  if (a === "fm") { W.fm = clamp(num(b.dataset.i) || 0, 0, wsSets(k).length); wsSaveSoon(true); wsRender(); return; }
+  if (a === "fm-add") { wsFmAdd(); wsSaveSoon(); wsRender(); const n = ws.querySelector(`[data-ws="fm"][data-i="${W.fm}"]`); if (n) n.focus({preventScroll: true}); return; }
+  if (a === "fm-slot") {
+    const x = wsSets(k)[W.fm - 1], q = b.dataset.v; if (!x) return;
+    const had = x.slots.includes(q); wsSets(k).forEach((y) => { y.slots = y.slots.filter((z) => z !== q); });
+    if (!had) { x.slots.push(q); x.slots.sort(); }
+    wsSaveSoon(); wsRender(); return;
+  }
+  if (a === "fm-del") {
+    const at = W.fm - 1, gone = wsSets(k)[at], nm = wsFmName(W.fm), base = k.skBase; if (!gone) return;
+    k.sets.splice(at, 1); if (!k.sets.length) { delete k.sets; delete k.skBase; }
+    W.fm = 0; wsSaveSoon(); wsRender();
+    toastAction("Removed the skills of " + nm + ".", "Undo", () => {
+      if (!W.open || W.k !== k) return;
+      const got = [].concat(...wsSets(k).map((x) => x.slots)); gone.slots = gone.slots.filter((q) => !got.includes(q));
+      k.sets = wsSets(k).slice(); k.sets.splice(at, 0, gone); if (base && !k.skBase) k.skBase = base; W.fm = k.sets.indexOf(gone) + 1; wsSaveSoon(); wsRender();
+    });
+    return;
+  }
   if (a === "sk-ic") {
     if (!icPick.hidden) { closePick(true); return; }
-    const i = num(b.dataset.i), sk = k.sk[i], lines = wsSkLines(i), auto = wsSkAuto(i), sug = [];
+    const i = num(b.dataset.i), sk = wsSks()[i], lines = wsSkLines(i), auto = wsSkAuto(i), sug = [];
     [auto].concat(lines.map((l) => skillIconOf([l], "")), lines.map(guessIcon)).forEach((x) => { if (x && !sug.includes(x)) sug.push(x); });
     openSkillPick(b, {text: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), mine: sk.ic || "", auto: auto, sug: sug,
       set: (v) => { if (W.k !== k) return; if (v) sk.ic = v; else delete sk.ic; wsSaveSoon(); wsLive(); const n = ws.querySelector(".ws-skic"); if (n) n.focus({preventScroll: true}); }});
     return;
   }
-  if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; k.sk[i] = wsFromPreset(p, k.np.card); wsSaveSoon(); wsRender(); return; }
+  if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; wsSks()[i] = wsFromPreset(p, k.np.card); wsSaveSoon(); wsRender(); return; }
   if (a === "fx-add" || a === "fx-change") { W.add = {w: b.dataset.w, si: num(b.dataset.si) || 0, i: a === "fx-change" ? num(b.dataset.i) : null, q: ""}; wsRender(); const q = ws.querySelector("[data-ws-palq]"); if (q) q.focus(); return; }
   if (a === "pal-close") { W.add = null; wsRender(); return; }
   if (a === "fx-pick") {
-    const A = W.add, list = A.w === "np" ? k.np.fx : k.sk[A.si].fx, old = A.i != null ? list[A.i] : null;
+    const A = W.add, list = A.w === "np" ? k.np.fx : wsSks()[A.si].fx, old = A.i != null ? list[A.i] : null;
     const f = A.w === "np" ? wsNpFx(b.dataset.e, k.np.card) : wsFx(b.dataset.e, old && old.tg, k.np.card);
     if (old && A.w === "np") { f.when = old.when; }
     if (A.w === "np" && FX_BY[f.e].tgs.includes("E") && k.np.tg === "AoE") f.tg = "E";
@@ -22385,7 +22524,7 @@ ws.addEventListener("click", async (e) => {
     return;
   }
   if (a === "fx-del" || a === "fx-up") {
-    const list = b.dataset.w === "np" ? k.np.fx : k.sk[num(b.dataset.si)].fx, i = num(b.dataset.i);
+    const list = b.dataset.w === "np" ? k.np.fx : wsSks()[num(b.dataset.si)].fx, i = num(b.dataset.i);
     if (a === "fx-del") list.splice(i, 1); else if (i > 0) { const t = list[i]; list[i] = list[i - 1]; list[i - 1] = t; }
     wsSaveSoon(); wsRender(); return;
   }
@@ -22411,7 +22550,8 @@ async function wsSave(thenVs) {
   const d = kitDerive(k), o = Object.assign({}, base || {}, d, {name: nm, custom: true, kit: k});
   // an NP table changed by hand on their page stays, unless the NP was changed here
   if (base && base.kit && base.npTable) { const was = kitDerive(wsClean(kitNow(base))); if (!ksSame(base.npTable, was.npTable) && ksSame(d.npTable, was.npTable)) o.npTable = base.npTable; }
-  delete o.atlas; delete o.skUpKeep;
+  delete o.atlas; delete o.skUpKeep; delete S.skSet[o.id];
+  if (!o.skillSets.length) delete o.skillSets; if (!o.skillBaseName) delete o.skillBaseName;
   if (!base) {
     const c = W.copy || wsCopyDefault(k);
     Object.assign(o, {id: slug(nm, S.servants), order: nextOrder(S.servants), level: clamp(c.level, 1, 120), npLevel: clamp(c.np, 1, 5), skills: c.skills.slice(0, 3).map((v) => clamp(num(v) || 1, 1, 10)), fouHp: num(c.fouHp) || 0, fouAtk: num(c.fouAtk) || 0, bond: 0});
@@ -23154,7 +23294,7 @@ function btBlankSkills() { return [0, 1, 2].map(() => null); }
 // one of your servants or Guests: NA's data for them (at their levels), a custom one's kit, or what's filled in
 function btFromServant(s, opts) {
   opts = opts || {};
-  const a = atlasOf(s), k = s.custom ? kitNow(s) : null, lv = skLevels(s), ap = typeof apLevels === "function" ? apLevels(s) : [0, 0, 0, 0, 0];
+  const a = atlasOf(s), form = s.custom ? skSetIdx(s) : 0, k = s.custom ? kitForm(kitNow(s), form) : null, lv = skLevels(s), ap = typeof apLevels === "function" ? apLevels(s) : [0, 0, 0, 0, 0];
   const c = typeof favOn === "function" ? favOn(s) : null;
   const hp = (total(s, "hp") || (a && a.hp ? a.hp[1] : 10000)) + (c && c.hp ? c.hp[1] || 0 : 0), atk = (total(s, "atk") || (a && a.atk ? a.atk[1] : 9000)) + (c && c.atk ? c.atk[1] || 0 : 0);
   let sk = btBlankSkills(), np = null, deck = "", attr = s.attr || "", traits = (s.traits || []).slice(), pm = [0, 0, 0, 0, 0];
@@ -23173,7 +23313,7 @@ function btFromServant(s, opts) {
   }
   const start = btCeStart(c) + (ap[1] ? [10, 11, 12, 13, 14, 15, 16, 17, 18, 20][ap[1] - 1] : 0);
   return {key: opts.key || "r:" + s.id, name: nmText(s), cls: s.cls || (a && a.c) || "Saber", attr: attr, traits: traits, face: btFaceOf(s, a), hp: Math.round(hp), atk: Math.round(atk),
-    deck: btDeck(deck), npLv: clamp(num(s.npLevel) || 1, 1, 5), np: np, sk: sk, pm: pm, npStart: start, servant: true, custom: !!s.custom,
+    deck: btDeck(deck), npLv: clamp(num(s.npLevel) || 1, 1, 5), np: np, sk: sk, pm: pm, npStart: start, servant: true, custom: !!s.custom, form: s.custom && skSets(s).length ? skSetName(s, form) + " skills" : "",
     rate: BT_NPRATE[s.cls] || 0.8, sg: a ? (a.sg || 100) / 10 : 10, sa: a ? a.sa || 100 : 100, ce: c ? c.n : "", apVs: ap[2] ? btApVs(a, ap[2]) : null};
 }
 // Append 3: ATK against one class, from Lv 1 (20%) to Lv 10 (30%)
@@ -23773,7 +23913,7 @@ function btSlotOptions(cur) {
 }
 function btSlotHTML(i, key) {
   const t = key ? btFighter(key) : null, P = btPrefs;
-  const meta = t ? [t.cls, "ATK " + fmt(t.atk), "HP " + fmt(t.hp), "NP" + t.npLv, t.custom ? "Custom" : t.support ? "Support" : ""].filter(Boolean).join(" · ") : i < 3 ? "In front" : "Waits behind, steps in when someone falls";
+  const meta = t ? [t.cls, "ATK " + fmt(t.atk), "HP " + fmt(t.hp), "NP" + t.npLv, t.custom ? "Custom" : t.support ? "Support" : "", t.form].filter(Boolean).join(" · ") : i < 3 ? "In front" : "Waits behind, steps in when someone falls";
   return `<div class="bt-slot${t ? "" : " empty"}${i < 3 ? " front" : " back"}">
     <span class="bt-face">${t ? btFace(t.face, t.cls) : ""}</span>
     <div class="bt-slot-main"><label class="sr" for="bt-p${i}">${i < 3 ? "Front " + (i + 1) : "Back " + (i - 2)}</label>
@@ -26193,7 +26333,7 @@ function wsdRows(k, si, lv, npLv) {
   return {B: B, A: A, rows: rows};
 }
 function wsSkDmgHTML() {
-  const k = W.k, si = W.sk, lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
+  const k = kitForm(W.k, W.fm), si = W.sk, lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
   const R = wsdRows(k, si, lv, npLv), changed = R.rows.filter((r) => r.cells.some((c) => c && c.b !== c.a));
   const left = R.B.left.length ? `<p class="ws-dmg-left">${R.B.left.map(esc).join(" · ")}</p>` : "";
   if (!k.sk[si].fx.length) return `<p class="muted">Add an effect and its damage shows here.</p>`;
@@ -26212,7 +26352,7 @@ wsSkillsHTML = function () {
   return wsSkillsHTML58.apply(this, arguments) + `<div class="ws-field ws-dmg"><p class="ws-lab">What it adds to damage</p><div data-live="skdmg">${wsSkDmgHTML()}</div></div>`;
 };
 // for the tests: the numbers behind the table
-window.__fgiSkillDmg = (si) => { const lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), R = wsdRows(W.k, si, lv, clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5)); return {atk: R.A.atk, cls: R.A.cls, eff: R.A.eff, base: R.A.card, dp: R.A.dp, buffs: R.B, rows: R.rows, np: W.k.np, lv: lv}; };
+window.__fgiSkillDmg = (si) => { const lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), R = wsdRows(kitForm(W.k, W.fm), si, lv, clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5)); return {atk: R.A.atk, cls: R.A.cls, eff: R.A.eff, base: R.A.card, dp: R.A.dp, buffs: R.B, rows: R.rows, np: W.k.np, lv: lv}; };
 /* ================= 0.53.0-beta: 3D backgrounds, drawn by vanta.js on three.js =================
    Noyr asked for 3D backgrounds made with vanta.js. One WebGL picture lies behind the page:
    - on the usual background, an effect of your choice in the page's colours (the globe to begin with);
@@ -26769,7 +26909,7 @@ function wsdExtra(k, B, crit, eff) {
   return A.atk * 0.23 * 1 * 2 * A.cls * (1 + B.atk / 100) * (1 + B.pow / 100) * (eff || 1) + A.dp + B.dp;
 }
 wsSkDmgHTML = function () {
-  const k = W.k, si = W.sk, lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)), lv = lv3[si], npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
+  const k = kitForm(W.k, W.fm), si = W.sk, lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)), lv = lv3[si], npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
   const A = wsdBase(k), Z = wsdZero(), B = WSD_ALL ? wsdSum(k, lv3) : wsdBuffs(k.sk[si], lv);
   // the equipped Mystic Code's damage skills, on top (62-mystic-codes.js)
   if (typeof mcDmgInto === "function") mcDmgInto(B);
@@ -26826,11 +26966,11 @@ function srLineHTML(f, lv) {
   const parts = R.map((r) => r.k === "util" ? /^a heading/.test(r.label) ? esc(r.label) : `${esc(r.label)} (${r.nc ? "not counted" : "no damage"})` : r.k === "none" ? `<span class="warn">no damage effect found</span>` : `<b>${esc(r.label)} ${r.v1 === r.v10 ? esc(r.v1 + r.u) : esc(r.v1 + r.u + " → " + r.v10 + r.u)}</b>${r.src === "typical" ? ` <span class="assumed">estimate</span>` : ""}`);
   return `<p class="ws-read">Read as: ${parts.join(", ")}</p>`;
 }
-WS_LIVE.srline = (d) => { try { const m = /^sk\.(\d)\.fx\.(\d+)$/.exec(d.p || ""); if (!m) return ""; const f = W.k.sk[m[1]].fx[m[2]]; return f && f.e === "own" ? srLineHTML(f, clamp(W.copy ? num(W.copy.skills[m[1]]) || 10 : 10, 1, 10)) : ""; } catch (e) { return ""; } };
+WS_LIVE.srline = (d) => { try { const m = /^(?:sets\.\d+\.)?sk\.(\d)\.fx\.\d+$/.exec(d.p || ""); if (!m) return ""; const f = wsAt(d.p); return f && f.e === "own" ? srLineHTML(f, clamp(W.copy ? num(W.copy.skills[m[1]]) || 10 : 10, 1, 10)) : ""; } catch (e) { return ""; } };
 // for the tests
 window.__fgiSkillRead = (txt, o) => srRead(Object.assign({e: "own", txt: txt}, o || {}), (o && o.lv) || 10);
 const fgiSkillDmg61 = window.__fgiSkillDmg;
-window.__fgiSkillDmg = (si, all) => { const o = fgiSkillDmg61(si); if (all) { const lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)); o.buffs = wsdSum(W.k, lv3); } o.extra = (B) => wsdExtra(W.k, B || o.buffs); return o; };
+window.__fgiSkillDmg = (si, all) => { const o = fgiSkillDmg61(si); if (all) { const lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)); o.buffs = wsdSum(kitForm(W.k, W.fm), lv3); } o.extra = (B) => wsdExtra(W.k, B || o.buffs); return o; };
 window.__fgiSkillIcon = {of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
   // how many of NA's own skills get the icon the game gives them: [right, all]
   na: () => { let ok = 0, n = 0; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => [k].concat(k.u || []).forEach((q) => { if (!q.ic) return; n++; if (skillIconOf(q.e, "") === q.ic) ok++; }))); return [ok, n]; }};

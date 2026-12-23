@@ -1475,7 +1475,14 @@ function npSectionHTML(s) {
 
 /* ---------- skill sets: other skills for a costume, a stage or an NP form ---------- */
 function skSets(s) { return s && Array.isArray(s.skillSets) ? s.skillSets.filter((x) => x && typeof x === "object") : []; }
-function skSetName(s, k) { if (!k) return s.skillBaseName || "Default"; const x = skSets(s)[k - 1]; return (x && x.name) || "Set " + (k + 1); }
+function skSetName(s, k) { if (!k) return s.skillBaseName || "Default"; const x = skSets(s)[k - 1]; return (x && x.name) || (x && slotWords(s, x.slots)) || "Set " + (k + 1); }
+// (0.79.0) "Stage 3", "Stages 3–4", "Stages 1 and 3, Costume": the stages first, then the costumes by name
+function slotWords(s, slots) {
+  const all = Array.isArray(slots) ? slots : [], st = SLOTS.map((x) => x.k).filter((k) => all.includes(k)).map(Number), cos = all.filter((k) => /^c\d*$/.test(k)).sort((a, b) => (Number(a.slice(1)) || 1) - (Number(b.slice(1)) || 1));
+  const run = st.length > 1 && st[st.length - 1] - st[0] === st.length - 1;
+  const t = !st.length ? "" : st.length === 1 ? "Stage " + st[0] : "Stages " + (run ? st[0] + "\u2013" + st[st.length - 1] : st.slice(0, -1).join(", ") + " and " + st[st.length - 1]);
+  return [t].concat(cos.map((k) => { const f = slotsOf(s).find((x) => x.k === k); return f ? f.t : "Costume " + (k.slice(1) || 1); })).filter(Boolean).join(", ");
+}
 // Which set shows: the tab you picked, else the set linked to the stage or costume on screen, else Default.
 function skSetIdx(s) {
   const sets = skSets(s); if (!sets.length) return 0;

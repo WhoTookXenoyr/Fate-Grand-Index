@@ -125,7 +125,7 @@ function btSlotOptions(cur) {
 }
 function btSlotHTML(i, key) {
   const t = key ? btFighter(key) : null, P = btPrefs;
-  const meta = t ? [t.cls, "ATK " + fmt(t.atk), "HP " + fmt(t.hp), "NP" + t.npLv, t.custom ? "Custom" : t.support ? "Support" : ""].filter(Boolean).join(" · ") : i < 3 ? "In front" : "Waits behind, steps in when someone falls";
+  const meta = t ? [t.cls, "ATK " + fmt(t.atk), "HP " + fmt(t.hp), "NP" + t.npLv, t.custom ? "Custom" : t.support ? "Support" : "", t.form].filter(Boolean).join(" · ") : i < 3 ? "In front" : "Waits behind, steps in when someone falls";
   return `<div class="bt-slot${t ? "" : " empty"}${i < 3 ? " front" : " back"}">
     <span class="bt-face">${t ? btFace(t.face, t.cls) : ""}</span>
     <div class="bt-slot-main"><label class="sr" for="bt-p${i}">${i < 3 ? "Front " + (i + 1) : "Back " + (i - 2)}</label>

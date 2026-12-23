@@ -203,7 +203,7 @@ function btBlankSkills() { return [0, 1, 2].map(() => null); }
 // one of your servants or Guests: NA's data for them (at their levels), a custom one's kit, or what's filled in
 function btFromServant(s, opts) {
   opts = opts || {};
-  const a = atlasOf(s), k = s.custom ? kitNow(s) : null, lv = skLevels(s), ap = typeof apLevels === "function" ? apLevels(s) : [0, 0, 0, 0, 0];
+  const a = atlasOf(s), form = s.custom ? skSetIdx(s) : 0, k = s.custom ? kitForm(kitNow(s), form) : null, lv = skLevels(s), ap = typeof apLevels === "function" ? apLevels(s) : [0, 0, 0, 0, 0];
   const c = typeof favOn === "function" ? favOn(s) : null;
   const hp = (total(s, "hp") || (a && a.hp ? a.hp[1] : 10000)) + (c && c.hp ? c.hp[1] || 0 : 0), atk = (total(s, "atk") || (a && a.atk ? a.atk[1] : 9000)) + (c && c.atk ? c.atk[1] || 0 : 0);
   let sk = btBlankSkills(), np = null, deck = "", attr = s.attr || "", traits = (s.traits || []).slice(), pm = [0, 0, 0, 0, 0];
@@ -222,7 +222,7 @@ function btFromServant(s, opts) {
   }
   const start = btCeStart(c) + (ap[1] ? [10, 11, 12, 13, 14, 15, 16, 17, 18, 20][ap[1] - 1] : 0);
   return {key: opts.key || "r:" + s.id, name: nmText(s), cls: s.cls || (a && a.c) || "Saber", attr: attr, traits: traits, face: btFaceOf(s, a), hp: Math.round(hp), atk: Math.round(atk),
-    deck: btDeck(deck), npLv: clamp(num(s.npLevel) || 1, 1, 5), np: np, sk: sk, pm: pm, npStart: start, servant: true, custom: !!s.custom,
+    deck: btDeck(deck), npLv: clamp(num(s.npLevel) || 1, 1, 5), np: np, sk: sk, pm: pm, npStart: start, servant: true, custom: !!s.custom, form: s.custom && skSets(s).length ? skSetName(s, form) + " skills" : "",
     rate: BT_NPRATE[s.cls] || 0.8, sg: a ? (a.sg || 100) / 10 : 10, sa: a ? a.sa || 100 : 100, ce: c ? c.n : "", apVs: ap[2] ? btApVs(a, ap[2]) : null};
 }
 // Append 3: ATK against one class, from Lv 1 (20%) to Lv 10 (30%)

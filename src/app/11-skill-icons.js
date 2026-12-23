@@ -197,8 +197,9 @@ const SK_IC_SAYS = {"K:00301": "Special attack up", "K:00308": "Buster star gath
   "K:00328": "ATK and DEF up", "K:00401": "Debuff resist up", "K:00512": "Seal / remove buffs", "K:00513": "Charge down", "K:00600": "Restore HP", "K:00601": "NP charge", "K:00603": "Gain stars", "K:00604": "Star drop up", "K:00605": "Stars every turn"};
 const skIconLabel = (k) => SK_IC_SAYS[k] || ICON_LABEL(k);
 // the icon of a skill of a servant you made: the one picked in the Workshop, else from what the skill does
-function customSkillIcon(s, i, info) {
-  const mine = s && s.kit && s.kit.sk && s.kit.sk[i] && s.kit.sk[i].ic;
+// (set: which of their skill sets, 0 for the usual one)
+function customSkillIcon(s, i, info, set) {
+  const k = s && s.kit, sk = set ? k && k.sets && k.sets[set - 1] && k.sets[set - 1].sk : k && k.sk, mine = sk && sk[i] && sk[i].ic;
   if (mine && iconKnown(mine)) return mine;
   const f = info || (s && s.skillInfo || [])[i] || {}, lines = effectLines(f.effect);
   return skillIconOf(lines.length ? lines : scalesOf(f).map((r) => r.label || ""), f.name);

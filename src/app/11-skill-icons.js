@@ -84,7 +84,8 @@ const ICON_RULES = [
   [/debuff res\w*|resist\w* (?:to )?debuffs?|mental debuff res/, (c) => IC_DOWN.test(c) ? "Resistancedown" : "Removalresistup"],
   [/debuff (?:success|chance|rate)|success rate/, "Statusup"],
   [/remov\w*[^,;.]{0,20}debuffs?|cleans\w*|debuffs? (?:removed|cleared)/, "Removedebuff"],
-  [/remov\w*[^,;.]{0,20}\bbuffs?\b|\bbuff remov/, "BuffRemoval"],
+  // (with the buff's own name in between: "Removes their Protagonist Correction buffs")
+  [/remov\w*(?:(?!debuff)[^,;.&+]){0,60}\bbuffs?\b|\bbuff remov/, "BuffRemoval"],
   [/buff[^,;.]{0,12}(?:each|every) turn/, "Buffregen"],
   [/max(?:imum)? hp/, (c) => IC_DOWN.test(c) ? "Maxhpdown" : "Maxhpup"],
   [/insta[- ]?kill|instant[- ]?(?:kill|death)|\bdeath\b/, (c) => /res/.test(c) ? (IC_DOWN.test(c) ? "Instaresistdown" : "Instaresistup") : (IC_DOWN.test(c) ? "Instapowerdown" : "Instapowerup")],

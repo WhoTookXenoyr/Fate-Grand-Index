@@ -30,7 +30,7 @@ const SR_FIRST = [
   [/number of hits|hit count|double[^.]*\bhits\b/, "hit count"], [/change[^.]*\bcards?\b|(?:np|noble phantasm) (?:card )?type|type change/, "card type change"],
   [/\b(?:damage|dmg)\b[^.]*\b(?:taken|received)\b|damage cut|damage reduction|less damage|special def/, "Damage Cut"], [/(?:np|noble phantasm|crit\w*) (?:attack |damage |strength )*resist/, "damage resistance"],
   [/(?:ignor|pierc)\w*[^.]*\binvinc/, "Ignore Invincible"], [/(?:ignor|pierc)\w*[^.]*\bdef(?:en[cs]e)?\b/, "Ignore DEF (only matters against a DEF buff)"],
-  [TAKES_OFF, "buffs taken off"], [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
+  [TAKES_OFF, "buffs taken off"], [/\b(?:remov|dispel)\w* [^,;.&+]{0,20}\[(?!demerit)[^\]]+\] (?:status|state)/, "a status taken off"], [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
   [/taunt|target focus|aggro|draws? [^.]*\battacks?\b/, "Target Focus"], [/cool ?downs?/, "cooldowns"]];
 const SR_STATUS = /\b(?:curse|burn|poison|stun|charm|sleep|letharg|terror|fear|confus|paraly|petrif|freez|pig|death|immobili|bleed|skill seal|np seal|seals?)/;
 const SR_STAT = /\b(?:atk|attack|def|defen[cs]e|buster|arts|quick|crit\w*|np|power)\b/;
@@ -131,7 +131,8 @@ function srRead(f, lv) {
     if (n > 1) { v *= n; notes.push("× " + n + " stacks"); }
     if (chance) notes.push("works " + chance[1] + "% of the time: counted as if it does");
     else if (cond) notes.push("counted as if its condition is met");
-    if (x.k === "pow") notes.push("only against " + (x.vs || "its target"));
+    // ("special attack when field is [Waterside Battlefield]" is about the field, not about who it hits)
+    if (x.k === "pow" && (x.vs || !cond)) notes.push("only against " + (x.vs || "its target"));
     if (x.k === "crit") notes.push("on criticals");
     (x.cards || [""]).forEach((card) => out.push({k: x.k, card: card, v: v, v1: pair[0] * n, v10: pair[1] * n, label: x.cards ? card + (x.k === "res" ? " resistance down" : " up") : x.label, src: from, notes: notes.slice(), others: others, u: flat ? "" : "%"}));
   });

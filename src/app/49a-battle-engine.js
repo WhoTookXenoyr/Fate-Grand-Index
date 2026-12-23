@@ -113,7 +113,8 @@ function btClauses(line) {
 // a part that takes something away isn't the same effect as one that gives it ("disable HP recovery" isn't a heal)
 const BT_GIVE = new Set(["heal", "regen", "atk", "defup", "card", "np", "crit", "gain", "drop", "gather", "charge", "dres", "maxhp", "npturn", "starturn"]);
 const btCardIn = (line) => { const m = /\b(Buster|Arts|Quick)\b/.exec(line); return m ? BT_LETTER[m[1]] : ""; };
-const btVsIn = (line) => { const m = /\[([^\]]{1,40})\]/.exec(line); return m ? m[1] : ""; };
+// (the enemy a line is against; "on a [Near Water] field" and "when field is [Waterside Battlefield]" aren't one)
+const btVsIn = (line) => { line = line.replace(/\bfield (?:is|has) (?:an? )?\[[^\]]*\]|\[[^\]]*\] (?:(?:or|and) \[[^\]]*\] )?(?:battle)?field\b/gi, ""); const m = /\[([^\]]{1,40})\]/.exec(line); return m ? m[1] : ""; };
 // one line of an NA skill; `rows` are its value rows ([label, Lv 1, Lv 10, unit]), each used once
 function btReadLine(line, rows) {
   const r = BT_READ.find((x) => x[1].test(line)); if (!r) return null;

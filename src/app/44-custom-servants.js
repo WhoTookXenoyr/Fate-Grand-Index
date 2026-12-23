@@ -310,7 +310,7 @@ function customKit(s) {
         return row;
         })()];
       }).filter(Boolean);
-      return {n: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), ic: "", b: b};
+      return {n: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), ic: customSkillIcon({kit: k, skillInfo: s.skillInfo}, i), b: b};
     })};
   KIT_CACHE.set(s.kit, {s: s, a: a});
   return a;

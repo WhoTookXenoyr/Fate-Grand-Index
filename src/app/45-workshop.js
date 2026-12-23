@@ -132,6 +132,16 @@ function wsFromPreset(p, card) {
   return {name: p.name, rank: p.rank, cd: p.cd, fx: p.fx.map((x) => { const f = wsFx(x.e, x.tg, x.card || card); ["v", "d", "n"].forEach((q) => { if (x[q] != null) f[q] = Array.isArray(x[q]) ? x[q].slice() : x[q]; }); return f; })};
 }
 // NA's text → the Workshop's effects, as far as the words tell; anything it can't read stays as written
+// (0.78.0) an effect the Workshop only has the other way round ("Decrease Max HP", "Decrease Debuff Resist"), a chance or
+// resistance of a status ("Increase Stun Success Rate") and a state described in quotes are none of its effects: they
+// stay as written
+function naMisfit(cl, k) {
+  const c = cl.toLowerCase(), g = FX_BY[k].g;
+  if (/\bstate (?:that|where)\b|["“]/.test(c)) return true;
+  if (["stun", "charm", "burn"].includes(k)) return /success|resist|immun|remov|against|damage up|when |state\]/.test(c);
+  if (["cd", "cleanse", "cut", "chargedown"].includes(k)) return k === "cd" && /increas|extend/.test(c);
+  return g !== "foe" && /\b(?:decreas|reduc|lower|remov)\w*|\bdown\b/.test(c.replace(/(?:when|while|if)\b.*/, ""));
+}
 const NA_FX_RULES = [
   [/ignore invincib/i, "pierce"], [/invincib/i, "invinc"], [/\bevade\b|\bevasion\b/i, "evade"], [/\bguts\b/i, "guts"],
   [/target focus|\btaunt/i, "taunt"], [/debuff immunity/i, "immune"], [/remove\w* .*debuffs|remove debuffs/i, "cleanse"],
@@ -159,7 +169,7 @@ function naToFx(lines, rows, five) {
   lines.forEach((line) => {
     const parts = String(line).split(/\s+&\s+/), tail = /( for [^&]+| to [^&]+)$/.exec(line);
     parts.forEach((cl, ci) => {
-      const rule = NA_FX_RULES.find((r) => r[0].test(cl));
+      const hit = NA_FX_RULES.find((r) => r[0].test(cl)), rule = hit && !naMisfit(cl, hit[1]) ? hit : null;
       if (!rule) { out.push(Object.assign(wsFx("own"), {txt: (cl + (ci < parts.length - 1 && tail ? tail[1] : "")).trim()})); return; }
       const def = FX_BY[rule[1]], f = wsFx(def.k, naTarget(cl + " " + (tail ? tail[1] : line), def));
       const cm = /(buster|arts|quick)/i.exec(cl); if (def.card && cm) f.card = cm[1].charAt(0).toUpperCase() + cm[1].slice(1).toLowerCase();
@@ -241,7 +251,7 @@ function wsClean(k0) {
       dmg: Array.isArray(np.dmg) ? [0, 1, 2, 3, 4].map((i) => nn(np.dmg[i], 0, 1e5, 0)) : b.np.dmg,
       se: np.se && typeof np.se === "object" ? {vs: str(np.se.vs, 40), vals: Array.isArray(np.se.vals) ? [0, 1, 2, 3, 4].map((i) => nn(np.se.vals[i], 0, 1e4, SE_STD[i])) : SE_STD.slice()} : null,
       fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, 10).map((f) => fx(f, true)).filter(Boolean)},
-    sk: [0, 1, 2].map((i) => { const s = (Array.isArray(k.sk) ? k.sk : [])[i] || {}; return {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, 10).map((f) => fx(f, false)).filter(Boolean)}; }),
+    sk: [0, 1, 2].map((i) => { const s = (Array.isArray(k.sk) ? k.sk : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, 10).map((f) => fx(f, false)).filter(Boolean)}); }),
     ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, 8).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 6), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
     auto: Object.assign({stats: false, growth: false, deck: false, card: false, ps: false, attr: false}, k.auto && typeof k.auto === "object" ? Object.fromEntries(Object.entries(k.auto).map((e) => [e[0], !!e[1]])) : {})};
   if (num(k.from)) o.from = num(k.from);
@@ -556,7 +566,7 @@ function wsCardHTML() {
   const k = W.k, r = k.r, lv = wsPvLv(), M = maxLvOf(r), rec = wsRec(), hp = rec ? statAt(rec, lv, "hp") : null, atk = rec ? statAt(rec, lv, "atk") : null;
   const art = W.art ? artSrc(W.art) : (W.id ? (() => { const s = S.servants.find((x) => x.id === W.id), sl = s && iconSlot(s); return sl ? artSrc(artOf(s, sl)) : ""; })() : "");
   const np = k.np, dmg = np.tg !== "Support" && np.dmg ? np.dmg[0] : null, x = EXTRA_ACC[k.cls];
-  const sks = k.sk.map((s, i) => { const nm = [s.name, s.rank].filter(Boolean).join(" "); return `<li${s.fx.length ? "" : ' class="empty"'}>${s.fx.length ? icHTML(guessIcon(fxLine(s.fx[0], np.card)) || "") : `<i class="ws-dot" aria-hidden="true"></i>`}<span>${esc(nm || "Skill " + (i + 1))}</span>${s.fx.length ? `<small>CD ${clamp(num(s.cd) || 7, 1, 20) - 2}–${clamp(num(s.cd) || 7, 1, 20)}</small>` : ""}</li>`; }).join("");
+  const sks = k.sk.map((s, i) => { const nm = [s.name, s.rank].filter(Boolean).join(" "); return `<li${s.fx.length ? "" : ' class="empty"'}>${icHTML(wsSkIcon(i)) || `<i class="ws-dot" aria-hidden="true"></i>`}<span>${esc(nm || "Skill " + (i + 1))}</span>${s.fx.length ? `<small>CD ${clamp(num(s.cd) || 7, 1, 20) - 2}–${clamp(num(s.cd) || 7, 1, 20)}</small>` : ""}</li>`; }).join("");
   const grails = lv > M ? Math.min(10, lv > 100 ? 5 + Math.ceil((lv - 100) / 2) : Math.ceil((lv - M) / (M >= 90 ? 2 : 5))) : 0;
   return `<div class="ws-card ${RTIER(r)} r${r}${x ? " extra" : ""}"${x ? ` style="--acc: rgb(${x.join(",")})"` : ""}>
     <div class="ws-card-art">
@@ -793,13 +803,22 @@ function wsFxRowHTML(f, w, si, i) {
     <span class="ws-fx-ord"><button type="button" data-ws="fx-up" data-w="${w}" data-si="${si}" data-i="${i}" aria-label="Move up"${i ? "" : " disabled"}>↑</button><button type="button" class="ws-fx-x" data-ws="fx-del" data-w="${w}" data-si="${si}" data-i="${i}" aria-label="Remove ${esc(def.t)}">×</button></span></li>`;
 }
 const wsNumIn = (path, v, lab, min, max) => `<label class="ws-mini"><span>${lab}</span><input type="number" step="any" data-wk="${path}" data-t="num" value="${esc(v ?? "")}"${min != null ? ` min="${min}"` : ""}${max != null ? ` max="${max}"` : ""}></label>`;
+// a skill's icon: yours, else from its effects as they're typed (skillIconOf, 11-skill-icons.js)
+function wsSkLines(i) { return W.k.sk[i].fx.map((f) => fxLine(f, W.k.np.card) || fxLabel(f, W.k.np.card)).filter(Boolean); }
+const wsSkAuto = (i) => skillIconOf(wsSkLines(i), W.k.sk[i].name);
+const wsSkIcon = (i) => { const m = W.k.sk[i].ic; return m && iconKnown(m) ? m : wsSkAuto(i); };
+function wsSkIcHTML(i) {
+  const k = wsSkIcon(i), own = !!W.k.sk[i].ic;
+  return `<button type="button" class="ws-skic${own ? " mine" : ""}" data-ws="sk-ic" data-i="${i}" data-fk="sk-ic" aria-label="Skill icon: ${esc(k ? skIconLabel(k) : "none yet")}${own ? ", your pick" : ", automatic"}. Press to change">${icHTML(k) || `<i class="ic-add" aria-hidden="true"></i>`}</button><small>${own ? "Your pick" : k ? esc(skIconLabel(k)) : "Picked as you type"}</small>`;
+}
 function wsSkillsHTML() {
   const k = W.k, i = W.sk, s = k.sk[i];
-  const tabs = k.sk.map((x, j) => `<button type="button" role="tab" data-ws="sk-tab" data-i="${j}" aria-selected="${j === i}" data-fk="sk-tab=${j}"><small>Skill ${j + 1}</small><b>${esc([x.name, x.rank].filter(Boolean).join(" ") || "Not made yet")}</b>${x.fx.length ? `<i class="ws-fxn">${x.fx.length}</i>` : ""}</button>`).join("");
+  const tabs = k.sk.map((x, j) => `<button type="button" role="tab" data-ws="sk-tab" data-i="${j}" aria-selected="${j === i}" data-fk="sk-tab=${j}"><span class="ws-tabic" data-live="tabic" data-n="${j}">${icHTML(wsSkIcon(j))}</span><small>Skill ${j + 1}</small><b>${esc([x.name, x.rank].filter(Boolean).join(" ") || "Not made yet")}</b>${x.fx.length ? `<i class="ws-fxn">${x.fx.length}</i>` : ""}</button>`).join("");
   const cd = clamp(num(s.cd) || 7, 1, 20);
   return `<h3>Skills</h3>
     <div class="ws-sktabs" role="tablist" aria-label="Skills">${tabs}</div>
     <div class="ws-grid3 ws-skhead">
+      <div class="ws-field ws-skicf"><p class="ws-lab">Icon</p><div data-live="skic">${wsSkIcHTML(i)}</div></div>
       <label class="ws-f wide"><span class="ws-lab">Name</span><input type="text" data-wk="sk.${i}.name" value="${esc(s.name)}" maxlength="60" placeholder="e.g. Charisma" autocomplete="off"></label>
       <label class="ws-f"><span class="ws-lab">Rank</span><input type="text" list="ws-skranks" data-wk="sk.${i}.rank" value="${esc(s.rank)}" maxlength="8" placeholder="A+" autocomplete="off" spellcheck="false"></label>
       <div class="ws-field"><p class="ws-lab">Cooldown <small class="muted">at Lv 1 → 6 → 10: ${cd} → ${Math.max(0, cd - 1)} → ${Math.max(0, cd - 2)}</small></p>${seg("sk." + i + ".cd", [5, 6, 7, 8, 9, 10], cd, "Cooldown", "sm")}</div>
@@ -816,7 +835,7 @@ function wsPresetsHTML(i) {
 }
 function wsTemp() {
   const d = kitDerive(W.k), c = W.copy || {skills: [10, 10, 10]};
-  return Object.assign({id: "ws-preview", name: W.k.name, skills: c.skills.slice(), level: wsPvLv()}, d);
+  return Object.assign({id: "ws-preview", custom: true, kit: W.k, name: W.k.name, skills: c.skills.slice(), level: wsPvLv()}, d);
 }
 function wsSkPvHTML() {
   const t = wsTemp();
@@ -888,6 +907,8 @@ const WS_LIVE = {
   chart: () => wsChartHTML(),
   nppv: () => wsNpPvHTML(),
   skpv: () => wsSkPvHTML(),
+  skic: () => wsSkIcHTML(W.sk),
+  tabic: (d) => icHTML(wsSkIcon(num(d.n))),
   lvout: () => String(W.copy ? W.copy.level : ""),
   fxline: (d) => { const f = wsAt(d.p); return f ? esc(fxLine(f, W.k.np.card)) : ""; },
   fxic: (d) => { const f = wsAt(d.p); return f ? icHTML(guessIcon(fxLine(f, W.k.np.card))) || `<i class="ws-dot"></i>` : ""; }
@@ -1013,6 +1034,14 @@ ws.addEventListener("click", async (e) => {
   if (a === "art-del") { const old = W.art; W.art = null; if (old && W.artNew.includes(old)) { W.artNew = W.artNew.filter((x) => x !== old); wsFreeArt([old]); } wsSaveSoon(); wsRender(); return; }
   if (a === "stats-usual") { k.auto.stats = true; k.feel = {bal: 0, pow: 0}; wsFeelStats(k); wsSaveSoon(); wsRender(); return; }
   if (a === "sk-tab") { W.sk = num(b.dataset.i); wsRender(); return; }
+  if (a === "sk-ic") {
+    if (!icPick.hidden) { closePick(true); return; }
+    const i = num(b.dataset.i), sk = k.sk[i], lines = wsSkLines(i), auto = wsSkAuto(i), sug = [];
+    [auto].concat(lines.map((l) => skillIconOf([l], "")), lines.map(guessIcon)).forEach((x) => { if (x && !sug.includes(x)) sug.push(x); });
+    openSkillPick(b, {text: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), mine: sk.ic || "", auto: auto, sug: sug,
+      set: (v) => { if (W.k !== k) return; if (v) sk.ic = v; else delete sk.ic; wsSaveSoon(); wsLive(); const n = ws.querySelector(".ws-skic"); if (n) n.focus({preventScroll: true}); }});
+    return;
+  }
   if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; k.sk[i] = wsFromPreset(p, k.np.card); wsSaveSoon(); wsRender(); return; }
   if (a === "fx-add" || a === "fx-change") { W.add = {w: b.dataset.w, si: num(b.dataset.si) || 0, i: a === "fx-change" ? num(b.dataset.i) : null, q: ""}; wsRender(); const q = ws.querySelector("[data-ws-palq]"); if (q) q.focus(); return; }
   if (a === "pal-close") { W.add = null; wsRender(); return; }

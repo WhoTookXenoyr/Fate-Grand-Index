@@ -20,13 +20,41 @@ const SR_TYPICAL = {atk: [[20, 30], [10, 20]], card: [[30, 50], [10, 20]], np: [
 const SR_UTIL = [[/\bnp\b[^.]*\b(?:gain|generation|refund)|\bnp gain/, "NP Gain"], [/\bnp\b[^.]*\b(?:gauge|charge)|charge\w* [^.]*\bnp\b|\bgauge\b/, "NP charge"], [/overcharge/, "Overcharge"], [/\bstars?\b/, "Critical Stars"],
   [/critical (?:rate|chance)|crit (?:rate|chance)/, "critical rate"], [/\bheal|\bhp\b|\bregen/, "HP"], [/invinc/, "Invincible"], [/\bevade|\bevasion|\bdodge/, "Evade"], [/\bguts\b/, "Guts"], [/sure ?hit/, "Sure Hit"],
   [/ignore def/, "Ignore DEF (only matters against a DEF buff)"], [/\bdef(?:en[cs]e)?\b/, "DEF"], [/debuff|immun|cleanse|remove/, "debuffs"], [/cooldown/, "cooldowns"], [/taunt|target focus/, "Target Focus"],
-  [/stun|charm|sleep|seal|poison|curse|burn|death/, "a status on the enemy"], [/\batk\b|\battack\b/, "enemy ATK"]];
+  [/stun|charm|sleep|seal|poison|curse|burn|death/, "a status on the enemy"], [/\batk\b|\battack\b/, "ATK down"]];
+// (0.78.0) … and the ones to look for before anything else, because their words also name a buff that counts:
+// a third entry, true, is one that does raise damage but that these numbers leave out
+const SR_FIRST = [
+  [/\b(?:effects?|buffs?|debuffs?)\b[^.]*\bbelow\b/, "a heading for the lines below"], [/\benem[^.]*\b(?:charge|np gauge)\b/, "enemy charge"], [/sacrific/, "Sacrifice"], [/delayed (?:de)?buff/, "a delayed effect"], [/overcharge|np charge by \d levels?/, "Overcharge"],
+  [/\b(?:np|noble phantasm)\b[^.]*\b(?:damage|dmg|strength)\b[^.]*\bboost\b/, "NP Strength boost (it multiplies NP Strength up)", true],
+  [/extra (?:attack|card)s?\b/, "Extra Attack up", true],
+  [/number of hits|hit count|double[^.]*\bhits\b/, "hit count"], [/change[^.]*\bcards?\b|(?:np|noble phantasm) (?:card )?type|type change/, "card type change"],
+  [/\b(?:damage|dmg)\b[^.]*\b(?:taken|received)\b|damage cut|damage reduction|less damage|special def/, "Damage Cut"], [/(?:np|noble phantasm|crit\w*) (?:attack |damage |strength )*resist/, "damage resistance"],
+  [/(?:ignor|pierc)\w*[^.]*\binvinc/, "Ignore Invincible"], [/(?:ignor|pierc)\w*[^.]*\bdef(?:en[cs]e)?\b/, "Ignore DEF (only matters against a DEF buff)"],
+  [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
+  [/taunt|target focus|aggro|draws? [^.]*\battacks?\b/, "Target Focus"], [/cool ?downs?/, "cooldowns"]];
+const SR_STATUS = /\b(?:curse|burn|poison|stun|charm|sleep|terror|fear|confus|paraly|petrif|freez|pig|death|immobili|bleed|skill seal|np seal|seals?)/;
+const SR_STAT = /\b(?:atk|attack|def|defen[cs]e|buster|arts|quick|crit\w*|np|power)\b/;
+const SR_FOE_ANY = /^(?:(?:all|one|the|your|own|single|target|any|every|each|an?)\s+)*(?:enem\w*|foes?|targets?|yourself|self|allies|ally|party|them|everyone)$/i;
 const srCap = (c) => c.charAt(0).toUpperCase() + c.slice(1).toLowerCase();
 // the words → clauses; "Buster & Arts" stays one thing
 function srClauses(txt) {
-  const t = String(txt || "").replace(/\s+/g, " ").trim()
+  const t = fxCore(txt).replace(/\s+/g, " ").replace(/\bC\. ?(?=Stars?\b)/gi, "Critical ").trim()
+    .replace(/[,;]?\s*\b(?:but|at the cost of)\s+/gi, "; [demerit] ")
+    .replace(/,\s*(?=(?:own |your )?(?:atk|attack|def|defen[cs]e|np|crit\w*)\b)/gi, " & ")
     .replace(/\b(buster|arts|quick)\s*(?:&|and|,|\/)\s*(?=(?:buster|arts|quick)\b)/gi, "$1/");
-  return t.split(/\s*(?:&|;|\s\+\s(?!\d)|\band\b|\.\s|\n|,\s*(?=(?:and\s+)?(?:increase|decrease|reduce|grant|gain|apply|charge|deal|restore|remove|inflict|boost|raise|lower)))\s*/i).map((x) => x.trim()).filter(Boolean);
+  const cls = t.split(/\s*(?:&|;|\s\+\s(?!\d)|\band\b|\.\s|\n|,\s*(?=(?:and\s+)?(?:increase|decrease|reduce|grant|gain|apply|charge|deal|restore|remove|inflict|boost|raise|lower)))\s*/i).map((x) => x.trim()).filter((x) => /[a-z]/i.test(x));
+  // "Decrease ATK & DEF by 20%": the verb is for both, and so is the number
+  const verbs = /\b(?:increas|decreas|reduc|rais|lower|boost|weaken|grant|gain|appl|charg|restor|recover|inflict|remov|deal|give|get|change|extend)\w*|\b(?:up|down)\b|[+−-]\s?\d|\+/i;
+  const shared = cls.map(() => false);
+  for (let i = 1; i < cls.length; i++) {
+    const m = /^\W*(?:demerit\W*)?(?:(?:also|then|slightly|greatly) )*((?:in|de)creas\w*|reduc\w*|rais\w*|lower\w*|boost\w*|weaken\w*)\b/i.exec(cls[i - 1]);
+    if (m && !verbs.test(cls[i])) { cls[i] = m[1] + " " + cls[i]; shared[i] = true; }
+  }
+  for (let i = cls.length - 1; i > 0; i--) {
+    const by = shared[i] && /\bby\s+\d.*$/i.exec(cls[i]);
+    if (by && !/\d\s*%/.test(cls[i - 1])) cls[i - 1] += " " + by[0];
+  }
+  return cls;
 }
 // the number in a clause: [Lv 1, Lv 10], or null
 function srVals(cl, flat) {
@@ -47,19 +75,28 @@ function srKind(cl) {
   const cards = Array.from(new Set((c.match(/\b(buster|arts|quick)\b/g) || []).map(srCap)));
   const down = /\b(?:down|decreas\w*|reduc\w*|lower\w*|weaken\w*|shred\w*)\b|[a-z]\s?-(?=[\s\d)])/.test(c);
   const foe = /\benem|\bfoe|\btarget\b|\bopponent/.test(c);
+  const own = /\b(?:your|yourself|own|self|allies|allies'|ally|ally's|party|demerit)\b/.test(c) && !/\benem|\bfoe/.test(c);
   const upish = /\bup\b|\+|increas|boost|rais|enhanc|amplif|buff|strengthen|more\b|bonus|grant|gain|appl/.test(c);
-  if (/ignore def/.test(c)) return {k: "util", label: "Ignore DEF (only matters against a DEF buff)"};
+  const first = SR_FIRST.find((r) => r[0].test(c)); if (first) return {k: "util", label: first[1], nc: !!first[2]};
+  // a status ("500% Chance to inflict Curse with 100 damage to yourself"), unless it's what a special attack is against
+  const bare = c.replace(/\[[^\]]*\]/g, " "), vsish = /\bagainst\b|\bvs\b|special (?:attack|atk|damage)|damage to (?!your|self|all|one|the|part)/.test(c);
+  if (!vsish && SR_STATUS.test(bare) && (/\binflict/.test(bare) || !SR_STAT.test(bare))) return {k: "util", label: own ? "a status on your side" : "a status on the enemy"};
+  if (/\bdef(?:en[cs]e)?\b/.test(c) && down && own) return {k: "util", label: "DEF down on your side"};
   if (/\bdef(?:en[cs]e)?\b/.test(c) && down && !/\batk\b|\battack\b/.test(c)) return {k: "def", label: SR_LABEL.def};
   if (cards.length && /resist/.test(c) && (down || foe)) return {k: "res", cards: cards, label: cards.join(" & ") + " resistance down"};
   if (/crit/.test(c)) { if (/damage|strength|power|\bup\b|\+|boost/.test(c) && !/rate|chance|\bstars?\b/.test(c)) return {k: "crit", label: SR_LABEL.crit}; return {k: "util", label: /\bstars?\b/.test(c) ? "Critical Stars" : "critical rate"}; }
+  if (/\bnp\b(?: gauge)?(?: by)?\s*\+?\s*\d+(?:\.\d+)?\s*%|\d\s*%\s*(?:of )?(?:their |your |own )?np\b(?!\s*(?:damage|dmg|strength|power))/.test(c) && !/(?:damage|dmg|strength|power|\bup)\b/.test(c)) return {k: "util", label: "NP charge"};
+  if (/\b(?:np|noble phantasm) (?:damage|dmg|strength|power)/.test(c) && down) return {k: "util", label: "NP Strength down"};
   if (/\b(?:np|noble phantasm)\b/.test(c) && !/gain|gauge|charge|generat|regen|refund|overcharge|seal/.test(c) && /strength|damage|power|\bup\b|\+|boost|increas|enhanc/.test(c)) return {k: "np", label: SR_LABEL.np};
-  if (/\bagainst\b|\bvs\.?\s|special attack|super ?effective|power mod|damage (?:to|against)\b/.test(c)) {
-    const b = /\[([^\]]{1,40})\]/.exec(cl) || /(?:against|vs\.?|damage to)\s+(?:all |the |an? )?([a-z][a-z' -]{1,30}?)(?:\s+(?:enem\w*|foes?|targets?|servants?|class\w*|trait\w*)\b|\s*\(|\s+by\b|\s+for\b|\s+[+\d]|,|$)/i.exec(cl);
+  if (/\bagainst\b|\bvs\.?\s|special (?:attack|atk|damage)|super ?effective|power mod|damage (?:to|against)\b/.test(c)) {
+    const b = /\[(?!demerit)([^\]]{1,40})\]/i.exec(cl) || /(?:against|vs\.?|damage to)\s+(?:(?:enem\w*|foes?|targets?|servants?)\s+(?:with|under|inflicted with|affected by|suffering from|(?:who|that) (?:are|have))\s+)?(?:all |the |an? )?([a-z][a-z' -]{1,30}?)(?:\s+(?:enem\w*|foes?|targets?|servants?|class\w*|trait\w*)\b|\s*\(|\s+by\b|\s+for\b|\s+[+\d]|,|$)/i.exec(cl);
     const vs = b ? b[1].trim() : "";
-    return {k: "pow", vs: vs, label: "Special attack" + (vs ? " against " + vs : "")};
+    // ("damage to all enemies" is nobody in particular)
+    if (!SR_FOE_ANY.test(vs)) return {k: "pow", vs: vs, label: "Special attack" + (vs ? " against " + vs : "")};
   }
   if (/damage plus|flat damage|divinity|\b(?:extra|additional|bonus)\b[^%]*\bdamage\b|\+\s*\d{2,}\s*(?:flat\s*)?damage|damage (?:by|\+|of)\s*\d{2,}(?!\s*%|\d)/.test(c) && !/%/.test(c)) return {k: "dp", label: SR_LABEL.dp};
   if (cards.length && !/\bstars?\b|gather|absor|resist|\bnp gain|gauge/.test(c)) return {k: "card", cards: cards, label: cards.join(" & ") + " up"};
+  if (/\b(?:atk|attack)\b/.test(c) && !down && /\bfor (?:one|an|all|a single) enem|enem\w*'?s?'? (?:atk|attack)\b/.test(c)) return {k: "util", label: "enemy ATK up"};
   if (/\batk\b|\battack\b/.test(c) && !(down && foe) && !down) return {k: "atk", label: SR_LABEL.atk};
   if (/\bdamage\b|\bpower\b|\bmight\b/.test(c) && upish && !down && !/\bcut\b|taken|received|\breduc/.test(c)) return {k: "dmg", label: SR_LABEL.dmg};
   const u = SR_UTIL.find((r) => r[0].test(c));
@@ -69,8 +106,8 @@ function srKind(cl) {
 function srRead(f, lv) {
   const txt = String((f && f.txt) || "").trim(), name = String((f && f.l) || "").trim();
   const src = txt || name; if (!src) return [];
-  const all = " " + src.toLowerCase() + " ";
-  const others = /other allies|allies except|except (?:your)?self|all allies other than/.test(all), party = /all allies|\bparty\b|every ally|allies'/.test(all);
+  const all = " " + fxCore(src).toLowerCase() + " ";
+  const others = /other allies|allies except|except (?:for )?(?:your)?self|all allies other than/.test(all), party = /all allies|\bparty\b|every ally|allies'/.test(all);
   const chance = /(\d+(?:\.\d+)?)\s*%\s*chance/i.exec(src);
   const cond = /\bif\b|\bwhen\b|\bwhile\b|\bfield\b|battlefield|\bonly\b|\bduring\b|\bon (?:a|the)\b/i.test(src);
   const stack = /\b(?:grants?|gains?|appl(?:y|ies)|adds?|stacks?)\s+(\d)\s+(?!turns?\b|times?\b)/i.exec(src), n = stack ? clamp(Number(stack[1]), 1, 9) : 1;
@@ -98,13 +135,15 @@ function srRead(f, lv) {
     if (x.k === "crit") notes.push("on criticals");
     (x.cards || [""]).forEach((card) => out.push({k: x.k, card: card, v: v, v1: pair[0] * n, v10: pair[1] * n, label: x.cards ? card + (x.k === "res" ? " resistance down" : " up") : x.label, src: from, notes: notes.slice(), others: others, u: flat ? "" : "%"}));
   });
-  cls.filter((x) => x.k === "util").forEach((x) => out.push({k: "util", label: x.label}));
+  cls.filter((x) => x.k === "util").forEach((x) => { if (!out.some((o) => o.k === "util" && o.label === x.label)) out.push({k: "util", label: x.label, nc: !!x.nc}); });
   if (!out.length) out.push({k: "none", label: src});
   return out;
 }
 // … into the buffs of 58-workshop-damage.js
 function srInto(B, f, lv) {
   srRead(f, lv).forEach((r) => {
+    if (r.k === "util" && r.nc) { const m = r.label + ": not in these numbers"; if (!B.left.includes(m)) B.left.push(m); return; }
+    if (r.k === "util" && /^a heading/.test(r.label)) return;
     if (r.k === "util") { B.plain.push(r.label); return; }
     if (r.k === "none") { B.left.push("“" + (r.label.length > 60 ? r.label.slice(0, 57) + "…" : r.label) + "”: no damage effect found in these words. Write what it raises, like “Buster up 30%”, “ATK +20%”, “NP damage up” or “damage against [Dragon] +50%”"); return; }
     if (r.others) { B.left.push(r.label + ": it goes to the other allies, not to this servant"); return; }
@@ -185,7 +224,7 @@ document.addEventListener("click", (e) => {
 /* ---------- under the hand-written effect itself: what it was read as ---------- */
 function srLineHTML(f, lv) {
   const R = srRead(f, lv); if (!R.length) return "";
-  const parts = R.map((r) => r.k === "util" ? `${esc(r.label)} (no damage)` : r.k === "none" ? `<span class="warn">no damage effect found</span>` : `<b>${esc(r.label)} ${r.v1 === r.v10 ? esc(r.v1 + r.u) : esc(r.v1 + r.u + " → " + r.v10 + r.u)}</b>${r.src === "typical" ? ` <span class="assumed">estimate</span>` : ""}`);
+  const parts = R.map((r) => r.k === "util" ? /^a heading/.test(r.label) ? esc(r.label) : `${esc(r.label)} (${r.nc ? "not counted" : "no damage"})` : r.k === "none" ? `<span class="warn">no damage effect found</span>` : `<b>${esc(r.label)} ${r.v1 === r.v10 ? esc(r.v1 + r.u) : esc(r.v1 + r.u + " → " + r.v10 + r.u)}</b>${r.src === "typical" ? ` <span class="assumed">estimate</span>` : ""}`);
   return `<p class="ws-read">Read as: ${parts.join(", ")}</p>`;
 }
 WS_LIVE.srline = (d) => { try { const m = /^sk\.(\d)\.fx\.(\d+)$/.exec(d.p || ""); if (!m) return ""; const f = W.k.sk[m[1]].fx[m[2]]; return f && f.e === "own" ? srLineHTML(f, clamp(W.copy ? num(W.copy.skills[m[1]]) || 10 : 10, 1, 10)) : ""; } catch (e) { return ""; } };
@@ -193,3 +232,6 @@ WS_LIVE.srline = (d) => { try { const m = /^sk\.(\d)\.fx\.(\d+)$/.exec(d.p || ""
 window.__fgiSkillRead = (txt, o) => srRead(Object.assign({e: "own", txt: txt}, o || {}), (o && o.lv) || 10);
 const fgiSkillDmg61 = window.__fgiSkillDmg;
 window.__fgiSkillDmg = (si, all) => { const o = fgiSkillDmg61(si); if (all) { const lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)); o.buffs = wsdSum(W.k, lv3); } o.extra = (B) => wsdExtra(W.k, B || o.buffs); return o; };
+window.__fgiSkillIcon = {of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
+  // how many of NA's own skills get the icon the game gives them: [right, all]
+  na: () => { let ok = 0, n = 0; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => [k].concat(k.u || []).forEach((q) => { if (!q.ic) return; n++; if (skillIconOf(q.e, "") === q.ic) ok++; }))); return [ok, n]; }};

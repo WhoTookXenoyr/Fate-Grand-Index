@@ -300,9 +300,11 @@ function skillHTML(s, i, infos, set) {
   const key = s.id + ":" + (set || 0) + ":" + i, open = !!S.skOpen[key];
   const canTable = rows.some((r) => num(r.v1) != null && num(r.v10) != null) || num(info.cd) != null;
   const party = celebrating(s, i);
+  // (0.78.0) a servant you made has an icon on each skill, like NA's in Past Chaldea
+  const ic = s.custom ? customSkillIcon(set ? {} : s, i, info) : "";
   return `<article class="skill${tier ? " tier-" + tier : ""}${lv === 10 ? " sk-max" : ""}${party ? " sk-celebrate" : ""}" style="--sk-p:${typeof lv === "number" ? lv / 10 : 0}">
     ${tier === "ex" ? `<i class="sk-ring" aria-hidden="true"><b></b></i>` : ""}${lv === 10 ? skMotes : ""}${party ? skBurstHTML() : ""}
-    <header><span class="slot">Skill ${i + 1}</span><h4>${rankNameHTML(nr)}</h4>${lv === 10 ? `<span class="lvl lv-max"><i class="lv-rays" aria-hidden="true"></i>Lv 10</span>` : `<span class="lvl">${typeof lv === "number" ? "Lv " + lv : "Locked"}</span>`}</header>
+    <header${ic ? ` class="has-ic"` : ""}>${ic ? icHTML(ic, "sk-ic") : ""}<span class="slot">Skill ${i + 1}</span><h4>${rankNameHTML(nr)}</h4>${lv === 10 ? `<span class="lvl lv-max"><i class="lv-rays" aria-hidden="true"></i>Lv 10</span>` : `<span class="lvl">${typeof lv === "number" ? "Lv " + lv : "Locked"}</span>`}</header>
     ${info.effect ? `<div class="effect">${iconLinesHTML(s, info.effect)}</div>` : ""}
     ${nums.length ? `<dl class="skill-nums">${nums.join("")}</dl>` : ""}
     ${canTable ? `<button type="button" class="lv-toggle" data-action="sk-levels" data-i="${i}" data-k="${set || 0}" aria-expanded="${open}">${open ? "Hide levels ▴" : "All levels ▾"}</button>${open ? skillLevelTable(info, lv) : ""}` : ""}

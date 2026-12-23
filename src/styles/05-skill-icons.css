@@ -44,6 +44,20 @@ img.ic { object-fit: contain; background: none; }
 .ic-grid button[aria-selected="true"] { background: color-mix(in srgb, var(--focus) 16%, transparent); border-color: var(--focus); }
 .ic-grid button:focus-visible, .ic-sugg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .ic-grid .ic { width: 30px; height: 30px; }
+/* (0.80.0) your own icons */
+.ic-rest { display: contents; }
+.ig-mine .ic-gh { display: flex; align-items: center; gap: 6px; }
+.ic-ma { display: flex; gap: 4px; margin-left: auto; }
+.ic-ma button { min-height: 26px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunken); color: var(--ink); font: 600 12px/1.2 var(--f-body, inherit); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.ic-ma button:hover { border-color: var(--muted); }
+.ic-ma button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.ic-mn { margin: 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.ic-ml { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.ic-ml li { display: flex; align-items: center; gap: 8px; }
+.ic-ml .ic { width: 30px; height: 30px; }
+.ic-ml input { flex: 1; min-width: 0; min-height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+.ic-ml input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+@media (pointer: coarse) { .ic-ma button { min-height: 34px; padding-inline: 12px; } }
 .ic-empty { margin: 0; font-size: 13px; color: var(--muted); }
 .ic-empty[hidden] { display: none; }
 .ic-auto { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); cursor: pointer; }

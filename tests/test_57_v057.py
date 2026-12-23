@@ -151,7 +151,7 @@ with sync_playwright() as p:
     h = pg.evaluate(HAVE)
     check(f"and typing here afterwards keeps it ({h.get('6503')}, {h.get('6505')})", h.get("6503") == 77 and h.get("6505") == 5)
     # a backup carries the list
-    check("backups carry it (settings.have)", "settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have}" in open(f"{sp}/out/Fate_Grand_Index.html", encoding="utf-8").read())
+    check("backups carry it (settings.have)", "settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have, icons: myIcons()}" in open(f"{sp}/out/Fate_Grand_Index.html", encoding="utf-8").read())
     check("the roster isn't touched by any of it", json.dumps([{k: v for k, v in x.items() if k != "plan"} for x in pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).servants")], sort_keys=True)
           == json.dumps([{k: v for k, v in x.items() if k != "plan"} for x in json.loads(roster)], sort_keys=True))
     pg.screenshot(path=f"{sp}/../t57-materials.png")

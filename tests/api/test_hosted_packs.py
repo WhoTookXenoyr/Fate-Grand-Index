@@ -159,7 +159,9 @@ def api_part(base, codes):
     check(f"a friend's album ({s})", s == 200 and held(r["cards"]) == bob_cards)
     s, r, _ = O.get("/api/gacha/u/" + alice_id)
     check(f"not someone else's ({s})", s == 403)
-    want = next(iter(bob_cards))
+    # (their packs are random, so either may have spare copies of Mash (1) or Altria (2): count, don't assume one)
+    want = next(c for c in bob_cards if c not in (1, 2))
+    s, ra, _ = A.get("/api/gacha"); alt = held(ra["me"]["cards"])[2]
     s, r, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[2, 1]], "want": [[want, 1]]})
     check(f"Alice offers Altria for one of Bob's ({s})", s == 200)
     t1 = r["id"]
@@ -175,12 +177,12 @@ def api_part(base, codes):
     check(f"Bob accepts ({s})", s == 200)
     s, ra, _ = A.get("/api/gacha"); s, rb, _ = B.get("/api/gacha")
     ha, hb = held(ra["me"]["cards"]), held(rb["me"]["cards"])
-    check(f"the cards moved: Altria to Bob, Bob's card to Alice ({ha.get(2)}, {hb.get(2)}, {ha.get(want)})", 2 not in ha and hb.get(2) == bob_cards.get(2, 0) + 1 and ha.get(want, 0) >= 1)
+    check(f"the cards moved: Altria to Bob, Bob's card to Alice ({ha.get(2)}, {hb.get(2)}, {ha.get(want)})", ha.get(2, 0) == alt - 1 and hb.get(2) == bob_cards.get(2, 0) + 1 and ha.get(want, 0) >= 1)
     s, r, _ = B.post("/api/gacha/trades/%s/accept" % t1)
     check(f"not twice ({s})", s == 409)
-    # two offers of the same single card: the second can't go through
-    s, r1, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[1, 1]], "want": []})
-    s, r2, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[1, 1]], "want": []})
+    # two offers of every Mash Alice has: the second can't go through
+    s, r1, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[1, ha[1]]], "want": []})
+    s, r2, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [[1, ha[1]]], "want": []})
     ok1 = B.post("/api/gacha/trades/%s/accept" % r1["id"])[0]; s2, rr2, _ = B.post("/api/gacha/trades/%s/accept" % r2["id"])
     check(f"the same card twice: the second offer fails, nothing is lost ({ok1}, {s2}: {rr2.get('message')})", ok1 == 200 and s2 == 409 and "any more" in rr2.get("message", ""))
     s, r3, _ = A.post("/api/gacha/trades", {"to": bob_id, "give": [], "want": [[2, 1]]})

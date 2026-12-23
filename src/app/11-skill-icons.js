@@ -6,15 +6,20 @@ const ICON_IDX = Object.create(null); ICON_LIST.forEach((x, i) => { ICON_IDX[x[0
 const GAME_ICONS = new Map();
 const GAME_ICON_BASE = "https://static.atlasacademy.io/" + RGN + "/";  // (0.62.0: JP's in the JP Chaldea, which has icons NA doesn't yet)
 const gameIconUrl = (k) => GAME_ICON_BASE + (k[0] === "B" ? "BuffIcons/bufficon_" : "SkillIcons/skill_") + k.slice(2) + ".png";
-const iconKnown = (k) => !!k && (ICON_IDX[k] != null || GAME_ICONS.has(k));
-const ICON_LABEL = (k) => ICON_IDX[k] != null ? ICON_LIST[ICON_IDX[k]][1] : GAME_ICONS.has(k) ? GAME_ICONS.get(k)[0] : k;
+// (0.80.0) an icon of your own is its picture: "U:data:image/webp;base64,…", made small by myIconFrom below. It goes wherever
+// the servant goes (sync, friends, backups, share codes), and nothing else than a small WebP or PNG is ever taken for one.
+const MY_IC_MAX = 12000, MY_IC_RE = /^U:data:image\/(?:webp|png);base64,[A-Za-z0-9+/]{16,}={0,2}$/;
+const isMyIcon = (k) => typeof k === "string" && k.length <= MY_IC_MAX && k.startsWith("U:") && MY_IC_RE.test(k);
+const iconKnown = (k) => !!k && (ICON_IDX[k] != null || GAME_ICONS.has(k) || isMyIcon(k));
+const ICON_LABEL = (k) => isMyIcon(k) ? myIconName(k) : ICON_IDX[k] != null ? ICON_LIST[ICON_IDX[k]][1] : GAME_ICONS.has(k) ? GAME_ICONS.get(k)[0] : k;
 function iconStyle(k) {
   const i = ICON_IDX[k]; if (i == null) return "";
   const c = i % ICON_COLS, r = Math.floor(i / ICON_COLS);
   return `background-position:${(c / (ICON_COLS - 1) * 100).toFixed(4)}% ${(r / (ICON_ROWS - 1) * 100).toFixed(4)}%`;
 }
 const icHTML = (k, cls) => ICON_IDX[k] != null ? `<i class="ic${cls ? " " + cls : ""}" style="${iconStyle(k)}" aria-hidden="true"></i>`
-  : GAME_ICONS.has(k) ? `<img class="ic gi${cls ? " " + cls : ""}" src="${gameIconUrl(k)}" alt="" loading="lazy" decoding="async">` : "";
+  : GAME_ICONS.has(k) ? `<img class="ic gi${cls ? " " + cls : ""}" src="${gameIconUrl(k)}" alt="" loading="lazy" decoding="async">`
+  : isMyIcon(k) ? `<img class="ic my${cls ? " " + cls : ""}" src="${k.slice(2)}" alt="" decoding="async">` : "";
 const ICAUTO_KEY = "spirit-origin-list:v1:icauto";
 let iconAuto = (() => { try { return localStorage.getItem(ICAUTO_KEY) !== "off"; } catch (e) { return true; } })();
 // the line's own words are its name, so the same line keeps its icon wherever it shows up for that servant
@@ -257,6 +262,55 @@ function iconLinesHTML(s, text, view) {
   }).join("");
 }
 
+/* ---------- (0.80.0) icons of your own ---------- */
+// Your list of them, [{k, n}], newest first: what the picker offers. A servant keeps the picture itself, so taking an icon
+// off the list changes no servant. Read afresh each time: a sync or another tab may have changed it.
+const MY_IC_KEY = "spirit-origin-list:v1:myicons", MY_IC_ROOM = 250000; // (an entry over 300,000 doesn't sync)
+const myIcClean = (list) => {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).filter((x) => x && isMyIcon(x.k) && !seen.has(x.k) && seen.add(x.k)).map((x) => ({k: x.k, n: String(x.n || "").replace(/\s+/g, " ").trim().slice(0, 40) || "My icon"}));
+};
+function myIcons() { try { return myIcClean(JSON.parse(localStorage.getItem(MY_IC_KEY) || "[]")); } catch (e) { return []; } }
+// "" when it's kept, else why not
+function myIconsSet(list) {
+  const t = JSON.stringify(myIcClean(list));
+  if (t.length > MY_IC_ROOM) return "Your icon list is full. Remove some under Edit first; servants keep the icons they have.";
+  try { localStorage.setItem(MY_IC_KEY, t); return ""; } catch (e) { return "This browser's storage is full, so the icon couldn't be kept."; }
+}
+function myIconName(k) { const m = myIcons().find((x) => x.k === k); return m ? m.n : "Custom icon"; }
+// a picture as an icon: the whole of it in a square of 80 px (twice the biggest size an icon is shown at)
+async function myIconFrom(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const w = img.naturalWidth || 300, h = img.naturalHeight || 300;
+    for (const px of [80, 64, 48]) {
+      // halved step by step, so a big picture stays crisp in every browser
+      let src = img, sw = w, sh = h; const f = px / Math.max(w, h), tw = Math.max(1, Math.round(w * f)), th = Math.max(1, Math.round(h * f));
+      const draw = (cw, ch, x, y, dw, dh) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, x, y, dw, dh); return c; };
+      if (Math.max(sw, sh) > 2048) { const q = 2048 / Math.max(sw, sh); sw = Math.max(1, Math.round(sw * q)); sh = Math.max(1, Math.round(sh * q)); src = draw(sw, sh, 0, 0, sw, sh); }
+      while (sw > tw * 2 && sh > th * 2) { sw = Math.round(sw / 2); sh = Math.round(sh / 2); src = draw(sw, sh, 0, 0, sw, sh); }
+      const c = draw(px, px, Math.round((px - tw) / 2), Math.round((px - th) / 2), tw, th);
+      // (a browser that can't write WebP gives a PNG, which may need the smaller sizes)
+      for (const q of [.92, .75]) { const k = "U:" + c.toDataURL("image/webp", q); if (isMyIcon(k)) return k; }
+    }
+  } catch (e) { /* not a picture this browser can read */ } finally { URL.revokeObjectURL(url); }
+  return "";
+}
+const myIconTitle = (name) => { const t = String(name || "").replace(/\.[a-z0-9]+$/i, "").replace(/[-_\s]+/g, " ").trim().slice(0, 40); return t ? t.charAt(0).toUpperCase() + t.slice(1) : "My icon"; };
+async function myIconsAdd(files) {
+  const pics = Array.from(files || []).filter((f) => /^image\//.test(f.type || "") && f.size <= 20e6).slice(0, 30), got = [];
+  for (const f of pics) { const k = await myIconFrom(f); if (k) got.push({k: k, n: myIconTitle(f.name)}); }
+  if (!got.length) { toast("Couldn't read that as a picture. Use a PNG, WebP, JPG, GIF or SVG up to 20 MB."); return; }
+  const have = myIcons(), fresh = got.filter((g) => !have.some((x) => x.k === g.k)), err = fresh.length ? myIconsSet(fresh.concat(have)) : "";
+  if (err) { toast(err); return; }
+  // one picture was meant for the line or skill the picker is open for; several are for later
+  if (got.length === 1 && files.length === 1 && icFor && !icPick.hidden) { setLineIcon(got[0].k); toast("“" + myIconName(got[0].k) + "” is in your icons now, and picked here."); return; }
+  icMine(); icFilter(); toast(plural(got.length, "icon") + " added" + (got.length < files.length ? "; the rest couldn't be read." : "."));
+}
+// those named in the line ("Sunflower Battlefield") are suggested for it first
+const myIconsFor = (text) => { const t = " " + String(text || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ") + " "; return myIcons().filter((x) => { const n = x.n.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(); return n.length > 2 && t.includes(" " + n + " "); }).map((x) => x.k); };
+
 /* ---------- the icon picker ---------- */
 const icPick = document.createElement("div");
 icPick.id = "ic-pick"; icPick.className = "ic-pick"; icPick.hidden = true;
@@ -265,7 +319,8 @@ icPick.innerHTML = `<div class="ic-head"><b>Icon for this line</b><button type="
   <p class="ic-line"></p>
   <div class="ic-sugg-wrap"><span class="ic-lbl">Suggested</span><div class="ic-sugg"></div></div>
   <div class="ic-tools"><input type="search" class="ic-q" placeholder="Search, e.g. NP, Buster, heal" aria-label="Search icons" autocomplete="off"><button type="button" class="btn ghost sm" data-ic="auto">Automatic</button><button type="button" class="btn ghost sm" data-ic="none">No icon</button></div>
-  <div class="ic-groups" role="listbox" aria-label="All icons"></div>
+  <div class="ic-groups" role="listbox" aria-label="All icons"><section class="ic-gr ig-mine"></section><div class="ic-rest"></div></div>
+  <input type="file" class="ic-file" accept="image/*" multiple hidden>
   <p class="ic-empty" hidden>No icon matches that.</p>
   <label class="ic-auto"><input type="checkbox" class="ic-auto-in"${iconAuto ? " checked" : ""}> Guess icons for lines I haven't set</label>`;
 document.body.appendChild(icPick);
@@ -278,16 +333,27 @@ function icBuild() {
   const btn = (k, label, q) => `<button type="button" role="option" data-ic="${esc(k)}" title="${esc(label)}" aria-label="${esc(label)}" data-q="${esc((label + " " + q + " " + k).toLowerCase())}">${icHTML(k)}</button>`;
   const game = Array.from(GAME_ICONS.entries()), buff = game.filter((x) => x[0][0] === "B"), skill = game.filter((x) => x[0][0] === "K");
   const group = (cls, title, list) => list.length ? `<section class="ic-gr ${cls}"><p class="ic-gh">${title} <small>${list.length}</small></p><div class="ic-grid ${cls}">${list.join("")}</div></section>` : "";
-  icPick.querySelector(".ic-groups").innerHTML = group("ig-set", "Your icon set", ICON_LIST.map((x) => btn(x[0], x[1], "")))
+  icPick.querySelector(".ic-rest").innerHTML = group("ig-set", "Your icon set", ICON_LIST.map((x) => btn(x[0], x[1], "")))
     + group("ig-buff", "Buff icons from the game", buff.map((x) => btn(x[0], x[1][0], x[1][1] || "")))
     + group("ig-skill", "Skill icons from the game", skill.map((x) => btn(x[0], x[1][0], x[1][1] || "")));
 }
+// your own come first, drawn each time the picker opens; Edit turns them into rows with a name and Remove
+let icEdit = false;
+function icMine() {
+  const list = myIcons(); if (!list.length) icEdit = false;
+  icPick.querySelector(".ig-mine").innerHTML = `<p class="ic-gh">Your own icons${list.length ? ` <small>${list.length}</small>` : ""}<span class="ic-ma">${list.length ? `<button type="button" data-ic-edit aria-pressed="${icEdit}">${icEdit ? "Done" : "Edit"}</button>` : ""}<button type="button" data-ic-add>+ Add a picture</button></span></p>`
+    + (icEdit ? `<ul class="ic-ml">${list.map((x, i) => `<li>${icHTML(x.k)}<input type="text" maxlength="40" value="${esc(x.n)}" data-ic-name="${i}" aria-label="Name of this icon"><button type="button" class="btn ghost sm" data-ic-del="${i}" aria-label="Remove ${esc(x.n)}">Remove</button></li>`).join("")}</ul><p class="ic-mn">Removing one takes it off this list. Servants that use it keep it.</p>`
+      : list.length ? `<div class="ic-grid">${list.map((x) => `<button type="button" role="option" data-ic="${x.k}" title="${esc(x.n)}" aria-label="${esc(x.n)}" data-q="${esc(x.n.toLowerCase())}">${icHTML(x.k)}</button>`).join("")}</div>` : `<p class="ic-mn">Any picture works. A square one with a see-through background looks best.</p>`);
+  icSelect();
+}
+let icSel = "";
+const icSelect = () => icPick.querySelectorAll(".ic-grid button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ic === icSel)));
 function icFilter() {
   const q = icQ.value.trim().toLowerCase(); let n = 0;
   icPick.querySelectorAll(".ic-gr").forEach((gr) => {
     let m = 0;
-    gr.querySelectorAll("button").forEach((b) => { const on = !q || q.split(/\s+/).every((w) => b.dataset.q.includes(w)); b.hidden = !on; if (on) m++; });
-    gr.hidden = !m; n += m;
+    gr.querySelectorAll("[data-q]").forEach((b) => { const on = !q || q.split(/\s+/).every((w) => b.dataset.q.includes(w)); b.hidden = !on; if (on) m++; });
+    gr.hidden = !m && !(gr.classList.contains("ig-mine") && !q); n += m;
   });
   icPick.querySelector(".ic-empty").hidden = n > 0;
 }
@@ -319,14 +385,13 @@ function openSkillPick(btn, o) {
 }
 function showPick(target, o) {
   icFor = target;
-  const btn = target.btn, cur = o.cur, mine = o.mine, sug = o.sug.slice(0, 6);
+  const btn = target.btn, cur = o.cur, mine = o.mine, sug = Array.from(new Set(myIconsFor(target.text).concat(o.sug))).slice(0, 6);
   icPick.setAttribute("aria-label", o.title.replace("Icon", "Choose an icon")); icPick.querySelector(".ic-head b").textContent = o.title;
   icPick.querySelector(".ic-line").textContent = target.text;
   icPick.querySelector('[data-ic="none"]').hidden = !o.none; icPick.querySelector(".ic-auto").hidden = !o.none;
   icPick.querySelector(".ic-sugg-wrap").hidden = !sug.length;
   icPick.querySelector(".ic-sugg").innerHTML = sug.map((k) => `<button type="button" data-ic="${k}" title="${esc(ICON_LABEL(k))}" aria-pressed="${cur.k === k}">${icHTML(k)}<span>${esc(ICON_LABEL(k))}</span></button>`).join("");
-  icBuild();
-  icPick.querySelectorAll(".ic-grid button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ic === cur.k && cur.how === "mine")));
+  icBuild(); icEdit = false; icSel = cur.how === "mine" ? cur.k : ""; icMine();
   icPick.querySelector('[data-ic="auto"]').setAttribute("aria-pressed", String(!mine));
   icPick.querySelector('[data-ic="auto"]').textContent = o.auto ? "Automatic: " + skIconLabel(o.auto) : "Automatic";
   icPick.querySelector('[data-ic="none"]').setAttribute("aria-pressed", String(mine === "none"));
@@ -364,7 +429,18 @@ function setLineIcon(choice) {
 }
 icPick.addEventListener("click", (e) => {
   if (e.target.closest("[data-ic-close]")) { closePick(true); return; }
+  if (e.target.closest("[data-ic-add]")) { icFile.value = ""; icFile.click(); return; }
+  if (e.target.closest("[data-ic-edit]")) { icEdit = !icEdit; icQ.value = ""; icMine(); icFilter(); const f = icPick.querySelector("[data-ic-edit]"); if (f) f.focus({preventScroll: true}); return; }
+  const d = e.target.closest("[data-ic-del]");
+  if (d) { const list = myIcons(); list.splice(Number(d.dataset.icDel), 1); myIconsSet(list); icMine(); icFilter(); const f = icPick.querySelector("[data-ic-edit], [data-ic-add]"); if (f) f.focus({preventScroll: true}); return; }
   const b = e.target.closest("[data-ic]"); if (b) setLineIcon(b.dataset.ic);
+});
+const icFile = icPick.querySelector(".ic-file");
+icFile.addEventListener("change", () => { if (icFile.files.length) myIconsAdd(icFile.files); });
+icPick.addEventListener("change", (e) => {
+  if (e.target.dataset.icName == null) return;
+  const list = myIcons(), x = list[Number(e.target.dataset.icName)]; if (!x) return;
+  x.n = e.target.value; myIconsSet(list); e.target.value = myIconName(x.k);
 });
 icPick.querySelector(".ic-auto-in").addEventListener("change", (e) => {
   iconAuto = e.target.checked; try { localStorage.setItem(ICAUTO_KEY, iconAuto ? "on" : "off"); } catch (er) {}
@@ -374,7 +450,8 @@ icPick.querySelector(".ic-auto-in").addEventListener("change", (e) => {
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest('[data-action="ln-icon"]');
   if (b) { e.preventDefault(); e.stopPropagation(); if (icFor && icFor.btn === b && !icPick.hidden) closePick(true); else openPick(b); return; }
-  if (!icPick.hidden && !e.target.closest("#ic-pick") && !(icFor && icFor.set && icFor.btn.contains(e.target))) closePick(false);
+  // (a button the picker has just redrawn is no longer in it)
+  if (!icPick.hidden && e.target.isConnected && !e.target.closest("#ic-pick") && !(icFor && icFor.set && icFor.btn.contains(e.target))) closePick(false);
 }, true);
 window.addEventListener("keydown", (e) => {
   if (icPick.hidden) return;

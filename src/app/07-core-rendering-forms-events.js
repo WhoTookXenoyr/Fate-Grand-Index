@@ -853,7 +853,7 @@ async function exportBackup() {
   S.servants.forEach((s) => Object.values(s.art || {}).forEach((id) => { if (typeof id === "string") ids.add(id); }));
   const images = {};
   try { const all = await imgStore.all(); for (const id of ids) { const v = all[id]; if (v) images[id] = typeof v === "string" ? v : await blobToDataURL(v); } } catch (e) {}
-  const data = JSON.stringify({app: "spirit-origin-list", version: 1, region: RG.id, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have}}, null, 1);
+  const data = JSON.stringify({app: "spirit-origin-list", version: 1, region: RG.id, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have, icons: myIcons()}}, null, 1);
   await localDownloads.save({filename: "spirit-origin-list-" + (RG.id === "jp" ? "jp-" : "") + "backup-" + new Date().toISOString().slice(0, 10) + ".json", data: data});
   try { localStorage.setItem(LS_KEY + ":lastBackup", new Date().toISOString()); } catch (e) {}
   renderBackupNote();
@@ -937,6 +937,8 @@ async function importBackup(d, snap) {
     Object.keys(d.settings.have).forEach((k) => { const v = num(d.settings.have[k]); if (/^[\w]{1,24}$/.test(k) && v != null && v >= 0) evPref.have[k] = Math.min(Math.round(v), 9999999999); });
     evPrefSave();
   }
+  // 0.80.0: icons of your own; the ones here stay
+  if (d.settings && Array.isArray(d.settings.icons) && d.settings.icons.length) { const err = myIconsSet(myIcons().concat(d.settings.icons)); if (err) toast(err); }
   importDone(snap, "Imported " + plural(n, "entry", "entries") + (imgs ? " and " + plural(imgs, "image") : "") + ".");
 }
 
@@ -954,7 +956,7 @@ function importSnap() {
   Object.keys(timers).forEach((k) => { if (timers[k]) { clearTimeout(timers[k]); timers[k] = null; const o = dirty[k]; if (o) writeDoc(k.split("/")[0], o); } });
   let tiers = null, aff = null, fonts = null, have = null;
   try { tiers = JSON.parse(JSON.stringify(tierOverrides())); aff = JSON.parse(JSON.stringify(affOverrides())); fonts = JSON.parse(JSON.stringify(fontPrefs())); have = JSON.parse(JSON.stringify(evPref.have)); } catch (e) {}
-  return {cols: JSON.parse(JSON.stringify({servants: store.servants, parties: store.parties, guests: store.guests})), imgs: new Set(Object.keys(S.urlCache)), tiers: tiers, aff: aff, fonts: fonts, have: have};
+  return {cols: JSON.parse(JSON.stringify({servants: store.servants, parties: store.parties, guests: store.guests})), imgs: new Set(Object.keys(S.urlCache)), tiers: tiers, aff: aff, fonts: fonts, have: have, icons: myIcons()};
 }
 function importDone(snap, msg) {
   S.importUndo = {snap: snap, msg: msg, later: false};
@@ -975,6 +977,7 @@ async function importUndo() {
   if (u.snap.aff) { setAffOverrides(u.snap.aff); }
   if (u.snap.fonts) { setFontPrefs(u.snap.fonts); initFonts(); }
   if (u.snap.have) { evPref.have = u.snap.have; evPrefSave(); }
+  if (u.snap.icons && JSON.stringify(u.snap.icons) !== JSON.stringify(myIcons())) myIconsSet(u.snap.icons);
   renderAll();
   toast(ok ? "Import undone: your list is back the way it was." : "Import undone on screen, but this browser couldn't save it.");
 }

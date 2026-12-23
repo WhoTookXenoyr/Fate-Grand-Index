@@ -309,8 +309,10 @@ def api_part(base, codes):
         check(f"selling a spare to the market ({s}, +{r.get('dust')}, {d1} → {r.get('me', {}).get('dust')})", s == 200 and r["dust"] == sp and r["me"]["dust"] == d1 + sp)
         s, m3, _ = O.get("/api/gacha/market")
         check(f"one fewer sell today ({m3.get('left')})", m3["left"] == 19)
-    s, r, _ = A.post("/api/gacha/market/sell", {"cards": [[CE + 48, 999]]})
-    check(f"a card you've no spare of isn't sold ({s}: {r.get('message')})", s == 409 and "spare" in r.get("message", ""))
+    # (a Craft Essence Alice has at most one of: her packs are random, and a spare copy would rightly sell)
+    ha0 = held(A.get("/api/gacha")[1]["me"]["cards"]); none = next(c for c in [CE + 48] + [CE + n for n in range(1, 500)] if ha0.get(c, 0) <= 1)
+    s, r, _ = A.post("/api/gacha/market/sell", {"cards": [[none, 999]]})
+    check(f"a card you've no spare of isn't sold ({none - CE}: {s}: {r.get('message')})", s == 409 and "spare" in r.get("message", ""))
 
     # ---------- the shops: everyone's, with names ----------
     for who in (A, B): who.post("/api/gacha/reward", {"all": True})

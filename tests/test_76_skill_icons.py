@@ -52,6 +52,11 @@ with sync_playwright() as p:
     dem = {"Grants party On-NP-Activate debuff (3 turns) [Demerit]": "DelayedDebuff", "By using Noble Phantasm, that ally gets inflicted Lethargy status": "Sleep", "Lethargy: 500% Chance to inflict Sleep status for 5 turns [Demerit]": "Sleep"}
     check("Patatje Met's demerits are debuffs, not an NP effect", all(pg.evaluate("(t) => window.__fgiSkillIcon.line(t)", t) == k and [x[0] for x in read(pg, t)] == [U] for t, k in dem.items()))
 
+    check("a buff removed by its own name", pg.evaluate("window.__fgiSkillIcon.line('Removes their Protagonist Correction buffs [Demerit]')") == "BuffRemoval" and pg.evaluate("window.__fgiSkillRead('Remove [Protagonist Correction] state')[0].label") == "a status taken off")
+    notes = lambda s: pg.evaluate("(t) => window.__fgiSkillRead(t)[0].notes", s)
+    n1, n2 = notes("Increases party's special attack when field is [Waterside Battlefield] (3 turns)"), notes("Increase special attack against [Evil] (3 turns)")
+    check(f"a field is a condition, not an enemy ({n1}, {n2})", n1 == ["counted as if its condition is met"] and n2 == ["only against Evil"])
+
     # ---------- the skill's icon ----------
     ok, n = pg.evaluate("window.__fgiSkillIcon.na()")
     check(f"NA's own skills: {ok} of {n} get the icon the game gives them (at least 93%)", n > 1000 and ok / n >= 0.93)

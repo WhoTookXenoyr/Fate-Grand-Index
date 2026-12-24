@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.80.1-beta";
+const APP_VER = "0.80.2-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.80.2-beta", d: "24 Dec 2026", t: "Two more skill lines read right", i: [
+    "<b>Servant Workshop</b>: removing a buff by its own name (<b>Removes their Protagonist Correction buffs</b>) gets the buff removal icon, and removing a [status] is no longer read as debuffs.",
+    "<b>Special attack when field is [Waterside Battlefield]</b> is read as depending on the field, instead of as only working against some enemies."
+  ]},
   {v: "0.80.1-beta", d: "23 Dec 2026", t: "No more lost effects in the Workshop", i: [
     "<b>Servant Workshop</b>: a skill or Noble Phantasm with more than 10 effects lost the ones after the tenth when you saved it, and a ninth passive went the same way. They now keep up to 40 effects and 24 passives, and the page tells you if you ever get there. Effects already lost have to be typed in again.",
     "<b>Remove 1 Guts from all enemies</b> is read as taking a buff off, with that icon, instead of as Guts; the same goes for Evade, Invincible and the rest, in the battle simulator too. Lines that only introduce the next ones (<b>Selects one of the options below:</b>) no longer get a warning."

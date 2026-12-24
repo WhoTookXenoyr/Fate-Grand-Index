@@ -1347,7 +1347,7 @@ function npDefault(s) {
 function npNorm(T) {
   if (!T || typeof T !== "object" || !Array.isArray(T.v)) return null;
   const g = (Array.isArray(T.g) ? T.g : []).filter((x) => x && typeof x === "object")
-    .map((x) => ({name: x.name == null ? "" : String(x.name), slots: Array.isArray(x.slots) ? x.slots.filter((k) => typeof k === "string") : []}));
+    .map((x) => Object.assign({name: x.name == null ? "" : String(x.name), slots: Array.isArray(x.slots) ? x.slots.filter((k) => typeof k === "string") : []}, num(x.f) > 0 ? {f: num(x.f)} : {})); // (f: the Workshop's NP it is, 0.81.0)
   if (!g.length) g.push({name: "", slots: []});
   const v = T.v.filter((x) => x && typeof x === "object").map((x) => {
     const o = npVersion();
@@ -1374,6 +1374,8 @@ function npGi(s, T) {
   const slot = viewSlot(s), i = T.g.findIndex((x) => x.slots.includes(slot));
   return i >= 0 ? i : 0;
 }
+// who the NP on screen hits: a custom servant's can differ by stage
+const npTargetOn = (s) => { const a = s.custom && s.kit && s.kit.nps ? customKit(s) : null; return a ? a.np.tg : s.npTarget; };
 const npInGroup = (T, gi) => T.v.map((x, i) => i).filter((i) => T.v[i].grp === gi);
 function npVi(s, T) { const list = npInGroup(T, npGi(s, T)), want = num(S.npVer[s.id]); return list.includes(want) ? want : (list.length ? list[0] : 0); }
 // The first version's name and card are the servant's own NP name and card, so lists, filters and the edit form stay in step.
@@ -1383,7 +1385,7 @@ function npField(s, V, vi, f) {
   return V[f] || "";
 }
 function npTabLabel(V, j) { return V.tab || (V.rank ? "Rank " + V.rank : (j === 0 ? "Main" : "Version " + (j + 1))); }
-function npFormLabel(G, gi) { return G.name || (gi === 0 ? "Default" : "Form " + (gi + 1)); }
+function npFormLabel(G, gi) { return G.name || (gi && slotWords({}, G.slots)) || (gi === 0 ? "Default" : "Form " + (gi + 1)); }
 const curServant = () => S.servants.find((x) => x.id === shownId());
 const slotNames = (s, slots) => slots.map((k) => slotLabel(s, k)).join(", ");
 
@@ -1428,7 +1430,7 @@ function npSectionHTML(s) {
     + (ed ? `<button type="button" class="npt-add" data-action="np-ver-add" title="Adds a copy of this version">+ Version</button>` : "");
   const showForms = T.g.length > 1 || ed, showVers = list.length > 1 || ed;
   const tools = ed ? `<div class="npt-tools form-tools">
-      <div class="f"><label for="np-form">Form name</label><input id="np-form" type="text" data-np-in="g:name" value="${esc(G.name)}" placeholder="${esc(npFormLabel({name: ""}, gi))}" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label for="np-form">Form name</label><input id="np-form" type="text" data-np-in="g:name" value="${esc(G.name)}" placeholder="${esc(npFormLabel({name: "", slots: G.slots}, gi))}" maxlength="40" autocomplete="off"></div>
       ${T.g.length > 1 ? (S.npConfirm === "g" + gi
         ? `<div class="confirm" style="flex-basis:100%"><p>Delete the ${esc(npFormLabel(G, gi))} form and its versions?</p><button type="button" class="btn danger solid sm" data-action="np-form-del-go">Delete</button><button type="button" class="btn ghost sm" data-action="np-ver-keep">Keep it</button></div>`
         : `<button type="button" class="btn danger sm" data-action="np-form-del">Delete this form</button>`) : ""}
@@ -1437,7 +1439,7 @@ function npSectionHTML(s) {
     <div class="npt-tools">
       <div class="f"><label for="np-tab">Version tab name</label><input id="np-tab" type="text" data-np-in="f:tab" value="${esc(V.tab)}" placeholder="${esc(npTabLabel(Object.assign({}, V, {tab: ""}), j))}" maxlength="40" autocomplete="off"></div>
       <div class="f"><label for="np-card">Card</label><select id="np-card" data-np-in="f:card">${opt(CARDS, card, "—")}</select></div>
-      <div class="f"><label for="np-target">Target</label><select id="np-target" data-np-in="target">${opt(TARGETS, s.npTarget, "—")}</select></div>
+      ${G.f ? "" : `<div class="f"><label for="np-target">Target</label><select id="np-target" data-np-in="target">${opt(TARGETS, s.npTarget, "—")}</select></div>`}
       ${list.length > 1 ? (S.npConfirm === vi
         ? `<div class="confirm" style="flex-basis:100%"><p>Delete the ${esc(npTabLabel(V, j))} version of this table?</p><button type="button" class="btn danger solid sm" data-action="np-ver-del-go">Delete</button><button type="button" class="btn ghost sm" data-action="np-ver-keep">Keep it</button></div>`
         : `<button type="button" class="btn danger sm" data-action="np-ver-del">Delete this version</button>`) : ""}
@@ -1453,7 +1455,7 @@ function npSectionHTML(s) {
       ${showVers ? `<div class="npt-tabs npt-vers${showForms ? " sub" : ""}" role="tablist" aria-label="Noble Phantasm versions">${vers}</div>` : ""}
       ${tools}
       ${ed || V.note ? `<div class="npt-note">${cell("f:note", V.note, "Note, e.g. Upgrades after Strengthen 1")}</div>` : ""}
-      <div class="npt-title">${npAtmoHTML(card)}<b>${cell("f:name", npField(s, V, vi, "name"), "Noble Phantasm name")}</b>${ed || V.sub ? `<span>${cell("f:sub", V.sub, "Second name or reading")}</span>` : ""}${s.npTarget && !ed ? `<span class="tag">${esc(s.npTarget)}</span>` : ""}</div>
+      <div class="npt-title">${npAtmoHTML(card)}<b>${cell("f:name", npField(s, V, vi, "name"), "Noble Phantasm name")}</b>${ed || V.sub ? `<span>${cell("f:sub", V.sub, "Second name or reading")}</span>` : ""}${npTargetOn(s) && !ed ? `<span class="tag">${esc(npTargetOn(s))}</span>` : ""}</div>
       <div class="npt-scroll"><table class="npt">
         <colgroup><col class="c-lab"><col><col><col><col><col></colgroup>
         <tbody>
@@ -1732,7 +1734,7 @@ function vsNpHTML(s, i) {
   const row = V.rows.find((r) => /dmg|damage/i.test(r.label) && r.vals.some(Boolean)) || V.rows.find((r) => r.vals.some(Boolean));
   const dmg = row ? row.vals[npl - 1] : "";
   const oc = V.ocRows.find((r) => r.vals.some(Boolean));
-  const meta = [s.npTarget, V.rank ? "Rank " + V.rank : "", V.type].filter(Boolean).join(" · ");
+  const meta = [npTargetOn(s), V.rank ? "Rank " + V.rank : "", V.type].filter(Boolean).join(" · ");
   const lab = row && row.label ? row.label.replace(/[\s+]+$/, "") : "Damage";
   return `<article class="vs-col k${i + 1}"><header class="vs-col-h">${vsKey(i)}<b>${nmHTML(s)}</b></header>
     <div class="vs-np">${CARD_IMG[card] ? `<img class="vs-np-card" src="${CARD_IMG[card]}" alt="${esc(card)}">` : `<span class="vs-np-card none" title="Card not set">?</span>`}<div><b class="vs-np-name">${esc(name || "NP name not filled in")}</b>${meta ? `<span class="muted">${esc(meta)}</span>` : ""}</div></div>

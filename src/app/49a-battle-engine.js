@@ -204,7 +204,7 @@ function btBlankSkills() { return [0, 1, 2].map(() => null); }
 // one of your servants or Guests: NA's data for them (at their levels), a custom one's kit, or what's filled in
 function btFromServant(s, opts) {
   opts = opts || {};
-  const a = atlasOf(s), form = s.custom ? skSetIdx(s) : 0, k = s.custom ? kitForm(kitNow(s), form) : null, lv = skLevels(s), ap = typeof apLevels === "function" ? apLevels(s) : [0, 0, 0, 0, 0];
+  const a = atlasOf(s), form = s.custom ? skSetIdx(s) : 0, kn = s.custom ? kitNow(s) : null, k = s.custom ? kitAt(kn, form, kitNpIdx(s, kn)) : null, lv = skLevels(s), ap = typeof apLevels === "function" ? apLevels(s) : [0, 0, 0, 0, 0];
   const c = typeof favOn === "function" ? favOn(s) : null;
   const hp = (total(s, "hp") || (a && a.hp ? a.hp[1] : 10000)) + (c && c.hp ? c.hp[1] || 0 : 0), atk = (total(s, "atk") || (a && a.atk ? a.atk[1] : 9000)) + (c && c.atk ? c.atk[1] || 0 : 0);
   let sk = btBlankSkills(), np = null, deck = "", attr = s.attr || "", traits = (s.traits || []).slice(), pm = [0, 0, 0, 0, 0];

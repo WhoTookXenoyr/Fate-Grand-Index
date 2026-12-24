@@ -262,6 +262,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.81.0-beta: Noble Phantasms by ascension in the Workshop (24 Dec 2026)
+- **Noyr (24 Dec 2026)**: wants his Van Gogh to have one NP at stages 1-2 and "Zeegezicht bij Scheveningen" at 3-4.
+- `kit.nps` is `[{id, name, slots, np}]` (up to `WS_MAX_SETS`, only there when used); `kit.np` stays the NP everywhere else and `kit.npBase` its form's name. `kitAt(k, fi, ni)` is the kit with skill set `fi` and NP `ni`; everything that computes from a kit takes that, so nothing else knows about stages.
+- In the Workshop `W.nf` is the NP being edited, as `W.fm` is the skill set. `WS_BY` holds what the two differ in, and one form bar (`wsFormsHTML`) serves both. `wsFmPick` makes the other follow to the same stage.
+- On their page each NP is a form of the NP table, with the kit's id as `g[].f` (`npNorm` keeps it). `kitNpIdx` finds the kit's NP from the form on screen. `kitSync` (`ksNpsInto`) takes over names, stages, card and deleted forms; a form added on the page stays the page's own, and `wsNpMerge` keeps those and hand-edited forms when the Workshop saves.
+- `s.npCard`, `s.npTarget` and `s.npName` stay the usual NP's, so lists, filters and the party builder go by that one. `tests/test_79_ascension_np.py`.
+
 ## 0.80.2-beta: named buffs and fields (24 Dec 2026)
 - From Noyr's finished Patatje Met: "Removes their Protagonist Correction buffs" had no icon (the rule allowed 20 characters between "remove" and "buffs"). "Special attack when field is [X]" said "only against its target"; a field in brackets is never the enemy a special attack is for, in the battle simulator too (`btVsIn`).
 

@@ -174,7 +174,7 @@ function wsdExtra(k, B, crit, eff) {
   return A.atk * 0.23 * 1 * 2 * A.cls * (1 + B.atk / 100) * (1 + B.pow / 100) * (eff || 1) + A.dp + B.dp;
 }
 wsSkDmgHTML = function () {
-  const k = kitForm(W.k, W.fm), si = W.sk, lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)), lv = lv3[si], npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
+  const k = wsSeen(), si = W.sk, lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)), lv = lv3[si], npLv = clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5);
   const A = wsdBase(k), Z = wsdZero(), B = WSD_ALL ? wsdSum(k, lv3) : wsdBuffs(k.sk[si], lv);
   // the equipped Mystic Code's damage skills, on top (62-mystic-codes.js)
   if (typeof mcDmgInto === "function") mcDmgInto(B);
@@ -235,7 +235,7 @@ WS_LIVE.srline = (d) => { try { const m = /^(?:sets\.\d+\.)?sk\.(\d)\.fx\.\d+$/.
 // for the tests
 window.__fgiSkillRead = (txt, o) => srRead(Object.assign({e: "own", txt: txt}, o || {}), (o && o.lv) || 10);
 const fgiSkillDmg61 = window.__fgiSkillDmg;
-window.__fgiSkillDmg = (si, all) => { const o = fgiSkillDmg61(si); if (all) { const lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)); o.buffs = wsdSum(kitForm(W.k, W.fm), lv3); } o.extra = (B) => wsdExtra(W.k, B || o.buffs); return o; };
+window.__fgiSkillDmg = (si, all) => { const o = fgiSkillDmg61(si); if (all) { const lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)); o.buffs = wsdSum(wsSeen(), lv3); } o.extra = (B) => wsdExtra(W.k, B || o.buffs); return o; };
 window.__fgiSkillIcon = {of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
   // how many of NA's own skills get the icon the game gives them: [right, all]
   na: () => { let ok = 0, n = 0; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => [k].concat(k.u || []).forEach((q) => { if (!q.ic) return; n++; if (skillIconOf(q.e, "") === q.ic) ok++; }))); return [ok, n]; }};

@@ -12,7 +12,7 @@ const WS_STEPS = [
   {k: "start", t: "Start"}, {k: "who", t: "Who they are"}, {k: "stats", t: "Stats & growth"}, {k: "cards", t: "Cards"},
   {k: "np", t: "Noble Phantasm"}, {k: "skills", t: "Skills"}, {k: "ps", t: "Passives"}, {k: "go", t: "Summon"}
 ];
-const W = {open: false, step: 0, k: null, id: null, copy: null, art: null, artNew: [], mode: "", q: "", code: "", sk: 0, fm: 0, add: null, pvLv: null, pvOpen: false, back: null, savedAt: 0, err: "", seen: []};
+const W = {open: false, step: 0, k: null, id: null, copy: null, art: null, artNew: [], mode: "", q: "", code: "", sk: 0, fm: 0, nf: 0, add: null, pvLv: null, pvOpen: false, back: null, savedAt: 0, err: "", seen: []};
 const NP_RANKS = ["EX", "A++", "A+", "A", "B+", "B", "C+", "C", "D", "E"];
 const NP_TYPES = ["Anti-Unit", "Anti-Army", "Anti-Fortress", "Anti-World", "Anti-Country", "Anti-Planet", "Anti-Personnel", "Anti-Team", "Anti-Evil", "Anti-Divine", "Anti-King", "Anti-Dragon", "Barrier", "Fortress"];
 const SK_RANKS = ["EX", "A++", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D", "E"];
@@ -48,17 +48,34 @@ const five = (a, b) => [0, .25, .5, .75, 1].map((f) => Math.round((a + (b - a) *
 /* ---------- the skills being edited: the usual ones, or those of some ascension stages (0.79.0) ---------- */
 const WS_MAX_SETS = 8;
 const wsSets = (k) => (k && Array.isArray(k.sets) ? k.sets : []);
+const wsNps = (k) => (k && Array.isArray(k.nps) ? k.nps : []);
+// the kit with the skills and the Noble Phantasm being edited, and where those two are in it
+const wsSeen = () => kitAt(W.k, W.fm, W.nf);
 const wsSks = () => kitForm(W.k, W.fm).sk;
 const wsSkP = () => (W.fm ? "sets." + (W.fm - 1) + ".sk" : "sk");
+const wsNp = () => wsSeen().np;
+const wsNpP = () => (W.nf ? "nps." + (W.nf - 1) + ".np" : "np");
 const wsSv = () => (W.id && S.servants.find((x) => x.id === W.id)) || {};
-// the stages and costumes a set of skills is for (the usual ones: whatever no other set has)
-function wsFmSlots(fi) {
-  const sets = wsSets(W.k); if (fi) return ((sets[fi - 1] || {}).slots || []).slice();
+// the two things that can differ by stage (0.81.0: the NP too): w the one being edited, list and base where the kit has them
+const WS_BY = {
+  sk: {w: "fm", list: "sets", base: "skBase", of: wsSets, usual: "Usual skills", eg: "e.g. True form", lab: "Skills by ascension", which: "Which skills to edit", add: "+ Other skills at some ascensions", del: "Remove these skills", gone: "Removed the skills of",
+    tip: "Like U-Olga Marie, whose skills change at her third ascension.", none: "Pick a stage above. Without one, they're only a tab over the skills on their page.", rest: "Used at every stage and costume no other set has."},
+  np: {w: "nf", list: "nps", base: "npBase", of: wsNps, usual: "Usual Noble Phantasm", eg: "e.g. True form", lab: "Noble Phantasm by ascension", which: "Which Noble Phantasm to edit", add: "+ Another Noble Phantasm at some ascensions", del: "Remove this Noble Phantasm", gone: "Removed the Noble Phantasm of",
+    tip: "With its own card, target, damage and effects.", none: "Pick a stage above. Without one, it's only a tab over the Noble Phantasm on their page.", rest: "Used at every stage and costume no other Noble Phantasm has."}
+};
+// the stages and costumes one of them is for (the usual one: whatever no other has)
+function wsFmSlots(fi, g) {
+  const sets = WS_BY[g || "sk"].of(W.k); if (fi) return ((sets[fi - 1] || {}).slots || []).slice();
   const got = [].concat(...sets.map((x) => x.slots || [])); return SLOTS.map((x) => x.k).filter((k) => !got.includes(k));
 }
-function wsFmName(fi) {
-  const x = fi ? wsSets(W.k)[fi - 1] || {} : {name: W.k.skBase};
-  return String(x.name || "").trim() || slotWords(wsSv(), wsFmSlots(fi)) || (fi ? "No stage yet" : "Usual skills");
+function wsFmName(fi, g) {
+  const B = WS_BY[g || "sk"], x = fi ? B.of(W.k)[fi - 1] || {} : {name: W.k[B.base]};
+  return String(x.name || "").trim() || slotWords(wsSv(), wsFmSlots(fi, g)) || (fi ? "No stage yet" : B.usual);
+}
+// skills and Noble Phantasm of the same stage are looked at together: the other one follows
+function wsFmPick(fi, g) {
+  const B = WS_BY[g], o = g === "np" ? "sk" : "np", n = B.of(W.k).length; W[B.w] = clamp(fi || 0, 0, n);
+  const at = wsFmSlots(W[B.w], g)[0]; if (at) W[WS_BY[o].w] = WS_BY[o].of(W.k).findIndex((x) => x.slots.includes(at)) + 1;
 }
 
 /* ---------- a kit ---------- */
@@ -113,11 +130,11 @@ function wsRetune() {
   if (A.attr) k.attr = T.attr;
   if (A.card) { k.np.card = T.card; k.np.tg = T.tg; k.np.type = T.tg === "AoE" ? "Anti-Army" : "Anti-Unit"; k.np.hits = T.tg === "AoE" ? 3 : 5; }
   if (A.ps) k.ps = wsPsDefault(k.cls);
-  wsNpDmg();
+  wsNpDmg(k.np);
   if (W.copy && !W.id) W.copy.level = maxLvOf(k.r);
   W.pvLv = null;
 }
-function wsNpDmg() { const np = W.k.np; if (np.tg === "Support") return; if (np.mode !== "own") np.dmg = npStdDmg(np.tg, np.card, np.mode === "up") || np.dmg; }
+function wsNpDmg(np) { if (np.tg === "Support") return; if (np.mode !== "own") np.dmg = npStdDmg(np.tg, np.card, np.mode === "up") || np.dmg; }
 
 /* ---------- starting points ---------- */
 function wsRandomKit() {
@@ -257,7 +274,11 @@ function wsClean(k0) {
     if (def.k === "own") { o.txt = str(f.txt, 300); o.l = str(f.l, 40); if (!np) { o.v1 = nn(f.v1, -1e6, 1e6, null); o.v10 = nn(f.v10, -1e6, 1e6, null); o.u = str(f.u, 12).trim(); } }
     return o;
   };
-  const np = k.np && typeof k.np === "object" ? k.np : {};
+  const np1 = (x) => { const np = x && typeof x === "object" ? x : {}; return {name: str(np.name, 80), sub: str(np.sub, 80), rank: str(np.rank, 8), type: str(np.type, 40), card: CARDS.includes(np.card) ? np.card : b.np.card,
+      tg: ["AoE", "Single Target", "Support"].includes(np.tg) ? np.tg : b.np.tg, hits: nn(np.hits, 1, 15, 1), mode: ["std", "up", "own"].includes(np.mode) ? np.mode : "std", up: !!np.up,
+      dmg: Array.isArray(np.dmg) ? [0, 1, 2, 3, 4].map((i) => nn(np.dmg[i], 0, 1e5, 0)) : b.np.dmg,
+      se: np.se && typeof np.se === "object" ? {vs: str(np.se.vs, 40), vals: Array.isArray(np.se.vals) ? [0, 1, 2, 3, 4].map((i) => nn(np.se.vals[i], 0, 1e4, SE_STD[i])) : SE_STD.slice()} : null,
+      fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, true)).filter(Boolean)}; };
   const sk3 = (list) => [0, 1, 2].map((i) => { const s = (Array.isArray(list) ? list : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, false)).filter(Boolean)}); });
   const o = {v: 1, name: str(k.name, 80), cls: cls, r: r, attr: ATTRS.includes(k.attr) ? k.attr : b.attr,
     order: (Array.isArray(k.order) ? k.order : []).filter((v) => ORDERS.includes(v)), moral: (Array.isArray(k.moral) ? k.moral : []).filter((v) => MORALS.includes(v)),
@@ -266,11 +287,7 @@ function wsClean(k0) {
     hp: [nn((k.hp || [])[0], 0, 99999, b.hp[0]), nn((k.hp || [])[1], 0, 99999, b.hp[1])], atk: [nn((k.atk || [])[0], 0, 99999, b.atk[0]), nn((k.atk || [])[1], 0, 99999, b.atk[1])],
     feel: k.feel && typeof k.feel === "object" ? {bal: nn(k.feel.bal, -1, 1, 0), pow: nn(k.feel.pow, -1, 1, 0)} : null,
     deck: DECKS.includes(k.deck) ? k.deck : b.deck,
-    np: {name: str(np.name, 80), sub: str(np.sub, 80), rank: str(np.rank, 8), type: str(np.type, 40), card: CARDS.includes(np.card) ? np.card : b.np.card,
-      tg: ["AoE", "Single Target", "Support"].includes(np.tg) ? np.tg : b.np.tg, hits: nn(np.hits, 1, 15, 1), mode: ["std", "up", "own"].includes(np.mode) ? np.mode : "std", up: !!np.up,
-      dmg: Array.isArray(np.dmg) ? [0, 1, 2, 3, 4].map((i) => nn(np.dmg[i], 0, 1e5, 0)) : b.np.dmg,
-      se: np.se && typeof np.se === "object" ? {vs: str(np.se.vs, 40), vals: Array.isArray(np.se.vals) ? [0, 1, 2, 3, 4].map((i) => nn(np.se.vals[i], 0, 1e4, SE_STD[i])) : SE_STD.slice()} : null,
-      fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, true)).filter(Boolean)},
+    np: np1(k.np),
     sk: sk3(k.sk),
     ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, WS_MAX_PS).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 20), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
     auto: Object.assign({stats: false, growth: false, deck: false, card: false, ps: false, attr: false}, k.auto && typeof k.auto === "object" ? Object.fromEntries(Object.entries(k.auto).map((e) => [e[0], !!e[1]])) : {})};
@@ -278,6 +295,13 @@ function wsClean(k0) {
   const taken = new Set(), sets = (Array.isArray(k.sets) ? k.sets : []).filter((x) => x && typeof x === "object").slice(0, WS_MAX_SETS).map((x) => ({name: str(x.name, 40).trim(),
     slots: (Array.isArray(x.slots) ? x.slots : []).filter((q) => typeof q === "string" && /^(?:[1-4]|c[2-8]?)$/.test(q) && !taken.has(q) && taken.add(q)), sk: sk3(x.sk)}));
   if (sets.length) o.sets = sets;
+  // other Noble Phantasms, the same way; each keeps a number its form on their page goes by
+  const tnp = new Set(), ids = new Set(), nps = (Array.isArray(k.nps) ? k.nps : []).filter((x) => x && typeof x === "object").slice(0, WS_MAX_SETS).map((x) => {
+    let id = Math.round(num(x.id) || 0); if (id < 1 || id > 9999 || ids.has(id)) { id = 1; while (ids.has(id)) id++; } ids.add(id);
+    return {id: id, name: str(x.name, 40).trim(), slots: (Array.isArray(x.slots) ? x.slots : []).filter((q) => typeof q === "string" && /^(?:[1-4]|c[2-8]?)$/.test(q) && !tnp.has(q) && tnp.add(q)), np: np1(x.np)};
+  });
+  if (nps.length) o.nps = nps;
+  if (str(k.npBase, 40).trim()) o.npBase = str(k.npBase, 40).trim();
   if (str(k.skBase, 40).trim()) o.skBase = str(k.skBase, 40).trim();
   if (num(k.from)) o.from = num(k.from);
   return o;
@@ -352,9 +376,39 @@ function ksSetsInto(k, o, was) {
   if (next.length) k.sets = next; else delete k.sets;
   return ch;
 }
+// the forms of their page's NP table into the kit's Noble Phantasms: names, stages, the NP's own name and card, and a form
+// deleted there. A form added there stays the page's own. {ch: anything taken over, renew: ids whose table is made again}
+function ksNpsInto(k, o, was) {
+  const T = npNorm(o.npTable), nps = wsNps(k), renew = []; let ch = false;
+  if (!T) return {ch: false, renew: renew};
+  const nm = T.g[0].name.trim(); if (nm !== (k.npBase || "")) { if (nm) k.npBase = nm; else delete k.npBase; ch = true; }
+  if (!nps.length) return {ch: ch, renew: renew};
+  const ids = T.g.some((x) => x.f), left = nps.filter((x, i) => {
+    const j = ids ? T.g.findIndex((g) => g.f === x.id) : i + 1 < T.g.length ? i + 1 : -1; if (j < 0) { ch = true; return false; }
+    const G = T.g[j], V = T.v.find((v) => v.grp === j), W0 = was.npTable.v[i + 1], n = G.name.trim(), np = x.np;
+    if (n !== x.name) { x.name = n; ch = true; }
+    if (!ksSame(G.slots, x.slots)) { x.slots = G.slots.slice(); ch = true; }
+    if (V.name.trim() !== W0.name) { np.name = V.name.trim(); ch = true; }
+    if (CARDS.includes(V.card) && V.card !== W0.card) {
+      np.card = V.card; if (np.tg !== "Support" && np.mode !== "own") np.dmg = npStdDmg(np.tg, np.card, np.mode === "up") || np.dmg;
+      const same = {name: "", card: "", grp: 0}; if (ksSame(Object.assign({}, V, same), Object.assign({}, W0, same))) renew.push(x.id);
+      ch = true;
+    }
+    return true;
+  });
+  if (left.length) k.nps = left; else delete k.nps;
+  return {ch: ch, renew: renew};
+}
 function kitSync(o) {
   if (!o || !o.custom || !o.kit || typeof o.kit !== "object") return false;
-  const k = wsClean(o.kit), was = kitDerive(k), A = k.auto, np = k.np; let ch = false;
+  const k = wsClean(o.kit), A = k.auto; let ch = false;
+  // the usual NP's form was deleted on their page, so another form came first: that one is the usual one now
+  const T0 = wsNps(k).length ? npNorm(o.npTable) : null, first = T0 && T0.g[0].f ? wsNps(k).findIndex((x) => x.id === T0.g[0].f) : -1;
+  if (first >= 0) {
+    const x = k.nps.splice(first, 1)[0]; k.np = x.np; if (x.name) k.npBase = x.name; else delete k.npBase; if (!k.nps.length) delete k.nps;
+    delete T0.g[0].f; T0.g[0].slots = []; o.npTable = T0; o.npName = x.np.name || null; o.npCard = x.np.card; o.npTarget = x.np.tg; A.card = false; ch = true;
+  }
+  const was = kitDerive(k), np = k.np, N = ksNpsInto(k, o, was); if (N.ch) ch = true;
   const nm = String(o.name || "").trim(); if (nm && nm !== k.name) { k.name = nm; ch = true; }
   if (CLASSES.includes(o.cls) && o.cls !== k.cls) { k.cls = o.cls; ch = true; }
   const r = Math.round(num(o.rarity) || 0); if (r >= 1 && r <= 5 && r !== k.r) { k.r = r; ch = true; }
@@ -408,6 +462,7 @@ function kitSync(o) {
   const nk = wsClean(k), now = kitDerive(nk);
   // their NP table follows a new name, card or target unless it was changed by hand
   if (ksSame(o.npTable, was.npTable)) o.npTable = now.npTable;
+  N.renew.forEach((id) => { const T = o.npTable, i = T.g.findIndex((g) => g.f === id), j = now.npTable.g.findIndex((g) => g.f === id), at = T.v.findIndex((v) => v.grp === i); if (i > 0 && j > 0 && at >= 0) T.v[at] = Object.assign({}, now.npTable.v[j], {grp: i}); });
   o.kit = nk;
   return true;
 }
@@ -451,7 +506,7 @@ function wsSaveSoon(nav) {
   clearTimeout(wsSaveT);
   wsSaveT = setTimeout(() => {
     if (!W.k) return;
-    try { localStorage.setItem(WS_KEY, JSON.stringify({k: W.k, step: W.step, id: W.id, copy: W.copy, art: W.art, artNew: W.artNew, sk: W.sk, fm: W.fm, seen: W.seen, t: Date.now()})); W.savedAt = Date.now(); } catch (e) {}
+    try { localStorage.setItem(WS_KEY, JSON.stringify({k: W.k, step: W.step, id: W.id, copy: W.copy, art: W.art, artNew: W.artNew, sk: W.sk, fm: W.fm, nf: W.nf, seen: W.seen, t: Date.now()})); W.savedAt = Date.now(); } catch (e) {}
     const el = document.getElementById("ws-saved"); if (el) { el.textContent = "Draft saved"; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
   }, 350);
 }
@@ -475,7 +530,7 @@ document.body.appendChild(ws);
 function wsOpen(opts) {
   opts = opts || {};
   if (S.readOnly) { toast("This page is view-only for you."); return; }
-  W.back = document.activeElement; W.add = null; W.mode = ""; W.q = ""; W.code = ""; W.err = ""; W.pvOpen = false; W.dirty = false; W.fm = 0;
+  W.back = document.activeElement; W.add = null; W.mode = ""; W.q = ""; W.code = ""; W.err = ""; W.pvOpen = false; W.dirty = false; W.fm = 0; W.nf = 0;
   const d = wsDraft();
   if (opts.id) {
     const s = S.servants.find((x) => x.id === opts.id); if (!s) return;
@@ -496,6 +551,22 @@ function wsOpen(opts) {
 }
 // the kit with what's typed in Edit details (readServantForm) on top of what the Workshop would open: theirs, or your
 // unsaved changes here (then only the fields changed in the form go over them); null when nothing was changed
+// D a draft's NP table, with what was typed on the page (a became b): only what differs there, a form by its id
+function wsNpTyped(D, a, b) {
+  if (!a || !b || ksSame(a, b)) return D;
+  if (b.g[0].f) return b; // (their usual form was deleted)
+  const T = {g: D.g.map((x) => Object.assign({}, x)), v: D.v.map((x) => Object.assign({}, x))}, gone = [];
+  T.g.forEach((x, i) => {
+    const j = i ? a.g.findIndex((g) => g.f === x.f) : 0, n = i ? b.g.findIndex((g) => g.f === x.f) : 0; if (j < 0) return;
+    if (n < 0) { gone.push(i); return; }
+    if (a.g[j].name !== b.g[n].name) x.name = b.g[n].name;
+    if (!ksSame(a.g[j].slots, b.g[n].slots)) x.slots = b.g[n].slots.slice();
+    const va = a.v.find((v) => v.grp === j), vb = b.v.find((v) => v.grp === n), vt = T.v.find((v) => v.grp === i);
+    if (i) ["name", "card"].forEach((f) => { if (va[f] !== vb[f]) vt[f] = vb[f]; });
+  });
+  if (gone.length) { const to = T.g.map((x, i) => i).filter((i) => !gone.includes(i)); T.g = to.map((i) => T.g[i]); T.v = T.v.filter((v) => to.includes(v.grp)).map((v) => Object.assign(v, {grp: to.indexOf(v.grp)})); }
+  return T;
+}
 function wsTyped(s, typed, draftK) {
   const k0 = wsClean(draftK || kitNow(s) || {});
   let o;
@@ -503,8 +574,9 @@ function wsTyped(s, typed, draftK) {
   else {
     const d = kitDerive(k0), sk = (x) => x ? [String(x.name || "").trim(), String(x.rank || "").trim(), num(x.cd), effectLines(x.effect), ksRows(x)] : null;
     o = Object.assign({}, s, d, {custom: true, kit: k0});
-    ["name", "cls", "rarity", "attr", "lawOrder", "moral", "traits", "deck", "growth", "npName", "npCard", "npTarget", "npTable", "passives"].forEach((f) => { if (!ksSame(typed[f], s[f])) o[f] = typed[f]; });
+    ["name", "cls", "rarity", "attr", "lawOrder", "moral", "traits", "deck", "growth", "npName", "npCard", "npTarget", "passives"].forEach((f) => { if (!ksSame(typed[f], s[f])) o[f] = typed[f]; });
     o.skillInfo = [0, 1, 2].map((i) => { const t = (typed.skillInfo || [])[i]; return !ksSame(sk(t), sk((s.skillInfo || [])[i])) ? t : d.skillInfo[i]; });
+    o.npTable = wsNpTyped(d.npTable, npNorm(s.npTable), npNorm(typed.npTable));
     // (the draft may have other sets by now: only a set that's still there under its name and stages takes what was typed)
     o.skillSets = d.skillSets.map((x) => {
       const j = skSets(s).findIndex((q) => String(q.name || "").trim() === x.name && ksSame(q.slots || [], x.slots)), b = j >= 0 ? skSets(s)[j].info || [] : null, t = j >= 0 ? (skSets(typed)[j] || {}).info || [] : [];
@@ -517,10 +589,11 @@ function wsLoad(d) {
   W.k = wsClean(d.k); if (d.k && d.k.feel === null) W.k.feel = null;
   W.id = d.id && S.servants.some((x) => x.id === d.id) ? d.id : null;
   // (a draft from before 0.79.0 doesn't know the skill sets on their page: they come along, or saving would drop them)
+  if (W.id && d.nf === undefined && !W.k.nps) { const now = wsClean(kitNow(wsSv()) || {}); if (now.nps) W.k.nps = now.nps; if (now.npBase) W.k.npBase = now.npBase; }
   if (W.id && d.fm === undefined && !W.k.sets) { const now = wsClean(kitNow(wsSv()) || {}); if (now.sets) W.k.sets = now.sets; if (now.skBase) W.k.skBase = now.skBase; }
   W.copy = d.copy && typeof d.copy === "object" ? Object.assign(wsCopyDefault(W.k), d.copy) : (W.id ? null : wsCopyDefault(W.k));
   W.art = typeof d.art === "string" ? d.art : null; W.artNew = Array.isArray(d.artNew) ? d.artNew.filter((x) => typeof x === "string") : [];
-  W.step = clamp(num(d.step) || 1, 0, WS_STEPS.length - 1); W.sk = clamp(num(d.sk) || 0, 0, 2); W.fm = clamp(num(d.fm) || 0, 0, wsSets(W.k).length);
+  W.step = clamp(num(d.step) || 1, 0, WS_STEPS.length - 1); W.sk = clamp(num(d.sk) || 0, 0, 2); W.fm = clamp(num(d.fm) || 0, 0, wsSets(W.k).length); W.nf = clamp(num(d.nf) || 0, 0, wsNps(W.k).length);
   W.seen = Array.isArray(d.seen) ? d.seen.filter((x) => typeof x === "number") : [];
   W.dirty = true;
 }
@@ -532,7 +605,7 @@ function wsClose() {
 }
 function wsBegin(k, step, all) {
   if (W.k && !W.id && W.artNew.length) wsFreeArt(W.artNew);
-  W.k = k; W.id = null; W.copy = wsCopyDefault(k); W.art = null; W.artNew = []; W.sk = 0; W.fm = 0; W.mode = ""; W.pvLv = null;
+  W.k = k; W.id = null; W.copy = wsCopyDefault(k); W.art = null; W.artNew = []; W.sk = 0; W.fm = 0; W.nf = 0; W.mode = ""; W.pvLv = null;
   W.seen = all ? WS_STEPS.map((x, i) => i) : [0];
   wsGo(step == null ? 1 : step);
 }
@@ -553,7 +626,7 @@ const stepDone = (k, i) => {
   if (st === "who") return !!k.name.trim();
   if (st === "stats") return k.hp[1] > 0 && k.atk[1] > 0;
   if (st === "cards") return DECKS.includes(k.deck);
-  if (st === "np") return !!k.np.name.trim();
+  if (st === "np") return [k.np].concat(wsNps(k).map((x) => x.np)).every((x) => x.name.trim());
   if (st === "skills") return [k.sk].concat(wsSets(k).map((x) => x.sk)).every((l) => l.every((s) => s.fx.length));
   if (st === "ps") return k.ps.length > 0;
   return false;
@@ -625,8 +698,8 @@ const RTIER = (r) => r >= 4 ? "gold" : r === 3 ? "silver" : "bronze";
 function wsPvLv() { return clamp(Math.round(num(W.pvLv) || (W.copy ? num(W.copy.level) : null) || maxLvOf(W.k.r)), 1, 120); }
 function wsRec() { return growthRec({growth: {type: W.k.growth, hp: W.k.hp, atk: W.k.atk}, rarity: W.k.r}); }
 function wsCardHTML() {
-  const k = W.k, r = k.r, lv = wsPvLv(), M = maxLvOf(r), rec = wsRec(), hp = rec ? statAt(rec, lv, "hp") : null, atk = rec ? statAt(rec, lv, "atk") : null;
-  const art = W.art ? artSrc(W.art) : (W.id ? (() => { const s = S.servants.find((x) => x.id === W.id), sl = s && (wsSets(k).length && wsFmSlots(W.fm).find((q) => artOf(s, q)) || iconSlot(s)); return sl ? artSrc(artOf(s, sl)) : ""; })() : "");
+  const k = wsSeen(), r = k.r, lv = wsPvLv(), M = maxLvOf(r), rec = wsRec(), hp = rec ? statAt(rec, lv, "hp") : null, atk = rec ? statAt(rec, lv, "atk") : null;
+  const art = W.art ? artSrc(W.art) : (W.id ? (() => { const s = S.servants.find((x) => x.id === W.id), sl = s && ((wsSets(k).length ? wsFmSlots(W.fm) : wsNps(k).length ? wsFmSlots(W.nf, "np") : []).find((q) => artOf(s, q)) || iconSlot(s)); return sl ? artSrc(artOf(s, sl)) : ""; })() : "");
   const np = k.np, dmg = np.tg !== "Support" && np.dmg ? np.dmg[0] : null, x = EXTRA_ACC[k.cls];
   const sks = wsSks().map((s, i) => { const nm = [s.name, s.rank].filter(Boolean).join(" "); return `<li${s.fx.length ? "" : ' class="empty"'}>${icHTML(wsSkIcon(i)) || `<i class="ws-dot" aria-hidden="true"></i>`}<span>${esc(nm || "Skill " + (i + 1))}</span>${s.fx.length ? `<small>CD ${clamp(num(s.cd) || 7, 1, 20) - 2}–${clamp(num(s.cd) || 7, 1, 20)}</small>` : ""}</li>`; }).join("");
   const grails = lv > M ? Math.min(10, lv > 100 ? 5 + Math.ceil((lv - 100) / 2) : Math.ceil((lv - M) / (M >= 90 ? 2 : 5))) : 0;
@@ -652,7 +725,7 @@ function wsCardHTML() {
 }
 // how they compare with NA: max ATK, max HP and NP1 damage (no buffs, a neutral enemy), against the same class and rarity
 function wsPower() {
-  const k = W.k, P = peersOf(k.cls, k.r), list = P.list, who = (P.cls ? "★" + k.r + " " + P.cls + "s" : "★" + k.r + " servants");
+  const k = wsSeen(), P = peersOf(k.cls, k.r), list = P.list, who = (P.cls ? "★" + k.r + " " + P.cls + "s" : "★" + k.r + " servants");
   const out = [{k: "atk", t: "ATK", v: k.atk[1], arr: list.map((x) => x.atk[1]), who: who, names: list.map((x) => x.n)}, {k: "hp", t: "HP", v: k.hp[1], arr: list.map((x) => x.hp[1]), who: who, names: list.map((x) => x.n)}];
   if (k.np.tg !== "Support" && k.np.dmg) {
     const pm = [0, 0, 0, 0, 0]; k.ps.forEach((p) => { const v = psValue(p); if (v) pm[v.slot] += v.v; });
@@ -796,35 +869,37 @@ function wsChartDown(e) {
   box.addEventListener("pointermove", move); box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
 }
 function wsCardsHTML() {
-  const k = W.k, list = naPeers()[k.cls + "|*"] || [], decks = countsOf(list, (x) => x.d), dn = (d) => (decks.find((x) => x[0] === d) || [0, 0])[1];
+  const k = wsSeen(), N = wsNpP(), list = naPeers()[k.cls + "|*"] || [], decks = countsOf(list, (x) => x.d), dn = (d) => (decks.find((x) => x[0] === d) || [0, 0])[1];
   const cards = countsOf(list, (x) => CARD_OF[x.np && x.np.cd]), cn = (c) => (cards.find((x) => x[0] === c) || [0, 0])[1];
   return `<h3>Command cards</h3>
     <div class="ws-field"><p class="ws-lab">Deck ${autoTag(k.auto.deck, k.cls + "s")} <small class="muted">the five cards they bring to every turn</small></p>
       <div class="ws-decks" role="group" aria-label="Deck">${DECKS.map((d) => `<button type="button" class="ws-deck" data-ws="set" data-p="deck" data-v="${d}" aria-pressed="${k.deck === d}" data-fk="deck=${d}"><span class="ws-dcards">${d.split("").map((c) => `<img src="${CARD_IMG[CARD_OF[c]]}" alt="">`).join("")}</span><b>${["Quick", "Arts", "Buster"].map((c) => { const n = d.split("").filter((x) => CARD_OF[x] === c).length; return n + " " + c; }).join(" · ")}</b><small>${dn(d) ? dn(d) + " of " + list.length + " " + esc(k.cls) + "s" : "&nbsp;"}</small></button>`).join("")}</div></div>
-    <div class="ws-field"><p class="ws-lab">Noble Phantasm card ${autoTag(k.auto.card, k.cls + "s")}</p>
-      <div class="ws-npcards" role="group" aria-label="Noble Phantasm card">${CARDS.map((c) => `<button type="button" class="ws-npcard c-${c.toLowerCase()}" data-ws="set" data-p="np.card" data-v="${c}" aria-pressed="${k.np.card === c}" data-fk="np.card=${c}"><img src="${CARD_IMG[c]}" alt=""><b>${c}</b><small>${cn(c) ? cn(c) + " " + esc(k.cls) + "s" : "&nbsp;"}</small></button>`).join("")}</div></div>
-    <div class="ws-field"><p class="ws-lab">Who the Noble Phantasm hits</p>${seg("np.tg", [["AoE", "All enemies"], ["Single Target", "One enemy"], ["Support", "Nobody: it's a support NP"]], k.np.tg, "Noble Phantasm target", "big")}</div>
+    ${wsFormsHTML("np", true)}
+    <div class="ws-field"><p class="ws-lab">Noble Phantasm card ${autoTag(k.auto.card && !W.nf, k.cls + "s")}</p>
+      <div class="ws-npcards" role="group" aria-label="Noble Phantasm card">${CARDS.map((c) => `<button type="button" class="ws-npcard c-${c.toLowerCase()}" data-ws="set" data-p="${N}.card" data-v="${c}" aria-pressed="${k.np.card === c}" data-fk="${N}.card=${c}"><img src="${CARD_IMG[c]}" alt=""><b>${c}</b><small>${cn(c) ? cn(c) + " " + esc(k.cls) + "s" : "&nbsp;"}</small></button>`).join("")}</div></div>
+    <div class="ws-field"><p class="ws-lab">Who the Noble Phantasm hits</p>${seg(N + ".tg", [["AoE", "All enemies"], ["Single Target", "One enemy"], ["Support", "Nobody: it's a support NP"]], k.np.tg, "Noble Phantasm target", "big")}</div>
     <p class="ws-note">Damage follows the card and the target: ${k.np.tg === "Support" ? "a support NP deals none." : `${esc(k.np.card)} ${k.np.tg === "AoE" ? "AoE" : "single-target"} starts at ${pctTxt((npStdDmg(k.np.tg, k.np.card, false) || [0])[0])} at NP1. Change it on the next step.`}</p>`;
 }
 function wsNpHTML() {
-  const k = W.k, np = k.np, sup = np.tg === "Support";
+  const k = wsSeen(), np = k.np, N = wsNpP(), sup = np.tg === "Support";
   return `<h3>Noble Phantasm</h3>
+    ${wsFormsHTML("np")}
     <div class="ws-grid2">
-      <label class="ws-f"><span class="ws-lab">Name</span><div class="ws-row"><input type="text" data-wk="np.name" value="${esc(np.name)}" maxlength="80" placeholder="e.g. ${esc(WS_NP_A[0] + " " + WS_NP_B[0])}" autocomplete="off"><button type="button" class="btn ghost ws-dice" data-ws="dice-np" title="A random name" aria-label="A random NP name">⚄</button></div></label>
-      <label class="ws-f"><span class="ws-lab">Second name or reading <small class="muted">optional</small></span><input type="text" data-wk="np.sub" value="${esc(np.sub)}" maxlength="80" autocomplete="off"></label>
+      <label class="ws-f"><span class="ws-lab">Name</span><div class="ws-row"><input type="text" data-wk="${N}.name" value="${esc(np.name)}" maxlength="80" placeholder="e.g. ${esc(WS_NP_A[0] + " " + WS_NP_B[0])}" autocomplete="off"><button type="button" class="btn ghost ws-dice" data-ws="dice-np" title="A random name" aria-label="A random NP name">⚄</button></div></label>
+      <label class="ws-f"><span class="ws-lab">Second name or reading <small class="muted">optional</small></span><input type="text" data-wk="${N}.sub" value="${esc(np.sub)}" maxlength="80" autocomplete="off"></label>
     </div>
     <div class="ws-grid3">
-      <div class="ws-field"><p class="ws-lab">Rank</p>${seg("np.rank", NP_RANKS, np.rank, "Rank", "wrap")}</div>
-      <label class="ws-f"><span class="ws-lab">Type</span><select data-wk="np.type">${NP_TYPES.concat(np.type && !NP_TYPES.includes(np.type) ? [np.type] : []).map((t) => `<option${t === np.type ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
-      ${sup ? "" : `<label class="ws-f"><span class="ws-lab">Hits</span><input type="number" min="1" max="15" data-wk="np.hits" data-t="num" value="${esc(np.hits)}"></label>`}
+      <div class="ws-field"><p class="ws-lab">Rank</p>${seg(N + ".rank", NP_RANKS, np.rank, "Rank", "wrap")}</div>
+      <label class="ws-f"><span class="ws-lab">Type</span><select data-wk="${N}.type">${NP_TYPES.concat(np.type && !NP_TYPES.includes(np.type) ? [np.type] : []).map((t) => `<option${t === np.type ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      ${sup ? "" : `<label class="ws-f"><span class="ws-lab">Hits</span><input type="number" min="1" max="15" data-wk="${N}.hits" data-t="num" value="${esc(np.hits)}"></label>`}
     </div>
     <p class="ws-note ws-npnote">${esc(np.card)} card · ${sup ? "a support Noble Phantasm" : np.tg === "AoE" ? "hits all enemies" : "hits one enemy"} <button type="button" class="linkish" data-ws="go" data-i="3">change on Cards</button></p>
     ${sup ? "" : `<div class="ws-field"><p class="ws-lab">Damage by NP level</p>
-      ${seg("np.mode", [["std", "Standard"], ["up", "Upgraded"], ["own", "My own numbers"]], np.mode, "Damage numbers")}
-      <div class="ws-five">${[0, 1, 2, 3, 4].map((i) => `<label><span>NP${i + 1}</span><input type="number" min="0" max="99999" step="0.5" data-wk="np.dmg.${i}" data-t="num" value="${esc(np.dmg[i])}"><i>%</i></label>`).join("")}</div>
+      ${seg(N + ".mode", [["std", "Standard"], ["up", "Upgraded"], ["own", "My own numbers"]], np.mode, "Damage numbers")}
+      <div class="ws-five">${[0, 1, 2, 3, 4].map((i) => `<label><span>NP${i + 1}</span><input type="number" min="0" max="99999" step="0.5" data-wk="${N}.dmg.${i}" data-t="num" value="${esc(np.dmg[i])}"><i>%</i></label>`).join("")}</div>
       <label class="chk ws-chk"><input type="checkbox" data-ws-se${np.se ? " checked" : ""}> Extra damage against a trait (grows with Overcharge)</label>
-      ${np.se ? `<div class="ws-se"><label class="ws-mini wide"><span>Against</span><input type="text" list="ws-vs" data-wk="np.se.vs" value="${esc(np.se.vs)}" placeholder="Dragon, Divine, Saber…" autocomplete="off"></label>
-        <div class="ws-five">${[0, 1, 2, 3, 4].map((i) => `<label><span>${(i + 1) * 100}%</span><input type="number" min="100" max="9999" step="0.5" data-wk="np.se.vals.${i}" data-t="num" value="${esc(np.se.vals[i])}"><i>%</i></label>`).join("")}</div></div>` : ""}
+      ${np.se ? `<div class="ws-se"><label class="ws-mini wide"><span>Against</span><input type="text" list="ws-vs" data-wk="${N}.se.vs" value="${esc(np.se.vs)}" placeholder="Dragon, Divine, Saber…" autocomplete="off"></label>
+        <div class="ws-five">${[0, 1, 2, 3, 4].map((i) => `<label><span>${(i + 1) * 100}%</span><input type="number" min="100" max="9999" step="0.5" data-wk="${N}.se.vals.${i}" data-t="num" value="${esc(np.se.vals[i])}"><i>%</i></label>`).join("")}</div></div>` : ""}
     </div>`}
     <div class="ws-field"><p class="ws-lab">${sup ? "What it does" : "What else it does"}</p>
       <ol class="ws-fxs">${np.fx.map((f, i) => wsFxRowHTML(f, "np", 0, i)).join("")}</ol>
@@ -833,9 +908,9 @@ function wsNpHTML() {
     <div class="ws-field"><p class="ws-lab">On their page it reads</p><div class="ws-nppv" data-live="nppv">${wsNpPvHTML()}</div></div>`;
 }
 function wsNpPvHTML() {
-  const d = kitDerive(W.k), V = d.npTable.v[0], card = V.card;
+  const d = kitDerive(wsSeen()), V = d.npTable.v[0], card = V.card;
   const tr = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th>${esc(r.label)}</th>${r.vals.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
-  return `<div class="ws-npt c-${card.toLowerCase()}"><div class="ws-npt-h"><img src="${CARD_IMG[card]}" alt=""><div><b>${esc(V.name || "Noble Phantasm")}</b><small>${esc([V.sub, V.rank && "Rank " + V.rank, V.type, W.k.np.tg === "Support" ? "" : V.hits + (V.hits === "1" ? " hit" : " hits")].filter(Boolean).join(" · "))}</small></div></div>
+  return `<div class="ws-npt c-${card.toLowerCase()}"><div class="ws-npt-h"><img src="${CARD_IMG[card]}" alt=""><div><b>${esc(V.name || "Noble Phantasm")}</b><small>${esc([V.sub, V.rank && "Rank " + V.rank, V.type, wsNp().tg === "Support" ? "" : V.hits + (V.hits === "1" ? " hit" : " hits")].filter(Boolean).join(" · "))}</small></div></div>
     <div class="effect">${iconLinesHTML({id: "ws-preview"}, V.effect, true) || `<span class="muted">No effects yet.</span>`}</div>
     ${V.rows.length ? `<table class="ws-ntab"><thead><tr><th></th>${[1, 2, 3, 4, 5].map((i) => `<th>NP${i}</th>`).join("")}</tr></thead><tbody>${V.rows.map((r) => tr(r)).join("")}</tbody></table>` : ""}
     ${V.oc ? `<div class="effect oc">${iconLinesHTML({id: "ws-preview"}, V.oc, true)}</div>` : ""}
@@ -843,7 +918,7 @@ function wsNpPvHTML() {
 }
 // one effect, with what can be set on it
 function wsFxRowHTML(f, w, si, i) {
-  const def = FX_BY[f.e] || FX_BY.own, base = w === "np" ? "np.fx." + i : wsSkP() + "." + si + ".fx." + i, card = W.k.np.card;
+  const def = FX_BY[f.e] || FX_BY.own, base = w === "np" ? wsNpP() + ".fx." + i : wsSkP() + "." + si + ".fx." + i, card = wsNp().card;
   const line = fxLine(f, card), unit = def.u === "damage" ? "" : def.u === "%" ? "%" : def.u ? " " + def.u : "";
   const ctl = [];
   if (def.tgs) ctl.push(seg(base + ".tg", def.tgs.split("").map((t) => [t, esc(FX_TG[t].t)]), f.tg, "Who it's for", "sm"));
@@ -866,7 +941,7 @@ function wsFxRowHTML(f, w, si, i) {
 }
 const wsNumIn = (path, v, lab, min, max) => `<label class="ws-mini"><span>${lab}</span><input type="number" step="any" data-wk="${path}" data-t="num" value="${esc(v ?? "")}"${min != null ? ` min="${min}"` : ""}${max != null ? ` max="${max}"` : ""}></label>`;
 // a skill's icon: yours, else from its effects as they're typed (skillIconOf, 11-skill-icons.js)
-function wsSkLines(i) { return wsSks()[i].fx.map((f) => fxLine(f, W.k.np.card) || fxLabel(f, W.k.np.card)).filter(Boolean); }
+function wsSkLines(i) { return wsSks()[i].fx.map((f) => fxLine(f, wsNp().card) || fxLabel(f, wsNp().card)).filter(Boolean); }
 const wsSkAuto = (i) => skillIconOf(wsSkLines(i), wsSks()[i].name);
 const wsSkIcon = (i) => { const m = wsSks()[i].ic; return m && iconKnown(m) ? m : wsSkAuto(i); };
 function wsSkIcHTML(i) {
@@ -878,7 +953,7 @@ function wsSkillsHTML() {
   const tabs = sks.map((x, j) => `<button type="button" role="tab" data-ws="sk-tab" data-i="${j}" aria-selected="${j === i}" data-fk="sk-tab=${j}"><span class="ws-tabic" data-live="tabic" data-n="${j}">${icHTML(wsSkIcon(j))}</span><small>Skill ${j + 1}</small><b>${esc([x.name, x.rank].filter(Boolean).join(" ") || "Not made yet")}</b>${x.fx.length ? `<i class="ws-fxn">${x.fx.length}</i>` : ""}</button>`).join("");
   const cd = clamp(num(s.cd) || 7, 1, 20);
   return `<h3>Skills</h3>
-    ${wsFormsHTML()}
+    ${wsFormsHTML("sk")}
     <div class="ws-sktabs" role="tablist" aria-label="Skills">${tabs}</div>
     <div class="ws-grid3 ws-skhead">
       <div class="ws-field ws-skicf"><p class="ws-lab">Icon</p><div data-live="skic">${wsSkIcHTML(i)}</div></div>
@@ -893,30 +968,40 @@ function wsSkillsHTML() {
     <datalist id="ws-vs">${WS_VS.map((v) => `<option value="${esc(v)}"></option>`).join("")}</datalist>
     <div class="ws-field"><p class="ws-lab">On their page it reads <small class="muted">at skill level ${W.copy ? W.copy.skills[i] : 10}</small></p><div class="skills ws-skpv" data-live="skpv">${wsSkPvHTML()}</div></div>`;
 }
-// the sets of skills, one per group of stages; with only the usual ones, just the way to add another
-function wsFormsHTML() {
-  const sets = wsSets(W.k), n = sets.length;
-  if (!n) return `<div class="ws-forms none"><button type="button" class="btn sm" data-ws="fm-add" data-fk="fm-add">+ Other skills at some ascensions</button><span class="muted">Like U-Olga Marie, whose skills change at her third ascension.</span></div>`;
-  const fi = W.fm, sv = wsSv(), mine = wsFmSlots(fi), list = slotsOf(sv);
+// the sets of skills (or the Noble Phantasms), one per group of stages; with only the usual one, just the way to add another
+function wsFormsHTML(g, short) {
+  const B = WS_BY[g], sets = B.of(W.k), n = sets.length;
+  if (!n) return short ? "" : `<div class="ws-forms none"><button type="button" class="btn sm" data-ws="fm-add" data-g="${g}" data-fk="fm-add">${B.add}</button><span class="muted">${B.tip}</span></div>`;
+  const fi = W[B.w], sv = wsSv(), mine = wsFmSlots(fi, g), list = slotsOf(sv);
+  const tabs = `<div class="ws-seg" role="group" aria-label="${B.which}">${[0].concat(sets.map((x, j) => j + 1)).map((j) => `<button type="button" data-ws="fm" data-g="${g}" data-i="${j}" aria-pressed="${j === fi}" data-fk="fm=${j}"><span data-live="fmname" data-g="${g}" data-n="${j}">${esc(wsFmName(j, g))}</span></button>`).join("")}</div>`;
+  if (short) return `<div class="ws-field"><p class="ws-lab">${B.lab}</p>${tabs}</div>`;
   sets.forEach((x) => x.slots.forEach((q) => { if (!list.some((y) => y.k === q)) list.push({k: q, t: slotWords(sv, [q])}); }));
-  const tabs = [0].concat(sets.map((x, j) => j + 1)).map((j) => `<button type="button" data-ws="fm" data-i="${j}" aria-pressed="${j === fi}" data-fk="fm=${j}"><span data-live="fmname" data-n="${j}">${esc(wsFmName(j))}</span></button>`).join("");
   const chips = list.map((x) => {
     const on = mine.includes(x.k), o = sets.findIndex((y, j) => j + 1 !== fi && y.slots.includes(x.k));
-    return `<button type="button" class="chip${on ? " on" : ""}" data-ws="fm-slot" data-v="${esc(x.k)}" aria-pressed="${on}" data-fk="fm-slot=${esc(x.k)}"${o >= 0 ? ` title="Now with ${esc(wsFmName(o + 1))}; press to move it here"` : ""}>${esc(x.t)}</button>`;
+    return `<button type="button" class="chip${on ? " on" : ""}" data-ws="fm-slot" data-g="${g}" data-v="${esc(x.k)}" aria-pressed="${on}" data-fk="fm-slot=${esc(x.k)}"${o >= 0 ? ` title="Now with ${esc(wsFmName(o + 1, g))}; press to move it here"` : ""}>${esc(x.t)}</button>`;
   }).join("");
-  return `<div class="ws-forms"><p class="ws-lab">Skills by ascension <small class="muted">their page shows the ones of the stage you pick there</small></p>
-    <div class="ws-row"><div class="ws-seg" role="group" aria-label="Which skills to edit">${tabs}</div>${n < WS_MAX_SETS ? `<button type="button" class="btn sm" data-ws="fm-add" data-fk="fm-add">+ Another</button>` : ""}</div>
-    <div class="ws-fm-set"><label class="ws-mini wide"><span>Name (optional)</span><input type="text" data-wk="${fi ? "sets." + (fi - 1) + ".name" : "skBase"}" value="${esc((fi ? sets[fi - 1].name : W.k.skBase) || "")}" maxlength="40" placeholder="${esc(slotWords(sv, mine) || (fi ? "e.g. True form" : "Usual skills"))}" autocomplete="off"></label>
-      ${fi ? `<button type="button" class="btn ghost sm" data-ws="fm-del">Remove these skills</button>
-      <div class="ws-fm-slots"><span class="ws-lab">Shown at</span><div class="ws-sugg" role="group" aria-label="Stages and costumes with these skills">${chips}</div>${mine.length ? "" : `<p class="ws-note">Pick a stage above. Without one, they're only a tab over the skills on their page.</p>`}</div>`
-    : `<p class="ws-note">Used at every stage and costume no other set has.</p>`}</div></div>`;
+  return `<div class="ws-forms"><p class="ws-lab">${B.lab} <small class="muted">their page shows the one of the stage you pick there</small></p>
+    <div class="ws-row">${tabs}${n < WS_MAX_SETS ? `<button type="button" class="btn sm" data-ws="fm-add" data-g="${g}" data-fk="fm-add">+ Another</button>` : ""}</div>
+    <div class="ws-fm-set"><label class="ws-mini wide"><span>${g === "np" ? "Name of this form (optional)" : "Name (optional)"}</span><input type="text" data-wk="${fi ? B.list + "." + (fi - 1) + ".name" : B.base}" value="${esc((fi ? sets[fi - 1].name : W.k[B.base]) || "")}" maxlength="40" placeholder="${esc(slotWords(sv, mine) || (fi ? B.eg : B.usual))}" autocomplete="off"></label>
+      ${fi ? `<button type="button" class="btn ghost sm" data-ws="fm-del" data-g="${g}">${B.del}</button>
+      <div class="ws-fm-slots"><span class="ws-lab">Shown at</span><div class="ws-sugg" role="group" aria-label="Stages and costumes">${chips}</div>${mine.length ? "" : `<p class="ws-note">${B.none}</p>`}</div>`
+    : `<p class="ws-note">${B.rest}</p>`}</div></div>`;
 }
-function wsFmAdd() {
-  const k = W.k, sets = wsSets(k); if (sets.length >= WS_MAX_SETS) return;
-  // they start as a copy of the skills on screen, at stages 3 and 4 (the third ascension on), else the last one free
-  const free = wsFmSlots(0), slots = ["3", "4"].filter((q) => free.includes(q));
-  if (!slots.length && free.length > 1) slots.push(free[free.length - 1]);
-  k.sets = sets.concat([{name: "", slots: slots, sk: wsClone(wsSks())}]); W.fm = k.sets.length;
+function wsFmAdd(g) {
+  const k = W.k, B = WS_BY[g], sets = B.of(k); if (sets.length >= WS_MAX_SETS) return;
+  // at the stages of a set the other kind already has, else stages 3 and 4 (the third ascension on), else the last one free
+  const taken = [].concat(...sets.map((x) => x.slots)), free = (l) => l.filter((q) => !taken.includes(q));
+  let slots = WS_BY[g === "np" ? "sk" : "np"].of(k).map((x) => free(x.slots)).find((l) => l.length) || free(["3", "4"]);
+  const left = free(SLOTS.map((x) => x.k)); if (!slots.length && left.length > 1) slots = [left[left.length - 1]];
+  const x = {name: "", slots: slots};
+  if (g === "sk") x.sk = wsClone(wsSks()); // a copy of the skills on screen
+  else {
+    // a new one: only the card, the target and the rank start as the one on screen's
+    const b = wsNp(), up = b.mode === "up", dmg = npStdDmg(b.tg, b.card, up) || (Array.isArray(b.dmg) ? b.dmg.slice() : null);
+    x.id = 1 + Math.max(0, ...sets.map((q) => num(q.id) || 0));
+    x.np = {name: "", sub: "", rank: b.rank, type: b.type, card: b.card, tg: b.tg, hits: b.hits, mode: up ? "up" : "std", up: up, dmg: dmg, se: null, fx: []};
+  }
+  k[B.list] = sets.concat([x]); wsFmPick(k[B.list].length, g);
 }
 function wsPresetsHTML(i) {
   return `<div class="ws-presets-l">${WS_SK_PRESETS.map((p, j) => `<button type="button" class="ws-preset" data-ws="sk-preset" data-i="${i}" data-j="${j}"><b>${esc(p.name)} ${esc(p.rank)}</b><small>${esc(p.fx.map((x) => FX_BY[x.e].t).join(" + "))}</small></button>`).join("")}</div>`;
@@ -953,13 +1038,14 @@ function wsGoHTML() {
   const checks = [
     [!!nm, nm ? "Named " + nm : "No name yet", 1],
     [true, k.cls + ", " + "★".repeat(k.r) + ", " + GROWTH_BY[k.growth].t + " growth", 2],
-    [!!k.np.name.trim(), k.np.name.trim() ? "Noble Phantasm: " + k.np.name.trim() : "Their Noble Phantasm has no name", 4],
+    [!!k.np.name.trim(), k.np.name.trim() ? "Noble Phantasm: " + k.np.name.trim() + (wsNps(k).length ? " (" + wsFmName(0, "np") + ")" : "") : "Their Noble Phantasm has no name", 4, 0],
+    ...wsNps(k).map((x, j) => { const n = x.np.name.trim(); return [!!n && x.slots.length > 0, (n ? "Noble Phantasm: " + n : "A Noble Phantasm with no name") + " (" + wsFmName(j + 1, "np") + ")" + (x.slots.length ? "" : ": not at any stage yet"), 4, j + 1]; }),
     [k.sk.every((s) => s.fx.length), k.sk.filter((s) => s.fx.length).length + " of 3 skills do something" + (wsSets(k).length ? " (" + wsFmName(0) + ")" : ""), 5, 0],
     ...wsSets(k).map((x, j) => { const n = x.sk.filter((s) => s.fx.length).length; return [n === 3 && x.slots.length > 0, n + " of 3 skills do something (" + wsFmName(j + 1) + ")" + (x.slots.length ? "" : ": not at any stage yet"), 5, j + 1]; }),
     [k.ps.length > 0, k.ps.length ? k.ps.length + " passive" + (k.ps.length === 1 ? "" : "s") : "No passives", 6]
   ];
   return `<h3>${W.id ? "Save " + esc(nm || "them") : "Ready to summon " + esc(nm || "them")}</h3>
-    <ul class="ws-checks">${checks.map((x) => `<li class="${x[0] ? "ok" : "todo"}"><span aria-hidden="true">${x[0] ? "✓" : "!"}</span>${esc(x[1])}${x[0] ? "" : ` <button type="button" class="linkish" data-ws="go" data-i="${x[2]}"${x[3] != null ? ` data-fm="${x[3]}"` : ""}>fix</button>`}</li>`).join("")}</ul>
+    <ul class="ws-checks">${checks.map((x) => `<li class="${x[0] ? "ok" : "todo"}"><span aria-hidden="true">${x[0] ? "✓" : "!"}</span>${esc(x[1])}${x[0] ? "" : ` <button type="button" class="linkish" data-ws="go" data-i="${x[2]}"${x[3] != null ? ` data-fm="${x[3]}" data-g="${x[2] === 4 ? "np" : "sk"}"` : ""}>fix</button>`}</li>`).join("")}</ul>
     <div class="ws-field"><p class="ws-lab">Against NA's servants</p><div data-live="meters">${wsPowerHTML(false)}</div></div>
     ${W.id ? "" : `<fieldset class="ws-copy"><legend>Your copy</legend>
       <div class="ws-grid2">
@@ -982,7 +1068,7 @@ function wsGoHTML() {
 // the effect list to pick from
 function wsPaletteBody() {
   const q = nname(W.add.q || ""), ok = (f) => !q || nname(f.t + " " + (f.l || "") + " " + f.g).includes(q) || (f.k === "own");
-  const groups = FX_GROUPS.map((g) => { const list = FX.filter((f) => f.g === g[0] && ok(f)); return list.length ? `<section><h4>${esc(g[1])}</h4><div class="ws-pal-g">${list.map((f) => { const sample = f.line({pos: "your", obj: "yourself", card: W.k.np.card, vs: "Dragon", txt: ""}) || ""; return `<button type="button" data-ws="fx-pick" data-e="${f.k}">${icHTML(guessIcon(sample)) || `<i class="ws-dot"></i>`}<span>${esc(f.t)}</span></button>`; }).join("")}</div></section>` : ""; }).join("");
+  const groups = FX_GROUPS.map((g) => { const list = FX.filter((f) => f.g === g[0] && ok(f)); return list.length ? `<section><h4>${esc(g[1])}</h4><div class="ws-pal-g">${list.map((f) => { const sample = f.line({pos: "your", obj: "yourself", card: wsNp().card, vs: "Dragon", txt: ""}) || ""; return `<button type="button" data-ws="fx-pick" data-e="${f.k}">${icHTML(guessIcon(sample)) || `<i class="ws-dot"></i>`}<span>${esc(f.t)}</span></button>`; }).join("")}</div></section>` : ""; }).join("");
   return groups;
 }
 function wsPaletteHTML() {
@@ -997,11 +1083,11 @@ const WS_LIVE = {
   nppv: () => wsNpPvHTML(),
   skpv: () => wsSkPvHTML(),
   skic: () => wsSkIcHTML(W.sk),
-  fmname: (d) => esc(wsFmName(num(d.n))),
+  fmname: (d) => esc(wsFmName(num(d.n), d.g)),
   tabic: (d) => icHTML(wsSkIcon(num(d.n))),
   lvout: () => String(W.copy ? W.copy.level : ""),
-  fxline: (d) => { const f = wsAt(d.p); return f ? esc(fxLine(f, W.k.np.card)) : ""; },
-  fxic: (d) => { const f = wsAt(d.p); return f ? icHTML(guessIcon(fxLine(f, W.k.np.card))) || `<i class="ws-dot"></i>` : ""; }
+  fxline: (d) => { const f = wsAt(d.p); return f ? esc(fxLine(f, wsNp().card)) : ""; },
+  fxic: (d) => { const f = wsAt(d.p); return f ? icHTML(guessIcon(fxLine(f, wsNp().card))) || `<i class="ws-dot"></i>` : ""; }
 };
 
 /* ---------- changing the kit ---------- */
@@ -1017,13 +1103,15 @@ function wsChanged(path) {
   if (path === "growth") A.growth = false;
   if (path === "deck") A.deck = false;
   if (path === "attr") A.attr = false;
+  // (the Noble Phantasm being edited, the usual one or some stages')
+  const np = wsNp(); path = path.replace(/^nps\.\d+\.np\./, "np.");
   if (path === "np.card" || path === "np.tg") {
-    A.card = false;
-    if (path === "np.tg") { k.np.type = k.np.tg === "AoE" ? "Anti-Army" : k.np.tg === "Support" ? "Barrier" : "Anti-Unit"; k.np.hits = k.np.tg === "AoE" ? 3 : 5; if (k.np.tg === "Support") k.np.se = null; else if (!k.np.dmg || k.np.mode === "own") k.np.mode = "std"; }
-    wsNpDmg();
+    if (!W.nf) A.card = false;
+    if (path === "np.tg") { np.type = np.tg === "AoE" ? "Anti-Army" : np.tg === "Support" ? "Barrier" : "Anti-Unit"; np.hits = np.tg === "AoE" ? 3 : 5; if (np.tg === "Support") np.se = null; else if (!np.dmg || np.mode === "own") np.mode = "std"; }
+    wsNpDmg(np);
   }
-  if (path === "np.mode") { k.np.up = k.np.mode === "up"; wsNpDmg(); }
-  if (/^np\.dmg\./.test(path)) { k.np.mode = "own"; }
+  if (path === "np.mode") { np.up = np.mode === "up"; wsNpDmg(np); }
+  if (/^np\.dmg\./.test(path)) { np.mode = "own"; }
   if (path === "cls" || path === "r") wsRetune();
   if (/^ps\./.test(path)) A.ps = false;
   wsSaveSoon();
@@ -1038,7 +1126,7 @@ ws.addEventListener("input", (e) => {
     const p = t.dataset.wk; wsSet(p, wsVal(t)); wsChanged(p);
     // a change that moves numbers elsewhere on the step draws the step again; anything typed only refreshes what follows it
     wsLive();
-    if (/^np\.dmg\./.test(p)) { const s = ws.querySelector('[data-p="np.mode"][data-v="own"]'); if (s && s.getAttribute("aria-pressed") !== "true") ws.querySelectorAll('[data-p="np.mode"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === "own"))); }
+    if (/^(?:nps\.\d+\.)?np\.dmg\./.test(p)) { const s = ws.querySelector('[data-p$="np.mode"][data-v="own"]'); if (s && s.getAttribute("aria-pressed") !== "true") ws.querySelectorAll('[data-p$="np.mode"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === "own"))); }
     if (/^(?:hp|atk)\./.test(p)) { ws.querySelectorAll("[data-ws-feel]").forEach((r) => { r.value = 0; }); }
     return;
   }
@@ -1062,9 +1150,9 @@ ws.addEventListener("input", (e) => {
 });
 ws.addEventListener("change", (e) => {
   const t = e.target;
-  if (t.dataset.wsSe != null) { W.k.np.se = t.checked ? {vs: "", vals: SE_STD.slice()} : null; wsSaveSoon(); wsRender(); return; }
+  if (t.dataset.wsSe != null) { wsNp().se = t.checked ? {vs: "", vals: SE_STD.slice()} : null; wsSaveSoon(); wsRender(); return; }
   if (t.dataset.wsFile != null && t.files && t.files[0]) { wsUpload(t.files[0]); t.value = ""; return; }
-  if (t.dataset.wk === "np.type" || /\.rank$|\.u$/.test(t.dataset.wk || "")) { wsLive(); return; }
+  if (/np\.type$/.test(t.dataset.wk || "") || /\.rank$|\.u$/.test(t.dataset.wk || "")) { wsLive(); return; }
 });
 ws.addEventListener("dragover", (e) => { const d = e.target.closest && e.target.closest(".ws-drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
 ws.addEventListener("dragleave", (e) => { const d = e.target.closest && e.target.closest(".ws-drop"); if (d) d.classList.remove("over"); });
@@ -1097,7 +1185,7 @@ ws.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest("[data-ws]"); if (!b || !ws.contains(b) || b.disabled) return;
   const a = b.dataset.ws, k = W.k;
   if (a === "close") { wsClose(); return; }
-  if (a === "go") { const i = num(b.dataset.i); if (i === 1 && !k) return; if (b.dataset.fm != null) W.fm = num(b.dataset.fm); wsGo(i); return; }
+  if (a === "go") { const i = num(b.dataset.i); if (i === 1 && !k) return; if (b.dataset.fm != null) wsFmPick(num(b.dataset.fm), b.dataset.g); wsGo(i); return; }
   if (a === "pv") { W.pvOpen = !W.pvOpen; wsRender(); return; }
   if (a === "blank" || a === "na" || a === "code") { W.mode = W.mode === a ? "" : a; W.q = ""; W.err = ""; wsRender(); const f = ws.querySelector(a === "na" ? "#ws-naq" : a === "code" ? "#ws-code" : ".ws-pane button"); if (f) f.focus(); return; }
   if (a === "blank-cls") { ws.querySelectorAll('[data-ws="blank-cls"]').forEach((x) => x.setAttribute("aria-pressed", String(x === b))); W.blankCls = b.dataset.v; return; }
@@ -1112,34 +1200,35 @@ ws.addEventListener("click", async (e) => {
   if (a === "set") {
     const p = b.dataset.p, v = b.dataset.t === "num" ? num(b.dataset.v) : (/\.cd$|\.hits$/.test(p) ? num(b.dataset.v) : b.dataset.v);
     wsSet(p, v);
-    if (/\.tg$/.test(p) && /^(?:sk|np|sets)\./.test(p)) { const f = wsAt(p.replace(/\.tg$/, "")), def = FX_BY[f.e]; if (def && def.v && !/^np\./.test(p)) { const was = f.v; const want = (v === "s" && def.vs ? def.vs : def.v); if (JSON.stringify(was) === JSON.stringify(def.v) || JSON.stringify(was) === JSON.stringify(def.vs)) f.v = want.slice(); } if (def && def.ds != null && f.d === (v === "s" ? def.d : def.ds)) f.d = v === "s" ? def.ds : def.d; }
+    if (/\.tg$/.test(p) && /\.fx\.\d+\.tg$/.test(p)) { const f = wsAt(p.replace(/\.tg$/, "")), def = FX_BY[f.e]; if (def && def.v && !/^(?:nps\.\d+\.)?np\./.test(p)) { const was = f.v; const want = (v === "s" && def.vs ? def.vs : def.v); if (JSON.stringify(was) === JSON.stringify(def.v) || JSON.stringify(was) === JSON.stringify(def.vs)) f.v = want.slice(); } if (def && def.ds != null && f.d === (v === "s" ? def.d : def.ds)) f.d = v === "s" ? def.ds : def.d; }
     wsChanged(p); wsRender(); return;
   }
   if (a === "tog") { const p = b.dataset.p, arr = wsAt(p) || [], v = b.dataset.v, i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); wsSet(p, arr); wsChanged(p); wsRender(); return; }
   if (a === "dice-name") { k.name = pick(WS_NAMES) + pick(WS_EPI); wsChanged("name"); wsRender(); return; }
-  if (a === "dice-np") { k.np.name = pick(WS_NP_A) + " " + pick(WS_NP_B); wsChanged("np.name"); wsRender(); return; }
+  if (a === "dice-np") { wsNp().name = pick(WS_NP_A) + " " + pick(WS_NP_B); wsChanged("np.name"); wsRender(); return; }
   if (a === "trait-add") { const i = document.getElementById("ws-trait"); if (i) wsAddTrait(i.value); return; }
   if (a === "trait-quick") { wsAddTrait(b.dataset.v); return; }
   if (a === "trait-del") { k.traits.splice(num(b.dataset.i), 1); wsSaveSoon(); wsRender(); return; }
   if (a === "art-del") { const old = W.art; W.art = null; if (old && W.artNew.includes(old)) { W.artNew = W.artNew.filter((x) => x !== old); wsFreeArt([old]); } wsSaveSoon(); wsRender(); return; }
   if (a === "stats-usual") { k.auto.stats = true; k.feel = {bal: 0, pow: 0}; wsFeelStats(k); wsSaveSoon(); wsRender(); return; }
   if (a === "sk-tab") { W.sk = num(b.dataset.i); wsRender(); return; }
-  if (a === "fm") { W.fm = clamp(num(b.dataset.i) || 0, 0, wsSets(k).length); wsSaveSoon(true); wsRender(); return; }
-  if (a === "fm-add") { wsFmAdd(); wsSaveSoon(); wsRender(); const n = ws.querySelector(`[data-ws="fm"][data-i="${W.fm}"]`); if (n) n.focus({preventScroll: true}); return; }
+  if (a === "fm") { wsFmPick(num(b.dataset.i), b.dataset.g); wsSaveSoon(true); wsRender(); return; }
+  if (a === "fm-add") { wsFmAdd(b.dataset.g); wsSaveSoon(); wsRender(); const n = ws.querySelector(`[data-ws="fm"][data-i="${W[WS_BY[b.dataset.g].w]}"]`); if (n) n.focus({preventScroll: true}); return; }
   if (a === "fm-slot") {
-    const x = wsSets(k)[W.fm - 1], q = b.dataset.v; if (!x) return;
-    const had = x.slots.includes(q); wsSets(k).forEach((y) => { y.slots = y.slots.filter((z) => z !== q); });
+    const g = b.dataset.g, B = WS_BY[g], x = B.of(k)[W[B.w] - 1], q = b.dataset.v; if (!x) return;
+    const had = x.slots.includes(q); B.of(k).forEach((y) => { y.slots = y.slots.filter((z) => z !== q); });
     if (!had) { x.slots.push(q); x.slots.sort(); }
-    wsSaveSoon(); wsRender(); return;
+    wsFmPick(W[B.w], g); wsSaveSoon(); wsRender(); return;
   }
   if (a === "fm-del") {
-    const at = W.fm - 1, gone = wsSets(k)[at], nm = wsFmName(W.fm), base = k.skBase; if (!gone) return;
-    k.sets.splice(at, 1); if (!k.sets.length) { delete k.sets; delete k.skBase; }
-    W.fm = 0; wsSaveSoon(); wsRender();
-    toastAction("Removed the skills of " + nm + ".", "Undo", () => {
+    const g = b.dataset.g, B = WS_BY[g], at = W[B.w] - 1, gone = B.of(k)[at], nm = wsFmName(at + 1, g), base = k[B.base]; if (!gone) return;
+    k[B.list].splice(at, 1); if (!k[B.list].length) { delete k[B.list]; delete k[B.base]; }
+    wsFmPick(0, g); wsSaveSoon(); wsRender();
+    toastAction(B.gone + " " + nm + ".", "Undo", () => {
       if (!W.open || W.k !== k) return;
-      const got = [].concat(...wsSets(k).map((x) => x.slots)); gone.slots = gone.slots.filter((q) => !got.includes(q));
-      k.sets = wsSets(k).slice(); k.sets.splice(at, 0, gone); if (base && !k.skBase) k.skBase = base; W.fm = k.sets.indexOf(gone) + 1; wsSaveSoon(); wsRender();
+      const got = [].concat(...B.of(k).map((x) => x.slots)); gone.slots = gone.slots.filter((q) => !got.includes(q));
+      if (g === "np" && wsNps(k).some((x) => x.id === gone.id)) gone.id = 1 + Math.max(...wsNps(k).map((x) => x.id));
+      k[B.list] = B.of(k).slice(); k[B.list].splice(at, 0, gone); if (base && !k[B.base]) k[B.base] = base; wsFmPick(k[B.list].indexOf(gone) + 1, g); wsSaveSoon(); wsRender();
     });
     return;
   }
@@ -1151,22 +1240,22 @@ ws.addEventListener("click", async (e) => {
       set: (v) => { if (W.k !== k) return; if (v) sk.ic = v; else delete sk.ic; wsSaveSoon(); wsLive(); const n = ws.querySelector(".ws-skic"); if (n) n.focus({preventScroll: true}); }});
     return;
   }
-  if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; wsSks()[i] = wsFromPreset(p, k.np.card); wsSaveSoon(); wsRender(); return; }
-  if (a === "fx-add" && (b.dataset.w === "np" ? k.np : k.sk[num(b.dataset.si) || 0]).fx.length >= WS_MAX_FX) { toast("That's " + WS_MAX_FX + " effects, the most it can have."); return; }
+  if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; wsSks()[i] = wsFromPreset(p, wsNp().card); wsSaveSoon(); wsRender(); return; }
+  if (a === "fx-add" && (b.dataset.w === "np" ? wsNp() : wsSks()[num(b.dataset.si) || 0]).fx.length >= WS_MAX_FX) { toast("That's " + WS_MAX_FX + " effects, the most it can have."); return; }
   if (a === "fx-add" || a === "fx-change") { W.add = {w: b.dataset.w, si: num(b.dataset.si) || 0, i: a === "fx-change" ? num(b.dataset.i) : null, q: ""}; wsRender(); const q = ws.querySelector("[data-ws-palq]"); if (q) q.focus(); return; }
   if (a === "pal-close") { W.add = null; wsRender(); return; }
   if (a === "fx-pick") {
-    const A = W.add, list = A.w === "np" ? k.np.fx : wsSks()[A.si].fx, old = A.i != null ? list[A.i] : null;
-    const f = A.w === "np" ? wsNpFx(b.dataset.e, k.np.card) : wsFx(b.dataset.e, old && old.tg, k.np.card);
+    const A = W.add, list = A.w === "np" ? wsNp().fx : wsSks()[A.si].fx, old = A.i != null ? list[A.i] : null;
+    const f = A.w === "np" ? wsNpFx(b.dataset.e, wsNp().card) : wsFx(b.dataset.e, old && old.tg, wsNp().card);
     if (old && A.w === "np") { f.when = old.when; }
-    if (A.w === "np" && FX_BY[f.e].tgs.includes("E") && k.np.tg === "AoE") f.tg = "E";
+    if (A.w === "np" && FX_BY[f.e].tgs.includes("E") && wsNp().tg === "AoE") f.tg = "E";
     if (A.i != null) list[A.i] = f; else list.push(f);
     W.add = null; wsSaveSoon(); wsRender();
     const rows = ws.querySelectorAll(".ws-fx"), row = rows[A.i != null ? A.i : rows.length - 1]; if (row) { const n = row.querySelector("input, .ws-fx-name"); if (n) n.focus({preventScroll: false}); }
     return;
   }
   if (a === "fx-del" || a === "fx-up") {
-    const list = b.dataset.w === "np" ? k.np.fx : wsSks()[num(b.dataset.si)].fx, i = num(b.dataset.i);
+    const list = b.dataset.w === "np" ? wsNp().fx : wsSks()[num(b.dataset.si)].fx, i = num(b.dataset.i);
     if (a === "fx-del") list.splice(i, 1); else if (i > 0) { const t = list[i]; list[i] = list[i - 1]; list[i - 1] = t; }
     wsSaveSoon(); wsRender(); return;
   }
@@ -1184,6 +1273,24 @@ function wsShowCode(code) {
   toast("Copy the share code from the box.");
 }
 
+// B their page's NP table, was what the kit made of it, now what it makes: each form that didn't change here keeps the page's
+function wsNpMerge(B, was, now) {
+  const ids = B.g.some((x) => x.f), at = (T, f, i) => !i ? 0 : T === B && !ids ? (i < Math.min(B.g.length, was.g.length) ? i : -1) : T.g.findIndex((x) => x.f === f);
+  const bare = (v) => Object.assign({}, v, {grp: 0}), g = now.g.map((x) => Object.assign({}, x, {slots: x.slots.slice()})), v = [], used = new Set([0]);
+  g.forEach((x, i) => {
+    const wi = at(was, x.f, i), bi = wi < 0 ? -1 : at(B, x.f, ids ? i : wi); if (bi > 0) used.add(bi);
+    if (wi >= 0 && bi >= 0 && ksSame(bare(now.v[i]), bare(was.v[wi]))) B.v.filter((y) => y.grp === bi).forEach((y) => v.push(Object.assign({}, y, {grp: i})));
+    else v.push(now.v[i]);
+  });
+  const got = [].concat(...g.map((x) => x.slots)); g[0].slots = B.g[0].slots.filter((q) => !got.includes(q)); got.push(...g[0].slots);
+  // (forms the kit has or had aren't the page's own)
+  B.g.forEach((x, i) => {
+    if (used.has(i) || x.f || (!ids && i < was.g.length)) return;
+    g.push({name: x.name, slots: x.slots.filter((q) => !got.includes(q))}); B.v.filter((y) => y.grp === i).forEach((y) => v.push(Object.assign({}, y, {grp: g.length - 1})));
+  });
+  return {g: g, v: v};
+}
+
 /* ---------- summoning: one servant saved, with Undo ---------- */
 async function wsSave(thenVs) {
   const k = wsClean(W.k), nm = k.name.trim();
@@ -1191,8 +1298,8 @@ async function wsSave(thenVs) {
   k.name = nm;
   const base = W.id ? S.servants.find((x) => x.id === W.id) : null, prev = base ? wsClone(base) : null;
   const d = kitDerive(k), o = Object.assign({}, base || {}, d, {name: nm, custom: true, kit: k});
-  // an NP table changed by hand on their page stays, unless the NP was changed here
-  if (base && base.kit && base.npTable) { const was = kitDerive(wsClean(kitNow(base))); if (!ksSame(base.npTable, was.npTable) && ksSame(d.npTable, was.npTable)) o.npTable = base.npTable; }
+  // an NP changed by hand on their page stays, unless it was changed here; so do forms added there
+  if (base && base.kit && npNorm(base.npTable)) o.npTable = wsNpMerge(npNorm(base.npTable), kitDerive(wsClean(kitNow(base))).npTable, d.npTable);
   delete o.atlas; delete o.skUpKeep; delete S.skSet[o.id];
   if (!o.skillSets.length) delete o.skillSets; if (!o.skillBaseName) delete o.skillBaseName;
   if (!base) {

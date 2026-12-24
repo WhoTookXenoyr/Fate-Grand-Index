@@ -79,11 +79,39 @@ with sync_playwright() as p:
         if "ic" in opened_with(kit)["sk"][0]: bad.append(e[:60])
     check(f"anything but a small WebP or PNG is dropped ({bad})", not bad)
 
+    # ---------- a passive ----------
+    pg.click(".ws-rail [data-i='6']"); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('.ws-own').open = true"); pg.fill("#ws-psn", "Patatbakker"); pg.fill("#ws-psr", "EX"); pg.fill("#ws-pse", "No effect"); pg.click('[data-ws="ps-own"]'); pg.wait_for_timeout(300)
+    row = pg.locator(".ws-psicb").count() - 1
+    check("a passive of your own starts without an icon", pg.locator(".ws-psicb").nth(row).locator(".ic-add").count() == 1)
+    pg.locator(".ws-psicb").nth(row).click(); pg.wait_for_timeout(250)
+    check("pressing it opens the picker for a passive", pg.locator("#ic-pick .ic-head b").inner_text() == "Icon for this passive")
+    pg.click(f'.ig-mine [data-ic="{key}"]'); pg.wait_for_timeout(500)
+    check("your icon is kept for it", pg.evaluate(WSK)["k"]["ps"][row].get("ic") == key and pg.locator(".ws-psicb").nth(row).locator("img").get_attribute("src") == key[2:])
+    pg.screenshot(path=f"{sp}/v082-passives.png")
+    k3 = pg.evaluate(WSK)["k"]; check("a share code carries it", opened_with(k3)["ps"][row]["ic"] == key)
+    k3["ps"][row]["ic"] = evil[1]; check("and drops what isn't a picture", opened_with(k3)["ps"][row]["ic"] == "")
+    pg.locator(".ws-psicb").first.click(); pg.wait_for_timeout(200); was = pg.evaluate(WSK)["k"]["ps"][0]["ic"]
+    pg.click('.ic-rest [data-ic="Curse"]'); pg.wait_for_timeout(400); now = pg.evaluate(WSK)["k"]["ps"][0]["ic"]
+    pg.locator(".ws-psicb").first.click(); pg.wait_for_timeout(200); pg.click('#ic-pick [data-ic="auto"]'); pg.wait_for_timeout(400)
+    check(f"Automatic goes back to the game's own ({was} → {now})", now == "Curse" and pg.evaluate(WSK)["k"]["ps"][0]["ic"] == was)
+
     # ---------- on their page, and on an effect line ----------
     pg.click(".ws-rail [data-i='7']"); pg.wait_for_timeout(300); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1500)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     if not pg.locator("#dossier .skill .sk-ic").count(): pg.get_by_text("Orielle of the Sunflowers").first.click(); pg.wait_for_timeout(900)
     check("their page shows it", src(pg, "#dossier .skill .sk-ic") == key[2:])
+    check("on the passive too", pg.locator(f'#dossier .ps-row .ps-ic[src="{key[2:]}"]').count() == 1)
+    b0 = pg.locator('#dossier [data-action="ps-icon"]').first; b0.click(); pg.wait_for_timeout(300)
+    check("pressing one there opens the picker", pg.locator("#ic-pick .ic-head b").inner_text() == "Icon for this passive")
+    pg.click('.ic-rest [data-ic="Curse"]'); pg.wait_for_timeout(1000)
+    check("and the pick is saved with them", [s["kit"]["ps"][0]["ic"] for s in pg.evaluate(ROSTER) if s["name"] == "Orielle of the Sunflowers"] == ["Curse"] and pg.locator('#dossier [data-action="ps-icon"]').first.get_attribute("title").startswith("Icon: Curse"))
+    pg.locator("#dossier .ps-sec").screenshot(path=f"{sp}/v082-page.png")
+    pg.locator('#dossier [data-action="ps-edit"]').click(); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const c = Array.from(document.querySelectorAll('#dossier .ps-row .ce')).find((e) => e.textContent.startsWith('Patatbakker')); c.focus(); c.textContent = 'Frietbakker EX'; c.dispatchEvent(new InputEvent('input', {bubbles: true})); c.blur(); })()"); pg.wait_for_timeout(900)
+    pg.locator('#dossier [data-action="ps-edit"]').click(); pg.wait_for_timeout(600)
+    ps = [p for s in pg.evaluate(ROSTER) if s["name"] == "Orielle of the Sunflowers" for p in s["kit"]["ps"]]
+    check(f"renamed on their page, it keeps the icon ({[p['name'] for p in ps]})", any(p["name"] == "Frietbakker" and p["ic"] == key for p in ps))
     pg.screenshot(path=f"{sp}/v080-page.png")
     pg.evaluate("document.querySelector('#list [data-id=\"oberon\"]').click()"); pg.wait_for_timeout(700)
     pg.locator("#dossier .skill .ln-ic").first.click(); pg.wait_for_timeout(250); pg.click(f'.ig-mine [data-ic="{key}"]'); pg.wait_for_timeout(900)

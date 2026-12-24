@@ -215,6 +215,27 @@ function customSkillIcon(s, i, info, set) {
   const f = info || (s && s.skillInfo || [])[i] || {}, lines = effectLines(f.effect);
   return skillIconOf(lines.length ? lines : scalesOf(f).map((r) => r.label || ""), f.name);
 }
+// (0.82.0) the icon of one of their passives, by its name: the one kept in the kit (NA's own, or picked in the Workshop)
+function kitPsOf(s, x) {
+  const full = (p) => (String(p.name || "").trim() + (p.rank ? " " + String(p.rank).trim() : "")).trim(), n = full(x);
+  return ((s && s.custom && s.kit && s.kit.ps) || []).find((q) => q && full(q) === n) || null;
+}
+function customPsIcon(s, x) { const p = kitPsOf(s, x); return p && iconKnown(p.ic) ? p.ic : ""; }
+// what a passive has without a pick: NA's icon for one of that name, else its first effect's
+const psLibIcon = (p) => { const o = psLib().find((x) => x.name === p.name); return o && iconKnown(o.ic) ? o.ic : ""; };
+const psAutoIcon = (p) => psLibIcon(p) || guessIcon((p.e || [])[0] || "");
+// the picker for one (p: the kit's passive); done() runs after a pick
+function openPsPick(btn, p, done) {
+  const auto = psAutoIcon(p), sug = Array.from(new Set([auto].concat((p.e || []).map(guessIcon)).filter(Boolean)));
+  openSkillPick(btn, {title: "Icon for this passive", text: [p.name, p.rank].filter(Boolean).join(" "), mine: iconKnown(p.ic) && p.ic !== auto ? p.ic : "", auto: auto, sug: sug, set: (v) => { p.ic = v || psLibIcon(p); done(); }});
+}
+// on their page the icon is a button, for whoever can change them
+function psIconHTML(s, x, i) {
+  const p = kitPsOf(s, x); if (!p) return "";
+  const k = customPsIcon(s, x), lab = (k ? "Icon: " + skIconLabel(k) + ". Press to change" : "Add an icon to this passive");
+  if (S.readOnly || !S.servants.some((y) => y.id === s.id)) return icHTML(k, "sk-ic ps-ic");
+  return `<button type="button" class="ps-icb" data-action="ps-icon" data-i="${i}" title="${esc(lab)}" aria-label="${esc(lab)}">${icHTML(k, "sk-ic ps-ic") || `<i class="ic-add" aria-hidden="true"></i>`}</button>`;
+}
 const SKILL_IC_CARDS = {QA: 314, AB: 315, QB: 316, QAB: 317};
 const skIcKey = (n) => "K:" + String(n).padStart(5, "0");
 function skillIconOf(lines, name) {
@@ -387,7 +408,7 @@ function openPick(btn) {
 }
 // a skill's own icon (the Workshop, 45-workshop.js): o = {text, mine, auto, sug, set(choice)}
 function openSkillPick(btn, o) {
-  showPick({btn, text: o.text, set: o.set}, {title: "Icon for this skill", cur: {k: o.mine || o.auto, how: o.mine ? "mine" : "auto"}, mine: o.mine, auto: o.auto, sug: o.sug, none: false});
+  showPick({btn, text: o.text, set: o.set}, {title: o.title || "Icon for this skill", cur: {k: o.mine || o.auto, how: o.mine ? "mine" : "auto"}, mine: o.mine, auto: o.auto, sug: o.sug, none: false});
 }
 function showPick(target, o) {
   icFor = target;

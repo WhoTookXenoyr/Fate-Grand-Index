@@ -280,8 +280,9 @@ html.ws-on #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 
 /* passives */
 .ws-pss { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.ws-ps { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-.ws-psic { width: 30px; height: 30px; }
+.ws-ps { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.ws-psicb { width: 36px; height: 36px; border-radius: 9px; }
+.ws-psicb .ic { width: 30px; height: 30px; border-radius: 5px; }
 .ws-ps-m p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
 .ws-ps-m select { min-height: 30px !important; padding: 2px 8px !important; font-size: 12.5px; }
 .ws-psv { font: 600 11.5px var(--f-data); color: var(--quick); }

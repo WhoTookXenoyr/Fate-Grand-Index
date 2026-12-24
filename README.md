@@ -262,6 +262,11 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.82.0-beta: icons for passives (25 Dec 2026)
+- **Noyr (25 Dec 2026)**: wants his own icons on his Van Gogh's passives (Patatbakker, Dijkbouwer). Passives only took the game's `K:` icons, set by the Workshop itself.
+- `kit.ps[i].ic` can be any icon the page knows (`iconKnown`), one of your own included; `wsClean` checks it. `openPsPick` (`11-skill-icons.js`) opens the skill icon picker for one, from the Passives step (`ps-ic`) or from their page (`ps-icon`, `psIconHTML`), which finds the kit's passive by its name. A passive renamed on their page keeps an icon of your own.
+- `tests/test_78_own_icons.py`.
+
 ## 0.81.0-beta: Noble Phantasms by ascension in the Workshop (24 Dec 2026)
 - **Noyr (24 Dec 2026)**: wants his Van Gogh to have one NP at stages 1-2 and "Zeegezicht bij Scheveningen" at 3-4.
 - `kit.nps` is `[{id, name, slots, np}]` (up to `WS_MAX_SETS`, only there when used); `kit.np` stays the NP everywhere else and `kit.npBase` its form's name. `kitAt(k, fi, ni)` is the kit with skill set `fi` and NP `ni`; everything that computes from a kit takes that, so nothing else knows about stages.

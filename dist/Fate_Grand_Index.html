@@ -2118,6 +2118,12 @@ html.pcd-on, html.pcd-on body { overflow: hidden; }
 .ic.ps-ic { width: 24px; height: 24px; vertical-align: -6px; margin-right: 6px; }
 .skill header.has-ic { grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; }
 .ps-name .ps-ic { align-self: center; }
+.ps-icb { position: relative; display: inline-grid; place-items: center; align-self: center; width: 30px; height: 30px; margin: -3px 6px -3px -3px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); vertical-align: middle; cursor: pointer; }
+.ps-icb::after { content: ""; position: absolute; inset: -5px; }
+.ps-icb .ic.ps-ic { margin: 0; vertical-align: 0; }
+.ps-icb .ic-add { width: 18px; height: 18px; opacity: .6; }
+.ps-icb:hover, .ps-icb[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.ps-icb:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* ---------- summoning: rarity sets the pace and the frame ---------- */
 .summon.card .sm-card, .summon.card .sm-spin { animation-duration: calc(1.1s * var(--smk, 1)); }
@@ -4108,8 +4114,9 @@ html.ws-on #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 
 /* passives */
 .ws-pss { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.ws-ps { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-.ws-psic { width: 30px; height: 30px; }
+.ws-ps { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.ws-psicb { width: 36px; height: 36px; border-radius: 9px; }
+.ws-psicb .ic { width: 30px; height: 30px; border-radius: 5px; }
 .ws-ps-m p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
 .ws-ps-m select { min-height: 30px !important; padding: 2px 8px !important; font-size: 12.5px; }
 .ws-psv { font: 600 11.5px var(--f-data); color: var(--quick); }
@@ -10606,7 +10613,7 @@ function passivesHTML(s) {
         ${ce(i + ":effect", x.effect, "What it does (Enter starts a new line)", true)}
         <div class="ps-tools"><button type="button" class="btn ghost sm" data-action="ps-move" data-i="${i}" data-d="-1"${i === 0 ? " disabled" : ""}>Move up</button><button type="button" class="btn ghost sm" data-action="ps-move" data-i="${i}" data-d="1"${i === list.length - 1 ? " disabled" : ""}>Move down</button><button type="button" class="btn danger sm" data-action="ps-del" data-i="${i}">Remove</button></div>
       </div></li>`
-    : `<li class="ps-row${psTierCls(x)}"><span class="ps-n">${i + 1}</span><div class="ps-main"><p class="ps-name">${rankNameHTML(skNameRank(x.name || "Unnamed passive", x.rank))}</p>${x.effect ? `<div class="effect">${iconLinesHTML(s, x.effect)}</div>` : ""}</div></li>`).join("");
+    : `<li class="ps-row${psTierCls(x)}"><span class="ps-n">${i + 1}</span><div class="ps-main"><p class="ps-name">${psIconHTML(s, x, i)}${rankNameHTML(skNameRank(x.name || "Unnamed passive", x.rank))}</p>${x.effect ? `<div class="effect">${iconLinesHTML(s, x.effect)}</div>` : ""}</div></li>`).join("");
   return `<section class="d-sec ps-sec">
     <div class="sec-head"><h3>Passive skills${list.length ? ` <small>${list.length}</small>` : ""}</h3>${S.readOnly || !list.length ? "" : `<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="ps-edit">${ed ? "Done editing" : "Edit passives"}</button>`}</div>
     ${list.length ? `<ol class="ps-list">${rows}</ol>` : `<p class="d-empty">No passive skills yet.</p>`}
@@ -11382,6 +11389,13 @@ document.addEventListener("click", async (e) => {
     const list = passivesOf(s); list.push({name: "", rank: "", effect: ""}); s.passives = list; S.psEdit = s.id;
     scheduleWrite("servants", s); renderDossier(true);
     const c = document.querySelector('[data-ps="' + (list.length - 1) + ':name"]'); if (c) { c.focus(); c.scrollIntoView({block: "nearest"}); }
+    return;
+  }
+  // (0.82.0) the icon of a passive of a servant you made
+  if (a === "ps-icon") {
+    if (!icPick.hidden) { closePick(true); return; }
+    const s = curServant(), i = Number(b.dataset.i), p = s && !S.readOnly && kitPsOf(s, passivesOf(s)[i] || {}); if (!p) return;
+    openPsPick(b, p, () => { scheduleWrite("servants", s); renderDossier(true); const n = document.querySelector('[data-action="ps-icon"][data-i="' + i + '"]'); if (n) n.focus({preventScroll: true}); });
     return;
   }
   if (a === "ps-move") {
@@ -12677,6 +12691,27 @@ function customSkillIcon(s, i, info, set) {
   const f = info || (s && s.skillInfo || [])[i] || {}, lines = effectLines(f.effect);
   return skillIconOf(lines.length ? lines : scalesOf(f).map((r) => r.label || ""), f.name);
 }
+// (0.82.0) the icon of one of their passives, by its name: the one kept in the kit (NA's own, or picked in the Workshop)
+function kitPsOf(s, x) {
+  const full = (p) => (String(p.name || "").trim() + (p.rank ? " " + String(p.rank).trim() : "")).trim(), n = full(x);
+  return ((s && s.custom && s.kit && s.kit.ps) || []).find((q) => q && full(q) === n) || null;
+}
+function customPsIcon(s, x) { const p = kitPsOf(s, x); return p && iconKnown(p.ic) ? p.ic : ""; }
+// what a passive has without a pick: NA's icon for one of that name, else its first effect's
+const psLibIcon = (p) => { const o = psLib().find((x) => x.name === p.name); return o && iconKnown(o.ic) ? o.ic : ""; };
+const psAutoIcon = (p) => psLibIcon(p) || guessIcon((p.e || [])[0] || "");
+// the picker for one (p: the kit's passive); done() runs after a pick
+function openPsPick(btn, p, done) {
+  const auto = psAutoIcon(p), sug = Array.from(new Set([auto].concat((p.e || []).map(guessIcon)).filter(Boolean)));
+  openSkillPick(btn, {title: "Icon for this passive", text: [p.name, p.rank].filter(Boolean).join(" "), mine: iconKnown(p.ic) && p.ic !== auto ? p.ic : "", auto: auto, sug: sug, set: (v) => { p.ic = v || psLibIcon(p); done(); }});
+}
+// on their page the icon is a button, for whoever can change them
+function psIconHTML(s, x, i) {
+  const p = kitPsOf(s, x); if (!p) return "";
+  const k = customPsIcon(s, x), lab = (k ? "Icon: " + skIconLabel(k) + ". Press to change" : "Add an icon to this passive");
+  if (S.readOnly || !S.servants.some((y) => y.id === s.id)) return icHTML(k, "sk-ic ps-ic");
+  return `<button type="button" class="ps-icb" data-action="ps-icon" data-i="${i}" title="${esc(lab)}" aria-label="${esc(lab)}">${icHTML(k, "sk-ic ps-ic") || `<i class="ic-add" aria-hidden="true"></i>`}</button>`;
+}
 const SKILL_IC_CARDS = {QA: 314, AB: 315, QB: 316, QAB: 317};
 const skIcKey = (n) => "K:" + String(n).padStart(5, "0");
 function skillIconOf(lines, name) {
@@ -12849,7 +12884,7 @@ function openPick(btn) {
 }
 // a skill's own icon (the Workshop, 45-workshop.js): o = {text, mine, auto, sug, set(choice)}
 function openSkillPick(btn, o) {
-  showPick({btn, text: o.text, set: o.set}, {title: "Icon for this skill", cur: {k: o.mine || o.auto, how: o.mine ? "mine" : "auto"}, mine: o.mine, auto: o.auto, sug: o.sug, none: false});
+  showPick({btn, text: o.text, set: o.set}, {title: o.title || "Icon for this skill", cur: {k: o.mine || o.auto, how: o.mine ? "mine" : "auto"}, mine: o.mine, auto: o.auto, sug: o.sug, none: false});
 }
 function showPick(target, o) {
   icFor = target;
@@ -14167,7 +14202,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.81.0-beta";
+const APP_VER = "0.82.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -14330,6 +14365,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.82.0-beta", d: "25 Dec 2026", t: "Icons for passives", i: [
+    "<b>Servant Workshop</b>: a passive's icon can be changed too. On the <b>Passives</b> step, press the icon and pick one, or <b>Add a picture</b> of your own. <b>Automatic</b> goes back to the usual one.",
+    "The page of a servant you made shows the icons of their passives, and pressing one there changes it as well."
+  ]},
   {v: "0.81.0-beta", d: "24 Dec 2026", t: "Another Noble Phantasm by ascension", i: [
     "<b>Servant Workshop</b>: a servant can have a different Noble Phantasm at some ascensions, with its own name, card, target, damage and effects. On the <b>Noble Phantasm</b> step, press <b>+ Another Noble Phantasm at some ascensions</b> and pick the stages. One can be a support NP while the other deals damage.",
     "If the skills change at the same stages, the two are edited together: picking one brings up the other, and the card preview and damage numbers use that pair.",
@@ -21786,7 +21825,7 @@ function wsClean(k0) {
     deck: DECKS.includes(k.deck) ? k.deck : b.deck,
     np: np1(k.np),
     sk: sk3(k.sk),
-    ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, WS_MAX_PS).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 20), ic: /^K:\d{1,6}$/.test(p.ic || "") ? p.ic : ""})),
+    ps: (Array.isArray(k.ps) ? k.ps : []).slice(0, WS_MAX_PS).filter((p) => p && str(p.name).trim()).map((p) => ({name: str(p.name, 60), rank: str(p.rank, 8), e: (Array.isArray(p.e) ? p.e : String(p.e || "").split("\n")).map((t) => str(t, 200)).filter(Boolean).slice(0, 20), ic: /^K:\d{1,6}$/.test(p.ic || "") || iconKnown(p.ic) ? String(p.ic) : ""})),
     auto: Object.assign({stats: false, growth: false, deck: false, card: false, ps: false, attr: false}, k.auto && typeof k.auto === "object" ? Object.fromEntries(Object.entries(k.auto).map((e) => [e[0], !!e[1]])) : {})};
   // other skills at some stages: a stage or costume belongs to one set at most
   const taken = new Set(), sets = (Array.isArray(k.sets) ? k.sets : []).filter((x) => x && typeof x === "object").slice(0, WS_MAX_SETS).map((x) => ({name: str(x.name, 40).trim(),
@@ -21945,12 +21984,14 @@ function kitSync(o) {
     const mine = o.passives.filter((p) => p && typeof p === "object" && ksPsName(p));
     const key = (p) => [ksPsName(p), effectLines(p.effect)];
     if (!ksSame(mine.map(key), was.passives.map(key))) {
-      const ic = new Map(k.ps.map((p) => [p.name, p.ic]));
-      k.ps = mine.map((p) => {
+      const ic = new Map(k.ps.map((p) => [p.name, p.ic])), old = k.ps.map((p) => p.name), now = new Set(mine.map((p) => { const f = ksPsName(p), m = PS_RANK_RE.exec(f); return m ? m[1] : f; }));
+      // (0.82.0) one that was only renamed keeps an icon of your own
+      const kept = (j) => mine.length === old.length && !now.has(old[j]) && isMyIcon(ic.get(old[j])) ? ic.get(old[j]) : "";
+      k.ps = mine.map((p, j) => {
         const full = ksPsName(p), m = PS_RANK_RE.exec(full), name = m ? m[1] : full, rank = m ? m[2] : "", e = effectLines(p.effect);
         // the value added to the first line for passives that count in NP damage is put back on by the kit
         if (PS_CALC[name] && e.length) e[0] = e[0].replace(/\s*\(\+[\d.]+%?\)\s*$/, "");
-        return {name: name, rank: rank, e: e, ic: ic.get(name) || ""};
+        return {name: name, rank: rank, e: e, ic: ic.get(name) || kept(j)};
       });
       A.ps = false; ch = true;
     }
@@ -22511,10 +22552,12 @@ function wsSkPvHTML() {
   const t = wsTemp();
   return skillHTML(t, W.sk, W.fm ? t.skillSets[W.fm - 1].info : t.skillInfo, W.fm).replace(/<button type="button" class="lv-toggle"[\s\S]*?<\/button>/, "");
 }
+// a passive's icon: the one it has, else from its first effect
+const wsPsIcon = (p) => iconKnown(p.ic) ? p.ic : psAutoIcon(p);
 function wsPsHTML() {
   const k = W.k, mine = new Set(k.ps.map((p) => p.name)), sugg = psFor(k.cls).filter((p) => !mine.has(p.name));
   const q = nname(W.q), found = q ? psLib().filter((p) => nname(p.name).includes(q) && !mine.has(p.name)).slice(0, 12) : [];
-  const row = (p, i) => { const v = psValue(p); return `<li class="ws-ps">${p.ic && GAME_ICONS.has(p.ic) ? icHTML(p.ic, "ws-psic") : icHTML(guessIcon((p.e || [])[0] || "") || "", "ws-psic") || `<i class="ws-dot"></i>`}
+  const row = (p, i) => { const v = psValue(p); const ic = wsPsIcon(p); return `<li class="ws-ps"><button type="button" class="ws-skic ws-psicb" data-ws="ps-ic" data-i="${i}" data-fk="ps-ic=${i}" title="Change the icon" aria-label="Icon of ${esc(p.name)}: ${esc(ic ? skIconLabel(ic) : "none yet")}. Press to change">${icHTML(ic) || `<i class="ic-add" aria-hidden="true"></i>`}</button>
     <div class="ws-ps-m"><div class="ws-row"><b>${esc(p.name)}</b><select data-wk="ps.${i}.rank" aria-label="${esc(p.name)} rank">${[""].concat(PS_RANKS).map((r) => `<option value="${r}"${(p.rank || "") === r ? " selected" : ""}>${r || "no rank"}</option>`).join("")}</select>${v ? `<span class="ws-psv">${v.u === "%" ? "+" + v.v + "%" : "+" + v.v} counted in NP damage</span>` : ""}</div>
       <p>${esc(psLines(p).join(" · ") || "No effect text")}</p></div>
     <button type="button" class="ws-fx-x" data-ws="ps-del" data-i="${i}" aria-label="Remove ${esc(p.name)}">×</button></li>`; };
@@ -22735,6 +22778,13 @@ ws.addEventListener("click", async (e) => {
     [auto].concat(lines.map((l) => skillIconOf([l], "")), lines.map(guessIcon)).forEach((x) => { if (x && !sug.includes(x)) sug.push(x); });
     openSkillPick(b, {text: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), mine: sk.ic || "", auto: auto, sug: sug,
       set: (v) => { if (W.k !== k) return; if (v) sk.ic = v; else delete sk.ic; wsSaveSoon(); wsLive(); const n = ws.querySelector(".ws-skic"); if (n) n.focus({preventScroll: true}); }});
+    return;
+  }
+  // (0.82.0) a passive's icon, picked like a skill's
+  if (a === "ps-ic") {
+    if (!icPick.hidden) { closePick(true); return; }
+    const p = k.ps[num(b.dataset.i)]; if (!p) return;
+    openPsPick(b, p, () => { if (W.k !== k) return; k.auto.ps = false; wsSaveSoon(); wsRender(); const n = ws.querySelector(`[data-ws="ps-ic"][data-i="${k.ps.indexOf(p)}"]`); if (n) n.focus({preventScroll: true}); });
     return;
   }
   if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; wsSks()[i] = wsFromPreset(p, wsNp().card); wsSaveSoon(); wsRender(); return; }

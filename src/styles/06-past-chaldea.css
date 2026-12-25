@@ -131,6 +131,12 @@ html.pcd-on, html.pcd-on body { overflow: hidden; }
 .ic.ps-ic { width: 24px; height: 24px; vertical-align: -6px; margin-right: 6px; }
 .skill header.has-ic { grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; }
 .ps-name .ps-ic { align-self: center; }
+.ps-icb { position: relative; display: inline-grid; place-items: center; align-self: center; width: 30px; height: 30px; margin: -3px 6px -3px -3px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); vertical-align: middle; cursor: pointer; }
+.ps-icb::after { content: ""; position: absolute; inset: -5px; }
+.ps-icb .ic.ps-ic { margin: 0; vertical-align: 0; }
+.ps-icb .ic-add { width: 18px; height: 18px; opacity: .6; }
+.ps-icb:hover, .ps-icb[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.ps-icb:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* ---------- summoning: rarity sets the pace and the frame ---------- */
 .summon.card .sm-card, .summon.card .sm-spin { animation-duration: calc(1.1s * var(--smk, 1)); }

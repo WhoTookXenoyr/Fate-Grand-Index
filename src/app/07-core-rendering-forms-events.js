@@ -338,7 +338,7 @@ function passivesHTML(s) {
         ${ce(i + ":effect", x.effect, "What it does (Enter starts a new line)", true)}
         <div class="ps-tools"><button type="button" class="btn ghost sm" data-action="ps-move" data-i="${i}" data-d="-1"${i === 0 ? " disabled" : ""}>Move up</button><button type="button" class="btn ghost sm" data-action="ps-move" data-i="${i}" data-d="1"${i === list.length - 1 ? " disabled" : ""}>Move down</button><button type="button" class="btn danger sm" data-action="ps-del" data-i="${i}">Remove</button></div>
       </div></li>`
-    : `<li class="ps-row${psTierCls(x)}"><span class="ps-n">${i + 1}</span><div class="ps-main"><p class="ps-name">${rankNameHTML(skNameRank(x.name || "Unnamed passive", x.rank))}</p>${x.effect ? `<div class="effect">${iconLinesHTML(s, x.effect)}</div>` : ""}</div></li>`).join("");
+    : `<li class="ps-row${psTierCls(x)}"><span class="ps-n">${i + 1}</span><div class="ps-main"><p class="ps-name">${psIconHTML(s, x, i)}${rankNameHTML(skNameRank(x.name || "Unnamed passive", x.rank))}</p>${x.effect ? `<div class="effect">${iconLinesHTML(s, x.effect)}</div>` : ""}</div></li>`).join("");
   return `<section class="d-sec ps-sec">
     <div class="sec-head"><h3>Passive skills${list.length ? ` <small>${list.length}</small>` : ""}</h3>${S.readOnly || !list.length ? "" : `<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="ps-edit">${ed ? "Done editing" : "Edit passives"}</button>`}</div>
     ${list.length ? `<ol class="ps-list">${rows}</ol>` : `<p class="d-empty">No passive skills yet.</p>`}
@@ -1114,6 +1114,13 @@ document.addEventListener("click", async (e) => {
     const list = passivesOf(s); list.push({name: "", rank: "", effect: ""}); s.passives = list; S.psEdit = s.id;
     scheduleWrite("servants", s); renderDossier(true);
     const c = document.querySelector('[data-ps="' + (list.length - 1) + ':name"]'); if (c) { c.focus(); c.scrollIntoView({block: "nearest"}); }
+    return;
+  }
+  // (0.82.0) the icon of a passive of a servant you made
+  if (a === "ps-icon") {
+    if (!icPick.hidden) { closePick(true); return; }
+    const s = curServant(), i = Number(b.dataset.i), p = s && !S.readOnly && kitPsOf(s, passivesOf(s)[i] || {}); if (!p) return;
+    openPsPick(b, p, () => { scheduleWrite("servants", s); renderDossier(true); const n = document.querySelector('[data-action="ps-icon"][data-i="' + i + '"]'); if (n) n.focus({preventScroll: true}); });
     return;
   }
   if (a === "ps-move") {

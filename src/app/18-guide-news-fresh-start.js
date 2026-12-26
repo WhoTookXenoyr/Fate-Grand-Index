@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.85.1-beta";
+const APP_VER = "0.86.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.86.0-beta", d: "26 Dec 2026", t: "Every servant's icons, checked", i: [
+    "Every skill, Noble Phantasm and passive in NA and JP was held against the game's own icons, and over 200 effects were fixed. Critical Resistance, a trait like [Evil], Pigify, Confusion and cancelled class disadvantages have the right icon now.",
+    "Being immune to Charm, or resisting it, no longer shows Charm itself.",
+    "What sets an effect off has the game's icon too, in front of the effect: when you attack, when you're damaged, when Guts triggers, when you're defeated, every turn, or some turns later.",
+    "JP servants whose skills give Target Focus say so in their text. It was left out before."
+  ]},
   {v: "0.85.1-beta", d: "26 Dec 2026", t: "Missing icons in skill text", i: [
     "An effect kept losing its icon when a value's name only mentioned it: a Curse, next to a value called <b>1 Curse Guts Removal Chance+</b>. It has its icon in the text again, and a value that counts something (<b>1 Attack DEF+</b>, <b>1 Waterside NP Strength+</b>) shows the icon of what it raises.",
     "An effect with a fixed amount of its own, like \"by 10%\", keeps its icon in the text too. Short value names like <b>Absorption+</b> and <b>NP Regen+</b> have an icon now.",

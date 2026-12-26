@@ -82,6 +82,36 @@ with sync_playwright() as p:
     got = left("Charge all allies' NP gauge\nCharge your NP gauge by 10%.\nIncrease Buff Removal Resist (3 turns)", ["NP Charge", "Buff Removal Resist Up"])
     check(f"a fixed amount of its own isn't in the table ({got})", got == [[], ["NpCharge"], []])
 
+    # ---------- (0.86.0) every servant, held against the game's own icons ----------
+    WANT = {
+        "Apply [Fear] Immune & [Charm] Immune for yourself": ["Debuffimmune"],
+        "Apply Poison, Curse Immune to yourself": ["Debuffimmune"],
+        "Apply Nullify Death (3 turns) for all allies with [Blessing of Kur]": ["Instakillimmunity"],
+        "Greatly increase Charm Resistance for yourself": ["Removalresistup"],
+        "Increase incoming Critical Resistance (3 turns) for all allies": ["Critchanceresup"],
+        "Increase Buster Card C. Star Drop Rate for yourself": ["Stargainup"],
+        "Negate DEF disadvantage due to Class Affinity for all allies (3 turns)": ["ClassOverwriteAdvantageSaber"],
+        "Apply [Evil] to all allies excluding yourself (3 turns)": ["B:520"],
+        "Apply [Roman] trait to all enemies (5 turns)": ["B:360"],
+        "Inflict Pigify <Special Stun> (certain special enemies are immune) (1 turn) to a single enemy": ["Pig"],
+        'Inflict [Confusion] (low chance of Skill Seal each turn) (3 turns) to all enemies': ["B:525"],
+        "Decrease Charge and gain NP corresponding to the amount decreased for all enemies": ["NpChargeDrain", "NpCharge"],
+        'Apply "a state that increases NP Gauge for yourself when damaged" (5 times, 3 turns) for yourself': ["B:331", "NpCharge"],
+        'Apply a state that "increases ATK (3 turns) for all allies when Guts is activated" (3 turns) for yourself': ["B:365", "Powerup"],
+        'Apply "gain C. Stars when defeated" (3 turns) state for yourself': ["B:350", "GainStars"],
+        'Apply a state that "decreases ATK (1 turn) & decreases Critical Rate (1 turn) for all enemies each turn" (3 turns) for yourself': ["B:343", "Attackdown", "Critchndown"],
+        'Apply "a state that inflicts Curse (5 turns) to a single enemy during Quick attacks" (3 turns) for yourself': ["Debuffatk", "Curse"],
+        "Inflict Stun after 1 turn [Demerit] to yourself": ["B:525", "Stunstatus"],
+        "Increase the amount of NP you gain when damaged": ["NPGainUpDmg"],
+        "[Usable only when your NP Gauge is 30% or higher] Apply Special Attack [Super Giant] (3 turns) for yourself": ["Specialpowerup"],
+        "At the end of 3rd turn, inflicts Death to self  (Ignores Guts) [Treated as buff]": ["B:525", "Instapowerup"],
+        "Self: Pre-Damage Bonus Effect with Attack (3 turns)": ["B:333"],
+    }
+    got = {t: left(t, [])[0] for t in WANT}
+    check(f"what an effect does, and what sets it off ({[(t, x) for t, x in got.items() if x != WANT[t]]})", got == WANT)
+    kits = pg.evaluate("window.__fgiSkillIcon.all()"); bare = [k[1:4] for k in kits if k[2] != "ps" and k[4] and not any(r[1] for r in k[5]) and "in-ic" not in k[6]]
+    check(f"no skill or Noble Phantasm of an NA servant is without icons ({len(kits)}, {bare[:12]})", len(kits) > 3000 and not bare)
+
     # ---------- Noble Phantasms and passives, by the same rules ----------
     r = pg.evaluate("window.__fgiSkillIcon.naNps()")
     check(f"every NA Noble Phantasm's values get the game's icons ({r['n']}, {r['bad'][:5]}, none: {r['none'][:5]})", r["n"] > 400 and not r["bad"] and not r["none"])

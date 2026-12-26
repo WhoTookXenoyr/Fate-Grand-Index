@@ -250,6 +250,14 @@ window.__fgiSkillIcon = {rows: (s, info) => skillRowIcons(s, info), lines: (s, t
   })); return {n: n, bad: bad, left: left, none: none}; },
   np: (s, V) => { const x = npIcons(s, V); return {r: x.r.map((i) => i.k), o: x.o.map((i) => i.k), effect: x.text(V.effect), oc: x.text(V.oc)}; },
   naPs: () => { const bad = []; let n = 0; ATLAS_S.forEach((x) => (x.ps || []).forEach((p) => { n++; const k = passiveIcon({id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}, {name: p.n, effect: p.e.join("\n")}); if (p.ic && k !== p.ic) bad.push([x.n, p.n, p.ic, k]); })); return {n: n, bad: bad}; },
+  // everything a servant shows, as their page draws it: [number, name, kind, its name, the lines, [value, icon]…, the text's HTML]
+  // (skills and Noble Phantasms in every version, and passives), to hold against the game's own icons
+  all: () => { const out = []; ATLAS_S.forEach((x) => {
+    const s = {id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}, rw = (r) => ({label: r[0], vals: r[1], ic: r[2]});
+    (x.sk || []).forEach((k) => (k.u || []).concat([k]).forEach((q) => { const i = skFromAtlas(q), r = skillRowIcons(s, i); out.push([x.no, x.n, "sk", q.n, q.e, r.map((y, j) => [i.scales[j].label, y.k]), skillLinesHTML(s, i, r)]); }));
+    npsOf(x).forEach((q) => { const V = {effect: q.e.join("\n"), oc: q.oc.join("\n"), rows: q.r.map(rw), ocRows: q.o.map(rw)}, c = npIcons(s, V); out.push([x.no, x.n, "np", q.n, q.e.concat(q.oc), V.rows.map((y, j) => [y.label, c.r[j].k]).concat(V.ocRows.map((y, j) => [y.label, c.o[j].k])), c.text(V.effect) + c.text(V.oc)]); });
+    (x.ps || []).forEach((p) => out.push([x.no, x.n, "ps", p.n, p.e, [], skillLinesHTML(s, {effect: p.e.join("\n")}, [])]));
+  }); return out; },
   of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
   // how many of NA's own skills get the icon the game gives them: [right, all]
   na: () => { let ok = 0, n = 0; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => [k].concat(k.u || []).forEach((q) => { if (!q.ic) return; n++; if (skillIconOf(q.e, "") === q.ic) ok++; }))); return [ok, n]; }};

@@ -229,7 +229,7 @@ def lines_en(k, np=False, vals=False):
             continue
         if f.get("funcType") in ("none", "subFieldBuff") or (f.get("funcType") or "").startswith("event"): continue
         b = (f.get("buffs") or [{}])[0]
-        if b.get("type") in SKIP_BUFF: continue
+        if b.get("type") in SKIP_BUFF and b.get("type") != "upHate": continue  # (0.86.0: Target Focus is told)
         n = (buff_name(b) if b.get("type") else "") or (f.get("funcPopupText") or "").replace("\n", " ").strip()
         ft = f.get("funcType") or ""
         if ft.startswith("damageNp") and not f.get("buffs"): n = "Deals damage"
@@ -237,6 +237,7 @@ def lines_en(k, np=False, vals=False):
         if ft in ("addState", "addStateShort", "addFieldChangeToField") and not b.get("name"): continue
         if ft in FUNC_EN and not f.get("buffs"): n = FUNC_EN[ft]
         if not n or JP_TEXT.search(n): n = FUNC_EN.get(ft) or re.sub(r"([a-z])([A-Z])", r"\1 \2", ft).capitalize()
+        n = {"Up hate": "Target Focus Up", "To field change field": "Field change", "Overwrite svt card type": "Command Card types change", "Selfturnstart function": "Triggers Each Turn"}.get(n, n)
         if n.lower() in ("add state", "add state short", "add field change to field"): continue
         sv = (f.get("svals") or [{}])[0]
         rest = [x for x in (("%d turn%s" % (sv["Turn"], "s" * (sv["Turn"] != 1))) if sv.get("Turn", -1) > 0 else "",
@@ -256,7 +257,7 @@ for _x in NA_S:
         if _k.get("name") and _k["name"].strip() != "???" and _k.get("detail") and _k["name"] not in NA_LINES: NA_LINES[_k["name"]] = _k["detail"]
 FUNC_EN = {"gainNp": "NP charge", "gainStar": "Gain critical stars", "lossStar": "Lose critical stars", "hastenNpturn": "Charge gauge up", "delayNpturn": "Charge gauge down",
            "subState": "Remove effects", "damageNp": "Deals damage", "damageNpIndividual": "Deals damage", "damageNpPierce": "Deals damage (ignores Defense)",
-           "gainHp": "Restore HP", "lossNp": "NP down", "shortenSkill": "Cooldowns down", "cardReset": "Shuffle cards", "transformServant": "Transforms"}
+           "gainHp": "Restore HP", "lossNp": "NP down", "shortenSkill": "Cooldowns down", "cardReset": "Shuffle cards", "gainNpTargetSum": "NP charge", "transformServant": "Transforms"}
 def lines_of(k, np=False):
     d = k.get("detail") or ""
     if not JP_TEXT.search(d): return lines(d, np)

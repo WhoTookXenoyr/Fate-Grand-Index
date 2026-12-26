@@ -285,9 +285,7 @@ function pcNpHTML(x) {
   const vi = vs ? clamp(sv != null ? sv : vs.length - 1, 0, vs.length - 1) : 0, n = vs ? vs[vi] : n0;
   const card = CARD_OF[n.cd] || "", cc = cardCls(card), mult = CARD_MULT[card];
   const V = {effect: n.e.join("\n"), oc: n.oc.join("\n"), rows: n.r.map((r) => ({label: r[0], vals: r[1], ic: r[2]})), ocRows: n.o.map((r) => ({label: r[0], vals: r[1], ic: r[2]}))}, ics = npIcons(null, V);
-  const row = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th class="lab">${icHTML((oc ? ics.o[n.o.indexOf(r)] : ics.r[n.r.indexOf(r)]).k)}<span class="lab-t">${npRowLabel(r[0])}</span></th>${r[1].slice(0, 5).map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
-  // a value that stays the same at every NP level isn't worth a row of its own
-  const rows = n.r.filter((r) => !npFlatVals(r[1]));
+  const row = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th class="lab">${icHTML((oc ? ics.o[n.o.indexOf(r)] : ics.r[n.r.indexOf(r)]).k)}<span class="lab-t">${npRowLabel(r[0])}</span></th>${npCells(r[1])}</tr>`;
   return `<section class="d-sec np-sec pc-np"><div class="sec-head"><h3>Noble Phantasm</h3></div>
     <div class="npt-box ${cc}"${card ? ` data-atmo="${card.toLowerCase()}"` : ""}>
       <div class="npt-title">${npAtmoHTML(card)}<b>${esc(n.n)}</b>${n.ru ? `<span>${esc(n.ru)}</span>` : ""}${n.tg ? `<span class="tag">${esc(n.tg)}</span>` : ""}${vs ? upSwitchHTML(vs.length, vi, `data-action="pc-npup"`) : ""}</div>
@@ -297,7 +295,7 @@ function pcNpHTML(x) {
         <tr><th>Hits</th><th colspan="4">Per Hit Percentage</th></tr>
         <tr><td>${n.h || "—"}</td><td colspan="4">${esc(n.ph || "—")}</td></tr>
         <tr><th class="lab">Effect</th><td colspan="5">${n.e.length ? ics.text(V.effect) : `<span class="npt-empty">—</span>`}</td></tr>
-        ${rows.length ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i}</th>`).join("")}</tr>${rows.map((r) => row(r)).join("")}` : ""}
+        ${n.r.length ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i}</th>`).join("")}</tr>${n.r.map((r) => row(r)).join("")}` : ""}
         ${n.oc.length || n.o.length ? `<tr class="oc"><th class="lab">Overcharge Effect</th><td colspan="5">${n.oc.length ? ics.text(V.oc) : `<span class="npt-empty">—</span>`}</td></tr>${n.o.length ? `<tr class="oc"><th class="lab">Charge</th>${NP_CHARGE.map((v) => `<th>${v}</th>`).join("")}</tr>${n.o.map((r) => row(r, true)).join("")}` : ""}` : ""}
       </tbody></table></div></div></section>`;
 }

@@ -72,6 +72,16 @@ with sync_playwright() as p:
     got = left('Apply a state that "removes Buffs & apply [Eternal Slumber] <nullify Resistance, unable to select Sacrifice, unable to Order Change> & apply Target Focus (3 turns) (1 time)" for a single ally <nullify Resistance> [Demerit]\nApply a state that "increase NP Gauge when attacking with Buster Card for yourself" (3 times, 3 turns)', ["Buster Up"])
     check(f"the same in the game's own words, several to a line ({got})", got == [["BuffRemoval", "Eternalsleep", "Enemyfocus"], ["B:333", "NpCharge"]])
 
+    # Noyr's Van Gogh, Natsuha and Tenochtitlan: a value's name can start with what it counts
+    curse = "500% Chance to inflict Curse with 500 damage to yourself for 5 turns [Demerit]"
+    got = left("Increase all allies' ATK (3 turns)\n" + "\n".join([curse] * 3) + "\nChance to remove 1 Guts from all enemies per Curse stack", ["ATK Up", "1 Curse Guts Removal Chance+"])
+    check(f"a value that only mentions Curse doesn't take the Curses' icons ({got})", got == [[], ["Curse"], ["Curse"], ["Curse"], []])
+    short = {"1 Curse Guts Removal Chance+": "BuffRemoval", "1 Attack DEF+": "Defenseup", "1 Attack Max HP+": "Maxhpup", "1 Waterside NP Strength+": "Nppowerup", "Forest or City Attack+": "Powerup", "Curse Buster Crit+": "Critdmgup", "Curse Damage-": "Curse", "Crit Res-": "Critdmgresdown", "Absorption+": "Starrateresup", "NP Regen+": "Npgainturn"}
+    got = {l: rows({"id": "t"}, {"scales": [{"label": l, "v1": 1, "v10": 2}]})[0] for l in short}
+    check(f"and it gets the icon of what it raises ({[(l, x) for l, x in got.items() if x != short[l]]})", got == short)
+    got = left("Charge all allies' NP gauge\nCharge your NP gauge by 10%.\nIncrease Buff Removal Resist (3 turns)", ["NP Charge", "Buff Removal Resist Up"])
+    check(f"a fixed amount of its own isn't in the table ({got})", got == [[], ["NpCharge"], []])
+
     # ---------- Noble Phantasms and passives, by the same rules ----------
     r = pg.evaluate("window.__fgiSkillIcon.naNps()")
     check(f"every NA Noble Phantasm's values get the game's icons ({r['n']}, {r['bad'][:5]}, none: {r['none'][:5]})", r["n"] > 400 and not r["bad"] and not r["none"])
@@ -80,7 +90,7 @@ with sync_playwright() as p:
     row = lambda l, *v: {"label": l, "vals": list(v)}
     V = {"effect": "Deal heavy damage to all enemies.\nInflict Sleep (1 turn) to all enemies.\nIncrease own DEF.", "oc": "High chance to Stun (1 turn).", "rows": [row("Damage +", "300%", "400%", "450%", "475%", "500%"), row("DEF +", "20%", "20%", "20%", "20%", "20%")], "ocRows": [row("Stun chance", "50%", "60%", "70%", "80%", "90%")]}
     r = pg.evaluate("(V) => window.__fgiSkillIcon.np({id: 't'}, V)", V); ln = r["effect"].split('<span class="ln">')[1:]
-    check(f"an effect with a row on screen has its icon there, the others in the text ({r})", r["r"][0] and not r["r"][1] and r["o"][0] and ["in-ic" in x for x in ln] == [False, True, True] and "in-ic" not in r["oc"])
+    check(f"an effect with a row on screen has its icon there, the others in the text ({r})", all(r["r"]) and r["o"][0] and ["in-ic" in x for x in ln] == [False, True, False] and "in-ic" not in r["oc"])
     r = pg.evaluate("(V) => window.__fgiSkillIcon.np({id: 't', lineIcons: {'high chance to stun (1 turn)': 'Pig'}}, V)", V)
     check(f"a pick on a line shows at its value ({r['o']})", r["o"] == ["Pig"])
     g = lambda t: pg.evaluate("(t) => window.__fgiSkillIcon.line(t)", t)
@@ -89,6 +99,16 @@ with sync_playwright() as p:
     pg.click('#dossier [data-action="sk-icons"][data-sec="np"]'); pg.wait_for_timeout(300)
     check("Change icons there is for the Noble Phantasm alone", pg.locator("#dossier .npt .ln-ic").count() >= 1 and pg.locator("#dossier .skill .ln-ic").count() == 0)
     pg.click('#dossier [data-action="sk-icons"][data-sec="np"]'); pg.wait_for_timeout(300)
+    # Noyr: "if something's just valued the same throughout all levels, just make it one column"
+    pg.click('#dossier [data-action="np-edit"]'); pg.wait_for_timeout(300)
+    pg.click('#dossier [data-action="np-row-add"][data-kind="r"]'); pg.wait_for_timeout(300)
+    tr = pg.locator('#dossier .npt tr:has([data-np^="r:"])').last; ce = tr.locator(".ce")
+    for n, v in enumerate(["Charge drain"] + ["1"] * 5): ce.nth(n).fill(v)
+    boxes = tr.locator("td").count()
+    pg.click('#dossier [data-action="np-edit"]'); pg.wait_for_timeout(400)
+    tr = pg.locator("#dossier .npt tr", has_text="Charge drain"); td = tr.locator("td")
+    check("an NP value that never changes: five boxes to edit, one wide cell to read", boxes == 5 and td.count() == 1 and td.get_attribute("colspan") == "5" and td.inner_text() == "1" and tr.locator(".ic").count() == 1)
+    check("the ones that change keep their five", pg.locator("#dossier .npt tr", has_text="Damage").locator("td:not([colspan])").count() >= 5)
     pg.click('#dossier [data-action="ps-add"]'); pg.wait_for_timeout(300)
     c = pg.locator("#dossier .ps-row.editing .ce"); c.nth(0).fill("Riding B"); c.nth(2).fill("Increase Quick Card effectiveness\nApply Evade"); pg.click('#dossier [data-action="ps-edit"]'); pg.wait_for_timeout(500)
     check("a roster servant's passive gets its icon by itself, and keeps its lines' icons", pg.locator("#dossier .ps-row .ps-n .ps-ic").count() == 1 and pg.locator("#dossier .ps-row .effect .in-ic").count() == 2)

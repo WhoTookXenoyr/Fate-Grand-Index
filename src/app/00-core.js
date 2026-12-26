@@ -1447,8 +1447,8 @@ function npSectionHTML(s) {
         ? `<div class="confirm" style="flex-basis:100%"><p>Delete the ${esc(npTabLabel(V, j))} version of this table?</p><button type="button" class="btn danger solid sm" data-action="np-ver-del-go">Delete</button><button type="button" class="btn ghost sm" data-action="np-ver-keep">Keep it</button></div>`
         : `<button type="button" class="btn danger sm" data-action="np-ver-del">Delete this version</button>`) : ""}
     </div>` : "";
-  const rowHTML = (r, ri, kind) => `<tr${kind === "o" ? ' class="oc"' : ""}><th class="lab">${!ed ? labCell(r, ri, kind) : cell(kind + ":" + ri + ":label", r.label, kind === "r" ? "Effect, e.g. Damage +" : "Effect, e.g. Extra damage x")}${ed ? `<button type="button" class="npt-x" data-action="np-row-del" data-kind="${kind}" data-i="${ri}" aria-label="Remove this row">Remove row</button>` : ""}</th>${r.vals.map((v, ci) => `<td${kind === "r" && npl === ci + 1 ? ' class="you"' : ""}>${cell(kind + ":" + ri + ":" + ci, v, "")}</td>`).join("")}</tr>`;
-  const showNp = ed || V.rows.some((r) => !npFlat(r));
+  const rowHTML = (r, ri, kind) => `<tr${kind === "o" ? ' class="oc"' : ""}><th class="lab">${!ed ? labCell(r, ri, kind) : cell(kind + ":" + ri + ":label", r.label, kind === "r" ? "Effect, e.g. Damage +" : "Effect, e.g. Extra damage x")}${ed ? `<button type="button" class="npt-x" data-action="np-row-del" data-kind="${kind}" data-i="${ri}" aria-label="Remove this row">Remove row</button>` : ""}</th>${!ed ? npCells(r.vals, kind === "r" ? npl : null) : r.vals.map((v, ci) => `<td${kind === "r" && npl === ci + 1 ? ' class="you"' : ""}>${cell(kind + ":" + ri + ":" + ci, v, "")}</td>`).join("")}</tr>`;
+  const showNp = ed || V.rows.length > 0;
   const showOc = ed || !!V.oc || V.ocRows.some((r) => r.label || r.vals.some(Boolean));
   const base = CARD_MULT[card] ? `<span>Base Damage: x${CARD_MULT[card]}</span>${ed ? `<small class="npt-auto">from the ${esc(card)} card</small>` : ""}` : ed ? `<span>Base Damage: x</span>${cell("f:base", V.base, "1.0")}` : (V.base ? `Base Damage: x${esc(V.base)}` : `<span>Base Damage: <span class="npt-empty">—</span></span>`);
   return `<section class="d-sec np-sec">
@@ -1467,7 +1467,7 @@ function npSectionHTML(s) {
           <tr><th>Hits</th><th colspan="4">Per Hit Percentage</th></tr>
           <tr><td>${cell("f:hits", V.hits, "5")}</td><td colspan="4">${cell("f:perHit", V.perHit, "6%, 13%, 20%, 26%, 35%")}</td></tr>
           <tr><th class="lab">Effect</th><td colspan="5">${cell("f:effect", V.effect, "What the NP does (Enter starts a new line)", true)}</td></tr>
-          ${showNp ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th${npl === i ? ' class="you"' : ""}>${i}${npl === i ? "<small>yours</small>" : ""}</th>`).join("")}</tr>${V.rows.map((r, ri) => ed || !npFlat(r) ? rowHTML(r, ri, "r") : "").join("")}` : ""}
+          ${showNp ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th${npl === i ? ' class="you"' : ""}>${i}${npl === i ? "<small>yours</small>" : ""}</th>`).join("")}</tr>${V.rows.map((r, ri) => rowHTML(r, ri, "r")).join("")}` : ""}
           ${ed ? `<tr class="npt-addrow"><td colspan="6"><button type="button" class="btn ghost sm" data-action="np-row-add" data-kind="r">+ Add NP level row</button></td></tr>` : ""}
           ${showOc ? `<tr class="oc"><th class="lab">Overcharge Effect</th><td colspan="5">${cell("f:oc", V.oc, "What overcharging adds (Enter starts a new line)", true)}</td></tr><tr class="oc"><th class="lab">Charge</th>${NP_CHARGE.map((x) => `<th>${x}</th>`).join("")}</tr>${V.ocRows.map((r, ri) => rowHTML(r, ri, "o")).join("")}` : ""}
           ${ed ? `<tr class="npt-addrow"><td colspan="6"><button type="button" class="btn ghost sm" data-action="np-row-add" data-kind="o">+ Add overcharge row</button></td></tr>` : ""}

@@ -90,7 +90,7 @@ with sync_playwright() as p:
     row = lambda l, *v: {"label": l, "vals": list(v)}
     V = {"effect": "Deal heavy damage to all enemies.\nInflict Sleep (1 turn) to all enemies.\nIncrease own DEF.", "oc": "High chance to Stun (1 turn).", "rows": [row("Damage +", "300%", "400%", "450%", "475%", "500%"), row("DEF +", "20%", "20%", "20%", "20%", "20%")], "ocRows": [row("Stun chance", "50%", "60%", "70%", "80%", "90%")]}
     r = pg.evaluate("(V) => window.__fgiSkillIcon.np({id: 't'}, V)", V); ln = r["effect"].split('<span class="ln">')[1:]
-    check(f"an effect with a row on screen has its icon there, the others in the text ({r})", r["r"][0] and not r["r"][1] and r["o"][0] and ["in-ic" in x for x in ln] == [False, True, True] and "in-ic" not in r["oc"])
+    check(f"an effect with a row on screen has its icon there, the others in the text ({r})", all(r["r"]) and r["o"][0] and ["in-ic" in x for x in ln] == [False, True, False] and "in-ic" not in r["oc"])
     r = pg.evaluate("(V) => window.__fgiSkillIcon.np({id: 't', lineIcons: {'high chance to stun (1 turn)': 'Pig'}}, V)", V)
     check(f"a pick on a line shows at its value ({r['o']})", r["o"] == ["Pig"])
     g = lambda t: pg.evaluate("(t) => window.__fgiSkillIcon.line(t)", t)
@@ -99,6 +99,16 @@ with sync_playwright() as p:
     pg.click('#dossier [data-action="sk-icons"][data-sec="np"]'); pg.wait_for_timeout(300)
     check("Change icons there is for the Noble Phantasm alone", pg.locator("#dossier .npt .ln-ic").count() >= 1 and pg.locator("#dossier .skill .ln-ic").count() == 0)
     pg.click('#dossier [data-action="sk-icons"][data-sec="np"]'); pg.wait_for_timeout(300)
+    # Noyr: "if something's just valued the same throughout all levels, just make it one column"
+    pg.click('#dossier [data-action="np-edit"]'); pg.wait_for_timeout(300)
+    pg.click('#dossier [data-action="np-row-add"][data-kind="r"]'); pg.wait_for_timeout(300)
+    tr = pg.locator('#dossier .npt tr:has([data-np^="r:"])').last; ce = tr.locator(".ce")
+    for n, v in enumerate(["Charge drain"] + ["1"] * 5): ce.nth(n).fill(v)
+    boxes = tr.locator("td").count()
+    pg.click('#dossier [data-action="np-edit"]'); pg.wait_for_timeout(400)
+    tr = pg.locator("#dossier .npt tr", has_text="Charge drain"); td = tr.locator("td")
+    check("an NP value that never changes: five boxes to edit, one wide cell to read", boxes == 5 and td.count() == 1 and td.get_attribute("colspan") == "5" and td.inner_text() == "1" and tr.locator(".ic").count() == 1)
+    check("the ones that change keep their five", pg.locator("#dossier .npt tr", has_text="Damage").locator("td:not([colspan])").count() >= 5)
     pg.click('#dossier [data-action="ps-add"]'); pg.wait_for_timeout(300)
     c = pg.locator("#dossier .ps-row.editing .ce"); c.nth(0).fill("Riding B"); c.nth(2).fill("Increase Quick Card effectiveness\nApply Evade"); pg.click('#dossier [data-action="ps-edit"]'); pg.wait_for_timeout(500)
     check("a roster servant's passive gets its icon by itself, and keeps its lines' icons", pg.locator("#dossier .ps-row .ps-n .ps-ic").count() == 1 and pg.locator("#dossier .ps-row .effect .in-ic").count() == 2)

@@ -4,9 +4,10 @@
 /* ---------- small helpers ---------- */
 // an NP's damage multiplier comes from its card
 const CARD_MULT = {Buster: "1.5", Arts: "1.0", Quick: "0.8"};
-// a row whose value is the same at every NP level says nothing a row is for
+// a value that's the same at every NP level (or Charge) is one wide cell, as in the skill tables
 function npFlatVals(vals) { const v = (vals || []).slice(0, 5).map((x) => String(x == null ? "" : x).trim()); return v.length >= 2 && v[0] !== "" && v.every((x) => x === v[0]); }
-const npFlat = (r) => npFlatVals(r && r.vals);
+const npCells = (vals, you) => npFlatVals(vals) ? `<td colspan="5"${you ? ' class="you"' : ""}>${esc(vals[0])}</td>`
+  : vals.slice(0, 5).map((v, i) => `<td${you === i + 1 ? ' class="you"' : ""}>${v ? esc(v) : `<span class="npt-empty">\u2014</span>`}</td>`).join("");
 // the top tier is called EX on screen (it's still stored as SS, so tiers you set by hand stay put)
 const tierName = (k) => k === "SS" ? "EX" : k;
 

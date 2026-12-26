@@ -9036,8 +9036,8 @@ function npSectionHTML(s) {
         ? `<div class="confirm" style="flex-basis:100%"><p>Delete the ${esc(npTabLabel(V, j))} version of this table?</p><button type="button" class="btn danger solid sm" data-action="np-ver-del-go">Delete</button><button type="button" class="btn ghost sm" data-action="np-ver-keep">Keep it</button></div>`
         : `<button type="button" class="btn danger sm" data-action="np-ver-del">Delete this version</button>`) : ""}
     </div>` : "";
-  const rowHTML = (r, ri, kind) => `<tr${kind === "o" ? ' class="oc"' : ""}><th class="lab">${!ed ? labCell(r, ri, kind) : cell(kind + ":" + ri + ":label", r.label, kind === "r" ? "Effect, e.g. Damage +" : "Effect, e.g. Extra damage x")}${ed ? `<button type="button" class="npt-x" data-action="np-row-del" data-kind="${kind}" data-i="${ri}" aria-label="Remove this row">Remove row</button>` : ""}</th>${r.vals.map((v, ci) => `<td${kind === "r" && npl === ci + 1 ? ' class="you"' : ""}>${cell(kind + ":" + ri + ":" + ci, v, "")}</td>`).join("")}</tr>`;
-  const showNp = ed || V.rows.some((r) => !npFlat(r));
+  const rowHTML = (r, ri, kind) => `<tr${kind === "o" ? ' class="oc"' : ""}><th class="lab">${!ed ? labCell(r, ri, kind) : cell(kind + ":" + ri + ":label", r.label, kind === "r" ? "Effect, e.g. Damage +" : "Effect, e.g. Extra damage x")}${ed ? `<button type="button" class="npt-x" data-action="np-row-del" data-kind="${kind}" data-i="${ri}" aria-label="Remove this row">Remove row</button>` : ""}</th>${!ed ? npCells(r.vals, kind === "r" ? npl : null) : r.vals.map((v, ci) => `<td${kind === "r" && npl === ci + 1 ? ' class="you"' : ""}>${cell(kind + ":" + ri + ":" + ci, v, "")}</td>`).join("")}</tr>`;
+  const showNp = ed || V.rows.length > 0;
   const showOc = ed || !!V.oc || V.ocRows.some((r) => r.label || r.vals.some(Boolean));
   const base = CARD_MULT[card] ? `<span>Base Damage: x${CARD_MULT[card]}</span>${ed ? `<small class="npt-auto">from the ${esc(card)} card</small>` : ""}` : ed ? `<span>Base Damage: x</span>${cell("f:base", V.base, "1.0")}` : (V.base ? `Base Damage: x${esc(V.base)}` : `<span>Base Damage: <span class="npt-empty">—</span></span>`);
   return `<section class="d-sec np-sec">
@@ -9056,7 +9056,7 @@ function npSectionHTML(s) {
           <tr><th>Hits</th><th colspan="4">Per Hit Percentage</th></tr>
           <tr><td>${cell("f:hits", V.hits, "5")}</td><td colspan="4">${cell("f:perHit", V.perHit, "6%, 13%, 20%, 26%, 35%")}</td></tr>
           <tr><th class="lab">Effect</th><td colspan="5">${cell("f:effect", V.effect, "What the NP does (Enter starts a new line)", true)}</td></tr>
-          ${showNp ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th${npl === i ? ' class="you"' : ""}>${i}${npl === i ? "<small>yours</small>" : ""}</th>`).join("")}</tr>${V.rows.map((r, ri) => ed || !npFlat(r) ? rowHTML(r, ri, "r") : "").join("")}` : ""}
+          ${showNp ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th${npl === i ? ' class="you"' : ""}>${i}${npl === i ? "<small>yours</small>" : ""}</th>`).join("")}</tr>${V.rows.map((r, ri) => rowHTML(r, ri, "r")).join("")}` : ""}
           ${ed ? `<tr class="npt-addrow"><td colspan="6"><button type="button" class="btn ghost sm" data-action="np-row-add" data-kind="r">+ Add NP level row</button></td></tr>` : ""}
           ${showOc ? `<tr class="oc"><th class="lab">Overcharge Effect</th><td colspan="5">${cell("f:oc", V.oc, "What overcharging adds (Enter starts a new line)", true)}</td></tr><tr class="oc"><th class="lab">Charge</th>${NP_CHARGE.map((x) => `<th>${x}</th>`).join("")}</tr>${V.ocRows.map((r, ri) => rowHTML(r, ri, "o")).join("")}` : ""}
           ${ed ? `<tr class="npt-addrow"><td colspan="6"><button type="button" class="btn ghost sm" data-action="np-row-add" data-kind="o">+ Add overcharge row</button></td></tr>` : ""}
@@ -13018,9 +13018,9 @@ function skillLinesHTML(s, info, rows) {
   }).join("");
 }
 // A Noble Phantasm's table, by the same rules. V: {effect, oc, rows, ocRows}, a row {label, vals, ic?}. Its rows' icons, as
-// {r: [], o: []}, and the two texts with the icons no row on screen has (a value that's the same at every NP level has none).
+// {r: [], o: []}, and the two texts with the icons no row has.
 function npIcons(s, V) {
-  const on = V.rows.map((r) => !npFlat(r) && !!(r.label || r.vals.some(Boolean))), all = V.rows.filter((r, i) => on[i]).concat(V.ocRows);
+  const on = V.rows.map((r) => !!(r.label || r.vals.some(Boolean))), all = V.rows.filter((r, i) => on[i]).concat(V.ocRows);
   const scales = all.map((r) => ({label: r.label || "Value", ic: r.ic})), info = (t) => ({effect: t, scales: scales, np: true});
   const ics = skillRowIcons(s, info([V.effect, V.oc].filter(Boolean).join("\n"))), n = all.length - V.ocRows.length; let j = 0;
   return {r: on.map((x) => x ? ics[j++] : {k: "", how: "empty", line: ""}), o: ics.slice(n), text: (t) => t ? skillLinesHTML(s, info(t), ics) : ""};
@@ -14039,9 +14039,7 @@ function pcNpHTML(x) {
   const vi = vs ? clamp(sv != null ? sv : vs.length - 1, 0, vs.length - 1) : 0, n = vs ? vs[vi] : n0;
   const card = CARD_OF[n.cd] || "", cc = cardCls(card), mult = CARD_MULT[card];
   const V = {effect: n.e.join("\n"), oc: n.oc.join("\n"), rows: n.r.map((r) => ({label: r[0], vals: r[1], ic: r[2]})), ocRows: n.o.map((r) => ({label: r[0], vals: r[1], ic: r[2]}))}, ics = npIcons(null, V);
-  const row = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th class="lab">${icHTML((oc ? ics.o[n.o.indexOf(r)] : ics.r[n.r.indexOf(r)]).k)}<span class="lab-t">${npRowLabel(r[0])}</span></th>${r[1].slice(0, 5).map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
-  // a value that stays the same at every NP level isn't worth a row of its own
-  const rows = n.r.filter((r) => !npFlatVals(r[1]));
+  const row = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th class="lab">${icHTML((oc ? ics.o[n.o.indexOf(r)] : ics.r[n.r.indexOf(r)]).k)}<span class="lab-t">${npRowLabel(r[0])}</span></th>${npCells(r[1])}</tr>`;
   return `<section class="d-sec np-sec pc-np"><div class="sec-head"><h3>Noble Phantasm</h3></div>
     <div class="npt-box ${cc}"${card ? ` data-atmo="${card.toLowerCase()}"` : ""}>
       <div class="npt-title">${npAtmoHTML(card)}<b>${esc(n.n)}</b>${n.ru ? `<span>${esc(n.ru)}</span>` : ""}${n.tg ? `<span class="tag">${esc(n.tg)}</span>` : ""}${vs ? upSwitchHTML(vs.length, vi, `data-action="pc-npup"`) : ""}</div>
@@ -14051,7 +14049,7 @@ function pcNpHTML(x) {
         <tr><th>Hits</th><th colspan="4">Per Hit Percentage</th></tr>
         <tr><td>${n.h || "—"}</td><td colspan="4">${esc(n.ph || "—")}</td></tr>
         <tr><th class="lab">Effect</th><td colspan="5">${n.e.length ? ics.text(V.effect) : `<span class="npt-empty">—</span>`}</td></tr>
-        ${rows.length ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i}</th>`).join("")}</tr>${rows.map((r) => row(r)).join("")}` : ""}
+        ${n.r.length ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i}</th>`).join("")}</tr>${n.r.map((r) => row(r)).join("")}` : ""}
         ${n.oc.length || n.o.length ? `<tr class="oc"><th class="lab">Overcharge Effect</th><td colspan="5">${n.oc.length ? ics.text(V.oc) : `<span class="npt-empty">—</span>`}</td></tr>${n.o.length ? `<tr class="oc"><th class="lab">Charge</th>${NP_CHARGE.map((v) => `<th>${v}</th>`).join("")}</tr>${n.o.map((r) => row(r, true)).join("")}` : ""}` : ""}
       </tbody></table></div></div></section>`;
 }
@@ -14652,7 +14650,8 @@ function traitPanelHTML() {
 const CHANGES = [
   {v: "0.85.1-beta", d: "26 Dec 2026", t: "Missing icons in skill text", i: [
     "An effect kept losing its icon when a value's name only mentioned it: a Curse, next to a value called <b>1 Curse Guts Removal Chance+</b>. It has its icon in the text again, and a value that counts something (<b>1 Attack DEF+</b>, <b>1 Waterside NP Strength+</b>) shows the icon of what it raises.",
-    "An effect with a fixed amount of its own, like \"by 10%\", keeps its icon in the text too. Some Noble Phantasms get back the ATK icon they were missing, and short value names like <b>Absorption+</b> and <b>NP Regen+</b> have an icon now."
+    "An effect with a fixed amount of its own, like \"by 10%\", keeps its icon in the text too. Short value names like <b>Absorption+</b> and <b>NP Regen+</b> have an icon now.",
+    "Noble Phantasms show the values that are the same at every NP level again, like \"Charge drain 1\", as one wide cell. They were left out before. Anything that never changes is one cell in every table: skills, Noble Phantasms, the Workshop and Past Chaldea."
   ]},
   {v: "0.85.0-beta", d: "26 Dec 2026", t: "Skills and Noble Phantasms laid out like the F/GO wiki", i: [
     "Every skill is one table now, on your servants' pages, in <b>Past Chaldea</b> and in the <b>Servant Workshop</b>: its icon and name on top, what it does as plain text, then each value from level 1 to 10 and the cooldown. The levels are always open, and yours is marked.",
@@ -15513,9 +15512,10 @@ document.addEventListener("click", (e) => {
 /* ---------- small helpers ---------- */
 // an NP's damage multiplier comes from its card
 const CARD_MULT = {Buster: "1.5", Arts: "1.0", Quick: "0.8"};
-// a row whose value is the same at every NP level says nothing a row is for
+// a value that's the same at every NP level (or Charge) is one wide cell, as in the skill tables
 function npFlatVals(vals) { const v = (vals || []).slice(0, 5).map((x) => String(x == null ? "" : x).trim()); return v.length >= 2 && v[0] !== "" && v.every((x) => x === v[0]); }
-const npFlat = (r) => npFlatVals(r && r.vals);
+const npCells = (vals, you) => npFlatVals(vals) ? `<td colspan="5"${you ? ' class="you"' : ""}>${esc(vals[0])}</td>`
+  : vals.slice(0, 5).map((v, i) => `<td${you === i + 1 ? ' class="you"' : ""}>${v ? esc(v) : `<span class="npt-empty">\u2014</span>`}</td>`).join("");
 // the top tier is called EX on screen (it's still stored as SS, so tiers you set by hand stay put)
 const tierName = (k) => k === "SS" ? "EX" : k;
 
@@ -22850,7 +22850,7 @@ function wsNpHTML() {
 }
 function wsNpPvHTML() {
   const d = kitDerive(wsSeen()), V = d.npTable.v[0], card = V.card;
-  const ics = npIcons(null, V), tr = (r, i, oc) => `<tr${oc ? ' class="oc"' : ""}><th>${icHTML(ics[oc ? "o" : "r"][i].k || (npFlat(r) ? rowGuess(r.label) : ""))}<span class="lab-t">${npRowLabel(r.label)}</span></th>${r.vals.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
+  const ics = npIcons(null, V), tr = (r, i, oc) => `<tr${oc ? ' class="oc"' : ""}><th>${icHTML(ics[oc ? "o" : "r"][i].k)}<span class="lab-t">${npRowLabel(r.label)}</span></th>${npCells(r.vals)}</tr>`;
   return `<div class="ws-npt c-${card.toLowerCase()}"><div class="ws-npt-h"><img src="${CARD_IMG[card]}" alt=""><div><b>${esc(V.name || "Noble Phantasm")}</b><small>${esc([V.sub, V.rank && "Rank " + V.rank, V.type, wsNp().tg === "Support" ? "" : V.hits + (V.hits === "1" ? " hit" : " hits")].filter(Boolean).join(" · "))}</small></div></div>
     <div class="effect">${ics.text(V.effect) || `<span class="muted">No effects yet.</span>`}</div>
     ${V.rows.length ? `<table class="ws-ntab"><thead><tr><th></th>${[1, 2, 3, 4, 5].map((i) => `<th>NP${i}</th>`).join("")}</tr></thead><tbody>${V.rows.map((r, i) => tr(r, i)).join("")}</tbody></table>` : ""}
@@ -27715,8 +27715,8 @@ window.__fgiSkillIcon = {rows: (s, info) => skillRowIcons(s, info), lines: (s, t
   // every NA Noble Phantasm the same way: rows without the game's own icon, and what stays in the text
   naNps: () => { const bad = [], left = [], none = []; let n = 0; ATLAS_S.forEach((x) => npsOf(x).forEach((q) => { n++;
     const s = {id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}, rw = (r) => ({label: r[0], vals: r[1]}), V = {effect: q.e.join("\n"), oc: q.oc.join("\n"), rows: q.r.map(rw), ocRows: q.o.map(rw)}, ics = npIcons(s, V);
-    [["r", q.r], ["o", q.o]].forEach((g) => g[1].forEach((r, i) => { if (g[0] === "r" && npFlatVals(r[1])) return; const k = ics[g[0]][i].k; if (r[2] && k !== r[2]) bad.push([x.n, r[0], r[2], k]); if (!k) none.push([x.n, r[0]]); }));
-    const all = q.r.filter((r) => !npFlatVals(r[1])).concat(q.o).map((r) => ({label: r[0]})); q.e.concat(q.oc).forEach((l) => fxNoRow({effect: l, scales: all, np: true}).forEach((v) => left.push([x.n, l, v, all.map((r) => r.label)])));
+    [["r", q.r], ["o", q.o]].forEach((g) => g[1].forEach((r, i) => { const k = ics[g[0]][i].k; if (r[2] && k !== r[2]) bad.push([x.n, r[0], r[2], k]); if (!k) none.push([x.n, r[0]]); }));
+    const all = q.r.concat(q.o).map((r) => ({label: r[0]})); q.e.concat(q.oc).forEach((l) => fxNoRow({effect: l, scales: all, np: true}).forEach((v) => left.push([x.n, l, v, all.map((r) => r.label)])));
   })); return {n: n, bad: bad, left: left, none: none}; },
   np: (s, V) => { const x = npIcons(s, V); return {r: x.r.map((i) => i.k), o: x.o.map((i) => i.k), effect: x.text(V.effect), oc: x.text(V.oc)}; },
   naPs: () => { const bad = []; let n = 0; ATLAS_S.forEach((x) => (x.ps || []).forEach((p) => { n++; const k = passiveIcon({id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}, {name: p.n, effect: p.e.join("\n")}); if (p.ic && k !== p.ic) bad.push([x.n, p.n, p.ic, k]); })); return {n: n, bad: bad}; },

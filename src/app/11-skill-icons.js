@@ -472,9 +472,9 @@ function skillLinesHTML(s, info, rows) {
   }).join("");
 }
 // A Noble Phantasm's table, by the same rules. V: {effect, oc, rows, ocRows}, a row {label, vals, ic?}. Its rows' icons, as
-// {r: [], o: []}, and the two texts with the icons no row on screen has (a value that's the same at every NP level has none).
+// {r: [], o: []}, and the two texts with the icons no row has.
 function npIcons(s, V) {
-  const on = V.rows.map((r) => !npFlat(r) && !!(r.label || r.vals.some(Boolean))), all = V.rows.filter((r, i) => on[i]).concat(V.ocRows);
+  const on = V.rows.map((r) => !!(r.label || r.vals.some(Boolean))), all = V.rows.filter((r, i) => on[i]).concat(V.ocRows);
   const scales = all.map((r) => ({label: r.label || "Value", ic: r.ic})), info = (t) => ({effect: t, scales: scales, np: true});
   const ics = skillRowIcons(s, info([V.effect, V.oc].filter(Boolean).join("\n"))), n = all.length - V.ocRows.length; let j = 0;
   return {r: on.map((x) => x ? ics[j++] : {k: "", how: "empty", line: ""}), o: ics.slice(n), text: (t) => t ? skillLinesHTML(s, info(t), ics) : ""};

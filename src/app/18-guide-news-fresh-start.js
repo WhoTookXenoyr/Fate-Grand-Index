@@ -166,7 +166,8 @@ function traitPanelHTML() {
 const CHANGES = [
   {v: "0.85.1-beta", d: "26 Dec 2026", t: "Missing icons in skill text", i: [
     "An effect kept losing its icon when a value's name only mentioned it: a Curse, next to a value called <b>1 Curse Guts Removal Chance+</b>. It has its icon in the text again, and a value that counts something (<b>1 Attack DEF+</b>, <b>1 Waterside NP Strength+</b>) shows the icon of what it raises.",
-    "An effect with a fixed amount of its own, like \"by 10%\", keeps its icon in the text too. Some Noble Phantasms get back the ATK icon they were missing, and short value names like <b>Absorption+</b> and <b>NP Regen+</b> have an icon now."
+    "An effect with a fixed amount of its own, like \"by 10%\", keeps its icon in the text too. Short value names like <b>Absorption+</b> and <b>NP Regen+</b> have an icon now.",
+    "Noble Phantasms show the values that are the same at every NP level again, like \"Charge drain 1\", as one wide cell. They were left out before. Anything that never changes is one cell in every table: skills, Noble Phantasms, the Workshop and Past Chaldea."
   ]},
   {v: "0.85.0-beta", d: "26 Dec 2026", t: "Skills and Noble Phantasms laid out like the F/GO wiki", i: [
     "Every skill is one table now, on your servants' pages, in <b>Past Chaldea</b> and in the <b>Servant Workshop</b>: its icon and name on top, what it does as plain text, then each value from level 1 to 10 and the cooldown. The levels are always open, and yours is marked.",

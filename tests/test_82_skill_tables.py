@@ -112,6 +112,30 @@ with sync_playwright() as p:
     kits = pg.evaluate("window.__fgiSkillIcon.all()"); bare = [k[1:4] for k in kits if k[2] != "ps" and k[4] and not any(r[1] for r in k[5]) and "in-ic" not in k[6]]
     check(f"no skill or Noble Phantasm of an NA servant is without icons ({len(kits)}, {bare[:12]})", len(kits) > 3000 and not bare)
 
+    # ---------- (0.86.1) statuses of your own, and what a line only counts or needs ----------
+    OWN2 = OWN.replace("DUlEQVR4", "DUlEQVR5").replace("NkM9QD", "NkM9QE")
+    mark = lambda h: h.replace(f'src="{OWN[2:]}"', "@1").replace(f'src="{OWN2[2:]}"', "@2")
+    let = "500% Chance to grant [Lethargy] status to an ally when using Noble Phantasm for 3 turns [Demerit]"
+    s = {"id": "t", "lineIcons": {k(let): OWN, "removes own [zonnebloem] status": OWN2, "option 2: grants party [zonnebloem] status for 3 turns": OWN, "grant yourself daybreak (1 time, 5 turns), grants the following effects below": OWN}}
+    h = mark(lines(s, "- " + let + "\n(When activated, 500% Chance to inflict Sleep for 3 turns [Demerit]"))
+    check("a status of your own has its picture and not Sleep's, also with a dash in front", h.count("in-ic") == 2 and h.count("@1") == 1 and h.index("@1") < h.index("[Lethargy]") < h.index("When activated"))
+    h = mark(lines(s, "Option 2: Grants party [Zonnebloem] status for 3 turns)\nWhen party has [Zonnebloem] status:")); g = mark(lines(s, "When self has [Zonnebloem] status, charges NP\nRemoves own [Zonnebloem] status"))
+    check("each skill set keeps its own picture for the same name", (h.count("@1"), h.count("@2"), g.count("@1"), g.count("@2")) == (2, 0, 0, 2))
+    h = mark(lines(s, "Grant yourself Daybreak (1 time, 5 turns), grants the following effects below:\nIncrease NP Gauge when you have Daybreak\nATK up at daybreak"))
+    check("a name without brackets too, where it's written as one", h.count("@1") == 2)
+    ics = lambda t: pg.evaluate("(h) => { const d = document.createElement('div'); d.innerHTML = h; return Array.from(d.querySelectorAll('.in-ic')).map((i) => (i.nextSibling ? i.nextSibling.textContent : '').trim().split(/[ \\])]/)[0]); }", lines({"id": "t"}, t, {"scales": [{"label": "NP Strength Up", "v1": 1, "v10": 2}, {"label": "ATK Up", "v1": 1, "v10": 2}]}))
+    WANT = {"Increase all allies' NP strength based on the number of Curse stacks on enemy [Unstackable above 5 stacks]": ["Curse"], "Increase ATK (3 turns) for all allies with [Guts]": ["[Guts"],
+            "Increases own ATK against [Cursed] enemies": ["Increases", "[Cursed"], "Remove Evade or Invincible from one enemy": ["Remove", "Evade", "Invincible"], "Cannot remove Evade or Invincible": ["Cannot", "Evade", "Invincible"],
+            "Grant yourself Evade (stackable with Guts states)": ["Grant"]}
+    got = {t: ics(t) for t in WANT}
+    check(f"what a line counts, needs or takes off ({[(t, x) for t, x in got.items() if x != WANT[t]]})", got == WANT)
+    check("being attacked isn't attacking", left("Increases own defense when taking attack for 3 turns.", [])[0] == ["B:331", "Defenseup"])
+    pg.click('[data-action="sk-icons"][data-sec="sk"]'); pg.wait_for_timeout(300); sid = pg.locator("#dossier .ln-ic").first.get_attribute("data-sid"); pg.click('[data-action="sk-icons"][data-sec="sk"]')
+    pg.evaluate("(k) => localStorage.setItem('spirit-origin-list:v1:myicons', JSON.stringify([{k: k, n: 'twisted-logic'}]))", OWN)
+    t = "Grants self [Twisted Logic] status for 3 turns"
+    check("a picture in your list goes with the status it's named after, on your own servants", lines({"id": sid}, t).count(OWN[2:]) == 1 and lines({"id": "t"}, t).count(OWN[2:]) == 0)
+    pg.evaluate("localStorage.removeItem('spirit-origin-list:v1:myicons')")
+
     # ---------- Noble Phantasms and passives, by the same rules ----------
     r = pg.evaluate("window.__fgiSkillIcon.naNps()")
     check(f"every NA Noble Phantasm's values get the game's icons ({r['n']}, {r['bad'][:5]}, none: {r['none'][:5]})", r["n"] > 400 and not r["bad"] and not r["none"])

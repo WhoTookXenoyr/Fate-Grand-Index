@@ -104,6 +104,7 @@ function npFromAtlas(n, cur) {
     effect: (n.e || []).join("\n"), oc: (n.oc || []).join("\n"), rows: (n.r || []).map((r) => ({label: r[0], vals: r[1].slice(0, 5)})), ocRows: (n.o || []).map((r) => ({label: r[0], vals: r[1].slice(0, 5)}))});
 }
 function switchNp(s, v) {
+  if (s.custom) { kitSwitchNp(s, v); return; } // (0.84.0) a servant you made: 45-workshop.js
   const a = atlasOf(s), vs = npVersions(a); if (!vs || !vs[v] || S.readOnly) return;
   const T = npEnsure(s), vi = npVi(s, T), V = T.v[vi], ci = npGuess(vs, V, s, vi);
   const keep = s.npUpKeep && typeof s.npUpKeep === "object" ? s.npUpKeep : {}, box = keep[vi] || (keep[vi] = {});
@@ -148,7 +149,11 @@ renderDossier = function (force) {
       const hs = d.querySelector(".d-head .d-meta .stars"), sc = starClass(s);
       if (hs && sc && !hs.classList.contains(sc)) { hs.classList.add(sc); hs.dataset.s = hs.textContent; }
       const af = d.querySelector(".art-frame:not(.drop)"); if (af && !af.querySelector(".art-glare")) af.insertAdjacentHTML("beforeend", `<i class="art-glare" aria-hidden="true"></i>`);
-      const a = atlasOf(s), vs = npVersions(a);
+      const a = atlasOf(s), vs = npVersions(a), own = !S.readOnly && S.npEdit !== s.id ? kitNpShown(s) : null;
+      if (own && own.np.u) {
+        const title = d.querySelector(".np-sec .npt-title");
+        if (title && !title.querySelector(".upsw")) title.insertAdjacentHTML("beforeend", upSwitchHTML(own.np.u.length + 1, skVerAt(own.np), `data-action="npup"`, "Noble Phantasm"));
+      }
       if (vs && !S.readOnly && S.npEdit !== s.id) {
         const T = npTableOf(s).T, vi = npVi(s, T), ci = npGuess(vs, T.v[vi], s, vi), title = d.querySelector(".np-sec .npt-title");
         if (title && ci >= 0 && !title.querySelector(".upsw")) title.insertAdjacentHTML("beforeend", upSwitchHTML(vs.length, ci, `data-action="npup"`));

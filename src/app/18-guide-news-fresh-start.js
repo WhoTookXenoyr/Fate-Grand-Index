@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.83.0-beta";
+const APP_VER = "0.84.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.84.0-beta", d: "26 Dec 2026", t: "Upgraded Noble Phantasms in the Workshop", i: [
+    "<b>Servant Workshop</b>: a Noble Phantasm can have upgrades too. On the <b>Noble Phantasm</b> step, press <b>+ Upgrade this Noble Phantasm</b>: it starts as a copy with the upgraded damage, and its name, rank, card, target, damage and effects can all differ.",
+    "Their page gets the switch beside the Noble Phantasm's name. The NP damage calculator and <b>Battle</b> use the version it's on. It works with Noble Phantasms that change by ascension, and <b>Remix in the Workshop</b> brings an NA servant's Noble Phantasm upgrades along."
+  ]},
   {v: "0.83.0-beta", d: "26 Dec 2026", t: "Upgraded skills in the Workshop", i: [
     "<b>Servant Workshop</b>: a skill can have upgrades, like the ones from Rank Up quests. On the <b>Skills</b> step, press <b>+ Upgrade this skill</b>: it starts as a copy, so you only change what gets stronger. Its name, rank, cooldown, icon and effects can all differ, and a skill can be upgraded up to five times.",
     "Their page gets the same switch beside the skill's name that NA's servants have. The NP damage calculator and <b>Battle</b> use the version it's on.",

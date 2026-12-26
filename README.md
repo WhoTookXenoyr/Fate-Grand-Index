@@ -262,6 +262,11 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.84.0-beta: upgraded Noble Phantasms in the Workshop (26 Dec 2026)
+- **Noyr (26 Dec 2026)**: said yes to NP upgrades after the skills' ones.
+- `k.np` and `k.nps[n].np` keep their other versions as skills do (`u`, `at`, `on`; same helpers). The version editor (`wsVersHTML`, `wsVerOf`) serves both; an upgrade starts with the upgraded damage when the old one had the standard numbers.
+- On their page `kitNpShown` finds the kit's NP on screen and `kitSwitchNp` puts another version in the NP table. A table changed by hand there stays with its version in `s.npUpKeep`, unless the Workshop changed that version since. `tests/test_81_workshop_np_upgrades.py`.
+
 ## 0.83.0-beta: upgraded skills in the Workshop (26 Dec 2026)
 - **Noyr (26 Dec 2026)**: asked for upgraded skills in the Workshop.
 - A kit's skill (`k.sk[i]`, `k.sets[n].sk[i]`) is the version in effect, so nothing that reads a kit knows about upgrades. The other versions are in `sk.u`, oldest first, and `sk.at` is the skill's own place among them (`skVersList`, `skVersPut`, `44-custom-servants.js`; at most `SK_MAX_VERS`). NP upgrades aren't part of this.

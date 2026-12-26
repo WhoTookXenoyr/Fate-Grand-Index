@@ -271,21 +271,22 @@ function kitSkillInfo(sks, card) {
 // 0.83.0: a skill can have upgrades, like NA's Rank Up quests. The kit's skill is the version in effect, so everything that
 // reads a kit reads that one; its other versions wait in sk.u, oldest first, and sk.at is its own place among them.
 // (sk.on, only while it's in the Workshop: the version their page will show, when another one is being edited)
-const SK_MAX_VERS = 6, SK_VER_F = ["ic", "name", "rank", "cd", "fx"];
+// The kit's Noble Phantasms (k.np, k.nps[n].np) keep theirs the same way.
+const SK_MAX_VERS = 6, VER_KEYS = ["u", "at", "on"];
 const skVerAt = (sk) => { const n = sk && Array.isArray(sk.u) ? sk.u.length : 0; return n ? clamp(Math.round(num(sk.at) == null ? n : num(sk.at)), 0, n) : 0; };
 // every version, oldest first
 function skVersList(sk) {
-  const me = {}; SK_VER_F.forEach((q) => { if (sk[q] !== undefined) me[q] = sk[q]; });
+  const me = Object.assign({}, sk); VER_KEYS.forEach((q) => { delete me[q]; });
   const l = Array.isArray(sk.u) ? sk.u.slice() : []; l.splice(skVerAt(sk), 0, me); return l;
 }
 // these versions, with number i in effect
 function skVersPut(sk, list, i) {
-  i = clamp(i, 0, list.length - 1); SK_VER_F.forEach((q) => { delete sk[q]; }); Object.assign(sk, list[i]);
+  i = clamp(i, 0, list.length - 1); Object.keys(sk).forEach((q) => { if (!VER_KEYS.includes(q)) delete sk[q]; }); Object.assign(sk, list[i]);
   if (list.length > 1) { sk.u = list.filter((x, j) => j !== i); sk.at = i; } else { delete sk.u; delete sk.at; delete sk.on; }
 }
-// out of the Workshop: every skill at the version their page shows
+// out of the Workshop: every skill and Noble Phantasm at the version their page shows
 function kitSettle(k) {
-  [k.sk].concat((k.sets || []).map((x) => x.sk)).forEach((l) => (l || []).forEach((sk) => { if (sk.on != null && sk.u) skVersPut(sk, skVersList(sk), sk.on); delete sk.on; }));
+  [].concat(k.sk || [], ...(k.sets || []).map((x) => x.sk || []), k.np || [], (k.nps || []).map((x) => x.np)).forEach((x) => { if (x.on != null && x.u) skVersPut(x, skVersList(x), x.on); delete x.on; });
   return k;
 }
 // 0.79.0: a kit can have other skills at some ascension stages or costumes, like U-Olga Marie (k.sets: [{name, slots, sk}];

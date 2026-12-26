@@ -134,8 +134,18 @@ renderDossier = function (force) {
       });
     }
   }
+  showYourLevels(d);
   return r;
 };
+// (0.85.0) where a skill table is wider than its column, it opens at your level
+function showYourLevels(d) {
+  if (!d) return;
+  d.querySelectorAll(".sk-tbl .lv-scroll").forEach((b) => {
+    const you = b.scrollWidth > b.clientWidth + 1 && b.querySelector("th.you"); if (!you) return;
+    const lab = b.querySelector("th.lab").offsetWidth;
+    b.scrollLeft = Math.max(0, you.offsetLeft + you.offsetWidth / 2 - lab - (b.clientWidth - lab) / 2);
+  });
+}
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest('[data-action="skup"], [data-action="pc-skup"]'); if (!b) return;
   const i = Number(b.dataset.i), v = Number(b.dataset.v);

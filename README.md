@@ -262,6 +262,14 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.85.0-beta: skills as the F/GO wiki lays them out (26 Dec 2026)
+- **Noyr (26 Dec 2026)**: "overhaul the skill system": the skill icon added by itself, icons in the table and not beside the text, following the F/GO wiki's design, for every servant.
+- One card for all of them, `skillCardHTML` (`07-core-rendering-forms-events.js`): the servant page and the Workshop's preview through `skillHTML`, Past Chaldea through `pcSkillHTML`. `skillLevelTable` is always open; a value that doesn't change is one wide cell, and `rowLabel` only changes what's shown ("STR Up vs. Dragon" is "vs. Dragon Damage +"), never what's stored. Styles: `59-skill-tables.css`.
+- `tools/gen_atlas.py` puts the game's icon at the end of each value (`sk[].v`: `[name, Lv 1, Lv 10, unit, icon]`, `row_icon`), and keeps up to 12 values a skill (it was 6, now that the table is the only place that shows them).
+- A roster servant's values have no icon stored: `skillRowIcons` (`11-skill-icons.js`) takes a pick on the line the value is about, else NA's icon for a value of that name, else the guess. `servantSkillIcon` is the skill's own icon: the Workshop's for a servant you made, else the game's for the version on their page.
+- `skillLinesHTML` writes the lines without icons, except battlefields (`FIELD_IC`), pictures of your own for a `[name]` (`ownNameIcons`), and a pick on a line no value is about. **Change icons** (`S.icEd`) brings the lines' icon buttons back to pick with. Passives, Noble Phantasms and Craft Essences still have icons on their lines.
+- `tests/test_82_skill_tables.py`; `window.__fgiSkillIcon.naRows()` compares every NA skill with the game's icons.
+
 ## 0.84.0-beta: upgraded Noble Phantasms in the Workshop (26 Dec 2026)
 - **Noyr (26 Dec 2026)**: said yes to NP upgrades after the skills' ones.
 - `k.np` and `k.nps[n].np` keep their other versions as skills do (`u`, `at`, `on`; same helpers). The version editor (`wsVersHTML`, `wsVerOf`) serves both; an upgrade starts with the upgraded damage when the old one had the standard numbers.

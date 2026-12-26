@@ -279,14 +279,110 @@ function lineIcon(s, line) {
   const g = iconAuto ? guessIcon(line) : "";
   return {k: g, how: g ? "auto" : "empty"};
 }
+const lineIconLab = (ic) => ic.k ? "Icon: " + ICON_LABEL(ic.k) + (ic.how === "auto" ? " (guessed)" : "") + ". Press to change" : "Add an icon to this line";
+// the button that changes a line's icon (or, in the skill table, a value's that no line is about)
+const lineIconBtn = (s, line, ic) => `<button type="button" class="ln-ic ${ic.how}" data-action="ln-icon" data-sid="${esc(s.id)}" data-k="${esc(lnKey(line))}" data-t="${esc(line)}" title="${esc(lineIconLab(ic))}" aria-label="${esc(lineIconLab(ic))}">${ic.k ? icHTML(ic.k) : `<i class="ic-add" aria-hidden="true"></i>`}</button>`;
 function iconLinesHTML(s, text, view) {
   const can = !view && !S.readOnly && s && S.servants.some((x) => x.id === s.id);
   return effectLines(text).map((l) => {
-    const ic = lineIcon(s, l), k = lnKey(l);
+    const ic = lineIcon(s, l);
     if (!can) return ic.k ? `<span class="ln ln-i">${icHTML(ic.k)}<span class="ln-t">${esc(l)}</span></span>` : `<span class="ln">${esc(l)}</span>`;
-    const lab = ic.k ? "Icon: " + ICON_LABEL(ic.k) + (ic.how === "auto" ? " (guessed)" : "") + ". Press to change" : "Add an icon to this line";
-    return `<span class="ln ln-i"><button type="button" class="ln-ic ${ic.how}" data-action="ln-icon" data-sid="${esc(s.id)}" data-k="${esc(k)}" title="${esc(lab)}" aria-label="${esc(lab)}">${ic.k ? icHTML(ic.k) : `<i class="ic-add" aria-hidden="true"></i>`}</button><span class="ln-t">${esc(l)}</span></span>`;
+    return `<span class="ln ln-i">${lineIconBtn(s, l, ic)}<span class="ln-t">${esc(l)}</span></span>`;
   }).join("");
+}
+
+/* ---------- (0.85.0) the skill table: icons at the values instead of the lines ---------- */
+// the icon the game's data has for a value of that name (ATLAS_S's sk[].v: [name, Lv 1, Lv 10, unit, icon]): the
+// servant's own skills first, then the one most of NA's skills have
+let ROW_IC = null;
+function rowIconNA(label, a) {
+  const key = String(label || "").trim().toLowerCase(); if (!key) return "";
+  if (a) for (const k of a.sk || []) for (const q of (k.u || []).concat([k])) for (const v of q.v) if (v[4] && v[0].toLowerCase() === key && iconKnown(v[4])) return v[4];
+  if (!ROW_IC) {
+    const by = new Map();
+    ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => (k.u || []).concat([k]).forEach((q) => q.v.forEach((v) => {
+      if (!v[4] || !iconKnown(v[4])) return; const n = v[0].toLowerCase(), m = by.get(n) || new Map(); m.set(v[4], (m.get(v[4]) || 0) + 1); by.set(n, m);
+    }))));
+    ROW_IC = new Map(Array.from(by, (e) => [e[0], Array.from(e[1]).sort((x, y) => y[1] - x[1])[0][0]]));
+  }
+  return ROW_IC.get(key) || "";
+}
+// a value's name in the page's words: the wiki's "Buster +" is Buster Up, "Defense \u2212" Defense Down
+const rowWords = (label) => String(label || "").trim().replace(/\s*\+$/, " Up").replace(/\s*[-\u2212\u2013]$/, " Down").replace(/\s*[-\u2212\u2013](?= \()/, " Down").replace(/\s*\+(?= \()/, " Up");
+// the best guess from a value's name: short ones say less than a line does ("NP +", "Stars +", "vs. Dragon Damage +")
+function rowGuess(label) {
+  const t = rowWords(label), c = t.toLowerCase().replace(/^(?:party|own|self|ally|team|enemy)(?:'s)? /, ""), down = / down$/.test(c);
+  if (/^np(?: gauge)?(?: up| down)?$/.test(c)) return down ? "NpChargeDrain" : "NpCharge";
+  if (/^charge down$/.test(c)) return "NpChargeDrain";
+  if (/^(?:c\. ?|crit\w* )?stars?(?: up| down)?$/.test(c)) return down ? "Losestars" : "GainStars";
+  if (/^hp(?: up| down)?$/.test(c)) return down ? "HpDrainEffect" : "Hpregen";
+  if (/^(?:damage |dmg |str |strength )?(?:up )?(?:vs\b|against\b)/.test(c)) return "Specialpowerup";
+  if (/^c\. ?(?:dmg|damage)/.test(c)) return down ? "Critdmgdown" : "Critdmgup";
+  return guessIcon(t);
+}
+// Which line each value is about, and so its icon: [{k, how, line}] in the values' order. A line you picked an icon for
+// gives it to its value; "No icon" there takes it off.
+function skillRowIcons(s, info) {
+  const lines = effectLines(info && info.effect), used = new Set(), a = s ? atlasOf(s) : null;
+  // (an effect line can name a few: "Increase ATK & DEF". Its first value takes the pick, the others keep their own)
+  const names = lines.map((l) => iconAll(l));
+  return scalesOf(info).map((r) => {
+    const label = r.label || "", g = rowGuess(label);
+    let at = g ? names.findIndex((x, i) => !used.has(i) && x[0] === g) : -1;
+    if (at < 0 && g) at = names.findIndex((x, i) => !used.has(i) && x.includes(g));
+    if (at >= 0) used.add(at);
+    const line = at >= 0 ? lines[at] : "", own = lineIcon(s, line || label || "Value");
+    if (own.how === "mine" || own.how === "none") return {k: own.k, how: own.how, line: line};
+    const k = iconAuto ? rowIconNA(label, a) || rowIconNA(rowWords(label), a) || g || (line ? own.k : "") : "";
+    return {k: k, how: k ? "auto" : "empty", line: line};
+  });
+}
+// every effect a line names, the first one first
+const iconAllCache = new Map();
+function iconAll(line) {
+  if (!iconAllCache.has(line)) { if (iconAllCache.size > 2000) iconAllCache.clear(); iconAllCache.set(line, iconMatches(line)); }
+  return iconAllCache.get(line);
+}
+// A battlefield keeps its icon in the sentence, as on the wiki: in the game's words ("[Forest]") and in the wiki's
+// ("Forest, City, or Darkness Battlefield").
+const FIELD_IC = {sunlight: ["B:352", "Sunlightfield"], burning: ["B:353"], "near water": ["B:354", "Watersidefield"], waterside: ["B:354", "Watersidefield"], forest: ["B:355", "Forestfield"], city: ["B:407"], darkness: ["B:412"], "millennium castle": ["B:700"]};
+const FIELD_ANY = Object.keys(FIELD_IC).join("|"), FIELD_RE = new RegExp("\\[(?:" + FIELD_ANY + ")(?: (?:battle)?field)?\\]|\\b(?:" + FIELD_ANY + ")\\b(?=(?:(?:,? (?:or|and) |, )(?:" + FIELD_ANY + "))* (?:battle)?fields?\\b)", "gi");
+// So does a status or battlefield of your own: a picture picked for a line that gives "[Zonnebloem]" goes with that name in
+// all of this servant's lines.
+function ownNameIcons(s) {
+  const map = s && s.lineIcons && typeof s.lineIcons === "object" ? s.lineIcons : {}, out = new Map();
+  Object.keys(map).forEach((k) => { if (!isMyIcon(map[k])) return; const m = k.match(/\[[^\]]+\]/g); if (m && new Set(m).size === 1) out.set(m[0], map[k]); });
+  return out;
+}
+// a skill's lines as plain text. rows: its values' icons (skillRowIcons); a pick of yours on a line without a value has no
+// row to go to, so it stays with the line's first [name], or in front of the line
+function skillLinesHTML(s, text, rows) {
+  const names = ownNameIcons(s), taken = new Set((rows || []).map((r) => r.line).filter(Boolean));
+  return effectLines(text).map((l) => {
+    const spots = new Map(); let m;
+    FIELD_RE.lastIndex = 0;
+    while ((m = FIELD_RE.exec(l))) { const k = FIELD_IC[m[0].toLowerCase().replace(/^\[|\]$/g, "").replace(/ (?:battle)?field$/, "")].find(iconKnown); if (k) spots.set(m.index, k); }
+    if (names.size) { const re = /\[[^\]]+\]/g; while ((m = re.exec(l))) { const k = names.get(m[0].toLowerCase()); if (k) spots.set(m.index, k); } }
+    const own = taken.has(l) ? {} : lineIcon(s, l);
+    if (own.how === "mine") { const b = Math.max(0, l.indexOf("[")); if (!Array.from(spots.values()).includes(own.k)) spots.set(b, own.k); }
+    let out = "", at = 0;
+    Array.from(spots.keys()).sort((x, y) => x - y).forEach((i) => { out += esc(l.slice(at, i)) + icHTML(spots.get(i), "in-ic"); at = i; });
+    return `<span class="ln">${out}${esc(l.slice(at))}</span>`;
+  }).join("");
+}
+// the icon beside a skill's name: a servant you made has the Workshop's; one in NA's data has the game's for the version on
+// their page; a skill that isn't in there (another set, a name of your own) gets one from what it does
+function servantSkillIcon(s, i, info, set) {
+  if (s.custom) return customSkillIcon(s, i, info, set);
+  if (!info || !(info.name || info.effect || scalesOf(info).length)) return "";
+  const a = atlasOf(s);
+  if (a) {
+    const all = (k) => k ? (k.u || []).concat([k]) : [], vs = all(a.sk[i]), v = versionIdx(vs, info);
+    if (v >= 0 && iconKnown(vs[v].ic)) return vs[v].ic;
+    for (const k of a.sk) { const q = all(k), j = versionIdx(q, Object.assign({}, info, {upv: null})); if (j >= 0 && iconKnown(q[j].ic)) return q[j].ic; }
+    if (!set && vs.length) { const g = vs[guessIdx(vs, info)]; if (g && iconKnown(g.ic)) return g.ic; }
+  }
+  return customSkillIcon(s, i, info, set);
 }
 
 /* ---------- (0.80.0) icons of your own ---------- */
@@ -402,7 +498,7 @@ function placePick(anchor) {
 }
 function openPick(btn) {
   const s = S.servants.find((x) => x.id === btn.dataset.sid); if (!s) return;
-  const lnEl = btn.closest(".ln"), text = lnEl ? lnEl.querySelector(".ln-t").textContent : "";
+  const text = btn.dataset.t || "";
   const mine = s.lineIcons && s.lineIcons[btn.dataset.k];
   showPick({sid: s.id, k: btn.dataset.k, btn, text}, {title: "Icon for this line", cur: lineIcon(s, text), mine: mine, auto: iconAuto ? guessIcon(text) : "", sug: iconMatches(text), none: true});
 }
@@ -437,8 +533,7 @@ function closePick(back) {
 }
 function refreshLineIcons(s, k) {
   document.querySelectorAll(`.ln-ic[data-sid="${CSS.escape(s.id)}"][data-k="${CSS.escape(k)}"]`).forEach((b) => {
-    const text = b.parentNode.querySelector(".ln-t").textContent, ic = lineIcon(s, text);
-    const lab = ic.k ? "Icon: " + ICON_LABEL(ic.k) + (ic.how === "auto" ? " (guessed)" : "") + ". Press to change" : "Add an icon to this line";
+    const ic = lineIcon(s, b.dataset.t || ""), lab = lineIconLab(ic);
     b.className = "ln-ic " + ic.how; b.title = lab; b.setAttribute("aria-label", lab);
     b.innerHTML = ic.k ? icHTML(ic.k) : `<i class="ic-add" aria-hidden="true"></i>`;
   });
@@ -451,8 +546,10 @@ function setLineIcon(choice) {
   if (choice === "auto") delete map[icFor.k]; else map[icFor.k] = choice;
   if (Object.keys(map).length) s.lineIcons = map; else delete s.lineIcons;
   scheduleWrite("servants", s);
-  refreshLineIcons(s, icFor.k);
+  const key = icFor.k; refreshLineIcons(s, key);
   closePick(true);
+  // (0.85.0) the skill tables show it at its value
+  if (S.icEd === s.id && shownId() === s.id) { renderDossier(true); const b = document.querySelector(`#dossier .sk-sec .ln-ic[data-k="${CSS.escape(key)}"]`); if (b) b.focus({preventScroll: true}); }
 }
 icPick.addEventListener("click", (e) => {
   if (e.target.closest("[data-ic-close]")) { closePick(true); return; }

@@ -1,0 +1,76 @@
+import os
+# 0.85.0-beta: skills laid out as the F/GO wiki has them: icon and name, plain lines, then a table with the icons at its values
+import sys
+from playwright.sync_api import sync_playwright
+sp = sys.argv[1]; URL = os.environ.get("FGI_URL") or "file://" + sp
+errs, fails = [], []
+def check(label, ok):
+    print(("PASS " if ok else "FAIL ") + label)
+    if not ok: fails.append(label)
+INIT = "localStorage.setItem('spirit-origin-list:v1:intro','1');localStorage.setItem('spirit-origin-list:v1:news','9.9.9');"
+OWN = "U:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+def page(b, w, h):
+    pg = b.new_context(viewport={"width": w, "height": h}).new_page(); pg.add_init_script(INIT)
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("https://fonts.**", lambda r: r.abort()); pg.route("https://api.atlasacademy.io/**", lambda r: r.fulfill(status=404, body="{}"))
+    pg.route("https://static.atlasacademy.io/**", lambda r: r.fulfill(path=f"{sp}/{'ph_art.png' if 'CharaGraph' in r.request.url else 'ph_face.png'}", content_type="image/png"))
+    pg.goto(f"{URL}/_seeded.html#servants"); pg.wait_for_timeout(1500)
+    return pg
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = page(b, 1440, 900)
+    lines = lambda s, t, info=None: pg.evaluate("([s, t, i]) => window.__fgiSkillIcon.lines(s, t, i)", [s, t, info])
+    rows = lambda s, info: [r["k"] for r in pg.evaluate("([s, i]) => window.__fgiSkillIcon.rows(s, i)", [s, info])]
+
+    # ---------- every NA skill ----------
+    r = pg.evaluate("window.__fgiSkillIcon.naRows()")
+    check(f"every NA skill gets the game's icons, for itself and each value ({r['n']} skills, {r['bad'][:5]})", r["n"] > 1000 and not r["bad"])
+
+    # ---------- a servant's page ----------
+    sk = pg.locator("#dossier .skill")
+    check("three tables, open, each with its skill icon", sk.count() == 3 and pg.locator("#dossier .skill .lv-table").count() == 3 and pg.locator("#dossier .skill .sk-icell .sk-ic").count() == 3)
+    check("no icons beside the text", pg.locator("#dossier .skill .effect .ic").count() == 0)
+    you = pg.evaluate("Array.from(document.querySelectorAll('#dossier .skill')).map((a) => { const l = a.querySelector('.lvl').textContent.replace(/\\D/g, ''), y = a.querySelector('th.you'); return l && y ? l === y.textContent : !l && !y; })")
+    check(f"your level's column is marked ({you})", all(you))
+    check("each table lines up with the icon above it", pg.evaluate("Array.from(document.querySelectorAll('#dossier .skill')).every((a) => Math.abs(a.querySelector('.sk-icell').getBoundingClientRect().right - a.querySelector('th.lab').getBoundingClientRect().right) < 2)"))
+    pg.locator("#dossier .sk-sec").screenshot(path=f"{sp}/v085-page.png")
+
+    # ---------- which icon goes where ----------
+    info = {"name": "Test", "effect": "Increase own ATK for 3 turns.\nApply [Zonnebloem] status to party.\nIncrease NP Gauge.", "scales": [{"label": "NP +", "v1": 20, "v10": 30, "unit": "%"}, {"label": "ATK +", "v1": 10, "v10": 20, "unit": "%"}]}
+    k = lambda t: t.lower().rstrip(".")
+    a, z, n = info["effect"].split("\n")
+    check(f"values find their own icons ({rows({'id': 't'}, info)})", rows({"id": "t"}, info)[0] == "NpCharge" and rows({"id": "t"}, info)[1])
+    short = {"NP +": "NpCharge", "Stars +": "GainStars", "HP +": "Hpregen", "Buster +": "B:314", "Attack \u2212": "Attackdown", "vs. Dragon Damage +": "Specialpowerup", "NP Damage +": "Nppowerup"}
+    got = {l: rows({"id": "t"}, {"scales": [{"label": l, "v1": 1, "v10": 2}]})[0] for l in short}
+    check(f"the wiki's short names too ({[(l, x) for l, x in got.items() if x != short[l]]})", got == short)
+    s = {"id": "t", "lineIcons": {k(a): "Curse", k(z): OWN}}
+    check("a line's pick goes to its value, not beside the text", rows(s, info)[1] == "Curse" and "in-ic" not in lines(s, a, info))
+    check("no icon there takes it off the value", rows({"id": "t", "lineIcons": {k(a): "none"}}, info)[1] == "")
+    h = lines(s, z + "\nIf party has [Zonnebloem], charge NP.", info)
+    check("a status with a picture of your own keeps it by its name, in every line", h.count(OWN[2:]) == 2 and h.count('">[Zonnebloem]') + h.count('async>[Zonnebloem]') + h.count('decoding="async">[Zonnebloem]') >= 2)
+    h = lines(None, "Increases own attack on Forest, City, or Darkness Battlefield for 3 turns.\nCity girl increases ATK\nIncrease ATK when on a [Sunlight] field")
+    check("battlefields have theirs in the sentence, other words don't", [x in h for x in ("bufficon_355", "bufficon_407", "bufficon_412", "bufficon_352")] == [True] * 4 and h.count("<img") == 4)
+    check("text is still escaped", "<b>" not in lines(None, "On [Forest] <b>field</b>"))
+    lab = lambda t: pg.evaluate("(t) => window.__fgiSkillIcon.label(t)", t)
+    got = [lab(x) for x in ("Buster Up", "STR Up vs. Dragon", "Critical Up", "DEF Down", "Buster +", "ATK Up (60% chance)", "Damage Cut")]
+    check(f"values are named as on the wiki ({got})", got == ["Buster +", "vs. Dragon Damage +", "Critical Damage +", "DEF \u2212", "Buster +", "ATK + (60% chance)", "Damage Cut"])
+
+    # ---------- changing one ----------
+    pg.evaluate("document.querySelector('#list [data-id=\"oberon\"]').click()"); pg.wait_for_timeout(900)
+    pg.click('[data-action="sk-icons"]'); pg.wait_for_timeout(300)
+    check("Change icons brings the buttons back", pg.locator("#dossier .skill .effect .ln-ic").count() == pg.locator("#dossier .skill .effect .ln").count() > 0)
+    was = pg.locator("#dossier .skill .lv-table").all_inner_texts()
+    pg.locator("#dossier .skill .effect .ln-ic").first.click(); pg.wait_for_timeout(300); pg.click('.ic-grid button[data-ic="Pig"]'); pg.wait_for_timeout(500)
+    check("a pick shows", pg.locator("#dossier .skill .effect .ln-ic.mine").count() == 1)
+    pg.click('[data-action="sk-icons"]'); pg.wait_for_timeout(300)
+    check("done: plain text again, the numbers as they were", pg.locator("#dossier .skill .ln-ic").count() == 0 and pg.locator("#dossier .skill .lv-table").all_inner_texts() == was)
+
+    # ---------- a phone ----------
+    m = page(b, 390, 844); m.evaluate("document.querySelector('#list [data-id=\"oberon\"]').click()"); m.wait_for_timeout(1200)
+    check("a phone's page doesn't scroll sideways, the table does", m.evaluate("document.documentElement.scrollWidth") <= 390 and m.evaluate("(() => { const s = document.querySelector('#dossier .skill .lv-scroll'); return s.scrollWidth > s.clientWidth; })()"))
+    vis = m.evaluate("Array.from(document.querySelectorAll('#dossier .skill .lv-scroll')).every((s) => { const y = s.querySelector('th.you'); if (!y) return true; const r = y.getBoundingClientRect(), b = s.getBoundingClientRect(), l = s.querySelector('th.lab').getBoundingClientRect(); return r.left >= l.right - 1 && r.right <= b.right + 1; })")
+    check("and it opens at your level, with the names in view", vis)
+    m.locator("#dossier .sk-sec").screenshot(path=f"{sp}/v085-phone.png")
+    b.close()
+print("errors:", errs)
+print("FAILED:" if fails else "ALL PASS", fails or "")
+sys.exit(1 if fails or errs else 0)

@@ -22,7 +22,7 @@ const S = {
   servants: [], parties: [], guests: [], loaded: {servants: false, parties: false, guests: false},
   db: null, dbState: "connecting", readOnly: false, downloads: null,
   assets: null, viewStage: {}, uploading: null, urlCache: {}, artConfirm: null,
-  tab: "servants", selected: null, editing: null, confirmDel: false, npEdit: null, npVer: {}, npConfirm: null, psEdit: null, skOpen: {}, npGrp: {}, skSet: {}, skMgr: {}, skConfirm: null,
+  tab: "servants", selected: null, editing: null, confirmDel: false, npEdit: null, npVer: {}, npConfirm: null, psEdit: null, icEd: null, npGrp: {}, skSet: {}, skMgr: {}, skConfirm: null,
   partyEdit: null, guestEdit: null, importData: null, q: "", cls: "", card: "", sort: "order", newWish: false, justSummoned: null, affEdit: false, affConfirm: false, formArt: null, formArtNew: [], formArtSlot: null, formArtBusy: null, trait: "", dnaMode: "stall", dnaWish: true
 };
 
@@ -1526,7 +1526,7 @@ function skillsSectionHTML(s) {
   const tabs = sets.length ? `<div class="sk-tabs" role="tablist" aria-label="Skill sets">${ks.map((j) => `<button type="button" role="tab" aria-selected="${j === k}" data-action="sk-set" data-k="${j}">${esc(skSetName(s, j))}</button>`).join("")}</div>` : "";
   const sl = k ? (sets[k - 1].slots || []) : [];
   const note = sets.length ? (k ? (sl.length ? "Skills for " + slotNames(s, sl) : "Skills for this NP form or state") : "Default skills") : "";
-  return `<section class="d-sec"><h3>Skills <small>values at your current skill levels</small></h3>${tabs}${note ? `<p class="sk-note">${esc(note)}</p>` : ""}
+  return `<section class="d-sec sk-sec"><div class="sec-head"><h3>Skills <small>your levels are marked</small></h3>${S.readOnly ? "" : `<button type="button" class="btn sm${S.icEd === s.id ? " primary" : ""}" data-action="sk-icons" aria-pressed="${S.icEd === s.id}">${S.icEd === s.id ? "Done with icons" : "Change icons"}</button>`}</div>${S.icEd === s.id && !S.readOnly ? `<p class="sk-note">Press an icon to change it. The table shows it at the value that line is about.</p>` : ""}${tabs}${note ? `<p class="sk-note">${esc(note)}</p>` : ""}
       <div class="skills">${[0, 1, 2].map((i) => skillHTML(s, i, infos, k)).join("")}</div>
     </section>`;
 }

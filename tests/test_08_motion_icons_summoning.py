@@ -19,6 +19,9 @@ def page(ctx):
     pg = ctx.new_page(); pg.add_init_script("if (!localStorage.getItem('spirit-origin-list:v1:summon')) localStorage.setItem('spirit-origin-list:v1:summon', JSON.stringify({anim: false}))"); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("https://fonts.googleapis.com/**", lambda r: r.abort()); pg.route("https://fonts.gstatic.com/**", lambda r: r.abort())
     return pg
+def icons_on(pg):
+    # (0.85.0) the lines have their icon buttons while "Change icons" is on
+    pg.click('#dossier [data-action="sk-icons"][aria-pressed="false"]'); pg.wait_for_timeout(300)
 def srv(pg, sid):
     d = pg.evaluate(LS); v = d["servants"]
     return v.get(sid) if isinstance(v, dict) else next((x for x in v if x.get("id") == sid), None)
@@ -48,7 +51,9 @@ with sync_playwright() as p:
 
     # ---- icons on effect lines
     pg.click('#list .row[data-id="oberon"]'); pg.wait_for_timeout(1000)
-    slots = pg.locator("#dossier .skill .ln-ic")
+    check("a skill's lines are plain text, its icons are in the table", pg.locator("#dossier .skill .ln-ic").count() == 0 and pg.locator("#dossier .skill .lv-table .lab .ic").count() >= 3)
+    icons_on(pg)
+    slots = pg.locator("#dossier .skill .effect .ln-ic")
     check(f"every skill line has an icon slot ({slots.count()})", slots.count() >= 3 and slots.count() == pg.locator("#dossier .skill .effect .ln").count())
     check("lines get a guessed icon", pg.locator("#dossier .skill .ln-ic.auto .ic").count() >= 1)
     check("NP effect line has an icon slot", pg.locator("#dossier .npt .ln-ic").count() >= 1)
@@ -74,8 +79,8 @@ with sync_playwright() as p:
     check("Automatic goes back to the guess", "lineIcons" not in srv(pg, "oberon") and "auto" in pg.locator(f'#dossier .ln-ic[data-k="{k}"]').first.get_attribute("class"))
     pg.reload(); pg.wait_for_timeout(1400)
     pg.click('#list .row[data-id="oberon"]'); pg.wait_for_timeout(900)
-    pg.locator("#dossier .skill .ln-ic").nth(1).click(); pg.wait_for_timeout(200); pg.click('.ic-grid button[data-ic="NpCharge"]'); pg.wait_for_timeout(700)
-    pg.reload(); pg.wait_for_timeout(1400); pg.click('#list .row[data-id="oberon"]'); pg.wait_for_timeout(900)
+    icons_on(pg); pg.locator("#dossier .skill .ln-ic").nth(1).click(); pg.wait_for_timeout(200); pg.click('.ic-grid button[data-ic="NpCharge"]'); pg.wait_for_timeout(700)
+    pg.reload(); pg.wait_for_timeout(1400); pg.click('#list .row[data-id="oberon"]'); pg.wait_for_timeout(900); icons_on(pg)
     check("picked icons survive a reload", pg.locator("#dossier .skill .ln-ic.mine").count() == 1)
     pg.locator("#dossier .skill").first.scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     pg.locator("#dossier .skills").first.screenshot(path=f"{sp}/v11-icons-skills.png")
@@ -174,7 +179,7 @@ with sync_playwright() as p:
         go_tab(pg, "home"); pg.wait_for_timeout(1000); sw.append(pg.evaluate("document.documentElement.scrollWidth"))
         pg.locator(".hm-b-vs").scroll_into_view_if_needed(); pg.screenshot(path=f"{sp}/v11-phone{wdt}-home.png")
         go_tab(pg, "servants"); pg.wait_for_timeout(700); pg.click('#list .row[data-id="oberon"]'); pg.wait_for_timeout(900)
-        pg.locator("#dossier .skill .ln-ic").first.scroll_into_view_if_needed(); pg.locator("#dossier .skill .ln-ic").first.click(); pg.wait_for_timeout(300)
+        icons_on(pg); pg.locator("#dossier .skill .ln-ic").first.scroll_into_view_if_needed(); pg.locator("#dossier .skill .ln-ic").first.click(); pg.wait_for_timeout(300)
         r = pg.evaluate("(() => { const b = document.getElementById('ic-pick').getBoundingClientRect(); return [b.left, b.right, b.bottom, innerWidth, innerHeight]; })()")
         check(f"{wdt}px: picker is a bottom sheet ({[round(x) for x in r]})", abs(r[0]) < 1 and abs(r[1] - r[3]) < 1 and abs(r[2] - r[4]) < 1)
         pg.screenshot(path=f"{sp}/v11-phone{wdt}-picker.png"); pg.keyboard.press("Escape")

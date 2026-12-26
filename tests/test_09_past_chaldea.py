@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pg.click('.pc-card[data-no="215"]') if pg.locator('.pc-card[data-no="215"]').count() else None
     pg.click('.pc-card[data-no="3"]'); pg.wait_for_timeout(700)
     check("servant page opens", pg.locator("#pc-dlg").is_visible() and pg.locator("#pcd-title").inner_text() == "Altria Pendragon (Alter)")
-    check("three skills with icons and values", pg.locator(".pcd-skills .skill").count() == 3 and pg.locator(".pcd-skills .ln-i .ic").count() >= 3 and "→" in pg.locator(".pcd-skills .skill-nums").first.inner_text())
+    check("three skills with icons and values", pg.locator(".pcd-skills .skill").count() == 3 and pg.locator(".pcd-skills .lv-table .lab .ic").count() >= 3 and pg.locator(".pcd-skills .effect .ln-i").count() == 0 and "Cooldown" in pg.locator(".pcd-skills .lv-table").first.inner_text())
     check("the game's skill icon sits by each skill's name", pg.locator(".pcd-skills .skill header img.sk-ic").count() == 3)
     check("passive and NP table", pg.locator(".pcd-panel .ps-row").count() >= 1 and pg.locator(".pcd-panel .npt").count() == 1 and "450%" in pg.locator(".pcd-panel .npt").inner_text())
     check("stats at Lv 1 / cap / 100 / 120", pg.locator(".pcd-stats tbody tr").count() == 2 and "Lv 120" in pg.locator(".pcd-stats thead").inner_text())

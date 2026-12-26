@@ -1081,7 +1081,7 @@ function wsTemp() {
 }
 function wsSkPvHTML() {
   const t = wsTemp();
-  return skillHTML(t, W.sk, W.fm ? t.skillSets[W.fm - 1].info : t.skillInfo, W.fm).replace(/<button type="button" class="lv-toggle"[\s\S]*?<\/button>/, "");
+  return skillHTML(t, W.sk, W.fm ? t.skillSets[W.fm - 1].info : t.skillInfo, W.fm);
 }
 // a passive's icon: the one it has, else from its first effect
 const wsPsIcon = (p) => iconKnown(p.ic) ? p.ic : psAutoIcon(p);

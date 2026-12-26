@@ -262,6 +262,12 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.83.0-beta: upgraded skills in the Workshop (26 Dec 2026)
+- **Noyr (26 Dec 2026)**: asked for upgraded skills in the Workshop.
+- A kit's skill (`k.sk[i]`, `k.sets[n].sk[i]`) is the version in effect, so nothing that reads a kit knows about upgrades. The other versions are in `sk.u`, oldest first, and `sk.at` is the skill's own place among them (`skVersList`, `skVersPut`, `44-custom-servants.js`; at most `SK_MAX_VERS`). NP upgrades aren't part of this.
+- In the Workshop the version being edited is swapped into place, and `sk.on` remembers the one their page will show. `kitSettle` puts that one back in effect and drops `on`, on saving, for a share code and for what's typed in Edit details. A new upgrade becomes the one in effect.
+- On their page the NA switch (`upSwitchHTML`) calls `kitSwitchSkill`, which first takes over what was changed by hand (`kitSync`), so an edit stays with its version. `wsFromNa` brings NA's own upgrades. `tests/test_80_workshop_upgrades.py`.
+
 ## 0.82.0-beta: icons for passives (25 Dec 2026)
 - **Noyr (25 Dec 2026)**: wants his own icons on his Van Gogh's passives (Patatbakker, Dijkbouwer). Passives only took the game's `K:` icons, set by the Workshop itself.
 - `kit.ps[i].ic` can be any icon the page knows (`iconKnown`), one of your own included; `wsClean` checks it. `openPsPick` (`11-skill-icons.js`) opens the skill icon picker for one, from the Passives step (`ps-ic`) or from their page (`ps-icon`, `psIconHTML`), which finds the kit's passive by its name. A passive renamed on their page keeps an icon of your own.

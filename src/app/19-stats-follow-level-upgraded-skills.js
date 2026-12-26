@@ -96,6 +96,7 @@ function skFromAtlas(v, cur) {
     label: f.label || null, v1: f.v1 != null ? f.v1 : null, v10: f.v10 != null ? f.v10 : null, unit: f.unit || null});
 }
 function switchSkill(s, i, v) {
+  if (s.custom) { kitSwitchSkill(s, i, v); return; } // (0.83.0) a servant you made: 45-workshop.js
   const a = atlasOf(s), vs = skVersions(a, i); if (!vs || !vs[v] || S.readOnly) return;
   const k = skSetIdx(s), sets = skSets(s), src = k ? ((sets[k - 1] || {}).info || []) : (s.skillInfo || []);
   const arr = [0, 1, 2].map((j) => src[j] || {}), cur = arr[i], ci = guessIdx(vs, cur);
@@ -116,6 +117,13 @@ renderDossier = function (force) {
   const d = document.getElementById("dossier");
   if (d && !S.editing && !S.readOnly && !d.querySelector("#servant-form")) {
     const s = S.servants.find((v) => v.id === shownId()), a = s ? atlasOf(s) : null;
+    if (s && s.custom && s.kit) {
+      const sks = kitForm(s.kit, skSetIdx(s)).sk || [];
+      d.querySelectorAll(".skills > article.skill").forEach((art, i) => {
+        const k = sks[i], h = art.querySelector("header h4"); if (!k || !Array.isArray(k.u) || !k.u.length || !h || art.querySelector(".upsw")) return;
+        h.insertAdjacentHTML("beforeend", upSwitchHTML(k.u.length + 1, skVerAt(k), `data-action="skup" data-i="${i}"`));
+      });
+    }
     if (a && a.sk.some((k) => k.u)) {
       const infos = skInfos(s, skSetIdx(s));
       d.querySelectorAll(".skills > article.skill").forEach((art, i) => {

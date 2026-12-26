@@ -243,8 +243,9 @@ function wsFromNa(no) {
   k.np.fx = toNp(pre, [], "np", "pre").concat(toNp(post, npRows, "np", "post"), toNp((np.oc || []).filter((l) => !/special damage|extra damage|super/i.test(l) || !seR), ocRows, "oc", "post"));
   k.sk = [0, 1, 2].map((i) => {
     const s = (x.sk || [])[i]; if (!s) return wsSkill();
-    const m = PS_RANK_RE.exec(s.n || "");
-    return {name: m ? m[1] : s.n, rank: m ? m[2] : "", cd: num(s.cd) || 7, fx: naToFx(s.e || [], (s.v || []).map((v) => [v[0], v[1], v[2], v[3]]), false)};
+    const ver = (s) => { const m = PS_RANK_RE.exec(s.n || ""); return {name: m ? m[1] : s.n, rank: m ? m[2] : "", cd: num(s.cd) || 7, fx: naToFx(s.e || [], (s.v || []).map((v) => [v[0], v[1], v[2], v[3]]), false)}; };
+    const o = ver(s); if (s.u && s.u.length) { o.u = s.u.slice(1 - SK_MAX_VERS).map(ver); o.at = o.u.length; } // (0.83.0) with its upgrades
+    return o;
   });
   k.ps = (x.ps || []).map((p) => { const m = PS_RANK_RE.exec(p.n || ""); return {name: m ? m[1] : p.n, rank: m ? m[2] : "", e: (p.e || []).slice(), ic: p.ic || ""}; });
   k.auto = {stats: false, growth: false, deck: false, card: false, ps: false, attr: false};
@@ -279,7 +280,13 @@ function wsClean(k0) {
       dmg: Array.isArray(np.dmg) ? [0, 1, 2, 3, 4].map((i) => nn(np.dmg[i], 0, 1e5, 0)) : b.np.dmg,
       se: np.se && typeof np.se === "object" ? {vs: str(np.se.vs, 40), vals: Array.isArray(np.se.vals) ? [0, 1, 2, 3, 4].map((i) => nn(np.se.vals[i], 0, 1e4, SE_STD[i])) : SE_STD.slice()} : null,
       fx: (Array.isArray(np.fx) ? np.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, true)).filter(Boolean)}; };
-  const sk3 = (list) => [0, 1, 2].map((i) => { const s = (Array.isArray(list) ? list : [])[i] || {}; return Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, false)).filter(Boolean)}); });
+  const sk1 = (s) => Object.assign(iconKnown(s.ic) ? {ic: String(s.ic)} : {}, {name: str(s.name, 60), rank: str(s.rank, 8), cd: nn(s.cd, 1, 20, 7), fx: (Array.isArray(s.fx) ? s.fx : []).slice(0, WS_MAX_FX).map((f) => fx(f, false)).filter(Boolean)});
+  // (0.83.0) with its other versions
+  const sk3 = (list) => [0, 1, 2].map((i) => {
+    const s = (Array.isArray(list) ? list : [])[i] || {}, o = sk1(s), u = (Array.isArray(s.u) ? s.u : []).filter((x) => x && typeof x === "object").slice(0, SK_MAX_VERS - 1).map(sk1);
+    if (u.length) { o.u = u; o.at = skVerAt({u: u, at: s.at}); if (num(s.on) != null) o.on = clamp(Math.round(num(s.on)), 0, u.length); }
+    return o;
+  });
   const o = {v: 1, name: str(k.name, 80), cls: cls, r: r, attr: ATTRS.includes(k.attr) ? k.attr : b.attr,
     order: (Array.isArray(k.order) ? k.order : []).filter((v) => ORDERS.includes(v)), moral: (Array.isArray(k.moral) ? k.moral : []).filter((v) => MORALS.includes(v)),
     gender: GENDERS.includes(k.gender) ? k.gender : "Unknown", traits: Array.from(new Set((Array.isArray(k.traits) ? k.traits : []).map((t) => normTrait(str(t, 40))).filter(Boolean))).slice(0, 30),
@@ -470,6 +477,18 @@ function kitSync(o) {
 }
 // the kit as their page shows them now (what the Workshop opens and the calculator uses)
 function kitNow(s) { if (!s || !s.custom || !s.kit) return s && s.kit; const c = Object.assign({}, s); kitSync(c); return c.kit; }
+// (0.83.0) the switch beside a skill's name on their page: another of its versions is in effect from now on
+function kitSwitchSkill(s, i, v) {
+  if (S.readOnly || !s.kit) return;
+  kitSync(s); // what was changed on their page stays with the version it was changed on
+  const fi = skSetIdx(s), k = wsClean(s.kit), sk = kitForm(k, fi).sk[i]; if (!sk || !sk.u || !(v >= 0 && v <= sk.u.length)) return;
+  skVersPut(sk, skVersList(sk), v); s.kit = k;
+  const d = kitDerive(k), now = (fi ? d.skillSets[fi - 1].info : d.skillInfo)[i], put = (l) => [0, 1, 2].map((j) => j === i ? now : (l || [])[j] || {});
+  if (fi) s.skillSets = skSets(s).map((x, j) => j === fi - 1 ? Object.assign({}, x, {info: put(x.info)}) : x); else s.skillInfo = put(s.skillInfo);
+  renderList(); renderDossier(true); renderRanking();
+  scheduleWrite("servants", s);
+  const b = document.querySelector(`#dossier [data-action="skup"][data-i="${i}"]`); if (b) b.focus({preventScroll: true});
+}
 const writeDoc27 = writeDoc;
 writeDoc = function (col, obj) { if (col === "servants") { try { kitSync(obj); } catch (e) {} } return writeDoc27(col, obj); };
 
@@ -482,7 +501,7 @@ async function packBytes(bytes, how) {
   return new Uint8Array(await out.arrayBuffer());
 }
 async function wsCodeOf(k) {
-  const c = wsClone(k); delete c.auto; delete c.feel;
+  const c = kitSettle(wsClone(k)); delete c.auto; delete c.feel;
   const bytes = new TextEncoder().encode(JSON.stringify({fgi: 1, k: c}));
   if (typeof CompressionStream === "function") { try { return "FGI2." + b64e(await packBytes(bytes, "c")); } catch (e) {} }
   return "FGI1." + b64e(bytes);
@@ -570,7 +589,7 @@ function wsNpTyped(D, a, b) {
   return T;
 }
 function wsTyped(s, typed, draftK) {
-  const k0 = wsClean(draftK || kitNow(s) || {});
+  const k0 = kitSettle(wsClean(draftK || kitNow(s) || {})); // (what was typed goes to the version their page shows)
   let o;
   if (!draftK) o = Object.assign({}, typed, {kit: k0});
   else {
@@ -957,6 +976,7 @@ function wsSkillsHTML() {
   return `<h3>Skills</h3>
     ${wsFormsHTML("sk")}
     <div class="ws-sktabs" role="tablist" aria-label="Skills">${tabs}</div>
+    ${wsVersHTML(s)}
     <div class="ws-grid3 ws-skhead">
       <div class="ws-field ws-skicf"><p class="ws-lab">Icon</p><div data-live="skic">${wsSkIcHTML(i)}</div></div>
       <label class="ws-f wide"><span class="ws-lab">Name</span><input type="text" data-wk="${P}.name" value="${esc(s.name)}" maxlength="60" placeholder="e.g. Charisma" autocomplete="off"></label>
@@ -969,6 +989,15 @@ function wsSkillsHTML() {
     ${s.fx.length ? `<details class="ws-presets"><summary>Start this skill from a classic</summary>${wsPresetsHTML(i)}</details>` : wsPresetsHTML(i)}
     <datalist id="ws-vs">${WS_VS.map((v) => `<option value="${esc(v)}"></option>`).join("")}</datalist>
     <div class="ws-field"><p class="ws-lab">On their page it reads <small class="muted">at skill level ${W.copy ? W.copy.skills[i] : 10}</small></p><div class="skills ws-skpv" data-live="skpv">${wsSkPvHTML()}</div></div>`;
+}
+// (0.83.0) the skill's versions: before its upgrade, and after each one
+function wsVersHTML(s) {
+  const n = (s.u || []).length + 1, at = skVerAt(s), on = s.on != null ? s.on : at;
+  if (n < 2) return `<div class="ws-forms none"><button type="button" class="btn sm" data-ws="up-add" data-fk="up-add">+ Upgrade this skill</button><span class="muted">Like a Rank Up quest: a stronger version, with a switch back to the old one on their page.</span></div>`;
+  return `<div class="ws-forms ws-vers"><p class="ws-lab">Upgrades <small class="muted">pick the version to edit</small></p>
+    <div class="ws-row"><div class="ws-seg" role="group" aria-label="Which version to edit">${Array.from({length: n}, (_, j) => `<button type="button" data-ws="up" data-i="${j}" aria-pressed="${j === at}" data-fk="up=${j}"><span>${upLabel(n, j)}</span></button>`).join("")}</div>
+      ${n < SK_MAX_VERS ? `<button type="button" class="btn sm" data-ws="up-add" data-fk="up-add">+ Another upgrade</button>` : ""}<button type="button" class="btn ghost sm" data-ws="up-del">Remove this version</button></div>
+    <p class="ws-note">Their page and the damage calculator use <b>${upLabel(n, on)}</b>${on === at ? "." : `, not the one you're editing. <button type="button" class="linkish" data-ws="up-on">Use this one</button>`} You can switch there at any time.</p></div>`;
 }
 // the sets of skills (or the Noble Phantasms), one per group of stages; with only the usual one, just the way to add another
 function wsFormsHTML(g, short) {
@@ -1236,6 +1265,20 @@ ws.addEventListener("click", async (e) => {
     });
     return;
   }
+  if (a === "up" || a === "up-add" || a === "up-on" || a === "up-del") {
+    const sk = wsSks()[W.sk], l = skVersList(sk), at = skVerAt(sk), on = sk.on != null ? sk.on : at;
+    if (a === "up-on") sk.on = at;
+    else if (a === "up") { skVersPut(sk, l, num(b.dataset.i)); sk.on = on; }
+    else if (a === "up-add") { if (l.length >= SK_MAX_VERS) return; l.push(wsClone(l[l.length - 1])); skVersPut(sk, l, l.length - 1); sk.on = l.length - 1; } // a copy of the newest, to make stronger
+    else {
+      const name = upLabel(l.length, at), was = wsClone(sk); l.splice(at, 1); skVersPut(sk, l, Math.min(at, l.length - 1));
+      if (sk.u) sk.on = on > at ? on - 1 : Math.min(on, l.length - 1);
+      toastAction("Removed the version " + name + ".", "Undo", () => { if (!W.open || W.k !== k) return; Object.keys(sk).forEach((q) => { delete sk[q]; }); Object.assign(sk, was); wsSaveSoon(); wsRender(); });
+    }
+    wsSaveSoon(a === "up"); wsRender();
+    const f = ws.querySelector(`[data-ws="up"][data-i="${skVerAt(sk)}"]`) || ws.querySelector('[data-ws="up-add"]'); if (f) f.focus({preventScroll: true});
+    return;
+  }
   if (a === "sk-ic") {
     if (!icPick.hidden) { closePick(true); return; }
     const i = num(b.dataset.i), sk = wsSks()[i], lines = wsSkLines(i), auto = wsSkAuto(i), sug = [];
@@ -1251,7 +1294,7 @@ ws.addEventListener("click", async (e) => {
     openPsPick(b, p, () => { if (W.k !== k) return; k.auto.ps = false; wsSaveSoon(); wsRender(); const n = ws.querySelector(`[data-ws="ps-ic"][data-i="${k.ps.indexOf(p)}"]`); if (n) n.focus({preventScroll: true}); });
     return;
   }
-  if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; wsSks()[i] = wsFromPreset(p, wsNp().card); wsSaveSoon(); wsRender(); return; }
+  if (a === "sk-preset") { const i = num(b.dataset.i), p = WS_SK_PRESETS[num(b.dataset.j)]; const was = wsSks()[i], o = wsFromPreset(p, wsNp().card); if (was.u) ["u", "at", "on"].forEach((q) => { if (was[q] != null) o[q] = was[q]; }); wsSks()[i] = o; wsSaveSoon(); wsRender(); return; }
   if (a === "fx-add" && (b.dataset.w === "np" ? wsNp() : wsSks()[num(b.dataset.si) || 0]).fx.length >= WS_MAX_FX) { toast("That's " + WS_MAX_FX + " effects, the most it can have."); return; }
   if (a === "fx-add" || a === "fx-change") { W.add = {w: b.dataset.w, si: num(b.dataset.si) || 0, i: a === "fx-change" ? num(b.dataset.i) : null, q: ""}; wsRender(); const q = ws.querySelector("[data-ws-palq]"); if (q) q.focus(); return; }
   if (a === "pal-close") { W.add = null; wsRender(); return; }
@@ -1304,7 +1347,7 @@ function wsNpMerge(B, was, now) {
 
 /* ---------- summoning: one servant saved, with Undo ---------- */
 async function wsSave(thenVs) {
-  const k = wsClean(W.k), nm = k.name.trim();
+  const k = kitSettle(wsClean(W.k)), nm = k.name.trim();
   if (!nm) { W.err = "Give them a name first."; wsGo(1); const n = document.getElementById("ws-name"); if (n) n.focus(); return; }
   k.name = nm;
   const base = W.id ? S.servants.find((x) => x.id === W.id) : null, prev = base ? wsClone(base) : null;

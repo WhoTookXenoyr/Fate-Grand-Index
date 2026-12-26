@@ -261,6 +261,9 @@ html.ws-on #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 .ws-fm-set .ws-note { margin: 0; flex: 1 1 220px; align-self: center; }
 .ws-fm-slots { flex: 1 1 100%; }
 .ws-fm-slots .ws-note { margin-top: 8px; }
+/* (0.83.0) a skill's upgrades */
+.ws-vers .ws-row { flex-wrap: wrap; }
+.ws-vers .ws-note { margin: 10px 0 0; }
 .ws-cform { margin: 10px 0 0; font: 500 11.5px var(--f-data); color: var(--muted); }
 /* (0.78.0) a skill's icon */
 .ws-grid3.ws-skhead { grid-template-columns: 92px minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1.2fr); }

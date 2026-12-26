@@ -72,6 +72,16 @@ with sync_playwright() as p:
     got = left('Apply a state that "removes Buffs & apply [Eternal Slumber] <nullify Resistance, unable to select Sacrifice, unable to Order Change> & apply Target Focus (3 turns) (1 time)" for a single ally <nullify Resistance> [Demerit]\nApply a state that "increase NP Gauge when attacking with Buster Card for yourself" (3 times, 3 turns)', ["Buster Up"])
     check(f"the same in the game's own words, several to a line ({got})", got == [["BuffRemoval", "Eternalsleep", "Enemyfocus"], ["B:333", "NpCharge"]])
 
+    # Noyr's Van Gogh, Natsuha and Tenochtitlan: a value's name can start with what it counts
+    curse = "500% Chance to inflict Curse with 500 damage to yourself for 5 turns [Demerit]"
+    got = left("Increase all allies' ATK (3 turns)\n" + "\n".join([curse] * 3) + "\nChance to remove 1 Guts from all enemies per Curse stack", ["ATK Up", "1 Curse Guts Removal Chance+"])
+    check(f"a value that only mentions Curse doesn't take the Curses' icons ({got})", got == [[], ["Curse"], ["Curse"], ["Curse"], []])
+    short = {"1 Curse Guts Removal Chance+": "BuffRemoval", "1 Attack DEF+": "Defenseup", "1 Attack Max HP+": "Maxhpup", "1 Waterside NP Strength+": "Nppowerup", "Forest or City Attack+": "Powerup", "Curse Buster Crit+": "Critdmgup", "Curse Damage-": "Curse", "Crit Res-": "Critdmgresdown", "Absorption+": "Starrateresup", "NP Regen+": "Npgainturn"}
+    got = {l: rows({"id": "t"}, {"scales": [{"label": l, "v1": 1, "v10": 2}]})[0] for l in short}
+    check(f"and it gets the icon of what it raises ({[(l, x) for l, x in got.items() if x != short[l]]})", got == short)
+    got = left("Charge all allies' NP gauge\nCharge your NP gauge by 10%.\nIncrease Buff Removal Resist (3 turns)", ["NP Charge", "Buff Removal Resist Up"])
+    check(f"a fixed amount of its own isn't in the table ({got})", got == [[], ["NpCharge"], []])
+
     # ---------- Noble Phantasms and passives, by the same rules ----------
     r = pg.evaluate("window.__fgiSkillIcon.naNps()")
     check(f"every NA Noble Phantasm's values get the game's icons ({r['n']}, {r['bad'][:5]}, none: {r['none'][:5]})", r["n"] > 400 and not r["bad"] and not r["none"])

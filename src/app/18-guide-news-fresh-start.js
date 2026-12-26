@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.85.0-beta";
+const APP_VER = "0.85.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.85.1-beta", d: "26 Dec 2026", t: "Missing icons in skill text", i: [
+    "An effect kept losing its icon when a value's name only mentioned it: a Curse, next to a value called <b>1 Curse Guts Removal Chance+</b>. It has its icon in the text again, and a value that counts something (<b>1 Attack DEF+</b>, <b>1 Waterside NP Strength+</b>) shows the icon of what it raises.",
+    "An effect with a fixed amount of its own, like \"by 10%\", keeps its icon in the text too. Some Noble Phantasms get back the ATK icon they were missing, and short value names like <b>Absorption+</b> and <b>NP Regen+</b> have an icon now."
+  ]},
   {v: "0.85.0-beta", d: "26 Dec 2026", t: "Skills and Noble Phantasms laid out like the F/GO wiki", i: [
     "Every skill is one table now, on your servants' pages, in <b>Past Chaldea</b> and in the <b>Servant Workshop</b>: its icon and name on top, what it does as plain text, then each value from level 1 to 10 and the cooldown. The levels are always open, and yours is marked.",
     "Effect icons sit at the values in the table instead of in front of every line, and they're the game's own for every NA skill. An effect without a value, like Evade or a buff that works on attack, keeps its icon in the text, and so do battlefields, cards and statuses a sentence mentions.",

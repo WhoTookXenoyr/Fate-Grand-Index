@@ -27,7 +27,7 @@ const lnKey = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").replace(
 
 /* ---------- a best guess from the words in the line ---------- */
 // Each rule finds where an effect is named; the effect named first in the line wins, and ties go to the more specific rule.
-const IC_DOWN = /\b(?:decreas|reduc|lower|drain|weaken|minus)|\bdown\b|(?:^|\s)[-−]\s?\d/;
+const IC_DOWN = /\b(?:decreas|reduc|(?<!the )lower|drain|weaken|minus)|\bdown\b|(?:^|\s)[-−]\s?\d/;
 const IC_UP = /\b(?:increas|up\b|boost|amplif|raise)/;
 const CARD_IC = {
   buster: {up: "Busterupstatus", down: "Busterdown", dmg: "Busterdamageup", boost: "Busterdmgboostup", resDown: "Busterresistdown", resUp: "DmgResistUp"},
@@ -40,6 +40,12 @@ const ICON_RULES = [
   [/(?:deals? )?(?:extra|additional|bonus|more|increased) (?:damage|dmg) (?:to|against|vs)\b/, "Specialpowerup"],
   [/\bon-?guts\b|guts (?:is |gets )?(?:activat|trigger)\w*/, "B:331"],
   [/blessing of kur/, "B:1008"],
+  // (0.85.0) buffs that do something later, under the game's names and the wiki's
+  [/\bdebuff-?\s?on-?\s?attack/, "Debuffatk"], [/\bbuff-?\s?on-?\s?attack/, "B:333"], [/\bregeneration buff/, "B:343"],
+  [/(?:healing|hp recovery|heal) (?:received|amount|effectiveness)?\s?(?:down|decreas\w*)|(?:decreas|reduc)\w* [^,;.]{0,16}(?:healing|hp recovery)/, "B:527"],
+  [/np (?:damage|dmg) resistance/, "Npdamageresup"],
+  [/(?:burn|poison|curse|stun|sleep)[- ]immun/, "Debuffimmune"], [/number of hits/, "Hitcountup"], [/seals? [^,;.]{0,16}order change|order change seal/, "Orderchangeseal"], [/eternal[- ]sl(?:eep|umber)/, "Eternalsleep"],
+  [/np (?:atk|attack) resist/, "Npdamageresup"],
   [/sacrific/, "Instapowerdown"],
   [/delayed debuff|\bon-?np-?(?:activat\w*|use)\b[^,;.]{0,8}debuff/, "DelayedDebuff"],
   [/\bon-?np-?(?:activat\w*|use)\b[^,;.]{0,8}buff/, "DelayedBuff"],
@@ -58,7 +64,7 @@ const ICON_RULES = [
   [/(?:np|noble phantasm) (?:damage|dmg|strength|power)/, (c) => IC_DOWN.test(c) ? "Nppowerdown" : "Nppowerup"],
   [/(?:charges?[^,;.]{0,24})?\bnp\b[^,;.]{0,24}?(?:(?:each|every|per) turn|\/ ?(?:turn|t)\b)|(?:each|every) turn[^,;.]{0,20}\bnp\b/, "Npgainturn"],
   [/np (?:gain|generation|gen)\b[^,;.]{0,24}(?:when (?:hit|damaged|attacked)|taking damage)|np gain when hit|np you gain when damaged/, "NPGainUpDmg"],
-  [/(?:decreas|reduc)\w* (?:your |own )?np\b(?! gain| strength| damage)/, "NpChargeDrain"],
+  [/(?:decreas|reduc)\w* (?:your |own |their |its )?np\b(?! gain| strength| damage)/, "NpChargeDrain"],
   [/np (?:gain|generation|gen|rate)\b|np gain/, (c) => IC_DOWN.test(c) ? "Npchargedown" : "Npchargeup"],
   [/\bnp\b(?: gauge)?(?: by)? \+?\d+(?:\.\d+)? ?%|\d ?% (?:of )?(?:their |your |own )?np\b(?! (?:damage|dmg|strength|power|gain|gen))/, (c) => IC_DOWN.test(c) ? "NpChargeDrain" : "NpCharge"],
   [/enem\w*'?s?'? (?:np|charge)|drains? [^,;.]{0,16}\bnp\b|(?:np|charge) (?:gauge |bar )?[-−]\s?\d|(?:decreas|reduc|lower)\w* [^,;.]{0,24}charge/, "NpChargeDrain"],
@@ -311,10 +317,19 @@ function rowIconNA(label, a) {
 const rowWords = (label) => String(label || "").trim().replace(/\s*\+$/, " Up").replace(/\s*[-\u2212\u2013]$/, " Down").replace(/\s*[-\u2212\u2013](?= \()/, " Down").replace(/\s*\+(?= \()/, " Up");
 // the best guess from a value's name: short ones say less than a line does ("NP +", "Stars +", "vs. Dragon Damage +")
 function rowGuess(label) {
-  const t = rowWords(label), c = t.toLowerCase().replace(/^(?:party|own|self|ally|team|enemy)(?:'s)? /, ""), down = / down$/.test(c);
+  const t = rowWords(String(label || "").replace(/ \(\d+% chance\)$/, "")), c = t.toLowerCase().replace(/^(?:party|own|self|ally|team|enemy)(?:'s)? /, ""), down = / down$/.test(c);
   if (/^np(?: gauge)?(?: up| down)?$/.test(c)) return down ? "NpChargeDrain" : "NpCharge";
-  if (/^charge down$/.test(c)) return "NpChargeDrain";
+  if (/^(?:charge|np) (?:down|drain)/.test(c)) return "NpChargeDrain";
+  if (/^crit\w*(?: str)?(?: up| down)?(?:$|[:( ](?!.*\b(?:rate|chance|res)))/.test(c) && !/rate|chance up|resist|star/.test(c)) return /\bdown\b/.test(c) ? "Critdmgdown" : "Critdmgup";
+  if (/^hp loss/.test(c)) return "HpDrainEffect";
+  if (/^hp recover(?:y)? down/.test(c)) return "B:527";
+  if (/^(?:buff|debuff|mental debuff) (?:success )?chance up/.test(c)) return "Statusup";
+  if (/^mental resist up/.test(c)) return "Removalresistup";
+  if (/stars? lost$/.test(c)) return "Losestars";
+  if (/^command card type/.test(c)) return "Busterall";
+  if (/^spreading fire/.test(c)) return "Burn";
   if (/^(?:c\. ?|crit\w* )?stars?(?: up| down)?$/.test(c)) return down ? "Losestars" : "GainStars";
+  if (/^hp per turn/.test(c)) return "Hpregen";
   if (/^hp(?: up| down)?$/.test(c)) return down ? "HpDrainEffect" : "Hpregen";
   if (/^(?:damage |dmg |str |strength )?(?:up )?(?:vs\b|against\b)/.test(c)) return "Specialpowerup";
   if (/^c\. ?(?:dmg|damage)/.test(c)) return down ? "Critdmgdown" : "Critdmgup";
@@ -354,17 +369,66 @@ function ownNameIcons(s) {
   Object.keys(map).forEach((k) => { if (!isMyIcon(map[k])) return; const m = k.match(/\[[^\]]+\]/g); if (m && new Set(m).size === 1) out.set(m[0], map[k]); });
   return out;
 }
-// a skill's lines as plain text. rows: its values' icons (skillRowIcons); a pick of yours on a line without a value has no
-// row to go to, so it stays with the line's first [name], or in front of the line
-function skillLinesHTML(s, text, rows) {
-  const names = ownNameIcons(s), taken = new Set((rows || []).map((r) => r.line).filter(Boolean));
-  return effectLines(text).map((l) => {
-    const spots = new Map(); let m;
-    FIELD_RE.lastIndex = 0;
-    while ((m = FIELD_RE.exec(l))) { const k = FIELD_IC[m[0].toLowerCase().replace(/^\[|\]$/g, "").replace(/ (?:battle)?field$/, "")].find(iconKnown); if (k) spots.set(m.index, k); }
-    if (names.size) { const re = /\[[^\]]+\]/g; while ((m = re.exec(l))) { const k = names.get(m[0].toLowerCase()); if (k) spots.set(m.index, k); } }
-    const own = taken.has(l) ? {} : lineIcon(s, l);
-    if (own.how === "mine") { const b = Math.max(0, l.indexOf("[")); if (!Array.from(spots.values()).includes(own.k)) spots.set(b, own.k); }
+// The cards an attack has to be made with ("when attacking with Arts Cards", "with normal Quick attacks") show the card, and
+// a buff that's taken off shows which one ("Removes their Guts status").
+const CARD_IN = {arts: "Artsmini", buster: "Bustermini", quick: "Quickmini", extra: "Extramini"};
+const CARD_IN_RE = /\b(?:with|using)\s+(?:an? |your |own |normal |critical )*\[?(arts|buster|quick|extra)\b(?=\]? (?:command )?(?:cards?|attacks?)\b)/gi;
+// Another effect a line only talks about: "Ignores Debuff Resistance and Immunity", "the value of NP Damage Up", "as Sacrifice"
+const SAYS_IN_RE = /\b(?:ignor\w*|value of|selected as|(?<=ignor\w* debuff resist\w* )and)\s+(debuff resist\w*|(?:debuff )?immunity|np (?:damage|dmg|strength) up|sacrifice)\b/gi;
+const saysIcon = (w) => /^(?:debuff )?imm/i.test(w) ? "Debuffimmune" : /^debuff/i.test(w) ? "Removalresistup" : /^np/i.test(w) ? "Nppowerup" : "Instapowerdown";
+const OFF_IN_RE = /\bremov\w*\s+(?:(?:their|its|all|any|one|the|target'?s?|enem\w*'?s?'?|\d+)\s+)*\[?(guts|evade|evasion|invinc\w*|taunt|target focus|protagonist correction)\b/gi;
+// where a line's effects start: [at, words]. "A & B" and "A + B" are two; an explanation in <…> stays together
+function fxParts(l) {
+  const out = []; let from = 0, depth = 0; const whole = /^</.test(l) ? 1 : 0;
+  for (let i = 0; i < l.length; i++) {
+    const c = l[i];
+    if (c === "<" || c === "[") depth++; else if (c === ">" || c === "]") depth = Math.max(0, depth - 1);
+    const m = depth <= whole && /^ (?:&|\+) /.exec(l.slice(i, i + 3)); if (m) { out.push([from, l.slice(from, i)]); from = i + 3; i += 2; }
+  }
+  out.push([from, l.slice(from)]);
+  // an opening bracket and "Growth:" come before the icon, as on the wiki
+  return out.map((x) => { const m = /^[(<"\u201c\s]*(?:[^:()<>]{1,48}:\s+(?=\S))?/.exec(x[1]), n = m ? m[0].length : 0; return [x[0] + n, x[1].slice(n)]; });
+}
+// a verb for all of them: "Increase ATK & DEF"
+const FX_VERB = /^\W*(?:[a-z]+ly )?(?:increas|decreas|reduc|appl|inflict|grant|gain|restor|recover|remov|charg|boost|rais|lower|deal|ignor|chance|seal|\d)/i;
+const fxVerb = (parts, i) => { if (!i || FX_VERB.test(parts[i][1])) return ""; const m = /^\W*(?:[a-z]+ly )?((?:in|de)creas\w*|reduc\w*|boost\w*|remov\w*)/i.exec(parts[0][1]); return m ? m[1] + " " : ""; };
+// icons that say the same about a value and a line
+const IC_SAME = {Critchnup: "crit", Critchndown: "critd", Permartsup: "Artsupstatus", Artsdamageup: "Artsupstatus", Permquickup: "Quickupstatus", Quickdamageup: "Quickupstatus", Busterdamageup: "Busterupstatus", Burnup: "Burn", CurseDmgUp: "Curse", Poisonup: "Poison", DmgResistUp: "Defenseup", Startnp: "NpCharge", Quickcriticaldamageup: "Critdmgup", Quickabsorpt: "Starrateresup"};
+const icSame = (k) => IC_SAME[k] || k;
+// The effects of a skill its table has no value for, line by line: [[at, icon]]. They're the ones whose icon stays in the
+// text (Evade, a buff on attack); the others have theirs in the table.
+function fxNoRow(info) {
+  const rows = scalesOf(info), have = new Set(rows.map((r) => icSame(rowGuess(r.label)))), lines = effectLines(info && info.effect);
+  rows.forEach((r) => iconMatches(rowWords(r.label)).forEach((k) => have.add(icSame(k))));
+  return lines.map((l, n) => {
+    // (what the next line explains has its icon or its value there: "<Growth: Increases own Max HP …>")
+    const ex = /^<([^:()<>]{1,48}):\s+(.*)/.exec(lines[n + 1] || ""); if (ex && l.includes(ex[1]) && FX_VERB.test(ex[2])) return [];
+    // (it only introduces the next ones, or only explains a name: "Eternal-Sleep: Similar to Stun, …")
+    if (/:$/.test(l) || (/^[(<][^:()<>]{1,48}:\s/.test(l) && !FX_VERB.test(l.replace(/^[^:]*:/, "")))) return [];
+    const parts = fxParts(l), out = [];
+    parts.forEach((x, i) => {
+      if (/\bchange\w* (?:the )?field\b/i.test(x[1])) return; // the field itself has its icon in the sentence
+      // 'Apply a state that "increases NP Gauge when attacking"': the buff on attack, and what it does
+      const q = /["\u201c](?=[^"\u201d]*[a-z]{3})/i.exec(x[1]), said = q ? l.slice(x[0] + q.index + 1).split(/["\u201d]/)[0] : "", atk = /\b(?:when|during|with|before)\b.*\battack/i.test(said);
+      const k = guessIcon(fxVerb(parts, i) + x[1]);
+      if (atk && iconKnown("B:333")) out.push([x[0], /^(?:decreas|reduc|inflict|remov|chance to (?:inflict|remov))/i.test(said) ? "Debuffatk" : "B:333"]);
+      if (k && !have.has(icSame(k)) && !out.some((y) => y[1] === k)) out.push([x[0] + (atk ? q.index + 1 : 0), k]);
+    });
+    return out;
+  });
+}
+// a skill's lines as text, with only the icons its table doesn't show. rows: its values' icons (skillRowIcons)
+function skillLinesHTML(s, info, rows) {
+  const names = ownNameIcons(s), taken = new Set((rows || []).map((r) => r.line).filter(Boolean)), left = fxNoRow(info);
+  return effectLines(info && info.effect).map((l, li) => {
+    const spots = new Map(), own = lineIcon(s, l); let m;
+    if (own.how === "auto") left[li].forEach((x) => spots.set(x[0], x[1]));
+    // your pick for a line without a value
+    else if (own.how === "mine" && !taken.has(l)) { const b = l.indexOf("["); spots.set(isMyIcon(own.k) && b >= 0 ? b : fxParts(l)[0][0], own.k); }
+    const put = (re, icon) => { re.lastIndex = 0; while ((m = re.exec(l))) { const k = icon(m); if (k) spots.set(m[1] ? m.index + m[0].length - m[1].length : m.index, k); } };
+    put(FIELD_RE, (x) => (FIELD_IC[x[0].toLowerCase().replace(/^\[|\]$/g, "").replace(/ (?:battle)?field$/, "")] || []).find(iconKnown));
+    if (iconAuto) { put(CARD_IN_RE, (x) => CARD_IN[x[1].toLowerCase()]); put(OFF_IN_RE, (x) => /^protag/i.test(x[1]) ? "Debuffimmune" : guessIcon(x[1])); put(SAYS_IN_RE, (x) => saysIcon(x[1])); }
+    if (names.size) put(/\[[^\]]+\]/g, (x) => names.get(x[0].toLowerCase()));
     let out = "", at = 0;
     Array.from(spots.keys()).sort((x, y) => x - y).forEach((i) => { out += esc(l.slice(at, i)) + icHTML(spots.get(i), "in-ic"); at = i; });
     return `<span class="ln">${out}${esc(l.slice(at))}</span>`;

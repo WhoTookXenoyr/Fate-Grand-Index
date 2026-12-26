@@ -28,7 +28,9 @@ with sync_playwright() as p:
     # ---------- a servant's page ----------
     sk = pg.locator("#dossier .skill")
     check("three tables, open, each with its skill icon", sk.count() == 3 and pg.locator("#dossier .skill .lv-table").count() == 3 and pg.locator("#dossier .skill .sk-icell .sk-ic").count() == 3)
-    check("no icons beside the text", pg.locator("#dossier .skill .effect .ic").count() == 0)
+    # Cu Chulainn Alter's Protection from Arrows: Evade has no value, so its icon stays; DEF's is in the table
+    got = pg.evaluate("Array.from(document.querySelectorAll('#dossier .skill .effect .ln')).map((l) => Array.from(l.childNodes).map((n) => n.nodeType === 3 ? n.textContent : '*').join(''))")
+    check(f"only an effect without a value has its icon in the text ({got})", got == ["All enemies ATK down + *crit chance down (3t)", "*Self Evade (2 hits) + DEF up (3t)", "Self Guts (1 time, 5t)"])
     you = pg.evaluate("Array.from(document.querySelectorAll('#dossier .skill')).map((a) => { const l = a.querySelector('.lvl').textContent.replace(/\\D/g, ''), y = a.querySelector('th.you'); return l && y ? l === y.textContent : !l && !y; })")
     check(f"your level's column is marked ({you})", all(you))
     check("each table lines up with the icon above it", pg.evaluate("Array.from(document.querySelectorAll('#dossier .skill')).every((a) => Math.abs(a.querySelector('.sk-icell').getBoundingClientRect().right - a.querySelector('th.lab').getBoundingClientRect().right) < 2)"))
@@ -51,8 +53,24 @@ with sync_playwright() as p:
     check("battlefields have theirs in the sentence, other words don't", [x in h for x in ("bufficon_355", "bufficon_407", "bufficon_412", "bufficon_352")] == [True] * 4 and h.count("<img") == 4)
     check("text is still escaped", "<b>" not in lines(None, "On [Forest] <b>field</b>"))
     lab = lambda t: pg.evaluate("(t) => window.__fgiSkillIcon.label(t)", t)
-    got = [lab(x) for x in ("Buster Up", "STR Up vs. Dragon", "Critical Up", "DEF Down", "Buster +", "ATK Up (60% chance)", "Damage Cut")]
-    check(f"values are named as on the wiki ({got})", got == ["Buster +", "vs. Dragon Damage +", "Critical Damage +", "DEF \u2212", "Buster +", "ATK + (60% chance)", "Damage Cut"])
+    got = [lab(x) for x in ("Buster Up", "STR Up vs. Dragon", "Critical Up", "DEF Down", "Buster +", "ATK Up (60% chance)", "Damage Cut", "Cooldown")]
+    check(f"values are named as on the wiki ({got})", got == ["Buster +", "vs. Dragon Damage +", "Critical Damage +", "DEF \u2212", "Buster +", "ATK + (60% chance)", "Damage Cut", "Skill Cooldown \u2212"])
+
+    # ---------- the wiki's own examples, from Noyr: what stays in the text ----------
+    left = lambda t, r: [[x[1] for x in l] for l in pg.evaluate("(i) => window.__fgiSkillIcon.left(i)", {"effect": t, "scales": [{"label": x, "v1": 1, "v10": 2} for x in r]})]
+    got = left("Grants self Infinite Growth Regeneration buff for 10 turns. (Unstackable)\n(Infinite Growth:\nGrants self Growth buff every turn for 10 turns.\n<Growth: Increases own Max HP permanently, Max: 10 stacks.>\nGrants self NP Damage Resistance Up - Growth buff every turn for 10 turns.\n<NP Damage Resistance Up - Growth: Increases own NP damage resistance by 8% permanently, Max: 10 stacks.>)\nIncreases own buff removal resistance for 1 time, 10 turns.\nCharges own NP gauge.", ["Max HP +", "Buff Removal Resistance +", "NP +"])
+    check(f"Kingprotea ({got})", got == [["B:343"], [], [], [], [], ["Npdamageresup"], [], []])
+    ciel = "Increases own Arts performance for 3 turns.\nIncreases own Buster performance for 3 turns.\nGrants self Debuff-On-Attack buff for 3 turns.\n(When attacking with Arts Cards:\nInflicts Healing Received Down by 20% for 3 turns to one enemy.\n30% Chance to reduce their NP gauge by 1.\nRemoves their Guts status.)\nGrants self Buff-On-Attack buff for 3 turns.\n(Charges own NP gauge by 10% when attacking with Buster Cards.)\nGrants self Critical Damage Up which activates if own HP is 50% or higher for 3 turns."
+    got = left(ciel, ["Arts +", "Buster +", "Critical Damage +"])
+    check(f"Ciel ({got})", got == [[], [], ["Debuffatk"], [], ["B:527"], ["NpChargeDrain"], ["BuffRemoval"], ["B:333"], ["NpCharge"], []])
+    n = lambda t: lines({"id": "t"}, t).count("in-ic")
+    check("the card and the buff taken off are shown in the sentence", n("(When attacking with Arts Cards:") == 1 and n("Removes their Guts status.)") == 2)
+    got = left("Increases one ally's Buster performance for 1 turn.\nGrants them NP Damage Up Boost for 1 turn.\n(NP Damage Up Boost: Temporarily multiplies the value of NP Damage Up, Unstackable.)\n500% Chance to grant them delayed debuff for 1 time. (Treated as buff, Ignores Debuff Resistance and Immunity, Unstackable.) [Demerit]\n(At the end of turn, grants them the effects below:\n1000% Chance to remove their Protagonist Correction buffs.\n500% Chance to grant them Eternal-Sleep debuff.\n<Eternal-Sleep: Similar to Stun, unlike Stun this status will ignore Debuff Resistance and Immunity, and affected target would be unable to be selected as Sacrifice.>\n500% Chance to draw attention of all enemies to them by 300% for 3 turns.\n500% Chance to seal their Order Change.)", ["Buster +", "NP Damage Up Boost +"])
+    check(f"Oberon ({got})", got == [[], [], [], ["DelayedDebuff"], [], ["BuffRemoval"], ["Eternalsleep"], [], ["Enemyfocus"], ["Orderchangeseal"]])
+    check("and what his lines only mention", n("Treated as buff, Ignores Debuff Resistance and Immunity") >= 2 and n("<Eternal-Sleep: Similar to Stun, this status will ignore Debuff Resistance and Immunity, and be unable to be selected as Sacrifice.>") == 3)
+
+    got = left('Apply a state that "removes Buffs & apply [Eternal Slumber] <nullify Resistance, unable to select Sacrifice, unable to Order Change> & apply Target Focus (3 turns) (1 time)" for a single ally <nullify Resistance> [Demerit]\nApply a state that "increase NP Gauge when attacking with Buster Card for yourself" (3 times, 3 turns)', ["Buster Up"])
+    check(f"the same in the game's own words, several to a line ({got})", got == [["BuffRemoval", "Eternalsleep", "Enemyfocus"], ["B:333", "NpCharge"]])
 
     # ---------- changing one ----------
     pg.evaluate("document.querySelector('#list [data-id=\"oberon\"]').click()"); pg.wait_for_timeout(900)

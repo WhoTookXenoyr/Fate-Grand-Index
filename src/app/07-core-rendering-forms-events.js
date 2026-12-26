@@ -292,7 +292,7 @@ function skillLevelTable(info, lv, icon) {
   };
   const unit = (r) => r.unit && r.unit !== "%" && !String(r.label || "").toLowerCase().includes(String(r.unit).toLowerCase()) ? ` <small>${esc(r.unit)}</small>` : "";
   const head = `<tr><th class="lab" scope="col">Level</th>${L10.map((L) => `<th scope="col"${seg(L, L)}>${L}</th>`).join("")}</tr>`;
-  const body = rows.map((r, i) => `<tr><th class="lab" scope="row">${icon ? icon(r, i) : ""}<span class="lab-t">${esc(rowLabel(r.label) || "Value")}${unit(r)}</span></th>${cells(r)}</tr>`).join("");
+  const body = rows.map((r, i) => `<tr><th class="lab" scope="row">${icon ? icon(r, i) : ""}<span class="lab-t">${esc(rowLabel(r.label) || "Value").replace(/ (?=[+\u2212]$)/, "&nbsp;")}${unit(r)}</span></th>${cells(r)}</tr>`).join("");
   const cdRow = cd != null ? `<tr class="cd"><th class="lab" scope="row">Cooldown</th>${wide(1, 5, cd)}${wide(6, 9, Math.max(0, cd - 1))}${wide(10, 10, Math.max(0, cd - 2))}</tr>` : "";
   return `<div class="lv-scroll"><table class="lv-table"><tbody>${head}${body}${cdRow}</tbody></table></div>`;
 }
@@ -300,6 +300,7 @@ function skillLevelTable(info, lv, icon) {
 function rowLabel(t) {
   const s = String(t == null ? "" : t).trim(), vs = /^(?:STR|Strength) Up (?:vs\.?|against) (.+?)( \(\d+% chance\)| chance)?$/i.exec(s);
   if (vs) return "vs. " + vs[1] + " Damage +" + (vs[2] || "");
+  if (/^cooldown$/i.test(s)) return "Skill Cooldown \u2212"; // (an effect; the last row is the skill's own)
   return s.replace(/^Critical Up\b/, "Critical Damage Up").replace(/\bCritical STR\b/, "Critical Damage").replace(/ Up\b/, " +").replace(/ Down\b/, " \u2212");
 }
 // the card both the servant page and Past Chaldea draw: o = {i, nr, ic, lv, lvl, cls, fx, p, sw, effect, table}
@@ -318,7 +319,7 @@ function skillHTML(s, i, infos, set) {
   return skillCardHTML({i: i, nr: skNameRank(info.name, info.rank), ic: servantSkillIcon(s, i, info, set), p: typeof lv === "number" ? lv / 10 : 0,
     cls: (lv === 10 ? " sk-max" : "") + (party ? " sk-celebrate" : ""), fx: (lv === 10 ? skMotes : "") + (party ? skBurstHTML() : ""),
     lvl: lv === 10 ? `<span class="lvl lv-max"><i class="lv-rays" aria-hidden="true"></i>Lv 10</span>` : `<span class="lvl">${typeof lv === "number" ? "Lv " + lv : "Locked"}</span>`,
-    effect: info.effect ? (ed ? iconLinesHTML(s, info.effect) : skillLinesHTML(s, info.effect, rows)) : "",
+    effect: info.effect ? (ed ? iconLinesHTML(s, info.effect) : skillLinesHTML(s, info, rows)) : "",
     table: skillLevelTable(info, lv, (r, j) => ed && !rows[j].line ? lineIconBtn(s, r.label || "Value", rows[j]) : icHTML(rows[j].k))});
 }
 function scaleRowHTML(r) {

@@ -276,7 +276,7 @@ function pcSkillHTML(k0, i) {
   const vi = vs ? clamp(sv != null ? sv : vs.length - 1, 0, vs.length - 1) : 0, k = vs ? vs[vi] : k0;
   const info = {effect: k.e.join("\n"), cd: k.cd, scales: k.v.map((v) => ({label: v[0], v1: v[1], v10: v[2], unit: v[3], ic: v[4]}))};
   return skillCardHTML({i: i, nr: skNameRank(k.n, ""), ic: k.ic, p: .6, sw: vs ? upSwitchHTML(vs.length, vi, `data-action="pc-skup" data-i="${i}"`) : "",
-    effect: skillLinesHTML(null, info.effect, []), table: skillLevelTable(info, null, (r) => icHTML(r.ic))});
+    effect: skillLinesHTML(null, info, skillRowIcons(null, info)), table: skillLevelTable(info, null, (r) => icHTML(r.ic))});
 }
 function pcNpHTML(x) {
   const n0 = x.np; if (!n0) return "";

@@ -166,7 +166,7 @@ function traitPanelHTML() {
 const CHANGES = [
   {v: "0.85.0-beta", d: "26 Dec 2026", t: "Skills laid out like the F/GO wiki", i: [
     "Every skill is one table now, on your servants' pages, in <b>Past Chaldea</b> and in the <b>Servant Workshop</b>: its icon and name on top, what it does as plain text, then each value from level 1 to 10 and the cooldown. The levels are always open, and yours is marked.",
-    "Effect icons sit at the values in the table instead of in front of every line, and they're the game's own for every NA skill. Only battlefields, and statuses with an icon of your own, keep theirs in the sentence.",
+    "Effect icons sit at the values in the table instead of in front of every line, and they're the game's own for every NA skill. An effect without a value, like Evade or a buff that works on attack, keeps its icon in the text, and so do battlefields, cards and statuses a sentence mentions.",
     "Your servants' skills get their skill icon by themselves too. To change an effect's icon, press <b>Change icons</b> above the skills. Icons you picked before are kept."
   ]},
   {v: "0.84.0-beta", d: "26 Dec 2026", t: "Upgraded Noble Phantasms in the Workshop", i: [

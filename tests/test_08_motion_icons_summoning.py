@@ -51,7 +51,7 @@ with sync_playwright() as p:
 
     # ---- icons on effect lines
     pg.click('#list .row[data-id="oberon"]'); pg.wait_for_timeout(1000)
-    check("a skill's lines are plain text, its icons are in the table", pg.locator("#dossier .skill .ln-ic").count() == 0 and pg.locator("#dossier .skill .lv-table .lab .ic").count() >= 3)
+    check("a skill's lines have no buttons, its values have their icons in the table", pg.locator("#dossier .skill .ln-ic").count() == 0 and pg.locator("#dossier .skill .lv-table .lab .ic").count() >= 3)
     icons_on(pg)
     slots = pg.locator("#dossier .skill .effect .ln-ic")
     check(f"every skill line has an icon slot ({slots.count()})", slots.count() >= 3 and slots.count() == pg.locator("#dossier .skill .effect .ln").count())

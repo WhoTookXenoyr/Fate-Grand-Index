@@ -28,8 +28,8 @@ with sync_playwright() as p:
     pg.click('[data-id="ereshkigal"]'); pg.wait_for_timeout(300)
     pg.click('[data-action="bump"][data-f="level"][data-d="1"]'); pg.wait_for_timeout(100); pg.click('[data-action="bump"][data-f="level"][data-d="-1"]'); pg.wait_for_timeout(700)
     # ---- skill ranks
-    tiers = pg.evaluate("Array.from(document.querySelectorAll('article.skill')).map(a=>a.className)")
-    check(f"Ereshkigal skill tiers {tiers}", tiers == ["skill tier-a", "skill tier-a", "skill tier-ex"])
+    tiers = pg.evaluate("Array.from(document.querySelectorAll('article.skill')).map(a=>(a.className.match(/tier-\\w+/)||[''])[0])")
+    check(f"Ereshkigal skill tiers {tiers}", tiers == ["tier-a", "tier-a", "tier-ex"])
     scroll(pg, ".skills"); pg.wait_for_timeout(1200)
     pg.locator(".skills").screenshot(path=f"{sp}/v7-skills-ex.png")
     # rank box in the form
@@ -38,8 +38,8 @@ with sync_playwright() as p:
     pg.fill("#sv-s1-rank", "B+"); pg.click('#servant-form button[type="submit"]'); pg.wait_for_timeout(600)
     st = pg.evaluate(LS + ".servants.find(s=>s.id==='ereshkigal')")
     check(f"ranks saved {[ (x.get('name'), x.get('rank')) for x in st['skillInfo']]}", st["skillInfo"][0]["rank"] == "B+" and st["skillInfo"][2]["rank"] == "EX" and st["skillInfo"][2]["name"] == "Blessing of Kur")
-    tiers = pg.evaluate("Array.from(document.querySelectorAll('article.skill')).map(a=>a.className)")
-    check(f"after save tiers {tiers}", tiers == ["skill tier-b", "skill tier-a", "skill tier-ex"])
+    tiers = pg.evaluate("Array.from(document.querySelectorAll('article.skill')).map(a=>(a.className.match(/tier-\\w+/)||[''])[0])")
+    check(f"after save tiers {tiers}", tiers == ["tier-b", "tier-a", "tier-ex"])
     # passive with rank
     pg.click('[data-action="ps-add"]'); pg.wait_for_timeout(300)
     pg.keyboard.type("Territory Creation"); pg.click('[data-ps="0:rank"]'); pg.keyboard.type("EX"); pg.click('[data-action="ps-edit"]'); pg.wait_for_timeout(400)

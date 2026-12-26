@@ -72,14 +72,35 @@ with sync_playwright() as p:
     got = left('Apply a state that "removes Buffs & apply [Eternal Slumber] <nullify Resistance, unable to select Sacrifice, unable to Order Change> & apply Target Focus (3 turns) (1 time)" for a single ally <nullify Resistance> [Demerit]\nApply a state that "increase NP Gauge when attacking with Buster Card for yourself" (3 times, 3 turns)', ["Buster Up"])
     check(f"the same in the game's own words, several to a line ({got})", got == [["BuffRemoval", "Eternalsleep", "Enemyfocus"], ["B:333", "NpCharge"]])
 
+    # ---------- Noble Phantasms and passives, by the same rules ----------
+    r = pg.evaluate("window.__fgiSkillIcon.naNps()")
+    check(f"every NA Noble Phantasm's values get the game's icons ({r['n']}, {r['bad'][:5]}, none: {r['none'][:5]})", r["n"] > 400 and not r["bad"] and not r["none"])
+    r = pg.evaluate("window.__fgiSkillIcon.naPs()")
+    check(f"every NA passive has the game's icon ({r['n']}, {r['bad'][:5]})", r["n"] > 900 and not r["bad"])
+    row = lambda l, *v: {"label": l, "vals": list(v)}
+    V = {"effect": "Deal heavy damage to all enemies.\nInflict Sleep (1 turn) to all enemies.\nIncrease own DEF.", "oc": "High chance to Stun (1 turn).", "rows": [row("Damage +", "300%", "400%", "450%", "475%", "500%"), row("DEF +", "20%", "20%", "20%", "20%", "20%")], "ocRows": [row("Stun chance", "50%", "60%", "70%", "80%", "90%")]}
+    r = pg.evaluate("(V) => window.__fgiSkillIcon.np({id: 't'}, V)", V); ln = r["effect"].split('<span class="ln">')[1:]
+    check(f"an effect with a row on screen has its icon there, the others in the text ({r})", r["r"][0] and not r["r"][1] and r["o"][0] and ["in-ic" in x for x in ln] == [False, True, True] and "in-ic" not in r["oc"])
+    r = pg.evaluate("(V) => window.__fgiSkillIcon.np({id: 't', lineIcons: {'high chance to stun (1 turn)': 'Pig'}}, V)", V)
+    check(f"a pick on a line shows at its value ({r['o']})", r["o"] == ["Pig"])
+    g = lambda t: pg.evaluate("(t) => window.__fgiSkillIcon.line(t)", t)
+    check("a lower Buff Success Rate isn't shown as a higher one", g("Decrease Buff Success Rate for all enemies") == "B:506" and g("Increase your Debuff Success Rate") == g("Increase Buff Success Rate") == "Statusup")
+    check("the page's NP table: icons at the values, no buttons", pg.locator("#dossier .npt .ln-ic").count() == 0 and pg.locator("#dossier .npt th.lab .ic").count() >= 1)
+    pg.click('#dossier [data-action="sk-icons"][data-sec="np"]'); pg.wait_for_timeout(300)
+    check("Change icons there is for the Noble Phantasm alone", pg.locator("#dossier .npt .ln-ic").count() >= 1 and pg.locator("#dossier .skill .ln-ic").count() == 0)
+    pg.click('#dossier [data-action="sk-icons"][data-sec="np"]'); pg.wait_for_timeout(300)
+    pg.click('#dossier [data-action="ps-add"]'); pg.wait_for_timeout(300)
+    c = pg.locator("#dossier .ps-row.editing .ce"); c.nth(0).fill("Riding B"); c.nth(2).fill("Increase Quick Card effectiveness\nApply Evade"); pg.click('#dossier [data-action="ps-edit"]'); pg.wait_for_timeout(500)
+    check("a roster servant's passive gets its icon by itself, and keeps its lines' icons", pg.locator("#dossier .ps-row .ps-n .ps-ic").count() == 1 and pg.locator("#dossier .ps-row .effect .in-ic").count() == 2)
+
     # ---------- changing one ----------
     pg.evaluate("document.querySelector('#list [data-id=\"oberon\"]').click()"); pg.wait_for_timeout(900)
-    pg.click('[data-action="sk-icons"]'); pg.wait_for_timeout(300)
+    pg.click('[data-action="sk-icons"][data-sec="sk"]'); pg.wait_for_timeout(300)
     check("Change icons brings the buttons back", pg.locator("#dossier .skill .effect .ln-ic").count() == pg.locator("#dossier .skill .effect .ln").count() > 0)
     was = pg.locator("#dossier .skill .lv-table").all_inner_texts()
     pg.locator("#dossier .skill .effect .ln-ic").first.click(); pg.wait_for_timeout(300); pg.click('.ic-grid button[data-ic="Pig"]'); pg.wait_for_timeout(500)
     check("a pick shows", pg.locator("#dossier .skill .effect .ln-ic.mine").count() == 1)
-    pg.click('[data-action="sk-icons"]'); pg.wait_for_timeout(300)
+    pg.click('[data-action="sk-icons"][data-sec="sk"]'); pg.wait_for_timeout(300)
     check("done: plain text again, the numbers as they were", pg.locator("#dossier .skill .ln-ic").count() == 0 and pg.locator("#dossier .skill .lv-table").all_inner_texts() == was)
 
     # ---------- a phone ----------

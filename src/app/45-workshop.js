@@ -965,12 +965,12 @@ function wsNpHTML() {
 }
 function wsNpPvHTML() {
   const d = kitDerive(wsSeen()), V = d.npTable.v[0], card = V.card;
-  const tr = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th>${esc(r.label)}</th>${r.vals.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
+  const ics = npIcons(null, V), tr = (r, i, oc) => `<tr${oc ? ' class="oc"' : ""}><th>${icHTML(ics[oc ? "o" : "r"][i].k || (npFlat(r) ? rowGuess(r.label) : ""))}<span class="lab-t">${npRowLabel(r.label)}</span></th>${r.vals.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   return `<div class="ws-npt c-${card.toLowerCase()}"><div class="ws-npt-h"><img src="${CARD_IMG[card]}" alt=""><div><b>${esc(V.name || "Noble Phantasm")}</b><small>${esc([V.sub, V.rank && "Rank " + V.rank, V.type, wsNp().tg === "Support" ? "" : V.hits + (V.hits === "1" ? " hit" : " hits")].filter(Boolean).join(" · "))}</small></div></div>
-    <div class="effect">${iconLinesHTML({id: "ws-preview"}, V.effect, true) || `<span class="muted">No effects yet.</span>`}</div>
-    ${V.rows.length ? `<table class="ws-ntab"><thead><tr><th></th>${[1, 2, 3, 4, 5].map((i) => `<th>NP${i}</th>`).join("")}</tr></thead><tbody>${V.rows.map((r) => tr(r)).join("")}</tbody></table>` : ""}
-    ${V.oc ? `<div class="effect oc">${iconLinesHTML({id: "ws-preview"}, V.oc, true)}</div>` : ""}
-    ${V.ocRows.length ? `<table class="ws-ntab oc"><thead><tr><th>Overcharge</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i * 100}%</th>`).join("")}</tr></thead><tbody>${V.ocRows.map((r) => tr(r, true)).join("")}</tbody></table>` : ""}</div>`;
+    <div class="effect">${ics.text(V.effect) || `<span class="muted">No effects yet.</span>`}</div>
+    ${V.rows.length ? `<table class="ws-ntab"><thead><tr><th></th>${[1, 2, 3, 4, 5].map((i) => `<th>NP${i}</th>`).join("")}</tr></thead><tbody>${V.rows.map((r, i) => tr(r, i)).join("")}</tbody></table>` : ""}
+    ${V.oc ? `<div class="effect oc">${ics.text(V.oc)}</div>` : ""}
+    ${V.ocRows.length ? `<table class="ws-ntab oc"><thead><tr><th>Overcharge</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i * 100}%</th>`).join("")}</tr></thead><tbody>${V.ocRows.map((r, i) => tr(r, i, true)).join("")}</tbody></table>` : ""}</div>`;
 }
 // one effect, with what can be set on it
 function wsFxRowHTML(f, w, si, i) {

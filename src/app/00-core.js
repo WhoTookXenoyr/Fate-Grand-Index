@@ -1421,9 +1421,12 @@ function npSectionHTML(s) {
   const ed = S.npEdit === s.id && !S.readOnly;
   const gi = npGi(s, T), G = T.g[gi], list = npInGroup(T, gi), vi = npVi(s, T), V = T.v[vi], j = Math.max(0, list.indexOf(vi));
   const card = npField(s, V, vi, "card"), cc = cardCls(card), npl = num(s.npLevel);
+  // (0.85.0) icons at the values, as in the skill tables
+  const icEd = !ed && icEdOn(s, "np"), ics = ed ? null : npIcons(s, V);
+  const labCell = (r, ri, kind) => { const ic = ics[kind][ri]; return (icEd && !ic.line ? lineIconBtn(s, r.label || "Value", ic) : icHTML(ic.k)) + (r.label ? `<span class="lab-t">${npRowLabel(r.label)}</span>` : `<span class="npt-empty">\u2014</span>`); };
   const cell = (path, text, ph, multi) => ed
     ? `<span class="ce${multi ? " multi" : ""}" contenteditable="true" spellcheck="false" data-np="${path}" data-ph="${esc(ph || "")}" aria-label="${esc(ph || "Value")}">${esc(multi ? effectLines(text).join("\n") : text)}</span>`
-    : (text ? (multi ? iconLinesHTML(s, text) : esc(text)) : `<span class="npt-empty">—</span>`);
+    : (text ? (multi ? (icEd ? iconLinesHTML(s, text) : ics.text(text)) : esc(text)) : `<span class="npt-empty">—</span>`);
   const forms = T.g.map((x, k) => `<button type="button" role="tab" aria-selected="${k === gi}" data-action="np-form" data-i="${k}"${x.slots.length ? ` title="Follows ${esc(slotNames(s, x.slots))}"` : ""}>${esc(npFormLabel(x, k))}${x.slots.length ? ` <i class="lnk" aria-hidden="true">↔</i>` : ""}</button>`).join("")
     + (ed ? `<button type="button" class="npt-add" data-action="np-form-add" title="Adds a new form, starting as a copy of this one">+ Form</button>` : "");
   const vers = list.map((i, jj) => `<button type="button" role="tab" aria-selected="${i === vi}" data-action="np-ver" data-i="${i}">${esc(npTabLabel(T.v[i], jj))}</button>`).join("")
@@ -1444,12 +1447,12 @@ function npSectionHTML(s) {
         ? `<div class="confirm" style="flex-basis:100%"><p>Delete the ${esc(npTabLabel(V, j))} version of this table?</p><button type="button" class="btn danger solid sm" data-action="np-ver-del-go">Delete</button><button type="button" class="btn ghost sm" data-action="np-ver-keep">Keep it</button></div>`
         : `<button type="button" class="btn danger sm" data-action="np-ver-del">Delete this version</button>`) : ""}
     </div>` : "";
-  const rowHTML = (r, ri, kind) => `<tr${kind === "o" ? ' class="oc"' : ""}><th class="lab">${cell(kind + ":" + ri + ":label", r.label, kind === "r" ? "Effect, e.g. Damage +" : "Effect, e.g. Extra damage x")}${ed ? `<button type="button" class="npt-x" data-action="np-row-del" data-kind="${kind}" data-i="${ri}" aria-label="Remove this row">Remove row</button>` : ""}</th>${r.vals.map((v, ci) => `<td${kind === "r" && npl === ci + 1 ? ' class="you"' : ""}>${cell(kind + ":" + ri + ":" + ci, v, "")}</td>`).join("")}</tr>`;
+  const rowHTML = (r, ri, kind) => `<tr${kind === "o" ? ' class="oc"' : ""}><th class="lab">${!ed ? labCell(r, ri, kind) : cell(kind + ":" + ri + ":label", r.label, kind === "r" ? "Effect, e.g. Damage +" : "Effect, e.g. Extra damage x")}${ed ? `<button type="button" class="npt-x" data-action="np-row-del" data-kind="${kind}" data-i="${ri}" aria-label="Remove this row">Remove row</button>` : ""}</th>${r.vals.map((v, ci) => `<td${kind === "r" && npl === ci + 1 ? ' class="you"' : ""}>${cell(kind + ":" + ri + ":" + ci, v, "")}</td>`).join("")}</tr>`;
   const showNp = ed || V.rows.some((r) => !npFlat(r));
   const showOc = ed || !!V.oc || V.ocRows.some((r) => r.label || r.vals.some(Boolean));
   const base = CARD_MULT[card] ? `<span>Base Damage: x${CARD_MULT[card]}</span>${ed ? `<small class="npt-auto">from the ${esc(card)} card</small>` : ""}` : ed ? `<span>Base Damage: x</span>${cell("f:base", V.base, "1.0")}` : (V.base ? `Base Damage: x${esc(V.base)}` : `<span>Base Damage: <span class="npt-empty">—</span></span>`);
   return `<section class="d-sec np-sec">
-    <div class="sec-head"><h3>Noble Phantasm ${npl ? `<small>your NP${npl} column is underlined</small>` : ""}</h3>${S.readOnly ? "" : `<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="np-edit">${ed ? "Done editing" : "Edit table"}</button>`}</div>
+    <div class="sec-head"><h3>Noble Phantasm ${npl ? `<small>your NP${npl} column is underlined</small>` : ""}</h3>${S.readOnly ? "" : `<div class="sec-btns">${ed ? "" : icEdBtn(s, "np")}<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="np-edit">${ed ? "Done editing" : "Edit table"}</button></div>`}</div>
     <div class="npt-box ${cc}"${CARDS.includes(card) ? ` data-atmo="${card.toLowerCase()}"` : ""}>
       ${showForms ? `<div class="npt-tabs npt-forms" role="tablist" aria-label="Noble Phantasm forms">${forms}</div>` : ""}
       ${showVers ? `<div class="npt-tabs npt-vers${showForms ? " sub" : ""}" role="tablist" aria-label="Noble Phantasm versions">${vers}</div>` : ""}
@@ -1526,7 +1529,7 @@ function skillsSectionHTML(s) {
   const tabs = sets.length ? `<div class="sk-tabs" role="tablist" aria-label="Skill sets">${ks.map((j) => `<button type="button" role="tab" aria-selected="${j === k}" data-action="sk-set" data-k="${j}">${esc(skSetName(s, j))}</button>`).join("")}</div>` : "";
   const sl = k ? (sets[k - 1].slots || []) : [];
   const note = sets.length ? (k ? (sl.length ? "Skills for " + slotNames(s, sl) : "Skills for this NP form or state") : "Default skills") : "";
-  return `<section class="d-sec sk-sec"><div class="sec-head"><h3>Skills <small>your levels are marked</small></h3>${S.readOnly ? "" : `<button type="button" class="btn sm${S.icEd === s.id ? " primary" : ""}" data-action="sk-icons" aria-pressed="${S.icEd === s.id}">${S.icEd === s.id ? "Done with icons" : "Change icons"}</button>`}</div>${S.icEd === s.id && !S.readOnly ? `<p class="sk-note">Press an icon to change it. The table shows it at the value that line is about.</p>` : ""}${tabs}${note ? `<p class="sk-note">${esc(note)}</p>` : ""}
+  return `<section class="d-sec sk-sec"><div class="sec-head"><h3>Skills <small>your levels are marked</small></h3>${icEdBtn(s, "sk")}</div>${icEdOn(s, "sk") ? `<p class="sk-note">Press an icon to change it. The table shows it at the value that line is about.</p>` : ""}${tabs}${note ? `<p class="sk-note">${esc(note)}</p>` : ""}
       <div class="skills">${[0, 1, 2].map((i) => skillHTML(s, i, infos, k)).join("")}</div>
     </section>`;
 }

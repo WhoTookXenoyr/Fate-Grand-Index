@@ -164,10 +164,11 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
-  {v: "0.85.0-beta", d: "26 Dec 2026", t: "Skills laid out like the F/GO wiki", i: [
+  {v: "0.85.0-beta", d: "26 Dec 2026", t: "Skills and Noble Phantasms laid out like the F/GO wiki", i: [
     "Every skill is one table now, on your servants' pages, in <b>Past Chaldea</b> and in the <b>Servant Workshop</b>: its icon and name on top, what it does as plain text, then each value from level 1 to 10 and the cooldown. The levels are always open, and yours is marked.",
     "Effect icons sit at the values in the table instead of in front of every line, and they're the game's own for every NA skill. An effect without a value, like Evade or a buff that works on attack, keeps its icon in the text, and so do battlefields, cards and statuses a sentence mentions.",
-    "Your servants' skills get their skill icon by themselves too. To change an effect's icon, press <b>Change icons</b> above the skills. Icons you picked before are kept."
+    "Your servants' skills get their skill icon by themselves too. To change an effect's icon, press <b>Change icons</b> above the skills. Icons you picked before are kept.",
+    "<b>Noble Phantasms</b> and <b>passive skills</b> match: an NP's icons sit at its NP level and Overcharge values, and every passive has its own icon on the left. Both have their own <b>Change icons</b>."
   ]},
   {v: "0.84.0-beta", d: "26 Dec 2026", t: "Upgraded Noble Phantasms in the Workshop", i: [
     "<b>Servant Workshop</b>: a Noble Phantasm can have upgrades too. On the <b>Noble Phantasm</b> step, press <b>+ Upgrade this Noble Phantasm</b>: it starts as a copy with the upgraded damage, and its name, rank, card, target, damage and effects can all differ.",

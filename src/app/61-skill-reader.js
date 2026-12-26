@@ -242,6 +242,14 @@ window.__fgiSkillIcon = {rows: (s, info) => skillRowIcons(s, info), lines: (s, t
   naRows: () => { const bad = []; let n = 0; ATLAS_S.forEach((x) => { const s = {id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}; (x.sk || []).forEach((k, i) => (k.u || []).concat([k]).forEach((q) => {
     const info = skFromAtlas(q), r = skillRowIcons(s, info); n++;
     q.v.forEach((v, j) => { if (r[j].k !== v[4]) bad.push([x.n, q.n, v[0], v[4], r[j].k]); }); const ic = servantSkillIcon(s, i, info, 0); if (q.ic && ic !== q.ic) bad.push([x.n, q.n, "skill", q.ic, ic]); })); }); return {n: n, bad: bad}; },
+  // every NA Noble Phantasm the same way: rows without the game's own icon, and what stays in the text
+  naNps: () => { const bad = [], left = [], none = []; let n = 0; ATLAS_S.forEach((x) => npsOf(x).forEach((q) => { n++;
+    const s = {id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}, rw = (r) => ({label: r[0], vals: r[1]}), V = {effect: q.e.join("\n"), oc: q.oc.join("\n"), rows: q.r.map(rw), ocRows: q.o.map(rw)}, ics = npIcons(s, V);
+    [["r", q.r], ["o", q.o]].forEach((g) => g[1].forEach((r, i) => { if (g[0] === "r" && npFlatVals(r[1])) return; const k = ics[g[0]][i].k; if (r[2] && k !== r[2]) bad.push([x.n, r[0], r[2], k]); if (!k) none.push([x.n, r[0]]); }));
+    const all = q.r.filter((r) => !npFlatVals(r[1])).concat(q.o).map((r) => ({label: r[0]})); q.e.concat(q.oc).forEach((l) => fxNoRow({effect: l, scales: all, np: true}).forEach((v) => left.push([x.n, l, v, all.map((r) => r.label)])));
+  })); return {n: n, bad: bad, left: left, none: none}; },
+  np: (s, V) => { const x = npIcons(s, V); return {r: x.r.map((i) => i.k), o: x.o.map((i) => i.k), effect: x.text(V.effect), oc: x.text(V.oc)}; },
+  naPs: () => { const bad = []; let n = 0; ATLAS_S.forEach((x) => (x.ps || []).forEach((p) => { n++; const k = passiveIcon({id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}, {name: p.n, effect: p.e.join("\n")}); if (p.ic && k !== p.ic) bad.push([x.n, p.n, p.ic, k]); })); return {n: n, bad: bad}; },
   of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
   // how many of NA's own skills get the icon the game gives them: [right, all]
   na: () => { let ok = 0, n = 0; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => [k].concat(k.u || []).forEach((q) => { if (!q.ic) return; n++; if (skillIconOf(q.e, "") === q.ic) ok++; }))); return [ok, n]; }};

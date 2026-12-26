@@ -284,7 +284,8 @@ function pcNpHTML(x) {
   const vs = n0.u ? n0.u.concat([n0]) : null, sv = pcOpen && pcOpen.npv != null ? pcOpen.npv : null;
   const vi = vs ? clamp(sv != null ? sv : vs.length - 1, 0, vs.length - 1) : 0, n = vs ? vs[vi] : n0;
   const card = CARD_OF[n.cd] || "", cc = cardCls(card), mult = CARD_MULT[card];
-  const row = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th class="lab">${esc(r[0])}</th>${r[1].slice(0, 5).map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
+  const V = {effect: n.e.join("\n"), oc: n.oc.join("\n"), rows: n.r.map((r) => ({label: r[0], vals: r[1], ic: r[2]})), ocRows: n.o.map((r) => ({label: r[0], vals: r[1], ic: r[2]}))}, ics = npIcons(null, V);
+  const row = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th class="lab">${icHTML((oc ? ics.o[n.o.indexOf(r)] : ics.r[n.r.indexOf(r)]).k)}<span class="lab-t">${npRowLabel(r[0])}</span></th>${r[1].slice(0, 5).map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`;
   // a value that stays the same at every NP level isn't worth a row of its own
   const rows = n.r.filter((r) => !npFlatVals(r[1]));
   return `<section class="d-sec np-sec pc-np"><div class="sec-head"><h3>Noble Phantasm</h3></div>
@@ -295,9 +296,9 @@ function pcNpHTML(x) {
         <tr><td>${esc(n.k || "—")}</td><td colspan="4">${esc(n.ty || "—")}</td></tr>
         <tr><th>Hits</th><th colspan="4">Per Hit Percentage</th></tr>
         <tr><td>${n.h || "—"}</td><td colspan="4">${esc(n.ph || "—")}</td></tr>
-        <tr><th class="lab">Effect</th><td colspan="5">${n.e.length ? iconLinesHTML(null, n.e.join("\n"), true) : `<span class="npt-empty">—</span>`}</td></tr>
+        <tr><th class="lab">Effect</th><td colspan="5">${n.e.length ? ics.text(V.effect) : `<span class="npt-empty">—</span>`}</td></tr>
         ${rows.length ? `<tr><th class="lab">NP Level</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i}</th>`).join("")}</tr>${rows.map((r) => row(r)).join("")}` : ""}
-        ${n.oc.length || n.o.length ? `<tr class="oc"><th class="lab">Overcharge Effect</th><td colspan="5">${n.oc.length ? iconLinesHTML(null, n.oc.join("\n"), true) : `<span class="npt-empty">—</span>`}</td></tr>${n.o.length ? `<tr class="oc"><th class="lab">Charge</th>${NP_CHARGE.map((v) => `<th>${v}</th>`).join("")}</tr>${n.o.map((r) => row(r, true)).join("")}` : ""}` : ""}
+        ${n.oc.length || n.o.length ? `<tr class="oc"><th class="lab">Overcharge Effect</th><td colspan="5">${n.oc.length ? ics.text(V.oc) : `<span class="npt-empty">—</span>`}</td></tr>${n.o.length ? `<tr class="oc"><th class="lab">Charge</th>${NP_CHARGE.map((v) => `<th>${v}</th>`).join("")}</tr>${n.o.map((r) => row(r, true)).join("")}` : ""}` : ""}
       </tbody></table></div></div></section>`;
 }
 // 0.76.0: the base stats NA's data has for every servant, as the servant's page shows them above the deck
@@ -333,7 +334,7 @@ function pcDetailHTML(x) {
   const tagB = (k, v, label, cls) => `<button type="button" class="chip${cls || ""}" data-action="pc-tag" data-k="${k}" data-v="${esc(v)}" title="Show every servant with this">${esc(label)}</button>`;
   const tags = (x.a ? tagB("attr", x.a, "Attribute: " + (ATTR_LABEL[x.a] || x.a)) : "") + (x.o || []).map((v) => tagB("ord", v, v)).join("") + (x.m || []).map((v) => tagB("mor", v, v)).join("") + (x.g !== "Unknown" ? tagB("tr", x.g, x.g) : "");
   const traits = (x.t || []).filter((t) => t !== "Male" && t !== "Female");
-  const ps = x.ps.map((p, i) => { const nr = skNameRank(p.n, ""); return `<li class="ps-row${psTierCls({name: p.n})}"><span class="ps-n">${i + 1}</span><div class="ps-main"><p class="ps-name">${p.ic ? icHTML(p.ic, "sk-ic ps-ic") : ""}${rankNameHTML(nr)}</p>${p.e.length ? `<div class="effect">${iconLinesHTML(null, p.e.join("\n"), true)}</div>` : ""}</div></li>`; }).join("");
+  const ps = x.ps.map((p, i) => passiveRowHTML({i: i, cls: psTierCls({name: p.n}), ic: icHTML(p.ic, "sk-ic ps-ic"), nr: skNameRank(p.n, ""), effect: p.e.length ? skillLinesHTML(null, {effect: p.e.join("\n")}, []) : ""})).join("");
   const action = mine ? `<p class="pcd-mine">${mine.wish ? "One of your Guests" : "On your roster"}${mine.name !== x.n ? ` as <b>${esc(mine.name)}</b>` : ""}.</p>${mine.wish && !S.readOnly ? `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}">Summon</button>` : ""}<button type="button" class="btn ${mine.wish ? "ghost sm" : "primary"}" data-action="pc-go" data-id="${esc(mine.id)}">Open ${mine.wish ? "Guest" : "on your roster"}</button>`
     : (S.readOnly ? "" : `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}" title="Joins your roster at Lv 1">Summon to roster</button><button type="button" class="btn ghost sm pcd-add" data-action="pc-add" data-no="${x.no}">Add to Guests</button>`);
   const um = mine ? [] : unmatched();

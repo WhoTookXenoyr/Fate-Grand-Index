@@ -88,6 +88,7 @@ const ICON_RULES = [
   [/ignore debuff res/, "Ignoredebuffres"],
   [/(?:buff[- ]?)?removal res\w*/, (c) => IC_DOWN.test(c) ? "Removalresistdown" : "Removalresistup"],
   [/debuff res\w*|resist\w* (?:to )?debuffs?|mental debuff res/, (c) => IC_DOWN.test(c) ? "Resistancedown" : "Removalresistup"],
+  [/(?:decreas|reduc|lower)\w* (?:[^"]* )?buff (?:success|chance)|\bbuff (?:success )?(?:rate|chance) down/, "B:506"],
   [/debuff (?:success|chance|rate)|success rate/, "Statusup"],
   [/remov\w*[^,;.]{0,20}debuffs?|cleans\w*|debuffs? (?:removed|cleared)/, "Removedebuff"],
   // (with the buff's own name in between: "Removes their Protagonist Correction buffs")
@@ -237,7 +238,7 @@ function openPsPick(btn, p, done) {
 }
 // on their page the icon is a button, for whoever can change them
 function psIconHTML(s, x, i) {
-  const p = kitPsOf(s, x); if (!p) return "";
+  const p = kitPsOf(s, x); if (!p) return icHTML(passiveIcon(s, x), "sk-ic ps-ic");
   const k = customPsIcon(s, x), lab = (k ? "Icon: " + skIconLabel(k) + ". Press to change" : "Add an icon to this passive");
   if (S.readOnly || !S.servants.some((y) => y.id === s.id)) return icHTML(k, "sk-ic ps-ic");
   return `<button type="button" class="ps-icb" data-action="ps-icon" data-i="${i}" title="${esc(lab)}" aria-label="${esc(lab)}">${icHTML(k, "sk-ic ps-ic") || `<i class="ic-add" aria-hidden="true"></i>`}</button>`;
@@ -301,23 +302,31 @@ function iconLinesHTML(s, text, view) {
 // the icon the game's data has for a value of that name (ATLAS_S's sk[].v: [name, Lv 1, Lv 10, unit, icon]): the
 // servant's own skills first, then the one most of NA's skills have
 let ROW_IC = null;
-function rowIconNA(label, a) {
+const npsOf = (x) => x && x.np && x.np.n ? (x.np.u || []).concat([x.np]) : [];
+function rowIconNA(label, a, np) {
   const key = String(label || "").trim().toLowerCase(); if (!key) return "";
-  if (a) for (const k of a.sk || []) for (const q of (k.u || []).concat([k])) for (const v of q.v) if (v[4] && v[0].toLowerCase() === key && iconKnown(v[4])) return v[4];
+  if (a && np) for (const n of npsOf(a).reverse()) for (const r of n.r.concat(n.o)) if (r[2] && r[0].toLowerCase() === key && iconKnown(r[2])) return r[2];
+  if (a && !np) for (const k of a.sk || []) for (const q of (k.u || []).concat([k])) for (const v of q.v) if (v[4] && v[0].toLowerCase() === key && iconKnown(v[4])) return v[4];
   if (!ROW_IC) {
-    const by = new Map();
-    ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => (k.u || []).concat([k]).forEach((q) => q.v.forEach((v) => {
-      if (!v[4] || !iconKnown(v[4])) return; const n = v[0].toLowerCase(), m = by.get(n) || new Map(); m.set(v[4], (m.get(v[4]) || 0) + 1); by.set(n, m);
-    }))));
-    ROW_IC = new Map(Array.from(by, (e) => [e[0], Array.from(e[1]).sort((x, y) => y[1] - x[1])[0][0]]));
+    const by = new Map(), byNp = new Map(), add = (to, t, ic) => { if (!ic || !iconKnown(ic)) return; const n = t.toLowerCase(), m = to.get(n) || new Map(); m.set(ic, (m.get(ic) || 0) + 1); to.set(n, m); };
+    const most = (m) => new Map(Array.from(m, (e) => [e[0], Array.from(e[1]).sort((x, y) => y[1] - x[1])[0][0]]));
+    ATLAS_S.forEach((x) => {
+      (x.sk || []).forEach((k) => (k.u || []).concat([k]).forEach((q) => q.v.forEach((v) => add(by, v[0], v[4]))));
+      npsOf(x).forEach((n) => n.r.concat(n.o).forEach((r) => add(byNp, r[0], r[2])));
+    });
+    ROW_IC = {sk: most(by), np: most(byNp)};
   }
-  return ROW_IC.get(key) || "";
+  return (np ? ROW_IC.np.get(key) || ROW_IC.sk.get(key) : ROW_IC.sk.get(key) || ROW_IC.np.get(key)) || "";
 }
 // a value's name in the page's words: the wiki's "Buster +" is Buster Up, "Defense \u2212" Defense Down
 const rowWords = (label) => String(label || "").trim().replace(/\s*\+$/, " Up").replace(/\s*[-\u2212\u2013]$/, " Down").replace(/\s*[-\u2212\u2013](?= \()/, " Down").replace(/\s*\+(?= \()/, " Up");
 // the best guess from a value's name: short ones say less than a line does ("NP +", "Stars +", "vs. Dragon Damage +")
-function rowGuess(label) {
+function rowGuess(label, np) {
   const t = rowWords(String(label || "").replace(/ \(\d+% chance\)$/, "")), c = t.toLowerCase().replace(/^(?:party|own|self|ally|team|enemy)(?:'s)? /, ""), down = / down$/.test(c);
+  // a Noble Phantasm's: "Damage" is the hit itself, "Stun chance" and "Guts (times)" are about Stun and Guts
+  if (np ? /^(?:extra )?damage(?: up)?$/.test(c) : c === "damage") return guessIcon("Deal damage");
+  if (/^(?:special damage|low-hp bonus)\b/.test(c)) return "Specialpowerup";
+  const of = /^(.+?) (?:trigger )?chance$|^(.+?) \(times\)$/i.exec(t); if (of) { const g = rowGuess(of[1] || of[2], np); if (g) return g; }
   if (/^np(?: gauge)?(?: up| down)?$/.test(c)) return down ? "NpChargeDrain" : "NpCharge";
   if (/^(?:charge|np) (?:down|drain)/.test(c)) return "NpChargeDrain";
   if (/^crit\w*(?: str)?(?: up| down)?(?:$|[:( ](?!.*\b(?:rate|chance|res)))/.test(c) && !/rate|chance up|resist|star/.test(c)) return /\bdown\b/.test(c) ? "Critdmgdown" : "Critdmgup";
@@ -342,13 +351,13 @@ function skillRowIcons(s, info) {
   // (an effect line can name a few: "Increase ATK & DEF". Its first value takes the pick, the others keep their own)
   const names = lines.map((l) => iconAll(l));
   return scalesOf(info).map((r) => {
-    const label = r.label || "", g = rowGuess(label);
+    const label = r.label || "", g = rowGuess(label, info.np);
     let at = g ? names.findIndex((x, i) => !used.has(i) && x[0] === g) : -1;
     if (at < 0 && g) at = names.findIndex((x, i) => !used.has(i) && x.includes(g));
     if (at >= 0) used.add(at);
     const line = at >= 0 ? lines[at] : "", own = lineIcon(s, line || label || "Value");
     if (own.how === "mine" || own.how === "none") return {k: own.k, how: own.how, line: line};
-    const k = iconAuto ? rowIconNA(label, a) || rowIconNA(rowWords(label), a) || g || (line ? own.k : "") : "";
+    const k = iconAuto ? (iconKnown(r.ic) ? r.ic : "") || (info.np && /^(?:extra )?damage(?: \+| up)?$/i.test(label) ? g : "") || rowIconNA(label, a, info.np) || rowIconNA(rowWords(label), a, info.np) || g || (line ? own.k : "") : "";
     return {k: k, how: k ? "auto" : "empty", line: line};
   });
 }
@@ -393,12 +402,12 @@ function fxParts(l) {
 const FX_VERB = /^\W*(?:[a-z]+ly )?(?:increas|decreas|reduc|appl|inflict|grant|gain|restor|recover|remov|charg|boost|rais|lower|deal|ignor|chance|seal|\d)/i;
 const fxVerb = (parts, i) => { if (!i || FX_VERB.test(parts[i][1])) return ""; const m = /^\W*(?:[a-z]+ly )?((?:in|de)creas\w*|reduc\w*|boost\w*|remov\w*)/i.exec(parts[0][1]); return m ? m[1] + " " : ""; };
 // icons that say the same about a value and a line
-const IC_SAME = {Critchnup: "crit", Critchndown: "critd", Permartsup: "Artsupstatus", Artsdamageup: "Artsupstatus", Permquickup: "Quickupstatus", Quickdamageup: "Quickupstatus", Busterdamageup: "Busterupstatus", Burnup: "Burn", CurseDmgUp: "Curse", Poisonup: "Poison", DmgResistUp: "Defenseup", Startnp: "NpCharge", Quickcriticaldamageup: "Critdmgup", Quickabsorpt: "Starrateresup"};
+const IC_SAME = {Critchnup: "crit", Critchndown: "critd", Permartsup: "Artsupstatus", Artsdamageup: "Artsupstatus", Permquickup: "Quickupstatus", Quickdamageup: "Quickupstatus", Busterdamageup: "Busterupstatus", Burnup: "Burn", CurseDmgUp: "Curse", Poisonup: "Poison", DmgResistUp: "Defenseup", Startnp: "NpCharge", Quickcriticaldamageup: "Critdmgup", Quickabsorpt: "Starrateresup", Instapowerdown: "Instapowerup"};
 const icSame = (k) => IC_SAME[k] || k;
 // The effects of a skill its table has no value for, line by line: [[at, icon]]. They're the ones whose icon stays in the
 // text (Evade, a buff on attack); the others have theirs in the table.
 function fxNoRow(info) {
-  const rows = scalesOf(info), have = new Set(rows.map((r) => icSame(rowGuess(r.label)))), lines = effectLines(info && info.effect);
+  const rows = scalesOf(info), have = new Set(rows.map((r) => icSame(rowGuess(r.label, info.np)))), lines = effectLines(info && info.effect);
   rows.forEach((r) => iconMatches(rowWords(r.label)).forEach((k) => have.add(icSame(k))));
   return lines.map((l, n) => {
     // (what the next line explains has its icon or its value there: "<Growth: Increases own Max HP …>")
@@ -434,6 +443,26 @@ function skillLinesHTML(s, info, rows) {
     return `<span class="ln">${out}${esc(l.slice(at))}</span>`;
   }).join("");
 }
+// A Noble Phantasm's table, by the same rules. V: {effect, oc, rows, ocRows}, a row {label, vals, ic?}. Its rows' icons, as
+// {r: [], o: []}, and the two texts with the icons no row on screen has (a value that's the same at every NP level has none).
+function npIcons(s, V) {
+  const on = V.rows.map((r) => !npFlat(r) && !!(r.label || r.vals.some(Boolean))), all = V.rows.filter((r, i) => on[i]).concat(V.ocRows);
+  const scales = all.map((r) => ({label: r.label || "Value", ic: r.ic})), info = (t) => ({effect: t, scales: scales, np: true});
+  const ics = skillRowIcons(s, info([V.effect, V.oc].filter(Boolean).join("\n"))), n = all.length - V.ocRows.length; let j = 0;
+  return {r: on.map((x) => x ? ics[j++] : {k: "", how: "empty", line: ""}), o: ics.slice(n), text: (t) => t ? skillLinesHTML(s, info(t), ics) : ""};
+}
+// "Change icons" is open for one part of the page: the skills (sk), the passives (ps) or the Noble Phantasm (np)
+const icEdOn = (s, sec) => !!(S.icEd && s && S.icEd.id === s.id && S.icEd.sec === sec && !S.readOnly && S.servants.some((x) => x.id === s.id));
+const icEdBtn = (s, sec) => S.readOnly || !S.servants.some((x) => x.id === s.id) ? "" : `<button type="button" class="btn sm${icEdOn(s, sec) ? " primary" : ""}" data-action="sk-icons" data-sec="${sec}" aria-pressed="${icEdOn(s, sec)}">${icEdOn(s, sec) ? "Done with icons" : "Change icons"}</button>`;
+// the icon beside a passive's name: your own for a servant you made, else the game's for that passive, else from what it does
+function passiveIcon(s, x) {
+  const nr = skNameRank(x.name, x.rank), key = skKey(x.name, x.rank), a = s ? atlasOf(s) : null, own = a && (a.ps || []).find((p) => skKey(p.n, "") === key);
+  if (own && iconKnown(own.ic)) return own.ic;
+  return psLibIcon({name: nr.name}) || guessIcon(effectLines(x.effect)[0] || "");
+}
+// a passive as both the servant page and Past Chaldea draw it: its icon on the left, its name on top, what it does below
+// (it has no table, so its icons are in the text)
+const passiveRowHTML = (o) => `<li class="ps-row${o.cls || ""}"><span class="ps-n">${o.ic || o.i + 1}</span><div class="ps-main"><p class="ps-name">${rankNameHTML(o.nr)}</p>${o.effect ? `<div class="effect">${o.effect}</div>` : ""}</div></li>`;
 // the icon beside a skill's name: a servant you made has the Workshop's; one in NA's data has the game's for the version on
 // their page; a skill that isn't in there (another set, a name of your own) gets one from what it does
 function servantSkillIcon(s, i, info, set) {
@@ -613,7 +642,7 @@ function setLineIcon(choice) {
   const key = icFor.k; refreshLineIcons(s, key);
   closePick(true);
   // (0.85.0) the skill tables show it at its value
-  if (S.icEd === s.id && shownId() === s.id) { renderDossier(true); const b = document.querySelector(`#dossier .sk-sec .ln-ic[data-k="${CSS.escape(key)}"]`); if (b) b.focus({preventScroll: true}); }
+  if (S.icEd && S.icEd.id === s.id && shownId() === s.id) { renderDossier(true); const b = document.querySelector(`#dossier .ln-ic[data-k="${CSS.escape(key)}"]`); if (b) b.focus({preventScroll: true}); }
 }
 icPick.addEventListener("click", (e) => {
   if (e.target.closest("[data-ic-close]")) { closePick(true); return; }

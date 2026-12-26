@@ -21,7 +21,7 @@ def page(ctx):
     return pg
 def icons_on(pg):
     # (0.85.0) the lines have their icon buttons while "Change icons" is on
-    pg.click('#dossier [data-action="sk-icons"][aria-pressed="false"]'); pg.wait_for_timeout(300)
+    pg.click('#dossier [data-action="sk-icons"][data-sec="sk"][aria-pressed="false"]'); pg.wait_for_timeout(300)
 def srv(pg, sid):
     d = pg.evaluate(LS); v = d["servants"]
     return v.get(sid) if isinstance(v, dict) else next((x for x in v if x.get("id") == sid), None)
@@ -56,7 +56,9 @@ with sync_playwright() as p:
     slots = pg.locator("#dossier .skill .effect .ln-ic")
     check(f"every skill line has an icon slot ({slots.count()})", slots.count() >= 3 and slots.count() == pg.locator("#dossier .skill .effect .ln").count())
     check("lines get a guessed icon", pg.locator("#dossier .skill .ln-ic.auto .ic").count() >= 1)
+    pg.click('[data-action="sk-icons"][data-sec="np"]'); pg.wait_for_timeout(300)
     check("NP effect line has an icon slot", pg.locator("#dossier .npt .ln-ic").count() >= 1)
+    icons_on(pg)
     first = slots.first; k = first.get_attribute("data-k")
     first.click(); pg.wait_for_timeout(300)
     # the game's icons: as many as NA's data has (ATLAS_ICONS: "B:" buffs, "K:" skills; 239 until NA's data of 13 Nov 2026)

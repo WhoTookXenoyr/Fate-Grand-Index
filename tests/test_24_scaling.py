@@ -38,6 +38,7 @@ with sync_playwright() as p:
         d, f = rect(pg, "#dossier"), rect(pg, ".ds-frame")
         check(f"{tag}: the grail frame sits on the servant page", f and all(abs(a - c) < 1.5 for a, c in zip(d[:4], f[:4])))
         # the icon picker opens next to its button, on the screen
+        pg.evaluate("document.querySelector('#dossier [data-action=\"sk-icons\"][data-sec=\"np\"]').click()"); pg.wait_for_timeout(400) # (0.85.0) the buttons are there while "Change icons" is on
         ic = pg.locator("#dossier button.ln-ic").first
         if ic.count():
             ic.scroll_into_view_if_needed(); ar = ic.bounding_box(); ic.click(); pg.wait_for_timeout(400)

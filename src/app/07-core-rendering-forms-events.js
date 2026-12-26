@@ -292,7 +292,7 @@ function skillLevelTable(info, lv, icon) {
   };
   const unit = (r) => r.unit && r.unit !== "%" && !String(r.label || "").toLowerCase().includes(String(r.unit).toLowerCase()) ? ` <small>${esc(r.unit)}</small>` : "";
   const head = `<tr><th class="lab" scope="col">Level</th>${L10.map((L) => `<th scope="col"${seg(L, L)}>${L}</th>`).join("")}</tr>`;
-  const body = rows.map((r, i) => `<tr><th class="lab" scope="row">${icon ? icon(r, i) : ""}<span class="lab-t">${esc(rowLabel(r.label) || "Value").replace(/ (?=[+\u2212]$)/, "&nbsp;")}${unit(r)}</span></th>${cells(r)}</tr>`).join("");
+  const body = rows.map((r, i) => `<tr><th class="lab" scope="row">${icon ? icon(r, i) : ""}<span class="lab-t">${(npRowLabel(r.label) || "Value")}${unit(r)}</span></th>${cells(r)}</tr>`).join("");
   const cdRow = cd != null ? `<tr class="cd"><th class="lab" scope="row">Cooldown</th>${wide(1, 5, cd)}${wide(6, 9, Math.max(0, cd - 1))}${wide(10, 10, Math.max(0, cd - 2))}</tr>` : "";
   return `<div class="lv-scroll"><table class="lv-table"><tbody>${head}${body}${cdRow}</tbody></table></div>`;
 }
@@ -303,6 +303,7 @@ function rowLabel(t) {
   if (/^cooldown$/i.test(s)) return "Skill Cooldown \u2212"; // (an effect; the last row is the skill's own)
   return s.replace(/^Critical Up\b/, "Critical Damage Up").replace(/\bCritical STR\b/, "Critical Damage").replace(/ Up\b/, " +").replace(/ Down\b/, " \u2212");
 }
+const npRowLabel = (t) => esc(rowLabel(t)).replace(/ (?=[+\u2212]$)/, "&nbsp;");
 // the card both the servant page and Past Chaldea draw: o = {i, nr, ic, lv, lvl, cls, fx, p, sw, effect, table}
 function skillCardHTML(o) {
   const tier = rankTier(o.nr.rank);
@@ -315,7 +316,7 @@ function skillCardHTML(o) {
 }
 function skillHTML(s, i, infos, set) {
   const info = (infos || s.skillInfo || [])[i] || {}, lv = (s.skills || [])[i], party = celebrating(s, i);
-  const ed = S.icEd === s.id && !S.readOnly && S.servants.some((x) => x.id === s.id), rows = skillRowIcons(s, info);
+  const ed = icEdOn(s, "sk"), rows = skillRowIcons(s, info);
   return skillCardHTML({i: i, nr: skNameRank(info.name, info.rank), ic: servantSkillIcon(s, i, info, set), p: typeof lv === "number" ? lv / 10 : 0,
     cls: (lv === 10 ? " sk-max" : "") + (party ? " sk-celebrate" : ""), fx: (lv === 10 ? skMotes : "") + (party ? skBurstHTML() : ""),
     lvl: lv === 10 ? `<span class="lvl lv-max"><i class="lv-rays" aria-hidden="true"></i>Lv 10</span>` : `<span class="lvl">${typeof lv === "number" ? "Lv " + lv : "Locked"}</span>`,
@@ -350,9 +351,9 @@ function passivesHTML(s) {
         ${ce(i + ":effect", x.effect, "What it does (Enter starts a new line)", true)}
         <div class="ps-tools"><button type="button" class="btn ghost sm" data-action="ps-move" data-i="${i}" data-d="-1"${i === 0 ? " disabled" : ""}>Move up</button><button type="button" class="btn ghost sm" data-action="ps-move" data-i="${i}" data-d="1"${i === list.length - 1 ? " disabled" : ""}>Move down</button><button type="button" class="btn danger sm" data-action="ps-del" data-i="${i}">Remove</button></div>
       </div></li>`
-    : `<li class="ps-row${psTierCls(x)}"><span class="ps-n">${i + 1}</span><div class="ps-main"><p class="ps-name">${psIconHTML(s, x, i)}${rankNameHTML(skNameRank(x.name || "Unnamed passive", x.rank))}</p>${x.effect ? `<div class="effect">${iconLinesHTML(s, x.effect)}</div>` : ""}</div></li>`).join("");
+    : passiveRowHTML({i: i, cls: psTierCls(x), ic: psIconHTML(s, x, i), nr: skNameRank(x.name || "Unnamed passive", x.rank), effect: x.effect ? (icEdOn(s, "ps") ? iconLinesHTML(s, x.effect) : skillLinesHTML(s, {effect: x.effect}, [])) : ""})).join("");
   return `<section class="d-sec ps-sec">
-    <div class="sec-head"><h3>Passive skills${list.length ? ` <small>${list.length}</small>` : ""}</h3>${S.readOnly || !list.length ? "" : `<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="ps-edit">${ed ? "Done editing" : "Edit passives"}</button>`}</div>
+    <div class="sec-head"><h3>Passive skills${list.length ? ` <small>${list.length}</small>` : ""}</h3>${S.readOnly || !list.length ? "" : `<div class="sec-btns">${ed ? "" : icEdBtn(s, "ps")}<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="ps-edit">${ed ? "Done editing" : "Edit passives"}</button></div>`}</div>
     ${list.length ? `<ol class="ps-list">${rows}</ol>` : `<p class="d-empty">No passive skills yet.</p>`}
     ${S.readOnly ? "" : `<div><button type="button" class="btn sm" data-action="ps-add">+ Add passive skill</button></div>`}
   </section>`;
@@ -1112,7 +1113,7 @@ document.addEventListener("click", async (e) => {
     if (i >= 0 && i < rows.length) { rows.splice(i, 1); scheduleWrite("servants", s); renderDossier(true); }
     return;
   }
-  if (a === "sk-icons") { const s = curServant(); if (!s || S.readOnly) return; S.icEd = S.icEd === s.id ? null : s.id; renderDossier(true); const nb = document.querySelector('[data-action="sk-icons"]'); if (nb) nb.focus({preventScroll: true}); return; }
+  if (a === "sk-icons") { const s = curServant(); if (!s || S.readOnly) return; const sec = b.dataset.sec || "sk"; S.icEd = icEdOn(s, sec) ? null : {id: s.id, sec: sec}; renderDossier(true); const nb = document.querySelector(`#dossier [data-action="sk-icons"][data-sec="${sec}"]`); if (nb) nb.focus({preventScroll: true}); return; }
   if (a === "sc-add") { const box = document.getElementById(b.dataset.target); if (!box) return; box.insertAdjacentHTML("beforeend", scaleRowHTML({})); const f = box.lastElementChild.querySelector("input"); if (f) f.focus(); return; }
   if (a === "sc-del") { const row = b.closest(".sc-row"); if (!row) return; const box = row.parentElement; row.remove(); if (!box.querySelector(".sc-row")) box.insertAdjacentHTML("beforeend", scaleRowHTML({})); return; }
   if (a === "ps-edit") {

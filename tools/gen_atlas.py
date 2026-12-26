@@ -460,11 +460,14 @@ def pick(items, key="num"):
         n = k[key]
         if n not in best or k.get("priority", 0) > best[n].get("priority", 0): best[n] = k
     return [best[n] for n in sorted(best)]
+# (0.85.0) a row: [name, its five values, the game's icon for the effect, when it has one]
 def np_table(n):
     fs = n["functions"]
     rows, ocr = [], []
     for f in fs:
         kind, div, unit = unit_of(f)
+        ic = "" if kind == "dmg" else row_icon(f)
+        tail = [ic] if ic else []
         sv = f.get("svals") or []
         if len(sv) < 5: continue
         ocs = [(f.get("svals" + (str(i) if i > 1 else "")) or [{}])[0] for i in range(1, 6)]
@@ -476,12 +479,12 @@ def np_table(n):
             lab = "Damage" if kind == "dmg" else label_of(f)
             lv_ok = all(v is not None for v in lv) and not all(v == 0 for v in lv)
             oc_ok = all(v is not None for v in oc) and len(set(oc)) > 1
-            if lv_ok and len(set(lv)) > 1: rows.append([lab, [fmt(v) for v in lv]])
+            if lv_ok and len(set(lv)) > 1: rows.append([lab, [fmt(v) for v in lv]] + tail)
             elif oc_ok:
                 # damage that only Overcharge adds (Arash's Stella) reads as extra damage on top
                 if kind == "dmg" and all(v == 0 for v in lv): ocr.append(["Extra damage", ["+" + fmt(v) for v in oc]])
-                else: ocr.append([lab, [fmt(v) for v in oc]])
-            elif lv_ok: rows.append([lab, [fmt(v) for v in lv]])
+                else: ocr.append([lab, [fmt(v) for v in oc]] + tail)
+            elif lv_ok: rows.append([lab, [fmt(v) for v in lv]] + tail)
             # special damage multipliers grow with Overcharge
             if kind == "dmg":
                 corr = [o.get("Correction") for o in ocs]
@@ -491,22 +494,22 @@ def np_table(n):
             nm = (f["buffs"][0].get("name") or "").strip()
             if nm and f["funcType"].startswith("addState"):
                 rl, ro = [x.get("Rate") for x in sv[:5]], [o.get("Rate") for o in ocs]
-                if all(v is not None for v in rl) and len(set(rl)) > 1: rows.append([nm + " chance", [f"{num(v, 10)}%" for v in rl]])
-                elif all(v is not None for v in ro) and len(set(ro)) > 1: ocr.append([nm + " chance", [f"{num(v, 10)}%" for v in ro]])
+                if all(v is not None for v in rl) and len(set(rl)) > 1: rows.append([nm + " chance", [f"{num(v, 10)}%" for v in rl]] + tail)
+                elif all(v is not None for v in ro) and len(set(ro)) > 1: ocr.append([nm + " chance", [f"{num(v, 10)}%" for v in ro]] + tail)
                 cnt, ur = [o.get("Count") for o in ocs], [o.get("UseRate") for o in ocs]
-                if all(v is not None and v > 0 for v in cnt) and len(set(cnt)) > 1: ocr.append([nm + " (times)", [str(v) for v in cnt]])
-                if all(v is not None for v in ur) and len(set(ur)) > 1: ocr.append([nm + " trigger chance", [f"{num(v, 10)}%" for v in ur]])
+                if all(v is not None and v > 0 for v in cnt) and len(set(cnt)) > 1: ocr.append([nm + " (times)", [str(v) for v in cnt]] + tail)
+                if all(v is not None for v in ur) and len(set(ur)) > 1: ocr.append([nm + " trigger chance", [f"{num(v, 10)}%" for v in ur]] + tail)
         # Charge decrease and similar effects without a buff: only their chance grows with Overcharge
         if not f.get("buffs") and key != "Rate" and kind != "dmg":
             ro = [o.get("Rate") for o in ocs]
             if all(v is not None for v in ro) and len(set(ro)) > 1 and f["funcType"] != "displayBuffstring":
                 lab2 = "Charge decrease chance" if f["funcType"] in ("lossNp", "delayNpturn") else label_of(f) + " chance"
-                ocr.append([lab2, [f"{num(v, 10)}%" for v in ro]])
+                ocr.append([lab2, [f"{num(v, 10)}%" for v in ro]] + tail)
         # damage that grows as your HP drops: Overcharge raises the most it can add
         if f["funcType"] == "damageNpHpratioLow":
             tg = [o.get("Target") for o in ocs]
             if all(v is not None for v in tg) and len(set(tg)) > 1: ocr.append(["Low-HP bonus (max)", [f"+{num(v, 10)}%" for v in tg]])
-    dedup = lambda rr: [r for i, r in enumerate(rr) if r not in rr[:i]]
+    dedup = lambda rr: [r for i, r in enumerate(rr) if r[:2] not in [q[:2] for q in rr[:i]]]
     return dedup(rows)[:6], dedup(ocr)[:4]
 def target(n):
     fl = n.get("effectFlags") or []

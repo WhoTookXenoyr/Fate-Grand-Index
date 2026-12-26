@@ -114,7 +114,7 @@ with sync_playwright() as p:
     check(f"renamed on their page, it keeps the icon ({[p['name'] for p in ps]})", any(p["name"] == "Frietbakker" and p["ic"] == key for p in ps))
     pg.screenshot(path=f"{sp}/v080-page.png")
     pg.evaluate("document.querySelector('#list [data-id=\"oberon\"]').click()"); pg.wait_for_timeout(700)
-    pg.click('[data-action="sk-icons"]'); pg.wait_for_timeout(300)
+    pg.click('[data-action="sk-icons"][data-sec="sk"]'); pg.wait_for_timeout(300)
     pg.locator("#dossier .skill .ln-ic").first.click(); pg.wait_for_timeout(250); pg.click(f'.ig-mine [data-ic="{key}"]'); pg.wait_for_timeout(900)
     held = pg.evaluate("(k) => " + ROSTER + ".filter((s) => Object.values(s.lineIcons || {}).includes(k)).length", key)
     check(f"an effect line takes it too ({held})", held == 1 and src(pg, ".ln-ic .ic.my") == key[2:])

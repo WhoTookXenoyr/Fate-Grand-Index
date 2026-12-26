@@ -224,7 +224,9 @@ with sync_playwright() as p:
     C4 = pg.evaluate("window.__fgiQuartz.calc()")
     check(f"a ★4 rate-up: 1.5%, no guarantee ({C4['p']}, {C4['pity']})", abs(C4["p"] - 0.015) < 1e-12 and C4["pity"] == 0)
     ups = pg.evaluate("window.__fgiQuartz.targets().filter((x) => x.k.startsWith('u:')).map((x) => [x.n, x.est])")
-    check(f"servants coming to NA are there to save for ({ups[:2]})", len(ups) >= 1 and all(u[1] for u in ups))
+    # (none when NA has caught up with JP, as on 26 Dec 2026: then there's nothing to save for)
+    up_m = re.search(r"^const ATLAS_UP = (.*?);?$", AD, re.M); up_n = len(json.loads(up_m.group(1))) if up_m else 0
+    check(f"servants coming to NA are there to save for ({ups[:2]}, {up_n} coming)", (len(ups) >= 1 if up_n else ups == []) and all(u[1] for u in ups))
     check("the planner is kept on its own; the roster's servants didn't change", roster(pg) == before and pg.evaluate(f"!!localStorage.getItem('{KEY}:quartz')"))
 
     # ================= calendar files =================

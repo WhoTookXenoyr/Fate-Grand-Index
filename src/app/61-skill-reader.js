@@ -236,6 +236,12 @@ WS_LIVE.srline = (d) => { try { const m = /^(?:sets\.\d+\.)?sk\.(\d)\.fx\.\d+$/.
 window.__fgiSkillRead = (txt, o) => srRead(Object.assign({e: "own", txt: txt}, o || {}), (o && o.lv) || 10);
 const fgiSkillDmg61 = window.__fgiSkillDmg;
 window.__fgiSkillDmg = (si, all) => { const o = fgiSkillDmg61(si); if (all) { const lv3 = [0, 1, 2].map((i) => clamp(W.copy ? num(W.copy.skills[i]) || 10 : 10, 1, 10)); o.buffs = wsdSum(wsSeen(), lv3); } o.extra = (B) => wsdExtra(W.k, B || o.buffs); return o; };
-window.__fgiSkillIcon = {of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
+window.__fgiSkillIcon = {rows: (s, info) => skillRowIcons(s, info), lines: (s, t, info) => { const o = Object.assign({}, info, {effect: t}); return skillLinesHTML(s, o, skillRowIcons(s, o)); }, left: (info) => fxNoRow(info), guess: rowGuess,
+  naLeft: () => { const out = []; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => (k.u || []).concat([k]).forEach((q) => { const i = skFromAtlas(q), L = effectLines(i.effect); fxNoRow(i).forEach((v, n) => out.push([x.n, L[n], v, q.v.map((r) => [r[0], rowGuess(r[0])])])); }))); return out; }, label: rowLabel,
+  // (0.85.0) every NA skill as a roster servant would have it: how many values and skills don't get the game's own icon
+  naRows: () => { const bad = []; let n = 0; ATLAS_S.forEach((x) => { const s = {id: "t", name: x.n, cls: x.c, atlas: x.no, rarity: x.r}; (x.sk || []).forEach((k, i) => (k.u || []).concat([k]).forEach((q) => {
+    const info = skFromAtlas(q), r = skillRowIcons(s, info); n++;
+    q.v.forEach((v, j) => { if (r[j].k !== v[4]) bad.push([x.n, q.n, v[0], v[4], r[j].k]); }); const ic = servantSkillIcon(s, i, info, 0); if (q.ic && ic !== q.ic) bad.push([x.n, q.n, "skill", q.ic, ic]); })); }); return {n: n, bad: bad}; },
+  of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
   // how many of NA's own skills get the icon the game gives them: [right, all]
   na: () => { let ok = 0, n = 0; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => [k].concat(k.u || []).forEach((q) => { if (!q.ic) return; n++; if (skillIconOf(q.e, "") === q.ic) ok++; }))); return [ok, n]; }};

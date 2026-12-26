@@ -274,13 +274,9 @@ function pcSkillHTML(k0, i) {
   // a skill with upgrades shows the version picked with its switch (the newest to begin with)
   const vs = k0.u ? k0.u.concat([k0]) : null, sv = pcOpen && pcOpen.skv ? pcOpen.skv[i] : null;
   const vi = vs ? clamp(sv != null ? sv : vs.length - 1, 0, vs.length - 1) : 0, k = vs ? vs[vi] : k0;
-  const nr = skNameRank(k.n, ""), tier = rankTier(nr.rank);
-  const nums = k.v.map((v) => `<div><dt>${esc(v[0])}</dt><dd>${fv(v[1], v[3])}${v[1] !== v[2] ? ` <span class="muted">→ ${fv(v[2], v[3])} at Lv 10</span>` : ""}</dd></div>`);
-  if (k.cd) nums.push(`<div><dt>Cooldown</dt><dd>${k.cd} turns <span class="muted">→ ${k.cd - 2} at Lv 10</span></dd></div>`);
-  return `<article class="skill${tier ? " tier-" + tier : ""}" style="--sk-p:.6">${tier === "ex" ? `<i class="sk-ring" aria-hidden="true"><b></b></i>` : ""}
-    <header${k.ic ? ` class="has-ic"` : ""}>${k.ic ? icHTML(k.ic, "sk-ic") : ""}<span class="slot">Skill ${i + 1}</span><h4>${rankNameHTML(nr)}${vs ? upSwitchHTML(vs.length, vi, `data-action="pc-skup" data-i="${i}"`) : ""}</h4></header>
-    ${k.e.length ? `<div class="effect">${iconLinesHTML(null, k.e.join("\n"), true)}</div>` : ""}
-    ${nums.length ? `<dl class="skill-nums">${nums.join("")}</dl>` : ""}</article>`;
+  const info = {effect: k.e.join("\n"), cd: k.cd, scales: k.v.map((v) => ({label: v[0], v1: v[1], v10: v[2], unit: v[3], ic: v[4]}))};
+  return skillCardHTML({i: i, nr: skNameRank(k.n, ""), ic: k.ic, p: .6, sw: vs ? upSwitchHTML(vs.length, vi, `data-action="pc-skup" data-i="${i}"`) : "",
+    effect: skillLinesHTML(null, info, skillRowIcons(null, info)), table: skillLevelTable(info, null, (r) => icHTML(r.ic))});
 }
 function pcNpHTML(x) {
   const n0 = x.np; if (!n0) return "";

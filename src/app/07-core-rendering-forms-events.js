@@ -274,41 +274,53 @@ function scalesOf(info) {
   return ok(info) ? [{label: info.label, v1: info.v1, v10: info.v10, unit: info.unit}] : [];
 }
 function scaleAt(r, L) { const v1 = num(r.v1), v10 = num(r.v10); return L >= 10 ? v10 : v1 + (v10 - v1) * (L - 1) / 10; }
-function skillLevelTable(info, lv) {
-  const rows = scalesOf(info).filter((r) => num(r.v1) != null && num(r.v10) != null);
-  const cd = num(info.cd);
-  const short = (v, u) => { const d = u === "%" ? 1 : 0, f = Math.pow(10, d); return (Math.round(v * f) / f).toLocaleString("en-US") + (u === "%" ? "%" : ""); };
-  const you = (L) => lv === L ? ' class="you"' : "";
-  const L10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-  const head = `<tr><th class="lab">Level</th>${L10.map((L) => `<th${you(L)}>${L}</th>`).join("")}</tr>`;
-  const body = rows.map((r) => `<tr><th class="lab">${esc(r.label || "Value")}${r.unit && r.unit !== "%" && !String(r.label || "").toLowerCase().includes(String(r.unit).toLowerCase()) ? ` <small>${esc(r.unit)}</small>` : ""}</th>${L10.map((L) => `<td${you(L)}>${short(scaleAt(r, L), r.unit)}</td>`).join("")}</tr>`).join("");
-  const seg = (a, b) => typeof lv === "number" && lv >= a && lv <= b ? ' class="you"' : "";
-  const cdRow = cd != null ? `<tr><th class="lab">Cooldown</th><td colspan="5"${seg(1, 5)}>${cd}</td><td colspan="4"${seg(6, 9)}>${cd - 1}</td><td${seg(10, 10)}>${cd - 2}</td></tr>` : "";
+// (0.85.0) the skill table, as the F/GO wiki has it: the skill's icon and name on top, what it does as plain text, then a
+// row for each value, with its icon, and the cooldown. A value that stays the same is one wide cell.
+// icon(r, i): the icon of value i, as HTML; lv: the level whose column is marked
+function skillLevelTable(info, lv, icon) {
+  const rows = scalesOf(info), cd = num(info.cd), L10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  if (!rows.length && cd == null) return "";
+  const at = typeof lv === "number" ? lv : null, seg = (a, b) => at != null && at >= a && at <= b ? ' class="you"' : "";
+  const short = (v, u) => { const f = u === "%" ? 100 : 1; return (Math.round(v * f) / f).toLocaleString("en-US") + (u === "%" ? "%" : ""); };
+  const wide = (a, b, t) => `<td${b > a ? ` colspan="${b - a + 1}"` : ""}${seg(a, b)}>${t}</td>`, none = `<span class="muted">—</span>`;
+  const cells = (r) => {
+    const v1 = num(r.v1), v10 = num(r.v10);
+    if (v1 == null && v10 == null) return wide(1, 10, none);
+    if (v1 == null) return wide(1, 9, none) + wide(10, 10, short(v10, r.unit));
+    if (v10 == null) return wide(1, 1, short(v1, r.unit)) + wide(2, 10, none);
+    return v1 === v10 ? wide(1, 10, short(v1, r.unit)) : L10.map((L) => wide(L, L, short(scaleAt(r, L), r.unit))).join("");
+  };
+  const unit = (r) => r.unit && r.unit !== "%" && !String(r.label || "").toLowerCase().includes(String(r.unit).toLowerCase()) ? ` <small>${esc(r.unit)}</small>` : "";
+  const head = `<tr><th class="lab" scope="col">Level</th>${L10.map((L) => `<th scope="col"${seg(L, L)}>${L}</th>`).join("")}</tr>`;
+  const body = rows.map((r, i) => `<tr><th class="lab" scope="row">${icon ? icon(r, i) : ""}<span class="lab-t">${esc(rowLabel(r.label) || "Value").replace(/ (?=[+\u2212]$)/, "&nbsp;")}${unit(r)}</span></th>${cells(r)}</tr>`).join("");
+  const cdRow = cd != null ? `<tr class="cd"><th class="lab" scope="row">Cooldown</th>${wide(1, 5, cd)}${wide(6, 9, Math.max(0, cd - 1))}${wide(10, 10, Math.max(0, cd - 2))}</tr>` : "";
   return `<div class="lv-scroll"><table class="lv-table"><tbody>${head}${body}${cdRow}</tbody></table></div>`;
 }
-function skillHTML(s, i, infos, set) {
-  const info = (infos || s.skillInfo || [])[i] || {};
-  const lv = (s.skills || [])[i];
-  const nr = skNameRank(info.name, info.rank), tier = rankTier(nr.rank);
-  const rows = scalesOf(info);
-  const cd = curCd(info, lv);
-  const nums = rows.map((r) => {
-    const val = skillVal(r, lv), v10 = num(r.v10) != null ? fmtVal(num(r.v10), r.unit) : null;
-    return `<div><dt>${esc(r.label || "Value")}</dt><dd>${val != null ? val : (typeof lv === "number" ? "—" : "Locked")}${v10 && lv !== 10 && v10 !== val ? ` <span class="muted">→ ${v10} at Lv 10</span>` : ""}</dd></div>`;
-  });
-  if (num(info.cd) != null) nums.push(`<div><dt>Cooldown</dt><dd>${cd != null ? cd + " turns" : num(info.cd) + " turns at Lv 1"}</dd></div>`);
-  const key = s.id + ":" + (set || 0) + ":" + i, open = !!S.skOpen[key];
-  const canTable = rows.some((r) => num(r.v1) != null && num(r.v10) != null) || num(info.cd) != null;
-  const party = celebrating(s, i);
-  // (0.78.0) a servant you made has an icon on each skill, like NA's in Past Chaldea
-  const ic = s.custom ? customSkillIcon(s, i, info, set) : "";
-  return `<article class="skill${tier ? " tier-" + tier : ""}${lv === 10 ? " sk-max" : ""}${party ? " sk-celebrate" : ""}" style="--sk-p:${typeof lv === "number" ? lv / 10 : 0}">
-    ${tier === "ex" ? `<i class="sk-ring" aria-hidden="true"><b></b></i>` : ""}${lv === 10 ? skMotes : ""}${party ? skBurstHTML() : ""}
-    <header${ic ? ` class="has-ic"` : ""}>${ic ? icHTML(ic, "sk-ic") : ""}<span class="slot">Skill ${i + 1}</span><h4>${rankNameHTML(nr)}</h4>${lv === 10 ? `<span class="lvl lv-max"><i class="lv-rays" aria-hidden="true"></i>Lv 10</span>` : `<span class="lvl">${typeof lv === "number" ? "Lv " + lv : "Locked"}</span>`}</header>
-    ${info.effect ? `<div class="effect">${iconLinesHTML(s, info.effect)}</div>` : ""}
-    ${nums.length ? `<dl class="skill-nums">${nums.join("")}</dl>` : ""}
-    ${canTable ? `<button type="button" class="lv-toggle" data-action="sk-levels" data-i="${i}" data-k="${set || 0}" aria-expanded="${open}">${open ? "Hide levels ▴" : "All levels ▾"}</button>${open ? skillLevelTable(info, lv) : ""}` : ""}
+// what a value is called in the table, in the wiki's words: "Buster Up" is Buster +, "STR Up vs. Dragon" is vs. Dragon Damage +
+function rowLabel(t) {
+  const s = String(t == null ? "" : t).trim(), vs = /^(?:STR|Strength) Up (?:vs\.?|against) (.+?)( \(\d+% chance\)| chance)?$/i.exec(s);
+  if (vs) return "vs. " + vs[1] + " Damage +" + (vs[2] || "");
+  if (/^cooldown$/i.test(s)) return "Skill Cooldown \u2212"; // (an effect; the last row is the skill's own)
+  return s.replace(/^Critical Up\b/, "Critical Damage Up").replace(/\bCritical STR\b/, "Critical Damage").replace(/ Up\b/, " +").replace(/ Down\b/, " \u2212");
+}
+// the card both the servant page and Past Chaldea draw: o = {i, nr, ic, lv, lvl, cls, fx, p, sw, effect, table}
+function skillCardHTML(o) {
+  const tier = rankTier(o.nr.rank);
+  return `<article class="skill sk-tbl${tier ? " tier-" + tier : ""}${o.cls || ""}" style="--sk-p:${o.p}">
+    ${tier === "ex" ? `<i class="sk-ring" aria-hidden="true"><b></b></i>` : ""}${o.fx || ""}
+    <header><span class="sk-icell">${o.ic ? icHTML(o.ic, "sk-ic") : ""}</span><div class="sk-head"><span class="slot">Skill ${o.i + 1}</span><h4>${rankNameHTML(o.nr)}${o.sw || ""}</h4>${o.lvl || ""}</div></header>
+    ${o.effect ? `<div class="effect">${o.effect}</div>` : ""}
+    ${o.table}
   </article>`;
+}
+function skillHTML(s, i, infos, set) {
+  const info = (infos || s.skillInfo || [])[i] || {}, lv = (s.skills || [])[i], party = celebrating(s, i);
+  const ed = S.icEd === s.id && !S.readOnly && S.servants.some((x) => x.id === s.id), rows = skillRowIcons(s, info);
+  return skillCardHTML({i: i, nr: skNameRank(info.name, info.rank), ic: servantSkillIcon(s, i, info, set), p: typeof lv === "number" ? lv / 10 : 0,
+    cls: (lv === 10 ? " sk-max" : "") + (party ? " sk-celebrate" : ""), fx: (lv === 10 ? skMotes : "") + (party ? skBurstHTML() : ""),
+    lvl: lv === 10 ? `<span class="lvl lv-max"><i class="lv-rays" aria-hidden="true"></i>Lv 10</span>` : `<span class="lvl">${typeof lv === "number" ? "Lv " + lv : "Locked"}</span>`,
+    effect: info.effect ? (ed ? iconLinesHTML(s, info.effect) : skillLinesHTML(s, info, rows)) : "",
+    table: skillLevelTable(info, lv, (r, j) => ed && !rows[j].line ? lineIconBtn(s, r.label || "Value", rows[j]) : icHTML(rows[j].k))});
 }
 function scaleRowHTML(r) {
   r = r || {};
@@ -1100,7 +1112,7 @@ document.addEventListener("click", async (e) => {
     if (i >= 0 && i < rows.length) { rows.splice(i, 1); scheduleWrite("servants", s); renderDossier(true); }
     return;
   }
-  if (a === "sk-levels") { const s = curServant(); if (!s) return; const k = s.id + ":" + (b.dataset.k || 0) + ":" + b.dataset.i; S.skOpen[k] = !S.skOpen[k]; renderDossier(true); const nb = document.querySelector('[data-action="sk-levels"][data-i="' + b.dataset.i + '"]'); if (nb) nb.focus(); return; }
+  if (a === "sk-icons") { const s = curServant(); if (!s || S.readOnly) return; S.icEd = S.icEd === s.id ? null : s.id; renderDossier(true); const nb = document.querySelector('[data-action="sk-icons"]'); if (nb) nb.focus({preventScroll: true}); return; }
   if (a === "sc-add") { const box = document.getElementById(b.dataset.target); if (!box) return; box.insertAdjacentHTML("beforeend", scaleRowHTML({})); const f = box.lastElementChild.querySelector("input"); if (f) f.focus(); return; }
   if (a === "sc-del") { const row = b.closest(".sc-row"); if (!row) return; const box = row.parentElement; row.remove(); if (!box.querySelector(".sc-row")) box.insertAdjacentHTML("beforeend", scaleRowHTML({})); return; }
   if (a === "ps-edit") {

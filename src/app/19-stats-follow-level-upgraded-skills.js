@@ -82,11 +82,12 @@ const guessIdx = (vs, info) => {
   return /upgraded/i.test(t) ? vs.length - 1 : /→|->|\bafter\b/i.test(t) ? 0 : vs.length - 1;
 };
 const upLabel = (n, i) => i === n - 1 ? "Upgraded" : i === 0 ? (n === 2 ? "Before upgrade" : "Original") : "Upgrade " + i;
-function upSwitchHTML(n, i, attrs) {
+function upSwitchHTML(n, i, attrs, what) {
+  const w = what || "skill", W1 = w.charAt(0).toUpperCase() + w.slice(1);
   const two = n === 2, last = i === n - 1, next = (i + 1) % n, label = upLabel(n, i);
   const dots = n > 2 ? Array.from({length: n}, (_, j) => `<circle class="upsw-d" cx="${(12 + j * 20 / (n - 1)).toFixed(2)}" cy="12" r="2.2"/>`).join("") : "";
-  const tip = two ? (last ? "Upgraded skill. Press for the skill before its upgrade" : "The skill before its upgrade. Press for the upgraded one") : label + ", " + (i + 1) + " of " + n + ". Press for " + (next ? upLabel(n, next).toLowerCase() : "the original");
-  return `<button type="button" class="upsw${last ? " on" : ""}"${two ? ` role="switch" aria-checked="${last}"` : ""} ${attrs} data-v="${next}" style="--p:${n > 1 ? (i / (n - 1)).toFixed(3) : 0}" title="${esc(tip)}" aria-label="${esc(two ? "Upgraded skill" : "Skill version: " + label + ", " + (i + 1) + " of " + n)}">
+  const tip = two ? (last ? `Upgraded ${w}. Press for the ${w} before its upgrade` : `The ${w} before its upgrade. Press for the upgraded one`) : label + ", " + (i + 1) + " of " + n + ". Press for " + (next ? upLabel(n, next).toLowerCase() : "the original");
+  return `<button type="button" class="upsw${last ? " on" : ""}"${two ? ` role="switch" aria-checked="${last}"` : ""} ${attrs} data-v="${next}" style="--p:${n > 1 ? (i / (n - 1)).toFixed(3) : 0}" title="${esc(tip)}" aria-label="${esc(two ? "Upgraded " + w : W1 + " version: " + label + ", " + (i + 1) + " of " + n)}">
     <svg class="upsw-s" viewBox="0 0 44 24" width="40" height="22" aria-hidden="true" focusable="false"><rect class="upsw-t" x="1" y="1" width="42" height="22" rx="11"/>${dots}<g class="upsw-k"><circle cx="12" cy="12" r="8.5"/><path class="upsw-a" d="M8.4 13.8 12 10.2l3.6 3.6"/></g></svg><span class="upsw-l">${esc(label)}</span></button>`;
 }
 // a version from the NA data, in the shape the page keeps skills in
@@ -133,8 +134,18 @@ renderDossier = function (force) {
       });
     }
   }
+  showYourLevels(d);
   return r;
 };
+// (0.85.0) where a skill table is wider than its column, it opens at your level
+function showYourLevels(d) {
+  if (!d) return;
+  d.querySelectorAll(".sk-tbl .lv-scroll").forEach((b) => {
+    const you = b.scrollWidth > b.clientWidth + 1 && b.querySelector("th.you"); if (!you) return;
+    const lab = b.querySelector("th.lab").offsetWidth;
+    b.scrollLeft = Math.max(0, you.offsetLeft + you.offsetWidth / 2 - lab - (b.clientWidth - lab) / 2);
+  });
+}
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest('[data-action="skup"], [data-action="pc-skup"]'); if (!b) return;
   const i = Number(b.dataset.i), v = Number(b.dataset.v);

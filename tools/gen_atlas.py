@@ -379,6 +379,14 @@ def en_sentence(k):
         else:
             parts.append("Apply %s%s%s%s" % (buff_name(b) or words(bt), who, cond, tail))
     return " & ".join(dict.fromkeys(parts)) or "No effect"
+# 0.85.0 (the skill table, as the wiki has it): the icon the game shows for a value, at the end of its row. An effect that
+# gives no status has no icon in the data, so those get the page's own (ICON_LIST in src/app/11-skill-icons.js)
+FUNC_IC = {"gainNp": "NpCharge", "gainNpBuffIndividualSum": "NpCharge", "gainNpIndividualSum": "NpCharge", "gainNpTargetSum": "NpCharge", "gainNpFromTargets": "NpCharge", "gainMultiplyNp": "NpMultiplyUpEffect",
+           "lossNp": "NpChargeDrain", "lossMultiplyNp": "NpChargeDrain", "delayNpturn": "NpChargeDrain", "absorbNpturn": "NpChargeDrain", "gainStar": "GainStars", "lossStar": "Losestars",
+           "gainHp": "Hpregen", "gainHpPer": "Hpregen", "gainHpFromTargets": "Hpregen", "lossHp": "HpDrainEffect", "lossHpSafe": "HpDrainEffect", "shortenSkill": "Skillreloading", "instantDeath": "Instapowerup"}
+def row_icon(f):
+    b = f["buffs"][0] if f["buffs"] else {}
+    return icon_key(b.get("icon")) or FUNC_IC.get(f["funcType"]) or icon_key(f.get("funcPopupIcon"))
 def skill_vals(k):
     rows, seen = [], set()
     for f in k["functions"]:
@@ -389,17 +397,18 @@ def skill_vals(k):
         key = "Rate" if kind == "rate" else "Value"
         a, b = sv[0].get(key), sv[9].get(key)
         if a is None or b is None or (a == 0 and b == 0): continue
-        lab = label_of(f)
+        lab, ic = label_of(f), row_icon(f)
+        tail = [ic] if ic else []
         if kind == "v" and sv[0].get("Rate", 1000) < 1000 and sv[0].get("Rate") == sv[9].get("Rate") and sv[0].get("Rate", 0) > 0:
             lab += f" ({num(sv[0]['Rate'], 10)}% chance)"
         if kind == "v" and sv[0].get("Rate") != sv[9].get("Rate") and sv[0].get("Value") == sv[9].get("Value"):
             ra, rb = sv[0].get("Rate"), sv[9].get("Rate")
-            if ra and rb: rows.append([lab + " chance", num(ra, 10), num(rb, 10), "%"])
+            if ra and rb: rows.append([lab + " chance", num(ra, 10), num(rb, 10), "%"] + tail)
         sig = (lab, a, b)
         if sig in seen: continue
         seen.add(sig)
-        rows.append([lab, num(a, div), num(b, div), unit])
-    return rows[:6]
+        rows.append([lab, num(a, div), num(b, div), unit] + tail)
+    return rows[:12]
 # 0.24.0: what a skill does to NP damage, for the damage calculator's supports: [kind, target, cards, 10 values, (whose
 # traits it needs)]. Kinds: a ATK, c card, n NP Strength, p special attack, d enemy DEF down, r enemy card resistance
 # down, f Damage Plus. Targets: s self, o one ally, a all allies, x allies but the user, e the enemy. Cards: "" (all) or

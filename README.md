@@ -262,6 +262,11 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.87.3-beta: critical damage when attacking, and values with what sets them off (27 Dec 2026)
+- **Noyr (27 Dec 2026)**, their Nanasu Valadne's Hyperfist: "critical damage when attacking with Quick Cards" got the game's attack trigger icon, which also kept the critical damage icon in the text next to its value. `fxWhen` leaves critical damage out, as it's only dealt when attacking.
+- `ROW_PRE`: "Brave Chain C. Stars+" and "On-Attack C. Stars+" are read without their first words.
+- `tests/test_83_drag_effects.py`.
+
 ## 0.87.2-beta: the card on a line that has a value (27 Dec 2026)
 - **Noyr (27 Dec 2026)**, a screenshot: "Increases party's critical damage of Buster cards for 3 turns" with the value "Crit Damage+" had no Buster card. 0.87.0 left the cards out of every line with a value. `skillLinesHTML` leaves one out only when the value has that card's own icon ("Buster+"); the wiki shows it even next to "Buster Crit Damage+" (Noyr's example, Koyanskaya of Light). `CARD_CRIT_RE`: the game's own wording too ("Buster Card Critical Strength", "Buster Card's C. Star Gather Rate").
 - `tests/test_83_drag_effects.py`.

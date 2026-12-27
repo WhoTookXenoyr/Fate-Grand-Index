@@ -72,6 +72,11 @@ with sync_playwright() as p:
     a = pg.evaluate("(l) => { const i = {effect: l, scales: [{label: 'Crit Damage+', v1: 30, v10: 50}]}, d = document.createElement('div'); d.innerHTML = window.__fgiSkillIcon.lines({id: 't', lineIcons: {[l.toLowerCase()]: 'Busterdamageup', [l.slice(2).toLowerCase()]: 'Busterdamageup'}}, l, i); return [d.querySelectorAll('.in-ic').length, window.__fgiSkillIcon.rows({id: 't', lineIcons: {[l.toLowerCase()]: 'Busterdamageup', [l.slice(2).toLowerCase()]: 'Busterdamageup'}}, i)[0].k]; }", "- Increases party's critical damage of Buster cards for 3 turns")
     check(f"also when you picked a Buster icon for its value ({a})", a == [1, "Busterdamageup"])
     a = said("Increase the effectiveness of Buster cards", ["Buster+"]); check(f"but not next to one that does ({a})", [len(x) for x in a] == [0])
+    # (Noyr's Hyperfist)
+    HF = "Increases own Quick performance for 3 turns.\nIncreases own critical damage when attacking with Quick Cards for 3 turns.\nGrants self Buff-On-Attack buff for 3 turns.\n(When performing a Brave Chain:\nGains critical stars.)"; HV = ["Quick+", "Quick Crit Damage+", "Brave Chain C. Stars+"]
+    a = said(HF, HV); check(f"critical damage when attacking shows the card only ({a})", [len(x) for x in a] == [0, 1, 1, 0, 0])
+    r = pg.evaluate("([t, ls]) => window.__fgiSkillIcon.rows({id: 't'}, {effect: t, scales: ls.map((l) => ({label: l, v1: 1, v10: 2}))}).map((x) => x.k)", [HF, HV]); check(f"Brave Chain C. Stars+ has the stars' icon ({r})", r[2] == "GainStars" and all(r))
+    a = said("Increase your Critical Strength (3 turns) when attacking with your own Quick Cards (3 times, 5 turns)"); check(f"a buff that an attack starts keeps the attack's ({a})", [len(x) for x in a] == [3])
     # ---------- every icon in the game ----------
     tap(pg, ".ws-skic", 700); n = pg.locator("#ic-pick .ic-grid .gi").count(); jp = pg.locator('#ic-pick .ic-grid .gi[src*="/JP/"]').count()
     check(f"the picker offers all of the game's icons ({n}, {jp} from JP)", n >= 451 and 0 < jp < n / 2)

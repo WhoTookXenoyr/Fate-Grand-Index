@@ -171,6 +171,12 @@ const CHANGES = [
     "Lowered Buster, Arts, Quick, critical damage or NP gauge isn't read as raised, and effects on the Command Cards, Target Focus, Anti-Enforcement Defense and debuff resistance are named.",
     "\"Read as\" shows the number you typed for effects that don't change damage too, like \"NP charge 20% → 30%\", and says so when a number counts per stack or per turn."
   ]},
+  {v: "0.87.0-beta", d: "27 Dec 2026", t: "Drag your skill effects, and every icon in the game", i: [
+    "<b>Drag effects into place</b>: in the Servant Workshop, grab an effect of a skill or Noble Phantasm by its dots and drop it where you want it, with a mouse or a finger. The arrow keys work too.",
+    "<b>Every skill, buff and status icon in the game</b> is in the icon picker now: 451 of them, enemies' and events' included, and the ones only JP has so far.",
+    "A line that raises Arts, Buster and Quick at once shows an icon for each card, and a line that talks about Buster, Arts or Quick cards shows those cards, when its table doesn't.",
+    "The Workshop stays where you'd scrolled to when you move, add or remove an effect."
+  ]},
   {v: "0.86.2-beta", d: "27 Dec 2026", t: "Icons for Command Card effects", i: [
     "What a skill does to the Command Cards themselves has an icon by itself now, however it's worded: cards that won't appear, new cards being dealt, locked cards, and cards or a Noble Phantasm changing type.",
     "Lower Quick resistance and higher Buster resistance have the game's own icons in the text. They showed the ones for DEF down and damage cut."

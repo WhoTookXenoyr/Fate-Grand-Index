@@ -5,7 +5,8 @@ const ICON_IDX = Object.create(null); ICON_LIST.forEach((x, i) => { ICON_IDX[x[0
 // icons straight from the game's data (filled in by Past Chaldea): "B:300" is buff icon 300, "K:00300" skill icon 00300
 const GAME_ICONS = new Map();
 const GAME_ICON_BASE = "https://static.atlasacademy.io/" + RGN + "/";  // (0.62.0: JP's in the JP Chaldea, which has icons NA doesn't yet)
-const gameIconUrl = (k) => GAME_ICON_BASE + (k[0] === "B" ? "BuffIcons/bufficon_" : "SkillIcons/skill_") + k.slice(2) + ".png";
+// (0.87.0: an icon only JP has yet comes from JP everywhere)
+const gameIconUrl = (k) => ((GAME_ICONS.get(k) || [])[2] ? "https://static.atlasacademy.io/JP/" : GAME_ICON_BASE) + (k[0] === "B" ? "BuffIcons/bufficon_" : "SkillIcons/skill_") + k.slice(2) + ".png";
 // (0.80.0) an icon of your own is its picture: "U:data:image/webp;base64,…", made small by myIconFrom below. It goes wherever
 // the servant goes (sync, friends, backups, share codes), and nothing else than a small WebP or PNG is ever taken for one.
 const MY_IC_MAX = 12000, MY_IC_RE = /^U:data:image\/(?:webp|png);base64,[A-Za-z0-9+/]{16,}={0,2}$/;
@@ -193,6 +194,7 @@ function clauseAt(t, i, j) {
 // "all allies whose NP type is a Quick card", "based on the number of Curse stacks", "when the NP gauge is above 50%".
 // Those name other effects, which the icon and the Workshop's reader (61-skill-reader.js) used to take for the effect.
 const FX_ASIDE = [
+  /\b(?:when(?:ever)?|while|if|by)\s+(?:you(?: are|'re)?\s+)?(?:attack\w*\s+)?(?:with|us(?:e|ing))\s+(?:an?\s+)?(?:(?:buster|arts|quick)(?:\s+cards?)?(?:,?\s+(?:and|or)\s+|,\s*|\/|\s*&\s*))+(?:buster|arts|quick)\s+(?:cards?|attacks?)\b/gi,
   /\bwith the \[?\w+\]? status\b(?: \(excluding[^)]*\))?/gi, /\bwhen you are (?:not )?invincible\b/gi,
   /\b(?:whose|with)\s+(?:np|noble phantasm)s?(?:\s+(?:card\s+)?type)?\s+(?:is|are)\s+(?:an?\s+)?(?:buster|arts|quick)(?:\s+(?:cards?|type)\b)*/gi,
   /\b(?:based on|depending on|according to|proportional to|scal(?:es|ing) with)\b[^,;.&)]*?(?=\s+by\s+[+\d]|[,;.&)]|$)/gi,
@@ -405,14 +407,16 @@ function rowGuess(label, np) {
   return guessIcon(t);
 }
 // The line each value is about, as its place among them (-1: none). An effect line can name a few ("Increase ATK & DEF"):
-// its first value takes the pick, the others keep their own.
-function rowLines(info, lines) {
-  const used = new Set(), names = lines.map((l) => iconAll(l).map(icSame));
+// its first value takes the pick, the others keep their own. (0.87.0) all: the place for those others too.
+function rowLines(info, lines, all) {
+  const used = new Set(), names = lines.map((l) => iconAll(l).map(icSame)); let last = -1;
   return scalesOf(info).map((r) => {
     const g = icSame(rowGuess(r.label, info.np));
     let at = g ? names.findIndex((x, i) => !used.has(i) && x[0] === g) : -1;
+    // ("Arts +", "Buster +" and "Quick +" after each other are about one line that raises all three)
+    if (at < 0 && g && last >= 0 && names[last].includes(g)) return all ? last : -1;
     if (at < 0 && g) at = names.findIndex((x, i) => !used.has(i) && x.includes(g));
-    if (at >= 0) used.add(at);
+    if (at >= 0) { used.add(at); last = at; }
     return at;
   });
 }
@@ -485,6 +489,14 @@ const HAS_IC = {cu: "Curse", bu: "Burn", po: "Poison", ch: "Charmstatus", st: "S
 // a buff that's taken off shows which one ("Removes their Guts status").
 const CARD_IN = {arts: "Artsmini", buster: "Bustermini", quick: "Quickmini", extra: "Extramini"};
 const CARD_IN_RE = /\b(?:with|using)\s+(?:an? |your |own |normal |critical )*\[?(arts|buster|quick|extra)\b(?=\]? (?:command )?(?:cards?|attacks?)\b)/gi;
+// (0.87.0) In a line the table has no value for, the cards it's about show too: "critical damage of Buster cards", "whose NP
+// type is a Quick card", each card of a list. [[at, card]]
+const CARD_OF_RE = /\b(?:of|with|using|for|is|are)\s+(?:(?:an?|the|your|own|its|their|all|normal|critical)\s+)*((?:(?:buster|arts|quick|extra)(?:\s+(?:command\s+)?cards?)?(?:,?\s+(?:and|or)\s+|,\s*|\/|\s*&\s*))*(?:buster|arts|quick|extra)\s+(?:command\s+)?(?:cards?|attacks?))\b/gi;
+function cardsOf(l) {
+  const out = []; let m; CARD_OF_RE.lastIndex = 0;
+  while ((m = CARD_OF_RE.exec(l))) { const at = m.index + m[0].length - m[1].length, re = /\b(?:buster|arts|quick|extra)\b/gi; let w; while ((w = re.exec(m[1]))) out.push([at + w.index, w[0].toLowerCase()]); }
+  return out;
+}
 // Another effect a line only talks about: "Ignores Debuff Resistance and Immunity", "the value of NP Damage Up", "as Sacrifice"
 const SAYS_IN_RE = /\b(?:ignor\w*|value of|selected as|(?<=ignor\w* debuff resist\w* )and)\s+(debuff resist\w*|(?:debuff )?immunity|np (?:damage|dmg|strength) up|sacrifice)\b/gi;
 const saysIcon = (w) => /^(?:debuff )?imm/i.test(w) ? "Debuffimmune" : /^debuff/i.test(w) ? "Removalresistup" : /^np/i.test(w) ? "Nppowerup" : "Instapowerdown";
@@ -497,13 +509,15 @@ function offsAt(l) {
   while ((m = OFF_IN_RE.exec(l))) { const t = m[1] || m[2], at = m.index + m[0].length - t.length, re = new RegExp(OFF_WORD, "gi"); let w; while ((w = re.exec(t))) out.push([at + w.index, offIcon(w[0]), !!m[2]]); }
   return out;
 }
+// (0.87.0) the "&" of "Increases Buster & Arts performance" is inside a list of cards, which one effect is about
+const inCards = (t, i) => { const c = cardList(t); return !!c && i > c[0].at && i < c.end; };
 // where a line's effects start: [at, words]. "A & B" and "A + B" are two; an explanation in <…> stays together
 function fxParts(l) {
   const out = []; let from = 0, depth = 0; const whole = /^</.test(l) ? 1 : 0;
   for (let i = 0; i < l.length; i++) {
     const c = l[i];
     if (c === "<" || c === "[") depth++; else if (c === ">" || c === "]") depth = Math.max(0, depth - 1);
-    const m = depth <= whole && /^ (?:&|\+) /.exec(l.slice(i, i + 3)); if (m) { out.push([from, l.slice(from, i)]); from = i + 3; i += 2; continue; }
+    const m = depth <= whole && /^ (?:&|\+) /.exec(l.slice(i, i + 3)); if (m && inCards(l.slice(from), i - from)) continue; if (m) { out.push([from, l.slice(from, i)]); from = i + 3; i += 2; continue; }
     const v = depth <= whole && c === " " && FX_NEXT.exec(l.slice(i, i + 16)); if (v) { out.push([from, l.slice(from, i)]); from = i + v[0].length; i = from - 1; }
   }
   out.push([from, l.slice(from)]);
@@ -515,6 +529,7 @@ const FX_NEXT = /^ (?:or|and) (?=(?:apply|increase|decrease|restore|gain|inflict
 // (0.86.0) What sets an effect off has an icon of its own in the game, in front of the effect's: 'Apply a state that
 // "decreases DEF when damaged"'. e: the words with the effect in them.
 const FX_WHEN = [
+  [/\b(?:perform|mak|trigger|us)(?:ing|s|ed|e) (?:an? )?(?:\w+ )?chain\b|\b(?:when|after|during) (?:an? )?(?:\w+ )?chain\b/i, () => "B:331"],
   [/\bwhen guts (?:is|gets) (?:activat|trigger)\w*/i, () => "B:365"],
   [/\b(?:when(?: you(?: are|'re)?| an ally is)?|upon) (?:defeated|defeat)\b/i, () => "B:350"],
   [/\bwhen (?:(?:you(?: are|'re)|critically) )?(?:damaged|attacked|hit)\b|\bwhen (?:taking|receiving) (?:an? )?(?:damage|critical|attacks?\b)/i, () => "B:331"],
@@ -542,10 +557,22 @@ const fxVerb = (parts, i) => { if (!i || FX_VERB.test(parts[i][1]) || /\b(?:in|d
 // icons that say the same about a value and a line
 const IC_SAME = {"B:366": "Busterall", Critchnup: "crit", Critchndown: "critd", Permartsup: "Artsupstatus", Artsdamageup: "Artsupstatus", Permquickup: "Quickupstatus", Quickdamageup: "Quickupstatus", Busterdamageup: "Busterupstatus", Burnup: "Burn", CurseDmgUp: "Curse", Poisonup: "Poison", DmgResistUp: "Defenseup", Startnp: "NpCharge", Quickcriticaldamageup: "Critdmgup", Quickabsorpt: "Starrateresup", Instapowerdown: "Instapowerup", NPGainUpDmg: "Npchargeup"};
 const icSame = (k) => IC_SAME[k] || k;
+// two or three cards one verb is for: [{at, w}], and where the list ends
+const CARDS_RE = /\b(?:buster|arts|quick)\b(?: cards?)?(?:(?:,? (?:and|or) |, ?|\/| ?& ?)(?:buster|arts|quick)\b(?: cards?)?)+/i;
+function cardList(t) {
+  const m = CARDS_RE.exec(t); if (!m || !/(?:increas|decreas|reduc|rais|boost|lower)\w*[^"\u201d]*$/i.test(t.slice(0, m.index))) return null;
+  // (what it's changed to, or whose cards they are, isn't what goes up)
+  if (/\b(?:with|using|between|to|of|is|from)\s+(?:an? |your |own |normal )*$/i.test(t.slice(0, m.index))) return null;
+  const out = [], re = /\b(?:buster|arts|quick)\b/gi; let w; while ((w = re.exec(m[0]))) out.push({at: m.index + w.index, w: w[0]});
+  out.end = m.index + m[0].length; return out;
+}
 // The effects of a skill its table has no value for, line by line: [[at, icon]]. They're the ones whose icon stays in the
 // text (Evade, a buff on attack); the others have theirs in the table.
 function fxNoRow(info) {
   const rows = scalesOf(info), have = new Set(rows.map((r) => icSame(rowGuess(r.label, info.np)))), lines = effectLines(info && info.effect), its = new Set(rowLines(info || {}, lines));
+  // (0.87.0) a value that's about another line says nothing about this one: "Arts +" for "Increase own Arts performance",
+  // next to "performing a Brave Chain increases Arts, Buster and Quick performance"
+  const at = rowLines(info || {}, lines, true), inRow = (g, n) => have.has(g) && (its.has(n) || !rows.some((r, j) => icSame(rowGuess(r.label, info.np)) === g) || rows.some((r, j) => icSame(rowGuess(r.label, info.np)) === g && (at[j] < 0 || at[j] === n)));
   // ("ATK & DEF +" is about both; a name that only mentions something, like "1 Curse Guts Removal+", isn't about that)
   rows.forEach((r) => { const p = rowWords(r.label).split(/ ?& ?| and |\/| \+ /); if (p.length > 1) p.forEach((x) => have.add(icSame(rowGuess(x + (/ (?:up|down)$/i.test(x) ? "" : / down\b/i.test(p[p.length - 1]) ? " Down" : " Up"), info.np)))); });
   return lines.map((l, n) => {
@@ -570,7 +597,12 @@ function fxNoRow(info) {
       // (nor when the line above, "Grants self Buff-On-Attack buff", says it)
       if (FX_TIMED.includes(k) || (n && /^\W*\(/.test(l) && FX_SETS.includes(guessIcon(lines[n - 1]))) || (quote % 2 && quotes.has(quote))) when = "";
       if (when && iconKnown(when)) { out.push([x[0], when]); if (quote % 2) quotes.add(quote); }
-      if (k && (fixed || when || !have.has(icSame(k))) && !out.some((y) => y[1] === k)) out.push([x[0] + (when && q && !inq ? q.index + 1 : 0), k]);
+      // (0.87.0) "increases Arts, Buster and Quick performance": each card's icon, at its name
+      const cards = cardList(x[1]); if (cards) {
+        cards.forEach((c) => { const g = guessIcon(fxVerb(parts, i) + x[1].slice(0, cards[0].at) + c.w + x[1].slice(cards.end)); if (g && iconKnown(g) && !inRow(icSame(g), n)) out.push([x[0] + c.at, g]); });
+        return;
+      }
+      if (k && (fixed || when || !inRow(icSame(k), n)) && !out.some((y) => y[1] === k)) out.push([x[0] + (when && q && !inq ? q.index + 1 : 0), k]);
     });
     return out;
   });
@@ -581,6 +613,7 @@ function skillLinesHTML(s, info, rows) {
   // (a status of your own isn't what its name sounds like: [Lethargy] has its picture and not Sleep's)
   const said = all.map((l) => ownNamesAt(l, names)), hide = (l, at) => at.reduce((x, a) => x.slice(0, a[0]) + "_".repeat(a[1]) + x.slice(a[0] + a[1]), l);
   const left = fxNoRow(names.size ? Object.assign({}, info, {effect: all.map((l, i) => hide(l, said[i])).join("\n")}) : info);
+  const valued = new Set(rowLines(info || {}, all, true));
   return all.map((l, li) => {
     const spots = new Map(), own = lineIcon(s, l); let m;
     if (iconAuto && own.how !== "mine" && own.how !== "none") left[li].forEach((x) => spots.set(x[0], (spots.get(x[0]) || []).concat(x[1])));
@@ -588,7 +621,11 @@ function skillLinesHTML(s, info, rows) {
     else if (own.how === "mine" && !taken.has(l)) { const b = said[li].find((x) => x[2] === own.k); spots.set(b ? b[0] : fxParts(l)[0][0], [own.k]); }
     const put = (re, icon) => { re.lastIndex = 0; while ((m = re.exec(l))) { const k = icon(m), at = m[1] ? m.index + m[0].length - m[1].length : m.index; if (k) spots.set(at, [k]); } };
     put(FIELD_RE, (x) => (FIELD_IC[x[0].toLowerCase().replace(/^\[|\]$/g, "").replace(/ (?:battle)?field$/, "")] || []).find(iconKnown));
-    if (iconAuto) { put(CARD_IN_RE, (x) => CARD_IN[x[1].toLowerCase()]); offsAt(l).forEach((x) => { if (iconKnown(x[1]) && !(x[2] && Array.from(spots.values()).some((y) => y.includes(x[1])))) spots.set(x[0], [x[1]]); }); put(SAYS_IN_RE, (x) => saysIcon(x[1])); }
+    if (iconAuto) {
+      put(CARD_IN_RE, (x) => CARD_IN[x[1].toLowerCase()]);
+      // (not next to the same card's own effect: "Increase the effectiveness of Buster cards")
+      if (!valued.has(li)) cardsOf(l).forEach(([i, c]) => { if (!spots.has(i) && !Array.from(spots.values()).some((y) => y.some((k) => k.toLowerCase().startsWith(c)))) spots.set(i, [CARD_IN[c]]); });
+      offsAt(l).forEach((x) => { if (iconKnown(x[1]) && !(x[2] && Array.from(spots.values()).some((y) => y.includes(x[1])))) spots.set(x[0], [x[1]]); }); put(SAYS_IN_RE, (x) => saysIcon(x[1])); }
     if (iconAuto) put(HAS_IN_RE, (x) => { const k = HAS_IC[x[1].replace("[", "").slice(0, 2).toLowerCase()]; return iconKnown(k) && !Array.from(spots.values()).some((y) => y.includes(k)) ? k : ""; });
     said[li].forEach((x) => spots.set(x[0], [x[2]]));
     let out = "", at = 0;

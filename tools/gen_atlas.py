@@ -560,6 +560,16 @@ for key, cnt in ICN.items():
     names = list(dict.fromkeys(n for n in names if not JP_TEXT.search(n)))
     if not names: names = ["Skill icon" if key.startswith("K:") else "Buff icon"]
     icons.append([key, names[0], " ".join(dict.fromkeys(names[1:8]))])
+# 0.87.0: and every other icon the game has (enemies' and events' too), from tools/fetch_icons.py's list, for the icon
+# picker. One NA doesn't have yet is marked with a 1, so the page asks for JP's picture.
+_icl = os.path.join(ROOT, "data", "atlas", "icons.json")
+if os.path.exists(_icl):
+    _all, _got = json.load(open(_icl, encoding="utf-8")), {r[0] for r in icons}
+    for key, (nm, inna) in _all.items():
+        if key in _got: continue
+        # (a skill's name without its rank; nothing in the data names it: its number)
+        nm = re.sub(r"\s+(?:EX|[A-E][+-]*|-)$", "", nm) or ("Skill icon " if key[0] == "K" else "Buff icon ") + key[2:]
+        icons.append([key, nm, ""] + ([] if inna or JPR else [1]))
 icons.sort(key=lambda r: (r[0][0] != "B", int(re.sub(r"\D", "", r[0]) or 0)))
 
 out = []

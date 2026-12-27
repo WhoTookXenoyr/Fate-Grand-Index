@@ -1,0 +1,40 @@
+name: Game icons
+
+# 0.87.0-beta: the list of every skill, buff and status icon in the game (data/atlas/icons.json), for the icon picker.
+# Runs when a branch changes tools/fetch_icons.py, or by hand from the Actions tab ("Run workflow" on a branch) when the
+# game got new icons. It commits the list to that branch; tools/gen_atlas.py and tools/build.py put it on the page.
+# It never runs on main.
+on:
+  push:
+    branches-ignore: [main, na-data, upcoming-data]
+    paths: [tools/fetch_icons.py]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-jobs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/fetch_icons.py
+      - name: Commit the list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/atlas/icons.json
+          git diff --cached --quiet && { echo "No new icons."; exit 0; }
+          git commit -q -m "Game icons: the list from Atlas Academy (tools/fetch_icons.py)"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}"

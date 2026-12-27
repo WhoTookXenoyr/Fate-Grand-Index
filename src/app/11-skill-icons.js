@@ -371,7 +371,8 @@ const rowWords = (label) => String(label || "").trim().replace(/\s*\+$/, " Up").
 // A name can start with what it counts or when it works: "1 Curse Guts Removal Chance+", "1 Attack DEF+", "Forest or City
 // Attack+", "Curse Buster Crit+". The icon is for what comes after that.
 const ROW_FIELD = "\\[?(?:sunlight|burning|near water|waterside|forest|city|darkness|millennium castle)\\b(?: (?:battle)?field)?\\]?";
-const ROW_PRE = new RegExp("^(?:(?:1|one|per|each) (?:enemy|\\[[^\\]]+\\]|[a-z]+)(?: (?:stacks?|battlefield|field|units?))?|" + ROW_FIELD + "(?:(?:,? (?:or|and) |, ?)" + ROW_FIELD + ")*|(?!(?:buster|arts|quick|atk|attack|def|np|crit)\\b)[a-z]+ (?:or|and) [a-z]+(?= (?:np|atk|attack|def|crit|buster|arts|quick)\\b)|cursed?(?= (?:buster|arts|quick|crit|np|atk|attack|def)))\\s+(?=[a-z])", "i");
+// ("Brave Chain C. Stars+", "On-Attack C. Stars+": the stars, whatever sets them off)
+const ROW_PRE = new RegExp("^(?:(?:(?:buster|arts|quick|brave|mighty|extra) )+chain|(?:on|when)[- ]attack(?:ing)?|(?:1|one|per|each) (?:enemy|\\[[^\\]]+\\]|[a-z]+)(?: (?:stacks?|battlefield|field|units?))?|" + ROW_FIELD + "(?:(?:,? (?:or|and) |, ?)" + ROW_FIELD + ")*|(?!(?:buster|arts|quick|atk|attack|def|np|crit)\\b)[a-z]+ (?:or|and) [a-z]+(?= (?:np|atk|attack|def|crit|buster|arts|quick)\\b)|cursed?(?= (?:buster|arts|quick|crit|np|atk|attack|def)))\\s+(?=[a-z])", "i");
 // the best guess from a value's name: short ones say less than a line does ("NP +", "Stars +", "vs. Dragon Damage +")
 function rowGuess(label, np) {
   const pre = ROW_PRE.exec(String(label || "").trim()); if (pre) { const g = rowGuess(String(label).trim().slice(pre[0].length), np); if (g) return g; }
@@ -547,6 +548,9 @@ function fxWhen(part, said) {
   const e = (said || part).replace(/^\W*(?:appl(?:y|ies) )?(?:an? )?(?:state|status) (?:that|where|of) /i, "").replace(/^\W*(?:at the end of [^,]*, )?\W*/i, "");
   // (a value's own kind: "NP gained when damaged", "Star Drop Rate when attacking", which the game shows as just that)
   if (!said && /\b(?:np (?:gain|gained)|star (?:drop|gather)|crit\w* (?:hit )?rate)\b/i.test(part)) return "";
+  // (0.87.3) nor critical damage "when attacking with Quick Cards": it's only ever dealt when attacking.
+  // ("Critical Strength (3 turns) when attacking with Quick Cards" is a buff that starts with the attack, though)
+  if (!said && /\bcrit\w* (?:hit )?(?:damage|dmg|strength)\b[^,;(\d]*\bwhen (?:you )?attacking with\b/i.test(part)) return "";
   if (/\bdebuff-?on|\bbuff-?on|\bon-(?:guts|np)/i.test(part)) return "";
   const w = FX_WHEN.find((x) => x[0].test(said || part)) || (said && FX_WHEN.find((x) => x[0].test(part))); if (w) return w[1](e);
   if (/\bafter every turn\b/i.test(part)) return "B:343";

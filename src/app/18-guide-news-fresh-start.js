@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.87.2-beta";
+const APP_VER = "0.87.3-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.87.3-beta", d: "27 Dec 2026", t: "Two icons put right", i: [
+    "\"Increases own critical damage when attacking with Quick Cards\" has no attack icon in front any more, and its critical damage icon is only in the table when the value is there.",
+    "Values like \"Brave Chain C. Stars+\" have the icon of what they give: stars, here."
+  ]},
   {v: "0.87.2-beta", d: "27 Dec 2026", t: "The card shows on more lines", i: [
     "A line like \"Increases party's critical damage of Buster cards\" shows the Buster card in the text when its value is in the table too, like on the F/GO wiki. The same goes for star absorption and the game's own \"Buster Card Critical Strength\"."
   ]},

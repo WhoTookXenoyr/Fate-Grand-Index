@@ -29,6 +29,8 @@ self.addEventListener("message", (e) => { if (e.data === "skip") self.skipWaitin
 self.addEventListener("fetch", (e) => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url); if (u.origin !== self.location.origin || u.pathname.startsWith("/api/")) return;
+  // Fate/Grand Librorum is its own site behind a sign-in: never this page, never from this cache
+  if (u.pathname === "/librorum" || u.pathname.startsWith("/librorum/")) return;
   // the page for any address in the app; a real file (robots.txt, a picture) is fetched as it is
   const page = u.pathname === "/" || u.pathname.endsWith("/index.html") || (r.mode === "navigate" && !/\.[a-z0-9]{2,5}$/i.test(u.pathname));
   e.respondWith((async () => {

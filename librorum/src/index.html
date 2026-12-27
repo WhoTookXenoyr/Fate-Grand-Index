@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Fate/Grand Librorum</title>
+<link rel="icon" href="logo.webp" type="image/webp">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="band"><div class="top">
+  <a class="logo" href="#/"><img class="on-light" src="logo.webp" width="720" height="324" alt="Fate/Grand Librorum"><img class="on-dark" src="logo-dark.webp" width="720" height="324" alt="Fate/Grand Librorum"></a>
+  <nav aria-label="Main">
+    <a href="#/" data-nav="shelves">Shelves</a>
+    <a href="#/story" data-nav="story">Story</a>
+    <a href="#/skills" data-nav="skills">Skills</a>
+    <a href="#/classes" data-nav="classes">Classes</a>
+    <button type="button" id="theme-btn">Dark</button>
+    <button type="button" id="opt-btn" aria-haspopup="dialog">Settings</button>
+  </nav>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<footer class="foot">
+  <p>A private, non-profit fan project with no official connection to Fate/Grand Order. Characters, artwork, story and music belong to TYPE-MOON, Lasengle, Aniplex and their partners.</p>
+  <p>Game data, story scripts, pictures and sound load from <a href="https://atlasacademy.io/" target="_blank" rel="noopener">Atlas Academy</a>. The story reader was inspired by <a href="https://fatecafe.com/leitor" target="_blank" rel="noopener">Fate Café's FGO Reader</a>. Notes and recaps are our own words and can be wrong.</p>
+</footer>
+<dialog id="opts" aria-labelledby="opts-h"></dialog>
+<div id="reader" hidden></div>
+<script src="data.js"></script>
+<script src="reader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

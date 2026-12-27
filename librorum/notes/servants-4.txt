@@ -1,0 +1,132 @@
+301|G|Karna as a Santa who boxes.|He has a flying glove and no sword to speak of. The profile notes he even lost his riding skill to it, and he's proud all the same.
+302|G|The swordsmith whose blades are said to be cursed, living in the body of Shirou Emiya.|He makes swords instead of swinging them, and the profile gives him a craftsman's Caster skill on the side. A lifetime spent on one perfect blade was enough.
+303|G|The Taira warrior who tried again and again to kill Yoritomo.|The profile wonders whether Yoshitsune's own grudge is the core inside this Avenger. The name is a hatred passed from hand to hand.
+304|R|The strategist said to have taught Yoshitsune, mixed up with the tengu of Mount Kurama.|A master of secrets with a tengu's fan and a loose idea of fairness.
+305|R|The god of love in the body of Caren, a stern and sharp-tongued nun.|She decides what love you deserve. She's fond of a trial.
+306|G|The statue that Pygmalion loved until Aphrodite made it live.|The profile links her class to how she sees the world: she isn't human, and she's completely devoted.
+307|R|The crane who wove cloth from her own feathers to repay a kindness, and now makes everyone's costumes.|Her weaving is magic that costs her a part of herself. She squeals about good outfits.
+308|G|Heroine X Alter gives up on being a villain and becomes a pop idol.|The profile calls her a singing Foreigner. The power behind it isn't from here.
+309|R|Queen of the Faerie Britain Lostbelt, who loved the island and despised those living on it.|She is a great witch and would suit Caster better. The Lostbelt gives her a tyrant's rage.
+310|G|A black-dog knight who lives by strength and loves the weak things she can't help eating.|She was given the name Gawain and took on his sun-themed sword. The profile says her horns hold back her growth.
+311|G|Morgan's spoiled daughter with red heels, who learned cruelty because kindness kept getting her killed.|She was given Tristan's name and a faerie version of his bow, Fail-naught.
+312|G|The prettiest and strongest faerie knight, really what's left of the dragon Albion.|She was given Lancelot's name, and his Arondight became lances on her arms.
+313|R|The gentle giant of the Round Table who found the Grail and gives you too much to eat.|He carries the holy lance Longinus, which appears in the Grail stories.
+314|G|The nine-tailed businesswoman after her Beast self was sealed, still selling weapons.|The profile calls her one of two pieces that broke off. She prefers contracts signed quietly and rivals gone.
+315|R|A tiny spinning faerie who loves brides and made a wedding dress for one friend she never forgot.|She rides her spinning wheel. In Scottish tales, spinning gave her a long lip.
+316|G|The Fairy King, who smiles and tells you what you want to hear, and is lying.|He plays a role. The profile layers Shakespeare's Oberon over something born to destroy Britain.
+317|G|Okita Alter in summer, slightly smaller because her sword has a body too.|The profile says she gave some of herself to Rengoku. The sword is now half the team.
+318|G|Anastasia at the beach with Viy looking cuter than usual.|She freezes water and shoots. The profile says her pranks get worse in the heat.
+319|G|Charlotte as a stage magician who can't actually do magic.|The class comes with the costume. The profile is honest that she manages nothing a Caster should.
+320|G|The young Da Vinci in summer, running the show.|She predicted she'd look good in it. The profile says only the class changed, from Rider to Ruler.
+321|G|Kama in summer, tired of everybody and very well dressed.|The profile says the Avenger class pushed her deeper into the hollow left by Shiva's fire.
+322|G|Caenis working as a lifeguard, for money.|The surfboard makes them a Rider. The profile says Goredolf hired them.
+323|G|Sei Shounagon ready for the best summer ever.|Too much training and too much excitement. The profile says her literary side has moved even further back.
+324|G|The last Grand Master of the Knights Templar, burned on false charges.|The profile says the lies told about the Templars, that they worshipped a dark idol, changed her. The idol moved in.
+325|R|The queen of Palmyra who broke from Rome and built a short-lived empire.|She was a war leader praised for hunting and archery, and she fires great bolts with cold pride.
+326|G|Elisabeth as Cinderella, singing nearly all the time.|The carriage takes her to the ball. The profile compares her plain first form to a chrysalis.
+327|R|The shrine maiden who invented kabuki, with an old gravekeeper robot as her partner.|Her dance comes from sacred rites to calm the dead. That's a spell you can clap to.
+328|G|A Ranmaru from space who loves Nobunaga across the whole galaxy.|The profile says he wants revenge on a being called Akechi Soul. The Honnō-ji fire reached the stars.
+329|G|Ryouma holding a heavenly spear, with Oryou in full force.|The profile says he belongs in Rider. The spear Ama-no-Sakahoko let him come as this instead.
+330|G|Martha as a teenager playing Santa with a soup ladle.|This is Martha before she grew tough. She uses the ladle as a sceptre, on advice from a magical wand.
+331|G|The strategist who fished without a hook and helped found the Zhou dynasty.|He rides the odd divine beast Sibuxiang. The profile has him claim he'd be the Grand Caster in the other class.
+332|G|A dragon-slaying hero of Kievan Rus, here a woman with a dragon of her own.|The profile wonders if the dragon she killed cursed her into this shape. She rides it now.
+333|G|A beast formed from animals that died in the Tunguska explosion, who saw how humans treat the rest.|The profile says she took the seat the last Beast IV gave up. Her evil is Affection, the kind that keeps pets.
+334|G|The fiercer half of Koyanskaya, who raises dangerous creatures and might grow into a Beast again.|The profile calls her one of two halves. This one travelled outward, to the cold between stars.
+335|G|A girl using the name of Alexander's closest friend, with a grudge against his memory.|She isn't who she says. The profile also blames leftovers of a Chaldea machine mixed into her.
+336|G|Bazett Fraga McRemitz, the mage who punches, hosting a sea god.|The profile says she holds a small, separate piece of Manannán. A piece with its own will is an Alter Ego.
+337|R|Two sisters, Trưng Trắc and Trưng Nhị, who led Vietnam's revolt against Han rule.|They come as a pair, with blades drawn, and with elephants in their story.
+338|G|A Chinese star god of misfortune, reduced to a boy after a very odd incident.|The profile says a part of his godhood split off, which leaves half of him an Alter Ego.
+339|R|Bunyan grown up and very efficient, with a chainsaw and better manners.|She's a different side of the same tall tale, made from a wish to be useful.
+340|R|The god of kitchens and wealth, appearing as a team of hard-working mice in maid uniforms.|The mice serve through small blessings and good housekeeping.
+341|R|The fossil hunter of Lyme Regis who found sea dragons in the cliffs and got little credit.|Her digging tools are long and sharp, and the great reptiles she uncovered fight beside her.
+342|R|The last emperor of Constantinople, who died on the walls when the city fell.|He leads what remains of Rome. His mount is a legacy: the whole city, defended to the end.
+343|R|The storybook Charlemagne, a knight who judges everything by how cool it is.|Joyeuse, his sword of many colours, with his paladins' power behind it. The real emperor is a different man.
+344|R|Charlemagne's best paladin, who went mad for love and took off his clothes.|Durandal, the unbreakable sword. He'd be a Berserker too if he heard the wrong name.
+345|R|Siegfried's widow, who burned down two peoples to avenge him.|The second half of the Nibelungenlied is her revenge. She swings his sword Balmung through tears.
+346|R|Moriarty as a young man, still working out his great equation.|He came to Traum as a judge of what humanity will become. A theorem can be a verdict.
+347|R|The old man who read too many knight stories, with Sancho who loves him for it.|His lance and the windmills. Nobody has ever charged with more heart and less reason.
+348|R|The healer whose Yellow Turban rebellion cracked the Han dynasty.|He led the Way of Great Peace, curing people with charms and holy water.
+349|G|The author of the giant novel Hakkenden, who went blind and finished it by dictating to his daughter-in-law Omichi.|The dog warriors of his story carry them. The profile says she's the base, since he still can't write without her.
+350|R|The archer so strong that he's said to have sunk a ship with one arrow.|His bow needed five men to string it. The profile claims he could take on a modern warship.
+351|R|Arcueid Brunestud as the princess of the Moon she could have been.|She's the Earth's own voice, dressed in moonlight. The Moon belongs in her name.
+352|G|The mage the First Emperor sent to find immortality, who loved Consort Yu from afar.|The profile says she tried to pack two gods into herself so that she could finally kill an immortal.
+353|G|The Merlin of another world, a cheerful woman who grows flowers and avoids questions.|The profile's best guess for Pretender is that she refuses to say who she is.
+354|G|Gareth in summer, thrilled to hold a sword.|She got a red demonic blade she could never use as a Lancer. The profile is very happy for her.
+355|G|Ibuki as a laid-back summer goddess.|She edited her own form. The profile puts it down to seeing how nice the Caribbean was.
+356|R|Erice in summer with a boat that crosses between worlds.|She guided lost spirits home and killed those who refused. The grudges stayed with her.
+357|G|Skadi trying to enjoy summer in the shade.|She still has all her runes. A queen on holiday is still a queen.
+358|G|Wu Zetian as a grown woman, close to her real age as empress.|The profile says she's older here than as an Assassin. She chose authority over daggers.
+359|G|Thrúd on summer duty, disciplined about having fun.|She came with two sisters as a squad. The profile says only one at a time can hold the contract.
+360|G|Hildr on summer duty, the most cheerful of the three.|She came with two sisters as a squad. The profile says only one at a time can hold the contract.
+361|G|Ortlinde on summer duty, shy and trying her best.|She came with two sisters as a squad. The profile says only one at a time can hold the contract.
+362|G|The master of the tea ceremony, ordered to die by Hideyoshi, sharing a body with a girl called Komahime.|His search for quiet beauty became a kind of monster. The profile says his presence alone can crush a weak spirit.
+363|R|The Shinsengumi's kind vice-commander, who ran, came back, and took his own life with Okita beside him.|He was a trained swordsman like the rest of them. His Noble Phantasm shares what he has left with his friends.
+364|R|Himiko's successor, who took the throne at thirteen and shouts about being cute.|She ended the fighting after Himiko's death simply by being chosen.
+365|G|The Water Margin general with chained cavalry, now an insecure woman fused with a Greek night-monster.|The profile says the demon Empusa was added to make up for a weak spirit. Empusa hunts at night.
+366|R|A loyal general of Investiture of the Gods who left a cruel king after losing his family.|He rides the Five-Coloured Divine Ox. He'd like to be a calm uncle about it.
+367|G|Elisabeth again, with a dragon tattoo and an outlaw's code.|A star from The Water Margin entered her and made her younger. The profile says that's what makes her a Pretender.
+368|R|The lady knight of chastity from The Faerie Queene.|She wins with an enchanted spear that nothing can stand against.
+369|G|The priest Kotomine Kirei as a vessel for Rasputin and for older things.|The profile says the class is why the body's own name is recorded. The gods are only parts.
+370|G|Nitocris turned into a queen of the dead, carrying Anubis's blessings.|The profile says she would never be a normal Avenger. This one mourns more than she hates.
+371|R|The Aztec god of night and war in sunglasses, who respects a good fight and honest business.|He's the Smoking Mirror, the one who sees you first. Sacrifice is part of his job.
+372|R|The Aztec capital itself as a girl, a city who loves the people who lived in her.|She isn't a person at all. A city wearing a person's shape is a very good pretence.
+373|R|The Mayan sun from the seventh Lostbelt, a cheerful giant who came from another star.|She landed here with the thing that killed the dinosaurs, so she really is from outside.
+374|R|The woman said to have become Pope by hiding who she was.|She probably never existed, and people believed in her anyway. The papacy is a throne of judgement.
+375|R|The young radical of Chōshū who built an army from commoners and played the shamisen.|He believed in guns and modern training. He'd also like a giant robot, and he gets one.
+376|G|Tiamat as a small child who wants to help this time.|The profile says she couldn't accept humans dying to another disaster from the sea. This is one kind side of her.
+377|G|The Beast that destroyed Babylon, with the face of an emperor we know.|She is a horn of Beast VI, defeated by another Chaldea. Her evil is Depravity.
+378|R|The poison expert of Nero's Rome, who loves food and just wants everyone to taste it.|She supplied the poison for an emperor's murder. History remembers her as a professional.
+379|G|Cú Chulainn as a boy, before he earned that name.|The profile says he's still in training. The spear comes later, so he's fighting with a short sword and a ball.
+380|G|An illusionist who fooled the lords of the Warring States, now a face over a machine.|The profile notes top-rank stealth. No one knows what's under the mask, or whether anyone is.
+381|R|The strongest Pandava brother, who loves to cook and eat.|He's known for his mace. This class gives him the wind god's force behind one great thrust.
+382|R|The eldest Kaurava, villain of the Mahabharata and a generous friend to Karna.|He was born under omens of ruin, and pride runs him. He'd call himself the wronged party.
+383|R|The goddess made by all the gods together to kill a demon none of them could.|She has ten arms, a weapon from each god, and a bow that doesn't stop.
+384|G|Medusa as she might have been with a golden sword.|Chrysaor, "golden sword", is the name of her second child. The profile points to that bond.
+385|G|Morgan long ago, when she was still trying to save everyone.|The profile tells how she stepped between warring clans. She was the first saviour of Faerie Britain, and a witch.
+386|G|Altria Caster goes on holiday and calls it work.|She hits things with a staff and is proud of it. The profile lets her explain that the name doesn't matter.
+387|G|Suzuka Gozen with sunglasses and a very fast car.|The profile says she always could have been a Rider. Now she has a vehicle and no homework.
+388|G|Chloe as the editor nobody can escape.|Deadlines made her what she is. The profile says she's an Avenger, or more truly an Editor.
+389|G|The faerie queen of the North, Altria Caster's rival and best friend.|The profile links her to an Australian spirit and to the Southern Cross. A guest from far away makes her a pseudo-Foreigner.
+390|G|Mélusine off duty.|The profile says knighthood didn't suit her holiday, so she picked a better class.
+391|G|Barghest as a professional maid with a big gun.|She takes service seriously. The profile says she likes how light this role makes her feel.
+392|G|Baobhan Sith as a shrine cat with a stomach ache.|She changed class to look after an enshrined god. The profile treats the cat as a role she took on.
+393|G|A rain spirit from Aboriginal Australian tradition who came by way of the stars.|She arrives from the sky and the Servant Universe. The profile says she could be a Lancer too.
+394|R|Alexander's general who became pharaoh and began the Library of Alexandria.|The lighthouse is his weapon. Light and knowledge, fired a long way.
+395|R|The warrior monk who shot at Nobunaga and missed.|One long shot from hiding made this sniper's name, and the failure of it fills his thoughts.
+396|G|The hero who killed the Minotaur and forgot to change his sails.|The sword that went into the Labyrinth. The profile adds that he's happy to use other weapons too.
+397|R|Takeda Shingen, the Tiger of Kai, and Nagao Kagetora's great rival.|The Takeda cavalry was the most feared in Japan.
+398|G|The Shinsengumi's second captain, who outlived the rest and made sure they were remembered.|He asks the same question himself in the profile. The sword he uses in memory of them is an old man's last charge.
+399|G|The leader of the Saika mercenaries, a name passed from one gunner to another.|They were Japan's best shots. The profile says that if one falls, the next Magoichi takes over.
+400|G|Nagao Kagetora after she became Uesugi Kenshin, avatar of the war god.|The profile lists three better classes for her. She comes as a Ruler because Bishamonten does the judging.
+401|R|Nemo delivering presents by submarine.|A sleigh is a ship and a ship is a mount.
+402|G|The prince of Japanese myth who wore a dress to kill two chieftains, and Miyamoto Iori's partner.|He carries the sword of Izumo and Kusanagi's legend. The profile says he remembers the Waxing Moon Ritual.
+403|G|Raikou's other self, the oni-like Ushi Gozen.|She calls herself a Rider. The profile says she's an Avenger who hasn't forgotten the Waxing Moon Ritual.
+404|G|The military scholar who planned to overthrow the shogunate.|The profile says she was made to be a Caster, as part of a scheme to repeat the ritual forever.
+405|G|Musashi's adopted son, a quiet man with a longing for the sword he shouldn't have.|He learned two swords and wanted to go further. The profile says he doesn't remember any of it.
+406|R|The princess chained to a rock for her mother's boast, and rescued by Perseus.|She became a constellation, and the sea monster Cetus is now on her side.
+407|G|A Marie who does blame them.|The usual Marie forgives. The profile says this one cries for revenge, and still feels like a mother.
+408|R|A Hassan with stars in the name.|One of the nineteen who held the title, so the class comes with it.
+409|G|The Count after his revenge, closer to the man in the book.|The profile says his first form was revenge itself. This one is the person who carried it out in Paris.
+410|G|The self-made count who sold miracles to half of Europe.|He was a fraud by profession. The profile says he once passed as a Caster, and can fake his own class.
+411|U|U-Olga Marie in a form of flame, one of the enemies in the late story.|The game gives her a class of her own and doesn't explain it on a profile we could use.
+412|U|U-Olga Marie in a form of water, one of the enemies in the late story.|The game gives her a class of her own and doesn't explain it on a profile we could use.
+413|R|A cheerful magician who breaks things, from Witch on the Holy Night.|She holds the Fifth Magic. Real Magic comes from outside the world's rules.
+414|R|A boy from the mountains who moved to the city and met two witches.|He isn't a mage. He was raised to be a weapon and hits like one.
+415|R|A quiet witch in black who lives in a mansion and keeps fairy tales as familiars.|Her Ploys are nursery rhymes made real. She is one of the last true witches.
+416|G|Two partners from Magician's Box who share a place with a sea god.|The profile speaks of a star and a scripture, each a facet that broke off from the god Isora.
+417|G|The queen of the Mesopotamian underworld on her first summer holiday, in the galaxy where Servants come from. She is trying very hard to look cool about it.|Something went wrong with space after her summer in Dubai and she became the vessel for a Beast. That's where the class comes from. She's too serious to do it badly, so she studies to be the perfect evil for humanity.
+418|R|A masked agent who is certainly not Ciel, and has strong views on curry.|She's a hunter of vampires tied to the Moon's side of the story. The profile adds a space version.
+419|G|Nikitich in summer, still armed.|The profile says she wanted something breezy. She brought the dragon and a lance.
+420|G|Xu Fu as a horror-film ghost.|The profile says fear is her new theme. Dressing as something that comes back for you technically counts.
+421|G|BB decides humanity should try to please her for once.|She's still the Moon's favourite error. The profile gives her a city to run and a cosmic form.
+422|R|Tenochtitlan in summer, a city built on a lake.|Her name is often read as linked to the Moon. The game doesn't spell out the reason, so treat this one as a guess.
+423|G|A wicked-looking Heroine XX who fell through a black hole.|The profile calls her a Villain Foreigner. She threw away her dark armour to get out.
+424|G|The Master of the Moon Cell Grail War, an ordinary student who kept getting up.|He's a copy born inside the Moon's computer who became real. The profile says he existed before anyone summoned him.
+425|G|The Master of the Moon Cell Grail War, an ordinary student who kept getting up.|She's a copy born inside the Moon's computer who became real. The profile says she existed before anyone summoned her.
+426|G|The smallest and wisest of the Sakura Five, who can't stand hypocrisy.|The profile names her the Alter Ego of compassion, made from BB like her sisters.
+427|G|The boy pharaoh, famous for his tomb more than his reign.|The profile says Caster and Rider suit him better. He was buried with dozens of bows, and he fights from a half-dead state.
+428|G|Van Gogh with a helmet and a pickaxe.|She got so excited that she changed class. Vincent lived with miners before he painted, and the pickaxe is long enough.
+429|G|The witch queen of the North from the Kalevala.|Magic should make her a Caster. The profile says she came young, as the fierce Louhi most readers know.
+430|G|Abigail as Santa and as the Sugar Plum Fairy.|She dances a role. The profile says that becoming the fairy from The Nutcracker made her a Pretender.
+431|R|Arcueid's magical-girl persona, sworn to protect the Moon and her own schedule.|It's a costume and a secret identity, and she'll deny both.
+432|G|Richard the Lionheart, a crusader king who loved King Arthur's stories.|He called any blade in his hand Excalibur. The profile says he isn't an altered version, only a bigger one.

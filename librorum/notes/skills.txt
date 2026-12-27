@@ -1,0 +1,79 @@
+Charisma|The gift of leading people. A high rank belongs to kings who command nations, and it raises a whole army's spirit. That's why it strengthens the entire party.
+Battle Continuation|The stubbornness to keep fighting with wounds that should have ended it. In the game that's nearly always Guts.
+Monstrous Strength|Physical power beyond any human, usually found in monsters, oni and those with their blood.
+Intuition|Knowing the right move before thinking about it. At high ranks it's close to seeing the future of a fight.
+Mind's Eye (Fake)|A sixth sense for danger that you're born with. "Fake" doesn't mean worse. It means it wasn't learned.
+Mind's Eye (True)|Calm judgement earned by training and experience. It finds the one way out when there's barely any chance. Anyone can earn it.
+Mana Burst|Pouring magical energy into weapon and body and letting it explode outward. It makes small fighters hit like giants.
+Golden Rule|Money finds you. It measures how wealth follows someone through life, and the game turns that into NP gain.
+Golden Rule (Body)|A body that stays perfect whatever its owner eats or does.
+Morph|Changing the body's shape or borrowing another form.
+Disengage|Getting out of a fight that's gone wrong and resetting it to the start.
+Tactics|Skill at commanding groups against groups. It has little to do with one's own sword arm.
+Tactician's Advice|A strategist's word at the right moment, passed on to allies.
+Knight's Tactics|Battlefield command learned as a knight.
+Innocent Monster|What people believed about you rewrote your body. It isn't the hero's own doing and it can't be removed. Vlad and Andersen both suffer from it.
+Self-Modification|Adding other things to one's own body. The more you add, the further you drift from being a proper hero.
+Imperial Privilege|A ruler's insistence that they can do anything. For a while, claiming a skill gives them that skill.
+Siren Song|A beautiful voice that pulls people in. It works on men most of all in the old definition.
+Vampirism|Taking life and energy by drinking blood.
+Protection from Arrows|A blessing against ranged attacks. If the shooter can be seen, the shot won't land.
+Primordial Rune|The original runes from the Age of Gods, gathered by Odin. Later rune magic is a faint copy.
+Rune Spell|Northern letter magic, carved or drawn. Each sign does one thing very well.
+Voyager of the Storm|A captain's skill for keeping a ship and its crew going through anything. It includes a bit of leadership too.
+Pioneer of the Stars|Given to those who changed history by doing what was called impossible. It turns "can't" into "very hard, but it can".
+Rapid Words of Divine|Speech from the Age of Gods. Whole rituals finish with a single word.
+Rapid Casting|Speaking spells quickly enough to matter in a fight.
+Natural Body|A body born complete, which keeps its strength without training and resists being changed.
+Mystic Eyes|Eyes that work magic on whatever they look at. The effect depends on the pair.
+Mystic Eyes of Death Perception|Eyes that see the end of things as lines. Cut a line and that thing dies, alive or not.
+Clairvoyance|Better sight. For an Archer it's distance. For the great mages it reaches past and future.
+Magecraft|Modern spellwork, broad and learned from books.
+Valor|Courage that shrugs off pressure and fear, and makes one's blows land harder.
+Eternal Arms Mastery|Technique trained so deep that it stays when the mind is gone. Lancelot keeps it even as a Berserker.
+Projection|Making a copy of an object out of magical energy. It should be brittle and short-lived. Emiya's isn't.
+Sabotage|Weakening the enemy before the battle starts, by traps, fires and ruined supplies.
+Demonic Nature of Oni|What makes an oni an oni: strength, presence and a natural fear in others.
+Protection of the Faith|The strength of someone who gave themselves to a belief. It protects the body and is a little frightening.
+Torture Technique|Knowledge of how to hurt. It makes damage from such tools worse.
+Protection of World's End|A blessing linked to the holy lance at the edge of the world.
+Self-Transformation|Taking on another shape by one's own will.
+Animal Communication|Being understood by animals. Whether they do what you say is separate.
+Accel Turn|Sharp handling at top speed, usually on something with an engine.
+Curse|Tamamo's kind of magic, which shapes the world by using her own body as the material.
+Yin-Yang|The Way of Yin and Yang, Japan's court magic of spirits, calendars and warding.
+Numeral of the Saint|A blessing tied to a sacred number. Gawain is three times as strong under the sun because of it.
+Defiant|A refusal to give in, whatever the odds.
+Marksmanship|The skill of shooting well, from drawing to aiming.
+Quick Draw|Being first. Billy's hand is faster than the eye.
+Unyielding Will|A mind that doesn't break under pain or pressure.
+Mental Corruption|A mind so far from normal that outside influence slides off it. Conversation often does too.
+Aesthetic Appreciation|A trained eye for art. It can sometimes guess a hero's name from their Noble Phantasm.
+Blessing of the Goddess|Favour from a goddess, usually as protection.
+Goddess Morph|A goddess showing her divine form for a moment.
+Dragon's Core|A dragon's furnace in place of an ordinary magical core. It makes energy just by breathing.
+Shapeshift|Changing form entirely, or being replaced by another shape.
+Uncrowned Arms Mastery|Mastery the world never noticed because of who the fighter was. The name is unknown and the skill is real.
+Galvanism|Turning electricity into magical energy and back again.
+Overload|Pushing a body or machine past its limit and paying for it after.
+Magic Resistance|Protection from spells. At rank A, modern magecraft can't touch you at all. Knight classes have the most of it.
+Riding Skill|The knack of handling mounts and vehicles. High ranks can ride beasts, and dragons are usually still out of reach.
+Territory Creation|Building ground that favours you: a workshop, a temple, or a stage. It's a Caster's home advantage.
+Item Construction|Making magical tools, from potions to impossible machines.
+Independent Action|Staying in the world without a Master's support. Archers are known for it. EX means you barely need one.
+Madness Enhancement|Reason traded for raw power. The rank shows how deep it goes, and a low one can leave a person nearly normal.
+Presence Concealment|Hiding one's presence completely. It slips at the moment of attack.
+Divinity|How close someone is to a god, by blood, by deed or by being worshipped.
+Core of the Goddess|Proof of being a complete goddess. Mind and body stay as they are, whatever happens.
+Avenger|Taking in the hatred of people around and turning it into strength.
+Oblivion Correction|People forget, and Avengers don't. Their attack hits hardest once you've stopped thinking about them.
+Self-Restoration (Magical Energy)|Energy that keeps refilling as long as the revenge isn't finished.
+Entity of the Outer Realm|A connection to something from outside the universe. It's the mark of a Foreigner.
+Independent Manifestation|The ability to appear anywhere without being summoned.
+High Servant|A Servant made artificially from the essence of several gods.
+Double Summon|Having the class skills of two classes at once. Only a few rare people can.
+Fae Eyes|Eyes that see through lies and show the truth, wanted or not.
+Authority of Beasts|A Beast's power over humans in particular.
+Self-Field Defense|Strength that shows when protecting something behind you.
+Infinite Magical Energy|A supply of energy that doesn't run out, usually from an engine or a world.
+Dragonkin|The traits of a dragon in a human shape.

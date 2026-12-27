@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Puts Fate/Grand Librorum together.
+
+    python3 librorum/build.py   writes librorum/dist/Fate_Grand_Librorum.html, one file to open on your own computer
+
+tools/build.py calls files() to put the same site in site/librorum/, which functions/librorum/ keeps behind a sign-in.
+The notes (notes/*.txt) are our own words. The game's story and profile text is never stored here: the page reads it
+from Atlas Academy while you look at it."""
+import base64, gzip, json, os, re
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+CLASSES = {"loreGrandCaster": "caster", "beastEresh": "beast", "uOlgaMarieFlareCollection": "beast", "uOlgaMarieAquaCollection": "beast"}
+RANK = re.compile(r"\s+(?:EX|[A-E])(?:[+\-]*)(?:\s*\([^)]*\))?$|\s+[-?]+$")
+CARDS = {"1": "Arts", "2": "Buster", "3": "Quick"}
+CARDS.update({"arts": "Arts", "buster": "Buster", "quick": "Quick"})
+
+def text(*p):
+    with open(os.path.join(HERE, *p), encoding="utf-8") as f: return f.read()
+def rows(name, n):
+    out = []
+    for i, l in enumerate(text("notes", name).splitlines(), 1):
+        if not l.strip(): continue
+        r = l.split("|")
+        if len(r) != n: raise SystemExit("notes/%s line %d has %d parts, not %d" % (name, i, len(r), n))
+        out.append(r)
+    return out
+def nums(s): return [int(x) for x in s.split(",") if x.strip()]
+def base(name): return RANK.sub("", name.replace("\u2212", "-").strip()).strip()
+
+def data():
+    with gzip.open(os.path.join(ROOT, "data", "atlas", "servants.json.gz")) as f: raw = json.load(f)
+    notes = {int(r[0]): r[1:] for i in "1234" for r in rows("servants-%s.txt" % i, 4)}
+    place = {n: r[0] for r in rows("places.txt", 2) for n in nums(r[1])}
+    locks = {int(r[0]): [r[1], r[2]] for r in rows("locks.txt", 3)}
+    sealed = set(nums(text("notes", "sealed.txt")))
+    out = []
+    for s in raw:
+        no = s["collectionNo"]
+        if not no: continue
+        c = CLASSES.get(s["className"], "beast" if s["className"].startswith("beast") else s["className"])
+        skills = []
+        for num in (1, 2, 3):
+            seen, forms = set(), []
+            for k in sorted((k for k in s["skills"] if k.get("num") == num), key=lambda k: (k.get("priority", 0), k["id"])):
+                if (k["name"], (k.get("detail") or "")) in seen: continue
+                seen.add((k["name"], (k.get("detail") or ""))); forms.append([k["name"], base(k["name"]), (k.get("detail") or ""), k["coolDown"][0], k["coolDown"][-1]])
+            if forms: skills.append(forms[::-1])
+        nps, seen = [], set()
+        for k in sorted(s["noblePhantasms"], key=lambda k: (k.get("priority", 0), k["id"]), reverse=True):
+            key = (k["name"], (k.get("detail") or ""))
+            if key in seen: continue
+            seen.add(key); nps.append([k["name"], k["rank"], k["type"], (k.get("detail") or ""), CARDS.get(str(k["card"]), "")])
+        ps, seen = [], set()
+        for k in s["classPassive"]:
+            if k["name"] in seen: continue
+            seen.add(k["name"]); ps.append([k["name"], base(k["name"]), (k.get("detail") or "")])
+        n = notes.get(no)
+        d = {"n": no, "i": s["id"], "nm": s["name"], "c": c, "r": s["rarity"], "p": place.get(no, ""), "s": skills, "np": nps, "ps": ps}
+        if n: d["b"], d["w"], d["y"] = n
+        if os.path.exists(os.path.join(HERE, "notes", "more", "%d.txt" % no)):
+            d["m"] = [[b.split("\n", 1)[0].strip(), b.split("\n", 1)[1].strip().split("\n")] for b in text("notes", "more", "%d.txt" % no).split("## ")[1:]]
+            d["sn"] = dict(rows("more/%d.skills.txt" % no, 2))
+            names = {k[0] for f in skills for k in f} | {k[0] for k in nps} | {k[0] for k in ps}
+            for k in d["sn"]:
+                if k not in names: raise SystemExit("notes/more/%d.skills.txt: no skill called %s" % (no, k))
+        if no in locks: d["l"] = locks[no][0]; d["safe"] = locks[no][1]
+        if no in sealed: d["x"] = 1
+        out.append(d)
+    out.sort(key=lambda d: d["n"])
+    chapters = [{"id": int(r[0]) if r[0].isdigit() else r[0], "slug": r[1], "part": r[2], "label": r[3], "nm": r[4], "where": r[5], "pre": r[6], "re": r[7], "cast": nums(r[8])} for r in rows("chapters.txt", 9)]
+    ids = {str(c["id"]) for c in chapters}
+    for n, (l, _) in locks.items():
+        if l != "other" and l not in ids: raise SystemExit("notes/locks.txt: no chapter %s (servant %d)" % (l, n))
+    return {"servants": out, "chapters": chapters, "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
+            "skills": dict(rows("skills.txt", 2))}
+
+def data_js(): return "window.FGL_DATA=" + json.dumps(data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
+
+def files():
+    """{relative path: bytes}: the site as separate files, so its Content-Security-Policy can refuse inline scripts"""
+    out = {"index.html": text("src", "index.html").encode(), "app.css": text("src", "app.css").encode(), "data.js": data_js().encode()}
+    for n in ("app.js", "reader.js"): out[n] = text("src", n).encode()
+    for n in ("logo.webp", "logo-dark.webp"):
+        with open(os.path.join(HERE, "src", n), "rb") as f: out[n] = f.read()
+    for n in sorted(os.listdir(os.path.join(HERE, "fonts"))):
+        with open(os.path.join(HERE, "fonts", n), "rb") as f: out["fonts/" + n] = f.read()
+    return out
+
+def single():
+    f = files(); html = f["index.html"].decode()
+    css = re.sub(r"url\((fonts/[\w.-]+)\)", lambda m: "url(data:font/woff2;base64,%s)" % base64.b64encode(f[m.group(1)]).decode(), f["app.css"].decode())
+    html = html.replace('<link rel="icon" href="logo.webp" type="image/webp">\n', "")
+    html = html.replace('<link rel="stylesheet" href="app.css">', "<style>" + css + "</style>")
+    for n in ("logo.webp", "logo-dark.webp"): html = html.replace('src="%s"' % n, 'src="data:image/webp;base64,%s"' % base64.b64encode(f[n]).decode())
+    for n in ("data.js", "reader.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
+    return html
+
+if __name__ == "__main__":
+    p = os.path.join(HERE, "dist", "Fate_Grand_Librorum.html"); os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="") as f: f.write(single())
+    print("wrote %s (%d KB)" % (os.path.relpath(p, ROOT), os.path.getsize(p) // 1024))

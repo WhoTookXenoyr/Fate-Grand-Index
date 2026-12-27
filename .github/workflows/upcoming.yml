@@ -35,8 +35,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # 27 Dec 2026: a branch that merged main gets main's list with it, which isn't a change of its own: main's job handles
+      # that one. (The job committed to 0.87.0's branch for it, and GitHub holds the tests on a commit from this job.)
+      - name: Is there anything of this branch's own?
+        id: own
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "main" ] && git fetch -q --depth 1 origin main && git diff --quiet FETCH_HEAD -- data/atlas/upcoming.json tools/fetch_upcoming.py; then
+            echo "The list is the same as main's: nothing to do on $GITHUB_REF_NAME." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
       - run: python tools/fetch_upcoming.py
+        if: steps.own.outputs.go == 'yes'
       - name: Rebuild the page
+        if: steps.own.outputs.go == 'yes'
         run: |
           cp src/data/atlas_data.js /tmp/atlas_data_before.js
           python tools/gen_atlas.py
@@ -44,6 +57,7 @@ jobs:
           python tools/build.py
           python tools/build.py --check
       - name: Commit, or open the pull request
+        if: steps.own.outputs.go == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

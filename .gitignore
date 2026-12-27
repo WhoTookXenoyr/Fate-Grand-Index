@@ -13,6 +13,7 @@ build/
 data/atlas/*.json
 !data/atlas/upcoming.json
 !data/atlas/na_info.json
+!data/atlas/icons.json
 
 # local Cloudflare (tools/dev): wrangler and its state
 tools/dev/node_modules/

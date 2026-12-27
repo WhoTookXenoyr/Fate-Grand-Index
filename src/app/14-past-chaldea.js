@@ -4,7 +4,7 @@
 @@include:data/atlas_data.js@@
 const ATLAS_BY_NO = new Map(ATLAS_S.map((x) => [x.no, x]));
 // every skill and buff icon in the game's data joins the icon picker
-ATLAS_ICONS.forEach((r) => GAME_ICONS.set(r[0], [r[1], r[2]]));
+ATLAS_ICONS.forEach((r) => GAME_ICONS.set(r[0], [r[1], r[2], r[3]]));
 const CE_BY_NO = new Map(ATLAS_C.map((x) => [x.no, x]));
 const aimg = (p) => p ? (/^https?:/.test(p) ? p : ATLAS_IMG + p) : "";
 const CARD_OF = {Q: "Quick", A: "Arts", B: "Buster"};

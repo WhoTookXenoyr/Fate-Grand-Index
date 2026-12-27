@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.86.1-beta";
+const APP_VER = "0.86.2-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.86.2-beta", d: "27 Dec 2026", t: "Icons for Command Card effects", i: [
+    "What a skill does to the Command Cards themselves has an icon by itself now, however it's worded: cards that won't appear, new cards being dealt, locked cards, and cards or a Noble Phantasm changing type.",
+    "Lower Quick resistance and higher Buster resistance have the game's own icons in the text. They showed the ones for DEF down and damage cut."
+  ]},
   {v: "0.86.1-beta", d: "26 Dec 2026", t: "Your own statuses show their own icon", i: [
     "A status of your own, like <b>[Lethargy]</b> or <b>Daybreak</b>, shows the picture you gave it wherever that skill names it, and no longer the icon of something it sounds like. A picture in your icon list goes with the status it's named after by itself.",
     "An icon you picked for a line stays when you later put a dash or brackets around that line.",

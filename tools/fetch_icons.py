@@ -46,12 +46,14 @@ def names(region):
     kinds = sorted({v for v in (enums.get("NiceBuffType") or {}).values() if isinstance(v, str)})
     asks = ["basic/%s/buff/search?type=%s%s" % (region, urllib.parse.quote(t), lang) for t in kinds]
     asks += ["basic/%s/skill/search?type=%s&numFunctions=%d%s" % (region, t, n, lang) for t in ("active", "passive") for n in range(1, 16)]
+    # (an instant effect, like charging the NP gauge, isn't a buff: its icon is the one that pops up)
+    asks += ["basic/%s/function/search?type=%s%s" % (region, urllib.parse.quote(t), lang) for t in sorted({v for v in (enums.get("NiceFuncType") or {}).values() if isinstance(v, str)})]
     print(region, "buff kinds:", len(kinds)); big = 0
     with cf.ThreadPoolExecutor(4) as ex:
         for raw in ex.map(lambda a: ask(API + a), asks):
             if raw is None: big += 1; continue
             for x in json.loads(raw):
-                m = re.search(r"/(BuffIcons/bufficon_|SkillIcons/skill_)(\w+)\.png$", x.get("icon") or ""); n = re.sub(r"\s+", " ", x.get("name") or "").strip()
+                m = re.search(r"/(BuffIcons/bufficon_|SkillIcons/skill_)(\w+)\.png$", x.get("icon") or x.get("funcPopupIcon") or ""); n = re.sub(r"\s+", " ", x.get("name") or x.get("funcPopupText") or "").strip()
                 if m and n: by[("B:" if m.group(1)[0] == "B" else "K:") + m.group(2)][n[:60]] += 1
     print(region, "searches without an answer:", big, "of", len(asks), "| icons named:", len(by))
     return by
@@ -69,4 +71,5 @@ if __name__ == "__main__":
         return ""
     out = {k: [name(k), int(k in inna)] for k in have}
     with open(OUT, "w", encoding="utf-8") as f: f.write("{\n" + ",\n".join("%s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in out.items()) + "\n}\n")
+    print("without a name:", " ".join(k for k in out if not out[k][0]))
     print("%d icons (%d buff, %d skill), %d not in NA yet, %d without a name" % (len(out), sum(k[0] == "B" for k in out), sum(k[0] == "K" for k in out), sum(not v[1] for v in out.values()), sum(not v[0] for v in out.values())))

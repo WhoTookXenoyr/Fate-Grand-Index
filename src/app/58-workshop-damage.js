@@ -11,7 +11,7 @@
 const WSD_KIND = {atk: "atk", np: "np", crit: "crit", vs: "pow", dp: "dp", defdown: "atk"};
 // what one skill gives this servant at a skill level: {atk, np, crit, pow, dp, card: {Buster, Arts, Quick}} in % (dp in damage)
 function wsdBuffs(s, lv) {
-  const B = {atk: 0, np: 0, crit: 0, pow: 0, dp: 0, card: {Buster: 0, Arts: 0, Quick: 0}, used: [], left: [], plain: []};
+  const B = {atk: 0, np: 0, crit: 0, pow: 0, dp: 0, card: {Buster: 0, Arts: 0, Quick: 0}, critBy: {Buster: 0, Arts: 0, Quick: 0}, used: [], left: [], plain: []};
   for (const f of (s && s.fx) || []) {
     const def = FX_BY[f.e]; if (!def) continue;
     const v = def.v && f.v ? num(skVals(num(f.v[0]) || 0, num(f.v[1]) || 0)[clamp(lv, 1, 10) - 1]) || 0 : 0;
@@ -31,7 +31,7 @@ function wsdBase(k) {
   const pm = [0, 0, 0, 0, 0]; (k.ps || []).forEach((p) => { const v = psValue(p); if (v) pm[v.slot] += v.v; });
   return {atk: num(k.atk && k.atk[1]) || 0, cls: NPC_CLASS_ATK[k.cls] || 1, card: {Buster: pm[0], Arts: pm[1], Quick: pm[2]}, dp: pm[4], eff: k.cls === "Shielder" ? 0 : k.cls === "Berserker" ? 1.5 : 2};
 }
-const wsdZero = () => ({atk: 0, np: 0, crit: 0, pow: 0, dp: 0, card: {Buster: 0, Arts: 0, Quick: 0}});
+const wsdZero = () => ({atk: 0, np: 0, crit: 0, pow: 0, dp: 0, card: {Buster: 0, Arts: 0, Quick: 0}, critBy: {Buster: 0, Arts: 0, Quick: 0}});
 function wsdNp(k, npLv, B, eff) {
   const A = wsdBase(k), card = k.np.card, pct = num((k.np.dmg || [])[clamp(npLv, 1, 5) - 1]);
   if (k.np.tg === "Support" || !pct) return null;
@@ -39,7 +39,7 @@ function wsdNp(k, npLv, B, eff) {
 }
 function wsdCard(k, card, B, crit, eff) {
   const A = wsdBase(k);
-  return A.atk * 0.23 * (NPC_CARD[card] || 1) * (1 + (A.card[card] + B.card[card]) / 100) * A.cls * (1 + B.atk / 100) * (1 + (B.pow + (crit ? B.crit : 0)) / 100) * (crit ? 2 : 1) * (eff || 1) + A.dp + B.dp;
+  return A.atk * 0.23 * (NPC_CARD[card] || 1) * (1 + (A.card[card] + B.card[card]) / 100) * A.cls * (1 + B.atk / 100) * (1 + (B.pow + (crit ? B.crit + B.critBy[card] : 0)) / 100) * (crit ? 2 : 1) * (eff || 1) + A.dp + B.dp;
 }
 // the rows for one skill: [{k: "np" | card, t, cells: [{a: without, b: with} | null × 4]}] (hit, critical, effective, effective critical)
 function wsdRows(k, si, lv, npLv) {

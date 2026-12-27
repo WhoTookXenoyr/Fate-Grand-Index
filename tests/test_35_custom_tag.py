@@ -27,15 +27,18 @@ def tags(pg, sel): return pg.evaluate("(s) => Array.from(document.querySelectorA
 def make(pg, name):
     pg.evaluate(f"localStorage.removeItem('{KEY}:workshop')")
     pg.click('#view-servants .toolbar [data-action="ws-new"]'); pg.wait_for_timeout(400)
-    pg.click('[data-ws="dice"]'); pg.wait_for_timeout(500)
+    # (rolled again when it comes with a support NP, which has no damage calculator team: 1 in 5 do)
+    for _ in range(20):
+        pg.click('[data-ws="dice"]'); pg.wait_for_timeout(500)
+        if pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}:workshop')).k.np.tg") != "Support": break
     go(pg, 1); typ(pg, "#ws-name", name); pg.wait_for_timeout(300)
     go(pg, 7); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
     return next(x for x in pg.evaluate(LS)["servants"] if x.get("custom") and x["name"] == name)
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1440, "height": 900})
-    # (Surprise me picks a kit at random, and a support NP has no damage calculator team: the same seed every run makes the
-    # two servants the same each time)
+    # (the same seed every run; how much of it the page has used by the time of a roll still depends on the machine's
+    # speed, so the servants differ from run to run)
     pg = ctx.new_page(); pg.add_init_script(INIT + ";(() => { let a = 20261104; Math.random = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; })()")
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("https://fonts.**", lambda r: r.abort()); pg.route("https://api.atlasacademy.io/**", lambda r: r.fulfill(status=404, body="{}"))
@@ -84,8 +87,7 @@ with sync_playwright() as p:
     check("Summoning: the featured ★5 banner tags them", pg.locator(".smh-title .cu-tag").count() == 1 and pg.locator(".smh-title").inner_text().startswith("Camellya"))
     check("and its list of who to feature says (Custom)", pg.evaluate("Array.from(document.querySelectorAll('select[data-sm-feat=\"5\"] option')).some((o) => o.textContent === 'Camellya (Custom)')"))
     # the damage calculator's support picker
-    # (their own calculator: on a busy machine the page before can still be showing, so wait for theirs by id. Surprise me
-    # can give a servant a support NP, whose calculator has no team: then the other one is used)
+    # (their own calculator: on a busy machine the page before can still be showing, so wait for theirs by id)
     for who in (ulr, cam):
         npc = f'#dossier details.npc[data-npc-for="{who["id"]}"]'
         tab(pg, "servants"); pg.click(f'#list [data-id="{who["id"]}"]'); soon(pg, npc, 15000)

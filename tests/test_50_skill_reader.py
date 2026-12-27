@@ -66,6 +66,25 @@ with sync_playwright() as p:
     r = read(pg, "Special attack vs Divine 50%")
     check(f"the trait is kept ({r[0]['label']})", "Divine" in r[0]["label"])
 
+    # ---------- (0.87.1) sentences in the F/GO wiki's words, many from Noyr's own servants: [text, value's name, what it is] ----------
+    said = [("Increases party's NP gauge.", "NP+", "NP charge"), ("Charge party's NP gauge except for yourself. (Unstackable)", "Party NP+", "NP charge"), ("Charge party's NP based on the number of [Waterside Battlefield] units except self on the field.", "1 Waterside NP+", "NP charge"),
+            ("Increase NP for one ally", "", "NP charge"), ("Reduces own NP gauge by 20% [Demerit]", "", "NP gauge down"), ("Increases own NP damage for 1 turn.", "NP+", "np"), ("NP up 20%", "", "np"), ("Increases own NP strength (3 turns)", "NP Up+", "np"),
+            ("Grants self Evasion for 2 attack, 3 turns.", "", "Evade"), ("Grants self Buff-On-Attack buff for 3 turns.", "", "a delayed effect"), ("(When attacking with Arts Cards:", "", "a heading for the lines below"),
+            ("(Increases own defense when taking attack for 3 turns. [Max: 5 stacks.]", "1 Attack DEF+", "DEF"), ("Increases own attack strength when taking attack for 3 turns. [Max: 5 stacks.]", "1 Attack ATK+", "atk"), ("Increases own Max HP when taking attack for 3 turns.", "1 Attack Max HP+", "HP"),
+            ("Increases own chance to remove Anti-Enforcement DEF (Cannot remove Evade or Invincible) from an enemy when taking attack", "1 Attack Anti-Enforcement Chance+", "buffs taken off"),
+            ("Party's Command Cards will not appear except self for 1 time, 1 turn.", "", "Command Cards"), ("Randomly deals 5 new Command Cards.", "", "Command Cards"), ("500% Chance to draw attention of all enemies to self for 1 turn.", "", "Target Focus"),
+            ("Chance to inflict [Curse] with 100 damage to self after turn for 5 turns. [Demerit]", "Curse Chance+", "a status on your side"), ("At the end of 3rd turn, inflicts Death to self (Ignores Guts) [Treated as buff]", "", "a status on your side"),
+            ("Grants self Ignore Anti-Enforcement Defense (Cannot ignore Evade) for 3 turns", "", "Ignore Anti-Enforcement Defense"), ("Chance to increase Critical Strength (3 turns)", "", "crit"), ("Increase your own critical damage of Buster cards for 3 turns.", "Buster Crit Damage+", "crit Buster"),
+            ("Decreases own Buster performance by 20% [Demerit]", "", "Buster down"), ("Increases own Buster resistance for 3 turns.", "", "damage resistance"), ("Increases own Arts card NP generation for 3 turns.", "", "NP Gain"), ("Increase Mental Debuff Resist (3 turns)", "", "debuff resistance"),
+            ("Tide's Blessing", "Arts+", "card Arts"), ("Grants self [Daybreak] status for 3 turns", "Buster+", "card Buster")]
+    one = lambda x: x["label"] if x["k"] in ("util", "none") else (x["k"] + " " + x["card"]).strip()
+    bad = [(t, l, got) for t, l, w in said for got in [[one(x) for x in read(pg, t, {"l": l, "v1": 20, "v10": 30, "u": "%"})]] if got[0] != w or len(got) > 1 and w != "card Buster"]
+    check(f"{len(said)} sentences are read as the one thing they say, whatever their value is called ({bad})", not bad)
+    pick = [one(x) for x in read(pg, "Increase Arts Card effectiveness (3 turns) or Critical Strength (3 turns) or NP Strength (3 turns) for yourself")]
+    check(f"“A or B or C” is all three ({pick})", pick == ["card Arts", "crit", "np"])
+    r = read(pg, "Increase NP damage to yourself based on the number of [Waterside Battlefield] units on field.")
+    check(f"a number for each of something says it's counted once ({r[0]['notes']})", r[0]["k"] == "np" and "counted once" in r[0]["notes"])
+
     # ---------- in the Workshop: the same Caster as test_46 ----------
     pg.click('#view-servants .toolbar [data-action="ws-new"]'); pg.wait_for_timeout(400)
     pg.click('[data-ws="blank"]'); pg.wait_for_timeout(200)
@@ -112,6 +131,15 @@ with sync_playwright() as p:
     T = table(pg)
     check("the boxes' number is used at the skill's level (Lv 10: 30%)", near(T["Arts"][0][1], card("Arts", 30)) and near(T["np"][0][1], np_(30)))
     check("kept in the draft as written", K(pg)["sk"][0]["fx"][0]["txt"] == "Tide's Blessing: Arts+" and K(pg)["sk"][0]["fx"][0]["v10"] == 30)
+
+    # (0.87.1) Noyr's own example, and critical damage of one card type
+    typ(pg, '[data-wk="sk.0.fx.0.l"]', "NP+"); typ(pg, '[data-wk="sk.0.fx.0.v1"]', "20"); typ(pg, '[data-wk="sk.0.fx.0.v10"]', "30"); typ(pg, '[data-wk="sk.0.fx.0.txt"]', "Increases party's NP gauge."); pg.wait_for_timeout(600)
+    line = pg.locator(".ws-read").first.inner_text(); T = table(pg)
+    check(f"“Increases party's NP gauge.” with “NP+” is an NP charge with its number, and nothing else ({line})", line == "Read as: NP charge 20% → 30% (no damage)" and T["np"][0][0] == T["np"][0][1])
+    typ(pg, '[data-wk="sk.0.fx.0.txt"]', "Increases own critical damage of Buster cards."); pg.wait_for_timeout(600)
+    T = table(pg); line = pg.locator(".ws-read").first.inner_text()
+    check(f"critical damage of Buster cards raises Buster criticals only ({line})", "Buster critical damage up 20% → 30%" in line and near(T["Buster"][1][1], card("Buster", crit=30)) and T["Arts"][1][0] == T["Arts"][1][1] and T["Quick"][1][0] == T["Quick"][1][1])
+    typ(pg, '[data-wk="sk.0.fx.0.l"]', "")
 
     # words without a damage effect: named, with what to write
     typ(pg, '[data-wk="sk.0.fx.0.v1"]', ""); typ(pg, '[data-wk="sk.0.fx.0.v10"]', "")

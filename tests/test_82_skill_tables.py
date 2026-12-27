@@ -129,6 +129,13 @@ with sync_playwright() as p:
             "Grant yourself Evade (stackable with Guts states)": ["Grant"]}
     got = {t: ics(t) for t in WANT}
     check(f"what a line counts, needs or takes off ({[(t, x) for t, x in got.items() if x != WANT[t]]})", got == WANT)
+    WANT = {"Party's Command Cards will not appear except for an ally for 3 turns.": ["B:555"], "Party's Command Cards will not appear except self for 1 time, 1 turn.": ["B:555"], "Randomly deals 5 new Command Cards.": ["B:366"], "Redistribute Command Cards": ["B:366"],
+            "(This will reset the deck so it becomes the first turn of a new command card cycle.)": [], "Locks the set of dealt Command Cards for 3 turns. [Same cards throughout the skill duration.]": ["B:1022"],
+            "Changes all own Command Cards' type to Buster for 1 turn.": ["B:366"], "Selects own NP Command Card's type between Arts or Buster for 1 turn.": ["Npcardtypechange"],
+            "Selects and changes own NP Command Card's type between Quick, Arts or Buster for 3 turns.": ["Npcardtypechange"]}
+    got = {t: left(t, ["Buster+", "NP Damage+"])[0] for t in WANT}
+    check(f"what's done to the Command Cards themselves ({[(t, x) for t, x in got.items() if x != WANT[t]]})", got == WANT)
+    check("Quick resistance down and Buster resistance up have their own icons", [left(t, [])[0] for t in ("Decreases all enemies' Quick resistance by 20% for 3 turns.", "Slightly increase Buster ATK Resist for yourself")] == [["B:539"], ["B:347"]])
     check("being attacked isn't attacking", left("Increases own defense when taking attack for 3 turns.", [])[0] == ["B:331", "Defenseup"])
     pg.click('[data-action="sk-icons"][data-sec="sk"]'); pg.wait_for_timeout(300); sid = pg.locator("#dossier .ln-ic").first.get_attribute("data-sid"); pg.click('[data-action="sk-icons"][data-sec="sk"]')
     pg.evaluate("(k) => localStorage.setItem('spirit-origin-list:v1:myicons', JSON.stringify([{k: k, n: 'twisted-logic'}]))", OWN)

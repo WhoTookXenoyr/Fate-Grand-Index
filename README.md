@@ -262,6 +262,11 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.86.2-beta: what's done to the Command Cards (27 Dec 2026)
+- **Noyr (27 Dec 2026)**: "the icons for command cards dont appear" ("Party's Command Cards will not appear except self"; their William the Silent's Noble Phantasm has such a line). `ICON_RULES` only knew the game's words for it. The wiki's are read too: not appearing (B:555), dealing or redistributing (B:366, which the game has no icon for; it's the one Noyr picks), locking (B:1022), changing type (B:366, or `Npcardtypechange` for the Noble Phantasm's card).
+- `CARD_IC`: Quick resistance down is B:539 and Buster resistance up B:347 (the page's own sheet has neither, so they were DEF down's and damage cut's).
+- `tests/test_82_skill_tables.py`.
+
 ## 0.86.1-beta: statuses of your own, and what a line counts (26 Dec 2026)
 - **Noyr (26 Dec 2026)**: "our custom statuses don't get read": [Lethargy] showed Sleep's icon. Its pick was lost twice over: the line had got a dash in front of it (`linePick` finds a line's pick through that, `lnLoose`), and its `[Demerit]` counted as a second name (`statusNameIn`, `NOT_A_NAME`).
 - `ownNameIcons(s, lines)`: names from your icon list (your own servants only), then from the servant's picks, then from this skill's own lines, so two skill sets can each have a picture for the same name. `ownNamesAt` finds them, "Daybreak" without brackets included, and `skillLinesHTML` hides them from the guess.

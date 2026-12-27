@@ -67,6 +67,11 @@ with sync_playwright() as p:
     a = said("Increases own NP gauge.\nIncreases party's Arts, Buster and Quick performance for 3 turns.\n" + BC, ["NP+", "Arts+", "Buster+", "Quick+"])
     check(f"also when another line's values are the same cards ({a})", [len(x) for x in a] == [0, 0, 4])
     a = said("Increase critical damage of Buster cards\nWhen using Arts, Buster or Quick cards, gain stars\nDecreases enemy's Buster & Arts resistance"); check(f"cards that are only mentioned have theirs ({a})", [len(x) for x in a] == [2, 4, 2])
+    a = said("- Increases party's critical damage of Buster cards for 3 turns", ["Crit Damage+"]); check(f"next to a value that doesn't say which card ({a})", [len(x) for x in a] == [1])
+    a = said("Increases one ally's Buster performance for 3 turns.\nIncreases their critical damage of Buster Cards for 3 turns.\nIncreases their critical star absorption of Buster Cards for 3 turns.", ["Buster +", "Buster Crit Damage +", "Buster Star Absorption +"]); check(f"as on the wiki ({a})", [len(x) for x in a] == [0, 1, 1])
+    a = pg.evaluate("(l) => { const i = {effect: l, scales: [{label: 'Crit Damage+', v1: 30, v10: 50}]}, d = document.createElement('div'); d.innerHTML = window.__fgiSkillIcon.lines({id: 't', lineIcons: {[l.toLowerCase()]: 'Busterdamageup', [l.slice(2).toLowerCase()]: 'Busterdamageup'}}, l, i); return [d.querySelectorAll('.in-ic').length, window.__fgiSkillIcon.rows({id: 't', lineIcons: {[l.toLowerCase()]: 'Busterdamageup', [l.slice(2).toLowerCase()]: 'Busterdamageup'}}, i)[0].k]; }", "- Increases party's critical damage of Buster cards for 3 turns")
+    check(f"also when you picked a Buster icon for its value ({a})", a == [1, "Busterdamageup"])
+    a = said("Increase the effectiveness of Buster cards", ["Buster+"]); check(f"but not next to one that does ({a})", [len(x) for x in a] == [0])
     # ---------- every icon in the game ----------
     tap(pg, ".ws-skic", 700); n = pg.locator("#ic-pick .ic-grid .gi").count(); jp = pg.locator('#ic-pick .ic-grid .gi[src*="/JP/"]').count()
     check(f"the picker offers all of the game's icons ({n}, {jp} from JP)", n >= 451 and 0 < jp < n / 2)

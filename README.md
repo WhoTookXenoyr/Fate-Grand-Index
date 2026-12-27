@@ -262,6 +262,10 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.87.2-beta: the card on a line that has a value (27 Dec 2026)
+- **Noyr (27 Dec 2026)**, a screenshot: "Increases party's critical damage of Buster cards for 3 turns" with the value "Crit Damage+" had no Buster card. 0.87.0 left the cards out of every line with a value. `skillLinesHTML` leaves one out only when the value has that card's own icon ("Buster+"); the wiki shows it even next to "Buster Crit Damage+" (Noyr's example, Koyanskaya of Light). `CARD_CRIT_RE`: the game's own wording too ("Buster Card Critical Strength", "Buster Card's C. Star Gather Rate").
+- `tests/test_83_drag_effects.py`.
+
 ## 0.87.1-beta: the skill reader's mistakes (27 Dec 2026)
 - **Noyr (27 Dec 2026)**: "FGI's automatic skill reading needs some work too because it's still mistaking a lot of things" ("Increases party's NP gauge." with its value named "NP+" was read as NP Strength up as well as NP charge). Only `61-skill-reader.js`; the icons' rules (`11-skill-icons.js`) are separate.
 - **The value's name** is only read when the sentence says nothing, or something vague (`SR_VAGUE`). A bare "NP+" or "increase NP" is the gauge; "NP up", "NP damage" and "NP Strength" stay NP Strength.

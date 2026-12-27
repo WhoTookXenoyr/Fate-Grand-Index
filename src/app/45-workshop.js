@@ -690,6 +690,8 @@ function wsRender(full) {
   if (!W.open) return;
   const fk = wsFocusKey();
   const k = W.k, st = WS_STEPS[W.step].k, nm = k && k.name.trim();
+  // (0.87.0) the same step again stays where it was scrolled to
+  const was = ws.querySelector(".ws-main"), top = was && ws.querySelector(".ws-s-" + st) ? was.scrollTop : 0;
   ws.innerHTML = `<div class="ws-veil" aria-hidden="true"></div>
     <div class="ws-frame${k ? " has-k" : ""}" data-step="${st}" tabindex="-1">
       <header class="ws-top">
@@ -709,6 +711,7 @@ function wsRender(full) {
       ${W.add ? wsPaletteHTML() : ""}
     </div>`;
   wsAfter();
+  if (top) ws.querySelector(".ws-main").scrollTop = top;
   wsRefocus(fk);
 }
 function wsRenderStep() {
@@ -972,6 +975,8 @@ function wsNpPvHTML() {
     ${V.oc ? `<div class="effect oc">${ics.text(V.oc)}</div>` : ""}
     ${V.ocRows.length ? `<table class="ws-ntab oc"><thead><tr><th>Overcharge</th>${[1, 2, 3, 4, 5].map((i) => `<th>${i * 100}%</th>`).join("")}</tr></thead><tbody>${V.ocRows.map((r, i) => tr(r, i, true)).join("")}</tbody></table>` : ""}</div>`;
 }
+// (0.87.0) the dots an effect is dragged by
+const WS_GRIP = `<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true" fill="currentColor">${[3, 8, 13].map((y) => `<circle cx="2" cy="${y}" r="1.5"/><circle cx="8" cy="${y}" r="1.5"/>`).join("")}</svg>`;
 // one effect, with what can be set on it
 function wsFxRowHTML(f, w, si, i) {
   const def = FX_BY[f.e] || FX_BY.own, base = w === "np" ? wsNpP() + ".fx." + i : wsSkP() + "." + si + ".fx." + i, card = wsNp().card;
@@ -993,7 +998,7 @@ function wsFxRowHTML(f, w, si, i) {
   return `<li class="ws-fx"><span class="ws-fx-ic" data-live="fxic" data-p="${base}">${icHTML(guessIcon(line)) || `<i class="ws-dot"></i>`}</span>
     <div class="ws-fx-main"><div class="ws-fx-top"><button type="button" class="ws-fx-name" data-ws="fx-change" data-w="${w}" data-si="${si}" data-i="${i}" title="Change the effect">${esc(def.t)} ▾</button><span class="ws-fx-line" data-live="fxline" data-p="${base}">${esc(line)}</span></div>
       <div class="ws-fx-ctl">${ctl.join("")}</div>${w === "sk" && def.k === "own" ? `<div data-live="srline" data-p="${base}">${typeof srLineHTML === "function" ? srLineHTML(f, clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10)) : ""}</div>` : ""}</div>
-    <span class="ws-fx-ord"><button type="button" data-ws="fx-up" data-w="${w}" data-si="${si}" data-i="${i}" aria-label="Move up"${i ? "" : " disabled"}>↑</button><button type="button" class="ws-fx-x" data-ws="fx-del" data-w="${w}" data-si="${si}" data-i="${i}" aria-label="Remove ${esc(def.t)}">×</button></span></li>`;
+    <span class="ws-fx-ord"><button type="button" class="ws-fx-grip" data-fk="fx-grip=${i}" data-w="${w}" data-si="${si}" data-i="${i}" aria-label="Move ${esc(def.t)}, ${i + 1}: drag it, or press the arrow keys" title="Drag to move">${WS_GRIP}</button><button type="button" data-ws="fx-up" data-w="${w}" data-si="${si}" data-i="${i}" aria-label="Move up"${i ? "" : " disabled"}>↑</button><button type="button" class="ws-fx-x" data-ws="fx-del" data-w="${w}" data-si="${si}" data-i="${i}" aria-label="Remove ${esc(def.t)}">×</button></span></li>`;
 }
 const wsNumIn = (path, v, lab, min, max) => `<label class="ws-mini"><span>${lab}</span><input type="number" step="any" data-wk="${path}" data-t="num" value="${esc(v ?? "")}"${min != null ? ` min="${min}"` : ""}${max != null ? ` max="${max}"` : ""}></label>`;
 // a skill's icon: yours, else from its effects as they're typed (skillIconOf, 11-skill-icons.js)
@@ -1246,6 +1251,61 @@ document.addEventListener("keydown", (e) => {
 ws.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.id === "ws-trait") { e.preventDefault(); wsAddTrait(e.target.value); return; }
   if (e.key === "Enter" && e.target.dataset && e.target.dataset.wsPalq != null) { const b = ws.querySelector(".ws-pal [data-ws='fx-pick']"); if (b) b.click(); e.preventDefault(); }
+});
+/* ---------- (0.87.0) dragging an effect to its place ---------- */
+// By its dots, or with a mouse by its icon too. The effect follows the pointer, the others make room, and the list scrolls
+// near its edges. Letting go puts it there; Escape puts it back. With the dots focused, the arrow keys move it.
+const wsFxList = (g) => g.dataset.w === "np" ? wsNp().fx : wsSks()[num(g.dataset.si)].fx;
+function wsFxMove(g, from, to) {
+  const list = wsFxList(g); if (to < 0 || to >= list.length || to === from) return false;
+  list.splice(to, 0, list.splice(from, 1)[0]);
+  wsSaveSoon(); wsRender(); wsRefocus("fx-grip=" + to);
+  return true;
+}
+let wsDrag = null; // {stop}: one at a time
+ws.addEventListener("pointerdown", (e) => {
+  if (wsDrag || e.button !== 0 || !e.target.closest) return;
+  const row = e.target.closest(".ws-fx"); if (!row || !(e.target.closest(".ws-fx-grip") || (e.pointerType === "mouse" && e.target.closest(".ws-fx-ic")))) return;
+  const g = row.querySelector(".ws-fx-grip"), ol = row.parentNode, rows = Array.from(ol.children), from = rows.indexOf(row), main = row.closest(".ws-main");
+  if (!g || rows.length < 2) return;
+  e.preventDefault(); g.focus({preventScroll: true});
+  // (the page can be drawn at another scale: the pointer's pixels in the row's)
+  const scale = row.getBoundingClientRect().height / row.offsetHeight || 1, y0 = e.clientY, top0 = main ? main.scrollTop : 0;
+  const tops = rows.map((r) => r.offsetTop), hs = rows.map((r) => r.offsetHeight), gap = tops[1] - tops[0] - hs[0], last = rows.length - 1;
+  let y = y0, to = from, on = false, raf = 0;
+  const draw = () => {
+    const d = clamp((y - y0) / scale + (main ? main.scrollTop - top0 : 0), tops[0] - tops[from] - 12, tops[last] + hs[last] - tops[from] - hs[from] + 12), a = tops[from] + d, b = a + hs[from];
+    row.style.transform = `translateY(${d.toFixed(1)}px)`;
+    // past the middle of a neighbour, it takes that place
+    to = from; for (let i = from + 1; i <= last && b > tops[i] + hs[i] / 2; i++) to = i; for (let i = from - 1; i >= 0 && a < tops[i] + hs[i] / 2; i--) to = i;
+    rows.forEach((r, i) => { if (r !== row) r.style.transform = i > from && i <= to ? `translateY(${-(hs[from] + gap)}px)` : i < from && i >= to ? `translateY(${hs[from] + gap}px)` : ""; });
+  };
+  const tick = () => {
+    raf = 0; if (!on || !main) return;
+    const b = main.getBoundingClientRect(), edge = 56, by = y < b.top + edge ? y - b.top - edge : y > b.bottom - edge ? y - b.bottom + edge : 0, was = main.scrollTop;
+    if (!by) return;
+    main.scrollTop += clamp(by / 4, -14, 14); if (main.scrollTop !== was) { draw(); raf = requestAnimationFrame(tick); }
+  };
+  const move = (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    y = ev.clientY; if (!on) { if (Math.abs(y - y0) < 4) return; on = true; ol.classList.add("dragging"); row.classList.add("drag"); }
+    ev.preventDefault(); draw(); if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const stop = (keep) => {
+    wsDrag = null; if (raf) cancelAnimationFrame(raf);
+    window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", off); window.removeEventListener("blur", off); document.removeEventListener("keydown", key, true);
+    ol.classList.remove("dragging"); row.classList.remove("drag"); rows.forEach((r) => { r.style.transform = ""; });
+    if (keep && on && ol.isConnected && W.open) wsFxMove(g, from, to);
+  };
+  const up = (ev) => { if (ev.pointerId === e.pointerId) stop(true); }, off = (ev) => { if (ev.type === "blur" || ev.pointerId === e.pointerId) stop(false); };
+  const key = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); stop(false); } };
+  wsDrag = {stop: stop};
+  window.addEventListener("pointermove", move, {passive: false}); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", off); window.addEventListener("blur", off); document.addEventListener("keydown", key, true);
+});
+ws.addEventListener("keydown", (e) => {
+  const g = e.target.closest && e.target.closest(".ws-fx-grip"); if (!g || wsDrag || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault(); const i = num(g.dataset.i), to = i + (e.key === "ArrowUp" ? -1 : 1);
+  if (wsFxMove(g, i, to)) { const r = ws.querySelectorAll(".ws-fx")[to]; if (r) r.scrollIntoView({block: "nearest"}); }
 });
 function wsAddTrait(v) {
   const t = normTrait(v); if (!t) return;

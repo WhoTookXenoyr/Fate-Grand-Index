@@ -233,6 +233,15 @@ html.ws-on #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 .ws-fx-ord button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; }
 .ws-fx-ord button:hover:not(:disabled) { color: var(--ink); border-color: var(--gold); }
 .ws-fx-ord button:disabled { opacity: .3; cursor: default; }
+/* (0.87.0) dragged to another place */
+.ws-fx-ord .ws-fx-grip { display: grid; place-items: center; border-color: transparent; cursor: grab; touch-action: none; }
+.ws-fx-ic { cursor: grab; user-select: none; -webkit-user-select: none; }
+.ws-fx-ic img { -webkit-user-drag: none; pointer-events: none; }
+.ws-fx:only-child .ws-fx-grip { visibility: hidden; }
+.ws-fx:only-child .ws-fx-ic { cursor: auto; }
+.ws-fxs.dragging, .ws-fxs.dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.ws-fxs.dragging .ws-fx { position: relative; animation: none; transition: transform .16s ease; }
+.ws-fxs.dragging .ws-fx.drag { z-index: 2; transition: none; border-color: var(--gold); box-shadow: 0 12px 28px rgba(0, 0, 0, .35); }
 .ws-fx-x { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1; }
 .ws-fx-x:hover { color: var(--buster); border-color: var(--buster); }
 .ws-addfx { border-style: dashed; }
@@ -456,6 +465,7 @@ input.gr-auto { background: var(--sunken) !important; color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ws-step, .ws-fx, .ws-pane, .ws-pal-p, .ws-card.roll { animation: none; }
+  .ws-fxs.dragging .ws-fx { transition: none; }
   .ws-shine, .ws-summon::after { animation: none; opacity: 0; }
 }
 

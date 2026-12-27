@@ -39,6 +39,8 @@ const SR_FIRST = [
   [/(?:ignor|pierc)\w*[^.]*\binvinc/, "Ignore Invincible"], [/(?:ignor|pierc)\w*[^.]*\bdef(?:en[cs]e)?\b/, "Ignore DEF (only matters against a DEF buff)"],
   [TAKES_OFF, "buffs taken off"], [/\b(?:remov|dispel)\w* [^,;.&+]{0,20}\[(?!demerit)[^\]]+\] (?:status|state)/, "a status taken off"], [/\b(?:charm|death|stun|poison|curse|burn|sleep|terror|fear|confusion|petrif\w*|pigify|seal|mental|status)\]? (?:debuff )?res(?:ist\w*)?\b/, "debuff resistance"], [/debuff\w* (?:res|success|immun|rate|chance)|(?:remov|cleans|nullif)\w*[^.]*\bdebuffs?\b|immun/, "debuffs"], [/(?:remov|nullif|block)\w*[^.]*\bbuffs?\b/, "buffs taken off"], [/\bguts\b|\breviv\w*|(?:can ?not|can't) (?:die|be (?:killed|defeated))/, "Guts"],
   [/taunt|target focus|aggro|draws? [^.]*\battacks?\b/, "Target Focus"], [/cool ?downs?/, "cooldowns"]];
+// (0.87.4) a line that lays a battlefield: "Grants field City, Burning or Forest Battlefield" (a Burning one is no Burn)
+const SR_FIELD = /^\W*(?:(?:also|then|further) )*(?:grant|add|appl|chang|turn|set|make|transform|flood)\w* (?:(?!\b(?:if|on|against|self|ally|allies|party|enem\w*)\b)[^.;+])*?\b(?:battle)?fields?\b/;
 const SR_STATUS = /\b(?:curse|burn|poison|stun|charm|sleep|letharg|terror|fear|confus|paraly|petrif|freez|pig|death|immobili|bleed|skill seal|np seal|seals?)/;
 const SR_STAT = /\b(?:atk|attack|def|defen[cs]e|buster|arts|quick|crit\w*|np|power)\b/;
 const SR_FOE_ANY = /^(?:(?:all|one|the|your|own|single|target|any|every|each|an?)\s+)*(?:enem\w*|foes?|targets?|yourself|self|allies|ally|party|them|everyone)$/i;
@@ -101,6 +103,8 @@ function srKind(cl) {
   const vsish = /\bagainst\b|\bvs\b|special (?:attack|atk|damage)|damage to (?!your|self|all|one|the\b|part|an?\b|them|enem)/.test(c);
   // (what's inflicted is that status, whatever else the line names: "inflicts Death to self (Ignores Guts)")
   if (!vsish && /\binflicts?\b/.test(c) && SR_STATUS.test(c)) return {k: "util", label: own ? "a status on your side" : "a status on the enemy"};
+  // (not "apply Sure Hit only when in [Near Water] or [Void Space] fields", which names an effect of its own)
+  if (SR_FIELD.test(c) && !SR_STAT.test(c) && !SR_FIRST.concat(SR_UTIL).some((r) => r[0].test(c))) return {k: "util", label: "a battlefield"};
   const first = SR_FIRST.find((r) => r[0].test(c)); if (first) return {k: "util", label: first[1], nc: !!first[2]};
   // a status ("500% Chance to inflict Curse with 100 damage to yourself"), unless it's what a special attack is against
   const bare = c.replace(/\[[^\]]*\]/g, " ");
@@ -136,7 +140,9 @@ function srKind(cl) {
 // a hand-written effect at a skill level → [{k, card, v, v1, v10, label, src: "text" | "values" | "typical", notes: []}]
 function srRead(f, lv) {
   const txt = String((f && f.txt) || "").trim(), name = String((f && f.l) || "").trim();
-  const src = txt || name; if (!src) return [];
+  // (0.87.4) "City and Burning Battlefield" is one battlefield line, and being given a status called [Soul Power] isn't power
+  const src = fieldNoBurn(txt || name).replace(/\b((?:grant|gain|add|appl)\w* (?:[\w']+ ){0,4}\[(?!np\b|attack|atk)[^\]:]*\b)power\]/gi, "$1mark] status");
+  if (!src) return [];
   const all = " " + fxCore(src).toLowerCase() + " ";
   const others = /other allies|allies except|except (?:for )?(?:your)?self|all allies other than/.test(all), party = /all allies|\bparty\b|every ally|allies'/.test(all);
   const chance = /(\d+(?:\.\d+)?)\s*%\s*chance/i.exec(src);

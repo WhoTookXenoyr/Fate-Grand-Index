@@ -95,7 +95,7 @@ function wsNpFx(e, card) {
   const f = wsFx(e, null, card), def = FX_BY[f.e];
   f.when = "post"; f.by = def.v ? (f.e === "charge" || f.e === "stars" ? "oc" : "np") : "fix";
   if (def.v) f.vals = five(f.v[0], f.v[1]); delete f.v;
-  if (def.k === "own") { f.vals = [null, null, null, null, null]; f.by = "fix"; }
+  if (def.k === "own") { f.vals = [null, null, null, null, null]; f.by = "fix"; delete f.u; }
   return f;
 }
 // the passives a class usually has: those at least 3 in 10 of the class have (up to 3, at least 1)
@@ -220,7 +220,7 @@ function naToFx(lines, rows, five) {
       out.push(f);
     });
   });
-  rows.forEach((r, i) => { if (!used.has(i)) out.push(Object.assign(wsFx("own"), five ? {l: r[0], vals: r[1].slice()} : {l: r[0], v1: r[1], v10: r[2], u: r[3] || ""})); });
+  rows.forEach((r, i) => { if (!used.has(i)) out.push(Object.assign(wsFx("own"), five ? {l: r[0], vals: r[1].slice(), nu: r[2] || ""} : {l: r[0], v1: r[1], v10: r[2], u: r[3] || ""})); });
   return out;
 }
 function wsFromNa(no) {
@@ -232,7 +232,8 @@ function wsFromNa(no) {
   const pc = (v) => { const m = /(-?\d+(?:\.\d+)?)/.exec(String(v || "")); return m ? Number(m[1]) : null; };
   const npVer = (np) => {
     const card = CARD_OF[np.cd] || "Buster";
-    const rows = (np.r || []).map((r) => [r[0], (r[1] || []).slice(0, 5).map(pc)]), oc = (np.o || []).map((r) => [r[0], (r[1] || []).slice(0, 5).map(pc)]);
+    const un = (r) => { const m = /\d\s*(%|[a-z]+)?\s*$/i.exec(String((r[1] || [])[0] || "")); return m && m[1] ? m[1] : ""; };
+    const rows = (np.r || []).map((r) => [r[0], (r[1] || []).slice(0, 5).map(pc), un(r)]), oc = (np.o || []).map((r) => [r[0], (r[1] || []).slice(0, 5).map(pc), un(r)]);
     const dmgR = rows.find((r) => /^damage/i.test(r[0]) && r[1].every((v) => v != null)), seR = oc.find((r) => /special|extra damage|super/i.test(r[0]) && r[1].every((v) => v != null));
     const tg = /support/i.test(np.tg || "") || !dmgR ? "Support" : /single/i.test(np.tg || "") ? "Single Target" : "AoE";
     const lines = np.e || [], dIdx = lines.findIndex((l) => /\bdeal\w*\b.*damage/i.test(l)), trait = /\[([^\]]{1,40})\]/.exec(lines.concat(np.oc || []).join(" "));
@@ -277,7 +278,7 @@ function wsClean(k0) {
     if (def.card) o.card = CARDS.includes(f.card) ? f.card : "Buster";
     if (def.vsPick) o.vs = str(f.vs, 40);
     // (any short unit: one typed in Edit details stays)
-    if (def.k === "own") { o.txt = str(f.txt, 300); o.l = str(f.l, 40); if (!np) { o.v1 = nn(f.v1, -1e6, 1e6, null); o.v10 = nn(f.v10, -1e6, 1e6, null); o.u = str(f.u, 12).trim(); } }
+    if (def.k === "own") { o.txt = str(f.txt, 300); o.l = str(f.l, 40); if (np) { if (typeof f.nu === "string") o.nu = str(f.nu, 12).trim(); } else { o.v1 = nn(f.v1, -1e6, 1e6, null); o.v10 = nn(f.v10, -1e6, 1e6, null); o.u = str(f.u, 12).trim(); } }
     return o;
   };
   const npOne = (x) => { const np = x && typeof x === "object" ? x : {}; return {name: str(np.name, 80), sub: str(np.sub, 80), rank: str(np.rank, 8), type: str(np.type, 40), card: CARDS.includes(np.card) ? np.card : b.np.card,
@@ -742,6 +743,8 @@ function wsLive() {
   const t = document.getElementById("ws-title"); if (t) t.textContent = W.k.name.trim() || (W.id ? "Your servant" : "A new servant");
   const pv = document.getElementById("ws-pv"); if (pv) pv.innerHTML = wsCardHTML();
   ws.querySelectorAll(".ws-rail button[data-i]").forEach((b) => { const i = num(b.dataset.i), d = stepDone(W.k, i); b.classList.toggle("done", d); const n = b.querySelector(".ws-n"); if (n) n.textContent = d ? "✓" : i + 1; });
+  // (0.87.4) a Noble Phantasm value's unit follows its name until you pick one
+  ws.querySelectorAll('select[data-wk$=".nu"]').forEach((s) => { const f = wsAt(s.dataset.wk.slice(0, -3)); if (!f) return; const u = npOwnUnit(f); s.value = u; s.closest(".ws-fx").querySelectorAll(".ws-five i").forEach((i) => { i.textContent = u; }); });
   ws.querySelectorAll("[data-live]").forEach((el) => { const f = WS_LIVE[el.dataset.live]; if (f) el.innerHTML = f(el.dataset); });
   wsAfter();
 }
@@ -980,18 +983,19 @@ const WS_GRIP = `<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="tr
 // one effect, with what can be set on it
 function wsFxRowHTML(f, w, si, i) {
   const def = FX_BY[f.e] || FX_BY.own, base = w === "np" ? wsNpP() + ".fx." + i : wsSkP() + "." + si + ".fx." + i, card = wsNp().card;
-  const line = fxLine(f, card), unit = def.u === "damage" ? "" : def.u === "%" ? "%" : def.u ? " " + def.u : "";
+  const line = fxLine(f, card), ownU = def.k !== "own" ? "" : w === "np" ? npOwnUnit(f) : f.u || "", unit = def.k === "own" && w === "np" ? (ownU === "%" || !ownU ? ownU : " " + ownU) : def.u === "damage" ? "" : def.u === "%" ? "%" : def.u ? " " + def.u : "";
   const ctl = [];
   if (def.tgs) ctl.push(seg(base + ".tg", def.tgs.split("").map((t) => [t, esc(FX_TG[t].t)]), f.tg, "Who it's for", "sm"));
   if (def.card) ctl.push(seg(base + ".card", CARDS, f.card, "Card", "sm"));
   if (def.vsPick) ctl.push(`<label class="ws-mini wide"><span>Against</span><input type="text" list="ws-vs" data-wk="${base}.vs" value="${esc(f.vs || "")}" placeholder="Dragon, Saber, Earth…" autocomplete="off"></label>`);
   if (def.k === "own") ctl.push(`<label class="ws-mini wide"><span>It reads</span><input type="text" data-wk="${base}.txt" value="${esc(f.txt || "")}" maxlength="300" placeholder="Buster up 30% (3 turns), or any words of your own" autocomplete="off"></label><label class="ws-mini"><span>Value's name</span><input type="text" data-wk="${base}.l" value="${esc(f.l || "")}" maxlength="40" placeholder="optional" autocomplete="off"></label>`);
   if (w === "sk" && def.v) ctl.push(`<span class="ws-lv1">${wsNumIn(base + ".v.0", f.v[0], "Lv 1")}<span class="ws-arrow" aria-hidden="true">→</span>${wsNumIn(base + ".v.1", f.v[1], "Lv 10")}<span class="ws-unit">${esc(unit.trim())}</span></span>`);
-  if (w === "sk" && def.k === "own") ctl.push(`<span class="ws-lv1">${wsNumIn(base + ".v1", f.v1, "Lv 1")}<span class="ws-arrow" aria-hidden="true">→</span>${wsNumIn(base + ".v10", f.v10, "Lv 10")}<select data-wk="${base}.u" aria-label="Unit">${["", "%", "HP", "stars", "turns", "times", "damage"].concat(f.u && !["%", "HP", "stars", "turns", "times", "damage"].includes(f.u) ? [f.u] : []).map((u) => `<option value="${esc(u)}"${(f.u || "") === u ? " selected" : ""}>${esc(u || "no unit")}</option>`).join("")}</select></span>`);
+  const uSel = (key) => `<select data-wk="${base}.${key}" aria-label="Unit">${["", "%", "HP", "stars", "turns", "times", "damage"].concat(ownU && !["%", "HP", "stars", "turns", "times", "damage"].includes(ownU) ? [ownU] : []).map((u) => `<option value="${esc(u)}"${ownU === u ? " selected" : ""}>${esc(u || "no unit")}</option>`).join("")}</select>`;
+  if (w === "sk" && def.k === "own") ctl.push(`<span class="ws-lv1">${wsNumIn(base + ".v1", f.v1, "Lv 1")}<span class="ws-arrow" aria-hidden="true">→</span>${wsNumIn(base + ".v10", f.v10, "Lv 10")}${uSel("u")}</span>`);
   if (w === "np") {
     ctl.push(seg(base + ".when", [["pre", "Before damage"], ["post", "After damage"]], f.when, "When", "sm"));
     if (def.v || def.k === "own") ctl.push(seg(base + ".by", [["np", "Grows with NP level"], ["oc", "Grows with Overcharge"], ["fix", "Always the same"]], f.by, "What it grows with", "sm"));
-    if ((def.v || def.k === "own") && f.by !== "fix") ctl.push(`<div class="ws-five sm">${[0, 1, 2, 3, 4].map((j) => `<label><span>${f.by === "oc" ? (j + 1) * 100 + "%" : "NP" + (j + 1)}</span><input type="number" step="0.5" data-wk="${base}.vals.${j}" data-t="num" value="${esc((f.vals || [])[j] ?? "")}"><i>${esc(unit.trim())}</i></label>`).join("")}</div>`);
+    if ((def.v || def.k === "own") && f.by !== "fix") ctl.push(`<div class="ws-five sm">${[0, 1, 2, 3, 4].map((j) => `<label><span>${f.by === "oc" ? (j + 1) * 100 + "%" : "NP" + (j + 1)}</span><input type="number" step="0.5" data-wk="${base}.vals.${j}" data-t="num" value="${esc((f.vals || [])[j] ?? "")}"><i>${esc(unit.trim())}</i></label>`).join("")}</div>`, def.k === "own" ? `<label class="ws-mini"><span>Unit</span>${uSel("nu")}</label>` : "");
   }
   if (def.d != null && def.d !== 0 || num(f.d) > 0) ctl.push(wsNumIn(base + ".d", f.d, "Turns", "0", "20"));
   if (def.n != null) ctl.push(wsNumIn(base + ".n", f.n, "Times", "0", "20"));

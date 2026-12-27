@@ -239,14 +239,27 @@ function psFor(cls) {
 
 /* ---------- a kit (what the Workshop edits) → the servant's own fields ---------- */
 const DAMAGE_WORDS = {AoE: ["Deal damage to all enemies", "Deal heavy damage to all enemies"], "Single Target": ["Deal heavy damage to one enemy", "Deal severe damage to one enemy"]};
+// (0.87.4) the unit of a Noble Phantasm value you wrote yourself (nu, picked in the Workshop); until you pick one, it's what
+// its name and size say: "Quick+" is a percentage, "Stun Turns+" a number, "Guts HP+" of 1,000 is HP
+function npOwnUnit(f) {
+  if (typeof f.nu === "string") return f.nu;
+  const l = String(f.l || ""), top = Math.max(0, ...(f.vals || []).map((v) => Math.abs(num(v) || 0)));
+  if (/\b(?:turns?|times?|hits?|stages?|stacks?|number)\b/i.test(l)) return "";
+  if (/\bstars?\b/i.test(l) && !/\b(?:drop|gather|absorption|rate|generation)\b/i.test(l)) return "stars";
+  if (/\bhp\b/i.test(l) && top > 100) return "HP";
+  if (/\b(?:burn|curse|poison)\w* (?:damage|dmg)|\bdamage (?:plus|cut)\b/i.test(l) && top >= 100) return "";
+  return "%";
+}
+// "… before damage", inside a full stop; after a condition in brackets, so it doesn't read as part of it
+const npBefore = (t) => /\bbefore damage\b/i.test(t) ? t : t.replace(/\s*([.!]?)\s*$/, (/\b(?:if|when|while)\b/i.test(t) ? " (before damage)" : " before damage") + "$1");
 function kitNpLines(np) {
   const card = CARDS.includes(np.card) ? np.card : "Buster", pre = [], post = [], oc = [], rows = [], ocRows = [];
   (np.fx || []).forEach((f) => {
     const line = fxLine(f, card), def = FX_BY[f.e]; if (!def) return;
     const byOc = f.by === "oc";
-    if (line) (byOc ? oc : f.when === "pre" ? pre : post).push(line + (f.when === "pre" && !byOc && np.tg !== "Support" ? " before damage" : ""));
+    if (line) (byOc ? oc : f.when === "pre" ? pre : post).push(f.when === "pre" && np.tg !== "Support" ? npBefore(line) : line);
     const vals = Array.isArray(f.vals) ? f.vals.slice(0, 5).map(num) : [], lab = fxLabel(f, card);
-    if ((def.v || (def.k === "own" && lab)) && f.by !== "fix" && vals.length === 5 && vals.every((v) => v != null)) (byOc ? ocRows : rows).push({label: lab || "Value", vals: vals.map((v) => valTxt(v, def.u))});
+    if ((def.v || (def.k === "own" && lab)) && f.by !== "fix" && vals.length === 5 && vals.every((v) => v != null)) (byOc ? ocRows : rows).push({label: lab || "Value", vals: vals.map((v) => valTxt(v, def.k === "own" ? npOwnUnit(f) : def.u))});
   });
   const dmg = np.tg !== "Support" && Array.isArray(np.dmg) && np.dmg.length === 5 && np.dmg.every((v) => num(v) != null);
   const se = dmg && np.se && String(np.se.vs || "").trim() ? np.se : null;

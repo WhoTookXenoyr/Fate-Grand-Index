@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.87.3-beta";
+const APP_VER = "0.87.4-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.87.4-beta", d: "27 Dec 2026", t: "Units on Noble Phantasm values, and icon fixes", i: [
+    "<b>Values you write yourself for a Noble Phantasm</b> show their unit: 10% and not 10. The Workshop goes by the value's name, and you can pick another unit beside the numbers. For a servant you made earlier, open them in the Workshop and save.",
+    "An Overcharge effect that happens before damage says so in the text.",
+    "A line that ends in something like \"[Stackable: Max 3]\" has its icon again.",
+    "\"Grants field City, Burning or Forest Battlefield\" has no Burn icon in front, a status you call [Soul Power] has no attack icon, and \"critical performance of Arts Cards\" counts as critical damage. The Workshop's \"Read as\" says \"a battlefield\" there too, not a status on the enemy.",
+    "\"The effect is removed if … Order Change is used\" has no Order Change icon in front any more, as it only says when an effect ends."
+  ]},
   {v: "0.87.3-beta", d: "27 Dec 2026", t: "Two icons put right", i: [
     "\"Increases own critical damage when attacking with Quick Cards\" has no attack icon in front any more, and its critical damage icon is only in the table when the value is there.",
     "Values like \"Brave Chain C. Stars+\" have the icon of what they give: stars, here."

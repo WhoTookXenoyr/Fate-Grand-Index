@@ -262,6 +262,14 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.87.1-beta: the skill reader's mistakes (27 Dec 2026)
+- **Noyr (27 Dec 2026)**: "FGI's automatic skill reading needs some work too because it's still mistaking a lot of things" ("Increases party's NP gauge." with its value named "NP+" was read as NP Strength up as well as NP charge). Only `61-skill-reader.js`; the icons' rules (`11-skill-icons.js`) are separate.
+- **The value's name** is only read when the sentence says nothing, or something vague (`SR_VAGUE`). A bare "NP+" or "increase NP" is the gauge; "NP up", "NP damage" and "NP Strength" stay NP Strength.
+- **`srBare`** takes out what only says when or how often (`SR_WHEN`: "when taking attack", "before dealing Quick Card damage", "for 3 attacks", "(Cannot ignore Evade)") before `srKind` looks for a stat or a card. A line that is nothing else is a heading.
+- Critical damage of one card type goes in `critBy`, beside `crit`, in the damage block's buffs. Card, critical and NP gauge *downs* are no longer ups. "A or B" effects are split like "A & B".
+- How it was checked: every hand-written effect of Noyr's custom servants, and NA's skills and Craft Essences against their functions' own buff types. What's left over there is effects with a trigger ("increase ATK when Guts is activated"), counted as if it's met, on purpose.
+- `tests/test_50_skill_reader.py`.
+
 ## 0.86.2-beta: what's done to the Command Cards (27 Dec 2026)
 - **Noyr (27 Dec 2026)**: "the icons for command cards dont appear" ("Party's Command Cards will not appear except self"; their William the Silent's Noble Phantasm has such a line). `ICON_RULES` only knew the game's words for it. The wiki's are read too: not appearing (B:555), dealing or redistributing (B:366, which the game has no icon for; it's the one Noyr picks), locking (B:1022), changing type (B:366, or `Npcardtypechange` for the Noble Phantasm's card).
 - `CARD_IC`: Quick resistance down is B:539 and Buster resistance up B:347 (the page's own sheet has neither, so they were DEF down's and damage cut's).

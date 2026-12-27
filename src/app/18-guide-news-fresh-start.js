@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.86.2-beta";
+const APP_VER = "0.87.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.87.1-beta", d: "27 Dec 2026", t: "The Workshop reads your skills better", i: [
+    "\"Increases party's NP gauge.\" with its value named \"NP+\" is an NP charge, and no longer NP Strength up as well. A value's name is only read when the sentence itself doesn't say what the effect is.",
+    "Words that only say when an effect works aren't taken for an effect any more: \"when attacking with Arts Cards\", \"when taking attack\", \"for 3 attacks\", \"Buff-On-Attack\".",
+    "Critical damage of one card type, like \"critical damage of Buster cards\", only counts for those cards in the damage table and the Battle simulator.",
+    "Lowered Buster, Arts, Quick, critical damage or NP gauge isn't read as raised, and effects on the Command Cards, Target Focus, Anti-Enforcement Defense and debuff resistance are named.",
+    "\"Read as\" shows the number you typed for effects that don't change damage too, like \"NP charge 20% → 30%\", and says so when a number counts per stack or per turn."
+  ]},
   {v: "0.86.2-beta", d: "27 Dec 2026", t: "Icons for Command Card effects", i: [
     "What a skill does to the Command Cards themselves has an icon by itself now, however it's worded: cards that won't appear, new cards being dealt, locked cards, and cards or a Noble Phantasm changing type.",
     "Lower Quick resistance and higher Buster resistance have the game's own icons in the text. They showed the ones for DEF down and damage cut."

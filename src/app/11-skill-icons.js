@@ -489,12 +489,14 @@ const HAS_IC = {cu: "Curse", bu: "Burn", po: "Poison", ch: "Charmstatus", st: "S
 // a buff that's taken off shows which one ("Removes their Guts status").
 const CARD_IN = {arts: "Artsmini", buster: "Bustermini", quick: "Quickmini", extra: "Extramini"};
 const CARD_IN_RE = /\b(?:with|using)\s+(?:an? |your |own |normal |critical )*\[?(arts|buster|quick|extra)\b(?=\]? (?:command )?(?:cards?|attacks?)\b)/gi;
-// (0.87.0) In a line the table has no value for, the cards it's about show too: "critical damage of Buster cards", "whose NP
-// type is a Quick card", each card of a list. [[at, card]]
+// (0.87.0) The cards a line is about show too, unless its value says them: "critical damage of Buster cards", "Buster Card
+// Critical Strength", "whose NP type is a Quick card", each card of a list. [[at, card]]
+const CARD_CRIT_RE = /\b(buster|arts|quick|extra)(?= (?:command )?cards?(?:'s|s'|')? (?:crit|c\. star|star))/gi;
 const CARD_OF_RE = /\b(?:of|with|using|for|is|are)\s+(?:(?:an?|the|your|own|its|their|all|normal|critical)\s+)*((?:(?:buster|arts|quick|extra)(?:\s+(?:command\s+)?cards?)?(?:,?\s+(?:and|or)\s+|,\s*|\/|\s*&\s*))*(?:buster|arts|quick|extra)\s+(?:command\s+)?(?:cards?|attacks?))\b/gi;
 function cardsOf(l) {
   const out = []; let m; CARD_OF_RE.lastIndex = 0;
   while ((m = CARD_OF_RE.exec(l))) { const at = m.index + m[0].length - m[1].length, re = /\b(?:buster|arts|quick|extra)\b/gi; let w; while ((w = re.exec(m[1]))) out.push([at + w.index, w[0].toLowerCase()]); }
+  CARD_CRIT_RE.lastIndex = 0; while ((m = CARD_CRIT_RE.exec(l))) { const i = m.index; if (!out.some((x) => x[0] === i)) out.push([i, m[1].toLowerCase()]); }
   return out;
 }
 // Another effect a line only talks about: "Ignores Debuff Resistance and Immunity", "the value of NP Damage Up", "as Sacrifice"
@@ -613,7 +615,9 @@ function skillLinesHTML(s, info, rows) {
   // (a status of your own isn't what its name sounds like: [Lethargy] has its picture and not Sleep's)
   const said = all.map((l) => ownNamesAt(l, names)), hide = (l, at) => at.reduce((x, a) => x.slice(0, a[0]) + "_".repeat(a[1]) + x.slice(a[0] + a[1]), l);
   const left = fxNoRow(names.size ? Object.assign({}, info, {effect: all.map((l, i) => hide(l, said[i])).join("\n")}) : info);
-  const valued = new Set(rowLines(info || {}, all, true));
+  // (0.87.2) as on the wiki, "critical damage of Buster cards" shows the card whatever its value is called; only a value with
+  // the card's own effect ("Buster+") says it already. By its name, not your pick: Noyr's "Crit Damage+" has a Buster icon
+  const vals = scalesOf(info), at = rowLines(info || {}, all, true), told = (li, c) => vals.some((r, j) => at[j] === li && ICON_LABEL(rowGuess(r.label, info.np) || ((rows || [])[j] || {}).k || "").toLowerCase().startsWith(c));
   return all.map((l, li) => {
     const spots = new Map(), own = lineIcon(s, l); let m;
     if (iconAuto && own.how !== "mine" && own.how !== "none") left[li].forEach((x) => spots.set(x[0], (spots.get(x[0]) || []).concat(x[1])));
@@ -624,7 +628,8 @@ function skillLinesHTML(s, info, rows) {
     if (iconAuto) {
       put(CARD_IN_RE, (x) => CARD_IN[x[1].toLowerCase()]);
       // (not next to the same card's own effect: "Increase the effectiveness of Buster cards")
-      if (!valued.has(li)) cardsOf(l).forEach(([i, c]) => { if (!spots.has(i) && !Array.from(spots.values()).some((y) => y.some((k) => k.toLowerCase().startsWith(c)))) spots.set(i, [CARD_IN[c]]); });
+      const has = Array.from(spots.values());
+      cardsOf(l).forEach(([i, c]) => { if (!spots.has(i) && !told(li, c) && !has.some((y) => y.some((k) => k.toLowerCase().startsWith(c)))) spots.set(i, [CARD_IN[c]]); });
       offsAt(l).forEach((x) => { if (iconKnown(x[1]) && !(x[2] && Array.from(spots.values()).some((y) => y.includes(x[1])))) spots.set(x[0], [x[1]]); }); put(SAYS_IN_RE, (x) => saysIcon(x[1])); }
     if (iconAuto) put(HAS_IN_RE, (x) => { const k = HAS_IC[x[1].replace("[", "").slice(0, 2).toLowerCase()]; return iconKnown(k) && !Array.from(spots.values()).some((y) => y.includes(k)) ? k : ""; });
     said[li].forEach((x) => spots.set(x[0], [x[2]]));

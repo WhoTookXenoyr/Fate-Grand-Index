@@ -44,7 +44,7 @@ const SKY = {
   fog: (g, t, r, z, near) => many(13, near, (i) => { const [x, y] = drift(i, r, t, 24 * z, 0, 900); puff(g, x, y * .8 + (near ? 200 : 60), 420, [214, 218, 226], near ? .3 : .3, i, 150); }),
   haze: (g, t, r, z, near) => { if (!near) SKY.fog(g, t, r, .7, true); },
 };
-const FIRE = {ember: .5, camp: .3}; // places where a fire lights everybody, and how much
+const FIRE = {ember: .36, camp: .2}; // places where a fire lights everybody, and how much
 // the color of the light in places where the picture alone tells it wrong
 const TONE = {ember: [255, 200, 164], camp: [255, 204, 164], firefly: [146, 166, 220], glitter: [206, 234, 255], rain: [160, 178, 210], leaf: [255, 228, 196], sand: [255, 218, 170], wisp: [200, 176, 255]};
 
@@ -56,13 +56,13 @@ function lightOf(id, im) {
   const mean = (l) => [0, 1, 2, 3, 4, 5].map((k) => l.reduce((s, p) => s + p[k], 0) / l.length), all = mean(P), top = mean([...P].sort((a, b) => b[3] - a[3]).slice(0, Math.round(w * h * .1))), full = (l) => { const m = Math.max(l[0], l[1], l[2], 1); return [l[0], l[1], l[2]].map((v) => v / m * 255); };
   const kind = WEATHER.get(id) || "", fire = FIRE[kind], own = TONE[kind], dark = lim(1 - all[3] * 2.1), x = Math.max(-1, Math.min(1, top[4] * 2.2)), side = Math.abs(x) < .12 ? (id % 2 ? .35 : -.35) : x, up = fire ? .7 : Math.max(-1, Math.min(.3, top[5] * 1.4 - .25)), l = Math.hypot(side, up) || 1;
   const green = all[1] > all[0] && all[1] > all[2] * .92; // green light looks ill on a face
-  const tone = own ? own.map((v) => v * (1 - dark * .24)) : mixed(WHITE, full(all), (.42 + dark * .16) * (green ? .62 : 1)).map((v) => v * (1 - dark * .32)), light = {tone: tone, rim: mixed(full(top), fire ? HOT : WHITE, fire ? .55 : .2), dx: side / l, dy: up / l, hard: all[3] > .96 || all[3] < .02 ? 0 : lim(.45 + (top[3] - all[3]) * 1.3)};
+  const tone = own ? mixed(WHITE, own, .6).map((v) => v * (1 - dark * .12)) : mixed(WHITE, full(all), (.2 + dark * .08) * (green ? .62 : 1)).map((v) => v * (1 - dark * .16)), light = {tone: tone, rim: mixed(full(top), fire ? HOT : WHITE, fire ? .55 : .2), dx: side / l, dy: up / l, hard: all[3] > .96 || all[3] < .02 ? 0 : lim(.45 + (top[3] - all[3]) * 1.3)};
   LIGHTS.set(id, light); return light;
 }
 /* a figure in that light: "shade" darkens and tints it, more on the far side; "rim" is the bright edge on the near side */
 function dress(src, L) {
   const w = src.width, h = src.height, layer = (cls) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.className = cls; const g = c.getContext("2d"); g.drawImage(src, 0, 0); return [c, g]; }, cx = w / 2, cy = Math.min(h, 768) * .52, R = 330;
-  const [shade, s] = layer("e-lit shade"), k = s.createLinearGradient(cx + L.dx * R, cy + L.dy * R, cx - L.dx * R, cy - L.dy * R); k.addColorStop(0, css(mixed(L.tone, WHITE, .6).map(Math.round), 1)); k.addColorStop(.42, css(L.tone.map(Math.round), 1)); k.addColorStop(1, css(L.tone.map((v) => Math.round(v * (1 - .34 * L.hard))), 1)); s.globalCompositeOperation = "source-in"; s.fillStyle = k; s.fillRect(0, 0, w, h);
+  const [shade, s] = layer("e-lit shade"), k = s.createLinearGradient(cx + L.dx * R, cy + L.dy * R, cx - L.dx * R, cy - L.dy * R); k.addColorStop(0, css(mixed(L.tone, WHITE, .6).map(Math.round), 1)); k.addColorStop(.42, css(L.tone.map(Math.round), 1)); k.addColorStop(1, css(L.tone.map((v) => Math.round(v * (1 - .18 * L.hard))), 1)); s.globalCompositeOperation = "source-in"; s.fillStyle = k; s.fillRect(0, 0, w, h);
   // the edge: what sticks out when the figure is moved away from the light, first wide and soft, then narrow and bright
   const [rim, r] = layer("e-lit rim"), one = document.createElement("canvas"); one.width = w; one.height = h; const o = one.getContext("2d"); r.clearRect(0, 0, w, h);
   for (const [n, a] of [[15, .2], [10, .26], [5.5, .5], [2.6, .6]]) { o.globalCompositeOperation = "source-over"; o.clearRect(0, 0, w, h); o.drawImage(src, 0, 0); o.globalCompositeOperation = "destination-out"; o.drawImage(src, -L.dx * n, -L.dy * n); r.globalAlpha = a; r.drawImage(one, 0, 0); }
@@ -122,7 +122,7 @@ function make(S) {
     if (h.k) scatter(h.k, X, Y, col, pow, h.k === "cut" ? dir + Math.PI / 2 : dir, h.k === "cut" ? dir : null);
     if (h.cut) scars.push({t: -.12, life: .9 + .5 * pow, a: dir, l: 860 * (h.cut === true ? 1 : h.cut), x: X, y: Y, c: c});
     if (pow >= .5 && h.ring !== 0) marks.push({t: 0, x: X, y: h.k === "dust" ? 290 : Y, p: pow, c: h.k === "fire" || h.k === "dust" ? [255, 226, 190] : c, flat: h.k === "dust"});
-    if (pow > .2) { knock(pow, dir); rims((e) => e.animate([{opacity: 1, filter: "brightness(1.5)"}, {}], {duration: 200 + 300 * pow, easing: "ease-in"})); } wake(); return pow < .3 ? 0 : Math.round(30 + 90 * pow);
+    if (pow > .2) { knock(pow, dir); rims((e) => e.animate([{opacity: .95, filter: "brightness(1.4)"}, {}], {duration: 200 + 300 * pow, easing: "ease-in"})); } wake(); return pow < .3 ? 0 : Math.round(30 + 90 * pow);
   }
   /* what stage.js knows at this moment: how much darker it gets before a blow (0 to 1), and the light of what goes on burning */
   function mood(before, v, c, x, y) { dark = before; if (v > 0 || glow[0] > 0 || before > 0) { glow = [v, c, x, y]; wake(); } }
@@ -136,7 +136,7 @@ function make(S) {
       if (on.length && on[0].dataset.k === key) { if (f.el.lastChild !== on[1]) f.el.append(...on); continue; } on.forEach((e) => e.remove()); if (key) { const two = dress(src, L); two.forEach((e) => { e.dataset.k = key; }); f.el.append(...two); }
     }
   }
-  const watcher = setInterval(watch, 160), rims = (f) => S.cam.querySelectorAll(".rim").forEach(f); S.world.classList.add("plus"); watch();
+  const watcher = setInterval(watch, 160), rims = (f) => S.cam.querySelectorAll(".rim").forEach(f); watch();
 
   let duskNow = 0, shown = "";
   function light(t) {
@@ -155,7 +155,7 @@ function make(S) {
     if (light(t) || air || tint || dirty) wake(); else last = 0;
   }
   function wipe() { bits.length = scars.length = marks.length = 0; lamp = null; glow = [0, WHITE, 0, 0]; dark = 0; dirty = true; S.moved.forEach((e) => e.getAnimations().forEach((a) => a.cancel())); wake(); }
-  return {hit: hit, mood: mood, wake: wake, wipe: wipe, look: () => ({bits: bits.length, scars: scars.length, air: air, light: +shine.style.opacity || 0, dusk: +dusk.style.opacity || 0}), watch: watch, close: () => { wipe(); dead = true; clearInterval(watcher); S.world.classList.remove("plus"); S.world.querySelectorAll(".e-lit").forEach((e) => e.remove()); cancelAnimationFrame(raf); [dusk, far, near, shine, soot, rest].forEach((e) => e.remove()); }};
+  return {hit: hit, mood: mood, wake: wake, wipe: wipe, look: () => ({bits: bits.length, scars: scars.length, air: air, light: +shine.style.opacity || 0, dusk: +dusk.style.opacity || 0}), watch: watch, close: () => { wipe(); dead = true; clearInterval(watcher); S.world.querySelectorAll(".e-lit").forEach((e) => e.remove()); cancelAnimationFrame(raf); [dusk, far, near, shine, soot, rest].forEach((e) => e.remove()); }};
 }
 window.FGL_MORE = {make: make, weather: WEATHER};
 })();

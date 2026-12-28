@@ -198,9 +198,8 @@ dialog input[type=range]{display:block;width:100%;margin-top:8px}
 .e-dusk,.e-air,.e-rest{position:absolute;width:1344px;height:628px;left:-672px;top:-26px;pointer-events:none}
 .e-rest.lit{mix-blend-mode:plus-lighter}
 .e-dusk{z-index:2;left:-1000px;top:-400px;width:2000px;height:1400px;background:#04060f;opacity:0}.e-air.far{z-index:3}.e-air.near{z-index:140001}
-/* the light of the place on everybody, and everybody breathing: from the ground up, a few pixels at the head */
-.e-lit{position:absolute;left:0;top:0;display:block}.e-lit.shade{mix-blend-mode:multiply}.e-lit.rim{mix-blend-mode:plus-lighter;opacity:.72}
-.plus .figs>.fig.chara{animation:e-breath 4.6s ease-in-out infinite}@keyframes e-breath{50%{scale:1 1.006;translate:0 -3.4px}}
+/* the light of the place on everybody */
+.e-lit{position:absolute;left:0;top:0;display:block}.e-lit.shade{mix-blend-mode:multiply}.e-lit.rim{mix-blend-mode:plus-lighter;opacity:.42}
 .e-shine{position:absolute;z-index:140000;left:-900px;top:-612px;width:1800px;height:1800px;opacity:0;mix-blend-mode:color-dodge;pointer-events:none}
 .fr{position:absolute;left:0;top:-25px;height:1024px;background:no-repeat 0 0/100% 100%;pointer-events:none}
 .flash,.veil,.wipe{position:absolute;left:-672px;top:-26px;width:1344px;height:628px;pointer-events:none;opacity:0}.wipe{opacity:1}.wipe[hidden]{display:none}

@@ -190,7 +190,7 @@ dialog input[type=range]{display:block;width:100%;margin-top:8px}
 .stage .sub{position:absolute;left:0;top:0;transform-origin:0 0}.sub[hidden]{display:none}
 .cut{position:absolute;inset:0;mask-size:100% 100%;-webkit-mask-size:100% 100%}.cut.masked{overflow:hidden}.edge{position:absolute;inset:0;width:100%;height:100%}.edge[hidden]{display:none}
 .reel{position:absolute;left:-672px;top:-26px;width:1344px;height:628px;background:#000}.reel[hidden]{display:none}.reel video{display:block;width:100%;height:100%;object-fit:cover}
-.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointer-events:none}.fx canvas{display:block;width:100%;height:100%}.fx.add{mix-blend-mode:plus-lighter}.fx.far{left:-1344px;top:-628px;width:2688px;height:1256px}
+div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointer-events:none}.fx canvas{display:block;width:100%;height:100%}.fx.add{mix-blend-mode:plus-lighter}.fx.far{left:-1344px;top:-628px;width:2688px;height:1256px}
 .fx.static::after,.fx.sepia::after{content:"";position:absolute;inset:0}.fx.static::after{background:radial-gradient(farthest-corner,transparent 62%,#00000059)}
 .fx.sepia{background:#be782c8d}.fx.sepia::after{background:radial-gradient(farthest-corner,transparent 55%,#0000006b)}
 /* Enhanced (enhance.js) */

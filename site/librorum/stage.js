@@ -24,6 +24,8 @@ function pic(urls, cors) {
   })());
   return pics.get(key);
 }
+// a figure is asked for in a way that lets Enhanced look at its colors; a browser that won't have that still gets the picture
+const figpic = async (id) => (await pic(urls.chara(id), true)) || pic(urls.chara(id));
 const urls = {
   chara: (id) => [`${ST}CharaFigure/${id}/${id}_merged.png`, `${ST}CharaFigure/${id}/${id}.png`],
   scene: (id) => [`${ST}Back/back${id}_1344_626.png`, `${ST}Back/back${id}.png`],
@@ -146,7 +148,7 @@ function make(box, O) {
   const source = (f) => f.kind === "scene" ? (wide || !f.x ? urls.scene(f.id) : urls.narrow(f.id)) : urls[f.kind](f.id);
   /* brings the figure's picture up to date; with a time, the old one melts into the new one */
   async function draw(f, sec, chan) {
-    const im = await pic(source(f)); if (dead || slots[f.slot] !== f) return false;
+    const im = f.kind === "chara" ? await figpic(f.id) : await pic(source(f)); if (dead || slots[f.slot] !== f) return false;
     if (!im) { f.gone = true; return false; }
     if (f.kind === "chara" && !meta[f.id]) await metas([f.id]);
     const w = im.naturalWidth, h = im.naturalHeight, mt = meta[f.id] || PLAIN;
@@ -424,9 +426,9 @@ function needs(a, O) {
   const c = a[0];
   if (c === "scene" || c === "sceneSet") return [urls.scene(c === "scene" ? a[1] : a[2])];
   if (c === "masterScene") return [urls.scene(O.female ? a[2] : a[1])];
-  if (/^chara(Set|Change|CrossFade)$/.test(c)) return [urls.chara(a[2])];
-  if (c === "masterSet") return [urls.chara(O.female ? a[3] : a[2])];
-  if (/^communicationChara(Loop)?$/.test(c)) return [urls.chara(a[1])];
+  if (/^chara(Set|Change|CrossFade)$/.test(c)) return [urls.chara(a[2]), true];
+  if (c === "masterSet") return [urls.chara(O.female ? a[3] : a[2]), true];
+  if (/^communicationChara(Loop)?$/.test(c)) return [urls.chara(a[1]), true];
   if (/^(vertical|horizontal)?imageSet$|^imageChange$/i.test(c)) return [urls.image(a[2])];
   if (/^pictureFrame/.test(c) && a[1]) return [urls.image(a[1])];
   if (c === "subCameraFilter") { const m = a.find((x) => /mask\d|_mask/.test(x)); if (m) return [urls.image(m), true]; }

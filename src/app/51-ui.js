@@ -4,7 +4,7 @@
      place of the row of tabs, with everything that was in the header at its foot. On a computer it folds down to its
      icons (mini); on a phone it's a menu that slides in.
    - Classic: the page as it was in 0.28, with the sliding menu on phones only.
-   - Paper (0.88.0): the new look's page in other clothes (html[data-skin="paper"], 60-paper.css): blue-grey paper, square
+   - Paper (0.88.0): the new look's page in other clothes (html[data-skin="paper"], 60-paper.css): plain paper, square
      corners, serif letters, red where the others have gold, and nothing moving behind it. It was Fate/Grand Librorum's
      first design; Noyr liked it enough to want it here too.
    The sidebar is made of the page's own parts, moved (the logo, the tabs, the header's buttons), so every button keeps

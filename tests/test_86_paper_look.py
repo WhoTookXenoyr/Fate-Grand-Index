@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.goto(SEEDED + "#settings"); pg.wait_for_timeout(2200); new = pg.evaluate(LOOK)
     check(f"Settings has three looks, and New is on until you pick another ({new['three']})", new["three"] == ["New", "Paper", "Classic"] and new["on"] == "beta" and new["skin"] is None and not new["font"])
     pick(pg, "paper"); l = pg.evaluate(LOOK)
-    check(f"Paper: its own colours and letters ({l['bg']}, {l['g']}, {l['head']}, {l['body']})", l["skin"] == "paper" and l["ui"] == "beta" and l["g"] == ["#e6eaf1"] * 3 and l["head"].strip('"') == "Grenze" and l["body"].strip('"') == "Literata" and l["font"])
+    check(f"Paper: its own colours and letters ({l['bg']}, {l['g']}, {l['head']}, {l['body']})", l["skin"] == "paper" and l["ui"] == "beta" and l["g"] == ["#f8f9fa"] * 3 and l["head"].strip('"') == "Grenze" and l["body"].strip('"') == "Literata" and l["font"])
     check(f"square, flat panels ({l['card']}, {l['btn']})", l["card"] == ["0px", "0px", "none"] and l["btn"] == "3px" and new["card"][0] != "0px")
     check(f"nothing is behind the page, and Settings doesn't offer it ({pg.evaluate(BACK)}, {l['rows']})", pg.evaluate(BACK) == [] and l["rows"] == [] and len(new["rows"]) == 5)
     pg.locator("#theme-tgl").click(); pg.wait_for_timeout(1800); d = pg.evaluate(LOOK)

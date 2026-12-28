@@ -251,6 +251,8 @@ dialog input[type=range]{display:block;width:100%;margin-top:8px}
 .ctl button:hover{background:#ffffff14;color:#fff}.ctl button[aria-pressed=true]{background:linear-gradient(180deg,#f0d793,#d9b86c);color:#0a0a0a}
 .step svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}.step button:disabled{opacity:.38;pointer-events:none}.step button:first-child{padding-left:7px}.step button:last-child{padding-right:7px}
 .ctl .ic{display:grid;place-items:center;width:36px;padding:0}.ctl .ic[hidden]{display:none}.ctl .ic svg{width:20px;height:20px}
+.ctl [data-r=fx][aria-pressed=true]{background:none;color:#f0d793}.ctl [data-r=fx][aria-pressed=true] path{fill:currentColor}.ctl [data-r=fx]:disabled{opacity:.38;pointer-events:none}
+.said{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:#0b0b0ce0;color:#f3efe4;font-size:15px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.said.in{opacity:1}
 .vol{padding-right:12px}.vol input{width:104px}
 /* the log, like the game's: big letters over the darkened scene, choices in red, a thin gold line to scroll by */
 .back{position:absolute;inset:0;z-index:4;overflow-y:auto;background:#000000b3;padding:calc(34*var(--u)) max(16px,18%) calc(70*var(--u)) max(16px,calc(11.500%));font:400 calc(30.5*var(--u))/1.44 Marmelad,"Segoe UI",sans-serif;color:#fff;-webkit-text-stroke:.018em currentColor;text-shadow:calc(1.3*var(--u)) calc(1.3*var(--u)) 0 #000;user-select:text;-webkit-user-select:text;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e6cf94 #ffffff14}

@@ -7,7 +7,7 @@
 "use strict";
 const G = window.FGL_STAGE, ST = G.ST, num = G.num, API = "https://api.atlasacademy.io";
 // what the reader can change while reading, and what it starts with
-const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "game", ways: {}};
+const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", ways: {}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // [a b "c d"] into words
 const words = (s) => (s.match(/"[^"]*"|\S+/g) || []).map((w) => w.replace(/^"|"$/g, ""));
@@ -178,7 +178,7 @@ function mixer(O, tune) {
 let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
 const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_bgm.json").then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ICON = {prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
+const ICON = {fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
 /* open({title, scripts: [url], names: [title of each scene], from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
    onScene(s), onDone(all), next: {title, go} | null, onClose})
@@ -188,7 +188,7 @@ function open(R) {
   const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
   root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
     <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
-    <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl step"><button type="button" data-r="prev" title="Previous text (left arrow)" disabled>${ICON.prev}Prev</button><button type="button" data-r="ahead" title="Next text (right arrow)">Next${ICON.ahead}</button></div><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
+    <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl step"><button type="button" data-r="prev" title="Previous text (left arrow)" disabled>${ICON.prev}Prev</button><button type="button" data-r="ahead" title="Next text (right arrow)">Next${ICON.ahead}</button></div><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="fx"></button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div><div class="said" role="status"></div></div>`;
   root.hidden = false; root.className = ""; document.body.classList.add("reading"); root.tabIndex = -1; root.focus({preventScroll: true});
   const $ = (s) => root.querySelector(s), box = $(".stage"), dlg = $(".dlg"), nm = $(".nm"), nmt = $(".nm span"), bx = $(".tx"), tx = $(".ink"), spk = $('[data-r="sound"]'), big = $('[data-r="full"]'), scr = $(".screen"), grip = $(".grip"), wide = $('[data-r="wide"]');
   let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); }); O.onFilm = (v) => snd.reel(v);
@@ -230,11 +230,14 @@ function open(R) {
     root.querySelectorAll("[data-o]").forEach((n) => { const x = n.dataset.o === "vol" ? v : O[n.dataset.o]; n.value = x; n.style.setProperty("--v", (x - n.min) / (n.max - n.min) * 100 + "%"); const o = n.parentElement.querySelector("output"); if (o) o.textContent = x + "%"; });
     root.querySelectorAll("[data-seg] button").forEach((b) => b.setAttribute("aria-pressed", String(O[b.parentElement.dataset.seg]) === b.value));
     root.querySelectorAll(".side [data-r=sound]").forEach((b) => { b.textContent = v ? "Mute" : "Unmute"; });
+    const own = O.fx === "more", no = O.calm || lone.matches, fxb = $('[data-r="fx"]'); fxb.innerHTML = ICON.fx; fxb.disabled = no; fxb.setAttribute("aria-pressed", own && !no); fxb.setAttribute("aria-label", "Enhanced effects"); fxb.title = no ? "Enhanced effects need shaking and flashes" : own ? "Enhanced effects are on. Click for effects like FGO (E)" : "Effects like FGO. Click for Enhanced (E)";
     root.style.setProperty("--ts", O.size / 100); root.style.setProperty("--tl", O.lead / 100); root.style.setProperty("--tg", O.glass / 100); snd.turn();
   }
   const put = (k, v) => { O[k] = v; R.onOpt(k, v); };
   const slide = (e) => { const k = e.target.dataset.o; if (!k) return; put(k, +e.target.value); if (k === "vol") put("sound", O.vol > 0); if (k === "zoom") { if (O.zoom < 100) put("small", O.zoom); fit(); } sync(); };
   root.oninput = slide;
+  // our own effects or the game's, with one click; a word on the screen says which, as phones have no tooltips
+  let hush = 0; const lone = matchMedia("(prefers-reduced-motion:reduce)"), swap = () => { if (O.calm || lone.matches) return; put("fx", O.fx === "more" ? "game" : "more"); stage.refresh(); sync(); awake(); const s = $(".said"); s.textContent = O.fx === "more" ? "Enhanced effects" : "Effects like FGO"; s.classList.add("in"); clearTimeout(hush); hush = setTimeout(() => s.classList.remove("in"), 1700); };
   const theater = () => { put("zoom", O.zoom < 100 ? 100 : O.small); fit(); sync(); };
   // the corner of a smaller picture can be dragged
   grip.onpointerdown = (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.onpointermove = (m) => { put("zoom", Math.max(40, Math.min(100, Math.round((m.clientY - innerHeight / 2) / innerHeight * 200)))); if (O.zoom < 100) put("small", O.zoom); fit(); sync(); }; };
@@ -246,7 +249,7 @@ function open(R) {
   function settings() {
     side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
       <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
-      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["game", "Like FGO"], ["more", "Enhanced"]])}<p class="hint">Like FGO is the game’s own look. Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy.</p></section>
+      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Like FGO is the game’s own look. E switches between them.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
     sync(); playing();
@@ -449,7 +452,7 @@ function open(R) {
     else if (k === "hide") root.classList.add("hideui");
     else if (k === "log") backlog();
     else if (k === "set") { if (panel && panel.classList.contains("side")) shut(); else settings(); }
-    else if (k === "full") full(); else if (k === "wide") theater();
+    else if (k === "full") full(); else if (k === "wide") theater(); else if (k === "fx") swap();
     else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); stage.refresh(); sync(); }
     else if (k === "text") { if (all.length) prose(); }
     else if (k === "skip") skipScene();
@@ -465,7 +468,7 @@ function open(R) {
     if (e.key === "Escape") { e.preventDefault(); if (panel && !panel.dataset.prose) shut(); else close(); return; }
     if ((e.target.matches && e.target.matches("input")) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("#reader button,#reader a") && (e.key === "Enter" || e.key === " ")) return;
-    const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater();
+    const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater(); if (k === "e") return swap();
     if (panel) return; if (k === "l") return backlog();
     if (inChoice && /^arrow(up|down)$/.test(k)) { e.preventDefault(); const l = [...root.querySelectorAll(".pick button")], n = l.indexOf(document.activeElement); if (l.length) l[n < 0 ? 0 : (n + (k === "arrowup" ? l.length - 1 : 1)) % l.length].focus(); return; }
     if (e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }

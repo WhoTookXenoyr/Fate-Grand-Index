@@ -346,7 +346,7 @@ function make(box, O) {
   }
   const speaker = (slot) => { if (slot && slots[slot] && slots[slot].kind === "chara") { if (talk.on) { talk.who = new Set([slot]); all(); } } };
   talk = {on: true, who: new Set(), front: true}; reset();
-  return {run: run, fit: fit, wait: wait, rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
+  return {run: run, fit: fit, wait: wait, settle: () => settle(), rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
     look: () => ({wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
     close: () => { dead = true; cancelAnimationFrame(raf); [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); }};
 }

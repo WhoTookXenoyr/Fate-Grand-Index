@@ -15,7 +15,7 @@ const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").r
 
 /* what you've read, kept in this browser */
 const KEY = "fgl:v1";
-let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, ways: {}, text: false, all: false, by: "class"};
+let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* starts empty */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } };
 const isDone = (id) => !!S.done[id];
@@ -61,11 +61,12 @@ function hand() {
 function pageHome() {
   const c = S.last && CHB.get(String(S.last.war)), nx = c || nextUp(), done = NA.filter((x) => isDone(x.id)).length, h = hand(), one = h[(new Date().getDate()) % 3];
   main.innerHTML = `<div class="hero"><div><h1>${esc(hello())}</h1><p>${SV.length} servants to read about, and ${done ? `${done} of ${NA.length} chapters behind you` : `${NA.length} chapters of story, from the very first scene`}.</p>
-    <div class="acts">${nx ? `<a class="btn go" href="#/story/${esc(nx.slug)}">${c ? "Continue reading" : "Start the story"}</a>` : ""}<a class="btn" href="#/servants">All servants</a><a class="btn ghost" href="#/servant/417">Space Ereshkigal</a></div></div>
+    <div class="acts">${c ? '<button type="button" class="btn go" data-resume>Continue reading</button>' : nx ? `<a class="btn go" href="#/story/${esc(nx.slug)}">Start the story</a>` : ""}<a class="btn" href="#/servants">All servants</a><a class="btn ghost" href="#/servant/417">Space Ereshkigal</a></div></div>
     <div class="fan">${h.map((s, i) => `<a class="gcard" href="#/servant/${s.n}" style="--k:${i - 3};z-index:${9 - Math.abs(i - 3)}" aria-label="${esc(title1(s))}"><img src="${img(s, 1)}" alt=""></a>`).join("")}<div class="cap"><b>Space Ereshkigal</b><span>${esc(cname("beast"))} · first on the shelf</span></div></div></div>
-    <div class="trio">${nx ? `<a class="box" href="#/story/${esc(nx.slug)}"><span class="lab">${c ? "Where you are" : "Up next"}</span><b>${esc(nx.nm)}</b><span>${c ? esc(S.last.title) : "From the very first scene"}</span></a>` : ""}
+    <div class="trio">${nx ? `<a class="box" href="#/story/${esc(nx.slug)}"><span class="lab">${c ? "Where you are" : "Up next"}</span><b>${esc(nx.nm)}</b><span${c ? " data-last" : ""}>${c ? esc(S.last.title) : "From the very first scene"}</span></a>` : ""}
     <a class="box" href="#/story"><span class="lab">The story</span><b>${done} of ${NA.length} chapters</b><span class="bar" style="--v:${done / NA.length * 100}%"></span></a>
     <a class="box" href="#/servant/${one.n}"><span class="lab">Somebody to meet</span><b>${esc(title1(one))}</b><span>${esc(locked(one) ? one.safe || cname(one.c) : (one.w || "").split(/(?<=[.!?]) /)[0])}</span></a></div>`;
+  ready();
 }
 
 /* ---------- the servants ---------- */
@@ -140,22 +141,61 @@ const wars = {};
 async function war(id) {
   if (wars[id]) return wars[id];
   const k = "fgl:war:" + id; let old = null; try { old = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* fetched again */ }
+  if (old && !old.q[0].p) old = null; // from before sections had parts
   if (old && Date.now() - old.t < 7 * 864e5) return wars[id] = old;
   try {
     const r = await fetch(API + "war/" + id); if (!r.ok) throw new Error(r.status);
-    const w = await r.json(), qs = w.spots.flatMap((s) => s.quests).filter((q) => q.type === "main" && q.phaseScripts.some((p) => p.scripts.length));
-    const seen = new Set(), list = qs.filter((q) => !seen.has(q.id) && seen.add(q.id)).sort((a, b) => b.priority - a.priority || a.id - b.id).map((q) => ({id: q.id, n: q.name, u: q.phaseScripts.slice().sort((a, b) => a.phase - b.phase).flatMap((p) => p.scripts.map((s) => s.script)).filter((u) => /^https:\/\/static\.atlasacademy\.io\//.test(u))}));
+    const w = await r.json(), told = w.spots.flatMap((s) => s.quests).filter((q) => q.phaseScripts.some((p) => p.scripts.length)), first = told.filter((q) => q.type === "main"), qs = first.length ? first : told; // an event that became a chapter can have only event quests
+    /* in the order of the game: by priority, or by id in the few chapters where some priorities were never filled in (they're below
+       zero, and would put the prologue last). A quest that plays the same scenes as an earlier one is another way through a battle. */
+    const by = qs.some((q) => q.priority < 0) ? (a, b) => a.id - b.id : (a, b) => b.priority - a.priority || a.id - b.id, seen = new Set(), list = [];
+    for (const q of qs.sort(by)) {
+      const l = q.phaseScripts.slice().sort((a, b) => a.phase - b.phase).flatMap((p) => p.scripts.map((s) => [s.script, p.phase])).filter(([u]) => /^https:\/\/static\.atlasacademy\.io\//.test(u)), same = l.map((x) => x[0]).join();
+      if (!l.length || seen.has(same)) continue; seen.add(same);
+      // s: the number the game gives it, t: or the word it has instead ("Prologue"), p: which part each scene of u belongs to
+      const str = q.chapterSubStr || "", no = /^Section (\d+)/.exec(str);
+      list.push({id: q.id, n: q.name, s: no ? no[1] : !str && q.chapterSubId > 0 && q.chapterSubId < 90 ? String(q.chapterSubId) : "", t: no ? "" : str.replace(/:/g, "").trim(), u: l.map((x) => x[0]), p: l.map((x) => x[1])});
+    }
     if (!list.length) throw new Error("empty");
+    if (!list.some((q) => q.s)) list.forEach((q, i) => { if (!q.t) q.s = String(i + 1); }); // events have no numbers of their own
     wars[id] = {t: Date.now(), q: list}; try { localStorage.setItem(k, JSON.stringify(wars[id])); } catch (e) { /* no room */ }
     return wars[id];
   } catch (e) { if (old) return wars[id] = old; throw e; }
 }
+/* sections come in parts, like in the game: 10-1, 10-2. What you finished is in S.parts (the parts of each section) and S.read
+   (whole sections), where you stopped in S.spot: the scene, the line and your answers on the way there. */
+const partsOf = (q) => [...new Set(q.p)], doneParts = (c, q) => (S.read[c.id] || []).includes(q.id) ? partsOf(q) : S.parts[q.id] || [];
+const named = (q) => (q.t ? q.t + ": " : "") + q.n;
+const place = (q, ph) => partsOf(q).length < 2 ? (q.s ? `Section ${q.s}: ` : "") + named(q) : q.s ? `${q.s}-${ph}: ${q.n}` : `${named(q)}, part ${ph}`;
+const short = (q, ph) => partsOf(q).length < 2 ? (q.s ? "section " + q.s : named(q)) : q.s ? `${q.s}-${ph}` : `${named(q)}, part ${ph}`;
+// the spot to go on from in a section: where you stopped, else the first part you haven't read, else the start
+function spotIn(c, q) {
+  const sp = S.spot[q.id]; if (sp && sp.s < q.u.length) return sp;
+  const got = doneParts(c, q), i = q.p.findIndex((ph) => !got.includes(ph)); return {s: Math.max(0, i), n: 0, c: []};
+}
+const far = (sp) => sp.n > 1 && sp.of ? Math.min(99, Math.round(sp.n / sp.of * 100)) : 0;
+// which section you're in: the last one you opened, else the first you haven't finished
+function hereIn(c, w) {
+  const l = S.last && S.last.war === c.id ? w.q.findIndex((q) => q.id === S.last.q) : -1; if (l >= 0) return l;
+  const got = S.read[c.id] || [], i = w.q.findIndex((q) => !got.includes(q.id)); return Math.max(0, i);
+}
+// opens the reader right where you left it
+function resume() {
+  const c = S.last && CHB.get(String(S.last.war)); if (!c) return; const to = "#/story/" + c.slug; const go = () => war(c.id).then((w) => { if (route().slug !== c.slug || document.body.classList.contains("reading")) return; const i = hereIn(c, w); readSection(c, w, i, spotIn(c, w.q[i])); }).catch(() => {});
+  if (location.hash === to) go(); else { addEventListener("hashchange", () => setTimeout(go), {once: true}); location.hash = to; } // the chapter's page first, so it's there behind the reader
+}
+// fetches the chapter you're in ahead of time, so going on is instant, and names the place the way the chapter's page does
+function ready() {
+  const c = S.last && S.last.q && CHB.get(String(S.last.war)); if (!c) return;
+  war(c.id).then((w) => { const q = w.q.find((x) => x.id === (S.last || {}).q); if (!q) return; const n = place(q, q.p[spotIn(c, q).s]); if (n === S.last.title) return; S.last.title = n; save(); document.querySelectorAll("[data-last]").forEach((e) => { e.textContent = n; }); }).catch(() => {});
+}
 function pageStory() {
-  const nx = nextUp();
-  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p></div>` + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
+  const nx = nextUp(), lc = S.last && CHB.get(String(S.last.war));
+  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p></div>` + (lc ? `<div class="left"><div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
     const jp = typeof c.id !== "number", d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || jp;
     return `<li class="${now ? "now" : show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `<br>${esc(c.where)}` : ""}</span><div class="${show ? "" : "shut"}"><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${jp ? "Elsewhere" : d ? "Read" : got ? got + " read" : now ? "Up next" : "Not yet"}</span></li>`;
   }).join("")}</ol>`).join("");
+  ready();
 }
 const fc = (c) => `https://fatecafe.com/leitor/${c.slug}`;
 function pageChapter(slug) {
@@ -175,16 +215,27 @@ function recap(c) {
   return `<h2>Recap</h2><p class="say">${esc(c.re)}</p><p class="src">Written from memory by Claude. If something’s off, the chapter is right and we’re wrong.</p>${c.cast.length ? `<h2>Who’s in it</h2>${chips([...new Set(c.cast)].map((n) => BY.get(n)).filter((s) => s && !sealed(s)))}` : ""}${isDone(c.id) ? `<p style="margin-top:24px"><button type="button" class="linkb" data-unmark="${c.id}">Mark as not read</button></p>` : ""}`;
 }
 function sections(c, w) {
-  const got = new Set(S.read[c.id] || []), at = document.getElementById("secs"), first = w.q.findIndex((q) => !got.has(q.id)), k = first < 0 ? 0 : first;
-  at.innerHTML = `<div class="acts"><button type="button" class="btn go" data-read="${k}">${first < 0 ? "Read it again" : got.size ? "Continue with section " + (k + 1) : "Start reading"}</button></div><h2>Sections</h2><ol class="secs">${w.q.map((q, i) => `<li><button type="button" data-read="${i}"><span>${i + 1}</span><b>${esc(got.has(q.id) || i <= k || S.all ? q.n : "Section " + (i + 1))}</b><span class="${got.has(q.id) ? "ok" : ""}">${got.has(q.id) ? "Read" : ""}</span></button></li>`).join("")}</ol>`;
+  const got = new Set(S.read[c.id] || []), at = document.getElementById("secs"), all = w.q.every((q) => got.has(q.id)), k = hereIn(c, w), q0 = w.q[k], sp = spotIn(c, q0), any = got.size || sp.n || sp.s || S.spot[q0.id];
+  // names show up to the furthest section you've been in
+  const seen = Math.max(k, ...w.q.map((q, i) => got.has(q.id) || S.spot[q.id] || S.parts[q.id] ? i : 0)), ph0 = q0.p[sp.s], redo = far(sp) || q0.p.indexOf(ph0) < sp.s;
+  at.innerHTML = `<div class="acts"><button type="button" class="btn go" data-read="${k}">${all && !sp.n && !sp.s ? "Read it again" : any || k ? "Continue with " + esc(short(q0, ph0)) + (far(sp) ? `, ${far(sp)}% in` : "") : "Start reading"}</button>${redo ? `<button type="button" class="btn" data-read="${k}" data-part="${ph0}">Start ${esc(short(q0, ph0))} over</button>` : ""}</div><h2>Sections</h2><ol class="secs">${w.q.map((q, i) => {
+    const ps = partsOf(q), dn = doneParts(c, q), s1 = S.spot[q.id], hp = s1 && s1.s < q.u.length ? q.p[s1.s] : 0, ok = got.has(q.id), nm = ok || i <= seen || S.all ? named(q) : q.s ? "Section " + q.s : q.t || (i ? "Interlude" : "Opening");
+    return `<li class="${i === k && !all ? "here" : ""}"><button type="button" class="sec" data-read="${i}"><span>${esc(q.s || "\u00b7")}</span><b>${esc(nm)}</b></button>${ps.length > 1 ? `<div class="pts" role="group" aria-label="Parts of ${esc(nm)}">${ps.map((ph) => { const h = ph === hp, d = dn.includes(ph); return `<button type="button" class="${h ? "at" : d ? "ok" : ""}" data-read="${i}" data-part="${ph}"${h ? ` data-go style="--v:${Math.max(6, far(s1))}%"` : ""} aria-label="${esc(q.s ? `${q.s}-${ph}` : `Part ${ph}`)}${h ? `, you stopped here${far(s1) ? `, ${far(s1)}% in` : ""}` : d ? ", read" : ""}">${q.s ? `${esc(q.s)}-${ph}` : ph}</button>`; }).join("")}</div>` : ""}<span class="st${ok ? " ok" : ""}">${ok && !hp ? "Read" : hp ? (far(s1) ? far(s1) + "%" : "Here") : ""}</span></li>`;
+  }).join("")}</ol>`;
 }
-function readSection(c, w, i) {
-  const q = w.q[i]; S.last = {war: c.id, q: q.id, title: `Section ${i + 1}: ${q.n}`}; save();
+function readSection(c, w, i, at) {
+  const q = w.q[i], from = at || {s: 0, n: 0, c: []}, last = (n) => { S.last = {war: c.id, q: q.id, title: place(q, q.p[n])}; }; last(from.s); save();
+  const whole = () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); delete S.parts[q.id]; delete S.spot[q.id]; if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; };
   window.FGL_READER.open({
-    title: `${c.nm}, ${i + 1}. ${q.n}`, scripts: q.u, opts: {female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, ways: S.ways},
+    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), scripts: q.u, from: from, opts: {female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, ways: S.ways},
     lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); },
-    onDone: () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; const n = w.q[i + 1]; if (n) S.last = {war: c.id, q: n.id, title: `Section ${i + 2}: ${n.n}`}; else { const nc = nextUp(); S.last = nc ? {war: nc.id, q: 0, title: "From the beginning"} : null; } save(); },
-    next: w.q[i + 1] ? {title: w.q[i + 1].n, go: () => readSection(c, w, i + 1)} : null, onClose: () => { if (route().slug === c.slug) pageChapter(c.slug); }
+    onSpot: (s) => { S.spot[q.id] = s; if (!s.n) last(s.s); save(); },
+    onScene: (n) => { if (q.p[n + 1] === q.p[n] || (S.read[c.id] || []).includes(q.id)) return; const l = S.parts[q.id] = S.parts[q.id] || []; if (!l.includes(q.p[n])) l.push(q.p[n]); save(); },
+    onDone: (all) => {
+      delete S.spot[q.id]; if (all || partsOf(q).every((ph) => doneParts(c, q).includes(ph))) whole();
+      const n = w.q[i + 1]; if (n) S.last = {war: c.id, q: n.id, title: place(n, n.p[0])}; else { const nc = nextUp(); S.last = nc ? {war: nc.id, q: 0, title: "From the beginning"} : null; } save();
+    },
+    next: w.q[i + 1] ? {title: place(w.q[i + 1], w.q[i + 1].p[spotIn(c, w.q[i + 1]).s]), go: () => readSection(c, w, i + 1, spotIn(c, w.q[i + 1]))} : null, onClose: () => { if (route().slug === c.slug) pageChapter(c.slug); }
   });
 }
 // the servant who is speaking: same name, someone from this chapter's cast first
@@ -246,15 +297,20 @@ const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
 addEventListener("hashchange", (e) => { const go = keep[location.hash]; if (/#\/(servant|story\/)/.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-mark],[data-unmark],[data-retry],[data-class],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
+  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-class],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
   if (t.id === "opt-btn") openOpts();
   else if (t.id === "theme-btn") { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); theme(); }
   else if (d.by) { S.by = d.by; save(); document.querySelectorAll("[data-by]").forEach((b) => b.setAttribute("aria-pressed", b === t)); document.getElementById("sh").innerHTML = shelvesHTML(); }
   else if (d.open) { S.open[d.open] = 1; save(); show(true); main.focus({preventScroll: true}); }
   else if (d.stage) { const s = BY.get(r.n), i = main.querySelector("[data-plate]"); if (i) i.src = img(s, +d.stage); document.querySelectorAll("[data-stage]").forEach((b) => b.setAttribute("aria-pressed", b === t)); }
-  else if (d.read) { const c = CH.find((x) => x.slug === r.slug); if (c && wars[c.id]) readSection(c, wars[c.id], +d.read); }
+  else if (d.read) {
+    const c = CH.find((x) => x.slug === r.slug), w = c && wars[c.id], q = w && w.q[+d.read]; if (!q) return;
+    // a whole section opens where you stopped; a part from its start, unless you stopped in it
+    readSection(c, w, +d.read, d.part && !("go" in d) ? {s: Math.max(0, q.p.indexOf(+d.part)), n: 0, c: []} : spotIn(c, q));
+  }
+  else if ("resume" in d) resume();
   else if (d.mark) { S.done[d.mark] = 1; save(); show(true); }
-  else if (d.unmark) { delete S.done[d.unmark]; delete S.read[d.unmark]; save(); show(true); }
+  else if (d.unmark) { delete S.done[d.unmark]; delete S.read[d.unmark]; if (wars[d.unmark]) wars[d.unmark].q.forEach((q) => { delete S.parts[q.id]; delete S.spot[q.id]; }); save(); show(true); }
   else if (d.class) { query = d.class; S.by = "class"; keep["#/servants"] = 0; }
   else if ("retry" in d) show(true);
 });

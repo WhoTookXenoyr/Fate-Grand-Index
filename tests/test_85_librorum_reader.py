@@ -77,6 +77,9 @@ You said no.
 INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
 OPEN = """(o) => { window.__opt = {}; window.__done = 0; window.__h = FGL_READER.open({title: "Test", scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
   opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false, ...o}, lore: () => null, onOpt(k, v) { window.__opt[k] = v; }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
+# the same scenes from a spot, writing down where you are
+FROM = """(at) => { window.__done = 0; window.__plays.length = 0; window.__spots = []; window.__ended = []; window.__h = FGL_READER.open({title: "Test", names: ["Part 1", "Part 2"], from: at, scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
+  opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false}, lore: () => null, onOpt() {}, onSpot(s) { window.__spots.push(s); }, onScene(n) { window.__ended.push(n); }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
 def route(r):
     u = r.request.url
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
@@ -115,6 +118,14 @@ with sync_playwright() as p:
     size = lambda: pg.evaluate("(() => { const r = document.querySelector('.screen').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()")
     full = size(); pg.keyboard.press("t"); small = size(); pg.screenshot(path=f"{sp}/librorum-theater.png"); pg.keyboard.press("t"); check(f"T makes the picture smaller and back ({full}, {small})", full == size() == [0, 0, 1280, 640] and small[1:] == [80, 853, 480] and abs(small[0] - 213.5) < 1 and pg.evaluate("window.__opt.small || 75") == 75)
     pg.click('[data-r="skip"]'); until("window.__done"); check("the last skip ends the section", pg.locator("#reader .end").count() == 1)
+    # coming back: every line says where you are, and that spot brings you back to the same line, with your answers and the same picture
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, None); see = lambda: pg.evaluate("(() => { const l = window.__h.look(); return JSON.stringify([l.back, l.figs, l.veil, document.querySelector('.tx').textContent, document.querySelector('.nm span').textContent, document.querySelector('.rbar b').textContent]); })()")
+    line("again?"); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.click(".pick button >> nth=0"); line("again?"); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.click(".pick button >> nth=1"); line("Then we go on."); pg.wait_for_timeout(300)
+    spot, a = pg.evaluate("window.__spots.at(-1)"), see(); first = pg.evaluate("window.__spots[0]"); check(f"a scene starts at line 0, and every line counts ({first}, {spot})", first["s"] == first["n"] == 0 and spot["s"] == 0 and spot["n"] > 2 and spot["c"] == [0, 1])
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, spot); until("window.__spots.length && window.__h.look().waiting && !window.__h.look().typing"); pg.wait_for_timeout(300)
+    check(f"and that spot is the same line and picture again ({said()})", see() == a and pg.evaluate("window.__spots") == [spot]); heard = pg.evaluate("window.__plays"); check(f"with the music that was on, and none of the sounds on the way ({heard})", heard == ["BGM_TEST_1.mp3"])
+    pg.click('[data-r="skip"]'); ok = line("You said"); check(f"a scene that ends says so, and the title follows ({pg.locator('.rbar b').inner_text()})", ok and pg.evaluate("window.__ended") == [0] and pg.locator(".rbar b").inner_text() == "Part 2")
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, {"s": 1, "n": 0, "c": []}); check("the second part opens by itself", line("You said") and pg.evaluate("window.__spots[0].s") == 1)
     b.close()
 check(f"no errors on the page ({errs[:3]})", not errs)
 sys.exit(1 if fails else 0)

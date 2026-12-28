@@ -74,7 +74,7 @@ function pageHome() {
   main.innerHTML = `<div class="hero"><div><h1>${esc(hello())}</h1><p>${SV.length} servants to read about, and ${done ? `${done} of ${NA.length} chapters behind you` : `${NA.length} chapters of story, from the very first scene`}.</p>
     <div class="acts">${c ? '<button type="button" class="btn go" data-resume>Continue reading</button>' : nx ? `<a class="btn go" href="#/story/${esc(nx.slug)}">Start the story</a>` : ""}<a class="btn" href="#/servants">All servants</a><a class="btn ghost" href="#/servant/417">Space Ereshkigal</a></div></div>
     ${S.look === "paper" ? first1() : `<div class="fan">${h.map((s, i) => `<a class="gcard" href="#/servant/${s.n}" style="--k:${i - 3};z-index:${9 - Math.abs(i - 3)}" aria-label="${esc(title1(s))}"><img src="${img(s, 1)}" alt=""></a>`).join("")}<div class="cap"><b>Space Ereshkigal</b><span>${esc(cname("beast"))} · first on the shelf</span></div></div>`}</div>
-    <section class="hs"><div class="hd"><h2>The story</h2><span>${done} of ${NA.length} chapters read</span><a href="#/story">All chapters</a></div>
+    <section class="hs"><div class="hd"><h2>The story</h2><span>${done} of ${NA.length} chapters read</span><a href="#/collection">Your music and pictures</a><a href="#/story">All chapters</a></div>
       ${nx ? `<a class="on box" href="#/story/${esc(nx.slug)}">${bar(nx)}<span><span class="lab">${c ? "Where you are" : "Up next"}</span><b${c ? " data-last" : ""}>${c ? esc(S.last.title) : esc(nx.nm)}</b><span>${c ? esc(nx.nm) + (pct ? `, ${pct}% in` : "") : esc(nx.pre)}</span></span></a>` : ""}
       <div class="way" tabindex="0" role="group" aria-label="Every chapter in order">${NA.map((x) => `<a href="#/story/${x.slug}" class="${nx && x.id === nx.id ? "at" : isDone(x.id) ? "ok" : ""}" aria-label="${esc(x.nm)}${isDone(x.id) ? ", read" : ""}">${bar(x)}</a>`).join("")}</div></section>
     <section class="hs"><div class="hd"><h2>Today in the library</h2><span>Something new every day</span></div><div class="duo">
@@ -222,7 +222,7 @@ function bar(c) {
 }
 function pageStory() {
   const nx = nextUp(), lc = S.last && CHB.get(String(S.last.war));
-  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
+  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p><p><a class="btn" href="#/collection">Your collection of music and pictures</a></p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
     const jp = typeof c.id !== "number", d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || jp;
     return `<li class="${now ? "now" : show ? "" : "shut"}"><a class="pic" href="#/story/${c.slug}" tabindex="-1" aria-hidden="true">${bar(c)}</a><div class="${show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `, ${esc(c.where)}` : ""}</span><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${jp ? "Elsewhere" : d ? "Read" : got ? got + " read" : now ? "Up next" : "Not yet"}</span></li>`;
   }).join("")}</ol>`).join("");
@@ -257,6 +257,7 @@ function sections(c, w) {
 function readSection(c, w, i, at) {
   const q = w.q[i], from = at || {s: 0, n: 0, c: []}, last = (n) => { S.last = {war: c.id, q: q.id, title: place(q, q.p[n])}; }; last(from.s); save();
   const whole = () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); delete S.parts[q.id]; delete S.spot[q.id]; if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; };
+  if (!tune.a.paused) tune.a.pause();
   window.FGL_READER.open({
     title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), scripts: q.u, from: from, opts: {female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, ways: S.ways},
     lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); },
@@ -317,6 +318,96 @@ function pageClasses(id) {
 }
 const notFound = () => { main.innerHTML = '<div class="lead"><h1>There’s nothing here</h1><p>That address doesn’t lead to a page.</p></div><a class="btn" href="#/">Back to home</a>'; };
 
+/* ---------- the collection: the music and the pictures of every scene you finished ----------
+   Nothing extra is kept while you read. This page walks through what you finished, in the story's order, and looks in those
+   scenes' scripts for their songs, drawn pictures and places. What it finds stays in this browser (fgl:kept), so a script is
+   fetched once. Take "read" away from a chapter and its things go too. */
+const KEPT = "fgl:kept"; let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEPT) || "{}") || {}; } catch (e) { /* found again */ }
+const keyOf = (u) => u.split("/").pop().replace(/\.txt$/, "");
+const EMPTY = /^(back)?1000[01]$/, PART = /sil|mask|frame|trans|curtain|title/; // black, white, and pieces laid over a scene
+function inScript(t) {
+  const song = new Set(), art = new Set(), back = new Set(), put = (id) => { if (EMPTY.test(id)) return; if (/^cut\d*_?/.test(id)) { if (!PART.test(id)) art.add(id); } else { const m = /^(?:back|scene)?(\d+)$/.exec(id); if (m) back.add(m[1]); } };
+  for (const [, c, a] of t.matchAll(/\[(bgm|scene|masterScene|sceneSet|imageSet|verticalImageSet|horizontalImageSet) ([^\]\n]+)\]/g)) {
+    const w = a.trim().split(/\s+/); if (c === "bgm") song.add(w[0]); else if (c === "scene") put(w[0]); else if (c === "masterScene") put(w[S.female ? 1 : 0] || w[0]); else if (w[1]) put(w[1]);
+  }
+  return [[...song], [...art], [...back]];
+}
+// every scene you finished, chapter by chapter: whole sections, finished parts, and the scenes before the line you stopped at
+async function finished() {
+  const out = [];
+  for (const c of NA) {
+    let has = isDone(c.id) || (S.read[c.id] || []).length; if (!has) { let w = wars[c.id]; if (!w) try { w = JSON.parse(localStorage.getItem("fgl:war:" + c.id) || "null"); } catch (e) { /* none */ } has = w && w.q.some((q) => S.parts[q.id] || S.spot[q.id]); }
+    if (!has) continue;
+    const w = await war(c.id).catch(() => null); if (!w) { out.missed = true; continue; }
+    for (const q of w.q) { const ps = isDone(c.id) ? partsOf(q) : doneParts(c, q), sp = S.spot[q.id]; q.u.forEach((u, i) => { if (ps.includes(q.p[i]) || (sp && i < sp.s && q.p[i] === q.p[sp.s])) out.push({c: c, u: u}); }); }
+  }
+  return out;
+}
+function sorted(list) {
+  const seen = new Set(), r = [[], [], []];
+  for (const x of list) { const k = kept[keyOf(x.u)]; if (k) k.forEach((ids, n) => ids.forEach((id) => { if (seen.has(n + id)) return; seen.add(n + id); r[n].push({id: id, c: x.c}); })); }
+  return r;
+}
+let titles = null, ctab = "music", got = [[], [], []], more = new Set();
+const songs = async () => { if (!titles) { try { const r = await fetch(API.replace("nice/NA/", "export/NA/nice_bgm.json")); titles = new Map((await r.json()).map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ").trim()])); } catch (e) { return new Map(); } } return titles; };
+const songName = (id) => (titles && titles.get(id)) || "A song without a title";
+const shot = (x) => x.n === 2 ? `${ST}Back/back${x.id}.png` : `${ST}Image/${x.id}/${x.id}.png`;
+const pics = () => [...got[1].map((x) => ({...x, n: 1})), ...got[2].map((x) => ({...x, n: 2}))];
+function collHTML() {
+  const l = ctab === "music" ? got[0] : pics().sort((a, b) => NA.indexOf(a.c) - NA.indexOf(b.c)), by = new Map(); l.forEach((x, i) => { if (!by.has(x.c)) by.set(x.c, []); by.get(x.c).push([x, i]); });
+  if (!l.length) return `<p class="none">${got.some((x) => x.length) ? "Nothing of this kind yet." : "Nothing here yet. Finish a scene and its music and pictures turn up."}</p>`;
+  return [...by].map(([c, xs]) => { const all = ctab === "music" || more.has(c.id) || xs.length <= 13; return `<section class="shelf"><h2>${esc(c.nm)} <small>${xs.length}</small></h2>` + (ctab === "music"
+    ? `<ol class="songs">${xs.map(([x, i]) => `<li><button type="button" data-song="${i}" data-id="${esc(x.id)}"${tune.id === x.id ? ' aria-current="true"' : ""}><i aria-hidden="true"></i><span>${esc(songName(x.id))}</span></button></li>`).join("")}</ol>`
+    : `<div class="shots">${(all ? xs : xs.slice(0, 12)).map(([x, i]) => `<button type="button" data-shot="${i}" aria-label="Picture ${i + 1}, ${esc(c.nm)}"><img src="${shot(x)}" alt="" loading="lazy" decoding="async" data-shot-img></button>`).join("")}</div>${all ? "" : `<button type="button" class="btn" data-more="${c.id}">Show all ${xs.length}</button>`}`) + "</section>"; }).join("");
+}
+const tabsHTML = () => [["music", "Music", got[0].length], ["pictures", "Pictures", got[1].length + got[2].length]].map(([k, t, n]) => `<button type="button" data-ctab="${k}" aria-pressed="${ctab === k}">${t} <small>${n}</small></button>`).join("");
+function drawColl() { const e = document.getElementById("coll"); if (!e) return; e.innerHTML = collHTML(); document.getElementById("ctabs").innerHTML = tabsHTML(); }
+let walking = 0;
+async function gather(say) {
+  const me = ++walking, list = await finished(), todo = [...new Set(list.map((x) => x.u))].filter((u) => !kept[keyOf(u)]); let n = 0, lost = list.missed ? 1 : 0, i = 0;
+  const keep = () => { try { localStorage.setItem(KEPT, JSON.stringify(kept)); } catch (e) { /* no room: found again next time */ } };
+  got = sorted(list); say(n, todo.length, 0);
+  const one = async () => { while (i < todo.length && me === walking) { const u = todo[i++]; try { const r = await fetch(u); if (!r.ok) throw new Error(r.status); kept[keyOf(u)] = inScript(await r.text()); } catch (e) { lost++; } if (++n % 12 === 0) { keep(); if (me === walking) { got = sorted(list); say(n, todo.length, 0); } } } };
+  await Promise.all([one(), one(), one(), one()]); if (todo.length) keep(); if (me !== walking) return;
+  got = sorted(list); say(n, todo.length, lost);
+}
+function pageColl() {
+  document.title = "Your collection · Fate/Grand Librorum";
+  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">The story</a></nav><div class="lead"><h1>Your collection</h1><p>Every song you’ve heard and every picture you’ve seen in the story. It fills up by itself with each scene you finish.</p></div><div class="tools"><div class="seg" id="ctabs" role="group" aria-label="What to show">${tabsHTML()}</div><p class="walk" id="walk" role="status"></p></div><div id="coll"></div>`;
+  songs().then(() => { if (route().p === "collection") drawColl(); });
+  gather((n, all, lost) => { if (route().p !== "collection") { walking++; return; } drawColl(); const w = document.getElementById("walk"); w.textContent = n < all ? `Looking through your scenes, ${n} of ${all}…` : lost ? "Atlas Academy didn’t answer for some scenes. Open this page again later for the rest." : ""; }).catch(() => {});
+}
+/* the player: it stays at the bottom while you look at other pages, and stops for the reader */
+const tune = {id: "", at: -1, list: [], loop: false, a: new Audio()}, tbar = document.getElementById("tune"); tune.a.preload = "none";
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg>';
+const loud = () => { const c = (v) => Math.pow(v / 100, 1.6); tune.a.volume = Math.min(1, c(S.vol) * .8); }, clock = (s) => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
+function playAt(i) { const x = tune.list[i]; if (!x) return; tune.at = i; tune.id = x.id; tune.a.src = `${ST}Audio/Bgm/${x.id}/${x.id}.mp3`; loud(); tune.a.play().catch(() => {}); drawTune(); }
+function stopTune() { tune.a.pause(); tune.a.removeAttribute("src"); tune.id = ""; tune.at = -1; drawTune(); }
+function drawTune() {
+  const on = tune.at >= 0; tbar.hidden = !on; document.body.classList.toggle("tuned", on);
+  if (on) tbar.innerHTML = `<button type="button" class="icb" data-t="play"></button><button type="button" class="icb" data-t="next" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500v13l9-6.500zM16.500 5.500h2v13h-2z"/></svg></button><div class="tn"><b>${esc(songName(tune.id))}</b><small>${esc(tune.list[tune.at].c.nm)}</small></div><label class="tp"><span>0:00</span><input type="range" min="0" max="1000" value="0" data-t="seek" aria-label="Where in the song"></label><button type="button" class="icb" data-t="loop" aria-label="Repeat this song" title="Repeat this song" aria-pressed="${tune.loop}"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V9.500A2.500 2.500 0 0 1 7.500 7H18M15.500 4.500 18 7l-2.500 2.500M19 13v1.500a2.500 2.500 0 0 1-2.500 2.500H6M8.500 19.500 6 17l2.500-2.500"/></svg></button><label class="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/></svg><input type="range" min="0" max="100" value="${S.vol}" style="--v:${S.vol}%" data-t="vol" aria-label="Volume"></label><button type="button" class="icb" data-t="stop" aria-label="Close the player" title="Close the player"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>`;
+  document.querySelectorAll("[data-song]").forEach((b) => { if (b.dataset.id === tune.id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); pressTune();
+}
+function pressTune() { const b = tbar.querySelector('[data-t="play"]'), p = !tune.a.paused; if (b) { b.innerHTML = p ? PAUSE : PLAY; b.setAttribute("aria-label", p ? "Pause" : "Play"); b.title = p ? "Pause" : "Play"; } document.body.classList.toggle("tuning", p && !!tune.id); }
+["play", "pause", "ended"].forEach((e) => tune.a.addEventListener(e, pressTune));
+tune.a.addEventListener("ended", () => { if (tune.loop || tune.list.length < 2) { tune.a.currentTime = 0; tune.a.play().catch(() => {}); } else playAt((tune.at + 1) % tune.list.length); });
+tune.a.addEventListener("timeupdate", () => { const r = tbar.querySelector('[data-t="seek"]'), t = tune.a, k = t.duration > 0 ? t.currentTime / t.duration : 0; if (!r) return; if (!r.matches(":active")) r.value = k * 1000; r.style.setProperty("--v", k * 100 + "%"); r.previousElementSibling.textContent = clock(t.currentTime); });
+tbar.addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; const k = b.dataset.t; if (k === "play") { if (tune.a.paused) tune.a.play().catch(() => {}); else tune.a.pause(); } else if (k === "next") playAt((tune.at + 1) % tune.list.length); else if (k === "loop") { tune.loop = !tune.loop; b.setAttribute("aria-pressed", tune.loop); } else stopTune(); });
+tbar.addEventListener("input", (e) => { const k = e.target.dataset.t; if (k === "seek" && tune.a.duration > 0) tune.a.currentTime = e.target.value / 1000 * tune.a.duration; else if (k === "vol") { S.vol = +e.target.value; e.target.style.setProperty("--v", S.vol + "%"); save(); loud(); } });
+/* one picture, large: the arrows go to the next one */
+const look = document.getElementById("look"); let lookAt = 0, lookL = [];
+function drawLook() { const x = lookL[lookAt]; if (x) look.innerHTML = `<img src="${shot(x)}" alt="Picture ${lookAt + 1} of ${lookL.length}, ${esc(x.c.nm)}"><div class="lk"><button type="button" class="btn" data-l="-1">Previous</button><span>${esc(x.c.nm)}, ${lookAt + 1} of ${lookL.length}</span><button type="button" class="btn" data-l="1">Next</button><button type="button" class="btn go" data-l="0">Close</button></div>`; }
+function stepLook(d) { lookAt = (lookAt + d + lookL.length) % lookL.length; drawLook(); }
+look.addEventListener("click", (e) => { const b = e.target.closest("[data-l]"); if (e.target === look || (b && b.dataset.l === "0")) look.close(); else if (b) { const d = b.dataset.l; stepLook(+d); look.querySelector(`[data-l="${d}"]`).focus(); } });
+look.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); stepLook(e.key === "ArrowRight" ? 1 : -1); } });
+function clickColl(t) {
+  const d = t.dataset;
+  if (d.ctab) { ctab = d.ctab; drawColl(); document.querySelector(`[data-ctab="${ctab}"]`).focus(); }
+  else if (d.song) { if (tune.id === d.id) { if (tune.a.paused) tune.a.play().catch(() => {}); else tune.a.pause(); } else { tune.list = got[0].slice(); playAt(+d.song); } }
+  else if (d.more) { more.add(+d.more); drawColl(); }
+  else { lookL = pics().sort((a, b) => NA.indexOf(a.c) - NA.indexOf(b.c)); lookAt = +d.shot; drawLook(); look.showModal(); }
+}
+
 /* ---------- settings ---------- */
 function openOpts() {
   opts.innerHTML = `<form method="dialog"><h2 id="opts-h">Settings</h2>
@@ -336,16 +427,17 @@ opts.addEventListener("close", () => { const g = (i) => document.getElementById(
 function route() { const p = location.hash.replace(/^#\/?/, "").split("/"); return {p: p[0] || "home", n: +p[1], slug: p[1] || ""}; }
 function show(stay) {
   const r = route(); document.title = "Fate/Grand Librorum";
-  document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (r.p === "servant" ? "servants" : r.p); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "skills") pageSkills(); else if (r.p === "words") pageWords(stay ? "" : r.slug); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
+  document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (r.p === "servant" ? "servants" : r.p === "collection" ? "story" : r.p); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "collection") pageColl(); else if (r.p === "skills") pageSkills(); else if (r.p === "words") pageWords(stay ? "" : r.slug); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
   if (!stay && !((r.p === "classes" || r.p === "words") && r.slug)) { scrollTo(0, keep[location.hash] || 0); }
 }
 const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
 addEventListener("hashchange", (e) => { const go = keep[location.hash]; if (/#\/(servant|story\/)/.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-class],[data-place],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
-  if (t.id === "opt-btn") openOpts();
+  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
+  if (d.ctab || d.song || d.shot || d.more) clickColl(t);
+  else if (t.id === "opt-btn") openOpts();
   else if (t.id === "theme-btn") { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); theme(); }
   else if (d.by) { S.by = d.by; save(); document.querySelectorAll("[data-by]").forEach((b) => b.setAttribute("aria-pressed", b === t)); document.getElementById("sh").innerHTML = shelvesHTML(); }
   else if (d.open) { S.open[d.open] = 1; save(); show(true); main.focus({preventScroll: true}); }
@@ -369,7 +461,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "wq") { wq = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("wl"); if (x) x.innerHTML = wordsHTML(); }, 90); }
   if (e.target.id === "sq") { sq = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("sl"); if (x) x.innerHTML = skillsHTML(); }, 90); }
 });
-document.addEventListener("error", (e) => { const i = e.target; if (i.matches && i.matches("[data-art]")) i.remove(); if (i.matches && i.matches("[data-bar]")) { i.nextElementSibling.hidden = false; i.remove(); } if (i.matches && i.matches("[data-plate]")) { i.hidden = true; if (!i.nextSibling) i.after("No picture for this stage"); } }, true);
+document.addEventListener("error", (e) => { const i = e.target; if (i.matches && i.matches("[data-art]")) i.remove(); if (i.matches && i.matches("[data-shot-img]")) { const b = `${ST}Back/${i.src.split("/").slice(-2)[0]}.png`; if (/\/Image\//.test(i.src)) i.src = b; else i.parentElement.remove(); } if (i.matches && i.matches("[data-bar]")) { i.nextElementSibling.hidden = false; i.remove(); } if (i.matches && i.matches("[data-plate]")) { i.hidden = true; if (!i.nextSibling) i.after("No picture for this stage"); } }, true);
 document.addEventListener("load", (e) => { const i = e.target; if (i.matches && i.matches("[data-plate]")) { i.hidden = false; if (i.nextSibling) i.nextSibling.remove(); } }, true);
 show();
 })();

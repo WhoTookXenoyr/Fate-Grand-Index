@@ -55,6 +55,7 @@ Then we go on.
 ＠Guide
 Nobody should hear this.
 [k]
+[sceneSet D 38300 1]
 [end]
 """
 TWO = """[charaSet A 1001000 1 Guide]
@@ -155,6 +156,17 @@ with sync_playwright() as p:
     pg.evaluate("location.hash = '#/servants'"); pg.wait_for_selector(".book")
     pg.click("#opt-btn"); pg.select_option("#o-l", "paper"); pg.click("#opts .go"); pg.wait_for_selector(".spine"); lk = lambda: pg.evaluate("[document.documentElement.dataset.look || '', document.querySelectorAll('.spine').length, document.querySelectorAll('.book').length, getComputedStyle(document.querySelector('.lead h1')).fontFamily.split(',')[0], getComputedStyle(document.querySelector('#reader')).fontFamily.split(',')[0]]"); on = lk()
     pg.reload(); pg.wait_for_selector(".spine"); pg.click("#opt-btn"); pg.select_option("#o-l", "gold"); pg.click("#opts .go"); pg.wait_for_selector(".book"); off = lk(); check(f"Settings switches to the paper look and back ({on}, {off})", on[0] == "paper" and on[1] > 0 and on[2] == 0 and on[3] == "Grenze" and on[4] == "Outfit" and off[0] == "" and off[1] == 0 and off[3] == "Outfit")
+    # the collection: what's in the scenes you finished and nothing else, black isn't a picture, and a song plays on while you look around
+    COL = "[[...document.querySelectorAll('#ctabs small')].map((x) => +x.textContent), document.querySelector('#walk').textContent, Object.keys(JSON.parse(localStorage.getItem('fgl:kept') || '{}'))]"
+    def coll(state):
+        pg.evaluate("(s) => { const S = Object.assign(JSON.parse(localStorage.getItem('fgl:v1')), {read: {}, done: {}, parts: {}, spot: {}}, s); localStorage.setItem('fgl:v1', JSON.stringify(S)); localStorage.removeItem('fgl:kept'); location.hash = '#/collection'; }", state)
+        pg.reload(); pg.wait_for_selector("#coll > *"); pg.wait_for_timeout(600); return pg.evaluate(COL)
+    none = coll({}); two = coll({"read": {"100": [1]}}); one = coll({"parts": {"2": [1]}})
+    check(f"the collection has the scenes you finished ({none}, {two}, {one})", none == [[0, 0], "", []] and two == [[0, 0], "", ["0000200010"]] and one[0] == [1, 1] and one[2] == ["0000100010"])
+    pg.evaluate("window.__plays.length = 0"); pg.click("[data-song]"); pg.evaluate("location.hash = '#/skills'"); pg.wait_for_selector(".gl"); on = pg.evaluate("[window.__plays, document.getElementById('tune').hidden]")
+    pg.click('#tune [data-t="stop"]'); check(f"a song plays on while you look around, until you close it ({on})", len(on[0]) == 1 and on[0][0].endswith(".mp3") and not on[1] and pg.evaluate("document.getElementById('tune').hidden"))
+    pg.evaluate("location.hash = '#/collection'"); pg.wait_for_selector("[data-ctab=pictures]"); pg.wait_for_timeout(300); pg.click("[data-ctab=pictures]"); pg.click("[data-shot]"); big = pg.locator("#look img").get_attribute("src"); pg.keyboard.press("Escape")
+    check(f"a picture opens large and closes again ({big})", "/NA/Back/back" in big and not pg.evaluate("document.getElementById('look').open"))
     b.close()
 check(f"no errors on the page ({errs[:3]})", not errs)
 sys.exit(1 if fails else 0)

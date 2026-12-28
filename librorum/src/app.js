@@ -189,11 +189,18 @@ function ready() {
   const c = S.last && S.last.q && CHB.get(String(S.last.war)); if (!c) return;
   war(c.id).then((w) => { const q = w.q.find((x) => x.id === (S.last || {}).q); if (!q) return; const n = place(q, q.p[spotIn(c, q).s]); if (n === S.last.title) return; S.last.title = n; save(); document.querySelectorAll("[data-last]").forEach((e) => { e.textContent = n; }); }).catch(() => {});
 }
+/* FGO's own bar for each chapter, the one on its map screen, as on F/GI's Story page. Its number is the chapter's own, except
+   for these. "j" pictures are Japan's: those chapters aren't on NA yet. Where the picture doesn't load, a drawn bar with the name stands in. */
+const BARS = {303: 304, 304: 305, 305: 307, 306: 308, 307: 309, 308: 312, 309: 313, 310: 315, 311: 317, 404: 405, 8348: "event_war_80199", 9088: "event_war_80258", 8354: "event_war_80245", 9136: "event_war_108", 9145: "event_war_110", 9171: "event_war_80467", J1: "j406", J2: "j408", J3: "j410", J4: "j500", J5: "j502"};
+function bar(c) {
+  const b = String(BARS[c.id] === undefined ? c.id : BARS[c.id]), jp = b[0] === "j", drawn = `<small>${esc(c.label === c.nm ? "" : c.label)}</small><b>${esc(c.nm)}</b>`;
+  return `<span class="bar-c">${b ? `<img src="${ST.replace("/NA/", jp ? "/JP/" : "/NA/")}Banner/${b[0] === "e" ? b : "questboard_cap" + b.replace("j", "")}.png" alt="" loading="lazy" decoding="async" width="450" height="134" data-bar>` : ""}<span class="drawn"${b ? " hidden" : ""}>${drawn}</span></span>`;
+}
 function pageStory() {
   const nx = nextUp(), lc = S.last && CHB.get(String(S.last.war));
-  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p></div>` + (lc ? `<div class="left"><div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
+  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
     const jp = typeof c.id !== "number", d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || jp;
-    return `<li class="${now ? "now" : show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `<br>${esc(c.where)}` : ""}</span><div class="${show ? "" : "shut"}"><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${jp ? "Elsewhere" : d ? "Read" : got ? got + " read" : now ? "Up next" : "Not yet"}</span></li>`;
+    return `<li class="${now ? "now" : show ? "" : "shut"}"><a class="pic" href="#/story/${c.slug}" tabindex="-1" aria-hidden="true">${bar(c)}</a><div class="${show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `, ${esc(c.where)}` : ""}</span><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${jp ? "Elsewhere" : d ? "Read" : got ? got + " read" : now ? "Up next" : "Not yet"}</span></li>`;
   }).join("")}</ol>`).join("");
   ready();
 }
@@ -203,7 +210,7 @@ function pageChapter(slug) {
   document.title = c.nm + " · Fate/Grand Librorum";
   const jp = typeof c.id !== "number", d = isDone(c.id);
   const nx = nextUp(), ahead = !jp && !d && nx && nx.id !== c.id && !(S.read[c.id] || []).length && !S.all;
-  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><article class="sheet"><h1>${esc(c.nm)}</h1><p class="sub">${esc(c.label)}${ahead ? "" : ". " + esc(c.where)}</p>
+  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><article class="sheet"><div class="top-c">${bar(c)}<div><h1>${esc(c.nm)}</h1><p class="sub">${esc(c.label)}${ahead ? "" : ". " + esc(c.where)}</p></div></div>
     ${ahead ? `<div class="seal"><p>You’re up to ${esc(nx.nm)}. Starting here would spoil what comes before it.</p><a class="btn" href="#/story/${nx.slug}">Go to ${esc(nx.nm)}</a></div>` : `<p class="say first">${esc(c.pre)}</p>`}
     <div id="secs">${jp ? "" : "<p>Loading the sections from Atlas Academy…</p>"}</div>
     ${!jp ? `<div id="recap">${recap(c)}</div>` : ""}
@@ -320,7 +327,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "q") { query = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("sh"); if (x) x.innerHTML = shelvesHTML(); }, 90); }
   if (e.target.id === "sq") { sq = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("sl"); if (x) x.innerHTML = skillsHTML(); }, 90); }
 });
-document.addEventListener("error", (e) => { const i = e.target; if (i.matches && i.matches("[data-art]")) i.remove(); if (i.matches && i.matches("[data-plate]")) { i.hidden = true; if (!i.nextSibling) i.after("No picture for this stage"); } }, true);
+document.addEventListener("error", (e) => { const i = e.target; if (i.matches && i.matches("[data-art]")) i.remove(); if (i.matches && i.matches("[data-bar]")) { i.nextElementSibling.hidden = false; i.remove(); } if (i.matches && i.matches("[data-plate]")) { i.hidden = true; if (!i.nextSibling) i.after("No picture for this stage"); } }, true);
 document.addEventListener("load", (e) => { const i = e.target; if (i.matches && i.matches("[data-plate]")) { i.hidden = false; if (i.nextSibling) i.nextSibling.remove(); } }, true);
 show();
 })();

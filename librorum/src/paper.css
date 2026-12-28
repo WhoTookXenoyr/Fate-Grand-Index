@@ -47,6 +47,7 @@
   .first1 div{padding:22px 26px;align-self:center}.first1 b{display:block;font:600 32px/1.1 var(--head)}.first1 small{color:var(--muted);font-size:15px}.first1 p{color:var(--ink);font-size:17px;margin:8px 0 0}
   .hd h2{font-size:29px}.hd a{font-size:16px}.hd span{font-size:15.5px}
   .on{border-left:10px solid var(--red);background:var(--panel)}.on>span:last-child>b,.day b,.day2 b{font-size:28px;font-weight:600}
+  .songs button,.shots button,#look img{border-radius:0}.songs button{border-color:transparent}.songs [aria-current]{border-color:transparent;background:var(--panel);box-shadow:inset 6px 0 var(--red);padding-left:17px}
   .wday b{font-size:28px;font-weight:600}.wd .hit{background:var(--panel);box-shadow:-12px 0 var(--panel),-18px 0 var(--red),12px 0 var(--panel)}
   .way a{opacity:.8}.way .at{background:var(--panel);opacity:1}
   .day{border-top:0;border-left:10px solid var(--cl)}

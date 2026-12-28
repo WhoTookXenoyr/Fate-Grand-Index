@@ -14784,7 +14784,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.88.0-beta";
+const APP_VER = "0.88.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -14947,6 +14947,9 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.88.1-beta", d: "28 Dec 2026", t: "Sections counted like the game", i: [
+    "<b>Story</b>: a chapter's title counts its sections the way the game numbers them, and names the rest. Nahui Mictlān has 24 sections, 3 fragments and an opening. Scenes for another way a battle can end aren't listed as a section any more.",
+  ]},
   {v: "0.88.0-beta", d: "28 Dec 2026", t: "A third look: Paper", i: [
     "<b>Settings → Look → Paper</b>: blue-grey paper, square corners, serif letters and nothing moving behind the page, like an encyclopedia. It works on every page, in light and in dark, which is fully black.",
     "New and Classic are still there, and nothing changes until you pick Paper. Fonts you chose yourself stay.",
@@ -19137,7 +19140,7 @@ pimgDlg.addEventListener("close", () => { PIMG.party = null; });
    Away from the servant page, the page wears your chapter's colours and a moving backdrop of its own (CSS transforms
    and opacity only), until you turn it off, open an Event page, or move on to the next chapter. */
 const STORY_KEY = "spirit-origin-list:v1:story";
-const STORY_V = 2, STORY_FRESH = 7 * 86400e3; // 2: sections in the game's order, labels, side battles left out (0.24.0 fixes)
+const STORY_V = 3, STORY_FRESH = 7 * 86400e3; // 2: sections in the game's order, labels, side battles left out (0.24.0 fixes); 3: other ways a battle can end left out (0.88.1)
 const ATLAS_NICE = "https://api.atlasacademy.io/nice/NA/";
 const STORY_PARTS = [["1", "Part 1"], ["1.5", "Part 1.5"], ["2", "Part 2"], ["oc", "Ordeal Call"]];
 // [war, part, short name, long name, palette (main, second, accent), backdrop]
@@ -19285,7 +19288,7 @@ const traitWords = (t) => String(t || "").replace(/([a-z])([A-Z])/g, "$1 $2").re
 function storyWarSmall(w) {
   let qs = [];
   (w.spots || []).forEach((sp) => (sp.quests || []).forEach((q) => {
-    if (q.type !== "main") return;
+    if (q.type !== "main" || (q.flags || []).includes("branch")) return; // a "branch" is another way one of a section's battles can end, not a section
     qs.push({id: q.id, n: liveText(q.name), c: q.chapterId | 0, sub: q.chapterSubId | 0, str: liveText(q.chapterSubStr || ""), blank: /^\s+$/.test(q.chapterSubStr || ""),
       pe: (q.phasesWithEnemies || []).slice(), ph: (q.phases || []).slice(), lv: q.recommendLv == null ? "" : String(q.recommendLv), ap: q.consume | 0, sp: liveText(sp.name || q.spotName || ""), pr: q.priority | 0});
   }));
@@ -19454,6 +19457,18 @@ function chipHTML(c) {
   const p = stPos(), on = !!(ST.view && ST.view.w === c.id), here = !!(p && p.w === c.id), done = chDone(c.id);
   return `<button type="button" class="st-ch${on ? " on" : ""}${here ? " here" : ""}${done ? " done" : ""}" data-action="st-ch" data-w="${c.id}" aria-pressed="${on}" style="${palVars(c)}">${plateHTML(c)}<b>${done ? OK_MARK : ""}${esc(c.n)}${done ? `<span class="sr"> (cleared)</span>` : ""}${c.jp ? `<i class="st-jpk" title="Only on JP so far">JP</i>` : ""}</b>${here ? `<small>${stWho("You're here", "{n}'s here")}</small>` : ""}</button>`;
 }
+// "24 sections, 3 fragments and an opening": the game's own numbers count as sections (one in two parts once), the rest goes by its name
+function secTally(war) {
+  const nums = new Set(), rest = new Map(), seen = new Set();
+  war.q.forEach((q, i) => {
+    const m = /^Section (\d+)/.exec(q.lab || ""); if (m) return void nums.add(m[1]);
+    const lab = String(q.lab || "").replace(/-\d+$/, ""); if (seen.has(lab)) return; seen.add(lab); // in parts
+    const k = (/fragment|interlude|prologue|epilogue|opening|introduction|prelude|side story|\bact\b/i.exec(q.lab + " " + q.n) || [i ? "interlude" : "opening"])[0].toLowerCase(); rest.set(k, (rest.get(k) || 0) + 1);
+  });
+  const l = [...rest].sort((a, b) => b[1] - a[1]).map(([k, n]) => n > 1 ? `${n} ${k === "side story" ? "side stories" : k + "s"}` : `${/^[aeiou]/.test(k) ? "an" : "a"} ${k}`);
+  if (!nums.size) return plural(war.q.length, "section"); // events have no numbers of their own
+  l.unshift(plural(nums.size, "section")); return l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0];
+}
 // one section: a row you click open; the open one shows its battles and their enemies
 function secRowHTML(war, q, i, ctx) {
   const done = ctx.posQi >= 0 && i < ctx.posQi, isPos = i === ctx.posQi, open = q.id === ctx.q.id && !ST.shut;
@@ -19501,7 +19516,7 @@ function storyHTML() {
         <button type="button" class="st-arrow" data-action="st-sec" data-d="1" aria-label="Next section"${qi < war.q.length - 1 ? "" : " disabled"}>›</button></div>`;
       const ctx = {q: q, here: here, posQi: posQi};
       body = `<div class="st-chapter" style="${palVars(c)}">
-        <div class="st-title">${plateHTML(c, true)}<div><h3>${esc(c.jp ? c.ln : war.n || c.ln)}</h3>${c.jn ? `<p class="st-jn" lang="ja">${esc(c.jn)}</p>` : ""}<p>${c.jp ? `<span class="st-only">Only on JP so far</span> · ` : ""}${plural(war.q.length, "section")} · ${plural(fightsOf(war).length, "battle")}${chDone(v.w) ? ` · <span class="st-cleared">${OK_MARK}Cleared</span>` : ""}</p>${storyGuidesHTML(c.id)}</div></div>
+        <div class="st-title">${plateHTML(c, true)}<div><h3>${esc(c.jp ? c.ln : war.n || c.ln)}</h3>${c.jn ? `<p class="st-jn" lang="ja">${esc(c.jn)}</p>` : ""}<p>${c.jp ? `<span class="st-only">Only on JP so far</span> · ` : ""}${secTally(war)} · ${plural(fightsOf(war).length, "battle")}${chDone(v.w) ? ` · <span class="st-cleared">${OK_MARK}Cleared</span>` : ""}</p>${storyGuidesHTML(c.id)}</div></div>
         ${strip}
         <div class="st-list">${war.q.map((x, i) => secRowHTML(war, x, i, ctx)).join("")}</div></div>`;
     }

@@ -7,7 +7,7 @@
 "use strict";
 const G = window.FGL_STAGE, ST = G.ST, num = G.num, API = "https://api.atlasacademy.io";
 // what the reader can change while reading, and what it starts with
-const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, ways: {}};
+const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", ways: {}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // [a b "c d"] into words
 const words = (s) => (s.match(/"[^"]*"|\S+/g) || []).map((w) => w.replace(/^"|"$/g, ""));
@@ -158,6 +158,8 @@ function mixer(O, tune) {
     }
     return false;
   }
+  /* a video's own sound: it plays over the music, and in the game it is about twice as loud */
+  let film = null; const reel = (v) => { film = v; if (v) turn({a: v, base: 1, v: 1}); };
   const hush = (sec) => { song(null); [...on].forEach((s) => ramp(s, 0, sec, true)); };
   /* the bell when you pick an answer. The game's own (sy1) isn't on Atlas Academy, so this one is rebuilt from listening to
      it: a glassy chord, each tone with its own loudness, start and fade, and a shimmer on top. */
@@ -170,13 +172,13 @@ function mixer(O, tune) {
     const v = level() * curve(O.se); if (!v) return;
     try { ac = ac || new AudioContext(); ac.resume(); bell(ac, ac.destination, ac.currentTime + .005, v * .036); } catch (e) { /* no sound here, no harm */ }
   }
-  return {run: run, hush: hush, chime: chime,  turn: () => on.forEach(turn), ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted])};
+  return {run: run, hush: hush, chime: chime,  reel: reel, turn: () => { on.forEach(turn); if (film) turn({a: film, base: 1, v: 1}); }, ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted])};
 }
 
 let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
 const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_bgm.json").then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ICON = {full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
+const ICON = {fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
 /* open({title, scripts: [url], names: [title of each scene], from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
    onScene(s), onDone(all), next: {title, go} | null, onClose})
@@ -186,14 +188,19 @@ function open(R) {
   const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
   root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
     <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
-    <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
+    <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl step"><button type="button" data-r="prev" title="Previous text (left arrow)" disabled>${ICON.prev}Prev</button><button type="button" data-r="ahead" title="Next text (right arrow)">Next${ICON.ahead}</button></div><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="fx"></button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div><div class="said" role="status"></div></div>`;
   root.hidden = false; root.className = ""; document.body.classList.add("reading"); root.tabIndex = -1; root.focus({preventScroll: true});
   const $ = (s) => root.querySelector(s), box = $(".stage"), dlg = $(".dlg"), nm = $(".nm"), nmt = $(".nm span"), bx = $(".tx"), tx = $(".ink"), spk = $('[data-r="sound"]'), big = $('[data-r="full"]'), scr = $(".screen"), grip = $(".grip"), wide = $('[data-r="wide"]');
-  let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); });
+  let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); }); O.onFilm = (v) => snd.reel(v);
   let dead = false, wake = null, skip = false, auto = false, log = [], who = "", typing = null, panel = null, inChoice = false, drop = null, parked = false;
   const jumps = {n: 0};
   // where you are in this scene, and the way back to a spot: everything up to that line happens at once, out of sight and quietly
   let now = 0, said = 0, of = 0, picked = [], rush = 0, again = [], tune = null; const loops = new Map();
+  /* one text back or forward. trail has every line so far, so Prev knows the spot of the one before; it goes there the way a saved
+     spot does. Next rushes through what happens before the next text, live: in sight, and with the music following along. */
+  const tried = new Map(); let trail = [], goal = null, live = false, atLine = false; const LAST = 1e9, bPrev = $('[data-r="prev"]'), bNext = $('[data-r="ahead"]');
+  const behind = () => { let k = trail.length - 1; if (atLine) k--; while (k >= 0 && trail[k].on) k--; return trail[k] || (now > 0 && (!trail.length || trail[0].s === now) ? {s: now - 1, n: LAST, c: []} : null); };
+  const steps1 = () => { bPrev.disabled = !all.length || !!goal || !behind(); bNext.disabled = !all.length || inChoice || !!rush; };
 
   function fit() {
     const W = innerWidth, H = innerHeight, tall = W / H < .95, z = tall ? 1 : O.zoom / 100;
@@ -213,7 +220,7 @@ function open(R) {
   /* waiting. A click ends a wait for the reader; the script's own waits run their time, like in the game, so a quick
      click never brings the next line or a choice up in the middle of the action. Skipping and closing end both. */
   let held = null;
-  const pause = (ms, until, hold) => skip || dead ? Promise.resolve() : new Promise((r) => { let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; if (held === done) held = null; r(); }; if (hold) held = done; else wake = done; if (ms != null) t = setTimeout(done, ms); if (until) until.then(done); });
+  const pause = (ms, until, hold) => skip || dead || rush ? Promise.resolve() : new Promise((r) => { let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; if (held === done) held = null; r(); }; if (hold) held = done; else wake = done; if (ms != null) t = setTimeout(done, ms); if (until) until.then(done); });
   const hold = (ms, until) => pause(ms, until, true);
   const click = () => pause(auto ? 1100 + tx.textContent.length * 34 : null);
 
@@ -223,11 +230,14 @@ function open(R) {
     root.querySelectorAll("[data-o]").forEach((n) => { const x = n.dataset.o === "vol" ? v : O[n.dataset.o]; n.value = x; n.style.setProperty("--v", (x - n.min) / (n.max - n.min) * 100 + "%"); const o = n.parentElement.querySelector("output"); if (o) o.textContent = x + "%"; });
     root.querySelectorAll("[data-seg] button").forEach((b) => b.setAttribute("aria-pressed", String(O[b.parentElement.dataset.seg]) === b.value));
     root.querySelectorAll(".side [data-r=sound]").forEach((b) => { b.textContent = v ? "Mute" : "Unmute"; });
+    const own = O.fx === "more", no = O.calm || lone.matches, fxb = $('[data-r="fx"]'); fxb.innerHTML = ICON.fx; fxb.disabled = no; fxb.setAttribute("aria-pressed", own && !no); fxb.setAttribute("aria-label", "Enhanced effects"); fxb.title = no ? "Enhanced effects need shaking and flashes" : own ? "Enhanced effects are on. Click for effects like FGO (E)" : "Effects like FGO. Click for Enhanced (E)";
     root.style.setProperty("--ts", O.size / 100); root.style.setProperty("--tl", O.lead / 100); root.style.setProperty("--tg", O.glass / 100); snd.turn();
   }
   const put = (k, v) => { O[k] = v; R.onOpt(k, v); };
   const slide = (e) => { const k = e.target.dataset.o; if (!k) return; put(k, +e.target.value); if (k === "vol") put("sound", O.vol > 0); if (k === "zoom") { if (O.zoom < 100) put("small", O.zoom); fit(); } sync(); };
   root.oninput = slide;
+  // our own effects or the game's, with one click; a word on the screen says which, as phones have no tooltips
+  let hush = 0; const lone = matchMedia("(prefers-reduced-motion:reduce)"), swap = () => { if (O.calm || lone.matches) return; put("fx", O.fx === "more" ? "game" : "more"); stage.refresh(); sync(); awake(); const s = $(".said"); s.textContent = O.fx === "more" ? "Enhanced effects" : "Effects like FGO"; s.classList.add("in"); clearTimeout(hush); hush = setTimeout(() => s.classList.remove("in"), 1700); };
   const theater = () => { put("zoom", O.zoom < 100 ? 100 : O.small); fit(); sync(); };
   // the corner of a smaller picture can be dragged
   grip.onpointerdown = (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.onpointermove = (m) => { put("zoom", Math.max(40, Math.min(100, Math.round((m.clientY - innerHeight / 2) / innerHeight * 200)))); if (O.zoom < 100) put("small", O.zoom); fit(); sync(); }; };
@@ -239,6 +249,7 @@ function open(R) {
   function settings() {
     side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
       <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
+      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Like FGO is the game’s own look. E switches between them.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
     sync(); playing();
@@ -256,10 +267,11 @@ function open(R) {
     if (skip || dead) return;
     const c = a[0];
     if (rush) {
+      if (live && !/^(se|cueSe|t?[vV]oice)$/.test(c) && snd.run(a)) return;
       if (/^(bgm|jingle)$/.test(c)) tune = a[1] ? a : tune; else if (/^(bgmStop|soundStopAll)/.test(c)) { tune = null; if (c !== "bgmStop" && c !== "bgmStopEnd") loops.clear(); }
       else if (c === "seLoop") loops.set(a[1], a); else if (c === "seStop" || c === "cueSeStop") { loops.delete(a[1]); loops.delete(a[2]); }
       else if (c === "talkNameBack") dlg.classList.toggle("dark", !!a[1]);
-      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { await stage.run(a); stage.settle(); }
+      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { if (c === "criMovie") return; await stage.run(a); stage.settle(true); }
       return;
     }
     if (c === "wt" || c === "twt") return hold(num(a[1], 0) * 1000);
@@ -270,7 +282,7 @@ function open(R) {
       if (/^[\d.]+$/.test(w)) return hold(num(w, 0) * 1000);
       if (/^(se|cueSe)$/.test(w)) return hold(null, snd.ended(a[a.length - 1], 6000));
       if (/^t?[vV]oice$/.test(w)) return pause(null, snd.ended("voice", 20000));
-      if (/effect/i.test(w) && !/special/i.test(w)) return hold(500);
+      if (/effect/i.test(w) && !/special/i.test(w)) { const on1 = /^chara/.test(w); return hold(stage.left({effect: "effect", fowardEffect: "front", backEffect: "back", charaEffect: "chara", charaBackEffect: "charaBack"}[w], on1 && a[2], a[on1 ? 3 : 2]) || 300); }
       await hold(null, stage.wait(on, a[2])); return;
     }
     if (c === "messageOff") return gone(true);
@@ -278,15 +290,16 @@ function open(R) {
     if (c === "messageShake") { if (!matchMedia("(prefers-reduced-motion:reduce)").matches) dlg.animate([0, 5, -5, 4, -4, 0].map((x) => ({translate: `${x}px ${x / 2}px`})), {duration: 200, iterations: Math.max(1, Math.min(6, Math.round(num(a[4], .4) / .2)))}); return; }
     if (c === "talkNameBack") { dlg.classList.toggle("dark", !!a[1]); return; }
     if (snd.run(a)) return;
+    if (c === "criMovie") { await hold(null, stage.run(a)); return; }
     await stage.run(a);
   }
 
   async function say(s) {
-    said++;
-    if (rush && said < rush) { log.push({who: s.who, h: html(s.ps)}); if (s.slot) stage.speaker(s.slot); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+    said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on});
+    if (rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); if (s.slot) stage.speaker(s.slot); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
-    log.push({who: s.who, h: html(s.ps)}); who = s.who;
+    log.push({s: now, who: s.who, h: html(s.ps)}); who = s.who; atLine = true; steps1();
     nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
     if (s.slot) stage.speaker(s.slot);
     bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
@@ -313,21 +326,23 @@ function open(R) {
         tick();
       });
     }
-    typing = null; if (dead || skip) return; if (s.on) return hold(250);
-    bx.classList.add("done"); await click(); bx.classList.remove("done");
+    typing = null; if (dead || skip) return; if (s.on) { await hold(250); atLine = false; return; }
+    bx.classList.add("done"); await click(); bx.classList.remove("done"); atLine = false; if (!dead && !skip) steps1();
   }
   // back at the line where you stopped
-  function land() { rush = 0; root.classList.remove("rush"); tx.textContent = ""; if (tune) snd.run([tune[0], tune[1], ".6", tune[3]]); loops.forEach((a) => snd.run(a)); loops.clear(); }
+  function land() { rush = 0; root.classList.remove("rush"); tx.textContent = ""; if (live) { live = false; stage.settle(true); return steps1(); } if (tune) snd.run([tune[0], tune[1], ".6", tune[3]]); loops.forEach((a) => snd.run(a)); loops.clear(); }
   async function pick(s) {
-    if (rush) { const n = s.picks[again[picked.length]] ? again[picked.length] : 0; picked.push(n); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n]; }
+    // on the way back a question that comes round again gets its next answer, or it might come round forever
+    if (rush && live) land(); // a choice is always yours
+    if (rush) { const i = tried.get(s) || 0, n = s.picks[again[picked.length]] ? again[picked.length] : Math.min(i, s.picks.length - 1); tried.set(s, i + 1); picked.push(n); log.push({s: now, me: true, h: html(s.picks[n].t)}); return s.picks[n]; }
     await hold(null, stage.rest(3000)); await hold(350); if (skip || dead) return s.picks[0]; // first let the action play out
-    inChoice = true;
+    inChoice = true; steps1();
     const el = document.createElement("div"); el.className = "pick";
     el.innerHTML = s.picks.map((p, i) => `<button type="button" data-p="${i}"><span>${html(p.t)}</span></button>`).join(""); scr.append(el); squeeze();
     // someone tapping quickly through the text must not land on a choice they haven't read
     const ready = performance.now() + 450; setTimeout(() => { const b = el.querySelector("button"); if (el.isConnected && b) b.focus({preventScroll: true}); }, 450);
     const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("out")) { e.stopPropagation(); snd.chime(); b.classList.add("on"); el.classList.add("out"); setTimeout(() => r(+b.dataset.p), 140); } }); });
-    drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); picked.push(n); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n];
+    drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); if (skip || dead) return s.picks[n]; steps1(); picked.push(n); log.push({s: now, me: true, h: html(s.picks[n].t)}); return s.picks[n];
   }
   /* where a [branch…] leads: the label's name, or "" to go straight on. Flags belong to one scene. The answers later scenes ask
      about are kept in O.ways, as {quest: [answers]}; the game knows a quest by the first eight digits of its scenes. Quests of the
@@ -369,8 +384,8 @@ function open(R) {
   /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
      while you read, and stage.js waits for a picture that isn't there yet. */
   async function preload(steps) {
-    const list = [], seen = new Set(); each(steps, (a) => { const n = G.needs(a, O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
-    let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) return;
+    const list = [], seen = new Set(), fx = new Set(); each(steps, (a) => { if (/^(chara(Back)?|foward|back)?Effect$/i.test(a[0])) fx.add(a[/^chara/.test(a[0]) ? 2 : 1]); const n = G.needs(a, O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
+    if (window.FGL_FX) window.FGL_FX.warm(fx); let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) return;
     const next = async () => { while (k < list.length && !dead) { const n = list[k++]; await G.pic(n[0], n[1]); if (++got === first) ok(); if (got < first) tx.textContent = `Fetching the scene\u2026 ${Math.round(got / first * 100)}%`; } };
     for (let i = 0; i < 6; i++) next();
     await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]);
@@ -384,20 +399,22 @@ function open(R) {
     if (dead) return;
     if (O.text) { gone(true); return prose(); }
     const ids = []; all.forEach((x) => each(x, (a) => ids.push(G.figure(a, O)))); await G.metas(ids);
-    const at = R.from || {s: 0};
-    for (const [n, steps] of all.entries()) {
-      if (dead || parked) return; if (n < at.s) continue;
-      now = n; said = 0; of = 0; picked = []; tune = null; loops.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
+    let at = R.from || {s: 0};
+    for (let n = at.s; n < all.length; n++) {
+      if (dead || parked) return; const steps = all[n], back = goal; if (back) { goal = null; trail = trail.filter((x) => x.s < n); log = log.filter((x) => x.s < n); }
+      now = n; said = 0; of = 0; picked = []; tune = null; live = atLine = false; loops.clear(); tried.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
       if (!rush) R.onSpot({s: n, n: 0, c: [], of: of}); if (R.names) $(".rbar b").textContent = R.names[n];
-      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark");
-      tx.textContent = "Fetching the scene\u2026"; gone(false); await preload(steps); if (dead) return;
+      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark"); steps1();
+      if (!back) { tx.textContent = "Fetching the scene\u2026"; gone(false); } await preload(steps); if (dead) return;
       if (!skip) { gone(!rush); await walk(steps); }
+      if (rush === LAST && !live && !skip && !goal) { let k = trail.length - 1; while (k > 0 && trail[k].on) k--; if (trail[k] && trail[k].s === n) goal = {...trail[k]}; } // that was only to find its last text
+      if (goal) { at = goal; n = at.s - 1; continue; }
       if (rush) land(); // the scene has become shorter since
-      if (!dead && !parked) R.onScene(n);
+      if (!dead && !parked) R.onScene(n); at = {s: -1};
     }
     if (!dead && !parked) finish();
   }
-  const finish = () => { R.onDone(); snd.hush(.6); gone(true); end("End of this section", R.title, false); };
+  const finish = () => { R.onDone(); snd.hush(.6); stage.dark(); gone(true); end("End of this section", R.title, false); };
   function end(h, p, bad) {
     shut(); const el = document.createElement("div"); el.className = "end";
     el.innerHTML = `<div class="panel"><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="acts">${!bad && R.next ? `<button type="button" class="btn go" data-r="next">Next: ${esc(R.next.title)}</button>` : ""}${bad ? '<button type="button" class="btn go" data-r="again">Try again</button>' : ""}<button type="button" class="btn" data-r="close">Back to the chapter</button></div></div>`;
@@ -418,22 +435,25 @@ function open(R) {
     if (before && before.isConnected) before.focus({preventScroll: true}); R.onClose();
   }
   /* skipping goes quiet at once and plays nothing of what it passes, like the game */
-  const stop = () => { skip = true; snd.hush(0); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
+  const stop = () => { skip = true; snd.hush(0); stage.dark(); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
+  const goBack = () => { const t = behind(); if (goal || panel || !t || $(".end")) return; goal = {...t}; stop(); };
+  const goOn = () => { if (inChoice || panel || rush || skip || !all.length || $(".end")) return; root.classList.remove("hideui"); live = true; rush = said + 1; steps1(); if (typing) typing(); if (wake) wake(); if (held) held(); };
   const skipScene = () => { if (all.length && !skip && !$(".end")) stop(); };
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {
     const b = e.target.closest("[data-r]"), k = b && b.dataset.r, sg = e.target.closest("[data-seg] button");
-    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : +sg.value); sync(); return; }
+    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : x === "fx" ? sg.value : +sg.value); stage.refresh(); sync(); return; }
     if (!b) { if (e.target.closest(".log,.card,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
     if (k === "close") close();
     else if (k === "shut") { if (panel.dataset.prose) close(); else shut(); }
     else if (k === "auto") { auto = !auto; b.setAttribute("aria-pressed", auto); if (auto && wake && !typing) wake(); }
     else if (k === "sound") mute();
+    else if (k === "prev") goBack(); else if (k === "ahead") goOn();
     else if (k === "hide") root.classList.add("hideui");
     else if (k === "log") backlog();
     else if (k === "set") { if (panel && panel.classList.contains("side")) shut(); else settings(); }
-    else if (k === "full") full(); else if (k === "wide") theater();
-    else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); sync(); }
+    else if (k === "full") full(); else if (k === "wide") theater(); else if (k === "fx") swap();
+    else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); stage.refresh(); sync(); }
     else if (k === "text") { if (all.length) prose(); }
     else if (k === "skip") skipScene();
     else if (k === "done") { R.onDone(true); shut(); end("End of this section", R.title, false); }
@@ -448,10 +468,12 @@ function open(R) {
     if (e.key === "Escape") { e.preventDefault(); if (panel && !panel.dataset.prose) shut(); else close(); return; }
     if ((e.target.matches && e.target.matches("input")) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("#reader button,#reader a") && (e.key === "Enter" || e.key === " ")) return;
-    const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater();
+    const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater(); if (k === "e") return swap();
     if (panel) return; if (k === "l") return backlog();
     if (inChoice && /^arrow(up|down)$/.test(k)) { e.preventDefault(); const l = [...root.querySelectorAll(".pick button")], n = l.indexOf(document.activeElement); if (l.length) l[n < 0 ? 0 : (n + (k === "arrowup" ? l.length - 1 : 1)) % l.length].focus(); return; }
-    if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); step(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }
+    if (e.key === "ArrowRight") { e.preventDefault(); return goOn(); }
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); step(); }
   };
   root.onwheel = (e) => { if (e.deltaY < -20 && !panel && log.length && !$(".end")) backlog(); }; // scrolling up looks back
   addEventListener("keydown", key, true); start();

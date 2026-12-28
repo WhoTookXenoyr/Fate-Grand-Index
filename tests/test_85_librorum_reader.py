@@ -1,4 +1,4 @@
-import importlib.util, json, os
+import base64, importlib.util, json, os
 # Fate/Grand Librorum's story reader, on a small scene of our own instead of the game's.
 import sys
 from playwright.sync_api import sync_playwright
@@ -55,6 +55,7 @@ Then we go on.
 ＠Guide
 Nobody should hear this.
 [k]
+[sceneSet D 38300 1]
 [end]
 """
 TWO = """[charaSet A 1001000 1 Guide]
@@ -74,6 +75,73 @@ You said no.
 [label join]
 [end]
 """
+# effects and videos
+FX = """[enableFullScreen]
+[charaSet A 1001000 1 Guide]
+[charaSet Q 98115000 1 "Effect 1"]
+[charaSet R 98115000 1 "Effect 2"]
+[scene 10000]
+[fadein black 0.1]
+[charaPut R 2000,2000]
+[charaEffect R bit_talk_noise_gr]
+[subCameraOn #A]
+[charaLayer Q sub #A]
+[charaEffect Q bit_sepia01_depth_fs]
+[subRenderFadein #A 0 0,0]
+[effect bit_talk_nobody_knows_this_one]
+＠Guide
+One.
+[k]
+[subRenderFadeout #A 0]
+[charaEffectDestroy Q bit_sepia01_depth_fs]
+[fowardEffect bit_talk_noise_gr]
+＠Guide
+Two.
+[k]
+[fowardEffectStop bit_talk_noise_gr]
+[wt 0.3]
+[effect bit_talk_x_slash01 0,50]
+[wait effect]
+＠Guide
+Three.
+[k]
+[criMovie test_mov bgmPlay true]
+[criMovie lost_mov bgmPlay true]
+[effect bit_sepia01]
+[effect bit_talk_14]
+＠Guide
+Four.
+[k]
+[criMovie test_mov bgmPlay false]
+[wt 8]
+[end]
+"""
+# Enhanced: a snowy place, and an explosion in it
+MORE = """[enableFullScreen]
+[charaSet A 1001000 1 Guide]
+[scene 60601]
+[fadein black 0.1]
+[charaFadein A 0.1 1]
+＠Guide
+Snow.
+[k]
+[effect bit_talk_explosion]
+[wt 0.7]
+＠Guide
+Bang.
+[k]
+[scene 20900 0.1]
+＠Guide
+Indoors.
+[k]
+[wt 8]
+[end]
+"""
+# a short video of our own, made by the browser itself
+FILM = """() => new Promise((ok) => { const c = document.createElement("canvas"); c.width = 134; c.height = 58; const g = c.getContext("2d"), out = [], m = new MediaRecorder(c.captureStream(20), {mimeType: "video/webm"}); let n = 0; const t = setInterval(() => { g.fillStyle = n++ % 2 ? "#f40" : "#04f"; g.fillRect(0, 0, 134, 58); }, 50);
+  m.ondataavailable = (e) => out.push(e.data); m.onstop = () => { clearInterval(t); const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob(out)); }; m.start(); setTimeout(() => m.stop(), 700); })"""
+OPENFX = """(at) => { window.__done = 0; window.__spots = []; window.__h = FGL_READER.open({title: "Test", from: at, scripts: ["https://static.atlasacademy.io/NA/Script/00/0000300010.txt"], opts: {female: false, name: "Tester", speed: 0, sound: true, vol: 50, text: false}, lore: () => null, onOpt() {}, onSpot(s) { window.__spots.push(s); }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
+films, asked = {}, []
 INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
 OPEN = """(o) => { window.__opt = {}; window.__done = 0; window.__h = FGL_READER.open({title: "Test", scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
   opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false, ...o}, lore: () => null, onOpt(k, v) { window.__opt[k] = v; }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
@@ -82,13 +150,21 @@ FROM = """(at) => { window.__done = 0; window.__plays.length = 0; window.__spots
   opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false}, lore: () => null, onOpt() {}, onSpot(s) { window.__spots.push(s); }, onScene(n) { window.__ended.push(n); }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
 # a chapter of our own for the pages: its priorities are half filled in, and one section comes twice, like in the real data
 SC = "https://static.atlasacademy.io/NA/Script/00/%s.txt"
-def quest(i, name, pr, no, word, *parts): return {"id": i, "name": name, "type": "main", "priority": pr, "chapterSubId": no, "chapterSubStr": word, "phaseScripts": [{"phase": n + 1, "scripts": [{"script": SC % s} for s in p]} for n, p in enumerate(parts)]}
-WAR = {"spots": [{"quests": [quest(2, "A small walk", 900, 1, "", ["0000100010"], ["0000200010"]), quest(3, "A small walk", 899, 1, "", ["0000100010"], ["0000200010"]), quest(1, "Before it all", -1, 0, "Prologue", ["0000200010"])]}]}
+def quest(i, name, pr, no, word, *parts, flags=()): return {"id": i, "flags": list(flags), "name": name, "type": "main", "priority": pr, "chapterSubId": no, "chapterSubStr": word, "phaseScripts": [{"phase": n + 1, "scripts": [{"script": SC % s} for s in p]} for n, p in enumerate(parts)]}
+# two places on one map, one that's nowhere, and a second way a battle can end
+WAR = {"maps": [{"id": 7, "mapImage": "https://static.atlasacademy.io/NA/Terminal/map.png", "mapImageW": 1920, "mapImageH": 1240, "bgm": {"fileName": "BGM_MAP_1", "audioAsset": "x"}}],
+       "spots": [{"id": 72, "mapId": 7, "name": "The far shore", "x": 1500, "y": 900, "image": "https://static.atlasacademy.io/NA/Terminal/spot.png", "quests": [quest(4, "Across the water", -2, 2, "", ["0000400010"]), quest(5, "Across the water", -3, 98, "", ["0000300010"], flags=["branch"])]},
+                 {"id": 70, "mapId": 7, "x": 999999, "y": 999999, "name": "", "quests": [quest(6, "Fragment (I)", -4, 87, " ", ["0000300010"])]},
+                 {"id": 71, "mapId": 7, "name": "The gate", "x": 400, "y": 300, "image": "https://static.atlasacademy.io/NA/Terminal/spot.png", "quests": [quest(2, "A small walk", 900, 1, "", ["0000100010"], ["0000200010"]), quest(3, "A small walk", 899, 1, "", ["0000100010"], ["0000200010"]), quest(1, "Before it all", -1, 0, "Prologue", ["0000200010"])]}]}
 def route(r):
     u = r.request.url
     if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
-    elif u.endswith("0000200010.txt"): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif "/Movie/" in u:
+        asked.append(u.split("/")[-1]); r.fulfill(body=films["test"], content_type="video/webm") if u.endswith("test_mov.mp4") else r.fulfill(status=404, body="")
     elif "static.atlasacademy.io" in u and u.endswith(".png"): r.fulfill(path=f"{sp}/ph_art.png", content_type="image/png", headers={"access-control-allow-origin": "*"})
     else: r.fulfill(body="[]", content_type="application/json", headers={"access-control-allow-origin": "*"})
 with sync_playwright() as p:
@@ -131,10 +207,45 @@ with sync_playwright() as p:
     check(f"and that spot is the same line and picture again ({said()})", see() == a and pg.evaluate("window.__spots") == [spot]); heard = pg.evaluate("window.__plays"); check(f"with the music that was on, and none of the sounds on the way ({heard})", heard == ["BGM_TEST_1.mp3"])
     pg.click('[data-r="skip"]'); ok = line("You said"); check(f"a scene that ends says so, and the title follows ({pg.locator('.rbar b').inner_text()})", ok and pg.evaluate("window.__ended") == [0] and pg.locator(".rbar b").inner_text() == "Part 2")
     pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, {"s": 1, "n": 0, "c": []}); check("the second part opens by itself", line("You said") and pg.evaluate("window.__spots[0].s") == 1)
+    # one text back and forward: Prev goes back over answers and into the scene before, Next never answers for you
+    at = lambda: pg.evaluate("(() => { const s = window.__spots.at(-1); return [s.s, s.n]; })()"); still = lambda t: until("window.__h.look().waiting && !window.__h.look().typing && document.querySelector('.tx .ink').textContent.includes(%s)" % json.dumps(t))
+    pg.keyboard.press("ArrowLeft"); still("Nobody should"); a = at(); pg.click('[data-r="prev"]'); still("Then we go on."); b1 = at(); pg.click('[data-r="prev"]'); still("again?"); c = at(); check(f"Prev goes back a text at a time, into the scene before too ({a}, {b1}, {c})", a[0] == b1[0] == c[0] == 0 and a[1] == b1[1] + 1 == c[1] + 2)
+    n = pg.evaluate("performance.now()"); pg.keyboard.press("ArrowRight"); pg.wait_for_selector(".pick"); off = pg.locator('[data-r="ahead"]').is_disabled(); pg.wait_for_timeout(500); check("Next stops at a choice", off and at() == c); pg.click('[data-r="prev"]'); still("again?"); check("and Prev leaves it unanswered", at() == c and pg.locator(".pick").count() == 0)
+    pg.click('[data-r="ahead"]'); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.click(".pick button >> nth=1"); still("Then we go on."); n = pg.evaluate("performance.now()"); pg.keyboard.press("ArrowRight"); still("Nobody should"); t = pg.evaluate("performance.now()") - n
+    pg.click('[data-r="log"]'); old = pg.locator(".back dd").count(); pg.keyboard.press("Escape"); check(f"Next doesn't wait out what happens in between, and the log has every line once ({t:.0f} ms, {old})", t < 3500 and old == 7)
+    # effects: each where the script wants it, for as long as it says, and nothing for a name we don't know
+    films["test"] = base64.b64decode(pg.evaluate(FILM)); pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX, None); to = lambda t: pg.wait_for_function("(t) => window.__h.look().waiting && document.querySelector('.tx').textContent.trim() === t", arg=t, timeout=20000) is not None; fx = lambda: sorted((x["name"], x["in"]) for x in look()["fx"])
+    ok = to("One."); check(f"a tint stays inside its panel, and an effect parked outside doesn't show ({fx()})", ok and fx() == [("bit_sepia01_depth_fs", "sub")])
+    pg.keyboard.press("Space"); ok = to("Two."); shot = "(() => { const c = document.querySelector('.fx.static:not([style*=hidden]) canvas'); return c && c.getContext('2d').getImageData(0, 0, c.width, 4).data.join(); })()"; a = pg.evaluate(shot); pg.wait_for_timeout(200); check(f"static covers the stage and keeps moving ({fx()})", ok and fx() == [("bit_talk_noise_gr", "top")] and a and a != pg.evaluate(shot))
+    pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().fx.some((x) => x.name === 'bit_talk_x_slash01')"); n = pg.evaluate("performance.now()"); ink = pg.evaluate("new Promise((r) => setTimeout(() => { const c = document.querySelector('[data-fx=bit_talk_x_slash01] canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) k++; r(k); }, 300))")
+    ok = to("Three."); t = pg.evaluate("performance.now()") - n; pg.wait_for_function("!window.__h.look().fx.length", timeout=1000); check(f"a slash is drawn, and the script waits for it ({ink} px, {t:.0f} ms)", ok and ink > 1500 and 400 < t < 4000 and fx() == [])
+    # videos: the story waits when the script says so, and goes on when one doesn't come
+    pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().film === 'test_mov.mp4' && !document.querySelector('.reel').hidden"); box = pg.evaluate("(() => { const a = document.querySelector('.reel video').getBoundingClientRect(), b = document.querySelector('.stage').getBoundingClientRect(); return a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom; })()"); loud = pg.evaluate("document.querySelector('.reel video').volume")
+    ok = to("Four."); check(f"a video fills the stage with its sound at the reader's volume, and a missing one is passed over ({box}, {loud:.2f}, {asked})", ok and box and 0 < loud < 1 and asked[:2] == ["test_mov.mp4", "lost_mov.mp4"] and look()["film"] == "")
+    spot = pg.evaluate("window.__spots.at(-1)"); pg.evaluate("window.__h.close(true)"); asked.clear(); pg.evaluate(OPENFX, spot); pg.wait_for_function("window.__h.look().waiting"); check(f"coming back to that line brings the tint back, but no old hits and no videos ({fx()}, {asked})", said() == "Four." and [x[0] for x in fx()] == ["bit_sepia01"] and asked == [])
+    pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().film"); pg.click('[data-r="skip"]'); until("window.__done"); check("skipping stops the video", look()["film"] == "" and pg.locator(".reel video").count() == 0)
+    # Enhanced is on from the start: there's weather, and a blow leaves its mark. One click (or E) gives the game's own look and back; without shaking it's gone too
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000900010").replace("onOpt() {}", "onOpt(k, v) { (window.__opt = window.__opt || {})[k] = v; }"), None); to("Snow."); plus = lambda: pg.evaluate("window.__h.look().more"); extra = lambda: pg.locator("[class^=e-]").count(); snows = lambda: pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); snows(); btn = lambda: (pg.locator('[data-r="fx"]').get_attribute("aria-pressed"), pg.locator(".said").inner_text(), window_fx()); window_fx = lambda: pg.evaluate("(window.__opt || {}).fx")
+    pg.click('[data-r="fx"]'); off = (plus(), extra(), btn()); pg.keyboard.press("e"); on = btn(); check(f"one click gives effects like FGO, and E brings Enhanced back ({off}, {on})", off == (None, 0, ("false", "Effects like FGO", "game")) and on == ("true", "Enhanced effects", "more") and said() == "Snow.")
+    pg.click('[data-r="set"]'); pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); pg.wait_for_timeout(500); snow = pg.evaluate("[...document.querySelectorAll('.e-air')].map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 60).length)"); kept = pg.locator('[data-seg="fx"] [aria-pressed="true"]').get_attribute("value")
+    check(f"the settings agree, and it snows where it's snowy, behind and in front ({kept}, {snow} px)", kept == "more" and min(snow) > 60)
+    pg.wait_for_function("document.querySelectorAll('.fig.chara .e-lit').length === 2", timeout=5000); check("somebody in that place stands in its light, with one shade and one bright edge", True)
+    pg.click('[data-r="shut"]'); pg.evaluate("(() => { window.__most = 0; window.__kick = 0; const f = () => { const m = window.__h.look().more; if (m) window.__most = Math.max(window.__most, m.bits); window.__kick = Math.max(window.__kick, document.querySelector('.cam').getAnimations().length); if (window.__most < 1e4) requestAnimationFrame(f); }; f(); })()"); pg.keyboard.press("Space"); to("Bang."); m = plus(); bang = pg.evaluate("[window.__most, window.__kick]"); pg.evaluate("window.__most = 1e5")
+    check(f"an explosion knocks the camera, lights the place up and leaves embers behind ({bang}, {m})", bang[0] > 40 and bang[1] == 1 and m["bits"] > 10)
+    pg.keyboard.press("Space"); to("Indoors."); pg.wait_for_function("!window.__h.look().more.air", timeout=5000); check("indoors it doesn't snow", True)
+    pg.click('[data-r="set"]'); pg.click('[data-seg="calm"] [value="true"]'); quiet = extra() + (not pg.locator('[data-r="fx"]').is_disabled()); pg.click('[data-seg="calm"] [value="false"]'); again = extra(); pg.click('[data-seg="fx"] [value="game"]'); check(f"without shaking there's nothing of it, and Like FGO takes it away ({quiet}, {again}, {extra()})", quiet == 0 and again > 0 and extra() == 0)
+    pg.evaluate("window.__h.close(true)"); pg.emulate_media(reduced_motion="reduce"); pg.evaluate(OPENFX, None); to("One."); pg.keyboard.press("Space"); to("Two."); a = pg.evaluate(shot); pg.wait_for_timeout(200); check("with less motion the static stands still", a and a == pg.evaluate(shot)); pg.emulate_media(reduced_motion="no-preference")
     # the pages: every chapter has its bar, sections come in the game's order with their parts, and a part opens by itself
     pg.evaluate("window.__h.close(true)"); pg.evaluate("location.hash = '#/story'"); pg.wait_for_selector(".chs"); n = pg.evaluate("[document.querySelectorAll('.chs li').length, document.querySelectorAll('.chs [data-bar]').length]"); check(f"every chapter on the story page has its bar ({n})", n[0] > 30 and n[0] == n[1])
-    pg.evaluate("location.hash = '#/story/fuyuki'"); pg.wait_for_selector(".secs"); rows = pg.evaluate("[...document.querySelectorAll('.secs li')].map((l) => [l.querySelector('.sec').innerText.replace(/\\s+/g, ' '), [...l.querySelectorAll('.pts button')].map((b) => b.textContent)])")
-    check(f"sections are in the game's order, once each, with their parts ({rows})", len(rows) == 2 and rows[0][0].endswith("Prologue: Before it all") and rows[0][1] == [] and rows[1][1] == ["1-1", "1-2"])
+    pg.evaluate("location.hash = '#/story/fuyuki'"); pg.wait_for_selector(".secs"); rows = pg.evaluate("[...document.querySelectorAll('.secs li')].map((l) => [l.querySelector('.sec').innerText.replace(/\\s+/g, ' '), [...l.querySelectorAll('.pts button')].map((b) => b.dataset.tip)])")
+    check(f"sections are in the game's order, once each, with their parts ({rows})", len(rows) == 4 and rows[0][0].endswith("Prologue: Before it all") and rows[0][1] == [] and rows[1][1] == ["1-1", "1-2"])
+    head = pg.locator(".hd.two h2").inner_text(); check(f"fragments and other endings don't count as sections ({head})", head in ("2 sections, a prologue and a fragment", "2 sections, a fragment and a prologue"))
+    # the map: only where you've been, what's nowhere is listed under it, and a pin leads to its sections
+    PINS = "[...document.querySelectorAll('.pin')].map((x) => [x.textContent, x.matches('.here')])"
+    pg.click('[data-view="map"]'); pg.wait_for_selector(".pin span"); pins = pg.evaluate(PINS); mist = pg.locator(".fog").count(); inner = pg.locator(".mp").inner_text(); check(f"the map shows the places you've been to and nothing of what's ahead ({pins})", pins == [["\u2022", True]] and mist == 1 and "far shore" not in inner and "The gate" in inner)
+    a = pg.evaluate("document.querySelector('.mw').style.transform"); pg.click('[data-m="in"]'); box = pg.locator(".mv").bounding_box(); pg.mouse.move(box["x"] + 200, box["y"] + 200); pg.mouse.down(); pg.mouse.move(box["x"] + 120, box["y"] + 150, steps=4); pg.mouse.up(); z = pg.evaluate("document.querySelector('.mw').style.transform"); check(f"it zooms and moves ({a}, {z})", a != z and z.split("scale")[0] != a.split("scale")[0])
+    pg.evaluate("(() => { const S = JSON.parse(localStorage.getItem('fgl:v1')); S.all = true; localStorage.setItem('fgl:v1', JSON.stringify(S)); })()"); pg.reload(); pg.wait_for_selector(".pin span >> nth=1"); pins = pg.evaluate(PINS); pg.click('.mh [aria-label="Next place"]'); inner = pg.locator(".mp").inner_text(); check(f"with nothing hidden every place is there ({pins})", [x[0] for x in pins] == ["1", "2"] and pg.locator(".fog").count() == 0 and "The far shore" in inner and "Fragment (I)" in inner)
+    pg.evaluate("(() => { const S = JSON.parse(localStorage.getItem('fgl:v1')); S.all = false; localStorage.setItem('fgl:v1', JSON.stringify(S)); })()"); pg.reload(); pg.wait_for_selector(".pin span"); pg.click('[data-view="list"]')
     sub = pg.evaluate("(() => { const a = document.querySelector('.top-c h1').getBoundingClientRect(), b = document.querySelector('.top-c .sub').getBoundingClientRect(); return b.top - a.bottom; })()"); check(f"the line under a chapter's name is under it ({sub:.0f}px)", 0 <= sub < 30)
     pg.click(".pts button >> nth=1"); until("document.querySelector('#reader .tx.done')"); ok = "You said" in said(); check(f"a part opens by itself ({pg.locator('.rbar b').inner_text()})", ok and "1-2: A small walk" in pg.locator(".rbar b").inner_text()); pg.click('[data-r="close"]')
     act = pg.locator("#secs .acts").inner_text(); pg.evaluate("location.hash = '#/story'"); pg.wait_for_selector(".left"); left = pg.locator(".left [data-last]").inner_text(); check(f"and the pages know where you were ({act!r}, {left!r})", "Continue with 1-2" in act and left == "1-2: A small walk")
@@ -155,6 +266,17 @@ with sync_playwright() as p:
     pg.evaluate("location.hash = '#/servants'"); pg.wait_for_selector(".book")
     pg.click("#opt-btn"); pg.select_option("#o-l", "paper"); pg.click("#opts .go"); pg.wait_for_selector(".spine"); lk = lambda: pg.evaluate("[document.documentElement.dataset.look || '', document.querySelectorAll('.spine').length, document.querySelectorAll('.book').length, getComputedStyle(document.querySelector('.lead h1')).fontFamily.split(',')[0], getComputedStyle(document.querySelector('#reader')).fontFamily.split(',')[0]]"); on = lk()
     pg.reload(); pg.wait_for_selector(".spine"); pg.click("#opt-btn"); pg.select_option("#o-l", "gold"); pg.click("#opts .go"); pg.wait_for_selector(".book"); off = lk(); check(f"Settings switches to the paper look and back ({on}, {off})", on[0] == "paper" and on[1] > 0 and on[2] == 0 and on[3] == "Grenze" and on[4] == "Outfit" and off[0] == "" and off[1] == 0 and off[3] == "Outfit")
+    # the collection: what's in the scenes you finished and nothing else, black isn't a picture, and a song plays on while you look around
+    COL = "[[...document.querySelectorAll('#ctabs small')].map((x) => +x.textContent), document.querySelector('#walk').textContent, Object.keys(JSON.parse(localStorage.getItem('fgl:kept') || '{}'))]"
+    def coll(state):
+        pg.evaluate("(s) => { const S = Object.assign(JSON.parse(localStorage.getItem('fgl:v1')), {read: {}, done: {}, parts: {}, spot: {}}, s); localStorage.setItem('fgl:v1', JSON.stringify(S)); localStorage.removeItem('fgl:kept'); location.hash = '#/collection'; }", state)
+        pg.reload(); pg.wait_for_selector("#coll > *"); pg.wait_for_timeout(600); return pg.evaluate(COL)
+    none = coll({}); two = coll({"read": {"100": [1]}}); one = coll({"parts": {"2": [1]}})
+    check(f"the collection has the scenes you finished ({none}, {two}, {one})", none == [[0, 0], "", []] and two == [[0, 0], "", ["0000200010"]] and one[0] == [1, 1] and one[2] == ["0000100010"])
+    pg.evaluate("window.__plays.length = 0"); pg.click("[data-song]"); pg.evaluate("location.hash = '#/skills'"); pg.wait_for_selector(".gl"); on = pg.evaluate("[window.__plays, document.getElementById('tune').hidden]")
+    pg.click('#tune [data-t="stop"]'); check(f"a song plays on while you look around, until you close it ({on})", len(on[0]) == 1 and on[0][0].endswith(".mp3") and not on[1] and pg.evaluate("document.getElementById('tune').hidden"))
+    pg.evaluate("location.hash = '#/collection'"); pg.wait_for_selector("[data-ctab=pictures]"); pg.wait_for_timeout(300); pg.click("[data-ctab=pictures]"); pg.click("[data-shot]"); big = pg.locator("#look img").get_attribute("src"); pg.keyboard.press("Escape")
+    check(f"a picture opens large and closes again ({big})", "/NA/Back/back" in big and not pg.evaluate("document.getElementById('look').open"))
     b.close()
 check(f"no errors on the page ({errs[:3]})", not errs)
 sys.exit(1 if fails else 0)

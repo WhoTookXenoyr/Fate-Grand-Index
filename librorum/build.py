@@ -77,7 +77,7 @@ def data_js(): return "window.FGL_DATA=" + json.dumps(data(), ensure_ascii=False
 
 def files():
     """{relative path: bytes}: the site as separate files, so its Content-Security-Policy can refuse inline scripts"""
-    out = {"index.html": text("src", "index.html").encode(), "app.css": text("src", "app.css").encode(), "data.js": data_js().encode()}
+    out = {"index.html": text("src", "index.html").encode(), "app.css": (text("src", "app.css") + text("src", "paper.css")).encode(), "data.js": data_js().encode()}
     for n in ("app.js", "reader.js", "stage.js"): out[n] = text("src", n).encode()
     for n in ("logo.webp", "logo-dark.webp"):
         with open(os.path.join(HERE, "src", n), "rb") as f: out[n] = f.read()

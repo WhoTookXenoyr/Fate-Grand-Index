@@ -134,10 +134,12 @@ renderDossier = function (force) {
       });
     }
   }
-  showYourLevels(d);
+  if (!lvRaf) lvRaf = requestAnimationFrame(() => { lvRaf = 0; showYourLevels(document.getElementById("dossier")); });
   return r;
 };
-// (0.85.0) where a skill table is wider than its column, it opens at your level
+// (0.85.0) where a skill table is wider than its column, it opens at your level. (0.87.5) Measured once, right before the page is
+// painted: asked for in the middle of a redraw, it made the browser lay the whole page out an extra time per press
+let lvRaf = 0;
 function showYourLevels(d) {
   if (!d) return;
   d.querySelectorAll(".sk-tbl .lv-scroll").forEach((b) => {

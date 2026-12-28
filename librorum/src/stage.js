@@ -212,7 +212,7 @@ function make(box, O) {
   function fxTick(now) {
     fxRaf = 0; const P = more(); let hold = 0, before = 0, glow = null;
     for (const x of [...fx]) {
-      const t = Math.max(x.seen, (now - x.t0) / 1000), l = x.look; if (P && !x.off && !x.end) { for (const h of l.hits) if (h.t > x.seen && h.t <= t) hold = Math.max(hold, P.hit(h, ...spotOf(x), l.c, x.f || !l.full ? .75 : 1)); else if (h.t > t && h.p >= .4 && h.t - t < .16) before = Math.max(before, h.p * .55 * (1 - (h.t - t) / .16)); if (l.glow) { const v = l.glow[0] * (1 - l.glow[1] * (.5 + .5 * Math.sin(t * 11 + x.px) * Math.sin(t * 4.7))) * Math.min(1, t * 3); if (!glow || v > glow[0]) glow = [v, l.c, ...spotOf(x)]; } } x.seen = t; if (l.once && t >= l.sec) { gone(x); continue; }
+      const t = Math.max(x.seen, (now - x.t0) / 1000), l = x.look; if (P && !x.off && !x.end) { for (const h of l.hits) if (h.t > x.seen && h.t <= t) hold = Math.max(hold, P.hit(h, ...spotOf(x), l.c, x.f || !l.full ? .75 : 1)); else if (h.t > t && h.p >= .4 && h.t - t < .16) before = Math.max(before, h.p * .46 * (1 - (h.t - t) / .16)); if (l.glow) { const v = l.glow[0] * (1 - l.glow[1] * (.5 + .5 * Math.sin(t * 11 + x.px) * Math.sin(t * 4.7))) * Math.min(1, t * 3); if (!glow || v > glow[0]) glow = [v, l.c, ...spotOf(x)]; } } x.seen = t; if (l.once && t >= l.sec) { gone(x); continue; }
       let a = x.fade ? Math.min(1, t / x.fade) : 1;
       // the game takes static away at once, a tenth of a second after it is told to; everything else thins out
       if (x.end) { const e = (now - x.end) / 1000; if (l.draw === "static" ? e >= .1 : e >= .3) { gone(x); continue; } if (l.draw !== "static") a *= 1 - e / .3; }

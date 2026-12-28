@@ -44,7 +44,7 @@ const SKY = {
 };
 const FIRE = {ember: .4, camp: .2}; // places where a fire lights everybody, and how much
 // and the color the air has there, so that the figures stand in the place instead of in front of it
-const TONE = {ember: [255, 196, 160], camp: [255, 208, 170], firefly: [150, 170, 220], snow: [226, 237, 255], blizzard: [208, 218, 236], glitter: [208, 236, 255], ash: [240, 226, 216], wisp: [204, 180, 255], rain: [166, 182, 210], leaf: [255, 230, 200], sand: [255, 220, 172], dust: [255, 242, 222], mote: [230, 252, 222], fog: [212, 217, 226], haze: [238, 246, 252]};
+const TONE = {ember: [255, 206, 172], camp: [255, 208, 170], firefly: [150, 170, 220], snow: [226, 237, 255], blizzard: [208, 218, 236], glitter: [208, 236, 255], ash: [240, 226, 216], wisp: [204, 180, 255], rain: [166, 182, 210], leaf: [255, 230, 200], sand: [255, 220, 172], dust: [255, 242, 222], mote: [230, 252, 222], fog: [212, 217, 226], haze: [238, 246, 252]};
 
 /* S: {cam, world, moved: what a knock moves, before: the layer our leftovers go in front of, place(): the background we're looking at} */
 function make(S) {
@@ -108,7 +108,7 @@ function make(S) {
   function light(t) {
     let v = 0, c = WHITE, x = 0, y = 0; if (lamp) { v = lamp.v * Math.exp(-lamp.t / lamp.d) * (lamp.fire ? .86 + .14 * Math.sin(t * 31) * Math.sin(t * 17) : 1); c = lamp.c; x = lamp.x; y = lamp.y; if (v < .015) { lamp = null; v = 0; } }
     if (glow[0] > v) [v, c, x, y] = glow; const f = FIRE[air] ? FIRE[air] * amount * (.78 + .16 * Math.sin(t * 7.3) + .1 * Math.sin(t * 19.1)) : 0; if (f > v) { v = f; c = HOT; x = 0; y = 330; }
-    const want = Math.max(dark || 0, lamp ? Math.min(.5, v * .6) : 0, glow[0] * .45); duskNow += (want - duskNow) * .34; if (duskNow < .004) duskNow = 0; dusk.hidden = !duskNow; dusk.style.opacity = duskNow.toFixed(3);
+    const want = Math.max(dark || 0, lamp ? Math.min(.32, v * .4) : 0, glow[0] * .35); duskNow += (want - duskNow) * .34; if (duskNow < .004) duskNow = 0; dusk.hidden = !duskNow; dusk.style.opacity = duskNow.toFixed(3);
     const key = c.join(); if (v && key !== shown) { shown = key; const s = c.map((q1) => Math.round(q1 + (255 - q1) * .22)); shine.style.background = `radial-gradient(closest-side,rgb(${s}),rgba(${c},.62) 28%,rgba(${c},.2) 62%,rgba(${c},0))`; }
     shine.hidden = !v; shine.style.opacity = Math.min(1, v * 1.15).toFixed(3); if (v) shine.style.transform = `translate(${x}px,${y}px) scale(${.75 + v * .6})`; return v > 0 || duskNow > 0;
   }

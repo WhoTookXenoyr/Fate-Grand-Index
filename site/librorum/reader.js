@@ -1,13 +1,14 @@
 /* Fate/Grand Librorum: the story reader.
-   Plays a scene script from Atlas Academy the way the game does: backgrounds, figures with their faces, names, typed
-   text, choices, music and sounds. parse() turns the script into a list of steps, and the player walks through it.
-   The same steps make the plain-text view and the log. Tags we don't know are skipped, so an unknown effect never
-   stops a scene. */
+   Plays a scene script from Atlas Academy the way the game does. parse() turns the script into a list of steps, and the
+   player walks through it: stage.js draws the pictures, and this file does the names, typed text, choices, music and
+   sounds. The same steps make the plain-text view and the log. Tags we don't know are skipped, so an unknown effect
+   never stops a scene. */
 (() => {
 "use strict";
-const ST = "https://static.atlasacademy.io/NA/", API = "https://api.atlasacademy.io/raw/NA/svtScript";
+const G = window.FGL_STAGE, ST = G.ST, num = G.num, API = "https://api.atlasacademy.io";
+// what the reader can change while reading, and what it starts with
+const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, ways: {}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const num = (s, d) => { const n = parseFloat(s); return Number.isFinite(n) ? n : d; };
 // [a b "c d"] into words
 const words = (s) => (s.match(/"[^"]*"|\S+/g) || []).map((w) => w.replace(/^"|"$/g, ""));
 
@@ -49,20 +50,23 @@ function parse(src, o) {
       if (stop && stop(l)) return out;
       if (!l || l.startsWith("//")) { i++; continue; }
       let m;
-      if ((m = /^？(\d+)(?:，([^：]*))?：(.*)$/.exec(l))) {
+      if ((m = /^？(\d+)(?:[,，]([^：]*))?：(.*)$/.exec(l))) {
         const picks = [];
-        while ((m = /^？(\d+)(?:，([^：]*))?：(.*)$/.exec((lines[i] || "").trim()))) {
+        while ((m = /^？(\d+)(?:[,，]([^：]*))?：(.*)$/.exec((lines[i] || "").trim()))) {
           i++;
-          picks.push({t: pieces(m[3], o), go: (m[2] || "").trim().split(/\s+/).filter(Boolean)[0] || "", then: block((x) => /^？(\d+|！)/.test(x))});
+          // after the number: where to go on, or, when that's a number too, the name later scenes know this answer by
+          const mark = (m[2] || "").trim().split(/[\s,，]+/)[0] || "", way = /^\d+$/.test(mark);
+          picks.push({t: pieces(m[3], o), go: way ? "" : mark, way: way ? +mark : 0, then: block((x) => /^？(\d+|！)/.test(x))});
         }
         if (/^？！/.test((lines[i] || "").trim())) i++;
         if (!only || (only === "masterFemale") === !!o.female) out.push({k: "pick", picks: picks});
         only = ""; continue;
       }
-      if (/^？！/.test(l)) { i++; continue; }
+      if (l[0] === "？") { i++; continue; } // the end of a choice, or a choice in a form we don't know
       if ((m = /^\[selectionUse\s+(master(?:Fem|M)ale)/.exec(l))) { only = m[1]; i++; continue; } // the next choice is for one Master only
       if (l[0] === "＠") {
         let who = l.slice(1).trim(), slot = "";
+        if ((m = /=spot\[([^\]]*)\]/.exec(who))) { who = who.replace(m[0], ""); out.push({k: "cmd", a: ["charaTalk", m[1]]}); } // who stands in the light while this is said
         if ((m = /^([A-Z0-9]{1,2})：(.*)$/.exec(who))) { slot = m[1]; who = m[2]; }
         i++; out.push(...talk(plain(pieces(who, o)), slot)); continue;
       }
@@ -86,8 +90,8 @@ function parse(src, o) {
       if (/^\s*(＠|？)/.test(l)) break;
       i++; buf += (buf && !/\[(r|sr|csr|lr|k|page)\]\s*$/.test(buf) && l.trim() && !/^\s*\[k\]/.test(l) ? "\n" : "") + l.trim();
       if (/\[(k|page|q)\]/.test(l)) {
-        const parts = buf.split(/\[(?:k|page|q)\]/), rest = parts.pop();
-        parts.forEach((p) => { const ps = pieces(p.replace(/\n/g, "[r]"), o); if (ps.some((x) => (x.t && x.t.trim()) || x.dash || x.pic)) out.push({k: "say", who: who, slot: slot, ps: ps}); else ps.forEach((x) => x.cmd && out.push({k: "cmd", a: x.cmd})); });
+        const ends = buf.match(/\[(?:k|page|q)\]/g), parts = buf.split(/\[(?:k|page|q)\]/), rest = parts.pop();
+        parts.forEach((p, n) => { const ps = pieces(p.replace(/\n/g, "[r]"), o); if (ps.some((x) => (x.t && x.t.trim()) || x.dash || x.pic)) out.push({k: "say", who: who, slot: slot, ps: ps, on: ends[n] === "[q]"}); else ps.forEach((x) => x.cmd && out.push({k: "cmd", a: x.cmd})); });
         buf = rest.trim(); if (!buf) break;
       }
     }
@@ -99,248 +103,335 @@ function parse(src, o) {
 }
 
 const SIZES = {"x-small": ".7em", small: ".84em", medium: "1em", large: "1.3em", "x-large": "1.6em"};
-function html(ps) {
-  return ps.filter((p) => !p.cmd).map((p) => {
+// with marks, every command inside the text leaves a spot, so the player runs it when the typing gets there
+function html(ps, marks) {
+  return ps.map((p, n) => {
+    if (p.cmd) return marks ? `<i data-c="${n}"></i>` : "";
     if (p.br) return "<br>";
     const st = (p.c ? "color:" + p.c + ";" : "") + (SIZES[p.s] ? "font-size:" + SIZES[p.s] : "");
     if (p.pic) return `<img class="word" src="${ST}Marks/${esc(p.pic)}.png" alt="(words nobody can read)">`;
-    if (p.dash) return `<span class="line" style="width:${Math.min(16, p.dash * 1.1)}em;${st}"></span>`;
+    if (p.dash) return `<span class="line" data-n="${p.dash}" style="width:${Math.min(16, p.dash * 1.1)}em;${st}"></span>`;
     const t = p.ruby ? `<ruby>${esc(p.t)}<rt>${esc(p.ruby)}</rt></ruby>` : esc(p.t);
     return st ? `<span style="${st}">${t}</span>` : t;
   }).join("");
 }
 
-const POS = [[-256, 0], [0, 0], [256, 0], [-438, 0], [438, 0], [-512, 0], [512, 0]];
-const at = (s) => { if (s == null) return null; if (/,/.test(s)) { const [x, y] = s.split(","); return [num(x, 0), num(y, 0)]; } return POS[+s] || [0, 0]; };
+/* ---------- sound: a master volume with music and effects under it, and silence that is really silent ---------- */
+function mixer(O, tune) {
+  const curve = (v) => Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.6), on = new Set(), level = () => O.sound ? curve(O.vol) : 0;
+  let music = null, timer = 0, ac = null;
+  const song = (s) => { music = s; tune(s ? s.id : ""); };
+  const turn = (s) => { const v = level() * curve(s.bgm ? O.bgm : O.se) * s.base * s.v; s.a.volume = Math.max(0, Math.min(1, v)); s.a.muted = v <= 0; };
+  // fades run on their own clock, so they also finish in a tab that isn't in front
+  const step = () => { const now = performance.now(); let more = false; for (const s of on) if (s.ramp) { const r = s.ramp, k = Math.min(1, (now - r.t0) / r.ms); s.v = r.from + (r.to - r.from) * k; turn(s); if (k === 1) { s.ramp = null; if (r.stop) kill(s); } else more = true; } if (!more) { clearInterval(timer); timer = 0; } };
+  const kill = (s) => { on.delete(s); s.a.pause(); s.a.removeAttribute("src"); s.a.load(); if (music === s) song(null); };
+  const ramp = (s, to, sec, stop) => { if (!(sec > 0)) { s.ramp = null; s.v = to; if (stop) kill(s); else turn(s); return; } s.ramp = {t0: performance.now(), ms: sec * 1000, from: s.v, to: to, stop: stop}; if (!timer) timer = setInterval(step, 40); };
+  function play(id, url, base, loop, v, sec, bgm) {
+    const s = {id: id, bgm: !!bgm, a: new Audio(), base: base, v: sec > 0 ? 0 : v, ramp: null}; on.add(s); s.a.loop = loop; s.a.preload = "auto"; turn(s);
+    s.end = new Promise((r) => { s.a.onended = s.a.onerror = () => { on.delete(s); r(); }; s.a.onpause = () => r(); }); s.a.src = url; s.a.play().catch(() => {}); if (sec > 0) ramp(s, v, sec); return s;
+  }
+  const byId = (id) => [...on].filter((s) => s !== music && s.id === id);
+  const folder = (id) => /^\d\d_/.test(id) ? "SE_" + id.slice(0, 2) : /^ba/.test(id) ? "Battle" : /^(ar|co|su|wo)/.test(id) ? "ResidentSE" : "SE";
+  function effect(id, dir, loop, v, sec) {
+    if (!loop && !level()) return;
+    const now = performance.now(), one = [...on].filter((s) => s !== music && !s.a.loop);
+    if (byId(id).some((s) => loop || now - s.at < 90)) return; // the same sound twice at once is only louder
+    if (one.length > 7) ramp(one[0], 0, .15, true);
+    play(id, `${ST}Audio/${dir}/${id}.mp3`, .6, loop, v, sec).at = now;
+  }
+  const said = (id) => { const m = /^(\d+)_(\d+)_(\w+)$/.exec(id); return /^NP_/.test(id) ? `NoblePhantasm_${id.split("_")[1]}/${id}` : m ? `${/^B/.test(m[3]) ? "Servants" : "ChrVoice"}_${m[1]}/${m[2]}_${m[3]}` : ""; };
+  const speak = (path) => { [...on].filter((s) => s.id === "voice").forEach((s) => ramp(s, 0, .1, true)); if (path && level()) play("voice", `${ST}Audio/${path}.mp3`, .9, false, 1, 0); };
+  /* the script's sound commands. Says true when it was one. */
+  function run(a) {
+    switch (a[0]) {
+      case "bgm": case "jingle": if (!a[1]) return true; if (music && music.id === a[1]) { ramp(music, num(a[3], 1), num(a[2], 0)); return true; } { const m = music; if (m) { music = null; ramp(m, 0, .5, true); } } song(play(a[1], `${ST}Audio/Bgm/${a[1]}/${a[1]}.mp3`, .5, a[0] === "bgm", num(a[3], 1), Math.max(.15, num(a[2], 0)), true)); return true;
+      case "bgmStop": case "bgmStopEnd": if (music) { const m = music; song(null); ramp(m, 0, Math.max(.08, num(a[2], .3)), true); } return true;
+      case "se": case "seLoop": effect(a[1], folder(a[1] || ""), a[0] === "seLoop", num(a[3], 1), num(a[2], 0)); return true;
+      case "cueSe": if (a[2]) effect(a[2], a[1], false, num(a[4] != null ? a[4] : a[3], 1), a[4] != null ? num(a[3], 0) : 0); return true;
+      case "seStop": case "cueSeStop": { const id = byId(a[1]).length ? a[1] : a[2], t = id === a[1] ? a[2] : a[3]; byId(id).forEach((s) => ramp(s, 0, Math.max(.05, num(t, .1)), true)); return true; }
+      case "seVolume": case "cueSeVolume": byId(a[1]).forEach((s) => ramp(s, num(a[3], 1), num(a[2], 0))); return true;
+      case "voice": speak(said(a[1] || "")); return true;
+      case "tVoice": speak(`${a[1]}/${a[2]}`); return true;
+      case "voiceStop": speak(""); return true;
+      case "soundStopAll": case "soundStopAllEnd": hush(0); return true;
+      case "soundStopAllFade": hush(num(a[1], .5)); return true;
+    }
+    return false;
+  }
+  const hush = (sec) => { song(null); [...on].forEach((s) => ramp(s, 0, sec, true)); };
+  /* the bell when you pick an answer. The game's own (sy1) isn't on Atlas Academy, so this one is rebuilt from listening to
+     it: a glassy chord, each tone with its own loudness, start and fade, and a shimmer on top. */
+  const BELL = [[531, .38, .02, .18], [629, .42, .02, .2], [1069, .55, .05, .18], [1249, .74, .05, .26], [1404, .27, .03, .21], [1571, .25, .03, .3], [1686, .1, .03, .18], [1888, .15, .02, .13], [2125, .36, .015, .1], [2131, .06, .05, .4], [2529, .5, .01, .07], [2531, .13, .06, .5], [2789, .14, .006, .05], [3140, .12, .02, .16], [3232, .05, .05, .4], [4184, .14, .005, .05], [6245, .1, .07, .26], [6292, .12, .09, .22], [6342, .11, .11, .2], [12700, .05, .07, .12], [12860, .05, .06, .11]];
+  function bell(c, to, t, loud) {
+    const out = c.createGain(); out.gain.value = loud; out.connect(to);
+    BELL.forEach(([f, g, up, fade]) => { const o = c.createOscillator(), e = c.createGain(); o.frequency.value = f; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + up); e.gain.setTargetAtTime(0, t + up, fade); o.connect(e); e.connect(out); o.start(t); o.stop(t + up + fade * 7); });
+  }
+  function chime() {
+    const v = level() * curve(O.se); if (!v) return;
+    try { ac = ac || new AudioContext(); ac.resume(); bell(ac, ac.destination, ac.currentTime + .005, v * .036); } catch (e) { /* no sound here, no harm */ }
+  }
+  return {run: run, hush: hush, chime: chime,  turn: () => on.forEach(turn), ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted])};
+}
+
+let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
+const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_bgm.json").then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
 /* open({title, scripts: [url], opts, lore(name) -> html or "", onDone, next: {title, go} | null, onClose}) */
 function open(R) {
-  const root = document.getElementById("reader"), before = document.activeElement, O = R.opts;
-  root.innerHTML = `<div class="stage" aria-hidden="true"><div class="cam"><div class="bg" data-bg="0"></div><div class="bg" data-bg="1" style="opacity:0"></div><div class="figs"></div></div><div class="fr"></div><div class="veil"></div></div>
-    <div class="dlg gone"><button type="button" class="nm"></button><div class="tx" aria-live="polite"></div></div>
-    <div class="rbar"><b>${esc(R.title)}</b><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button><button type="button" data-r="sound" aria-pressed="${!!O.sound}">Sound</button><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div>`;
+  const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
+  root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
+    <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
+    <div class="rbar"><b>${esc(R.title)}</b><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
   root.hidden = false; root.className = ""; document.body.classList.add("reading"); root.tabIndex = -1; root.focus({preventScroll: true});
-  const $ = (s) => root.querySelector(s), stage = $(".stage"), cam = $(".cam"), figs = $(".figs"), veil = $(".veil"), fr = $(".fr"), dlg = $(".dlg"), nm = $(".nm"), tx = $(".tx");
-  let dead = false, wake = null, fast = false, auto = false, wide = 1, log = [], who = "", bgi = 0, typing = null, panel = null, inChoice = false;
-  const slots = {}, meta = {}, snd = {bgm: null, bgmName: "", se: {}}, runs = {id: 0};
-  const fit = () => {
-    const w = innerWidth, h = innerHeight, tall = w / h < 1.1;
-    // fill the window; on a tall phone, show the picture's middle above the text instead of cutting it to a strip
-    const s = tall ? Math.max(w / 760, h * .62 / 626) : Math.max(w / 1344, h / 626);
-    wide = s; stage.style.transform = `scale(${s}) translate(-50%,${tall ? "-68%" : "-50%"})`;
-  };
-  fit(); addEventListener("resize", fit);
-  const sleep = (ms) => fast || dead ? Promise.resolve() : new Promise((r) => { const t = setTimeout(done, ms); function done() { clearTimeout(t); if (wake === done) wake = null; r(); } wake = done; });
-  const click = () => new Promise((r) => { if (dead) return r(); let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; r(); }; wake = done; if (auto) t = setTimeout(done, 1100 + tx.textContent.length * 34); });
+  const $ = (s) => root.querySelector(s), box = $(".stage"), dlg = $(".dlg"), nm = $(".nm"), nmt = $(".nm span"), bx = $(".tx"), tx = $(".ink"), spk = $('[data-r="sound"]'), big = $('[data-r="full"]'), scr = $(".screen"), grip = $(".grip"), wide = $('[data-r="wide"]');
+  let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); });
+  let dead = false, wake = null, skip = false, auto = false, log = [], who = "", typing = null, panel = null, inChoice = false, drop = null, parked = false;
+  const jumps = {n: 0};
 
-  /* sound */
-  const play = (url, loop, vol) => { const a = new Audio(url); a.loop = loop; a.volume = vol; a.muted = !O.sound; a.play().catch(() => {}); return a; };
-  const fadeOut = (a, s) => { if (!a) return; const v = a.volume, t0 = performance.now(); const f = () => { const k = (performance.now() - t0) / (s * 1000 || 1); if (k >= 1) { a.pause(); return; } a.volume = Math.max(0, v * (1 - k)); setTimeout(f, 40); }; f(); };
-  const hush = () => { fadeOut(snd.bgm, .4); snd.bgm = null; snd.bgmName = ""; Object.values(snd.se).forEach((a) => a.pause()); snd.se = {}; };
-
-  /* figures */
-  async function metas(ids) {
-    const want = ids.filter((x) => !meta[x]); if (!want.length) return;
-    want.forEach((x) => { meta[x] = {faceX: 384, faceY: 149, offsetX: 0, offsetY: 0, extendData: {}}; });
-    for (let k = 0; k < want.length; k += 30) {
-      try { (await (await fetch(API + "?" + want.slice(k, k + 30).map((x) => "charaId=" + x).join("&"))).json()).forEach((m) => { meta[m.id] = m; }); } catch (e) { /* the usual face place stands in */ }
-    }
+  function fit() {
+    const W = innerWidth, H = innerHeight, tall = W / H < .95, z = tall ? 1 : O.zoom / 100;
+    // smaller than the window: 16:9 like the game, with black around it
+    const h = Math.round(H * z), w = z < 1 ? Math.round(Math.min(W * z, h * 16 / 9)) : W, f = stage.fit(w, h, tall);
+    scr.style.width = w + "px"; scr.style.height = h + "px"; grip.hidden = z === 1; wide.hidden = tall; wide.setAttribute("aria-pressed", z < 1);
+    wide.title = z < 1 ? "Fill the window (T)" : "Theater, a smaller picture (T)"; wide.setAttribute("aria-label", wide.title);
+    // --u is one unit of the stage; on a phone the words grow past it to stay readable
+    root.style.setProperty("--u", (tall ? Math.max(f.s, w / 620) : Math.max(f.s, .62)) + "px"); root.classList.toggle("tall", tall); squeeze();
   }
-  const slot = (id) => { if (!slots[id]) { const el = document.createElement("div"); el.className = "fig"; el.innerHTML = '<div class="bd"></div><div class="fc"></div>'; figs.append(el); slots[id] = {el: el, x: 0, y: 0, sc: 1, on: false, name: ""}; } return slots[id]; };
-  const place = (f, t) => { f.el.style.transitionDuration = (fast ? 0 : t || 0) + "s"; f.el.style.transform = `translate(${f.x - (f.kind === "chara" && meta[f.id] ? meta[f.id].offsetX || 0 : 0)}px,${-f.y}px) scale(${f.sc})`; };
-  const vis = (f, o, t) => { f.on = o > 0; f.el.style.transitionDuration = (fast ? 0 : t || 0) + "s"; void f.el.offsetWidth; f.el.style.opacity = o; };
-  const face = (f, n) => {
-    f.face = n; const el = f.el.querySelector(".fc"), m = meta[f.id]; if (!m || f.kind !== "chara") { el.style.cssText = "display:none"; return; }
-    if (!n) { el.style.cssText = "display:none"; return; }
-    const e = m.extendData || {}, r = e.faceSizeRect, w = r ? r.x : e.faceSize || 256, h = r ? r.y : e.faceSize || 256, per = Math.max(1, Math.floor(1024 / w));
-    el.style.cssText = `left:${m.faceX}px;top:${m.faceY}px;width:${w}px;height:${h}px;background-image:url("${f.url}");background-position:${-((n - 1) % per) * w}px ${-(768 + Math.floor((n - 1) / per) * h)}px`;
-  };
-  const setFig = (id, kind, ref, name) => {
-    const f = slot(id); f.kind = kind; f.id = ref; f.name = name || ""; f.x = 0; f.y = 0; f.sc = 1;
-    f.url = kind === "chara" ? `${ST}CharaFigure/${ref}/${ref}_merged.png` : kind === "scene" ? `${ST}Back/back${ref}.png` : `${ST}Image/${ref}/${ref}.png`;
-    f.el.className = "fig" + (kind === "chara" ? "" : " pic"); f.el.style.transitionDuration = "0s"; f.el.style.opacity = 0; f.on = false;
-    const b = f.el.querySelector(".bd"); b.style.backgroundImage = `url("${f.url}")`;
-    if (kind !== "chara") { b.style.backgroundPosition = "center"; b.style.backgroundSize = kind === "scene" ? "1024px 626px" : "contain"; }
-    face(f, 0); place(f, 0);
-  };
-  const lit = (id) => { for (const k in slots) slots[k].el.classList.toggle("off", !!id && k !== id && slots[k].kind === "chara" && k !== "com"); };
-  const bg = (n, t) => { const a = root.querySelector(`[data-bg="${bgi}"]`), b = root.querySelector(`[data-bg="${bgi = 1 - bgi}"]`); b.style.backgroundImage = `url("${ST}Back/back${n}_1344_626.png"),url("${ST}Back/back${n}.png")`; const d = fast ? "0s" : (t || 0) + "s"; a.style.transitionDuration = b.style.transitionDuration = d; b.style.opacity = 1; a.style.opacity = 0; };
-  const curtain = (o, color, t) => { veil.style.background = color === "white" ? "#fff" : "#000"; veil.style.transition = `opacity ${fast ? 0 : t}s linear`; void veil.offsetWidth; veil.style.opacity = o; };
-  const shake = (el, s) => { if (fast || matchMedia("(prefers-reduced-motion:reduce)").matches) return; el.animate([0, 7, -7, 5, -5, 0].map((x) => ({translate: x + "px " + x / 2 + "px"})), {duration: 220, iterations: Math.max(1, Math.min(8, Math.round((s || .4) / .22)))}); };
-
-  async function run(a) {
-    const c = a[0], f = a[1] && slots[a[1]];
-    switch (c) {
-      case "scene": bg(a[1], num(a[2], 0)); break;
-      case "charaSet": case "charaChange": { const was = c === "charaChange" && f ? {x: f.x, y: f.y, on: f.on, sc: f.sc} : null; setFig(a[1], "chara", a[2], a[4]); if (was) { const g = slots[a[1]]; g.x = was.x; g.y = was.y; g.sc = was.sc; place(g, 0); if (was.on) vis(g, 1, num(a[5], .2)); } break; }
-      case "masterSet": setFig(a[1], "chara", O.female ? a[3] : a[2], O.name); break;
-      case "masterScene": bg(O.female ? a[2] : a[1], num(a[3], 0)); break;
-      case "imageSet": case "verticalImageSet": case "horizontalImageSet": setFig(a[1], "image", a[2]); break;
-      case "sceneSet": setFig(a[1], "scene", a[2]); break;
-      case "charaFace": case "charaFaceFade": if (f) face(f, +a[2] || 0); break;
-      case "charaCrossFade": if (f) { const g = f; g.id = a[2]; g.url = `${ST}CharaFigure/${a[2]}/${a[2]}_merged.png`; g.el.querySelector(".bd").style.backgroundImage = `url("${g.url}")`; await metas([a[2]]); face(g, +a[3] || 0); place(g, 0); } break;
-      case "charaFadein": case "overlayFadein": if (f) { const p = at(a[3]); if (p) { f.x = p[0]; f.y = p[1]; } place(f, 0); vis(f, 1, num(a[2], .2)); } break;
-      case "charaFadeinFSL": case "charaFadeinFSR": case "charaFadeinFSSideL": case "charaFadeinFSSideR": if (f) { const p = at(a[3]) || [0, 0]; f.x = p[0]; f.y = p[1]; place(f, 0); vis(f, 1, num(a[2], .2)); } break;
-      case "charaPut": case "charaPutFSL": case "charaPutFSR": if (f) { const p = at(a[2]) || [0, 0]; f.x = p[0]; f.y = p[1]; place(f, 0); vis(f, 1, 0); } break;
-      case "charaFadeout": case "overlayFadeout": if (f) vis(f, 0, num(a[2], .2)); break;
-      case "charaFadeTime": if (f) vis(f, num(a[3], 1), num(a[2], .2)); break;
-      case "charaClear": if (f) vis(f, 0, 0); break;
-      case "charaMove": case "charaMoveEase": case "charaMoveFSL": case "charaMoveFSR": if (f) { const p = at(a[2]) || [0, 0]; f.x = p[0]; f.y = p[1]; place(f, num(a[3], .3)); } break;
-      case "charaMoveReturn": case "charaMoveReturnFSL": case "charaMoveReturnFSR": case "charaAttack": if (f && !fast) { const p = at(a[2]) || [0, 0]; f.el.animate([{translate: "0 0"}, {translate: `${p[0] - f.x}px ${f.y - p[1]}px`}, {translate: "0 0"}], {duration: num(a[3], .3) * 1000}); } break;
-      case "charaScale": if (f) { f.sc = num(a[2], 1); place(f, 0); } break;
-      case "charaMoveScale": if (f) { f.sc = num(a[2], 1); place(f, num(a[3], .3)); } break;
-      case "charaDepth": if (f) f.el.style.zIndex = 20 - num(a[2], 0); break;
-      case "charaLayer": break;
-      case "charaFilter": if (f) f.el.classList.toggle("sil", a[2] === "silhouette"); break;
-      case "charaTalk": if (a[1] === "off" || a[1] === "on" || a[1] === "depthOn" || a[1] === "depthOff") lit(""); else lit(a[1]); break;
-      case "charaShake": if (f) shake(f.el, num(a[5], .4)); break;
-      case "messageShake": shake(dlg, .4); break;
-      // someone on the communicator: a small screen above the scene
-      case "communicationChara": case "communicationCharaLoop": { setFig("com", "chara", a[1]); await metas([a[1]]); const g = slots.com; g.el.classList.add("com"); g.x = -300; g.y = -10; g.sc = .8; face(g, +a[5] || 0); place(g, 0); vis(g, 1, .2); break; }
-      case "communicationCharaFace": if (slots.com) face(slots.com, +a[1] || 0); break;
-      case "communicationCharaClear": if (slots.com) vis(slots.com, 0, .2); break;
-      case "shake": shake(cam, num(a[4], .4)); break;
-      case "fadein": case "maskin": curtain(0, a[1], num(a[2], .5)); break;
-      case "fadeout": case "maskout": gone(true); curtain(1, a[1], num(a[2], .5)); break;
-      case "wipein": curtain(0, "black", num(a[2], .5)); break;
-      case "wipeout": gone(true); curtain(1, "black", num(a[2], .5)); break;
-      case "flashin": if (!fast) { curtain(.75, "white", 0); curtain(0, "white", .5); } break;
-      case "wait": await sleep(/^[\d.]+$/.test(a[1] || "") ? num(a[1], 0) * 1000 : 450); break;
-      case "wt": await sleep(num(a[1], 0) * 1000); break;
-      case "bgm": case "jingle": if (a[1] && a[1] !== snd.bgmName) { fadeOut(snd.bgm, .6); snd.bgmName = a[1]; snd.bgm = play(`${ST}Audio/Bgm/${a[1]}/${a[1]}.mp3`, c === "bgm", .45 * num(a[3], 1)); } break;
-      case "bgmStop": if (snd.bgm && (!a[1] || a[1] === snd.bgmName)) { fadeOut(snd.bgm, num(a[2], .5)); snd.bgm = null; snd.bgmName = ""; } break;
-      case "se": case "seLoop": if (!fast) snd.se[a[1]] = play(`${ST}Audio/${/^ba/.test(a[1]) ? "Battle" : /^ad/.test(a[1]) ? "SE" : /^21/.test(a[1]) ? "SE_21" : "ResidentSE"}/${a[1]}.mp3`, c === "seLoop", .5); break;
-      case "cueSe": if (!fast && a[2]) snd.se[a[2]] = play(`${ST}Audio/${a[1]}/${a[2]}.mp3`, false, .5); break;
-      case "seStop": case "cueSeStop": if (snd.se[a[1]]) { fadeOut(snd.se[a[1]], num(a[2], .2)); delete snd.se[a[1]]; } break;
-      case "seVolume": if (snd.se[a[1]]) snd.se[a[1]].volume = Math.max(0, Math.min(1, num(a[3], 1) * .5)); break;
-      case "soundStopAll": case "soundStopAllFade": hush(); break;
-      case "pictureFrame": case "pictureFrameTop": fr.style.backgroundImage = a[1] ? `url("${ST}Image/${a[1]}/${a[1]}.png")` : ""; break;
-      case "cameraMove": { const p = at(a[2]) || [0, 0], s = num(a[3], 1); cam.style.transition = `transform ${fast ? 0 : num(a[1], .3)}s ease-out`; cam.style.transform = `scale(${s}) translate(${-p[0]}px,${p[1]}px)`; break; }
-      case "cameraHome": cam.style.transition = `transform ${fast ? 0 : num(a[1], .3)}s ease-out`; cam.style.transform = ""; break;
-      case "cameraFilter": cam.style.filter = a[1] === "gray" ? "grayscale(1)" : ""; break;
-      case "messageOff": case "clear": gone(true); break;
-    }
+  // an answer too long for its bar is narrowed to fit on one line, like the game does; on a phone it gets a second line
+  function squeeze() {
+    root.querySelectorAll(".pick span").forEach((n) => { n.style.transform = ""; n.className = "one"; const r = (n.parentElement.clientWidth * .873) / n.getBoundingClientRect().width; if (r < 1) { if (r < .6 || root.classList.contains("tall") || n.querySelector("br")) n.className = ""; else n.style.transform = `scaleX(${r})`; } });
   }
+  wide.innerHTML = ICON.wide; fit(); addEventListener("resize", fit);
+
+  /* waiting. A click ends a wait for the reader; the script's own waits run their time, like in the game, so a quick
+     click never brings the next line or a choice up in the middle of the action. Skipping and closing end both. */
+  let held = null;
+  const pause = (ms, until, hold) => skip || dead ? Promise.resolve() : new Promise((r) => { let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; if (held === done) held = null; r(); }; if (hold) held = done; else wake = done; if (ms != null) t = setTimeout(done, ms); if (until) until.then(done); });
+  const hold = (ms, until) => pause(ms, until, true);
+  const click = () => pause(auto ? 1100 + tx.textContent.length * 34 : null);
+
+  /* sound and text settings: every change works at once and is remembered */
+  function sync() {
+    const v = O.sound ? O.vol : 0; spk.innerHTML = v ? ICON.on : ICON.off; spk.setAttribute("aria-label", v ? "Mute" : "Unmute"); spk.title = v ? "Mute" : "Unmute";
+    root.querySelectorAll("[data-o]").forEach((n) => { const x = n.dataset.o === "vol" ? v : O[n.dataset.o]; n.value = x; n.style.setProperty("--v", (x - n.min) / (n.max - n.min) * 100 + "%"); const o = n.parentElement.querySelector("output"); if (o) o.textContent = x + "%"; });
+    root.querySelectorAll("[data-seg] button").forEach((b) => b.setAttribute("aria-pressed", String(O[b.parentElement.dataset.seg]) === b.value));
+    root.querySelectorAll(".side [data-r=sound]").forEach((b) => { b.textContent = v ? "Mute" : "Unmute"; });
+    root.style.setProperty("--ts", O.size / 100); root.style.setProperty("--tl", O.lead / 100); root.style.setProperty("--tg", O.glass / 100); snd.turn();
+  }
+  const put = (k, v) => { O[k] = v; R.onOpt(k, v); };
+  const slide = (e) => { const k = e.target.dataset.o; if (!k) return; put(k, +e.target.value); if (k === "vol") put("sound", O.vol > 0); if (k === "zoom") { if (O.zoom < 100) put("small", O.zoom); fit(); } sync(); };
+  root.oninput = slide;
+  const theater = () => { put("zoom", O.zoom < 100 ? 100 : O.small); fit(); sync(); };
+  // the corner of a smaller picture can be dragged
+  grip.onpointerdown = (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.onpointermove = (m) => { put("zoom", Math.max(40, Math.min(100, Math.round((m.clientY - innerHeight / 2) / innerHeight * 200)))); if (O.zoom < 100) put("small", O.zoom); fit(); sync(); }; };
+  grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; };
+  const mute = () => { put("sound", !O.sound || !O.vol); if (O.sound && !O.vol) put("vol", 40); sync(); };
+  const playing = async () => { const n = panel && panel.querySelector(".now b"); if (!n) return; const id = song; n.textContent = id ? "\u2026" : "Nothing right now"; if (!id) return; const t = await title(id); if (n.isConnected && id === song) n.textContent = t || "A song without a name"; };
+  const range = (k, t, a, b) => `<label>${t}<output></output><input type="range" data-o="${k}" min="${a}" max="${b}" step="${k === "vol" || k === "bgm" || k === "se" || k === "zoom" ? 1 : 5}"></label>`;
+  const seg = (k, t, l) => `<div class="lb">${t}</div><div class="seg" role="group" aria-label="${t}" data-seg="${k}">${l.map(([v, n]) => `<button type="button" value="${v}">${n}</button>`).join("")}</div>`;
+  function settings() {
+    side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
+      <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
+      <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
+      <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
+    sync(); playing();
+  }
+
+  /* fullscreen, with the buttons out of the way while the mouse rests */
+  const isFull = () => document.fullscreenElement === root, showFull = () => { big.innerHTML = isFull() ? ICON.small : ICON.full; big.title = isFull() ? "Leave fullscreen (F)" : "Fullscreen (F)"; big.setAttribute("aria-label", big.title); awake(); };
+  const full = () => { if (isFull()) document.exitFullscreen(); else if (document.fullscreenEnabled) root.requestFullscreen({navigationUI: "hide"}).catch(() => {}); };
+  let nap = 0; const awake = () => { root.classList.remove("idle"); clearTimeout(nap); if (isFull()) nap = setTimeout(() => { if (isFull() && !panel) root.classList.add("idle"); }, 2200); };
+  root.onpointermove = awake; document.addEventListener("fullscreenchange", showFull); showFull(); sync();
+
   const gone = (v) => dlg.classList.toggle("gone", v);
+  const CHAN = {charafade: "charaFade", charafadetimeloop: "charaFade", cameraroll: "cameraRoll"};
+  async function run(a) {
+    if (skip || dead) return;
+    const c = a[0];
+    if (c === "wt" || c === "twt") return hold(num(a[1], 0) * 1000);
+    if (c === "wait") {
+      const w = a[1] || "", on = CHAN[w.toLowerCase()] || w.replace(/FS(Side)?[LR]$/, "");
+      if (w === "touch") return click();
+      if (w === "time" || w === "fastPlayDraw") return hold(num(a[2], 1) * 1000);
+      if (/^[\d.]+$/.test(w)) return hold(num(w, 0) * 1000);
+      if (/^(se|cueSe)$/.test(w)) return hold(null, snd.ended(a[a.length - 1], 6000));
+      if (/^t?[vV]oice$/.test(w)) return pause(null, snd.ended("voice", 20000));
+      if (/effect/i.test(w) && !/special/i.test(w)) return hold(500);
+      await hold(null, stage.wait(on, a[2])); return;
+    }
+    if (c === "messageOff") return gone(true);
+    if (c === "clear") { nmt.textContent = ""; nm.classList.add("no"); tx.innerHTML = ""; return; }
+    if (c === "messageShake") { if (!matchMedia("(prefers-reduced-motion:reduce)").matches) dlg.animate([0, 5, -5, 4, -4, 0].map((x) => ({translate: `${x}px ${x / 2}px`})), {duration: 200, iterations: Math.max(1, Math.min(6, Math.round(num(a[4], .4) / .2)))}); return; }
+    if (c === "talkNameBack") { dlg.classList.toggle("dark", !!a[1]); return; }
+    if (snd.run(a)) return;
+    await stage.run(a);
+  }
 
   async function say(s) {
-    who = s.who; log.push({who: s.who, h: html(s.ps)});
-    if (fast) { for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
-    nm.textContent = s.who; const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
-    if (s.slot) lit(s.slot);
-    tx.classList.remove("done"); tx.innerHTML = html(s.ps); gone(false);
-    for (const p of s.ps) if (p.cmd && p.cmd[0] !== "wt") run(p.cmd);
+    log.push({who: s.who, h: html(s.ps)}); who = s.who;
+    nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
+    if (s.slot) stage.speaker(s.slot);
+    bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
     // the whole text is laid out at once and uncovered letter by letter, so words never jump to the next line
-    const walk = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) if (!walk.currentNode.parentElement.closest("rt")) nodes.push(walk.currentNode);
-    if (O.speed > 0) {
-      const parts = nodes.map((n) => { const h = document.createElement("span"); h.className = "h"; h.textContent = n.data; const full = n.data; n.data = ""; n.after(h); return {n: n, h: h, full: full}; });
-      const total = parts.reduce((a, p) => a + p.full.length, 0);
+    const tour = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), parts = [];
+    while (tour.nextNode()) { const n = tour.currentNode; if (n.nodeType === 3) { if (!n.parentElement.closest("rt")) parts.push({n: n, full: n.data}); } else if (n.dataset.c) parts.push({cmd: s.ps[n.dataset.c].cmd}); else if (n.matches("rt,.line,.word")) parts.push({el: n}); }
+    let quick = !(O.speed > 0);
+    // drawn dashes, picture words and the small words above others stay hidden too, or they'd give the line away
+    const drawn = parts.filter((p) => p.el), cover = (p, k) => { p.el.style.clipPath = k < 1 ? `inset(-1em ${100 - k * 100}% -1em 0)` : ""; };
+    drawn.forEach((p) => cover(p, 0));
+    const words = parts.filter((p) => p.n), last = words[words.length - 1];
+    words.forEach((p) => { p.h = document.createElement("span"); p.h.className = "h"; p.h.textContent = p.full; p.n.data = ""; p.n.after(p.h); });
+    const all = () => { quick = true; drawn.forEach((p) => cover(p, 1)); words.forEach((p) => { p.n.data = p.full; p.h.remove(); }); };
+    if (quick) all();
+    for (const p of parts) {
+      if (dead || skip) break;
+      if (p.cmd) { if (quick && /^(t?wt|wait)$/.test(p.cmd[0]) || (p.cmd[0] === "wait" && p.cmd[1] === "touch" && !last)) continue; const w = typing; typing = () => { all(); if (wake) wake(); if (held) held(); }; await run(p.cmd); typing = w; continue; }
+      if (quick) continue;
+      const size = p.el ? +p.el.dataset.n * 2 || 1 : p.full.length;
       await new Promise((r) => {
-        const t0 = performance.now(); let raf = 0;
-        const show = (k) => { for (const p of parts) { const m = Math.max(0, Math.min(p.full.length, k)); if (p.n.data.length !== m) { p.n.data = p.full.slice(0, m); p.h.textContent = p.full.slice(m); } k -= p.full.length; } };
-        const end = () => { cancelAnimationFrame(raf); show(1e9); typing = null; r(); };
-        typing = end;
-        const tick = () => { const k = Math.floor((performance.now() - t0) / 1000 * O.speed); if (k >= total || dead) return end(); show(k); raf = requestAnimationFrame(tick); };
+        const t0 = performance.now(); let raf = 0; const end = () => { cancelAnimationFrame(raf); typing = null; r(); };
+        typing = () => { all(); end(); };
+        const tick = () => { const k = Math.floor((performance.now() - t0) / 1000 * O.speed); const over = k >= size || dead; if (p.el) { cover(p, over ? 1 : k / size); if (over) return end(); } else if (over) { p.n.data = p.full; p.h.remove(); return end(); } else { p.n.data = p.full.slice(0, k); p.h.textContent = p.full.slice(k); } raf = requestAnimationFrame(tick); };
         tick();
       });
     }
-    if (dead || fast) return;
-    tx.classList.add("done"); await click(); tx.classList.remove("done");
+    typing = null; if (dead || skip) return; if (s.on) return hold(250);
+    bx.classList.add("done"); await click(); bx.classList.remove("done");
   }
   async function pick(s) {
-    fast = false; inChoice = true;
-    const box = document.createElement("div"); box.className = "pick";
-    box.innerHTML = s.picks.map((p, i) => `<button type="button" data-p="${i}">${html(p.t)}</button>`).join(""); root.append(box);
+    await hold(null, stage.rest(3000)); await hold(350); if (skip || dead) return s.picks[0]; // first let the action play out
+    inChoice = true;
+    const el = document.createElement("div"); el.className = "pick";
+    el.innerHTML = s.picks.map((p, i) => `<button type="button" data-p="${i}"><span>${html(p.t)}</span></button>`).join(""); scr.append(el); squeeze();
     // someone tapping quickly through the text must not land on a choice they haven't read
-    const ready = performance.now() + 450; setTimeout(() => { const b = box.querySelector("button"); if (box.isConnected && b) b.focus({preventScroll: true}); }, 450);
-    const n = await new Promise((r) => { box.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && (performance.now() > ready || fast)) { e.stopPropagation(); r(+b.dataset.p); } }); s.drop = () => r(0); });
-    s.drop = null; box.remove(); inChoice = false; root.focus({preventScroll: true}); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n];
+    const ready = performance.now() + 450; setTimeout(() => { const b = el.querySelector("button"); if (el.isConnected && b) b.focus({preventScroll: true}); }, 450);
+    const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("out")) { e.stopPropagation(); snd.chime(); b.classList.add("on"); el.classList.add("out"); setTimeout(() => r(+b.dataset.p), 140); } }); });
+    drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n];
   }
-  async function walk(steps, all) {
-    for (let k = 0; k < steps.length && !dead; k++) {
-      const s = steps[k];
-      if (s.k === "say") await say(s);
-      else if (s.k === "pick") {
-        if (fast === "end") continue;
-        const p = await pick(s);
-        const to = await walk(p.then, all) || p.go;
-        if (to) { const j = steps.findIndex((x) => x.k === "cmd" && x.a[0] === "label" && x.a[1] === to); if (j >= 0) k = j; else return to; }
-      } else {
-        const c = s.a[0];
-        if (c === "end") return "";
-        const to = c === "branch" ? s.a[1] : c === "masterBranch" ? s.a[O.female ? 2 : 1] : "";
-        if (to) { const j = steps.findIndex((x) => x.k === "cmd" && x.a[0] === "label" && x.a[1] === to); if (j >= 0) { if (j < k && ++runs.id > 50) continue; k = j; } else return to; }
-        else await run(s.a);
-      }
+  /* where a [branch…] leads: the label's name, or "" to go straight on. Flags belong to one scene. The answers later scenes ask
+     about are kept in O.ways, as {quest: [answers]}; the game knows a quest by the first eight digits of its scenes. Quests of the
+     main story count as finished here (you read in order), those of events don't. */
+  let flags = {}, part = "";
+  const quest = (id) => String(+id), took = (q, l) => (O.ways[quest(q)] || []).filter((w) => l.includes(w)).length, nums = (t) => String(t || "").split(",").map(Number);
+  function branch(a) {
+    const [c, to, x, y, how] = a, f = String(flags[x] === undefined ? false : flags[x]), same = (p, q) => p === q || (/^(0|false)$/.test(p) && /^(0|false)$/.test(q));
+    if (c === "branch") return x === undefined || (y === undefined ? !/^(0|false)$/.test(f) : same(f, y)) ? to : "";
+    if (c === "masterBranch") return a[O.female ? 2 : 1];
+    if (c === "branchQuestClear" || c === "branchQuestNotClear") return (+x < 9e7) === (c === "branchQuestClear") ? to : "";
+    if (c === "branchRouteSelect" || c === "branchNotRouteSelect") return (took(x, nums(y)) > 0) === (c === "branchRouteSelect") ? to : "";
+    if (c === "branchRouteSelectCount") { const n = nums(how).reduce((t, q) => t + took(q, nums(a[5])), 0); return (y === "ABOVE" ? n >= +x : y === "BELOW" ? n <= +x : n === +x) ? to : ""; }
+    // how the game replays a scene from its archive: used only if none of your answers were kept
+    if (c === "branchMaterial") return Object.keys(O.ways).length ? "" : to;
+    return "";
+  }
+  // plays the steps; says the name of a label when the script jumps out of this part
+  async function walk(steps) {
+    const find = (to, from) => steps.findIndex((x, n) => n >= from && x.k === "cmd" && x.a[0] === "label" && x.a[1] === to);
+    for (let k = 0; k < steps.length && !dead && !skip; k++) {
+      const s = steps[k]; let to = "", from = 0;
+      if (s.k === "say") { jumps.n = 0; await say(s); }
+      else if (s.k === "pick") { jumps.n = 0; const p = await pick(s); if (dead || skip) return ""; if (p.way) keep(s.picks, p.way); to = await walk(p.then) || p.go; }
+      else if (s.a[0] === "end") return "";
+      // what stands between these two is only for people who skipped the scene
+      else if (s.a[0] === "input" && /^selectBranch/.test(s.a[1] || "")) { to = "selectBranch"; from = k + 1; if (find(to, from) < 0) to = ""; }
+      else if (s.a[0] === "flag") flags[s.a[1]] = s.a[2];
+      else if (/^(masterB|b)ranch/.test(s.a[0])) to = branch(s.a);
+      else await run(s.a);
+      if (to) { const j = find(to, from); if (j < 0) return to; if (j < k && ++jumps.n > 50) continue; k = j; }
     }
     return "";
   }
+  const keep = (picks, way) => { const q = quest(part.slice(0, 8)), old = (O.ways[q] || []).filter((w) => !picks.some((p) => p.way === w)); O.ways = {...O.ways, [q]: [...old, way]}; R.onOpt("ways", O.ways); };
 
-  const gather = (steps, ids) => { steps.forEach((s) => { if (s.k === "pick") s.picks.forEach((p) => gather(p.then, ids)); else (s.k === "cmd" ? [s.a] : s.ps.filter((p) => p.cmd).map((p) => p.cmd)).forEach((a) => { if (a[0] === "charaSet" || a[0] === "charaChange" || a[0] === "charaCrossFade") ids.add(a[2]); if (/^communicationChara(Loop)?$/.test(a[0])) ids.add(a[1]); if (a[0] === "masterSet") { ids.add(a[2]); ids.add(a[3]); } }); }); return ids; };
   let all = [];
-  // the pictures of the scene, fetched before it starts so that figures and places don't pop in late (6 seconds at most)
-  async function preload() {
-    const urls = new Set(), see = (a) => { if (/^chara(Set|Change|CrossFade)$/.test(a[0])) urls.add(`${ST}CharaFigure/${a[2]}/${a[2]}_merged.png`); else if (/^communicationChara(Loop)?$/.test(a[0])) urls.add(`${ST}CharaFigure/${a[1]}/${a[1]}_merged.png`); else if (a[0] === "scene") urls.add(`${ST}Back/back${a[1]}_1344_626.png`); };
-    const dig = (steps) => steps.forEach((s) => { if (s.k === "cmd") see(s.a); else if (s.k === "pick") s.picks.forEach((p) => dig(p.then)); }); all.forEach(dig);
-    await Promise.race([new Promise((r) => setTimeout(r, 6000)), Promise.all([...urls].map((u) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })))]);
+  const each = (steps, f) => steps.forEach((s) => { if (s.k === "cmd") f(s.a); else if (s.k === "say") s.ps.forEach((p) => p.cmd && f(p.cmd)); else s.picks.forEach((p) => each(p.then, f)); });
+  /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
+     while you read, and stage.js waits for a picture that isn't there yet. */
+  async function preload(steps) {
+    const list = [], seen = new Set(); each(steps, (a) => { const n = G.needs(a, O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
+    let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) return;
+    const next = async () => { while (k < list.length && !dead) { const n = list[k++]; await G.pic(n[0], n[1]); if (++got === first) ok(); if (got < first) tx.textContent = `Fetching the scene\u2026 ${Math.round(got / first * 100)}%`; } };
+    for (let i = 0; i < 6; i++) next();
+    await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]);
   }
   async function start() {
-    tx.textContent = "Fetching the scene\u2026"; gone(false);
+    nm.classList.add("no"); tx.textContent = "Fetching the scene\u2026"; gone(false);
     try {
       const texts = await Promise.all(R.scripts.map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.text(); }));
       all = texts.map((t) => parse(t, O));
     } catch (e) { if (dead) return; gone(true); end("The scene didn't load", "Atlas Academy didn't answer. Check your connection and try again.", true); return; }
-    await metas([...all.reduce((s, x) => gather(x, s), new Set())]);
     if (dead) return;
     if (O.text) { gone(true); return prose(); }
-    await preload(); if (dead) return; gone(true);
-    for (const steps of all) {
-      if (dead) return;
-      for (const k in slots) { slots[k].el.remove(); delete slots[k]; } cam.style.transform = ""; cam.style.filter = ""; fr.style.backgroundImage = "";
-      await walk(steps, steps);
+    const ids = []; all.forEach((x) => each(x, (a) => ids.push(G.figure(a, O)))); await G.metas(ids);
+    for (const [n, steps] of all.entries()) {
+      if (dead || parked) return;
+      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark");
+      tx.textContent = "Fetching the scene\u2026"; gone(false); await preload(steps); if (dead) return; if (skip) continue; gone(true);
+      await walk(steps);
     }
-    if (dead) return; finish();
+    if (!dead && !parked) finish();
   }
-  const finish = () => { R.onDone(); hush(); gone(true); end("End of this section", R.title, false); };
+  const finish = () => { R.onDone(); snd.hush(.6); gone(true); end("End of this section", R.title, false); };
   function end(h, p, bad) {
     shut(); const el = document.createElement("div"); el.className = "end";
-    el.innerHTML = `<h2>${esc(h)}</h2><p>${esc(p)}</p><div class="acts">${!bad && R.next ? `<button type="button" class="btn go" data-r="next">Next: ${esc(R.next.title)}</button>` : ""}${bad ? '<button type="button" class="btn go" data-r="again">Try again</button>' : ""}<button type="button" class="btn" data-r="close">Back to the chapter</button></div>`;
+    el.innerHTML = `<div class="panel"><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="acts">${!bad && R.next ? `<button type="button" class="btn go" data-r="next">Next: ${esc(R.next.title)}</button>` : ""}${bad ? '<button type="button" class="btn go" data-r="again">Try again</button>' : ""}<button type="button" class="btn" data-r="close">Back to the chapter</button></div></div>`;
     root.append(el); el.querySelector("button").focus();
   }
-  function shut() { if (panel) { panel.remove(); panel = null; root.focus({preventScroll: true}); } }
-  function side(cls, inner, style) { shut(); panel = document.createElement("aside"); panel.className = cls; if (style) panel.style.cssText = style; panel.innerHTML = '<button type="button" class="close" data-r="shut">Close</button>' + inner; root.append(panel); panel.querySelector(".close").focus(); }
+  function shut() { if (panel) { panel.remove(); panel = null; root.classList.remove("logging"); root.focus({preventScroll: true}); } }
+  function side(cls, inner, style) { shut(); panel = document.createElement("aside"); panel.className = cls; if (style) panel.style.cssText = style; panel.innerHTML = '<button type="button" class="btn close" data-r="shut">Close</button>' + inner; root.append(panel); root.classList.toggle("logging", cls === "back"); panel.tabIndex = -1; panel.focus({preventScroll: true}); }
   const flat = (steps) => steps.map((s) => s.k === "say" ? `${s.who ? `<dt>${esc(s.who)}</dt>` : ""}<dd>${html(s.ps)}</dd>` : s.k === "pick" ? s.picks.map((p) => `<dd class="me">${html(p.t)}</dd>${flat(p.then)}`).join("") : "").join("");
-  function prose() { dlgStop(); side("log full paper", `<h2>${esc(R.title)}</h2><dl>${all.map(flat).join("")}</dl><div class="acts"><button type="button" class="btn go" data-r="done">Mark as read</button></div>`); panel.dataset.prose = 1; }
-  function dlgStop() { hush(); }
-  function close() {
-    if (dead) return; dead = true; hush(); if (typing) typing(); if (wake) wake();
-    removeEventListener("resize", fit); removeEventListener("keydown", key, true); root.onclick = null; root.hidden = true; root.innerHTML = ""; document.body.classList.remove("reading");
+  /* the log: a name once, then everything they say in quotes; your own answers in red */
+  function backlog() {
+    let was = null; side("back", `<dl aria-label="What was said so far">${log.map((l) => { const n = !l.me && l.who && l.who !== was ? `<dt>${esc(l.who)}</dt>` : ""; was = l.me ? was : l.who; return l.me ? `<dd class="me">Select<span>${l.h}</span></dd>` : `${n}<dd>${l.who ? `\u201c${l.h}\u201d` : l.h}</dd>`; }).join("")}</dl>`);
+    panel.scrollTop = panel.scrollHeight;
+  }
+  function prose() { stop(); parked = true; side("log full", `<h2>${esc(R.title)}</h2><dl>${all.map(flat).join("")}</dl><div class="acts"><button type="button" class="btn go" data-r="done">Mark as read</button></div>`); panel.dataset.prose = 1; }
+  function close(stay) {
+    if (dead) return; dead = true; clearTimeout(nap); document.removeEventListener("fullscreenchange", showFull); if (stay !== true && isFull()) document.exitFullscreen(); snd.hush(0); stage.close(); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop();
+    removeEventListener("resize", fit); removeEventListener("keydown", key, true); root.onclick = root.oninput = root.onwheel = root.onpointermove = root.onpointerdown = null; root.hidden = true; root.innerHTML = ""; document.body.classList.remove("reading"); G.forget();
     if (before && before.isConnected) before.focus({preventScroll: true}); R.onClose();
   }
+  /* skipping goes quiet at once and plays nothing of what it passes, like the game */
+  const stop = () => { skip = true; snd.hush(0); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
+  const skipScene = () => { if (all.length && !skip && !$(".end")) stop(); };
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {
-    const b = e.target.closest("[data-r]"), k = b && b.dataset.r;
-    if (!b) { if (e.target.closest(".log,.card,.end,.pick")) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card paper", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
+    const b = e.target.closest("[data-r]"), k = b && b.dataset.r, sg = e.target.closest("[data-seg] button");
+    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : +sg.value); sync(); return; }
+    if (!b) { if (e.target.closest(".log,.card,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
     if (k === "close") close();
     else if (k === "shut") { if (panel.dataset.prose) close(); else shut(); }
     else if (k === "auto") { auto = !auto; b.setAttribute("aria-pressed", auto); if (auto && wake && !typing) wake(); }
-    else if (k === "sound") { O.sound = !O.sound; b.setAttribute("aria-pressed", O.sound); [snd.bgm, ...Object.values(snd.se)].forEach((a) => { if (a) { a.muted = !O.sound; if (O.sound && a.paused && a.loop) a.play().catch(() => {}); } }); R.onOpt("sound", O.sound); }
+    else if (k === "sound") mute();
     else if (k === "hide") root.classList.add("hideui");
-    else if (k === "log") { side("log paper", `<h2>So far</h2><dl>${log.map((l) => l.me ? `<dd class="me">${l.h}</dd>` : `${l.who ? `<dt>${esc(l.who)}</dt>` : ""}<dd>${l.h}</dd>`).join("")}</dl>`); panel.scrollTop = 1e9; }
+    else if (k === "log") backlog();
+    else if (k === "set") { if (panel && panel.classList.contains("side")) shut(); else settings(); }
+    else if (k === "full") full(); else if (k === "wide") theater();
+    else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); sync(); }
     else if (k === "text") { if (all.length) prose(); }
-    else if (k === "skip") { if (!all.length) return; fast = "end"; if (typing) typing(); if (wake) wake(); root.querySelectorAll(".pick [data-p='0']").forEach((x) => x.click()); }
-    else if (k === "done") { dead = true; finishProse(); }
-    else if (k === "next") { const n = R.next; close(); n.go(); }
-    else if (k === "again") { const again = R; close(); open(again); }
+    else if (k === "skip") skipScene();
+    else if (k === "done") { R.onDone(); shut(); end("End of this section", R.title, false); }
+    else if (k === "next") { const n = R.next; close(true); n.go(); }
+    else if (k === "again") { const again = R; close(true); open(again); }
+    if (!dead && e.detail > 0 && b.closest(".ctl") && !panel) root.focus({preventScroll: true}); // so the space bar goes on with the story
   };
-  function finishProse() { R.onDone(); shut(); end("End of this section", R.title, false); dead = false; }
+  // the answer the keyboard is on lights up only once a key was used
+  root.onpointerdown = () => root.classList.remove("keys");
   const key = (e) => {
+    root.classList.add("keys");
     if (e.key === "Escape") { e.preventDefault(); if (panel && !panel.dataset.prose) shut(); else close(); return; }
+    if ((e.target.matches && e.target.matches("input")) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("#reader button,#reader a") && (e.key === "Enter" || e.key === " ")) return;
-    if (panel) return;
+    const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater();
+    if (panel) return; if (k === "l") return backlog();
+    if (inChoice && /^arrow(up|down)$/.test(k)) { e.preventDefault(); const l = [...root.querySelectorAll(".pick button")], n = l.indexOf(document.activeElement); if (l.length) l[n < 0 ? 0 : (n + (k === "arrowup" ? l.length - 1 : 1)) % l.length].focus(); return; }
     if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); step(); }
   };
+  root.onwheel = (e) => { if (e.deltaY < -20 && !panel && log.length && !$(".end")) backlog(); }; // scrolling up looks back
   addEventListener("keydown", key, true); start();
+  return {look: () => ({...stage.look(), sounds: snd.now(), typing: !!typing, waiting: !!wake, held: !!held, choice: inChoice, who: who, over: !!$(".end")}), close: close};
 }
 window.FGL_READER = {open: open, parse: parse, plain: plain};
 })();

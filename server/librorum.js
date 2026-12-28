@@ -15,12 +15,29 @@ const CSP = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inl
 const COMMON = {"strict-transport-security": "max-age=31536000; includeSubDomains", "x-content-type-options": "nosniff", "x-frame-options": "DENY",
   "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()"};
 
+// (28 Dec 2026: the visitor's friendship with an owner account is looked up by its key, instead of reading the
+// visitor's whole friends list on every file: that was up to 150 rows a request, uncounted, for anyone signed in. OWNER
+// is read as isOwner reads it: friend codes by their digits, account ids as written. The owner accounts' ids are kept
+// in this isolate for 10 minutes once found.)
+let owners = {key: null, ids: [], at: 0};
+async function ownerIds(env) {
+  const key = String(env.OWNER || "");
+  if (owners.key === key && Date.now() - owners.at < 600000) return owners.ids;
+  const list = key.split(/[\s;]+/).map((t) => t.trim().toLowerCase()).filter(Boolean);
+  const codes = list.filter((t) => /^[\d,.]+$/.test(t)).map((t) => t.replace(/\D/g, "")).filter(Boolean), ids = list.filter((t) => !/^[\d,.]+$/.test(t));
+  const rows = codes.length || ids.length ? (await env.DB.prepare("SELECT id FROM users WHERE code IN (SELECT value FROM json_each(?1)) OR id IN (SELECT value FROM json_each(?2))")
+    .bind(JSON.stringify(codes), JSON.stringify(ids)).all()).results || [] : [];
+  // (none found isn't kept: the owner may sign up a minute from now)
+  const found = rows.map((r) => r.id); if (found.length) owners = {key: key, ids: found, at: Date.now()};
+  return found;
+}
 export async function mayRead(ctx, u) {
   if (!u) return false;
   if (isOwner(ctx.env, u)) return true;
-  const rows = (await ctx.env.DB.prepare(`SELECT o.id, o.code FROM friends f JOIN users o ON o.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END
-    WHERE (f.a = ?1 OR f.b = ?1) AND f.state = 'accepted'`).bind(u.id).all()).results || [];
-  return rows.some((o) => isOwner(ctx.env, o));
+  const ids = await ownerIds(ctx.env); if (!ids.length) return false;
+  const r = await ctx.env.DB.prepare("SELECT 1 FROM friends WHERE state = 'accepted' AND ((a = ?1 AND b IN (SELECT value FROM json_each(?2))) OR (b = ?1 AND a IN (SELECT value FROM json_each(?2)))) LIMIT 1")
+    .bind(u.id, JSON.stringify(ids)).first();
+  return !!r;
 }
 
 function door(status, title, text, link) {

@@ -264,6 +264,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 ## 0.87.5-beta: a press on + Level lays the page out less often (28 Dec 2026)
 - `tests/test_23_speed.py` failed once on a slow GitHub machine (+ Level: 530 and 486 ms with 194 servants, the limit is 450) and passed on the next run, with nothing changed. + Level is the heaviest press on the page, and `showYourLevels` (0.85.0: a wide skill table opens at your level) asked for the tables' sizes in the middle of every redraw of a servant's page, so the browser had to lay the page out each time. It's asked once now, right before the page is painted: 4 layouts per press where there were 7, and about 120 ms on them where it was 180.
+- **Story**: Archetype Inception's own title plate (`STORY_CAP`: `questboard_cap405`). NA's war data still names the closed one, so the page used to ask for one of Japan's that isn't there, and showed the drawn plate.
 
 ## 0.87.4-beta: units on Noble Phantasm values, and lines with a stack limit (27 Dec 2026)
 - **Noyr (27 Dec 2026)**, a screenshot of Nanasu Valadne's upgraded third skill: "Increases own NP strength by 20% [Stackable: Max 3]" had no icon. `fxParts` took everything up to the colon for a name ("Growth: …"), which left "Max 3]". Square brackets only count there when they're whole ("[Growth]: …").

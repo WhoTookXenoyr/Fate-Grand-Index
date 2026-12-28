@@ -122,13 +122,10 @@ const storyGuidesHTML = (id) => {
     + (c && c.jp ? `<p class="st-guides">On Atlas Academy: <a href="https://apps.atlasacademy.io/db/JP/war/${c.id}" target="_blank" rel="noopener">every quest and enemy ↗</a></p>` : "");
 };
 // each chapter's title plate: from Lostbelt No.3 on, the picture's number isn't the chapter's (Atlas Academy's war
-// data, 26 Oct 2026); Archetype Inception has no plate on NA yet, so a drawn one stands in
-const STORY_CAP = {303: 304, 304: 305, 305: 307, 306: 308, 307: 309, 308: 312, 309: 313, 310: 315, 311: 317, 404: 0};
-// (0.52: where NA has no plate, Japan's is shown, the game's own label in Japanese; if that doesn't load either, the
-// drawn plate with the English name stands in. NA's own is used as soon as its war data names a real one)
-const STORY_CAP_JP = {404: 404};
-const capUrl = (id) => { const jc = STORY_BY.get(id); if (jc && jc.jp) return jc.b || ""; const n = Object.prototype.hasOwnProperty.call(STORY_CAP, id) ? STORY_CAP[id] : id; return n ? "https://static.atlasacademy.io/NA/Banner/questboard_cap" + n + ".png" : STORY_CAP_JP[id] ? "https://static.atlasacademy.io/JP/Banner/questboard_cap" + STORY_CAP_JP[id] + ".png" : ""; };
-const plateUrl = (c) => { const w = ST.wars[c.id], b = w && w.b; return b && !/_closed\.png$/.test(b) && (!STORY_CAP_JP[c.id] || /questboard_cap\d+\.png$/.test(b)) ? b : capUrl(c.id); };
+// data, 26 Oct 2026). Archetype Inception's war data still names the closed one, while its real plate is there (28 Dec 2026)
+const STORY_CAP = {303: 304, 304: 305, 305: 307, 306: 308, 307: 309, 308: 312, 309: 313, 310: 315, 311: 317, 404: 405};
+const capUrl = (id) => { const jc = STORY_BY.get(id); if (jc && jc.jp) return jc.b || ""; const n = Object.prototype.hasOwnProperty.call(STORY_CAP, id) ? STORY_CAP[id] : id; return n ? "https://static.atlasacademy.io/NA/Banner/questboard_cap" + n + ".png" : ""; };
+const plateUrl = (c) => { const w = ST.wars[c.id], b = w && w.b; return b && !/_closed\.png$/.test(b) ? b : capUrl(c.id); };
 const palVars = (c) => `--c1:${c.pal[0]};--c2:${c.pal[1]};--c3:${c.pal[2]}`;
 // the plate itself, or (no plate on NA, or it didn't load) one drawn in the chapter's colours
 function plateHTML(c, big) {

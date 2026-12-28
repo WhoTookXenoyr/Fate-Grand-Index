@@ -165,7 +165,8 @@ function traitPanelHTML() {
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
   {v: "0.87.5-beta", d: "28 Dec 2026", t: "Quicker + and − buttons", i: [
-    "<b>+ Level, + Bond, + NP and the other buttons</b> on a servant's page do less work per press, which helps most with a lot of servants."
+    "<b>+ Level, + Bond, + NP and the other buttons</b> on a servant's page do less work per press, which helps most with a lot of servants.",
+    "Story: Archetype Inception has its real title bar now."
   ]},
   {v: "0.87.4-beta", d: "27 Dec 2026", t: "Units on Noble Phantasm values, and icon fixes", i: [
     "<b>Values you write yourself for a Noble Phantasm</b> show their unit: 10% and not 10. The Workshop goes by the value's name, and you can pick another unit beside the numbers. For a servant you made earlier, open them in the Workshop and save.",

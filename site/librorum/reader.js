@@ -178,17 +178,22 @@ const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_b
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
-/* open({title, scripts: [url], opts, lore(name) -> html or "", onDone, next: {title, go} | null, onClose}) */
+/* open({title, scripts: [url], names: [title of each scene], from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
+   onScene(s), onDone(all), next: {title, go} | null, onClose})
+   A spot is a place in the section: scene s, its line n, and the answers c given on the way there; of is how many lines there are. */
 function open(R) {
+  R = {onSpot() {}, onScene() {}, ...R};
   const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
   root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
     <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
-    <div class="rbar"><b>${esc(R.title)}</b><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
+    <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
   root.hidden = false; root.className = ""; document.body.classList.add("reading"); root.tabIndex = -1; root.focus({preventScroll: true});
   const $ = (s) => root.querySelector(s), box = $(".stage"), dlg = $(".dlg"), nm = $(".nm"), nmt = $(".nm span"), bx = $(".tx"), tx = $(".ink"), spk = $('[data-r="sound"]'), big = $('[data-r="full"]'), scr = $(".screen"), grip = $(".grip"), wide = $('[data-r="wide"]');
   let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); });
   let dead = false, wake = null, skip = false, auto = false, log = [], who = "", typing = null, panel = null, inChoice = false, drop = null, parked = false;
   const jumps = {n: 0};
+  // where you are in this scene, and the way back to a spot: everything up to that line happens at once, out of sight and quietly
+  let now = 0, said = 0, of = 0, picked = [], rush = 0, again = [], tune = null; const loops = new Map();
 
   function fit() {
     const W = innerWidth, H = innerHeight, tall = W / H < .95, z = tall ? 1 : O.zoom / 100;
@@ -250,6 +255,13 @@ function open(R) {
   async function run(a) {
     if (skip || dead) return;
     const c = a[0];
+    if (rush) {
+      if (/^(bgm|jingle)$/.test(c)) tune = a[1] ? a : tune; else if (/^(bgmStop|soundStopAll)/.test(c)) { tune = null; if (c !== "bgmStop" && c !== "bgmStopEnd") loops.clear(); }
+      else if (c === "seLoop") loops.set(a[1], a); else if (c === "seStop" || c === "cueSeStop") { loops.delete(a[1]); loops.delete(a[2]); }
+      else if (c === "talkNameBack") dlg.classList.toggle("dark", !!a[1]);
+      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { await stage.run(a); stage.settle(); }
+      return;
+    }
     if (c === "wt" || c === "twt") return hold(num(a[1], 0) * 1000);
     if (c === "wait") {
       const w = a[1] || "", on = CHAN[w.toLowerCase()] || w.replace(/FS(Side)?[LR]$/, "");
@@ -270,6 +282,10 @@ function open(R) {
   }
 
   async function say(s) {
+    said++;
+    if (rush && said < rush) { log.push({who: s.who, h: html(s.ps)}); if (s.slot) stage.speaker(s.slot); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+    if (rush) land();
+    if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
     log.push({who: s.who, h: html(s.ps)}); who = s.who;
     nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
     if (s.slot) stage.speaker(s.slot);
@@ -300,7 +316,10 @@ function open(R) {
     typing = null; if (dead || skip) return; if (s.on) return hold(250);
     bx.classList.add("done"); await click(); bx.classList.remove("done");
   }
+  // back at the line where you stopped
+  function land() { rush = 0; root.classList.remove("rush"); tx.textContent = ""; if (tune) snd.run([tune[0], tune[1], ".6", tune[3]]); loops.forEach((a) => snd.run(a)); loops.clear(); }
   async function pick(s) {
+    if (rush) { const n = s.picks[again[picked.length]] ? again[picked.length] : 0; picked.push(n); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n]; }
     await hold(null, stage.rest(3000)); await hold(350); if (skip || dead) return s.picks[0]; // first let the action play out
     inChoice = true;
     const el = document.createElement("div"); el.className = "pick";
@@ -308,7 +327,7 @@ function open(R) {
     // someone tapping quickly through the text must not land on a choice they haven't read
     const ready = performance.now() + 450; setTimeout(() => { const b = el.querySelector("button"); if (el.isConnected && b) b.focus({preventScroll: true}); }, 450);
     const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("out")) { e.stopPropagation(); snd.chime(); b.classList.add("on"); el.classList.add("out"); setTimeout(() => r(+b.dataset.p), 140); } }); });
-    drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n];
+    drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); picked.push(n); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n];
   }
   /* where a [branch…] leads: the label's name, or "" to go straight on. Flags belong to one scene. The answers later scenes ask
      about are kept in O.ways, as {quest: [answers]}; the game knows a quest by the first eight digits of its scenes. Quests of the
@@ -346,7 +365,7 @@ function open(R) {
   const keep = (picks, way) => { const q = quest(part.slice(0, 8)), old = (O.ways[q] || []).filter((w) => !picks.some((p) => p.way === w)); O.ways = {...O.ways, [q]: [...old, way]}; R.onOpt("ways", O.ways); };
 
   let all = [];
-  const each = (steps, f) => steps.forEach((s) => { if (s.k === "cmd") f(s.a); else if (s.k === "say") s.ps.forEach((p) => p.cmd && f(p.cmd)); else s.picks.forEach((p) => each(p.then, f)); });
+  const each = (steps, f, line) => steps.forEach((s) => { if (s.k === "cmd") { if (f) f(s.a); } else if (s.k === "say") { if (line) line(); if (f) s.ps.forEach((p) => p.cmd && f(p.cmd)); } else s.picks.forEach((p) => each(p.then, f, line)); });
   /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
      while you read, and stage.js waits for a picture that isn't there yet. */
   async function preload(steps) {
@@ -365,11 +384,16 @@ function open(R) {
     if (dead) return;
     if (O.text) { gone(true); return prose(); }
     const ids = []; all.forEach((x) => each(x, (a) => ids.push(G.figure(a, O)))); await G.metas(ids);
+    const at = R.from || {s: 0};
     for (const [n, steps] of all.entries()) {
-      if (dead || parked) return;
+      if (dead || parked) return; if (n < at.s) continue;
+      now = n; said = 0; of = 0; picked = []; tune = null; loops.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
+      if (!rush) R.onSpot({s: n, n: 0, c: [], of: of}); if (R.names) $(".rbar b").textContent = R.names[n];
       part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark");
-      tx.textContent = "Fetching the scene\u2026"; gone(false); await preload(steps); if (dead) return; if (skip) continue; gone(true);
-      await walk(steps);
+      tx.textContent = "Fetching the scene\u2026"; gone(false); await preload(steps); if (dead) return;
+      if (!skip) { gone(!rush); await walk(steps); }
+      if (rush) land(); // the scene has become shorter since
+      if (!dead && !parked) R.onScene(n);
     }
     if (!dead && !parked) finish();
   }
@@ -412,7 +436,7 @@ function open(R) {
     else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); sync(); }
     else if (k === "text") { if (all.length) prose(); }
     else if (k === "skip") skipScene();
-    else if (k === "done") { R.onDone(); shut(); end("End of this section", R.title, false); }
+    else if (k === "done") { R.onDone(true); shut(); end("End of this section", R.title, false); }
     else if (k === "next") { const n = R.next; close(true); n.go(); }
     else if (k === "again") { const again = R; close(true); open(again); }
     if (!dead && e.detail > 0 && b.closest(".ctl") && !panel) root.focus({preventScroll: true}); // so the space bar goes on with the story

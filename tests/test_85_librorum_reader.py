@@ -1,4 +1,4 @@
-import importlib.util, os
+import importlib.util, json, os
 # Fate/Grand Librorum's story reader, on a small scene of our own instead of the game's.
 import sys
 from playwright.sync_api import sync_playwright
@@ -77,8 +77,16 @@ You said no.
 INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
 OPEN = """(o) => { window.__opt = {}; window.__done = 0; window.__h = FGL_READER.open({title: "Test", scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
   opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false, ...o}, lore: () => null, onOpt(k, v) { window.__opt[k] = v; }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
+# the same scenes from a spot, writing down where you are
+FROM = """(at) => { window.__done = 0; window.__plays.length = 0; window.__spots = []; window.__ended = []; window.__h = FGL_READER.open({title: "Test", names: ["Part 1", "Part 2"], from: at, scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
+  opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false}, lore: () => null, onOpt() {}, onSpot(s) { window.__spots.push(s); }, onScene(n) { window.__ended.push(n); }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
+# a chapter of our own for the pages: its priorities are half filled in, and one section comes twice, like in the real data
+SC = "https://static.atlasacademy.io/NA/Script/00/%s.txt"
+def quest(i, name, pr, no, word, *parts): return {"id": i, "name": name, "type": "main", "priority": pr, "chapterSubId": no, "chapterSubStr": word, "phaseScripts": [{"phase": n + 1, "scripts": [{"script": SC % s} for s in p]} for n, p in enumerate(parts)]}
+WAR = {"spots": [{"quests": [quest(2, "A small walk", 900, 1, "", ["0000100010"], ["0000200010"]), quest(3, "A small walk", 899, 1, "", ["0000100010"], ["0000200010"]), quest(1, "Before it all", -1, 0, "Prologue", ["0000200010"])]}]}
 def route(r):
     u = r.request.url
+    if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000200010.txt"): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif "static.atlasacademy.io" in u and u.endswith(".png"): r.fulfill(path=f"{sp}/ph_art.png", content_type="image/png", headers={"access-control-allow-origin": "*"})
@@ -115,6 +123,22 @@ with sync_playwright() as p:
     size = lambda: pg.evaluate("(() => { const r = document.querySelector('.screen').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()")
     full = size(); pg.keyboard.press("t"); small = size(); pg.screenshot(path=f"{sp}/librorum-theater.png"); pg.keyboard.press("t"); check(f"T makes the picture smaller and back ({full}, {small})", full == size() == [0, 0, 1280, 640] and small[1:] == [80, 853, 480] and abs(small[0] - 213.5) < 1 and pg.evaluate("window.__opt.small || 75") == 75)
     pg.click('[data-r="skip"]'); until("window.__done"); check("the last skip ends the section", pg.locator("#reader .end").count() == 1)
+    # coming back: every line says where you are, and that spot brings you back to the same line, with your answers and the same picture
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, None); see = lambda: pg.evaluate("(() => { const l = window.__h.look(); return JSON.stringify([l.back, l.figs, l.veil, document.querySelector('.tx').textContent, document.querySelector('.nm span').textContent, document.querySelector('.rbar b').textContent]); })()")
+    line("again?"); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.click(".pick button >> nth=0"); line("again?"); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.click(".pick button >> nth=1"); line("Then we go on."); pg.wait_for_timeout(300)
+    spot, a = pg.evaluate("window.__spots.at(-1)"), see(); first = pg.evaluate("window.__spots[0]"); check(f"a scene starts at line 0, and every line counts ({first}, {spot})", first["s"] == first["n"] == 0 and spot["s"] == 0 and spot["n"] > 2 and spot["c"] == [0, 1])
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, spot); until("window.__spots.length && window.__h.look().waiting && !window.__h.look().typing"); pg.wait_for_timeout(300)
+    check(f"and that spot is the same line and picture again ({said()})", see() == a and pg.evaluate("window.__spots") == [spot]); heard = pg.evaluate("window.__plays"); check(f"with the music that was on, and none of the sounds on the way ({heard})", heard == ["BGM_TEST_1.mp3"])
+    pg.click('[data-r="skip"]'); ok = line("You said"); check(f"a scene that ends says so, and the title follows ({pg.locator('.rbar b').inner_text()})", ok and pg.evaluate("window.__ended") == [0] and pg.locator(".rbar b").inner_text() == "Part 2")
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, {"s": 1, "n": 0, "c": []}); check("the second part opens by itself", line("You said") and pg.evaluate("window.__spots[0].s") == 1)
+    # the pages: every chapter has its bar, sections come in the game's order with their parts, and a part opens by itself
+    pg.evaluate("window.__h.close(true)"); pg.evaluate("location.hash = '#/story'"); pg.wait_for_selector(".chs"); n = pg.evaluate("[document.querySelectorAll('.chs li').length, document.querySelectorAll('.chs [data-bar]').length]"); check(f"every chapter on the story page has its bar ({n})", n[0] > 30 and n[0] == n[1])
+    pg.evaluate("location.hash = '#/story/fuyuki'"); pg.wait_for_selector(".secs"); rows = pg.evaluate("[...document.querySelectorAll('.secs li')].map((l) => [l.querySelector('.sec').innerText.replace(/\\s+/g, ' '), [...l.querySelectorAll('.pts button')].map((b) => b.textContent)])")
+    check(f"sections are in the game's order, once each, with their parts ({rows})", len(rows) == 2 and rows[0][0].endswith("Prologue: Before it all") and rows[0][1] == [] and rows[1][1] == ["1-1", "1-2"])
+    sub = pg.evaluate("(() => { const a = document.querySelector('.top-c h1').getBoundingClientRect(), b = document.querySelector('.top-c .sub').getBoundingClientRect(); return b.top - a.bottom; })()"); check(f"the line under a chapter's name is under it ({sub:.0f}px)", 0 <= sub < 30)
+    pg.click(".pts button >> nth=1"); until("document.querySelector('#reader .tx.done')"); ok = "You said" in said(); check(f"a part opens by itself ({pg.locator('.rbar b').inner_text()})", ok and "1-2: A small walk" in pg.locator(".rbar b").inner_text()); pg.click('[data-r="close"]')
+    act = pg.locator("#secs .acts").inner_text(); pg.evaluate("location.hash = '#/story'"); pg.wait_for_selector(".left"); left = pg.locator(".left [data-last]").inner_text(); check(f"and the pages know where you were ({act!r}, {left!r})", "Continue with 1-2" in act and left == "1-2: A small walk")
+    pg.click("[data-resume]"); until("document.querySelector('#reader .tx.done')"); ok = "You said" in said(); check("the story page goes straight back to it", ok and pg.evaluate("location.hash") == "#/story/fuyuki")
     b.close()
 check(f"no errors on the page ({errs[:3]})", not errs)
 sys.exit(1 if fails else 0)

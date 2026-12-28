@@ -157,7 +157,7 @@ function make(box, O) {
     if (!f.el) { f.el = document.createElement("div"); f.el.className = "fig " + f.kind; }
     if (f.el.parentNode !== up) up.append(f.el);
     f.el.style.width = f.m.w + "px"; f.el.style.height = f.m.h + "px";
-    const c = paint(f, im), old = [...f.el.children]; f.el.append(c);
+    const c = paint(f, im), old = [...f.el.querySelectorAll(".pt")]; f.el.append(c); if (plus) plus.watch();
     if (sec > 0 && old.length && f.a > 0) go("mix" + f.slot, sec, chan, f.slot, (k) => { c.style.opacity = k; old.forEach((o) => { o.style.opacity = 1 - k; if (k === 1) o.remove(); }); });
     else { cut("mix" + f.slot); old.forEach((o) => o.remove()); }
     put(f); return true;
@@ -201,7 +201,7 @@ function make(box, O) {
   /* "Enhanced" (enhance.js): it hears where every effect lands, and only exists while it's switched on */
   let plus = null, held = 0; const more = () => {
     if (O.fx !== "more" || still1() || !window.FGL_MORE) { if (plus) { plus.close(); plus = null; depth(); } return null; }
-    if (!plus) { plus = window.FGL_MORE.make({cam: cam, world: world, before: ltop.nextSibling, moved: [cam, lights, over, ltop], place: place1}); depth(); } return plus;
+    if (!plus) { plus = window.FGL_MORE.make({cam: cam, world: world, before: ltop.nextSibling, moved: [cam, lights, over, ltop], place: place1, picture: (id) => pic(urls.scene(id), true), figures: () => Object.values(slots)}); depth(); } return plus;
   };
   // the place you're looking at: the background, or a picture that covers it
   const place1 = () => { let id = back ? back.dataset.id : "", top = -1e9; for (const k in slots) { const f = slots[k]; if (f.kind !== "chara" && !f.sub && f.a > .5 && f.el && f.m.w * f.m.k * f.sc >= 1000 && f.depth * 1000 + f.n > top) { top = f.depth * 1000 + f.n; id = f.kind === "scene" ? f.id : ""; } } for (const x of fx) if (/fall|fog|ember/.test(x.look.draw.name)) return ""; return id; };

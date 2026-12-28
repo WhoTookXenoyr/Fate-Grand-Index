@@ -246,7 +246,7 @@ function open(R) {
   function settings() {
     side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
       <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
-      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["game", "Like FGO"], ["more", "Enhanced"]])}<p class="hint">Like FGO is the game’s own look. Enhanced is ours: blows light everything up and hit harder, sparks stay behind, and it really snows where it’s snowy.</p></section>
+      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["game", "Like FGO"], ["more", "Enhanced"]])}<p class="hint">Like FGO is the game’s own look. Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
     sync(); playing();

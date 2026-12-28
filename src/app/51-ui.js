@@ -1,9 +1,12 @@
 /* ================= 0.50.0-beta: the new look, the sidebar, and moving between pages =================
-   Two looks, picked in the sidebar and kept in this browser (spirit-origin-list:v1:ui = {look, mini}):
+   Three looks, picked in Settings and kept in this browser (spirit-origin-list:v1:ui = {look, mini}):
    - New (the default): the Chaldea terminal. Navy and gold like the game's own menus, and a sidebar on the left in
      place of the row of tabs, with everything that was in the header at its foot. On a computer it folds down to its
      icons (mini); on a phone it's a menu that slides in.
    - Classic: the page as it was in 0.28, with the sliding menu on phones only.
+   - Paper (0.88.0): the new look's page in other clothes (html[data-skin="paper"], 60-paper.css): blue-grey paper, square
+     corners, serif letters, red where the others have gold, and nothing moving behind it. It was Fate/Grand Librorum's
+     first design; Noyr liked it enough to want it here too.
    The sidebar is made of the page's own parts, moved (the logo, the tabs, the header's buttons), so every button keeps
    what it does; going back to Classic on a computer puts them back where they were.
    Switching pages slides the new one in; the gold marker in the sidebar glides to the page you're on. */
@@ -18,7 +21,15 @@ function uiPrefs() {
 function uiSave() { try { localStorage.setItem(UI_KEY, JSON.stringify(uiMem)); } catch (e) {} }
 const uiLook = () => uiPrefs().look === "classic" ? "classic" : "beta";
 // (page.html starts in the new look, so it never shows the old one first; Classic is put back here)
+const uiPick = () => { const v = uiPrefs().look; return v === "classic" || v === "paper" ? v : "beta"; };
 document.documentElement.setAttribute("data-ui", uiLook());
+// the Paper look's letters come from Google Fonts, the first time it's on. Fonts you picked yourself stay yours.
+function uiSkin() {
+  const root = document.documentElement, on = uiPick() === "paper";
+  if (on) root.setAttribute("data-skin", "paper"); else root.removeAttribute("data-skin");
+  if (on && !document.getElementById("paper-fonts")) document.head.insertAdjacentHTML("beforeend", '<link id="paper-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap">');
+}
+uiSkin();
 
 /* ---------- the icons in the sidebar ---------- */
 const UI_IC = {
@@ -46,7 +57,7 @@ TABS.push("settings");
 const UI_SET_ROWS = [
   ["Look and feel", [
     ["theme", "Light or dark", ""],
-    ["look", "Look", "Classic is the page as it was before 0.50."],
+    ["look", "Look", "Paper is quiet and flat, like an encyclopedia. Classic is the page as it was before 0.50."],
     ["layout", "Servant page", "Modern puts the servant beside your list; Compact opens them in a window."],
     ["menu", "Sidebar", "The pages' names and icons, or only the icons."],
     ["fonts", "Text", "The page's fonts."],
@@ -66,7 +77,7 @@ const UI_SET_ROWS = [
 ];
 function uiSetHTML() {
   const seg = (k) => k === "look"
-    ? `<div class="seg set-seg" role="group" aria-label="Look"><button type="button" data-action="ui-look" data-v="beta">New</button><button type="button" data-action="ui-look" data-v="classic">Classic</button></div>`
+    ? `<div class="seg set-seg" role="group" aria-label="Look"><button type="button" data-action="ui-look" data-v="beta">New</button><button type="button" data-action="ui-look" data-v="paper">Paper</button><button type="button" data-action="ui-look" data-v="classic">Classic</button></div>`
     : k === "menu" ? `<div class="seg set-seg" role="group" aria-label="Sidebar"><button type="button" data-action="ui-mini" data-v="0">Names and icons</button><button type="button" data-action="ui-mini" data-v="1">Only icons</button></div>`
     : k === "scenecam" ? `<div class="seg set-seg" role="group" aria-label="Story scenes follow the pointer"><button type="button" data-action="scenecam" data-v="1">On</button><button type="button" data-action="scenecam" data-v="0">Off</button></div>`
     : k === "bg3d" ? `<div class="seg set-seg" role="group" aria-label="3D background"><button type="button" data-action="bg3d" data-v="1">On</button><button type="button" data-action="bg3d" data-v="0">Off</button></div><small class="bg3d-note" hidden></small>`
@@ -162,7 +173,7 @@ function uiTakeApart() {
 const uiMini = () => uiPrefs().mini === true;
 function uiApply() {
   const root = document.documentElement, look = uiLook();
-  root.setAttribute("data-ui", look);
+  root.setAttribute("data-ui", look); uiSkin();
   root.classList.toggle("side-mini", look === "beta" && uiMini() && !UI_PHONE.matches);
   if (look === "beta" || UI_PHONE.matches) uiBuild(); else uiTakeApart();
   try { paintPage(); } catch (e) {}
@@ -199,7 +210,7 @@ function uiMark() {
 }
 function uiSync() {
   const side = document.getElementById("side"); if (!side) return;
-  document.querySelectorAll('#view-settings [data-action="ui-look"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === uiLook())));
+  document.querySelectorAll('#view-settings [data-action="ui-look"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === uiPick())));
   document.querySelectorAll('#view-settings [data-action="ui-mini"]').forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "1") === uiMini())));
   // the cog: lit on its page, a dot while What's new is unread, and the whole width when there's no account button beside it
   const cog = side.querySelector(".side-cog"), acct = document.getElementById("acct-btn"), nd = document.querySelector(".news-dot");
@@ -242,9 +253,9 @@ document.addEventListener("click", (e) => {
   if (a === "ui-open") { e.preventDefault(); if (document.documentElement.classList.contains("side-open")) uiClose(); else uiOpen(); }
   else if (a === "ui-close") uiClose();
   else if (a === "ui-look") {
-    const v = b.dataset.v === "classic" ? "classic" : "beta"; if (v === uiLook()) return;
-    const was = uiLook(); uiPrefs().look = v; uiSave(); uiApply(); renderChrome(); uiSync();
-    toastAction(v === "classic" ? "Classic look: the page as it was before 0.50." : "The new look is on.", "Undo", () => { uiPrefs().look = was; uiSave(); uiApply(); renderChrome(); uiSync(); });
+    const v = ["classic", "paper"].includes(b.dataset.v) ? b.dataset.v : "beta", was = uiPick(); if (v === was) return;
+    uiPrefs().look = v; uiSave(); uiApply(); renderChrome(); uiSync();
+    toastAction(v === "classic" ? "Classic look: the page as it was before 0.50." : v === "paper" ? "The Paper look is on." : "The new look is on.", "Undo", () => { uiPrefs().look = was; uiSave(); uiApply(); renderChrome(); uiSync(); });
   } else if (a === "ui-mini") {
     const v = b.dataset.v != null ? b.dataset.v === "1" : !uiMini(); if (v === uiMini()) return;
     uiPrefs().mini = v; uiSave(); uiApply(); uiSync();

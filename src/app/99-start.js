@@ -25,5 +25,6 @@
   }, {once: true});
 })();
 initFonts();
+if (pastFirst) setTimeout(() => pcShow(pastFirst), 0); // a link to one servant opens their page as soon as the list is there
 init();
 })();

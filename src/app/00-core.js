@@ -494,6 +494,8 @@ function extractPalette(src) {
 }
 /* page tones: the stage art's hues, held in a lightness band so text on the page stays readable */
 const DARK_Q = window.matchMedia("(prefers-color-scheme: dark)");
+// 0.88.0: the Paper look (51-ui.js, 60-paper.css) is a page that stands still: nothing is drawn or painted behind it
+const paperOn = () => document.documentElement.getAttribute("data-skin") === "paper";
 const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : DARK_Q.matches; };
 function rgbToHsl(c) {
   const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
@@ -627,7 +629,7 @@ function fxLoop(now) {
     if (!F.cv || !F.p) continue;
     live = true;
     if (document.hidden) continue;
-    if (F === PAGE && S.selected && !isWide()) continue; // the phone sheet covers the page
+    if (F === PAGE && (paperOn() || (S.selected && !isWide()))) continue; // paper stands still; the phone sheet covers the page
     fxFrame(F, now);
   }
   if (live) fxRaf = requestAnimationFrame(fxLoop);

@@ -7,9 +7,20 @@ const ATLAS_BY_NO = new Map(ATLAS_S.map((x) => [x.no, x]));
 ATLAS_ICONS.forEach((r) => GAME_ICONS.set(r[0], [r[1], r[2], r[3]]));
 const CE_BY_NO = new Map(ATLAS_C.map((x) => [x.no, x]));
 const aimg = (p) => p ? (/^https?:/.test(p) ? p : ATLAS_IMG + p) : "";
+// the F/GO wiki's page for a servant (data/wiki_pages.txt): the name alone led Gilles de Rais (Saber) to the Caster's
+const WIKI_PAGE = @@wikipages@@;
+const servantWiki = (x) => "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(WIKI_PAGE[x.no] || x.n.replace(/ /g, "_")).replace(/%2F/g, "/");
 const CARD_OF = {Q: "Quick", A: "Arts", B: "Buster"};
 TABS.push("past");
-(function () { if ((location.hash || "").slice(1) === "past") S.tab = "past"; })();
+// #past/417 opens that servant's page (0.88.0: Fate/Grand Librorum links here). The address goes back to #past at once, so
+// Back and a reload don't open it again; 99-start.js shows it, or the popstate handler when F/GI is already open.
+function pastFromHash() {
+  const m = /^#past\/(\d{1,4})$/.exec(location.hash || ""); if (!m) return 0;
+  try { history.replaceState(null, "", "#past"); } catch (e) {}
+  return Number(m[1]);
+}
+const pastFirst = pastFromHash();
+(function () { if (pastFirst || (location.hash || "").slice(1) === "past") S.tab = "past"; })();
 // pictures added from Past Chaldea are links to Atlas Academy; the page treats them like pictures you uploaded
 (function () {
   const base = S.urlCache, isAtlas = (k) => typeof k === "string" && k.startsWith(ATLAS_IMG);
@@ -98,7 +109,7 @@ function atlasToServant(x) {
     deck: x.d.split("").map((c) => CARD_OF[c] || ""),
     attr: x.a || null, lawOrder: (x.o || []).slice(), moral: (x.m || []).slice(), traits: (x.t || []).slice(), traitsSet: true,
     art: art, artStage: art["1"] ? "1" : undefined, atlas: x.no, wish: true,
-    url: "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(x.n.replace(/ /g, "_"))};
+    url: servantWiki(x)};
   if (cs.length) o.costumeSlots = cs.length;
   if (np.n) o.npTable = {g: [{name: "", slots: []}], v: [{tab: "", note: "", name: np.n, sub: np.ru || "", card: card || "", base: "", rank: np.k || "", type: np.ty || "", hits: np.h ? String(np.h) : "", perHit: np.ph || "",
     effect: (np.e || []).join("\n"), oc: (np.oc || []).join("\n"), rows: (np.r || []).map((r) => ({label: r[0], vals: r[1].slice(0, 5)})), ocRows: (np.o || []).map((r) => ({label: r[0], vals: r[1].slice(0, 5)})), grp: 0}]};
@@ -345,7 +356,7 @@ function pcDetailHTML(x) {
         <p class="pcd-kick">No. ${x.no} · ${esc(x.c)}${x.h ? " · story only" : ""}</p>
         <h2 id="pcd-title" class="pcd-name">${CLASS_LOGO[x.c] ? `<img src="${CLASS_LOGO[x.c]}" alt="">` : ""}${esc(x.n)}</h2>
         <p class="pcd-stars" aria-label="${x.r} stars">${stars(x.r)}</p>
-        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="https://fategrandorder.fandom.com/wiki/${encodeURIComponent(x.n.replace(/ /g, "_"))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
+        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
         <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
         <p class="pcd-facts">${baseStatsOf(x).map((o) => esc(o.t + " " + o.v)).join(" · ")}</p>

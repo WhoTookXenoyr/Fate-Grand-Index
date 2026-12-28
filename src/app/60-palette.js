@@ -8,7 +8,7 @@
    - with no servant (the Home page, a fresh list) it's true black in dark mode (a black pixel is a pixel switched off,
      which is the point) and cream in light mode.
    (For one build this was a choice on Settings, "Colours", next to the navy of 0.50; its key is cleared here.) */
-const PAL_CREAM = ["#f3ecdd", "#ece3cf", "#faf5ea"];
+const PAL_CREAM = ["#f3ecdd", "#ece3cf", "#faf5ea"], PAL_PAPER = {light: "#e6eaf1", dark: "#000000"}; // (paper: 60-paper.css)
 // is something giving the page its colours? (a servant on show, from the picture you gave them, or a chapter with the
 // Story look). With nothing, curPal is DEFAULT_PAL; a servant of an extra class without a picture gets a vivid copy of it,
 // which isn't theirs either (it turned Space Ereshkigal's page brown).
@@ -18,10 +18,10 @@ const paintPage60 = paintPage;
 paintPage = function () {
   const r = paintPage60.apply(this, arguments);
   try {
-    const st = document.documentElement.style, dark = isDark(), own = palServant();
+    const st = document.documentElement.style, dark = isDark(), paper = paperOn(), own = !paper && palServant();
     [1, 2, 3].forEach((i) => {
       const c = st.getPropertyValue("--g" + i).trim(), ok = /^#[0-9a-f]{6}$/i.test(c);
-      st.setProperty("--g" + i, !own || !ok ? (dark ? "#000000" : PAL_CREAM[i - 1]) : dark ? (i === 2 ? scMix(c, "#000000", 0.3) : c) : scMix(PAL_CREAM[i - 1], c, 0.55));
+      st.setProperty("--g" + i, paper ? PAL_PAPER[dark ? "dark" : "light"] : !own || !ok ? (dark ? "#000000" : PAL_CREAM[i - 1]) : dark ? (i === 2 ? scMix(c, "#000000", 0.3) : c) : scMix(PAL_CREAM[i - 1], c, 0.55));
     });
     document.documentElement.classList.toggle("pal-own", own);
   } catch (e) {}

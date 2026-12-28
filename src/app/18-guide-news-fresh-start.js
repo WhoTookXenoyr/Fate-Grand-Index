@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.87.5-beta";
+const APP_VER = "0.88.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.88.0-beta", d: "28 Dec 2026", t: "A third look: Paper", i: [
+    "<b>Settings → Look → Paper</b>: blue-grey paper, square corners, serif letters and nothing moving behind the page, like an encyclopedia. It works on every page, in light and in dark, which is fully black.",
+    "New and Classic are still there, and nothing changes until you pick Paper. Fonts you chose yourself stay.",
+    "Past Chaldea: the FGO wiki button opens the right page for servants who share a name, like the Gilles de Rais who is a Saber.",
+    "Summoning on a phone: a ★5 in the last column no longer makes the page slide sideways."
+  ]},
   {v: "0.87.5-beta", d: "28 Dec 2026", t: "Quicker + and − buttons", i: [
     "<b>+ Level, + Bond, + NP and the other buttons</b> on a servant's page do less work per press, which helps most with a lot of servants.",
     "Story: Archetype Inception has its real title bar now."

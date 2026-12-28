@@ -15,7 +15,7 @@ const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").r
 
 /* what you've read, kept in this browser */
 const KEY = "fgl:v1";
-let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, look: "gold", view: "list", ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
+let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "game", look: "gold", view: "list", ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* starts empty */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } };
 const isDone = (id) => !!S.done[id];
@@ -274,7 +274,7 @@ function readSection(c, w, i, at) {
   const whole = () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); delete S.parts[q.id]; delete S.spot[q.id]; if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; };
   if (!tune.a.paused) tune.a.pause();
   window.FGL_READER.open({
-    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), scripts: q.u, from: from, opts: {female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, ways: S.ways},
+    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), scripts: q.u, from: from, opts: {female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, fx: S.fx, ways: S.ways},
     lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); },
     onSpot: (s) => { S.spot[q.id] = s; if (!s.n) last(s.s); save(); },
     onScene: (n) => { if (q.p[n + 1] === q.p[n] || (S.read[c.id] || []).includes(q.id)) return; const l = S.parts[q.id] = S.parts[q.id] || []; if (!l.includes(q.p[n])) l.push(q.p[n]); save(); },

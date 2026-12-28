@@ -192,18 +192,27 @@ function make(box, O) {
   // where an effect goes: a figure put far outside only gets its effect ready
   function seat(x) {
     const f = x.f, up = f ? host(f) : x.fam === "back" ? figs : x.fam === "front" ? ltop : x.look.full ? lights : figs, st = x.el.style; if (x.el.parentNode !== up) up.append(x.el);
-    const px = x.x + (f ? f.x + f.fs * shift() + f.sx : 0), py = x.y - (f ? f.y - f.sy : 0), off = Math.abs(px) >= 1000 || Math.abs(py - H / 2) >= 700; st.visibility = off ? "hidden" : ""; x.off = off;
+    const px = x.x + (f ? f.x + f.fs * shift() + f.sx : 0), py = x.y - (f ? f.y - f.sy : 0), off = Math.abs(px) >= 1000 || Math.abs(py - H / 2) >= 700; st.visibility = off ? "hidden" : ""; x.off = off; x.px = px; x.py = py;
     st.transform = x.look.full ? `translateY(${H / 2}px)` : `translate(${px}px,${py}px) scale(${f ? f.sc : 1})`;
-    st.zIndex = f ? (f.depth + (talk.front && talk.on && !x.look.deep && x.fam === "chara" ? 1000 : 0) + 100) * 100 + f.n + (x.fam === "chara" ? 1 : -1) : x.fam === "back" ? 1 : up === figs ? 150000 : "auto";
+    st.zIndex = f && f.prop && plus && x.fam === "chara" ? 150000 + f.depth : f ? (f.depth + (talk.front && talk.on && !x.look.deep && x.fam === "chara" ? 1000 : 0) + 100) * 100 + f.n + (x.fam === "chara" ? 1 : -1) : x.fam === "back" ? 1 : up === figs ? 150000 : "auto";
   }
   const gone = (x) => { fx.delete(x); x.el.remove(); x.then.forEach((r) => r()); };
   const still1 = () => still.matches || O.calm;
+  /* "Enhanced" (enhance.js): it hears where every effect lands, and only exists while it's switched on */
+  let plus = null, held = 0; const more = () => {
+    if (O.fx !== "more" || still1() || !window.FGL_MORE) { if (plus) { plus.close(); plus = null; depth(); } return null; }
+    if (!plus) { plus = window.FGL_MORE.make({cam: cam, world: world, before: ltop.nextSibling, moved: [cam, lights, over, ltop], place: place1}); depth(); } return plus;
+  };
+  // the place you're looking at: the background, or a picture that covers it
+  const place1 = () => { let id = back ? back.dataset.id : "", top = -1e9; for (const k in slots) { const f = slots[k]; if (f.kind !== "chara" && !f.sub && f.a > .5 && f.el && f.m.w * f.m.k * f.sc >= 1000 && f.depth * 1000 + f.n > top) { top = f.depth * 1000 + f.n; id = f.kind === "scene" ? f.id : ""; } } for (const x of fx) if (/fall|fog|ember/.test(x.look.draw.name)) return ""; return id; };
+  // the point of the stage an effect stands on, from its middle, with the camera taken along
+  const spotOf = (x) => { const c = !x.f && x.fam !== "back" && x.look.full ? null : C, px = x.look.full && !x.f ? 0 : x.px, py = x.look.full && !x.f ? 0 : x.py - H / 2; return c && !(x.f && x.f.over) ? [C.x + C.s * px, -C.y + C.s * py] : [px, py]; };
   // with less motion, one still picture of the effect at its best
   const pose = (x) => { x.at(x.look.best || (x.look.once ? x.look.sec * .3 : 1.1)); x.drawn = true; };
   function fxTick(now) {
-    fxRaf = 0;
+    fxRaf = 0; const P = more(); let hold = 0, before = 0, glow = null;
     for (const x of [...fx]) {
-      const t = (now - x.t0) / 1000, l = x.look; if (l.once && t >= l.sec) { gone(x); continue; }
+      const t = Math.max(x.seen, (now - x.t0) / 1000), l = x.look; if (P && !x.off && !x.end) { for (const h of l.hits) if (h.t > x.seen && h.t <= t) hold = Math.max(hold, P.hit(h, ...spotOf(x), l.c, x.f || !l.full ? .75 : 1)); else if (h.t > t && h.p >= .4 && h.t - t < .16) before = Math.max(before, h.p * .55 * (1 - (h.t - t) / .16)); if (l.glow) { const v = l.glow[0] * (1 - l.glow[1] * (.5 + .5 * Math.sin(t * 11 + x.px) * Math.sin(t * 4.7))) * Math.min(1, t * 3); if (!glow || v > glow[0]) glow = [v, l.c, ...spotOf(x)]; } } x.seen = t; if (l.once && t >= l.sec) { gone(x); continue; }
       let a = x.fade ? Math.min(1, t / x.fade) : 1;
       // the game takes static away at once, a tenth of a second after it is told to; everything else thins out
       if (x.end) { const e = (now - x.end) / 1000; if (l.draw === "static" ? e >= .1 : e >= .3) { gone(x); continue; } if (l.draw !== "static") a *= 1 - e / .3; }
@@ -211,11 +220,12 @@ function make(box, O) {
       else if (!x.off && now - x.last >= 1000 / x.rate - 4) { x.last = now; x.at(Math.max(0, t)); }
       x.el.style.opacity = a;
     }
+    if (P) { P.mood(before, ...(glow || [0, [255, 255, 255], 0, 0])); if (hold && now - held > 280) { held = now; for (const x of fx) x.t0 += hold; } } // everything stands still for a moment, but not at every blow of a quick row
     if (fx.size && !dead) fxRaf = requestAnimationFrame(fxTick);
   }
   function play(fam, f, name, at, flags) {
-    const l = window.FGL_FX && window.FGL_FX.look(name); if (!l) return; const k = fam + "|" + (f ? f.slot : "") + "|" + name; if (!l.once) for (const x of [...fx]) if (x.k === k) gone(x);
-    const x = {k: k, fam: fam, f: f, look: l, x: at[0], y: H / 2 - at[1], t0: performance.now(), last: 0, end: 0, then: [], fade: /_fade/.test(name) ? 1 : 0, ...window.FGL_FX.make(l, ++fxSeed % 97, !!f || Math.abs(at[0]) + Math.abs(at[1]) > 8)};
+    const l = window.FGL_FX && window.FGL_FX.look(name); if (!l) return; more(); const k = fam + "|" + (f ? f.slot : "") + "|" + name; if (!l.once) for (const x of [...fx]) if (x.k === k) gone(x);
+    const x = {k: k, fam: fam, f: f, look: l, x: at[0], y: H / 2 - at[1], t0: performance.now(), seen: 0, last: 0, end: 0, then: [], fade: /_fade/.test(name) ? 1 : 0, ...window.FGL_FX.make(l, ++fxSeed % 97, !!f || Math.abs(at[0]) + Math.abs(at[1]) > 8)};
     if (x.turn) x.turn(/H/.test(flags) ? -1 : 1, /V/.test(flags) ? -1 : 1); fx.add(x); seat(x); if (still1()) pose(x); else x.at(0); if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
   }
   const strip = (test) => { for (const x of [...fx]) if (test(x)) gone(x); };
@@ -275,10 +285,12 @@ function make(box, O) {
     const im = await pic(urls.scene(id)); if (dead) return; settle("scene");
     const c = document.createElement("img"); if (im) c.src = im.src; c.alt = ""; c.dataset.id = id; c.dataset.narrow = im && im.naturalWidth < 1344 ? 1 : ""; if (!im) c.style.visibility = "hidden"; bgs.append(c); back = c; fitBack();
     // the old place stays whole underneath until the new one covers it
-    go("scene", sec, "scene", "", (k) => { c.style.opacity = k; if (k === 1) while (bgs.firstChild !== c) bgs.firstChild.remove(); });
+    go("scene", sec, "scene", "", (k) => { c.style.opacity = k; if (k === 1) while (bgs.firstChild !== c) bgs.firstChild.remove(); }); if (more()) plus.wake();
   }
   const fitBack = () => { for (const c of bgs.children) c.style.transform = `translate(-50%,-50%) scale(${c.dataset.narrow ? Math.max(1, view / 1024) : 1})`; };
-  const camera = () => { cam.style.transform = `translate(${C.x + C.sx}px,${-C.y + C.sy}px) scale(${C.s}) rotate(${-C.r}deg)`; };
+  const camera = () => { cam.style.transform = `translate(${C.x + C.sx}px,${-C.y + C.sy}px) scale(${C.s}) rotate(${-C.r}deg)`; depth(); };
+  // Enhanced: what's far away moves less than what's near
+  const depth = () => { const far = plus && C.s >= 1 ? `translate(${(-C.x / C.s * .16).toFixed(1)}px,${(C.y / C.s * .16).toFixed(1)}px) scale(${Math.pow(C.s, -.14).toFixed(4)})` : ""; if (bgs.style.transform !== far) bgs.style.transform = far; };
   function camTo(p, s, sec, ease) { const a = {...C}; go("cam", sec, "camera", "", (k) => { C.x = mix(a.x, p[0], k); C.y = mix(a.y, p[1], k); C.s = mix(a.s, s, k); camera(); }, EASE(ease)); }
   function curtain(i, from, to, color, sec) { const [r, g, b, al] = rgba(color), v = veils[i]; if (to === 1 && film && film.held) { const w = film; setTimeout(() => { if (film === w) cutFilm(); }, sec * 1000 + 30); } v.style.background = `rgb(${r},${g},${b})`; const a = from == null ? +v.style.opacity || 0 : from * al, z = to * al; go("veil" + i, sec, i ? "mask" : "fade", "", (k) => { v.style.opacity = mix(a, z, k); }); }
   function cover(map, t, soft, inv) { const p = wd.data, s = Math.max(.012, soft * .3), e = t * (1 + s); for (let i = 0; i < map.length; i++) { const c = Math.max(0, Math.min(1, (e - map[i]) / s)); p[i * 4 + 3] = 255 * (inv ? 1 - c : c); } wc.putImageData(wd, 0, 0); }
@@ -295,7 +307,7 @@ function make(box, O) {
 
   function reset() {
     [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); talk = {on: true, who: new Set(), front: true}; for (const k in slots) if (slots[k].el) slots[k].el.remove();
-    strip(() => true); noFilm(); slots = {}; clearSubs(); C = {x: 0, y: 0, s: 1, r: 0, sx: 0, sy: 0}; camera(); cam.style.filter = bgs.style.filter = ""; bgs.innerHTML = ""; back = null; wide = false; wipe.hidden = true; flash.style.opacity = 0; veils.forEach((v) => { v.style.opacity = 0; }); frames.forEach((f) => { f.style.backgroundImage = ""; }); fitBack();
+    strip(() => true); if (plus) plus.wipe(); noFilm(); slots = {}; clearSubs(); C = {x: 0, y: 0, s: 1, r: 0, sx: 0, sy: 0}; camera(); cam.style.filter = bgs.style.filter = ""; bgs.innerHTML = ""; back = null; wide = false; wipe.hidden = true; flash.style.opacity = 0; veils.forEach((v) => { v.style.opacity = 0; }); frames.forEach((f) => { f.style.backgroundImage = ""; }); fitBack();
   }
 
   /* one line of the script. Says true when it knew the command. */
@@ -402,9 +414,9 @@ function make(box, O) {
   }
   const speaker = (slot) => { if (slot && slots[slot] && slots[slot].kind === "chara") { if (talk.on) { talk.who = new Set([slot]); all(); } } };
   talk = {on: true, who: new Set(), front: true}; reset();
-  return {run: run, fit: fit, wait: wait, settle: (quiet) => { settle(); if (quiet) { strip((x) => x.look.once || x.end); noFilm(); } }, left: left, dark: noFilm, rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
-    look: () => ({fx: [...fx].filter((x) => !x.off).map((x) => ({name: x.look.name, on: x.f ? x.f.slot : x.fam, in: x.el.parentNode === over ? "over" : x.el.parentNode === lights ? "lights" : x.el.parentNode === ltop ? "top" : x.el.closest(".sub") ? "sub" : "cam", ending: !!x.end})), film: film ? film.src.split("/").pop() : "", wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
-    close: () => { dead = true; cancelAnimationFrame(raf); cancelAnimationFrame(fxRaf); fx.clear(); noFilm(); [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); }};
+  return {run: run, fit: fit, wait: wait, settle: (quiet) => { settle(); if (quiet) { strip((x) => x.look.once || x.end); if (plus) plus.wipe(); noFilm(); } }, refresh: () => { const P = more(); if (P) P.wake(); }, left: left, dark: noFilm, rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
+    look: () => ({fx: [...fx].filter((x) => !x.off).map((x) => ({name: x.look.name, on: x.f ? x.f.slot : x.fam, in: x.el.parentNode === over ? "over" : x.el.parentNode === lights ? "lights" : x.el.parentNode === ltop ? "top" : x.el.closest(".sub") ? "sub" : "cam", ending: !!x.end})), more: plus ? plus.look() : null, film: film ? film.src.split("/").pop() : "", wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
+    close: () => { dead = true; if (plus) plus.close(); cancelAnimationFrame(raf); cancelAnimationFrame(fxRaf); fx.clear(); noFilm(); [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); }};
 }
 
 /* what a scene needs, in the order it needs it: a list of [addresses, needs reading] */

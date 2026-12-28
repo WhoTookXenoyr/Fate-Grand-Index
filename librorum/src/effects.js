@@ -56,7 +56,7 @@ function cut(g, t, o) {
   if (t < .16) dot(g, o.x + ca * q, o.y + sa * q, 90, o.c, .7 * (1 - t / .16));
 }
 const DEG = Math.PI / 180;
-const blade = (list) => (g, t, p) => { list.forEach(([deg, delay, x, y, l, w, b]) => cut(g, t - delay, {r: deg * DEG * (p.left ? -1 : 1) + (p.left ? Math.PI : 0), x: x, y: y, l: l * p.big, w: w, b: b, c: p.c})); };
+const blade = (list) => Object.assign((g, t, p) => { list.forEach(([deg, delay, x, y, l, w, b]) => cut(g, t - delay, {r: deg * DEG * (p.left ? -1 : 1) + (p.left ? Math.PI : 0), x: x, y: y, l: l * p.big, w: w, b: b, c: p.c})); }, {cuts: list, lands: .08, weight: list.length > 1 ? .34 : .5});
 
 function sparks(g, t, p, n, far, x, y) {
   for (let i = 0; i < n; i++) { const r = p.r(i * 3), a = p.side ? (r - .5) * 1.5 + (p.left ? Math.PI : 0) : r * TAU, k = t / (.28 + p.r(i * 3 + 1) * .4); if (k >= 1) continue; const d = far * (.35 + p.r(i * 3 + 2) * .8), u = out(k) * d, v = out(k - .16) * d, gy = 90 * k * k; g.strokeStyle = css(i % 3 ? p.c : [255, 255, 255], 1 - k); g.lineWidth = 3.2 * (1 - k * .6); g.beginPath(); g.moveTo(x + Math.cos(a) * u, y + Math.sin(a) * u + gy); g.lineTo(x + Math.cos(a) * v, y + Math.sin(a) * v + gy); g.stroke(); }
@@ -178,10 +178,10 @@ function clash(g, t, p) {
   if (u > .17) ribbon(g, [-380, -345], [-60, 5], [300, 400], into((u - .36) / .2), out((u - .17) / .05), 30, 36, c, off(.36, .56)); if (u > .3) ribbon(g, [800, -396], [0, -15], [-800, 366], 0, out((u - .3) / .05), 64, 64, c, off(.37, .48));
 }
 /* a slash: a wedge of light runs across, swells until everything is white, and the white clears */
-const sweep = (list) => (g, t, p) => {
+const sweep = (list) => Object.assign((g, t, p) => {
   let done = 0; for (const [deg, delay, x, y] of list) { const u = t - .17 - delay, r = deg * DEG; if (u < 0) continue; const k = out(u / .06), w = (14 + 60 * lim(u / .06) + 150 * into((u - .06) / .08)) * p.big; if (u < .3) { const L = 780, a = 1 - lim((u - .2) / .1), ca = Math.cos(r), sa = Math.sin(r), tip = -L + k * 2 * L, nx = -sa, ny = ca, thin = u < .08 ? .06 : lim(u / .14); for (const [m, c, f] of [[2.3, p.c, .22], [1.6, p.c, .5], [1.2, p.c, .8], [1, WHITE, 1]]) { const h = w * m / 2, e = h * thin; g.fillStyle = css(c, f * a); g.beginPath(); g.moveTo(x - ca * L + nx * h, y - sa * L + ny * h); g.lineTo(x + ca * tip + nx * e, y + sa * tip + ny * e); g.lineTo(x + ca * tip - nx * e, y + sa * tip - ny * e); g.lineTo(x - ca * L - nx * h, y - sa * L - ny * h); g.fill(); } } done = u; }
   const last = list.at(-1)[1], u = t - .17 - last; if (u < .11) return; const a = lim((u - .11) / .035), f = 1 - lim((u - .3) / .36); g.fillStyle = css(WHITE, a * f * (.45 + .55 * f)); g.fillRect(-2000, -1000, 4000, 2000); g.fillStyle = css(p.c, .5 * a * f * (1 - f)); g.fillRect(-2000, -1000, 4000, 2000);
-};
+}, {cuts: list, lands: .25, weight: .8});
 /* an explosion: white, then fire in the shape of a bowl, yellow to orange to dark red, and black smoke that rises and thins */
 const FIRE = {blue: [[225, 240, 255], [90, 165, 255], [40, 70, 190], [30, 34, 60]], black: [[200, 150, 255], [80, 30, 120], [34, 12, 52], [12, 6, 18]], purple: [[240, 215, 255], [180, 90, 255], [100, 30, 160], [40, 26, 56]], red: [[255, 220, 170], [250, 70, 40], [150, 20, 18], [44, 24, 26]]};
 function boom(g, t, p) {
@@ -277,11 +277,26 @@ const RULES = [
   [/CommandMantra/, seal, {sec: 1.4}], [/summon_failed/, null], [/summon/, circle, {loop: 1, c: "blue", points: 6}], [/spell/, circle, {sec: 2.1, best: .35, flat: 1, sign: 1, c: "purple"}], [/pentagram/, circle, {sec: 2.1, best: .35, flat: 1, c: "purple", points: 5}], [/taoism/, circle, {sec: 2.1, best: .35, flat: 1, c: "gold", points: 8}], [/barrier_white_once|barrier_ppl_once/, shield, {sec: 1.2, c: "white"}], [/barrier|shield/, shield, {loop: 1, c: "blue"}],
   [/mgn_light|np_light|release/, rays, {sec: 1.6, c: "white"}], [/radiallight|noble_light|avalon_light|under_light|light_(loop|b|range)|spotlight|divine_light|lens_flare/, rays, {loop: 1, c: "gold"}],
 ];
+/* ---- for "Enhanced" (enhance.js): when each drawing lands, how hard (p, 0 to 1), which way (a, in degrees), where (x, y from
+   its middle), how long its light takes to fade (d), and what stays behind (k: spark, cut, fire, dust, light) ---- */
+const HITS = new Map([
+  [burst, [{t: .18, p: .5, k: "spark"}]], [hit, [{t: .02, p: .5, k: "spark"}]], [flare, [{t: .24, p: .6, k: "fire", d: .24}]], [strike, [{t: .02, p: .8, k: "spark", a: 90, y: 200, d: .22}]],
+  [clash, [{t: .29, p: .28, k: "spark", y: -53}, {t: .36, p: .32, k: "spark", x: 280, y: -34}, {t: .51, p: .34, k: "spark", x: -130}, {t: .61, p: .72, k: "cut", a: 155, x: -95, y: 15, cut: 1}]],
+  [boom, [{t: .19, p: 1, k: "fire", d: .62}]], [land, [{t: .15, p: .9, k: "dust", a: 90, c: [205, 196, 184]}]], [pillar, [{t: .62, p: .7, k: "light", a: 90}]],
+  [arrow, [{t: 1.23, p: .75, k: "spark", a: 149, x: -215, y: 190, cut: .7}]], [incoming, [{t: 1.29, p: 1, k: "spark", x: 200, y: 90, d: .3}]], [beam, [{t: .09, p: .6, k: "spark", a: 0, d: .4}]], [spear, [{t: .13, p: .7, k: "cut", a: 155, cut: 1}]],
+  [shot, [0, .11, .22].map((t) => ({t: t + .01, p: .26, k: "spark"}))], [dart, [{t: .14, p: .45, k: "spark", a: 5}]], [splash, [{t: .03, p: .3}]], [seal, [{t: .5, p: .55, k: "light"}]], [rings, [{t: .05, p: .45}]], [circle, [{t: .2, p: .16, k: "light", ring: 0}, {t: 1.2, p: .22, k: "light", ring: 0}]],
+]);
+// what goes on burning lights up its surroundings: how much, and how restless
+const GLOWS = new Map([[blaze, [.34, .3]], [glory, [.26, .1]], [flames, [.34, .35]], [aura, [.2, .2]], [pillar, [.44, .2]], [storm, [.4, 1]], [rays, [.24, .1]], [ember, [.12, .3]], [ringed, [.2, .1]], [circle, [.2, .1]]]);
+const landing = (o) => {
+  const f = o.draw, l = f === boom && o.three ? [[-250, 30, 0], [230, -50, .22], [0, 10, .44]].map(([x, y, d]) => ({t: .19 + d, p: .75, k: "fire", d: .5, x: x, y: y})) : f.cuts ? f.cuts.map(([deg, d, x, y]) => ({t: f.lands + d, p: f.weight, k: "cut", a: deg, x: x, y: y, cut: 1})) : HITS.get(f) || [];
+  return o.once ? l.map((h) => o.left && h.a != null && !f.cuts ? {...h, a: 180 - h.a} : h) : f === pillar ? l : [];
+};
 const known = new Map();
 /* what a name means: {draw, sec, ...} or null when we have nothing for it */
 function look(name) {
   if (known.has(name)) return known.get(name); let n = String(name || ""), o = null; const u = /^bit_(talk|shot|bolg|sepia)/.test(n) && RULES.find(([r]) => r.test(n));
-  if (u && u[1]) { const d = u[2], h = hue(n.replace(/^bit_/, ""), d.c || ""); o = {name: n, draw: u[1], once: !d.loop, sec: d.sec || (d.loop ? 1e9 : .5), best: d.best || 0, flat: !!d.flat || h === "black", hue: h, c: INK[h] || INK.white, big: (d.big || 1) * (/_fs/.test(n) && !d.loop ? 1.5 : 1), wide: !!d.wide || /_fs/.test(n), full: /_fs|talk_4[0-3]|noise|sepia/.test(n) || !!d.wide, deep: /depth/.test(n), back: /_back|_bk$/.test(n), left: /_L(_|$)|rarrow|_l(_|$)|left/.test(n), side: !!d.side, up: /_U(_|$)/.test(n), three: /triple/.test(n), many: /rarrow/.test(n), star: !!d.star, quick: !!d.quick, fast: !!d.fast, rain: !!d.rain, leaf: !!d.leaf, thick: !!d.thick, points: d.points || 6, sign: !!d.sign, strong: /Low/.test(n) ? .7 : /Middle/.test(n) ? .85 : 1}; if (/talk_10_red_ai/.test(n)) { o.once = true; o.sec = 1.2; } if (/talk_10_red$/.test(n)) { o.once = true; o.sec = 1.2; } }
+  if (u && u[1]) { const d = u[2], h = hue(n.replace(/^bit_/, ""), d.c || ""); o = {name: n, draw: u[1], once: !d.loop, sec: d.sec || (d.loop ? 1e9 : .5), best: d.best || 0, flat: !!d.flat || h === "black", hue: h, c: INK[h] || INK.white, big: (d.big || 1) * (/_fs/.test(n) && !d.loop ? 1.5 : 1), wide: !!d.wide || /_fs/.test(n), full: /_fs|talk_4[0-3]|noise|sepia/.test(n) || !!d.wide, deep: /depth/.test(n), back: /_back|_bk$/.test(n), left: /_L(_|$)|rarrow|_l(_|$)|left/.test(n), side: !!d.side, up: /_U(_|$)/.test(n), three: /triple/.test(n), many: /rarrow/.test(n), star: !!d.star, quick: !!d.quick, fast: !!d.fast, rain: !!d.rain, leaf: !!d.leaf, thick: !!d.thick, points: d.points || 6, sign: !!d.sign, strong: /Low/.test(n) ? .7 : /Middle/.test(n) ? .85 : 1}; if (/talk_10_red_ai/.test(n)) { o.once = true; o.sec = 1.2; } if (/talk_10_red$/.test(n)) { o.once = true; o.sec = 1.2; } o.hits = landing(o); o.glow = o.once ? null : GLOWS.get(o.draw) || null; }
   known.set(name, o); return o;
 }
 
@@ -307,5 +322,12 @@ function make(f, seed, far) {
   const big = far && f.once, z = big ? .625 : .75; c.width = big ? 1680 : 1008; c.height = big ? 785 : 471; const g = c.getContext("2d"); if (f.draw === "sepia") el.classList.add("sepia"); else if (!f.flat) el.classList.add("add"); if (big) el.classList.add("far");
   return {el: el, rate: f.once ? 60 : 30, at(t) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2); if (p.mx) g.scale(p.mx, p.my); g.globalCompositeOperation = "lighter"; (f.draw === "sepia" ? scratch : f.draw)(g, t, p); }, turn(x, y) { p.mx = x; p.my = y; }};
 }
-window.FGL_FX = {look: look, make: make};
+/* fire, smoke and dust are made of tinted clouds, and tinting the first ones takes a tenth of a second. A scene that is going to
+   need them gets them ready beforehand, a little at a time. */
+const warmed = new Set();
+function warm(names) {
+  const jobs = []; names.forEach((n) => { const l = look(n); if (!l || warmed.has(n) || ![boom, flare, land, pillar].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
+  const next = () => { const j = jobs.shift(); if (j) { j(); setTimeout(next, 24); } }; next();
+}
+window.FGL_FX = {look: look, make: make, warm: warm, tools: {dot: dot, puff: puff, sliver: sliver, css: css, rand: rand, frac: frac, lim: lim, INK: INK, H: H, W: W}};
 })();

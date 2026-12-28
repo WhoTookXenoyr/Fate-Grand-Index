@@ -116,6 +116,27 @@ Four.
 [wt 8]
 [end]
 """
+# Enhanced: a snowy place, and an explosion in it
+MORE = """[enableFullScreen]
+[charaSet A 1001000 1 Guide]
+[scene 60601]
+[fadein black 0.1]
+[charaFadein A 0.1 1]
+＠Guide
+Snow.
+[k]
+[effect bit_talk_explosion]
+[wt 0.7]
+＠Guide
+Bang.
+[k]
+[scene 20900 0.1]
+＠Guide
+Indoors.
+[k]
+[wt 8]
+[end]
+"""
 # a short video of our own, made by the browser itself
 FILM = """() => new Promise((ok) => { const c = document.createElement("canvas"); c.width = 134; c.height = 58; const g = c.getContext("2d"), out = [], m = new MediaRecorder(c.captureStream(20), {mimeType: "video/webm"}); let n = 0; const t = setInterval(() => { g.fillStyle = n++ % 2 ? "#f40" : "#04f"; g.fillRect(0, 0, 134, 58); }, 50);
   m.ondataavailable = (e) => out.push(e.data); m.onstop = () => { clearInterval(t); const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob(out)); }; m.start(); setTimeout(() => m.stop(), 700); })"""
@@ -140,6 +161,7 @@ def route(r):
     if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif "/Movie/" in u:
         asked.append(u.split("/")[-1]); r.fulfill(body=films["test"], content_type="video/webm") if u.endswith("test_mov.mp4") else r.fulfill(status=404, body="")
@@ -202,6 +224,14 @@ with sync_playwright() as p:
     ok = to("Four."); check(f"a video fills the stage with its sound at the reader's volume, and a missing one is passed over ({box}, {loud:.2f}, {asked})", ok and box and 0 < loud < 1 and asked[:2] == ["test_mov.mp4", "lost_mov.mp4"] and look()["film"] == "")
     spot = pg.evaluate("window.__spots.at(-1)"); pg.evaluate("window.__h.close(true)"); asked.clear(); pg.evaluate(OPENFX, spot); pg.wait_for_function("window.__h.look().waiting"); check(f"coming back to that line brings the tint back, but no old hits and no videos ({fx()}, {asked})", said() == "Four." and [x[0] for x in fx()] == ["bit_sepia01"] and asked == [])
     pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().film"); pg.click('[data-r="skip"]'); until("window.__done"); check("skipping stops the video", look()["film"] == "" and pg.locator(".reel video").count() == 0)
+    # Enhanced is off until you choose it; then there's weather, and a blow leaves its mark; it's gone again without shaking, and with the game's own look
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000900010").replace("onOpt() {}", "onOpt(k, v) { (window.__opt = window.__opt || {})[k] = v; }"), None); to("Snow."); plus = lambda: pg.evaluate("window.__h.look().more"); extra = lambda: pg.locator("[class^=e-]").count(); off = (plus(), extra())
+    pg.click('[data-r="set"]'); pg.click('[data-seg="fx"] [value="more"]'); pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); pg.wait_for_timeout(500); snow = pg.evaluate("[...document.querySelectorAll('.e-air')].map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 60).length)"); kept = pg.evaluate("window.__opt.fx")
+    check(f"Enhanced is a switch in the settings, and it snows where it's snowy, behind and in front ({off}, {kept}, {snow} px)", off == (None, 0) and kept == "more" and min(snow) > 60)
+    pg.click('[data-r="shut"]'); pg.evaluate("(() => { window.__most = 0; window.__kick = 0; const f = () => { const m = window.__h.look().more; if (m) window.__most = Math.max(window.__most, m.bits); window.__kick = Math.max(window.__kick, document.querySelector('.cam').getAnimations().length); if (window.__most < 1e4) requestAnimationFrame(f); }; f(); })()"); pg.keyboard.press("Space"); to("Bang."); m = plus(); bang = pg.evaluate("[window.__most, window.__kick]"); pg.evaluate("window.__most = 1e5")
+    check(f"an explosion knocks the camera, lights the place up and leaves embers behind ({bang}, {m})", bang[0] > 40 and bang[1] == 1 and m["bits"] > 10)
+    pg.keyboard.press("Space"); to("Indoors."); pg.wait_for_function("!window.__h.look().more.air", timeout=5000); check("indoors it doesn't snow", True)
+    pg.click('[data-r="set"]'); pg.click('[data-seg="calm"] [value="true"]'); quiet = extra(); pg.click('[data-seg="calm"] [value="false"]'); again = extra(); pg.click('[data-seg="fx"] [value="game"]'); check(f"without shaking there's nothing of it, and Like FGO takes it away ({quiet}, {again}, {extra()})", quiet == 0 and again > 0 and extra() == 0)
     pg.evaluate("window.__h.close(true)"); pg.emulate_media(reduced_motion="reduce"); pg.evaluate(OPENFX, None); to("One."); pg.keyboard.press("Space"); to("Two."); a = pg.evaluate(shot); pg.wait_for_timeout(200); check("with less motion the static stands still", a and a == pg.evaluate(shot)); pg.emulate_media(reduced_motion="no-preference")
     # the pages: every chapter has its bar, sections come in the game's order with their parts, and a part opens by itself
     pg.evaluate("window.__h.close(true)"); pg.evaluate("location.hash = '#/story'"); pg.wait_for_selector(".chs"); n = pg.evaluate("[document.querySelectorAll('.chs li').length, document.querySelectorAll('.chs [data-bar]').length]"); check(f"every chapter on the story page has its bar ({n})", n[0] > 30 and n[0] == n[1])

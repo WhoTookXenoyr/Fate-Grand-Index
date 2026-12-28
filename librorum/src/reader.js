@@ -7,7 +7,7 @@
 "use strict";
 const G = window.FGL_STAGE, ST = G.ST, num = G.num, API = "https://api.atlasacademy.io";
 // what the reader can change while reading, and what it starts with
-const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, ways: {}};
+const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "game", ways: {}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // [a b "c d"] into words
 const words = (s) => (s.match(/"[^"]*"|\S+/g) || []).map((w) => w.replace(/^"|"$/g, ""));
@@ -246,6 +246,7 @@ function open(R) {
   function settings() {
     side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
       <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
+      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["game", "Like FGO"], ["more", "Enhanced"]])}<p class="hint">Like FGO is the game’s own look. Enhanced is ours: blows light everything up and hit harder, sparks stay behind, and it really snows where it’s snowy.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
     sync(); playing();
@@ -380,8 +381,8 @@ function open(R) {
   /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
      while you read, and stage.js waits for a picture that isn't there yet. */
   async function preload(steps) {
-    const list = [], seen = new Set(); each(steps, (a) => { const n = G.needs(a, O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
-    let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) return;
+    const list = [], seen = new Set(), fx = new Set(); each(steps, (a) => { if (/^(chara(Back)?|foward|back)?Effect$/i.test(a[0])) fx.add(a[/^chara/.test(a[0]) ? 2 : 1]); const n = G.needs(a, O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
+    if (window.FGL_FX) window.FGL_FX.warm(fx); let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) return;
     const next = async () => { while (k < list.length && !dead) { const n = list[k++]; await G.pic(n[0], n[1]); if (++got === first) ok(); if (got < first) tx.textContent = `Fetching the scene\u2026 ${Math.round(got / first * 100)}%`; } };
     for (let i = 0; i < 6; i++) next();
     await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]);
@@ -438,7 +439,7 @@ function open(R) {
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {
     const b = e.target.closest("[data-r]"), k = b && b.dataset.r, sg = e.target.closest("[data-seg] button");
-    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : +sg.value); sync(); return; }
+    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : x === "fx" ? sg.value : +sg.value); stage.refresh(); sync(); return; }
     if (!b) { if (e.target.closest(".log,.card,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
     if (k === "close") close();
     else if (k === "shut") { if (panel.dataset.prose) close(); else shut(); }
@@ -449,7 +450,7 @@ function open(R) {
     else if (k === "log") backlog();
     else if (k === "set") { if (panel && panel.classList.contains("side")) shut(); else settings(); }
     else if (k === "full") full(); else if (k === "wide") theater();
-    else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); sync(); }
+    else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); stage.refresh(); sync(); }
     else if (k === "text") { if (all.length) prose(); }
     else if (k === "skip") skipScene();
     else if (k === "done") { R.onDone(true); shut(); end("End of this section", R.title, false); }

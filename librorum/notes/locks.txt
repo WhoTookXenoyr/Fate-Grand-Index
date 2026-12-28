@@ -1,0 +1,110 @@
+1|106|The junior who calls you Senpai. She is half human, half Servant, and carries a shield taller than she is.
+3|100|
+8|102|A quiet warrior with a sword of coloured light. She says she destroys civilisations.
+11|other|
+83|108|
+93|other|
+98|105|A Cú Chulainn who has stopped smiling. He is all claws and duty.
+106|101|A Jeanne d'Arc in black, who hates everything the other one forgave.
+119|106|An older Altria on a white horse, carrying a lance.
+123|106|
+126|106|A knight of the Round Table with one silver arm and very good manners.
+141|101|
+143|107|
+145|107|
+147|107|
+149|108|
+151|108|
+152|108|
+154|106|
+156|201|A gentleman with a coffin full of weapons who calls himself an ordinary middle-aged man.
+157|201|
+158|201|
+159|201|
+163|9088|
+164|9088|
+166|9088|
+167|9088|
+168|9088|
+172|202|A cheerful navigator in search of new land and new business.
+169|202|
+185|203|
+153|203|
+302|203|
+188|203|
+195|204|A polite girl from New England with a teddy bear and a keyhole on her forehead.
+194|204|
+205|301|
+201|301|
+203|301|
+202|301|
+204|301|
+213|302|
+214|302|
+215|302|A goddess-queen from a land of snow, who speaks coldly and worries like a mother.
+226|303|
+229|303|
+230|303|An assassin with twin swords who would like everyone to leave.
+288|303|
+253|300|A small and brilliant navigator who runs on curiosity.
+320|300|
+127|300|
+239|9136|
+240|9136|
+321|9136|
+247|304|
+272|305|
+279|305|
+277|305|
+259|305|
+261|306|
+278|306|
+280|306|
+297|307|
+295|9145|A small, nervous painter in a big hat who loves sunflowers.
+296|9145|
+428|9145|
+284|308|A country mage with a staff who would like to be useful, please.
+309|308|
+310|308|
+311|308|
+312|308|
+315|308|
+316|308|A tiny, charming king of the faeries. He's very glad to help.
+385|308|
+386|308|
+389|308|
+390|308|
+391|308|
+392|308|
+314|309|
+333|309|
+334|309|
+332|309|
+335|310|
+346|310|
+352|310|
+345|310|
+374|310|
+371|311|
+372|311|
+373|311|
+369|300|
+411|311|
+412|311|
+370|311|
+377|other|
+376|other|
+402|other|
+403|other|
+404|other|
+405|other|
+409|403|
+407|403|
+410|403|
+421|9171|
+422|9171|
+424|9171|
+425|9171|
+426|404|
+423|other|

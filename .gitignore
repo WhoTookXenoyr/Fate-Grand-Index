@@ -22,3 +22,6 @@ tools/dev/package-lock.json
 
 # written by tools/fetch_na.py for the NA data job; not kept
 na_summary.md
+
+# the one-file Librorum (librorum/build.py)
+librorum/dist/

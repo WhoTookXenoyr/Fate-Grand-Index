@@ -33,6 +33,7 @@ SAMPLE = os.path.join(ROOT, "tests", "fixtures", "sample-roster.json")
 EMPTY = {"servants": [], "parties": [], "guests": []}
 JP_DATA = os.path.join(SRC, "data", "atlas_jp.json")
 POOL = os.path.join(ROOT, "server", "gacha_pool.js")
+LIBRORUM = os.path.join(ROOT, "server", "librorum_data.js")
 MIME = {"webp": "image/webp", "png": "image/png", "ico": "image/x-icon", "jpg": "image/jpeg", "gif": "image/gif", "svg": "image/svg+xml"}
 
 
@@ -166,6 +167,21 @@ def write(path, text):
     with open(path, "w", encoding="utf-8", newline="") as f: f.write(text)
 
 
+def librorum_files():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("librorum_build", os.path.join(ROOT, "librorum", "build.py"))
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod.files()
+
+
+def librorum_data():
+    import hashlib
+    js = librorum_files()["data.js"].decode()
+    return ("// Made by tools/build.py from librorum/notes and data/atlas: Fate/Grand Librorum's data.js, which server/librorum.js\n"
+            "// gives to the owner's friends only. Don't edit by hand.\n"
+            "export const TAG = %s;\nexport const DATA = %s;\n" % (json.dumps(hashlib.sha256(js.encode()).hexdigest()[:16]), json.dumps(js, ensure_ascii=False)))
+
+
 def site_files(html):
     """{relative path: bytes} for the hosted site built from one page"""
     import hashlib
@@ -195,6 +211,11 @@ def site_files(html):
     out["_headers"] = headers.encode()
     for name in sorted(os.listdir(os.path.join(SRC, "site", "icons"))):
         with open(os.path.join(SRC, "site", "icons", name), "rb") as f: out["icons/" + name] = f.read()
+    # Fate/Grand Librorum, the sister site (librorum/build.py): its look and scripts. What there is to read (data.js) isn't
+    # here but in server/librorum_data.js: Cloudflare serves a static file under other spellings of its address too
+    # (/librorum//data.js), which go around functions/librorum/ and its sign-in check
+    for path, data in librorum_files().items():
+        if path != "data.js": out["librorum/" + path] = data
     return out
 
 
@@ -216,11 +237,13 @@ def main():
             path = os.path.join(SITE, *rel.split("/"))
             if not os.path.exists(path) or open(path, "rb").read() != data: raise SystemExit("site/%s is out of date: run python3 tools/build.py and commit it" % rel)
         if not os.path.exists(POOL) or open(POOL, encoding="utf-8").read() != gacha_pool(): raise SystemExit("server/gacha_pool.js is out of date: run python3 tools/build.py and commit it")
-        print("dist/Fate_Grand_Index.html, site/ and server/gacha_pool.js match src/")
+        if not os.path.exists(LIBRORUM) or open(LIBRORUM, encoding="utf-8").read() != librorum_data(): raise SystemExit("server/librorum_data.js is out of date: run python3 tools/build.py and commit it")
+        print("dist/Fate_Grand_Index.html, site/, server/gacha_pool.js and server/librorum_data.js match src/")
         return
     write(DIST, html)
     write_site(SITE, site_files(html))
     write(POOL, gacha_pool())
+    write(LIBRORUM, librorum_data())
     with open(SAMPLE, encoding="utf-8") as f: sample = json.load(f)
     seeded = page(sample)[0]
     write(SEEDED, seeded)

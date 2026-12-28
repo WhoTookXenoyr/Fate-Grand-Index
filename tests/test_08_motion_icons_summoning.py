@@ -178,6 +178,12 @@ with sync_playwright() as p:
         pg.click('[data-action="sm-roll"][data-n="11"]'); pg.wait_for_timeout(3600)
         pg.locator("#sm-results").scroll_into_view_if_needed(); pg.screenshot(path=f"{sp}/v11-phone{wdt}-summon.png")
         sw.append(pg.evaluate("document.documentElement.scrollWidth"))
+        if wdt == 360:
+            # (0.88.0) eleven ★5s, so also one in the last column: its burst grows past the edge of the screen
+            pg.evaluate("() => { window.__rnd = Math.random; Math.random = () => 0.0001; }")
+            pg.click('[data-action="sm-roll"][data-n="11"]'); pg.wait_for_timeout(3600); pg.evaluate("() => { Math.random = window.__rnd; }")
+            b5 = pg.evaluate("[document.querySelectorAll('.smr.is-s.r5').length, document.documentElement.scrollWidth]")
+            check(f"360px: a ★5's burst doesn't make the page slide sideways ({b5})", b5[0] == 11 and b5[1] <= 360)
         go_tab(pg, "home"); pg.wait_for_timeout(1000); sw.append(pg.evaluate("document.documentElement.scrollWidth"))
         pg.locator(".hm-b-vs").scroll_into_view_if_needed(); pg.screenshot(path=f"{sp}/v11-phone{wdt}-home.png")
         go_tab(pg, "servants"); pg.wait_for_timeout(700); pg.click('#list .row[data-id="oberon"]'); pg.wait_for_timeout(900)

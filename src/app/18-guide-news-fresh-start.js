@@ -167,7 +167,8 @@ const CHANGES = [
   {v: "0.88.0-beta", d: "28 Dec 2026", t: "A third look: Paper", i: [
     "<b>Settings → Look → Paper</b>: blue-grey paper, square corners, serif letters and nothing moving behind the page, like an encyclopedia. It works on every page, in light and in dark, which is fully black.",
     "New and Classic are still there, and nothing changes until you pick Paper. Fonts you chose yourself stay.",
-    "Past Chaldea: the FGO wiki button opens the right page for servants who share a name, like the Gilles de Rais who is a Saber."
+    "Past Chaldea: the FGO wiki button opens the right page for servants who share a name, like the Gilles de Rais who is a Saber.",
+    "Summoning on a phone: a ★5 in the last column no longer makes the page slide sideways."
   ]},
   {v: "0.87.5-beta", d: "28 Dec 2026", t: "Quicker + and − buttons", i: [
     "<b>+ Level, + Bond, + NP and the other buttons</b> on a servant's page do less work per press, which helps most with a lot of servants.",

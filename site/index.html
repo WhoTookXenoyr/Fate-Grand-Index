@@ -1795,6 +1795,8 @@ img.ic { object-fit: contain; background: none; }
 
 /* results */
 .smr-wrap { padding: 16px; border-radius: var(--r-panel); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 80%, transparent); }
+/* (0.88.0: a ★5's burst in the last column reaches past the edge of a phone and made the whole page slide sideways) */
+.smr-wrap { overflow-x: clip; }
 .smr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 .smr-sum { margin: 0; font-size: 14px; }
 .smr-sum b { color: var(--gold); }
@@ -14955,7 +14957,8 @@ const CHANGES = [
   {v: "0.88.0-beta", d: "28 Dec 2026", t: "A third look: Paper", i: [
     "<b>Settings → Look → Paper</b>: blue-grey paper, square corners, serif letters and nothing moving behind the page, like an encyclopedia. It works on every page, in light and in dark, which is fully black.",
     "New and Classic are still there, and nothing changes until you pick Paper. Fonts you chose yourself stay.",
-    "Past Chaldea: the FGO wiki button opens the right page for servants who share a name, like the Gilles de Rais who is a Saber."
+    "Past Chaldea: the FGO wiki button opens the right page for servants who share a name, like the Gilles de Rais who is a Saber.",
+    "Summoning on a phone: a ★5 in the last column no longer makes the page slide sideways."
   ]},
   {v: "0.87.5-beta", d: "28 Dec 2026", t: "Quicker + and − buttons", i: [
     "<b>+ Level, + Bond, + NP and the other buttons</b> on a servant's page do less work per press, which helps most with a lot of servants.",
@@ -35480,8 +35483,8 @@ window.__fgiFuture = {on: fgOn, home: () => ({on: fgHome(), shown: !(document.ge
   }, {once: true});
 })();
 initFonts();
+if (pastFirst) setTimeout(() => pcShow(pastFirst), 0); // a link to one servant opens their page as soon as the list is there
 init();
-if (pastFirst) pcShow(pastFirst);
 })();
 
 }

@@ -270,6 +270,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Paper's dark theme is black** with grey panels, the way Wikipedia's is (Noyr, the same day; it was navy for one build that nobody but us saw).
 - **A link to one servant**: `#past/417` opens Past Chaldea with that servant's page (`pastFromHash`), and the address goes back to `#past` at once. Every servant page on Fate/Grand Librorum links there first, then to Atlas Academy and the F/GO wiki.
 - **The right wiki page**: "FGO wiki" in Past Chaldea went by the servant's name, which led nowhere good for servants who share one (Gilles de Rais the Saber opened the Caster). `data/wiki_pages.txt` has the wiki's own page names, from its Servant List by ID; both sites use it. A servant who isn't in it yet goes by name: add a line.
+- **Summoning on a phone**: the glow behind a ★5 grows past its card, and in the last column past the edge of the screen, so the whole page could slide 11px sideways (`tests/test_08_motion_icons_summoning.py` caught it by luck; it now deals eleven ★5s on purpose). `.smr-wrap` clips it.
 - Tests: `tests/test_86_paper_look.py`, `tests/test_09_past_chaldea.py`.
 
 ## 0.87.5-beta: a press on + Level lays the page out less often (28 Dec 2026)

@@ -122,6 +122,8 @@ img.ic { object-fit: contain; background: none; }
 
 /* results */
 .smr-wrap { padding: 16px; border-radius: var(--r-panel); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 80%, transparent); }
+/* (0.88.0: a ★5's burst in the last column reaches past the edge of a phone and made the whole page slide sideways) */
+.smr-wrap { overflow-x: clip; }
 .smr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 .smr-sum { margin: 0; font-size: 14px; }
 .smr-sum b { color: var(--gold); }

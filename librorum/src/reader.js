@@ -158,6 +158,8 @@ function mixer(O, tune) {
     }
     return false;
   }
+  /* a video's own sound: it plays over the music, and in the game it is about twice as loud */
+  let film = null; const reel = (v) => { film = v; if (v) turn({a: v, base: 1, v: 1}); };
   const hush = (sec) => { song(null); [...on].forEach((s) => ramp(s, 0, sec, true)); };
   /* the bell when you pick an answer. The game's own (sy1) isn't on Atlas Academy, so this one is rebuilt from listening to
      it: a glassy chord, each tone with its own loudness, start and fade, and a shimmer on top. */
@@ -170,7 +172,7 @@ function mixer(O, tune) {
     const v = level() * curve(O.se); if (!v) return;
     try { ac = ac || new AudioContext(); ac.resume(); bell(ac, ac.destination, ac.currentTime + .005, v * .036); } catch (e) { /* no sound here, no harm */ }
   }
-  return {run: run, hush: hush, chime: chime,  turn: () => on.forEach(turn), ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted])};
+  return {run: run, hush: hush, chime: chime,  reel: reel, turn: () => { on.forEach(turn); if (film) turn({a: film, base: 1, v: 1}); }, ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted])};
 }
 
 let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
@@ -189,7 +191,7 @@ function open(R) {
     <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
   root.hidden = false; root.className = ""; document.body.classList.add("reading"); root.tabIndex = -1; root.focus({preventScroll: true});
   const $ = (s) => root.querySelector(s), box = $(".stage"), dlg = $(".dlg"), nm = $(".nm"), nmt = $(".nm span"), bx = $(".tx"), tx = $(".ink"), spk = $('[data-r="sound"]'), big = $('[data-r="full"]'), scr = $(".screen"), grip = $(".grip"), wide = $('[data-r="wide"]');
-  let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); });
+  let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); }); O.onFilm = (v) => snd.reel(v);
   let dead = false, wake = null, skip = false, auto = false, log = [], who = "", typing = null, panel = null, inChoice = false, drop = null, parked = false;
   const jumps = {n: 0};
   // where you are in this scene, and the way back to a spot: everything up to that line happens at once, out of sight and quietly
@@ -259,7 +261,7 @@ function open(R) {
       if (/^(bgm|jingle)$/.test(c)) tune = a[1] ? a : tune; else if (/^(bgmStop|soundStopAll)/.test(c)) { tune = null; if (c !== "bgmStop" && c !== "bgmStopEnd") loops.clear(); }
       else if (c === "seLoop") loops.set(a[1], a); else if (c === "seStop" || c === "cueSeStop") { loops.delete(a[1]); loops.delete(a[2]); }
       else if (c === "talkNameBack") dlg.classList.toggle("dark", !!a[1]);
-      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { await stage.run(a); stage.settle(); }
+      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { if (c === "criMovie") return; await stage.run(a); stage.settle(true); }
       return;
     }
     if (c === "wt" || c === "twt") return hold(num(a[1], 0) * 1000);
@@ -270,7 +272,7 @@ function open(R) {
       if (/^[\d.]+$/.test(w)) return hold(num(w, 0) * 1000);
       if (/^(se|cueSe)$/.test(w)) return hold(null, snd.ended(a[a.length - 1], 6000));
       if (/^t?[vV]oice$/.test(w)) return pause(null, snd.ended("voice", 20000));
-      if (/effect/i.test(w) && !/special/i.test(w)) return hold(500);
+      if (/effect/i.test(w) && !/special/i.test(w)) { const on1 = /^chara/.test(w); return hold(stage.left({effect: "effect", fowardEffect: "front", backEffect: "back", charaEffect: "chara", charaBackEffect: "charaBack"}[w], on1 && a[2], a[on1 ? 3 : 2]) || 300); }
       await hold(null, stage.wait(on, a[2])); return;
     }
     if (c === "messageOff") return gone(true);
@@ -278,6 +280,7 @@ function open(R) {
     if (c === "messageShake") { if (!matchMedia("(prefers-reduced-motion:reduce)").matches) dlg.animate([0, 5, -5, 4, -4, 0].map((x) => ({translate: `${x}px ${x / 2}px`})), {duration: 200, iterations: Math.max(1, Math.min(6, Math.round(num(a[4], .4) / .2)))}); return; }
     if (c === "talkNameBack") { dlg.classList.toggle("dark", !!a[1]); return; }
     if (snd.run(a)) return;
+    if (c === "criMovie") { await hold(null, stage.run(a)); return; }
     await stage.run(a);
   }
 
@@ -397,7 +400,7 @@ function open(R) {
     }
     if (!dead && !parked) finish();
   }
-  const finish = () => { R.onDone(); snd.hush(.6); gone(true); end("End of this section", R.title, false); };
+  const finish = () => { R.onDone(); snd.hush(.6); stage.dark(); gone(true); end("End of this section", R.title, false); };
   function end(h, p, bad) {
     shut(); const el = document.createElement("div"); el.className = "end";
     el.innerHTML = `<div class="panel"><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="acts">${!bad && R.next ? `<button type="button" class="btn go" data-r="next">Next: ${esc(R.next.title)}</button>` : ""}${bad ? '<button type="button" class="btn go" data-r="again">Try again</button>' : ""}<button type="button" class="btn" data-r="close">Back to the chapter</button></div></div>`;
@@ -418,7 +421,7 @@ function open(R) {
     if (before && before.isConnected) before.focus({preventScroll: true}); R.onClose();
   }
   /* skipping goes quiet at once and plays nothing of what it passes, like the game */
-  const stop = () => { skip = true; snd.hush(0); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
+  const stop = () => { skip = true; snd.hush(0); stage.dark(); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
   const skipScene = () => { if (all.length && !skip && !$(".end")) stop(); };
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {

@@ -1,4 +1,4 @@
-import importlib.util, json, os
+import base64, importlib.util, json, os
 # Fate/Grand Librorum's story reader, on a small scene of our own instead of the game's.
 import sys
 from playwright.sync_api import sync_playwright
@@ -75,6 +75,52 @@ You said no.
 [label join]
 [end]
 """
+# effects and videos
+FX = """[enableFullScreen]
+[charaSet A 1001000 1 Guide]
+[charaSet Q 98115000 1 "Effect 1"]
+[charaSet R 98115000 1 "Effect 2"]
+[scene 10000]
+[fadein black 0.1]
+[charaPut R 2000,2000]
+[charaEffect R bit_talk_noise_gr]
+[subCameraOn #A]
+[charaLayer Q sub #A]
+[charaEffect Q bit_sepia01_depth_fs]
+[subRenderFadein #A 0 0,0]
+[effect bit_talk_nobody_knows_this_one]
+＠Guide
+One.
+[k]
+[subRenderFadeout #A 0]
+[charaEffectDestroy Q bit_sepia01_depth_fs]
+[fowardEffect bit_talk_noise_gr]
+＠Guide
+Two.
+[k]
+[fowardEffectStop bit_talk_noise_gr]
+[wt 0.3]
+[effect bit_talk_x_slash01 0,50]
+[wait effect]
+＠Guide
+Three.
+[k]
+[criMovie test_mov bgmPlay true]
+[criMovie lost_mov bgmPlay true]
+[effect bit_sepia01]
+[effect bit_talk_14]
+＠Guide
+Four.
+[k]
+[criMovie test_mov bgmPlay false]
+[wt 8]
+[end]
+"""
+# a short video of our own, made by the browser itself
+FILM = """() => new Promise((ok) => { const c = document.createElement("canvas"); c.width = 134; c.height = 58; const g = c.getContext("2d"), out = [], m = new MediaRecorder(c.captureStream(20), {mimeType: "video/webm"}); let n = 0; const t = setInterval(() => { g.fillStyle = n++ % 2 ? "#f40" : "#04f"; g.fillRect(0, 0, 134, 58); }, 50);
+  m.ondataavailable = (e) => out.push(e.data); m.onstop = () => { clearInterval(t); const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob(out)); }; m.start(); setTimeout(() => m.stop(), 700); })"""
+OPENFX = """(at) => { window.__done = 0; window.__spots = []; window.__h = FGL_READER.open({title: "Test", from: at, scripts: ["https://static.atlasacademy.io/NA/Script/00/0000300010.txt"], opts: {female: false, name: "Tester", speed: 0, sound: true, vol: 50, text: false}, lore: () => null, onOpt() {}, onSpot(s) { window.__spots.push(s); }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
+films, asked = {}, []
 INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
 OPEN = """(o) => { window.__opt = {}; window.__done = 0; window.__h = FGL_READER.open({title: "Test", scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
   opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false, ...o}, lore: () => null, onOpt(k, v) { window.__opt[k] = v; }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
@@ -90,6 +136,9 @@ def route(r):
     if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000200010.txt"): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif "/Movie/" in u:
+        asked.append(u.split("/")[-1]); r.fulfill(body=films["test"], content_type="video/webm") if u.endswith("test_mov.mp4") else r.fulfill(status=404, body="")
     elif "static.atlasacademy.io" in u and u.endswith(".png"): r.fulfill(path=f"{sp}/ph_art.png", content_type="image/png", headers={"access-control-allow-origin": "*"})
     else: r.fulfill(body="[]", content_type="application/json", headers={"access-control-allow-origin": "*"})
 with sync_playwright() as p:
@@ -132,6 +181,18 @@ with sync_playwright() as p:
     check(f"and that spot is the same line and picture again ({said()})", see() == a and pg.evaluate("window.__spots") == [spot]); heard = pg.evaluate("window.__plays"); check(f"with the music that was on, and none of the sounds on the way ({heard})", heard == ["BGM_TEST_1.mp3"])
     pg.click('[data-r="skip"]'); ok = line("You said"); check(f"a scene that ends says so, and the title follows ({pg.locator('.rbar b').inner_text()})", ok and pg.evaluate("window.__ended") == [0] and pg.locator(".rbar b").inner_text() == "Part 2")
     pg.evaluate("window.__h.close(true)"); pg.evaluate(FROM, {"s": 1, "n": 0, "c": []}); check("the second part opens by itself", line("You said") and pg.evaluate("window.__spots[0].s") == 1)
+    # effects: each where the script wants it, for as long as it says, and nothing for a name we don't know
+    films["test"] = base64.b64decode(pg.evaluate(FILM)); pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX, None); to = lambda t: pg.wait_for_function("(t) => window.__h.look().waiting && document.querySelector('.tx').textContent.trim() === t", arg=t, timeout=20000) is not None; fx = lambda: sorted((x["name"], x["in"]) for x in look()["fx"])
+    ok = to("One."); check(f"a tint stays inside its panel, and an effect parked outside doesn't show ({fx()})", ok and fx() == [("bit_sepia01_depth_fs", "sub")])
+    pg.keyboard.press("Space"); ok = to("Two."); shot = "(() => { const c = document.querySelector('.fx.static:not([style*=hidden]) canvas'); return c && c.getContext('2d').getImageData(0, 0, c.width, 4).data.join(); })()"; a = pg.evaluate(shot); pg.wait_for_timeout(200); check(f"static covers the stage and keeps moving ({fx()})", ok and fx() == [("bit_talk_noise_gr", "over")] and a and a != pg.evaluate(shot))
+    pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().fx.some((x) => x.name === 'bit_talk_x_slash01')"); n = pg.evaluate("performance.now()"); ink = pg.evaluate("new Promise((r) => setTimeout(() => { const c = document.querySelector('[data-fx=bit_talk_x_slash01] canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) k++; r(k); }, 150))")
+    ok = to("Three."); t = pg.evaluate("performance.now()") - n; check(f"a slash is drawn, and the script waits for it ({ink} px, {t:.0f} ms)", ok and ink > 1500 and 400 < t < 4000 and fx() == [])
+    # videos: the story waits when the script says so, and goes on when one doesn't come
+    pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().film === 'test_mov.mp4' && !document.querySelector('.reel').hidden"); box = pg.evaluate("(() => { const a = document.querySelector('.reel video').getBoundingClientRect(), b = document.querySelector('.stage').getBoundingClientRect(); return a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom; })()"); loud = pg.evaluate("document.querySelector('.reel video').volume")
+    ok = to("Four."); check(f"a video fills the stage with its sound at the reader's volume, and a missing one is passed over ({box}, {loud:.2f}, {asked})", ok and box and 0 < loud < 1 and asked[:2] == ["test_mov.mp4", "lost_mov.mp4"] and look()["film"] == "")
+    spot = pg.evaluate("window.__spots.at(-1)"); pg.evaluate("window.__h.close(true)"); asked.clear(); pg.evaluate(OPENFX, spot); pg.wait_for_function("window.__h.look().waiting"); check(f"coming back to that line brings the tint back, but no old hits and no videos ({fx()}, {asked})", said() == "Four." and [x[0] for x in fx()] == ["bit_sepia01"] and asked == [])
+    pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().film"); pg.click('[data-r="skip"]'); until("window.__done"); check("skipping stops the video", look()["film"] == "" and pg.locator(".reel video").count() == 0)
+    pg.evaluate("window.__h.close(true)"); pg.emulate_media(reduced_motion="reduce"); pg.evaluate(OPENFX, None); to("One."); pg.keyboard.press("Space"); to("Two."); a = pg.evaluate(shot); pg.wait_for_timeout(200); check("with less motion the static stands still", a and a == pg.evaluate(shot)); pg.emulate_media(reduced_motion="no-preference")
     # the pages: every chapter has its bar, sections come in the game's order with their parts, and a part opens by itself
     pg.evaluate("window.__h.close(true)"); pg.evaluate("location.hash = '#/story'"); pg.wait_for_selector(".chs"); n = pg.evaluate("[document.querySelectorAll('.chs li').length, document.querySelectorAll('.chs [data-bar]').length]"); check(f"every chapter on the story page has its bar ({n})", n[0] > 30 and n[0] == n[1])
     pg.evaluate("location.hash = '#/story/fuyuki'"); pg.wait_for_selector(".secs"); rows = pg.evaluate("[...document.querySelectorAll('.secs li')].map((l) => [l.querySelector('.sec').innerText.replace(/\\s+/g, ' '), [...l.querySelectorAll('.pts button')].map((b) => b.textContent)])")

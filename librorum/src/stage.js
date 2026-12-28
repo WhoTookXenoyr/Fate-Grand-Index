@@ -29,6 +29,7 @@ const urls = {
   scene: (id) => [`${ST}Back/back${id}_1344_626.png`, `${ST}Back/back${id}.png`],
   narrow: (id) => [`${ST}Back/back${id}.png`],
   image: (id) => /^\d+$/.test(id) ? [`${ST}Back/back${id}.png`] : [`${ST}Image/${id}/${id}.png`, `${ST}Back/${id}.png`],
+  movie: (id) => `${ST}Movie/${id}.mp4`,
   equip: (id) => [`${ST}CharaGraph/${id}/${id}a.png`],
 };
 
@@ -92,8 +93,8 @@ const EASE = (n) => {
 
 /* make(box, {female, name}) builds a stage inside the box */
 function make(box, O) {
-  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="figs over"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="100"></canvas><div class="veil"></div><div class="veil two"></div><div class="fr"></div></div>';
-  const q = (s) => box.querySelector(s), world = q(".world"), cam = q(".cam"), bgs = q(".bgs"), figs = q(".cam>.figs"), over = q(".over"), flash = q(".flash"), wipe = q(".wipe"), veils = box.querySelectorAll(".veil"), frames = box.querySelectorAll(".fr");
+  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="reel" hidden></div><div class="figs over"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="100"></canvas><div class="veil"></div><div class="veil two"></div><div class="fr"></div></div>';
+  const q = (s) => box.querySelector(s), world = q(".world"), cam = q(".cam"), bgs = q(".bgs"), figs = q(".cam>.figs"), over = q(".over"), flash = q(".flash"), wipe = q(".wipe"), reel = q(".reel"), veils = box.querySelectorAll(".veil"), frames = box.querySelectorAll(".fr");
   const wc = wipe.getContext("2d"), wd = wc.createImageData(VW, VH);
   let wide = false, view = 1024, dead = false, raf = 0, count = 0;
   let slots = {}, subs = {}, talk, C;
@@ -122,6 +123,7 @@ function make(box, O) {
   const host = (f) => f.over ? over : f.sub ? sub(f.sub).in : figs;
   // a figure called "Effect Dummy" only holds the place for an effect and is never seen
   function put(f) {
+    if (fx.size) for (const x of fx) if (x.f === f) seat(x);
     if (!f.el) return;
     const lit = !talk.on || !talk.who.size || talk.who.has(f.slot) || f.kind !== "chara", x = f.x + f.fs * shift() + f.sx, y = -f.y + f.sy, m = f.m, s = f.sc * m.k;
     let t = f.kind === "scene" ? `translate(${x}px,${H / 2 + y - 200 * f.sc}px) scale(${s}) translate(-50%,-50%)` : f.kind === "chara" ? `translate(${x}px,${y}px) scale(${s}) translate(${m.ox - m.w / 2}px,${-m.oy}px)` : `translate(${x}px,${H / 2 + y}px) scale(${s * m.wx},${s}) translate(-50%,-50%)`;
@@ -165,7 +167,7 @@ function make(box, O) {
     slots[slot] = {slot: slot, kind: kind, id: id, name: name || "", prop: id === "98115000" || /^effect(\s*dummy|\s*\d|$)/i.test(name || ""), full: !!full, x: spot(base)[0], y: 0, fs: 0, sc: 1, rot: 0, turn: 0, a: 0, depth: 0, face: 0, ink: "", sub: "", over: false, sx: 0, sy: 0, el: null, m: {w: 1024, h: 768, k: 1, ox: 0, oy: 0, wx: 1}, n: ++count};
     return slots[slot];
   }
-  function drop(slot) { const f = slots[slot]; if (!f) return; [...tweens].forEach(([k, t]) => { if (t.slot === slot) cut(k); }); if (f.el) f.el.remove(); delete slots[slot]; talk.who.delete(slot); }
+  function drop(slot) { const f = slots[slot]; if (!f) return; [...tweens].forEach(([k, t]) => { if (t.slot === slot) cut(k); }); if (f.el) f.el.remove(); strip((x) => x.f === f); delete slots[slot]; talk.who.delete(slot); }
   async function show(f, to, sec, chan) {
     if (!f.el || !f.el.firstChild) { f.a = 0; await draw(f, 0); }
     const a = f.a; go("a" + f.slot, sec, chan || "charaFade", f.slot, (k) => { f.a = mix(a, to, k); put(f); });
@@ -183,6 +185,60 @@ function make(box, O) {
     go(key, sec > 0 ? sec : 1e6, "shake", slot, (k) => { if (k === 1) return set1(0, 0); const n = Math.floor((performance.now() - t0) / 1000 / cyc); if (n !== last) { last = n; set1((n % 2 ? 1 : -1) * ax, ((n >> 1) % 2 ? 1 : -1) * ay); } });
   }
   const calm = (key, set1) => { if (cut(key)) set1(0, 0); };
+
+  /* ---- effects (effects.js draws them): on the whole stage, behind everybody, or going along with one figure ---- */
+  const fx = new Set(); let fxRaf = 0, fxSeed = 0;
+  const FAMILY = {effect: "effect", fowardEffect: "front", backEffect: "back", charaEffect: "chara", charaBackEffect: "charaBack"};
+  // where an effect goes: a figure put far outside only gets its effect ready
+  function seat(x) {
+    const f = x.f, up = f ? host(f) : x.fam === "back" ? figs : x.look.full || x.fam === "front" ? over : figs, st = x.el.style; if (x.el.parentNode !== up) up.append(x.el);
+    const px = x.x + (f ? f.x + f.fs * shift() + f.sx : 0), py = x.y - (f ? f.y - f.sy : 0), off = Math.abs(px) >= 1000 || Math.abs(py - H / 2) >= 700; st.visibility = off ? "hidden" : ""; x.off = off;
+    st.transform = x.look.full ? `translateY(${H / 2}px)` : `translate(${px}px,${py}px) scale(${f ? f.sc : 1})`;
+    st.zIndex = f ? (f.depth + (talk.front && talk.on && !x.look.deep && x.fam === "chara" ? 1000 : 0) + 100) * 100 + f.n + (x.fam === "chara" ? 1 : -1) : x.fam === "back" ? 1 : x.fam === "front" ? 400000 : up === over ? 0 : 150000;
+  }
+  const gone = (x) => { fx.delete(x); x.el.remove(); x.then.forEach((r) => r()); };
+  const still1 = () => still.matches || O.calm;
+  // with less motion, one still picture of the effect at its best
+  const pose = (x) => { x.at(x.look.once ? x.look.sec * .3 : 1.1); x.drawn = true; };
+  function fxTick(now) {
+    fxRaf = 0;
+    for (const x of [...fx]) {
+      const t = (now - x.t0) / 1000, l = x.look; if (l.once && t >= l.sec) { gone(x); continue; }
+      let a = x.fade ? Math.min(1, t / x.fade) : 1;
+      // the game takes static away at once, a tenth of a second after it is told to; everything else thins out
+      if (x.end) { const e = (now - x.end) / 1000; if (l.draw === "static" ? e >= .1 : e >= .3) { gone(x); continue; } if (l.draw !== "static") a *= 1 - e / .3; }
+      if (still1()) { if (l.once) a *= Math.sin(Math.PI * t / l.sec); if (!x.drawn) pose(x); }
+      else if (!x.off && now - x.last >= 1000 / x.rate - 4) { x.last = now; x.at(Math.max(0, t)); }
+      x.el.style.opacity = a;
+    }
+    if (fx.size && !dead) fxRaf = requestAnimationFrame(fxTick);
+  }
+  function play(fam, f, name, at, flags) {
+    const l = window.FGL_FX && window.FGL_FX.look(name); if (!l) return; const k = fam + "|" + (f ? f.slot : "") + "|" + name; if (!l.once) for (const x of [...fx]) if (x.k === k) gone(x);
+    const x = {k: k, fam: fam, f: f, look: l, x: at[0], y: H / 2 - at[1], t0: performance.now(), last: 0, end: 0, then: [], fade: /_fade/.test(name) ? 1 : 0, ...window.FGL_FX.make(l, ++fxSeed % 97)};
+    if (x.turn) x.turn(/H/.test(flags) ? -1 : 1, /V/.test(flags) ? -1 : 1); fx.add(x); seat(x); if (still1()) pose(x); else x.at(0); if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
+  }
+  const strip = (test) => { for (const x of [...fx]) if (test(x)) gone(x); };
+  /* how long what plays once still takes; without a name, everything of that kind */
+  const left = (fam, slot, name) => { const now = performance.now(); return Math.max(0, ...[...fx].filter((x) => x.look.once && x.fam === fam && (!slot || (x.f && x.f.slot === slot)) && (!name || x.look.name === name)).map((x) => x.look.sec * 1000 - (now - x.t0))); };
+  function effect(a) {
+    const m = /^(effect|fowardEffect|backEffect|charaEffect|charaBackEffect)(Stop|Destroy|ForceStop|)$/.exec(a[0]); if (!m) return false; const on1 = /^chara/.test(m[1]), f = on1 ? slots[a[1]] : null, name = a[on1 ? 2 : 1], more = a.slice(on1 ? 3 : 2), fam = FAMILY[m[1]]; if (on1 && !f) return true;
+    if (!m[2]) { const at = more.find((v) => /^-?[\d.]+(,-?[\d.]+)?$/.test(v)); play(fam, f, name, at ? spot(at) : [0, 0], more.filter((v) => /^[A-Z]$/.test(v)).join("")); return true; }
+    for (const x of [...fx]) if (x.fam === fam && x.f === f && (!name || x.look.name === name)) { if (m[2] === "Stop") x.end = x.end || performance.now(); else gone(x); }
+    return true;
+  }
+
+  /* ---- videos: Atlas Academy has the game's own. They fill the stage, above the figures and below the text. ---- */
+  let film = null;
+  function noFilm() { const v = film; film = null; reel.hidden = true; if (v) { v.onended = v.onerror = null; v.pause(); v.removeAttribute("src"); v.load(); v.remove(); v.done(); if (O.onFilm) O.onFilm(null); } }
+  async function roll(name, waits) {
+    noFilm(); const v = film = document.createElement("video"); let ready; const can = new Promise((r) => { ready = r; }), end = new Promise((r) => { v.done = () => { ready(); r(); }; });
+    v.playsInline = true; v.preload = "auto"; v.oncanplaythrough = v.onloadeddata = ready; v.onerror = noFilm; v.held = waits; v.onended = () => { if (waits) v.done(); else noFilm(); }; v.src = urls.movie(name); reel.append(v); if (O.onFilm) O.onFilm(v);
+    await Promise.race([can, new Promise((r) => setTimeout(r, 6000))]); if (film !== v) return; if (v.readyState < 2) return noFilm(); // it doesn't come: the story goes on
+    await v.play().catch(() => { v.muted = true; return v.play().catch(noFilm); }); if (film !== v) return; reel.hidden = false; if (waits) await end;
+  }
+  // a video the script waited for keeps its last picture until something covers it
+  const cutFilm = () => { if (film && film.held && film.ended) noFilm(); };
 
   /* ---- panels: a part of the stage with its own cut-out, moved around as one piece ---- */
   const chanOf = (a) => /^#/.test(a[1] || "") ? a[1] : "#A", rest = (a) => /^#/.test(a[1] || "") ? a.slice(2) : a.slice(1);
@@ -211,7 +267,7 @@ function make(box, O) {
     }
     cuts.set(key, out); return out;
   }
-  const clearSubs = () => { for (const k in subs) { ["sa", "sp", "ss", "sc", "sk", "sr"].forEach((x) => cut(x + k)); subs[k].el.remove(); } subs = {}; for (const k in slots) if (slots[k].sub && slots[k].el) { slots[k].el.remove(); slots[k].el = null; } };
+  const clearSubs = () => { for (const x of fx) if (x.f && x.f.sub) x.el.remove(); for (const k in subs) { ["sa", "sp", "ss", "sc", "sk", "sr"].forEach((x) => cut(x + k)); subs[k].el.remove(); } subs = {}; for (const k in slots) if (slots[k].sub && slots[k].el) { slots[k].el.remove(); slots[k].el = null; } };
 
   /* ---- background, camera, curtains ---- */
   let back = null;
@@ -224,7 +280,7 @@ function make(box, O) {
   const fitBack = () => { for (const c of bgs.children) c.style.transform = `translate(-50%,-50%) scale(${c.dataset.narrow ? Math.max(1, view / 1024) : 1})`; };
   const camera = () => { cam.style.transform = `translate(${C.x + C.sx}px,${-C.y + C.sy}px) scale(${C.s}) rotate(${-C.r}deg)`; };
   function camTo(p, s, sec, ease) { const a = {...C}; go("cam", sec, "camera", "", (k) => { C.x = mix(a.x, p[0], k); C.y = mix(a.y, p[1], k); C.s = mix(a.s, s, k); camera(); }, EASE(ease)); }
-  function curtain(i, from, to, color, sec) { const [r, g, b, al] = rgba(color), v = veils[i]; v.style.background = `rgb(${r},${g},${b})`; const a = from == null ? +v.style.opacity || 0 : from * al, z = to * al; go("veil" + i, sec, i ? "mask" : "fade", "", (k) => { v.style.opacity = mix(a, z, k); }); }
+  function curtain(i, from, to, color, sec) { const [r, g, b, al] = rgba(color), v = veils[i]; if (to === 1 && film && film.held) { const w = film; setTimeout(() => { if (film === w) cutFilm(); }, sec * 1000 + 30); } v.style.background = `rgb(${r},${g},${b})`; const a = from == null ? +v.style.opacity || 0 : from * al, z = to * al; go("veil" + i, sec, i ? "mask" : "fade", "", (k) => { v.style.opacity = mix(a, z, k); }); }
   function cover(map, t, soft, inv) { const p = wd.data, s = Math.max(.012, soft * .3), e = t * (1 + s); for (let i = 0; i < map.length; i++) { const c = Math.max(0, Math.min(1, (e - map[i]) / s)); p[i * 4 + 3] = 255 * (inv ? 1 - c : c); } wc.putImageData(wd, 0, 0); }
   function doWipe(name, sec, soft, opening) {
     const map = wipeMap(name || "fade", opening); wipe.hidden = false;
@@ -239,7 +295,7 @@ function make(box, O) {
 
   function reset() {
     [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); talk = {on: true, who: new Set(), front: true}; for (const k in slots) if (slots[k].el) slots[k].el.remove();
-    slots = {}; clearSubs(); C = {x: 0, y: 0, s: 1, r: 0, sx: 0, sy: 0}; camera(); cam.style.filter = bgs.style.filter = ""; bgs.innerHTML = ""; back = null; wide = false; wipe.hidden = true; flash.style.opacity = 0; veils.forEach((v) => { v.style.opacity = 0; }); frames.forEach((f) => { f.style.backgroundImage = ""; }); fitBack();
+    strip(() => true); noFilm(); slots = {}; clearSubs(); C = {x: 0, y: 0, s: 1, r: 0, sx: 0, sy: 0}; camera(); cam.style.filter = bgs.style.filter = ""; bgs.innerHTML = ""; back = null; wide = false; wipe.hidden = true; flash.style.opacity = 0; veils.forEach((v) => { v.style.opacity = 0; }); frames.forEach((f) => { f.style.backgroundImage = ""; }); fitBack();
   }
 
   /* one line of the script. Says true when it knew the command. */
@@ -247,9 +303,10 @@ function make(box, O) {
     const c = a[0], f = slots[a[1]], sd = side(c);
     // a place can be written with a space after the comma
     if (/,$/.test(a[2] || "") && a[3]) a = [a[0], a[1], a[2] + a[3], ...a.slice(4)];
+    if (effect(a)) return true;
     switch (c.replace(/FS(Side)?[LR](NotNotch)?$/, "")) {
       case "enableFullScreen": wide = true; all(); return true;
-      case "scene": await scene(a[1], num(a[2], 0)); return true;
+      case "scene": cutFilm(); await scene(a[1], num(a[2], 0)); return true;
       case "masterScene": await scene(O.female ? a[2] : a[1], num(a[3], 0)); return true;
       case "charaSet": set(a[1], "chara", a[2], a[3] || 1, a.slice(4).join(" ")); return true;
       case "masterSet": set(a[1], "chara", O.female ? a[3] : a[2], a[4] || 1, O.name); return true;
@@ -267,7 +324,7 @@ function make(box, O) {
       case "charaPut": if (f && a[2] != null) place(f, spot(a[2]), sd); return true;
       case "charaFadeout": case "overlayFadeout": if (f) hide(f, num(a[2], 0)); return true;
       case "charaFadeTime": if (f) { const to = Math.min(1, num(a[3], 1)); if (to > 0) await show(f, to, num(a[2], 0)); else hide(f, num(a[2], 0)); } return true;
-      case "charaClear": (f ? [f] : a[1] ? [] : Object.values(slots)).forEach((x) => hide(x, 0)); return true;
+      case "charaClear": (f ? [f] : a[1] ? [] : Object.values(slots)).forEach((x) => { hide(x, 0); strip((e) => e.f === x); }); return true;
       case "charaMove": if (f) move(f, spot(a[2]), sd, num(a[3], 0), a[4]); return true;
       case "charaMoveEase": if (f) move(f, spot(a[2]), sd, num(a[3], 0), a[4] || "easeOutQuad"); return true;
       case "charaMoveReturn": case "charaAttack": if (f) lunge(f, spot(a[2]), sd, num(a[3], .3)); return true;
@@ -278,7 +335,7 @@ function make(box, O) {
       case "charaRollMove": case "charaRollMoveEx": if (f) { const s = f.rot, z = num(a[3], 0); go("r" + a[1], num(a[2], 0), c, a[1], (k) => { f.rot = mix(s, z, k); put(f); }); } return true;
       case "charaRollAxis": if (f && a[2] !== "x") { const p = a[2] === "z" ? "rot" : "turn", s = f[p], z = num(a[3], 0); go("r" + p + a[1], num(a[4], 0), "charaRollAxis", a[1], (k) => { f[p] = mix(s, z, k); put(f); }); } return true;
       case "charaDepth": if (f) { f.depth = num(a[2], 0); put(f); } return true;
-      case "charaLayer": if (f) { f.sub = a[2] === "sub" ? a[3] || "#A" : ""; if (f.el) host(f).append(f.el); else if (f.a > 0) await draw(f, 0); } return true;
+      case "charaLayer": if (f) { f.sub = a[2] === "sub" ? a[3] || "#A" : ""; if (f.el) host(f).append(f.el); else if (f.a > 0) await draw(f, 0); put(f); } return true;
       case "charaFilter": if (f) { const [r, g, b] = rgba(a[3]); f.ink = a[2] === "silhouette" ? `rgb(${r},${g},${b})` : ""; if (f.el) await draw(f, 0); } return true;
       case "charaShadow": if (f) { f.ink = /^t/i.test(a[2] || "") ? "#000" : ""; if (f.el) await draw(f, 0); } return true;
       case "charaTalk": { const w = (a[1] || "").toLowerCase(); if (w === "on") talk.on = true; else if (w === "off") { talk.on = false; talk.who.clear(); } else if (w === "depthon") talk.front = true; else if (w === "depthoff") talk.front = false; else { talk.on = true; talk.who = new Set(a.slice(1).join(",").split(",").filter((x) => slots[x])); } all(); return true; }
@@ -296,7 +353,7 @@ function make(box, O) {
       case "subCameraFilter": { const s = sub(chanOf(a)), r = rest(a), kind = (r[0] || "").toLowerCase(), m = /mask/.test(kind) && r[1] && r[1][0] !== "#" ? await cutout(r[1], /edge/.test(kind) ? num(r[2], 0) * (wide ? 1024 / 1344 : 1) : 0, r[3]) : null;
         s.cut.style.maskImage = s.cut.style.webkitMaskImage = m ? `url(${m.mask})` : ""; s.edge.hidden = !(m && m.edge); if (m && m.edge) s.edge.src = m.edge; s.cut.classList.toggle("masked", !!m);
         s.cut.style.filter = /gray/.test(kind) ? "grayscale(1)" : /inversion/.test(kind) ? "invert(1)" : ""; return true; }
-      case "subRenderFadein": { const s = sub(chanOf(a)), r = rest(a); if (r[1]) { const p = spot(r[1]); s.x = p[0] + sd * shift(); s.y = p[1]; } for (const k in slots) if (slots[k].sub === s.ch && (slots[k].a > 0 || tweens.has("a" + k)) && !slots[k].el) await draw(slots[k], 0); const z = s.a; go("sa" + s.ch, num(r[0], 0), "subRenderFade", s.ch, (k) => { s.a = mix(z, 1, k); sput(s); }); return true; }
+      case "subRenderFadein": { const s = sub(chanOf(a)), r = rest(a); if (r[1]) { const p = spot(r[1]); s.x = p[0] + sd * shift(); s.y = p[1]; } for (const k in slots) if (slots[k].sub === s.ch && (slots[k].a > 0 || tweens.has("a" + k)) && !slots[k].el) await draw(slots[k], 0); for (const x of fx) if (x.f && x.f.sub === s.ch) seat(x); const z = s.a; go("sa" + s.ch, num(r[0], 0), "subRenderFade", s.ch, (k) => { s.a = mix(z, 1, k); sput(s); }); return true; }
       case "subRenderFadeout": { const s = subs[chanOf(a)]; if (s) { const z = s.a; go("sa" + s.ch, num(rest(a)[0], 0), "subRenderFade", s.ch, (k) => { s.a = mix(z, 0, k); sput(s); }); } return true; }
       case "subRenderMove": case "subRenderMoveEase": { const s = subs[chanOf(a)], r = rest(a); if (s) { const p = spot(r[0]), x = s.x, y = s.y; go("sp" + s.ch, num(r[1], 0), "subRenderMove", s.ch, (k) => { s.x = mix(x, p[0] + sd * shift(), k); s.y = mix(y, p[1], k); sput(s); }, EASE(r[2])); } return true; }
       case "subRenderScale": { const s = sub(chanOf(a)); s.sc = num(rest(a)[0], 1); sput(s); return true; }
@@ -317,8 +374,7 @@ function make(box, O) {
       case "cameraFilter": tint(a[1]); return true;
       case "blur": if (a[1] === "lens") bgs.style.filter = `blur(${num(a[3], 2) * 1.2}px)`; return true;
       case "blurOff": bgs.style.filter = ""; return true;
-      case "effect": case "fowardEffect": case "backEffect": if (/sepia/.test(a[1] || "")) tint("sepia"); return true;
-      case "effectStop": case "effectDestroy": case "fowardEffectStop": case "fowardEffectDestroy": case "effectForceStop": if (/^sepia/.test(cam.style.filter)) tint(""); return true;
+      case "criMovie": await roll(a[1], a[3] === "true"); return true;
       case "fadein": curtain(0, 1, 0, a[1], num(a[2], 0)); return true;
       case "fadeout": curtain(0, 0, num(a[3], 1), a[1], num(a[2], 0)); return true;
       case "fadeMove": curtain(0, null, num(a[3], 1), a[1], num(a[2], 0)); return true;
@@ -346,9 +402,9 @@ function make(box, O) {
   }
   const speaker = (slot) => { if (slot && slots[slot] && slots[slot].kind === "chara") { if (talk.on) { talk.who = new Set([slot]); all(); } } };
   talk = {on: true, who: new Set(), front: true}; reset();
-  return {run: run, fit: fit, wait: wait, settle: () => settle(), rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
-    look: () => ({wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
-    close: () => { dead = true; cancelAnimationFrame(raf); [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); }};
+  return {run: run, fit: fit, wait: wait, settle: (quiet) => { settle(); if (quiet) { strip((x) => x.look.once || x.end); noFilm(); } }, left: left, dark: noFilm, rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
+    look: () => ({fx: [...fx].filter((x) => !x.off).map((x) => ({name: x.look.name, on: x.f ? x.f.slot : x.fam, in: x.el.parentNode === over ? "over" : x.el.closest(".sub") ? "sub" : "cam", ending: !!x.end})), film: film ? film.src.split("/").pop() : "", wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
+    close: () => { dead = true; cancelAnimationFrame(raf); cancelAnimationFrame(fxRaf); fx.clear(); noFilm(); [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); }};
 }
 
 /* what a scene needs, in the order it needs it: a list of [addresses, needs reading] */

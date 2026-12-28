@@ -802,6 +802,7 @@ renderAll = function () {
 // a reload starts with the servant page closed
 try { if (history.state && history.state.sheet) history.replaceState(null, "", location.hash); } catch (e) {}
 window.addEventListener("popstate", () => {
+  const no = pastFromHash(); if (no) setTimeout(() => pcShow(no), 0);
   const id = evIdOf(location.hash);
   if (id) { evOpen(id, false, evTabOf(location.hash)); return; }
   const h = (location.hash || "").slice(1), tab = TABS.includes(h) ? h : "home", st = history.state, phone = !isWide();

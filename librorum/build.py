@@ -32,6 +32,7 @@ def data():
     place = {n: r[0] for r in rows("places.txt", 2) for n in nums(r[1])}
     locks = {int(r[0]): [r[1], r[2]] for r in rows("locks.txt", 3)}
     sealed = set(nums(text("notes", "sealed.txt")))
+    with open(os.path.join(ROOT, "data", "wiki_pages.txt"), encoding="utf-8") as f: wiki = dict(l.strip().split("|", 1) for l in f if l.strip() and l[0] != "#")
     out = []
     for s in raw:
         no = s["collectionNo"]
@@ -55,6 +56,7 @@ def data():
             seen.add(k["name"]); ps.append([k["name"], base(k["name"]), (k.get("detail") or "")])
         n = notes.get(no)
         d = {"n": no, "i": s["id"], "nm": s["name"], "c": c, "r": s["rarity"], "p": place.get(no, ""), "s": skills, "np": nps, "ps": ps}
+        if str(no) in wiki: d["k"] = wiki[str(no)]
         if n: d["b"], d["w"], d["y"] = n
         if os.path.exists(os.path.join(HERE, "notes", "more", "%d.txt" % no)):
             d["m"] = [[b.split("\n", 1)[0].strip(), b.split("\n", 1)[1].strip().split("\n")] for b in text("notes", "more", "%d.txt" % no).split("## ")[1:]]
@@ -71,7 +73,17 @@ def data():
     for n, (l, _) in locks.items():
         if l != "other" and l not in ids: raise SystemExit("notes/locks.txt: no chapter %s (servant %d)" % (l, n))
     return {"servants": out, "chapters": chapters, "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
-            "skills": dict(rows("skills.txt", 2))}
+            "skills": dict(rows("skills.txt", 2)), "words": words(ids)}
+
+def words(chapters):
+    """The words page: term, group, the chapter it's locked to (or nothing), a line that's always safe, the rest, and related terms"""
+    out = [{"w": r[0], "g": r[1], "l": int(r[2]) if r[2] else 0, "s": r[3], "t": r[4], "a": [x.strip() for x in r[5].split(",") if x.strip()]} for r in rows("words.txt", 6)]
+    names = {d["w"] for d in out}
+    for d in out:
+        if d["l"] and str(d["l"]) not in chapters: raise SystemExit("notes/words.txt: no chapter %s (%s)" % (d["l"], d["w"]))
+        for a in d["a"]:
+            if a not in names: raise SystemExit("notes/words.txt: %s points to %s, which isn't there" % (d["w"], a))
+    return out
 
 def data_js(): return "window.FGL_DATA=" + json.dumps(data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
 

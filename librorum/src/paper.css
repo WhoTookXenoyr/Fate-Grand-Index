@@ -1,6 +1,6 @@
 
 /* ---------- the paper look: Librorum's first design, picked in Settings (html[data-look=paper]) ----------
-   Blue-grey paper, square corners, book spines on shelves, red capitals. It only changes the pages; the reader looks the same. */
+   Blue-grey paper (black in the dark theme), square corners, book spines on shelves, red capitals. It only changes the pages; the reader looks the same. */
 @font-face{font-family:Literata;src:url(fonts/literata-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20C0}
 @font-face{font-family:Literata;src:url(fonts/literata-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122,U+2191-2193,U+2212}
 @font-face{font-family:Literata;font-style:italic;src:url(fonts/literata-latin-wght-italic.woff2) format("woff2");font-weight:200 900;font-display:swap}
@@ -10,7 +10,7 @@
 @font-face{font-family:Grenze;src:url(fonts/grenze-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F}
 @font-face{font-family:Gotisch;src:url(fonts/grenze-gotisch-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root[data-look=paper]{--head:Grenze,"Palatino Linotype",serif;--red:#b5301f;--bg:#e6eaf1;--panel:#fbfcfd;--sunken:#edf0f6;--raised:#f7f9fc;--line:#b3bdd2;--ink:#121c36;--muted:#4b5673;--accent:#b5301f;--accent2:#b5301f;--on-accent:#fff;--gold:#b5301f;--trim:#8793ad;--good:#2b6b3a;--warn:#edf0f6;--warn-ink:#121c36;--shadow:none;--bar:#fbfcfd;--shelf:#8793ad;--sealA:#c5cddd;--sealB:#d1d8e5;--focus:#b5301f}
-:root[data-look=paper][data-theme=dark]{--bg:#0f1830;--panel:#1b2745;--sunken:#15203b;--raised:#1a2747;--line:#364874;--ink:#e8ecf5;--muted:#a9b6d3;--gold:#f08a72;--trim:#5a6d9c;--good:#93cf9d;--warn:#15203b;--warn-ink:#e8ecf5;--bar:#0c142a;--shelf:#0a1122;--sealA:#26304a;--sealB:#1f2840;--focus:#f08a72}
+:root[data-look=paper][data-theme=dark]{--bg:#000;--panel:#0e1013;--sunken:#08090b;--raised:#191c20;--line:#33373d;--ink:#eaecf0;--muted:#a2a9b1;--gold:#f08a72;--trim:#54595d;--good:#93cf9d;--warn:#0e1013;--warn-ink:#eaecf0;--bar:#000;--shelf:#26292e;--sealA:#1c1f23;--sealB:#141619;--focus:#f08a72}
 [data-look=paper]{
   &{font:400 17px/1.6 Literata,Georgia,serif;scroll-padding-top:16px}
   #sky,.band::after{display:none}
@@ -21,7 +21,7 @@
 /* everything but the reader */
 [data-look=paper] body>:where(:not(#reader)){
   .top .tab svg,.top .tab[aria-current]::after{display:none}
-  h1,h2,h3,.btn,.tab,.seg button,.on b,.day b,.day2 b,.left b,.trio b,.gl dt,.cg b,.secs b,.chs .st,.pg a,.chips a{font-family:var(--head);letter-spacing:0}
+  h1,h2,h3,.btn,.tab,.seg button,.on b,.day b,.day2 b,.wday b,.left b,.trio b,.gl dt,.cg b,.secs b,.chs .st,.pg a,.chips a{font-family:var(--head);letter-spacing:0}
   h1,h2,h3{font-weight:600}
   .lab{font-size:15px;font-weight:400;letter-spacing:0;text-transform:none}
   .box,.sheet,.spread>section,.btn,.icb,.seg,.seg button,.find input,.chs li,.cls,.gl div,.left,.secs li,.secs .sec,.pts button,.seal,.stages,.stages button,.plate,.plate img,.gcard,.gcard img,.faces img,.pg a,.chips a,.way a,input[type=text],select{border-radius:0}
@@ -47,6 +47,7 @@
   .first1 div{padding:22px 26px;align-self:center}.first1 b{display:block;font:600 32px/1.1 var(--head)}.first1 small{color:var(--muted);font-size:15px}.first1 p{color:var(--ink);font-size:17px;margin:8px 0 0}
   .hd h2{font-size:29px}.hd a{font-size:16px}.hd span{font-size:15.5px}
   .on{border-left:10px solid var(--red);background:var(--panel)}.on>span:last-child>b,.day b,.day2 b{font-size:28px;font-weight:600}
+  .wday b{font-size:28px;font-weight:600}.wd .hit{background:var(--panel);box-shadow:-12px 0 var(--panel),-18px 0 var(--red),12px 0 var(--panel)}
   .way a{opacity:.8}.way .at{background:var(--panel);opacity:1}
   .day{border-top:0;border-left:10px solid var(--cl)}
   .faces a{font-size:14px}.faces img{border:0;border-bottom:4px solid var(--cl)}
@@ -92,5 +93,5 @@
   label{font-weight:400}
 }
 @media (max-width:1000px){[data-look=paper] body>:where(:not(#reader)) .hero{gap:22px}}
-@media (max-width:900px){[data-look=paper] body>:where(:not(#reader)){.spread{grid-template-columns:1fr}.spread>.pl{box-shadow:none}.gl{gap:0}}}
-@media (max-width:760px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.top nav{justify-content:space-between;margin:0 -8px;width:calc(100% + 16px)}.tab{padding:10px 8px;font-size:19px}.on,.day{border-left-width:6px}.first1{grid-template-columns:110px minmax(0,1fr);border-left-width:6px}.first1 div{padding:16px}.first1 b{font-size:27px}.first1 img{min-height:200px}.on>span:last-child>b,.day b,.day2 b{font-size:24px}.faces a{font-size:13px}.chs .now{box-shadow:none;padding-inline:12px}.cg b{font-size:18px}.secs li{padding-right:8px}}}
+@media (max-width:900px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.tab{padding:10px 7px;font-size:18px}.spread{grid-template-columns:1fr}.spread>.pl{box-shadow:none}.gl{gap:0}}}
+@media (max-width:760px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.top nav{justify-content:space-between;margin:0 -8px;width:calc(100% + 16px)}.tab{padding:10px 6px;font-size:18px}.on,.day{border-left-width:6px}.first1{grid-template-columns:110px minmax(0,1fr);border-left-width:6px}.first1 div{padding:16px}.first1 b{font-size:27px}.first1 img{min-height:200px}.on>span:last-child>b,.day b,.day2 b{font-size:24px}.faces a{font-size:13px}.chs .now{box-shadow:none;padding-inline:12px}.cg b{font-size:18px}.secs li{padding-right:8px}}}

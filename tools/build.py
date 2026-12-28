@@ -107,6 +107,10 @@ def page(seed):
     app = re.sub(r"@@include:([\w./-]+)@@", include, app)
     if app.count("@@grandfiles@@") != 1: raise SystemExit("src/app must have exactly one @@grandfiles@@")
     app = app.replace("@@grandfiles@@", json.dumps({k: v[0] for k, v in grand_files().items()}, sort_keys=True))
+    # 0.88.0: the wiki's page names (data/wiki_pages.txt), as {number: name}
+    if app.count("@@wikipages@@") != 1: raise SystemExit("src/app must have exactly one @@wikipages@@")
+    with open(os.path.join(ROOT, "data", "wiki_pages.txt"), encoding="utf-8") as f: wiki = dict(l.strip().split("|", 1) for l in f if l.strip() and l[0] != "#")
+    app = app.replace("@@wikipages@@", json.dumps({int(k): v for k, v in wiki.items()}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     if app.count("@@seed@@") != 1: raise SystemExit("src/app must have exactly one @@seed@@")
     app = app.replace("@@seed@@", seed_js(seed))
     # 0.62.0: the app runs inside src/boot.js, which picks the region first

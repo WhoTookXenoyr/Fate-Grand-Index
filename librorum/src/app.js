@@ -67,7 +67,7 @@ const faces = (l) => `<ul class="faces">${l.map((s) => `<li><a href="#/servant/$
 /* Only what you can read already: nobody whose note is still locked, and nobody's part in a chapter you haven't finished. */
 function pageHome() {
   const c = S.last && CHB.get(String(S.last.war)), nx = c || nextUp(), done = NA.filter((x) => isDone(x.id)).length, h = hand(), free = SV.filter((s) => !locked(s) && !sealed(s) && s.w);
-  const one = daily(SV, 1, (s) => free.includes(s) && !h.includes(s)), sk = daily(Object.keys(D.skills), 2), own = free.filter((s) => s.s.some((f) => f.some((k) => k[1] === sk)));
+  const one = daily(SV, 1, (s) => free.includes(s) && !h.includes(s)), sk = daily(Object.keys(D.skills), 2), wd = daily(D.words, 3, (w) => !shutW(w)), own = free.filter((s) => s.s.some((f) => f.some((k) => k[1] === sk)));
   const met = [...new Set(NA.filter((x) => isDone(x.id)).reverse().flatMap((x) => x.cast))].map((n) => BY.get(n)).filter((s) => s && !sealed(s)), seen = (S.seen || []).map((n) => BY.get(n)).filter((s) => s && !sealed(s));
   const places = new Map(); SV.forEach((s) => { if (s.p && !sealed(s)) places.set(s.p, (places.get(s.p) || 0) + 1); });
   const pct = c && S.spot[S.last.q] ? far(S.spot[S.last.q]) : 0;
@@ -79,7 +79,8 @@ function pageHome() {
       <div class="way" tabindex="0" role="group" aria-label="Every chapter in order">${NA.map((x) => `<a href="#/story/${x.slug}" class="${nx && x.id === nx.id ? "at" : isDone(x.id) ? "ok" : ""}" aria-label="${esc(x.nm)}${isDone(x.id) ? ", read" : ""}">${bar(x)}</a>`).join("")}</div></section>
     <section class="hs"><div class="hd"><h2>Today in the library</h2><span>Something new every day</span></div><div class="duo">
       ${one ? `<a class="box day" href="#/servant/${one.n}" style="${cl(one)}"><img class="big" src="${img(one, 1)}" alt="" loading="lazy" data-art><span><span class="lab">Somebody to meet</span><b>${esc(title1(one))}</b><span class="k">${cicon(one.c)}${esc(cname(one.c))}${one.p ? ", " + esc(one.p) : ""}</span><span>${esc(first(one.w, 2))}</span>${one.y ? `<span class="why">Why ${/^[AEIOU]/.test(cname(one.c)) ? "an" : "a"} ${esc(cname(one.c))}? ${esc(first(one.y, 2))}</span>` : ""}</span></a>` : ""}
-      <div class="box day2"><span class="lab">Skill of the day</span><b>${esc(sk)}</b><p>${esc(D.skills[sk])}</p>${own.length ? `<span class="lab">Who has it</span>${faces(own.slice(0, 6))}` : ""}</div></div></section>
+      <div class="box day2"><span class="lab">Skill of the day</span><b>${esc(sk)}</b><p>${esc(D.skills[sk])}</p>${own.length ? `<span class="lab">Who has it</span>${faces(own.slice(0, 6))}` : ""}</div>
+      <a class="box wday" href="#/words/${slug(wd.w)}"><span class="lab">What even is that</span><b>${esc(wd.w)}</b><span>${esc(wd.s)} ${esc(first(wd.t, 2))}</span></a></div></section>
     ${seen.length ? `<section class="hs"><div class="hd"><h2>Pages you opened</h2></div>${faces(seen.slice(0, 10))}</section>` : ""}
     ${met.length ? `<section class="hs"><div class="hd"><h2>People you've met</h2><span>From the chapters you finished</span></div>${faces(met.slice(0, 20))}</section>` : ""}
     <section class="hs"><div class="hd"><h2>By class</h2><a href="#/classes">What the classes mean</a></div><div class="cg">${D.classes.map((k) => `<a class="box" href="#/servants" data-class="${esc(k.nm)}" style="--cl:${COLOR[k.c] || "#4b5673"}">${cicon(k.c)}<b>${esc(k.nm)}</b><span>${SV.filter((s) => s.c === k.c).length}</span></a>`).join("")}</div></section>
@@ -127,6 +128,7 @@ async function getFacts(s) {
   const f = {al: get("Alignment"), hw: get("Height/Weight"), or: get("Origin|Source"), rg: get("Region"), cv: p.cv, il: p.illustrator, st: p.stats || {}};
   facts.set(s.n, f); return f;
 }
+const wiki = (s) => "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(s.k || s.nm.replace(/ /g, "_")).replace(/%2F/g, "/");
 function pageServant(n) {
   const s = BY.get(n); if (!s) return notFound();
   const i = SV.indexOf(s), prev = SV[i - 1], next = SV[i + 1], shut = locked(s), hide = sealed(s);
@@ -143,13 +145,13 @@ function pageServant(n) {
   const cast = NA.filter((c) => c.cast.includes(s.n)), seen = cast.filter((c) => openCh(c.id)), near = SV.filter((o) => o !== s && s.p && o.p === s.p && !sealed(o) && root(o) !== root(s)), kn = kin(s);
   main.innerHTML = nav + `<article class="spread" style="${cl(s)}"><section class="pl"><figure class="plate"><img src="${img(s, 1)}" alt="${esc(title)}, first stage" data-plate></figure><div class="stages" role="group" aria-label="Ascension art">${[1, 2, 3, 4].map((k) => `<button type="button" data-stage="${k}" aria-pressed="${k === 1}">${["I", "II", "III", "IV"][k - 1]}</button>`).join("")}</div>
     <dl class="facts" id="facts"><dt>Class</dt><dd><a href="#/classes/${s.c}">${esc(cname(s.c))}</a></dd><dt>Rarity</dt><dd>${s.r} ${s.r === 1 ? "star" : "stars"}</dd>${s.p ? `<dt>From</dt><dd>${esc(s.p)}</dd>` : ""}<dt>Profile</dt><dd id="fl">Loading from Atlas Academy…</dd></dl></section>
-    <section><header class="tt"><h1>${esc(title)}</h1><p>${esc(cname(s.c))}, No. ${s.n}</p></header>${lore}
+    <section><header class="tt"><h1>${esc(title)}</h1><p>${esc(cname(s.c))}, No. ${s.n}</p>
+    <nav class="out" aria-label="${esc(title)} elsewhere"><a class="btn go" href="https://fategrandindex.com/#past/${s.n}" target="_blank" rel="noopener">Open in Past Chaldea</a><span>or look them up on <a href="https://apps.atlasacademy.io/db/NA/servant/${s.n}" target="_blank" rel="noopener">Atlas Academy</a> or the <a href="${esc(wiki(s))}" target="_blank" rel="noopener">F/GO wiki</a></span></nav></header>${lore}
     ${cast.length ? `<h2>In the story</h2>${seen.length ? `<ul class="chips">${seen.map((c) => `<li><a href="#/story/${c.slug}">${esc(c.nm)}</a></li>`).join("")}</ul>` : ""}${cast.length > seen.length ? `<p class="src">${seen.length ? "They also turn up" : "They turn up"} in ${seen.length ? "chapters" : "a chapter"} you haven’t finished. We’ll list ${cast.length - seen.length === 1 ? "it" : "them"} once you have.</p>` : ""}` : ""}
     <h2>Skills</h2>${s.s.map(skill).join("") || "<p>No skills recorded for this form.</p>"}
     ${s.np.length ? `<h2>Noble Phantasm</h2>${s.np.map((k) => { const nt = !shut && s.sn && s.sn[k[0]]; return `<div class="sk"><h3>${esc(k[0])} <small>${[k[4], k[1] && "Rank " + k[1], k[2]].filter(Boolean).map(esc).join(", ")}</small></h3>${nt ? `<p>${esc(nt)}</p>` : ""}<p class="fx">${esc(k[3])}</p></div>`; }).filter((h, j, a) => a.indexOf(h) === j).slice(0, 4).join("")}` : ""}
     ${s.ps.length ? `<h2>Class skills</h2>${s.ps.map((k) => { const nt = shut && s.sn ? "" : skillNote(s, k[0], k[1]); return `<div class="sk"><h3>${esc(k[0])}</h3>${nt ? `<p>${esc(nt)}</p>` : ""}<p class="fx">${esc(k[2].length > 420 ? k[2].slice(0, k[2].indexOf(".") + 1) : k[2])}</p></div>`; }).join("")}` : ""}
-    ${kn.length ? `<h2>Other versions of them</h2>${chips(kn)}` : ""}${near.length ? `<h2>From the same place</h2>${chips(near.slice(0, 14))}` : ""}
-    <p style="margin-top:34px"><a href="https://apps.atlasacademy.io/db/NA/servant/${s.n}" target="_blank" rel="noopener">Their official profile on Atlas Academy</a></p></section></article>`;
+    ${kn.length ? `<h2>Other versions of them</h2>${chips(kn)}` : ""}${near.length ? `<h2>From the same place</h2>${chips(near.slice(0, 14))}` : ""}</section></article>`;
   getFacts(s).then((f) => {
     const at = document.getElementById("fl"); if (!at || route().n !== n) return;
     const st = f.st, row = (a, b) => b ? `<dt>${a}</dt><dd>${esc(b)}</dd>` : "";
@@ -292,6 +294,21 @@ function skillsHTML() {
 function pageSkills() {
   main.innerHTML = `<div class="lead"><h1>What the skills mean</h1><p>The ideas behind the skills you see most. Search to find any skill in the game and who has it.</p></div><div class="tools"><label class="find">${FIND}<input type="search" id="sq" value="${esc(sq)}" placeholder="Search all ${USERS.size} skills" aria-label="Search skills"></label></div><div id="sl">${skillsHTML()}</div>`;
 }
+/* ---------- the words: what everybody in the story takes for granted ---------- */
+let wq = "";
+const slug = (w) => fold(w).replace(/[^a-z0-9]+/g, "-");
+const GROUPS = {Heroes: "Servants and Masters", Magic: "Magic and its rules", Chaldea: "Chaldea and its machines", History: "What's wrong with the world", Elsewhere: "From other corners of Fate"};
+const shutW = (w) => !!w.l && !openCh(w.l);
+function wordsHTML() {
+  const q = fold(wq.trim()), l = D.words.filter((w) => !q || fold(w.w + " " + w.s + (shutW(w) ? "" : " " + w.t)).includes(q));
+  if (!l.length) return `<p class="none">“${esc(wq)}” isn’t in here yet.</p>`;
+  return Object.keys(GROUPS).map((g) => [g, l.filter((w) => w.g === g)]).filter((x) => x[1].length).map(([g, ws]) => `<section class="shelf"><h2>${esc(GROUPS[g])} <small>${ws.length}</small></h2><dl class="gl wd">${ws.map((w) => `<div id="w-${slug(w.w)}"><dt>${esc(w.w)}</dt><dd>${esc(w.s)}</dd>${shutW(w) ? `<dd class="who">The rest opens when you’ve read ${esc((CHB.get(String(w.l)) || {nm: "further"}).nm)}.</dd>` : `<dd class="more">${esc(w.t)}</dd>${w.a.length ? `<dd class="who">See also ${w.a.map((a) => `<a href="#/words/${slug(a)}">${esc(a)}</a>`).join(", ")}</dd>` : ""}`}</div>`).join("")}</dl></section>`).join("");
+}
+function pageWords(id) {
+  document.title = "Words · Fate/Grand Librorum"; if (id) wq = "";
+  main.innerHTML = `<div class="lead"><h1>What even is that?</h1><p>The words everybody in Fate uses and nobody explains, in plain English. Anything that gives the story away waits until you’ve read it.</p></div><div class="tools"><label class="find">${FIND}<input type="search" id="wq" value="${esc(wq)}" placeholder="Search ${D.words.length} words" aria-label="Search the words"></label></div><div id="wl">${wordsHTML()}</div>`;
+  if (id) { const e = document.getElementById("w-" + id); if (e) { e.classList.add("hit"); e.scrollIntoView({block: "center"}); } }
+}
 function pageClasses(id) {
   main.innerHTML = `<div class="lead"><h1>The classes</h1><p>A class is a container. A hero’s legend is too big to summon whole, so the Grail picks one side of it.</p></div>` + D.classes.map((c) => {
     const l = SV.filter((s) => s.c === c.c && !sealed(s)), shut = c.c === "beast" && !openCh(108);
@@ -320,8 +337,8 @@ function route() { const p = location.hash.replace(/^#\/?/, "").split("/"); retu
 function show(stay) {
   const r = route(); document.title = "Fate/Grand Librorum";
   document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (r.p === "servant" ? "servants" : r.p); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "skills") pageSkills(); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
-  if (!stay && !(r.p === "classes" && r.slug)) { scrollTo(0, keep[location.hash] || 0); }
+  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "skills") pageSkills(); else if (r.p === "words") pageWords(stay ? "" : r.slug); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
+  if (!stay && !((r.p === "classes" || r.p === "words") && r.slug)) { scrollTo(0, keep[location.hash] || 0); }
 }
 const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
@@ -349,6 +366,7 @@ let wait = 0;
 document.addEventListener("input", (e) => {
   if (e.target.id === "o-v") e.target.style.setProperty("--v", e.target.value + "%");
   if (e.target.id === "q") { query = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("sh"); if (x) x.innerHTML = shelvesHTML(); }, 90); }
+  if (e.target.id === "wq") { wq = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("wl"); if (x) x.innerHTML = wordsHTML(); }, 90); }
   if (e.target.id === "sq") { sq = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("sl"); if (x) x.innerHTML = skillsHTML(); }, 90); }
 });
 document.addEventListener("error", (e) => { const i = e.target; if (i.matches && i.matches("[data-art]")) i.remove(); if (i.matches && i.matches("[data-bar]")) { i.nextElementSibling.hidden = false; i.remove(); } if (i.matches && i.matches("[data-plate]")) { i.hidden = true; if (!i.nextSibling) i.after("No picture for this stage"); } }, true);

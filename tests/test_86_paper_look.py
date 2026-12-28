@@ -37,13 +37,13 @@ with sync_playwright() as p:
     for n, c in (("light", l), ("dark", d)):
         r = [round(contrast(c[a], c[z]), 1) for a, z in (("ink", "bg"), ("ink", "panel"), ("muted", "bg"), ("muted", "panel"), ("gold", "panel"), ("gold", "bg"))]
         check(f"{n}: everything reads ({r})", min(r) >= 4.5 and min(r[:2]) > 11)
-    check(f"the dark one is navy ({d['bg']}, {d['g']})", d["bg"] == "#0f1830" and d["g"] == ["#0f1830"] * 3)
+    check(f"the dark one is black ({d['bg']}, {d['g']})", d["bg"] == "#000000" and d["g"] == ["#000000"] * 3)
     pg.reload(); pg.wait_for_timeout(1200); l2 = pg.evaluate(LOOK)
     check("it's kept, and there from the page's first moment", l2["skin"] == "paper" and l2["on"] == "paper" and pg.evaluate("window.__first") == "paper")
     # a servant's page: plain paper too, whatever the colours of their picture
     pg.goto(SEEDED + "#servants"); pg.wait_for_timeout(1000); pg.evaluate("document.querySelector('#list .row[data-id]').click()"); pg.wait_for_timeout(2000)
     s = pg.evaluate("(() => { const c = getComputedStyle(document.getElementById('dossier')); return [c.borderTopWidth, c.borderTopLeftRadius, c.boxShadow, ['--g1', '--g2', '--g3'].map((n) => document.documentElement.style.getPropertyValue(n).trim())]; })()")
-    check(f"a servant's page is a sheet with a coloured edge ({s})", s == ["10px", "0px", "none", ["#0f1830"] * 3] and pg.evaluate(BACK) == [])
+    check(f"a servant's page is a sheet with a coloured edge ({s})", s == ["10px", "0px", "none", ["#000000"] * 3] and pg.evaluate(BACK) == [])
     over = []
     for t in ("home", "servants", "story", "summon", "parties", "ranking", "versus", "battle", "mystic", "codes", "materials", "classscore", "past", "settings"):
         pg.goto(SEEDED + "#" + t); pg.wait_for_timeout(350); w = pg.evaluate("document.documentElement.scrollWidth - innerWidth")

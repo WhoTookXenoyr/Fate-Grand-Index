@@ -26,4 +26,5 @@
 })();
 initFonts();
 init();
+if (pastFirst) pcShow(pastFirst);
 })();

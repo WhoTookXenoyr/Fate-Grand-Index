@@ -7442,7 +7442,7 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
 /* ================= 0.88.0: the Paper look (51-ui.js: html[data-skin="paper"]) =================
    Fate/Grand Librorum's first design as a third look: blue-grey paper, square corners, serif letters, red instead of
    gold, and a page that stands still. It dresses the new look (data-ui="beta"), so every page keeps its layout.
-   - The colours are the same variables 39-palette.css sets, in both themes.
+   - The colours are the same variables 39-palette.css sets, in both themes. Dark is black with grey, the way Wikipedia's is.
    - --rk: 0 squares every corner: tools/build.py multiplies each border-radius over 4px by it.
    - The letters come through --f-display, --f-body and --f-data, so fonts picked in Settings still win.
    The game's own pictures (cards, frames, command cards, icons) keep their colours. */
@@ -7456,19 +7456,19 @@ html:root[data-skin="paper"] {
   --sd-panel: #fbfcfd; --sd-raised: #f7f9fc; --sd-sunken: #edf0f6; --sd-focus: #1f57b5; --sd-trim: transparent; --sd-shadow: none; --sd-scheme: light;
 }
 html:root[data-skin="paper"][data-theme="dark"] {
-  --bg: #0f1830; --panel: #1b2745; --sunken: #15203b; --raised: #223054; --line: #364874; --ink: #e8ecf5; --muted: #a9b6d3;
+  --bg: #000000; --panel: #0e1013; --sunken: #08090b; --raised: #191c20; --line: #33373d; --ink: #eaecf0; --muted: #a2a9b1;
   --accent: #b5301f; --on-accent: #ffffff; --gold: #f08a72; --focus: #8fd0ff; --term: #8fd0ff; --bar: #f08a72;
-  --warn-bg: #1b2745; --warn-ink: #e8ecf5; --page-muted: #a9b6d3;
-  --sd-bg1: #0c142a; --sd-bg2: #0c142a; --sd-ink: #e8ecf5; --sd-muted: #a9b6d3; --sd-gold: #f08a72; --sd-line: #364874;
-  --sd-panel: #1b2745; --sd-raised: #223054; --sd-sunken: #15203b; --sd-focus: #8fd0ff; --sd-scheme: dark;
+  --warn-bg: #0e1013; --warn-ink: #eaecf0; --page-muted: #a2a9b1;
+  --sd-bg1: #000000; --sd-bg2: #000000; --sd-ink: #eaecf0; --sd-muted: #a2a9b1; --sd-gold: #f08a72; --sd-line: #33373d;
+  --sd-panel: #0e1013; --sd-raised: #191c20; --sd-sunken: #08090b; --sd-focus: #8fd0ff; --sd-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   html:root[data-skin="paper"]:not([data-theme="light"]) {
-    --bg: #0f1830; --panel: #1b2745; --sunken: #15203b; --raised: #223054; --line: #364874; --ink: #e8ecf5; --muted: #a9b6d3;
+    --bg: #000000; --panel: #0e1013; --sunken: #08090b; --raised: #191c20; --line: #33373d; --ink: #eaecf0; --muted: #a2a9b1;
     --accent: #b5301f; --on-accent: #ffffff; --gold: #f08a72; --focus: #8fd0ff; --term: #8fd0ff; --bar: #f08a72;
-    --warn-bg: #1b2745; --warn-ink: #e8ecf5; --page-muted: #a9b6d3;
-    --sd-bg1: #0c142a; --sd-bg2: #0c142a; --sd-ink: #e8ecf5; --sd-muted: #a9b6d3; --sd-gold: #f08a72; --sd-line: #364874;
-    --sd-panel: #1b2745; --sd-raised: #223054; --sd-sunken: #15203b; --sd-focus: #8fd0ff; --sd-scheme: dark;
+    --warn-bg: #0e1013; --warn-ink: #eaecf0; --page-muted: #a2a9b1;
+    --sd-bg1: #000000; --sd-bg2: #000000; --sd-ink: #eaecf0; --sd-muted: #a2a9b1; --sd-gold: #f08a72; --sd-line: #33373d;
+    --sd-panel: #0e1013; --sd-raised: #191c20; --sd-sunken: #08090b; --sd-focus: #8fd0ff; --sd-scheme: dark;
   }
 }
 /* nothing behind the page */
@@ -14054,9 +14054,20 @@ const ATLAS_BY_NO = new Map(ATLAS_S.map((x) => [x.no, x]));
 ATLAS_ICONS.forEach((r) => GAME_ICONS.set(r[0], [r[1], r[2], r[3]]));
 const CE_BY_NO = new Map(ATLAS_C.map((x) => [x.no, x]));
 const aimg = (p) => p ? (/^https?:/.test(p) ? p : ATLAS_IMG + p) : "";
+// the F/GO wiki's page for a servant (data/wiki_pages.txt): the name alone led Gilles de Rais (Saber) to the Caster's
+const WIKI_PAGE = {"1":"Mashu_Kyrielight","2":"Artoria_Pendragon","3":"Artoria_Pendragon_(Alter)","4":"Artoria_Pendragon_(Lily)","5":"Nero_Claudius","6":"Siegfried","7":"Gaius_Julius_Caesar","8":"Altera","9":"Gilles_de_Rais_(Saber)","10":"Chevalier_d'Eon","11":"EMIYA","12":"Gilgamesh","13":"Robin_Hood","14":"Atalanta","15":"Euryale","16":"Arash","17":"Cú_Chulainn","18":"Elizabeth_Báthory","19":"Musashibō_Benkei","20":"Cú_Chulainn_(Prototype)","21":"Leonidas_I","22":"Romulus","23":"Medusa","24":"Georgios","25":"Edward_Teach","26":"Boudica","27":"Ushiwakamaru","28":"Alexander","29":"Marie_Antoinette","30":"Martha","31":"Medea","32":"Gilles_de_Rais","33":"Hans_Christian_Andersen","34":"William_Shakespeare","35":"Mephistopheles","36":"Wolfgang_Amadeus_Mozart","37":"Zhuge_Liang_(Lord_El-Melloi_II)","38":"Cú_Chulainn_(Caster)","39":"Sasaki_Kojirō","40":"Hassan_of_the_Cursed_Arm","41":"Stheno","42":"Jing_Ke","43":"Charles-Henri_Sanson","44":"Phantom_of_the_Opera","45":"Mata_Hari","46":"Carmilla","47":"Heracles","48":"Lancelot","49":"Lu_Bu_Fengxian","50":"Spartacus","51":"Sakata_Kintoki","52":"Vlad_III","53":"Asterios","54":"Caligula","55":"Darius_III","56":"Kiyohime","57":"Eric_Bloodaxe","58":"Tamamo_Cat","59":"Jeanne_d'Arc","60":"Orion","61":"Elizabeth_Báthory_(Halloween)","62":"Tamamo_no_Mae","63":"David","64":"Hector","65":"Francis_Drake","66":"Anne_Bonny_&_Mary_Read","67":"Medea_(Lily)","68":"Okita_Sōji","69":"Oda_Nobunaga","70":"Scáthach","71":"Diarmuid_Ua_Duibhne","72":"Fergus_mac_Róich","73":"Artoria_Pendragon_(Santa_Alter)","74":"Nursery_Rhyme","75":"Jack_the_Ripper","76":"Mordred","77":"Nikola_Tesla","78":"Artoria_Pendragon_(Lancer_Alter)","79":"Paracelsus_von_Hohenheim","80":"Charles_Babbage","81":"Henry_Jekyll_&_Hyde","82":"Frankenstein","83":"Solomon_(Enemy)","84":"Arjuna","85":"Karna","86":"Mysterious_Heroine_X","87":"Fionn_mac_Cumhaill","88":"Brynhildr","89":"Beowulf","90":"Nero_Claudius_(Bride)","91":"Ryōgi_Shiki_(Saber)","92":"Ryōgi_Shiki_(Assassin)","93":"Amakusa_Shirō","94":"Astolfo","95":"Kid_Gil","96":"Edmond_Dantès","97":"Nightingale","98":"Cú_Chulainn_(Alter)","99":"Queen_Medb","100":"Helena_Blavatsky","101":"Rama","102":"Li_Shuwen_(Lancer)","103":"Thomas_Edison","104":"Geronimo","105":"Billy_the_Kid","106":"Jeanne_d'Arc_(Alter)","107":"Angra_Mainyu","108":"Iskandar","109":"EMIYA_(Assassin)","110":"Hassan_of_the_Hundred_Faces","111":"Irisviel_(Dress_of_Heaven)","112":"Shuten_Dōji","113":"Xuanzang_Sanzang","114":"Minamoto_no_Raikō","115":"Sakata_Kintoki_(Rider)","116":"Ibaraki_Dōji","117":"Fūma_Kotarō","118":"Ozymandias","119":"Artoria_Pendragon_(Lancer)","120":"Nitocris","121":"Lancelot_(Saber)","122":"Tristan","123":"Gawain","124":"Hassan_of_the_Serenity","125":"Tawara_Tōta","126":"Bedivere","127":"Leonardo_Da_Vinci","128":"Tamamo_no_Mae_(Lancer)","129":"Artoria_Pendragon_(Archer)","130":"Marie_Antoinette_(Caster)","131":"Anne_Bonny_&_Mary_Read_(Archer)","132":"Mordred_(Rider)","133":"Scáthach_(Assassin)","134":"Kiyohime_(Lancer)","135":"Martha_(Ruler)","136":"Illyasviel_von_Einzbern","137":"Chloe_von_Einzbern","138":"Elizabeth_Báthory_(Brave)","139":"Cleopatra","140":"Vlad_III_(EXTRA)","141":"Jeanne_d'Arc_Alter_Santa_Lily","142":"Ishtar","143":"Enkidu","144":"Quetzalcoatl","145":"Gilgamesh_(Caster)","146":"Medusa_(Lancer)","147":"Gorgon","148":"Jaguar_Man","149":"Tiamat","150":"Merlin","151":"Goetia","152":"Solomon_(True)","153":"Miyamoto_Musashi","154":"\"The_Old_Man_of_the_Mountain\"","155":"Mysterious_Heroine_X_(Alter)","156":"James_Moriarty","157":"EMIYA_(Alter)","158":"Hessian_Lobo","159":"Yan_Qing","160":"Arthur_Pendragon_(Prototype)","161":"Hijikata_Toshizō","162":"Chacha","163":"Meltryllis","164":"Passionlip","165":"Suzuka_Gozen","166":"BB","167":"Sesshōin_Kiara","168":"Beast_III/R","169":"Scheherazade","170":"Wu_Zetian","171":"Penthesilea","172":"Christopher_Columbus","173":"Sherlock_Holmes","174":"Paul_Bunyan","175":"Nero_Claudius_(Caster)","176":"Frankenstein_(Saber)","177":"Nitocris_(Assassin)","178":"Oda_Nobunaga_(Berserker)","179":"Artoria_Pendragon_(Rider_Alter)","180":"Helena_Blavatsky_(Archer)","181":"Minamoto_no_Raikō_(Lancer)","182":"Ishtar_(Rider)","183":"Parvati","184":"Tomoe_Gozen","185":"Mochizuki_Chiyome","186":"Hōzōin_Inshun","187":"Yagyū_Munenori","188":"Katō_Danzō","189":"Osakabehime","190":"Mecha_Eli-chan","191":"Mecha_Eli-chan_Mk.II","192":"Circe","193":"Nezha","194":"Queen_of_Sheba","195":"Abigail_Williams","196":"Ereshkigal","197":"Altera_the_San(ta)","198":"Katsushika_Hokusai","199":"Semiramis","200":"Asagami_Fujino","201":"Anastasia","202":"Atalanta_(Alter)","203":"Avicebron","204":"Antonio_Salieri","205":"Ivan_the_Terrible","206":"Achilles","207":"Chiron","208":"Sieg","209":"Okita_Sōji_(Alter)","210":"Okada_Izō","211":"Sakamoto_Ryōma","212":"Napoléon","213":"Sigurd","214":"Valkyrie","215":"Scáthach-Skaði","216":"Jeanne_d'Arc_(Archer)","217":"Ibaraki_Dōji_(Lancer)","218":"Ushiwakamaru_(Assassin)","219":"Jeanne_d'Arc_(Berserker_Alter)","220":"BB_(Summer)","221":"Queen_Medb_(Saber)","222":"Mysterious_Heroine_XX","223":"Diarmuid_Ua_Duibhne_(Saber)","224":"Sitonai","225":"Shuten_Dōji_(Caster)","226":"Xiang_Yu","227":"Lanling_Wang","228":"Qin_Liangyu","229":"Shi_Huang_Di","230":"Consort_Yu","231":"Red_Hare","232":"Bradamante","233":"Quetzalcoatl_(Samba/Santa)","234":"Beni-Enma","235":"Li_Shuwen","236":"Miyu_Edelfelt","237":"Murasaki_Shikibu","238":"Kingprotea","239":"Kama","240":"Beast_III/L","241":"Sima_Yi_(Reines)","242":"Astraea","243":"Gray","244":"Jinako_Carigiri","245":"Lakshmibai","246":"William_Tell","247":"Arjuna_(Alter)","248":"Aśvatthāman","249":"Asclepius","250":"Demon_King_Nobunaga","251":"Mori_Nagayoshi","252":"Nagao_Kagetora","253":"Leonardo_Da_Vinci_(Rider)","254":"Jason","255":"Paris","256":"Gareth","257":"Bartholomew_Roberts","258":"Chen_Gong","259":"Charlotte_Corday","260":"Salome","261":"Miyamoto_Musashi_(Berserker)","262":"Osakabehime_(Archer)","263":"Carmilla_(Rider)","264":"Katsushika_Hokusai_(Saber)","265":"Artoria_Pendragon_(Ruler)","266":"Mysterious_Alter_Ego_Λ","267":"Okita_J_Sōji","268":"Space_Ishtar","269":"Calamity_Jane","270":"Astolfo_(Saber)","271":"Nightingale_(Santa)","272":"Super_Orion","273":"Mandricardo","274":"Europa","275":"Yang_Guifei","276":"Sei_Shōnagon","277":"Odysseus","278":"Dioscuri","279":"Caenis","280":"Romulus-Quirinus","281":"Voyager","282":"Kijyo_Kōyō","283":"Utsumi_Erice","284":"Artoria_Caster","285":"Sesshōin_Kiara_(Moon_Cancer)","286":"Illyasviel_von_Einzbern_(Archer)","287":"Brynhildr_(Berserker)","288":"Consort_Yu_(Lancer)","289":"Abigail_Williams_(Summer)","290":"Tomoe_Gozen_(Saber)","291":"Murasaki_Shikibu_(Rider)","292":"Himiko","293":"Saitō_Hajime","294":"Oda_Nobukatsu","295":"Van_Gogh","296":"Nemo","297":"Ashiya_Dōman","298":"Watanabe_no_Tsuna","299":"Ibuki_Dōji","300":"Vritra","301":"Karna_(Santa)","302":"Senji_Muramasa","303":"Taira_no_Kagekiyo","304":"Kiichi_Hōgen","305":"Amor_(Caren)","306":"Galatea","307":"Miss_Crane","308":"Mysterious_Idol_X_(Alter)","309":"Morgan","310":"Barghest","311":"Baobhan_Sith","312":"Mélusine","313":"Percival","314":"Koyanskaya_of_Light","315":"Habetrot","316":"Oberon","317":"Okita_Sōji_(Saber_Alter)","318":"Anastasia_&_Viy","319":"Charlotte_Corday_(Caster)","320":"Leonardo_Da_Vinci_(Ruler)","321":"Kama_(Avenger)","322":"Caenis_(Rider)","323":"Sei_Shōnagon_(Berserker)","324":"Jacques_de_Molay","325":"Zenobia","326":"Elizabeth_Báthory_(Cinderella)","327":"Izumo_no_Okuni","328":"Mysterious_Ranmaru_X","329":"Sakamoto_Ryōma_(Lancer)","330":"Martha_(Santa)","331":"Taigong_Wang","332":"Dobrynya_Nikitich","333":"Beast_IV:_L","334":"Koyanskaya_of_Darkness","335":"Hephaestion","336":"Manannán_mac_Lir_(Bazett)","337":"Trung_Sisters","338":"Taisui_Xingjun","339":"Super_Bunyan","340":"Daikokuten","341":"Mary_Anning","342":"Constantine_XI","343":"Charlemagne","344":"Roland","345":"Kriemhild","346":"James_Moriarty_(Ruler)","347":"Don_Quixote","348":"Zhang_Jue","349":"Kyokutei_Bakin","350":"Minamoto_no_Tametomo","351":"Archetype:_Earth","352":"Xu_Fu","353":"Lady_Avalon","354":"Gareth_(Saber)","355":"Ibuki_Dōji_(Berserker)","356":"Utsumi_Erice_(Avenger)","357":"Scáthach-Skaði_(Ruler)","358":"Wu_Zetian_(Caster)","359":"Thrúd_(Assassin)","360":"Hildr_(Assassin)","361":"Ortlinde_(Assassin)","362":"Sen_no_Rikyū","363":"Yamanami_Keisuke","364":"Iyo","365":"Huyan_Zhuo","366":"Huang_Feihu","367":"Nine-Tattoo_Dragon_Eliza","368":"Britomart","369":"Grigori_Rasputin","370":"Nitocris_(Alter)","371":"Tezcatlipoca","372":"Tenochtitlan","373":"Kukulkan","374":"Popess_Johanna","375":"Takasugi_Shinsaku","376":"Larva/Tiamat","377":"Sodom's_Beast/Draco","378":"Locusta","379":"Sétanta","380":"Kashin_Koji","381":"Bhima","382":"Duryodhana","383":"Durga","384":"Medusa_(Saber)","385":"Aesc_the_Savior","386":"Artoria_Caster_(Berserker)","387":"Suzuka_Gozen_(Vacay)","388":"Chloe_von_Einzbern_(Avenger)","389":"Cnoc_na_Riabh_Yaraan-doo","390":"Mélusine_(Ruler)","391":"UDK-Barghest","392":"Cait_Cú_Cerpriestess","393":"Wandjina","394":"Ptolemaios","395":"Sugitani_Zenjūbō","396":"Theseus","397":"Takeda_Shingen","398":"Nagakura_Shinpachi","399":"Saika_Magoichi","400":"Uesugi_Kenshin","401":"Nemo_(Santa)","402":"Yamato_Takeru","403":"Ushi_Gozen","404":"Yui_Shōsetsu","405":"Miyamoto_Iori","406":"Andromeda","407":"Marie_Antoinette_(Alter)","408":"Hassan_of_the_Shining_Star","409":"The_Count_of_Monte_Cristo","410":"Alessandro_di_Cagliostro","411":"Flare_Marie","412":"Aqua_Marie","413":"Aozaki_Aoko","414":"Shizuki_Sōjūrō","415":"Kuonji_Alice","416":"Azumi_no_Isora_(Hibiki_&_Chikagi)","417":"Space_Ereshkigal","418":"Mysterious_Executor_C.I.E.L","419":"Dobrynya_Nikitich_(Lancer)","420":"Xu_Fu_(Avenger)","421":"BB_Dubai","422":"Tenochtitlan_(Moon_Cancer)","423":"Mysterious_Heroine_XX_(Alter)","424":"Kishinami_Hakuno_(Male)","425":"Kishinami_Hakuno_(Female)","426":"Kazuradrop","427":"Tutankhamun","428":"Van_Gogh_(Miner)","429":"Louhi","430":"Abigail_Williams_(Santa)","431":"Phantasmoon","432":"Richard_I","433":"Biscione","434":"Kurohime","435":"Ono_no_Komachi","436":"Grand_Marie","437":"Dante_Alighieri","438":"Metatron_Jeanne","439":"King_Ashoka","440":"Lilith","441":"Typhon_Ephemeros","442":"Indra","443":"Stellar_Marie","444":"U-Olga_Marie","445":"Passionlip_(Saber)","446":"Kriemhild_(Rider)","447":"Huyan_Zhuo_(Berserker)","448":"Moon_Rabbit","449":"Miyu_Edelfelt_(Lancer)","450":"Larva/Tiamat_(Archer)","451":"Jeunesse_Crane","452":"Nemo/Noah","453":"Kawakami_Gensai","454":"Tōdō_Heisuke","455":"Harada_Sanosuke","456":"Kondō_Isami","457":"Elizabeth_Báthory_(SSR)","458":"Elizabeth_of_the_End","459":"Solomon","460":"Maris_Chaldeas","461":"Lord_Logres","462":"Hanasaka_no_Okina","463":"Hebi_Nyōbō","464":"Flora","465":"Demeter","466":"Jacques_de_Molay_(Saber)","467":"François_Prelati_(Francesca_Prelati)","468":"Hippolyta","469":"John_Lackland","470":"Urðr","471":"Ascalaphus","472":"Gray_Lily_(Saber)","473":"Gray_Lily_(Lancer)","474":"Hassan-i-Sabbah_(Azrael)","475":"Beni-Enma_(Berserker)","476":"Kingprotea_(Moon_Cancer)","477":"Biscione_(Caster)","478":"Lilith_(Rider)","479":"Kingprotea_Alter","480":"Ono_no_Komachi_(Archer)","481":"Habetrot_(Pretender)","482":"Daedalus","483":"Tamamo_Aria","484":"Himiko_&_Iyo","485":"Saika_Magoichi_(Rider)","486":"Matsunaga_Hisahide","487":"Dynamite_Rikyū","488":"Jeanne_d'Arc_Alter_Santa","489":"Amakusa_Shirō_(Santa)"};
+const servantWiki = (x) => "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(WIKI_PAGE[x.no] || x.n.replace(/ /g, "_")).replace(/%2F/g, "/");
 const CARD_OF = {Q: "Quick", A: "Arts", B: "Buster"};
 TABS.push("past");
-(function () { if ((location.hash || "").slice(1) === "past") S.tab = "past"; })();
+// #past/417 opens that servant's page (0.88.0: Fate/Grand Librorum links here). The address goes back to #past at once, so
+// Back and a reload don't open it again; 99-start.js shows it, or the popstate handler when F/GI is already open.
+function pastFromHash() {
+  const m = /^#past\/(\d{1,4})$/.exec(location.hash || ""); if (!m) return 0;
+  try { history.replaceState(null, "", "#past"); } catch (e) {}
+  return Number(m[1]);
+}
+const pastFirst = pastFromHash();
+(function () { if (pastFirst || (location.hash || "").slice(1) === "past") S.tab = "past"; })();
 // pictures added from Past Chaldea are links to Atlas Academy; the page treats them like pictures you uploaded
 (function () {
   const base = S.urlCache, isAtlas = (k) => typeof k === "string" && k.startsWith(ATLAS_IMG);
@@ -14145,7 +14156,7 @@ function atlasToServant(x) {
     deck: x.d.split("").map((c) => CARD_OF[c] || ""),
     attr: x.a || null, lawOrder: (x.o || []).slice(), moral: (x.m || []).slice(), traits: (x.t || []).slice(), traitsSet: true,
     art: art, artStage: art["1"] ? "1" : undefined, atlas: x.no, wish: true,
-    url: "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(x.n.replace(/ /g, "_"))};
+    url: servantWiki(x)};
   if (cs.length) o.costumeSlots = cs.length;
   if (np.n) o.npTable = {g: [{name: "", slots: []}], v: [{tab: "", note: "", name: np.n, sub: np.ru || "", card: card || "", base: "", rank: np.k || "", type: np.ty || "", hits: np.h ? String(np.h) : "", perHit: np.ph || "",
     effect: (np.e || []).join("\n"), oc: (np.oc || []).join("\n"), rows: (np.r || []).map((r) => ({label: r[0], vals: r[1].slice(0, 5)})), ocRows: (np.o || []).map((r) => ({label: r[0], vals: r[1].slice(0, 5)})), grp: 0}]};
@@ -14392,7 +14403,7 @@ function pcDetailHTML(x) {
         <p class="pcd-kick">No. ${x.no} · ${esc(x.c)}${x.h ? " · story only" : ""}</p>
         <h2 id="pcd-title" class="pcd-name">${CLASS_LOGO[x.c] ? `<img src="${CLASS_LOGO[x.c]}" alt="">` : ""}${esc(x.n)}</h2>
         <p class="pcd-stars" aria-label="${x.r} stars">${stars(x.r)}</p>
-        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="https://fategrandorder.fandom.com/wiki/${encodeURIComponent(x.n.replace(/ /g, "_"))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
+        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
         <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
         <p class="pcd-facts">${baseStatsOf(x).map((o) => esc(o.t + " " + o.v)).join(" · ")}</p>
@@ -14942,8 +14953,9 @@ function traitPanelHTML() {
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
   {v: "0.88.0-beta", d: "28 Dec 2026", t: "A third look: Paper", i: [
-    "<b>Settings → Look → Paper</b>: blue-grey paper, square corners, serif letters and nothing moving behind the page, like an encyclopedia. It works on every page, in light and dark.",
-    "New and Classic are still there, and nothing changes until you pick Paper. Fonts you chose yourself stay."
+    "<b>Settings → Look → Paper</b>: blue-grey paper, square corners, serif letters and nothing moving behind the page, like an encyclopedia. It works on every page, in light and in dark, which is fully black.",
+    "New and Classic are still there, and nothing changes until you pick Paper. Fonts you chose yourself stay.",
+    "Past Chaldea: the FGO wiki button opens the right page for servants who share a name, like the Gilles de Rais who is a Saber."
   ]},
   {v: "0.87.5-beta", d: "28 Dec 2026", t: "Quicker + and − buttons", i: [
     "<b>+ Level, + Bond, + NP and the other buttons</b> on a servant's page do less work per press, which helps most with a lot of servants.",
@@ -17788,6 +17800,7 @@ renderAll = function () {
 // a reload starts with the servant page closed
 try { if (history.state && history.state.sheet) history.replaceState(null, "", location.hash); } catch (e) {}
 window.addEventListener("popstate", () => {
+  const no = pastFromHash(); if (no) setTimeout(() => pcShow(no), 0);
   const id = evIdOf(location.hash);
   if (id) { evOpen(id, false, evTabOf(location.hash)); return; }
   const h = (location.hash || "").slice(1), tab = TABS.includes(h) ? h : "home", st = history.state, phone = !isWide();
@@ -27878,7 +27891,7 @@ setTimeout(bg3dSoon, 0);
    - with no servant (the Home page, a fresh list) it's true black in dark mode (a black pixel is a pixel switched off,
      which is the point) and cream in light mode.
    (For one build this was a choice on Settings, "Colours", next to the navy of 0.50; its key is cleared here.) */
-const PAL_CREAM = ["#f3ecdd", "#ece3cf", "#faf5ea"], PAL_PAPER = {light: "#e6eaf1", dark: "#0f1830"}; // (paper: 60-paper.css)
+const PAL_CREAM = ["#f3ecdd", "#ece3cf", "#faf5ea"], PAL_PAPER = {light: "#e6eaf1", dark: "#000000"}; // (paper: 60-paper.css)
 // is something giving the page its colours? (a servant on show, from the picture you gave them, or a chapter with the
 // Story look). With nothing, curPal is DEFAULT_PAL; a servant of an extra class without a picture gets a vivid copy of it,
 // which isn't theirs either (it turned Space Ereshkigal's page brown).
@@ -35468,6 +35481,7 @@ window.__fgiFuture = {on: fgOn, home: () => ({on: fgHome(), shown: !(document.ge
 })();
 initFonts();
 init();
+if (pastFirst) pcShow(pastFirst);
 })();
 
 }

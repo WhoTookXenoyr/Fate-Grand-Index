@@ -1,7 +1,7 @@
 /* ================= 0.88.0: the Paper look (51-ui.js: html[data-skin="paper"]) =================
    Fate/Grand Librorum's first design as a third look: blue-grey paper, square corners, serif letters, red instead of
    gold, and a page that stands still. It dresses the new look (data-ui="beta"), so every page keeps its layout.
-   - The colours are the same variables 39-palette.css sets, in both themes.
+   - The colours are the same variables 39-palette.css sets, in both themes. Dark is black with grey, the way Wikipedia's is.
    - --rk: 0 squares every corner: tools/build.py multiplies each border-radius over 4px by it.
    - The letters come through --f-display, --f-body and --f-data, so fonts picked in Settings still win.
    The game's own pictures (cards, frames, command cards, icons) keep their colours. */
@@ -15,19 +15,19 @@ html:root[data-skin="paper"] {
   --sd-panel: #fbfcfd; --sd-raised: #f7f9fc; --sd-sunken: #edf0f6; --sd-focus: #1f57b5; --sd-trim: transparent; --sd-shadow: none; --sd-scheme: light;
 }
 html:root[data-skin="paper"][data-theme="dark"] {
-  --bg: #0f1830; --panel: #1b2745; --sunken: #15203b; --raised: #223054; --line: #364874; --ink: #e8ecf5; --muted: #a9b6d3;
+  --bg: #000000; --panel: #0e1013; --sunken: #08090b; --raised: #191c20; --line: #33373d; --ink: #eaecf0; --muted: #a2a9b1;
   --accent: #b5301f; --on-accent: #ffffff; --gold: #f08a72; --focus: #8fd0ff; --term: #8fd0ff; --bar: #f08a72;
-  --warn-bg: #1b2745; --warn-ink: #e8ecf5; --page-muted: #a9b6d3;
-  --sd-bg1: #0c142a; --sd-bg2: #0c142a; --sd-ink: #e8ecf5; --sd-muted: #a9b6d3; --sd-gold: #f08a72; --sd-line: #364874;
-  --sd-panel: #1b2745; --sd-raised: #223054; --sd-sunken: #15203b; --sd-focus: #8fd0ff; --sd-scheme: dark;
+  --warn-bg: #0e1013; --warn-ink: #eaecf0; --page-muted: #a2a9b1;
+  --sd-bg1: #000000; --sd-bg2: #000000; --sd-ink: #eaecf0; --sd-muted: #a2a9b1; --sd-gold: #f08a72; --sd-line: #33373d;
+  --sd-panel: #0e1013; --sd-raised: #191c20; --sd-sunken: #08090b; --sd-focus: #8fd0ff; --sd-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   html:root[data-skin="paper"]:not([data-theme="light"]) {
-    --bg: #0f1830; --panel: #1b2745; --sunken: #15203b; --raised: #223054; --line: #364874; --ink: #e8ecf5; --muted: #a9b6d3;
+    --bg: #000000; --panel: #0e1013; --sunken: #08090b; --raised: #191c20; --line: #33373d; --ink: #eaecf0; --muted: #a2a9b1;
     --accent: #b5301f; --on-accent: #ffffff; --gold: #f08a72; --focus: #8fd0ff; --term: #8fd0ff; --bar: #f08a72;
-    --warn-bg: #1b2745; --warn-ink: #e8ecf5; --page-muted: #a9b6d3;
-    --sd-bg1: #0c142a; --sd-bg2: #0c142a; --sd-ink: #e8ecf5; --sd-muted: #a9b6d3; --sd-gold: #f08a72; --sd-line: #364874;
-    --sd-panel: #1b2745; --sd-raised: #223054; --sd-sunken: #15203b; --sd-focus: #8fd0ff; --sd-scheme: dark;
+    --warn-bg: #0e1013; --warn-ink: #eaecf0; --page-muted: #a2a9b1;
+    --sd-bg1: #000000; --sd-bg2: #000000; --sd-ink: #eaecf0; --sd-muted: #a2a9b1; --sd-gold: #f08a72; --sd-line: #33373d;
+    --sd-panel: #0e1013; --sd-raised: #191c20; --sd-sunken: #08090b; --sd-focus: #8fd0ff; --sd-scheme: dark;
   }
 }
 /* nothing behind the page */

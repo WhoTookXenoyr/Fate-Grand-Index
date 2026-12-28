@@ -1,0 +1,91 @@
+/* ================= 0.88.0: the Paper look (51-ui.js: html[data-skin="paper"]) =================
+   Fate/Grand Librorum's first design as a third look: blue-grey paper, square corners, serif letters, red instead of
+   gold, and a page that stands still. It dresses the new look (data-ui="beta"), so every page keeps its layout.
+   - The colours are the same variables 39-palette.css sets, in both themes.
+   - --rk: 0 squares every corner: tools/build.py multiplies each border-radius over 4px by it.
+   - The letters come through --f-display, --f-body and --f-data, so fonts picked in Settings still win.
+   The game's own pictures (cards, frames, command cards, icons) keep their colours. */
+html:root[data-skin="paper"] {
+  --rk: 0; --r-panel: 0px; --r-row: 0px; --red: #b5301f;
+  --f-display: "Grenze", "Palatino Linotype", serif; --f-body: "Literata", Georgia, serif; --f-data: "Literata", Georgia, serif;
+  --bg: #e6eaf1; --panel: #fbfcfd; --sunken: #edf0f6; --raised: #f7f9fc; --line: #b3bdd2; --ink: #121c36; --muted: #4b5673;
+  --accent: #b5301f; --on-accent: #ffffff; --gold: #b5301f; --focus: #1f57b5; --term: #1f57b5; --bar: #b5301f;
+  --warn-bg: #fbfcfd; --warn-ink: #121c36; --shadow: none; --page-muted: #4b5673;
+  --sd-bg1: #fbfcfd; --sd-bg2: #fbfcfd; --sd-ink: #121c36; --sd-muted: #4b5673; --sd-gold: #b5301f; --sd-line: #b3bdd2;
+  --sd-panel: #fbfcfd; --sd-raised: #f7f9fc; --sd-sunken: #edf0f6; --sd-focus: #1f57b5; --sd-trim: transparent; --sd-shadow: none; --sd-scheme: light;
+}
+html:root[data-skin="paper"][data-theme="dark"] {
+  --bg: #0f1830; --panel: #1b2745; --sunken: #15203b; --raised: #223054; --line: #364874; --ink: #e8ecf5; --muted: #a9b6d3;
+  --accent: #b5301f; --on-accent: #ffffff; --gold: #f08a72; --focus: #8fd0ff; --term: #8fd0ff; --bar: #f08a72;
+  --warn-bg: #1b2745; --warn-ink: #e8ecf5; --page-muted: #a9b6d3;
+  --sd-bg1: #0c142a; --sd-bg2: #0c142a; --sd-ink: #e8ecf5; --sd-muted: #a9b6d3; --sd-gold: #f08a72; --sd-line: #364874;
+  --sd-panel: #1b2745; --sd-raised: #223054; --sd-sunken: #15203b; --sd-focus: #8fd0ff; --sd-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:root[data-skin="paper"]:not([data-theme="light"]) {
+    --bg: #0f1830; --panel: #1b2745; --sunken: #15203b; --raised: #223054; --line: #364874; --ink: #e8ecf5; --muted: #a9b6d3;
+    --accent: #b5301f; --on-accent: #ffffff; --gold: #f08a72; --focus: #8fd0ff; --term: #8fd0ff; --bar: #f08a72;
+    --warn-bg: #1b2745; --warn-ink: #e8ecf5; --page-muted: #a9b6d3;
+    --sd-bg1: #0c142a; --sd-bg2: #0c142a; --sd-ink: #e8ecf5; --sd-muted: #a9b6d3; --sd-gold: #f08a72; --sd-line: #364874;
+    --sd-panel: #1b2745; --sd-raised: #223054; --sd-sunken: #15203b; --sd-focus: #8fd0ff; --sd-scheme: dark;
+  }
+}
+/* nothing behind the page */
+html[data-skin="paper"] :is(.idle-bg, .bg3d, .aura, .page-emblem, .page-class, .page-fx, .story-bg) { display: none !important; }
+html[data-skin="paper"] :is(.page-bg, body) { background: var(--bg); }
+html[data-skin="paper"] .page-bg :is(*, ::before, ::after), html[data-skin="paper"] .page-bg::before, html[data-skin="paper"] .page-bg::after { display: none; }
+/* (their rows in Settings have nothing to say here) */
+html[data-skin="paper"] :is(.set-scenecam, .set-bg3d, .set-bg3dfx, .set-bg3dcls, .set-bg3dq) { display: none; }
+
+/* letters */
+html[data-skin="paper"] :is(h1, h2, h3, .top-title, .hm-hello, .d-head h2, .d-sec > h3) { font-weight: 600; letter-spacing: 0; }
+@media (min-width: 901px) { html[data-skin="paper"] .top-title { font-size: clamp(2.2rem, 3.6vw, 3.1rem); } }
+html[data-skin="paper"] .hm-hello { font-size: clamp(2.4rem, 5vw, 3.9rem); line-height: 1.04; }
+html[data-skin="paper"] .d-head h2 { font-size: clamp(1.9rem, 3.2vw, 2.7rem); }
+html[data-skin="paper"] .d-sec > h3 { font-size: 23px; line-height: 1.15; }
+html[data-skin="paper"] :is(.hb-h, .hm-block h3, .tr-sec .sec-head h3) { font-family: var(--f-display); font-size: 21px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+
+/* buttons and switches */
+html[data-skin="paper"] .btn { border-radius: 3px; background: var(--raised); box-shadow: none; font-family: var(--f-display); font-size: 17px; font-weight: 400; }
+html[data-skin="paper"] .btn.sm { font-size: 16px; border-radius: 3px; }
+html[data-skin="paper"] .btn:hover { border-color: var(--muted); }
+html[data-skin="paper"] .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+html[data-skin="paper"] .btn.primary:hover { background: #cb3a27; border-color: #cb3a27; }
+html[data-skin="paper"] .btn.ghost { background: none; }
+html[data-skin="paper"] .seg { background: none; border-color: transparent; box-shadow: none; }
+html[data-skin="paper"] .seg button { background: none; color: var(--muted); font-family: var(--f-display); font-size: 17px; font-weight: 400; box-shadow: none; }
+html[data-skin="paper"] .seg button[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px var(--gold); }
+html[data-skin="paper"] .theme-tgl { border-radius: 999px; }
+
+/* the menu: words, a red line where you are, no trim */
+html[data-skin="paper"] .side::after { display: none; }
+html[data-skin="paper"] .side .tab { font-family: var(--f-display); font-size: 18px; font-weight: 400; }
+html[data-skin="paper"] .side .tab[aria-selected="true"], html[data-skin="paper"] .side-more-btn.has-cur { background: none; }
+html[data-skin="paper"] .side .tab:hover { background: var(--sd-sunken); }
+html[data-skin="paper"] .side-mark { box-shadow: none; background: var(--red); }
+html[data-skin="paper"] .side-cog { background: none; border-color: transparent; font-family: var(--f-display); font-size: 18px; font-weight: 400; }
+html[data-skin="paper"] .side-cog[aria-current="page"] { background: none; box-shadow: inset 3px 0 var(--red); }
+
+/* panels are sheets with a coloured edge */
+html[data-skin="paper"] .dossier { background: var(--panel); border: 0; border-top: 10px solid var(--red); box-shadow: none; }
+html[data-skin="paper"] .hm-block { padding: 18px 20px; }
+html[data-skin="paper"] :is(.set-card, .hm-block, .hb-side > *) { border: 0; background: var(--panel); box-shadow: none; }
+html[data-skin="paper"] .notice { border: 0; border-left: 8px solid var(--red); background: var(--panel); }
+html[data-skin="paper"] .dlg { border: 0; border-top: 10px solid var(--red); }
+html[data-skin="paper"] .rg-pill button[aria-pressed="true"] { background: var(--red); color: #fff; box-shadow: none; }
+html[data-skin="paper"] .theme-tgl :is(*, ::before, ::after), html[data-skin="paper"] .theme-tgl::before, html[data-skin="paper"] .theme-tgl::after { --rk: 1; }
+/* the list: flat rows. A grailed servant keeps their gold, as an edge instead of a glowing frame */
+html[data-skin="paper"] .row { border-color: transparent; background: var(--panel); box-shadow: none; }
+html[data-skin="paper"] .row:hover { border-color: var(--muted); }
+html[data-skin="paper"] .row:is(.gr100, .gr102) { box-shadow: inset 4px 0 0 #c9922b; }
+html[data-skin="paper"] .row.is-sel { background: var(--panel); border-color: var(--ink); box-shadow: inset 4px 0 0 var(--red); }
+html[data-skin="paper"] .row.wish-pick { border-color: var(--line); background: none; }
+html[data-skin="paper"] :is(.row, .ds-frame, .scene) > :is(.gr-ring, .gr-sweep) { display: none; }
+html[data-skin="paper"] .ds-frame { box-shadow: none; }
+html[data-skin="paper"] #dossier.dossier { border: 0; border-top: 10px solid var(--red); background: var(--panel); box-shadow: none; }
+html[data-skin="paper"] #dossier:is(.gr100, .gr102) { border-top-color: #c9922b; }
+/* the picture's page: the servant's own art on plain paper */
+html[data-skin="paper"] #dossier .scene.scene { background: var(--sunken); border: 0; box-shadow: none; }
+html[data-skin="paper"] #dossier .scene-fx { display: none; }
+html[data-skin="paper"] #toast { background: var(--ink); color: var(--panel); }
+html[data-skin="paper"] #dossier :is(.cls-badge, .csx-beam, .card-chip) { box-shadow: none; }

@@ -15,7 +15,7 @@ const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").r
 
 /* what you've read, kept in this browser */
 const KEY = "fgl:v1";
-let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
+let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, look: "gold", ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* starts empty */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } };
 const isDone = (id) => !!S.done[id];
@@ -29,9 +29,9 @@ const lockWhy = (s) => s.l === "other" ? "This note gives away another Fate stor
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg>', FIND = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></svg>';
 const title1 = (s) => s.n === 417 ? "Space Ereshkigal" : s.nm;
 
-/* light or dark: the device's choice until you press the button */
+/* light or dark: the device's choice until you press the button. The look is F/GI's gold one, or paper, Librorum's first design (paper.css). */
 const sysDark = matchMedia("(prefers-color-scheme:dark)"), tb = document.getElementById("theme-btn");
-function theme() { const d = S.theme ? S.theme === "dark" : sysDark.matches; document.documentElement.dataset.theme = d ? "dark" : "light"; tb.innerHTML = d ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg>'; tb.title = d ? "Light look" : "Dark look"; tb.setAttribute("aria-label", d ? "Switch to the light look" : "Switch to the dark look"); sky(true); }
+function theme() { const d = S.theme ? S.theme === "dark" : sysDark.matches; document.documentElement.dataset.theme = d ? "dark" : "light"; if (S.look === "paper") document.documentElement.dataset.look = "paper"; else delete document.documentElement.dataset.look; tb.innerHTML = d ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg>'; tb.title = d ? "Light look" : "Dark look"; tb.setAttribute("aria-label", d ? "Switch to the light look" : "Switch to the dark look"); sky(true); }
 
 /* F/GI's gold globe and net behind the page. It turns slowly, and rests while you read a scene or look at another tab. */
 const cv = document.getElementById("sky"), calm = matchMedia("(prefers-reduced-motion:reduce)"); let skyT = 0, turn = .4;
@@ -47,30 +47,51 @@ function sky(now) {
   for (let i = 0; i < 18; i++) line((k) => at((k - .5) * Math.PI, turn + i / 18 * 2 * Math.PI)); for (let i = 1; i < 12; i++) line((k) => at((i / 12 - .5) * Math.PI, turn + k * 2 * Math.PI));
   if (now === true) return;
 }
-const spin = () => { if (calm.matches || document.hidden || document.body.classList.contains("reading")) return; turn += .0035; sky(); };
+const spin = () => { if (S.look === "paper" || calm.matches || document.hidden || document.body.classList.contains("reading")) return; turn += .0035; sky(); };
 addEventListener("resize", () => { clearTimeout(skyT); skyT = setTimeout(() => sky(true), 80); });
 sysDark.addEventListener("change", theme); theme(); setInterval(spin, 50);
 
 /* ---------- home ---------- */
 const hello = () => { const h = new Date().getHours(), m = S.name || "Master"; return h < 5 ? `Still up, ${m}?` : h < 12 ? `Good morning, ${m}.` : h < 18 ? `Good afternoon, ${m}.` : `Good evening, ${m}.`; };
+const first1 = () => { const s = BY.get(417); return `<a class="first1" href="#/servant/417" style="${cl(s)}"><img src="${img(s, 1)}" alt=""><div><small>First book on the shelf</small><b>${esc(title1(s))}</b><p>${esc(first(s.w, 2))}</p></div></a>`; };
 function hand() {
   // Space Ereshkigal in the middle, with six others who aren't sealed: a new hand every day
   const day = Math.floor(Date.now() / 864e5), l = SV.filter((s) => s.r === 5 && s.n !== 417 && !sealed(s)), six = []; let k = day * 37 + 11; while (six.length < 6 && l.length) { k = (k * 48271) % 2147483647; six.push(l.splice(k % l.length, 1)[0]); }
   return [...six.slice(0, 3), BY.get(417), ...six.slice(3)];
 }
+const first = (s, n) => String(s || "").split(/(?<=[.!?]) /).slice(0, n).join(" ");
+const face = (s) => `<img src="${ST}Servants/Status/${s.i}/status_servant_1.png" alt="" width="256" height="256" loading="lazy" data-art>`;
+// one of a list for today, another one tomorrow
+const daily = (l, salt, ok) => { let i = (Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) * 7919 + salt * 104729) % l.length; for (let k = 0; k < l.length; k++, i = (i + 1) % l.length) if (!ok || ok(l[i])) return l[i]; return null; };
+const faces = (l) => `<ul class="faces">${l.map((s) => `<li><a href="#/servant/${s.n}" style="${cl(s)}">${face(s)}<span>${esc(title1(s))}</span></a></li>`).join("")}</ul>`;
+/* Only what you can read already: nobody whose note is still locked, and nobody's part in a chapter you haven't finished. */
 function pageHome() {
-  const c = S.last && CHB.get(String(S.last.war)), nx = c || nextUp(), done = NA.filter((x) => isDone(x.id)).length, h = hand(), one = h[(new Date().getDate()) % 3];
+  const c = S.last && CHB.get(String(S.last.war)), nx = c || nextUp(), done = NA.filter((x) => isDone(x.id)).length, h = hand(), free = SV.filter((s) => !locked(s) && !sealed(s) && s.w);
+  const one = daily(SV, 1, (s) => free.includes(s) && !h.includes(s)), sk = daily(Object.keys(D.skills), 2), own = free.filter((s) => s.s.some((f) => f.some((k) => k[1] === sk)));
+  const met = [...new Set(NA.filter((x) => isDone(x.id)).reverse().flatMap((x) => x.cast))].map((n) => BY.get(n)).filter((s) => s && !sealed(s)), seen = (S.seen || []).map((n) => BY.get(n)).filter((s) => s && !sealed(s));
+  const places = new Map(); SV.forEach((s) => { if (s.p && !sealed(s)) places.set(s.p, (places.get(s.p) || 0) + 1); });
+  const pct = c && S.spot[S.last.q] ? far(S.spot[S.last.q]) : 0;
   main.innerHTML = `<div class="hero"><div><h1>${esc(hello())}</h1><p>${SV.length} servants to read about, and ${done ? `${done} of ${NA.length} chapters behind you` : `${NA.length} chapters of story, from the very first scene`}.</p>
     <div class="acts">${c ? '<button type="button" class="btn go" data-resume>Continue reading</button>' : nx ? `<a class="btn go" href="#/story/${esc(nx.slug)}">Start the story</a>` : ""}<a class="btn" href="#/servants">All servants</a><a class="btn ghost" href="#/servant/417">Space Ereshkigal</a></div></div>
-    <div class="fan">${h.map((s, i) => `<a class="gcard" href="#/servant/${s.n}" style="--k:${i - 3};z-index:${9 - Math.abs(i - 3)}" aria-label="${esc(title1(s))}"><img src="${img(s, 1)}" alt=""></a>`).join("")}<div class="cap"><b>Space Ereshkigal</b><span>${esc(cname("beast"))} · first on the shelf</span></div></div></div>
-    <div class="trio">${nx ? `<a class="box" href="#/story/${esc(nx.slug)}"><span class="lab">${c ? "Where you are" : "Up next"}</span><b>${esc(nx.nm)}</b><span${c ? " data-last" : ""}>${c ? esc(S.last.title) : "From the very first scene"}</span></a>` : ""}
-    <a class="box" href="#/story"><span class="lab">The story</span><b>${done} of ${NA.length} chapters</b><span class="bar" style="--v:${done / NA.length * 100}%"></span></a>
-    <a class="box" href="#/servant/${one.n}"><span class="lab">Somebody to meet</span><b>${esc(title1(one))}</b><span>${esc(locked(one) ? one.safe || cname(one.c) : (one.w || "").split(/(?<=[.!?]) /)[0])}</span></a></div>`;
+    ${S.look === "paper" ? first1() : `<div class="fan">${h.map((s, i) => `<a class="gcard" href="#/servant/${s.n}" style="--k:${i - 3};z-index:${9 - Math.abs(i - 3)}" aria-label="${esc(title1(s))}"><img src="${img(s, 1)}" alt=""></a>`).join("")}<div class="cap"><b>Space Ereshkigal</b><span>${esc(cname("beast"))} · first on the shelf</span></div></div>`}</div>
+    <section class="hs"><div class="hd"><h2>The story</h2><span>${done} of ${NA.length} chapters read</span><a href="#/story">All chapters</a></div>
+      ${nx ? `<a class="on box" href="#/story/${esc(nx.slug)}">${bar(nx)}<span><span class="lab">${c ? "Where you are" : "Up next"}</span><b${c ? " data-last" : ""}>${c ? esc(S.last.title) : esc(nx.nm)}</b><span>${c ? esc(nx.nm) + (pct ? `, ${pct}% in` : "") : esc(nx.pre)}</span></span></a>` : ""}
+      <div class="way" tabindex="0" role="group" aria-label="Every chapter in order">${NA.map((x) => `<a href="#/story/${x.slug}" class="${nx && x.id === nx.id ? "at" : isDone(x.id) ? "ok" : ""}" aria-label="${esc(x.nm)}${isDone(x.id) ? ", read" : ""}">${bar(x)}</a>`).join("")}</div></section>
+    <section class="hs"><div class="hd"><h2>Today in the library</h2><span>Something new every day</span></div><div class="duo">
+      ${one ? `<a class="box day" href="#/servant/${one.n}" style="${cl(one)}"><img class="big" src="${img(one, 1)}" alt="" loading="lazy" data-art><span><span class="lab">Somebody to meet</span><b>${esc(title1(one))}</b><span class="k">${cicon(one.c)}${esc(cname(one.c))}${one.p ? ", " + esc(one.p) : ""}</span><span>${esc(first(one.w, 2))}</span>${one.y ? `<span class="why">Why ${/^[AEIOU]/.test(cname(one.c)) ? "an" : "a"} ${esc(cname(one.c))}? ${esc(first(one.y, 2))}</span>` : ""}</span></a>` : ""}
+      <div class="box day2"><span class="lab">Skill of the day</span><b>${esc(sk)}</b><p>${esc(D.skills[sk])}</p>${own.length ? `<span class="lab">Who has it</span>${faces(own.slice(0, 6))}` : ""}</div></div></section>
+    ${seen.length ? `<section class="hs"><div class="hd"><h2>Pages you opened</h2></div>${faces(seen.slice(0, 10))}</section>` : ""}
+    ${met.length ? `<section class="hs"><div class="hd"><h2>People you've met</h2><span>From the chapters you finished</span></div>${faces(met.slice(0, 20))}</section>` : ""}
+    <section class="hs"><div class="hd"><h2>By class</h2><a href="#/classes">What the classes mean</a></div><div class="cg">${D.classes.map((k) => `<a class="box" href="#/servants" data-class="${esc(k.nm)}" style="--cl:${COLOR[k.c] || "#4b5673"}">${cicon(k.c)}<b>${esc(k.nm)}</b><span>${SV.filter((s) => s.c === k.c).length}</span></a>`).join("")}</div></section>
+    <section class="hs"><div class="hd"><h2>By where they come from</h2></div><div class="pg">${[...places].sort((a, b) => b[1] - a[1]).slice(0, 18).map(([p, n]) => `<a href="#/servants" data-place="${esc(p)}">${esc(p)} <span>${n}</span></a>`).join("")}</div></section>`;
+  const w = main.querySelector(".way"), at = w.querySelector(".at"); if (at) w.scrollLeft = at.offsetLeft - (w.clientWidth - at.clientWidth) / 2;
   ready();
 }
 
 /* ---------- the servants ---------- */
-const tile = (s) => sealed(s)
+// on paper, a servant is the back of a book: taller with more stars, in the colour of the class
+const spine = (s) => `<a class="spine${sealed(s) ? " sealed" : ""}" href="#/servant/${s.n}" style="${sealed(s) ? "" : cl(s) + ";"}--h:${128 + s.r * 11}px" title="${sealed(s) ? "Sealed until you've read further" : esc(title1(s) + ", " + cname(s.c))}" aria-label="${sealed(s) ? "Sealed book number " + s.n : esc(`${title1(s)}, ${cname(s.c)}, ${s.r} stars`)}"><span><i>${sealed(s) ? "Sealed" : esc(title1(s))}</i><em>${s.n}</em></span></a>`;
+const tile = (s) => S.look === "paper" ? spine(s) : sealed(s)
   ? `<a class="book sealed" href="#/servant/${s.n}" title="Sealed until you've read further" aria-label="Sealed page number ${s.n}"><span class="art">${LOCK}<i class="no">${s.n}</i></span><b>Sealed</b></a>`
   : `<a class="book" href="#/servant/${s.n}" style="${cl(s)}" aria-label="${esc(title1(s))}, ${esc(cname(s.c))}, ${s.r} stars"><span class="art"><img src="${ST}Servants/Status/${s.i}/status_servant_1.png" alt="" width="256" height="256" loading="lazy" data-art><i class="st">${"★".repeat(s.r)}</i><i class="no">${s.n}</i></span><b>${esc(title1(s))}</b></a>`;
 let query = "";
@@ -112,6 +133,7 @@ function pageServant(n) {
   document.title = (hide ? "Sealed" : title1(s)) + " · Fate/Grand Librorum";
   const nav = `<nav class="crumb" aria-label="Servants before and after"><a href="#/servants">All servants</a><span>${prev ? `<a href="#/servant/${prev.n}">No. ${prev.n}</a>` : ""}${prev && next ? " · " : ""}${next ? `<a href="#/servant/${next.n}">No. ${next.n}</a>` : ""}</span></nav>`;
   if (hide) { main.innerHTML = nav + `<article class="sheet"><h1>A sealed page</h1><p class="sub">No. ${s.n}</p><div class="seal"><p>Even the name on this one would spoil the story. It opens by itself when you finish the chapter it belongs to.</p><button type="button" class="btn" data-open="${s.n}">Break the seal anyway</button></div><a class="btn go" href="#/story">Go to the story</a></article>`; return; }
+  S.seen = [n, ...(S.seen || []).filter((x) => x !== n)].slice(0, 12); save();
   const title = title1(s);
   const seal = `${s.safe ? `<p class="say first">${esc(s.safe)}</p>` : ""}<div class="seal"><p>${esc(lockWhy(s))} It opens when you’ve read that far.</p><button type="button" class="btn" data-open="${s.n}">Show it anyway</button></div>`;
   const lore = shut ? `<h2>Who they are</h2>${seal}`
@@ -281,6 +303,7 @@ const notFound = () => { main.innerHTML = '<div class="lead"><h1>There’s nothi
 /* ---------- settings ---------- */
 function openOpts() {
   opts.innerHTML = `<form method="dialog"><h2 id="opts-h">Settings</h2>
+    <label>Look<select id="o-l"><option value="gold"${S.look === "paper" ? "" : " selected"}>Gold, like Fate/Grand Index</option><option value="paper"${S.look === "paper" ? " selected" : ""}>Paper, the first Librorum</option></select></label>
     <label>Your name in the story<input type="text" id="o-name" maxlength="20" value="${esc(S.name)}" placeholder="Fujimaru"></label>
     <label>Protagonist<select id="o-g"><option value="m"${S.female ? "" : " selected"}>He</option><option value="f"${S.female ? " selected" : ""}>She</option></select></label>
     <label>Text speed<select id="o-s">${[[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "All at once"]].map(([v, t]) => `<option value="${v}"${S.speed === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -290,7 +313,7 @@ function openOpts() {
     <button class="btn go" value="ok">Done</button></form>`;
   opts.showModal();
 }
-opts.addEventListener("close", () => { const g = (i) => document.getElementById(i); if (!g("o-name")) return; S.name = g("o-name").value.trim().replace(/[[\]]/g, ""); S.female = g("o-g").value === "f"; S.speed = +g("o-s").value; if (+g("o-v").value) { S.vol = +g("o-v").value; S.sound = true; } else S.sound = false; S.text = g("o-t").checked; S.all = g("o-a").checked; save(); show(true); });
+opts.addEventListener("close", () => { const g = (i) => document.getElementById(i); if (!g("o-name")) return; S.name = g("o-name").value.trim().replace(/[[\]]/g, ""); S.female = g("o-g").value === "f"; S.speed = +g("o-s").value; if (+g("o-v").value) { S.vol = +g("o-v").value; S.sound = true; } else S.sound = false; S.look = g("o-l").value; S.text = g("o-t").checked; S.all = g("o-a").checked; save(); theme(); show(true); });
 
 /* ---------- addresses ---------- */
 function route() { const p = location.hash.replace(/^#\/?/, "").split("/"); return {p: p[0] || "home", n: +p[1], slug: p[1] || ""}; }
@@ -304,7 +327,7 @@ const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
 addEventListener("hashchange", (e) => { const go = keep[location.hash]; if (/#\/(servant|story\/)/.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-class],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
+  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-class],[data-place],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
   if (t.id === "opt-btn") openOpts();
   else if (t.id === "theme-btn") { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); theme(); }
   else if (d.by) { S.by = d.by; save(); document.querySelectorAll("[data-by]").forEach((b) => b.setAttribute("aria-pressed", b === t)); document.getElementById("sh").innerHTML = shelvesHTML(); }
@@ -319,6 +342,7 @@ document.addEventListener("click", (e) => {
   else if (d.mark) { S.done[d.mark] = 1; save(); show(true); }
   else if (d.unmark) { delete S.done[d.unmark]; delete S.read[d.unmark]; if (wars[d.unmark]) wars[d.unmark].q.forEach((q) => { delete S.parts[q.id]; delete S.spot[q.id]; }); save(); show(true); }
   else if (d.class) { query = d.class; S.by = "class"; keep["#/servants"] = 0; }
+  else if (d.place) { query = d.place; S.by = "place"; keep["#/servants"] = 0; }
   else if ("retry" in d) show(true);
 });
 let wait = 0;

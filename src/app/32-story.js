@@ -493,7 +493,7 @@ const renderAll24s = renderAll;
 renderAll = function () { const r = renderAll24s.apply(this, arguments); renderStory(); return r; };
 
 /* ---------- the chapter's look on the rest of the page ---------- */
-const storyOn = () => !!(ST.theme && ST.pos && STORY_BY.has(ST.pos.w)) && !pageActive() && S.tab !== "event";
+const storyOn = () => !paperOn() && !!(ST.theme && ST.pos && STORY_BY.has(ST.pos.w)) && !pageActive() && S.tab !== "event";
 // 0.26.1: livelier: more of the chapter's own particles, slow glows in its colours, light turning around the summoning
 // circle (which stays, tinted), and one touch of its own per kind (heat, lightning, shooting stars, mist, pulses)
 const SB_EXTRA = {embers: '<b class="sb-heat"></b>', icefire: '<b class="sb-heat"></b><b class="sb-mist"></b>', rain: '<b class="sb-flash"></b><b class="sb-mist"></b>',

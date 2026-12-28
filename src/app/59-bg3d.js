@@ -100,7 +100,7 @@ function bg3dOpts(kind, sky, hi, dark) {
   return {color: scMix(sky[1], K, dark ? 0.2 : 0.14), shininess: 26, waveHeight: 14, waveSpeed: 0.55, zoom: 0.85, backgroundColor: sky[0]};
 }
 function bg3dWant() {
-  if (!bg3dOn || bg3dDead || RM.matches) return null;
+  if (!bg3dOn || bg3dDead || RM.matches || paperOn()) return null;
   const dark = isDark(), now = typeof scNow === "function" ? scNow() : null;
   if (now) {
     const act = SCENES[now.c.id].acts[now.a], sky = scSky(act), kind = bg3dActKind(act);

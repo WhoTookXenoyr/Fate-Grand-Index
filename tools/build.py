@@ -99,6 +99,9 @@ def page(seed):
         # 0.62.0: in the JP Chaldea, JP's data stands in for NA's (src/boot.js loads it; RG.data has the same names)
         if m.group(1) == "data/atlas_data.js": text = re.sub(r"^const ATLAS_(\w+) = ", lambda q: "const ATLAS_%s = RG.data ? RG.data.%s : " % (q.group(1), q.group(1)), text, flags=re.M)
         return text
+    # 0.88.0: every rounded corner is multiplied by --rk, which the Paper look (60-paper.css) sets to 0 to square them all
+    styles = re.sub(r"(border(?:-[a-z]+){0,2}-radius:)([^;{}]+)", lambda m: m.group(1) + (m.group(2) if "(" in m.group(2) else
+                    re.sub(r"\b(\d{1,3})px", lambda n: "calc(%spx * var(--rk, 1))" % n.group(1) if int(n.group(1)) > 4 else n.group(0), m.group(2))), styles)
     styles = re.sub(r"@@asset:([\w.-]+)@@", asset, styles)
     app = re.sub(r"@@asset:([\w.-]+)@@", asset, app)
     app = re.sub(r"@@include:([\w./-]+)@@", include, app)

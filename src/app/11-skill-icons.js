@@ -83,6 +83,7 @@ const ICON_RULES = [
   [/\bon-?np-?(?:activat\w*|use)\b[^,;.]{0,8}buff/, "DelayedBuff"],
   [/\bletharg/, "Sleep"],
   [/(?:attack|atk|mental) debuff res\w*/, (c) => IC_DOWN.test(c) ? "Resistancedown" : "Removalresistup"],
+  [/crit\w* performance/, (c) => IC_DOWN.test(c) ? "Critdmgdown" : "Critdmgup"],
   [/remov\w* (?:all )?(?:poison|curse|burn|charm|stun)s?\b/, "Removedebuff"],
   [/np charge by \d levels?/, "NPOvercharge"],
   [/chance to remove (?!(?:your |own |their )?debuff)/, "BuffRemoval"],
@@ -183,7 +184,7 @@ const ICON_RULES = [
   [/\bbond\b/, "BondExp"],
 ];
 // a trait, or a status with a name of its own, when nothing else in the line says more: the icon the game gives those
-const NAMED_RE = /\b(?:appl(?:y|ies)|inflicts?) (?:an? |the |\d+ )?(?:trait )?\[([^\]]+)\]|^\[([^\]]+)\][^"\u201d]* is applied\b/i;
+const NAMED_RE = /\b(?:appl(?:y|ies)|inflicts?|grants?(?: (?:self|yourself|party|all allies|an ally|one ally))?) (?:an? |the |\d+ )?(?:trait )?\[([^\]]+)\]|^\[([^\]]+)\][^"\u201d]* is applied\b/i;
 const IC_SEP = /[,;&]|\s\+\s|\s(?:and|then|but)\s|\.\s|:\s/g;
 function clauseAt(t, i, j) {
   let a = 0, b = t.length, m; IC_SEP.lastIndex = 0;
@@ -207,6 +208,8 @@ function fxCore(line) {
 }
 // what the effect itself names comes first; what's named in its conditions and [traits] is only a suggestion after it
 function iconMatches(line) {
+  // (0.87.4) "City, Burning or Forest Battlefield" burns nobody, and a status called [Soul Power] isn't attack power
+  line = fieldNoBurn(String(line || "")).replace(/\[(?!np\b|attack|atk)[^\]:]*\bpower\]/gi, (x) => x.replace(/power\]$/i, "status]"));
   const core = fxCore(line), out = [];
   // (a state it gives keeps its name: "Apply a [Living Flame] state")
   const bare = core.replace(/\[[^\]]*\]/g, (b, at) => /\b(?:appl(?:y|ies)|inflicts?|grants?)\s+(?:an? |\d+ )?$/i.test(core.slice(0, at)) ? b : " ");
@@ -399,6 +402,7 @@ function rowGuess(label, np) {
   if (/^(?:buff|debuff|mental debuff) (?:success )?chance up/.test(c)) return "Statusup";
   if (/^mental resist up/.test(c)) return "Removalresistup";
   if (/stars? lost$/.test(c)) return "Losestars";
+  if (/^(?:debuffs? (?:remov\w*|cleans\w*)|(?:remov\w*|cleans\w*) debuffs?)\b/.test(c)) return "Removedebuff";
   if (/^command card type/.test(c)) return "Busterall";
   if (/^(?:c\. ?|crit\w* )?stars?(?: up| down)?$/.test(c)) return down ? "Losestars" : "GainStars";
   if (/^hp per turn/.test(c)) return "Hpregen";
@@ -413,7 +417,10 @@ function rowLines(info, lines, all) {
   const used = new Set(), names = lines.map((l) => iconAll(l).map(icSame)); let last = -1;
   return scalesOf(info).map((r) => {
     const g = icSame(rowGuess(r.label, info.np));
-    let at = g ? names.findIndex((x, i) => !used.has(i) && x[0] === g) : -1;
+    // (0.87.4) a line with an amount of its own ("by 5% for each [Soul Power]"), or one that changes something, is only
+    // it when no other is
+    let at = g ? names.findIndex((x, i) => !used.has(i) && x[0] === g && !/\bby \d|\bchanges?\b/i.test(lines[i])) : -1;
+    if (at < 0 && g) at = names.findIndex((x, i) => !used.has(i) && x[0] === g);
     // ("Arts +", "Buster +" and "Quick +" after each other are about one line that raises all three)
     if (at < 0 && g && last >= 0 && names[last].includes(g)) return all ? last : -1;
     if (at < 0 && g) at = names.findIndex((x, i) => !used.has(i) && x.includes(g));
@@ -444,6 +451,8 @@ function iconAll(line) {
 // ("Forest, City, or Darkness Battlefield").
 const FIELD_IC = {sunlight: ["B:352", "Sunlightfield"], burning: ["B:353"], "near water": ["B:354", "Watersidefield"], waterside: ["B:354", "Watersidefield"], forest: ["B:355", "Forestfield"], city: ["B:407"], darkness: ["B:412"], "millennium castle": ["B:700"]};
 const FIELD_ANY = Object.keys(FIELD_IC).join("|"), FIELD_RE = new RegExp("\\[(?:" + FIELD_ANY + ")(?: (?:battle)?field)?\\]|\\b(?:" + FIELD_ANY + ")\\b(?=(?:(?:,? (?:or|and) |, )(?:" + FIELD_ANY + "))* (?:battle)?fields?\\b)", "gi");
+// (0.87.4) a Burning battlefield under a name that says nothing of burning, for whatever looks for the Burn status
+const fieldNoBurn = (t) => t.replace(FIELD_RE, (x) => x.replace(/burning/i, "City")).replace(/\bburning(?=\]? (?:(?:status|state) )?(?:to|on) (?:the )?field\b)/gi, "City");
 // So does a status or battlefield of your own: a picture picked for a line that gives "[Zonnebloem]" goes with that name in
 // all of this servant's lines. (0.86.1) The picks of the skill itself (lines) come first, so another skill set can have a
 // picture of its own for the same name, and a picture in your icon list goes with the status it's called after.
@@ -524,8 +533,9 @@ function fxParts(l) {
     const v = depth <= whole && c === " " && FX_NEXT.exec(l.slice(i, i + 16)); if (v) { out.push([from, l.slice(from, i)]); from = i + v[0].length; i = from - 1; }
   }
   out.push([from, l.slice(from)]);
-  // an opening bracket and "Growth:" come before the icon, as on the wiki
-  return out.map((x) => { const m = /^(?:[-\u2013\u2022]\s+)?[(<"\u201c\s]*(?:[^:()<>]{1,48}:\s+(?=\S))?/.exec(x[1]), n = m ? m[0].length : 0; return [x[0] + n, x[1].slice(n)]; });
+  // an opening bracket and "Growth:" come before the icon, as on the wiki (0.87.4: a colon inside "[Stackable: Max 3]" doesn't
+  // make the words before it such a name)
+  return out.map((x) => { const m = /^(?:[-\u2013\u2022]\s+)?[(<"\u201c\s]*(?:(?:\[[^\]:]*\]|[^:()<>[\]]){1,48}:\s+(?=\S))?/.exec(x[1]), n = m ? m[0].length : 0; return [x[0] + n, x[1].slice(n)]; });
 }
 // "Increase your Buster (3 turns) or apply Invincible", "Expend 10 C. Stars and apply Evade": a verb starts the next effect
 const FX_NEXT = /^ (?:or|and) (?=(?:apply|increase|decrease|restore|gain|inflict|remove|deal|reduce|charge) )/i;
@@ -536,7 +546,7 @@ const FX_WHEN = [
   [/\bwhen guts (?:is|gets) (?:activat|trigger)\w*/i, () => "B:365"],
   [/\b(?:when(?: you(?: are|'re)?| an ally is)?|upon) (?:defeated|defeat)\b/i, () => "B:350"],
   [/\bwhen (?:(?:you(?: are|'re)|critically) )?(?:damaged|attacked|hit)\b|\bwhen (?:taking|receiving) (?:an? )?(?:damage|critical|attacks?\b)/i, () => "B:331"],
-  [/\b(?:when(?! (?:guts|the np))|during|before)\b[^"\u201d]*(?<!special )\battacks?(?:ing)?\b|\bbefore (?:deal|inflict)\w* [^"\u201d]*damage|\bwhen (?:you )?perform\w* [^"\u201d]*attack/i, (e) => /^(?:decreas|reduc|inflict|remov|applies (?:poison|curse|burn)|(?:[a-z]+ )*chance to (?:inflict|remov|apply))/i.test(e) ? "Debuffatk" : "B:333"],
+  [/\b(?:when(?! (?:guts|the np))|during|before)\b[^"\u201d]*(?<!special )\battacks?(?:ing)?\b|\bbefore (?:deal|inflict)\w* [^"\u201d]*damage|\bwhen (?:you )?perform\w* [^"\u201d]*attack/i, (e) => /^(?:decreas|reduc|inflict|remov(?!\w* [^,;.]*\bdebuffs?\b)|applies (?:poison|curse|burn)|(?:[a-z]+ )*chance to (?:inflict|remov(?!\w* [^,;.]*\bdebuffs?\b)|apply))/i.test(e) ? "Debuffatk" : "B:333"],
   [/\bafter \d+ turns?\b|\b\d+ turns? later\b|\bat the end of (?:the )?(?:\w+ )?turn\b/i, (e) => /^(?:decreas|inflict|stun)/i.test(e) && !/enem/i.test(e) ? "B:525" : "B:331"],
 ];
 const FX_TURNS = /\b(?:each|every) turn\b|\bat the start of (?:the )?turn\b/i;
@@ -550,7 +560,7 @@ function fxWhen(part, said) {
   if (!said && /\b(?:np (?:gain|gained)|star (?:drop|gather)|crit\w* (?:hit )?rate)\b/i.test(part)) return "";
   // (0.87.3) nor critical damage "when attacking with Quick Cards": it's only ever dealt when attacking.
   // ("Critical Strength (3 turns) when attacking with Quick Cards" is a buff that starts with the attack, though)
-  if (!said && /\bcrit\w* (?:hit )?(?:damage|dmg|strength)\b[^,;(\d]*\bwhen (?:you )?attacking with\b/i.test(part)) return "";
+  if (!said && /\bcrit\w* (?:hit )?(?:damage|dmg|strength)\b(?:(?!\d+ (?:turn|time))[^,;(])*\bwhen (?:you )?attacking with\b/i.test(part)) return "";
   if (/\bdebuff-?on|\bbuff-?on|\bon-(?:guts|np)/i.test(part)) return "";
   const w = FX_WHEN.find((x) => x[0].test(said || part)) || (said && FX_WHEN.find((x) => x[0].test(part))); if (w) return w[1](e);
   if (/\bafter every turn\b/i.test(part)) return "B:343";
@@ -561,7 +571,7 @@ function fxWhen(part, said) {
 const FX_VERB = /^\W*(?:[a-z]+ly )?(?:increas|decreas|reduc|appl|inflict|grant|gain|restor|recover|remov|charg|boost|rais|lower|deal|ignor|chance|seal|\d)/i;
 const fxVerb = (parts, i) => { if (!i || FX_VERB.test(parts[i][1]) || /\b(?:in|de)creas/i.test(parts[i][1])) return ""; for (let j = i - 1; j >= 0; j--) { const m = /\b((?:in|de)creas\w*|reduc\w*|boost\w*|remov\w*)\b/i.exec(parts[j][1]); if (m) return m[1] + " "; } return ""; };
 // icons that say the same about a value and a line
-const IC_SAME = {"B:366": "Busterall", Critchnup: "crit", Critchndown: "critd", Permartsup: "Artsupstatus", Artsdamageup: "Artsupstatus", Permquickup: "Quickupstatus", Quickdamageup: "Quickupstatus", Busterdamageup: "Busterupstatus", Burnup: "Burn", CurseDmgUp: "Curse", Poisonup: "Poison", DmgResistUp: "Defenseup", Startnp: "NpCharge", Quickcriticaldamageup: "Critdmgup", Quickabsorpt: "Starrateresup", Instapowerdown: "Instapowerup", NPGainUpDmg: "Npchargeup"};
+const IC_SAME = {"B:388": "Extraattackup", "B:366": "Busterall", Critchnup: "crit", Critchndown: "critd", Permartsup: "Artsupstatus", Artsdamageup: "Artsupstatus", Permquickup: "Quickupstatus", Quickdamageup: "Quickupstatus", Busterdamageup: "Busterupstatus", Burnup: "Burn", CurseDmgUp: "Curse", Poisonup: "Poison", DmgResistUp: "Defenseup", Startnp: "NpCharge", Quickcriticaldamageup: "Critdmgup", Quickabsorpt: "Starrateresup", Instapowerdown: "Instapowerup", NPGainUpDmg: "Npchargeup"};
 const icSame = (k) => IC_SAME[k] || k;
 // two or three cards one verb is for: [{at, w}], and where the list ends
 const CARDS_RE = /\b(?:buster|arts|quick)\b(?: cards?)?(?:(?:,? (?:and|or) |, ?|\/| ?& ?)(?:buster|arts|quick)\b(?: cards?)?)+/i;
@@ -589,6 +599,7 @@ function fxNoRow(info) {
     // (its own fixed amount isn't in the table, whatever another line's value is: "Charge your NP gauge by 10%")
     const parts = fxParts(l), out = [], quotes = new Set(), fixed = !its.has(n) && parts.length === 1 && /\bby \d|\bwith [\d,]+ (?:damage|hp)\b/i.test(l);
     parts.forEach((x, i) => {
+      if (/^\W*(?:the|this) (?:effect|buff|state|status) (?:is|will be|gets) (?:removed|lost|cancel\w*) (?:if|when)\b|^\W*the damage and star \w+ per target\b/i.test(l)) return; // only says when it ends, or explains the one before
       if (/\bchange\w* (?:the )?field\b/i.test(x[1])) return; // the field itself has its icon in the sentence
       // 'Apply a state that "increases NP Gauge when attacking"': the buff on attack, and what it does
       const inq = /["\u201c]/.test(l[x[0] - 1] || ""), within = (l.slice(0, x[0]).match(/["\u201c\u201d]/g) || []).length % 2,

@@ -1,0 +1,120 @@
+import importlib.util, os
+# Fate/Grand Librorum's story reader, on a small scene of our own instead of the game's.
+import sys
+from playwright.sync_api import sync_playwright
+sp = sys.argv[1]; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+errs, fails = [], []
+def check(label, ok):
+    print(("PASS " if ok else "FAIL ") + label)
+    if not ok: fails.append(label)
+spec = importlib.util.spec_from_file_location("librorum_build", os.path.join(ROOT, "librorum", "build.py")); lib = importlib.util.module_from_spec(spec); spec.loader.exec_module(lib)
+with open(f"{sp}/librorum.html", "w", encoding="utf-8", newline="") as f: f.write(lib.single())
+ONE = """[charaSet A 1001000 1 Guide]
+[charaSet B 98115000 1 "Effect 2"]
+[charaSet C 1001000 1 "Effect Dummy"]
+[scene 10000]
+[fadein black 0.1]
+？something new
+[charaPut A 0,0]
+[charaPut B 0,0]
+[charaPut C 0,0]
+[charaTalk A]
+[charaFadein A 0.1 1]
+[flashin once 0.1 0.1 FFFFFFFA FFFFFF50]
+[bgm BGM_TEST_1 0.1]
+
+＠Guide
+Welcome[line 3]and mind the step.
+[k]
+
+[flag Again false]
+[label top]
+
+＠Guide
+Do you want to hear it again?
+[k]
+
+[shake 0.05 5 5 0]
+[se ad1]
+[wt 1.2]
+[shakeStop]
+
+？1,1000,saveMaterial：Yes, once more, all of it from the very beginning again, please!
+[flag Again true]
+？2,2000：No.
+[flag Again false]
+？！
+
+[branch top Again true]
+
+＠Guide
+Then we go on.
+[k]
+[wt 5.0]
+[se ad99]
+＠Guide
+Nobody should hear this.
+[k]
+[end]
+"""
+TWO = """[charaSet A 1001000 1 Guide]
+[scene 10000]
+[fadein black 0.1]
+[branchRouteSelect said 1000 2000]
+[branchNotRouteSelect other 1000 2000]
+[label other]
+＠Guide
+You said yes.
+[k]
+[branch join]
+[label said]
+＠Guide
+You said no.
+[k]
+[label join]
+[end]
+"""
+INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
+OPEN = """(o) => { window.__opt = {}; window.__done = 0; window.__h = FGL_READER.open({title: "Test", scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
+  opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false, ...o}, lore: () => null, onOpt(k, v) { window.__opt[k] = v; }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
+def route(r):
+    u = r.request.url
+    if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000200010.txt"): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif "static.atlasacademy.io" in u and u.endswith(".png"): r.fulfill(path=f"{sp}/ph_art.png", content_type="image/png", headers={"access-control-allow-origin": "*"})
+    else: r.fulfill(body="[]", content_type="application/json", headers={"access-control-allow-origin": "*"})
+with sync_playwright() as p:
+    b = p.chromium.launch(**({"executable_path": os.environ["CHROMIUM"]} if os.environ.get("CHROMIUM") else {})); pg = b.new_context(viewport={"width": 1280, "height": 640}).new_page(); pg.add_init_script(INIT); pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("https://*.atlasacademy.io/**", route); pg.goto("file://" + os.path.abspath(f"{sp}/librorum.html"))
+    look = lambda: pg.evaluate("window.__h.look()"); said = lambda: " ".join(pg.locator(".tx").inner_text().split())
+    def until(js, ms=15000): pg.wait_for_function(js, timeout=ms)
+    def line(t):
+        for _ in range(60):
+            if t in said() and look()["waiting"]: return True
+            if look()["waiting"] or look()["typing"]: pg.keyboard.press("Space")
+            pg.wait_for_timeout(60)
+        return False
+    pg.evaluate(OPEN, {"speed": 28})
+    # the long dash is typed like the letters around it, so it doesn't give away how a line goes on
+    until("window.__h.look().typing"); early = pg.evaluate("[...document.querySelectorAll('.tx .line')].map((n) => getComputedStyle(n).clipPath)"); until("!window.__h.look().typing && window.__h.look().waiting")
+    late = pg.evaluate("[...document.querySelectorAll('.tx .line')].map((n) => getComputedStyle(n).clipPath)"); check(f"a long dash stays hidden until it's typed ({early}, {late})", len(early) == 1 and "100%" in early[0] and late == ["none"])
+    pg.wait_for_timeout(300); figs = pg.evaluate("[...document.querySelectorAll('.fig.chara')].filter((n) => +getComputedStyle(n).opacity > 0).length"); check(f"stand-ins for effects are never drawn ({figs})", figs == 1)
+    haze = pg.evaluate("+getComputedStyle(document.querySelector('.flash')).opacity"); check(f"a flash leaves nothing behind ({haze})", haze == 0)
+    # the choice waits for the shaking, however fast you click
+    line("again?"); n = pg.evaluate("performance.now()"); pg.keyboard.press("Space")
+    for _ in range(6): pg.keyboard.press("Space"); pg.wait_for_timeout(60)
+    early = pg.locator(".pick").count(); pg.wait_for_selector(".pick"); t = pg.evaluate("performance.now()") - n; check(f"clicking doesn't bring a choice up during the action ({early}, {t:.0f} ms)", early == 0 and t > 1200)
+    pg.wait_for_timeout(500); sx = pg.evaluate("[...document.querySelectorAll('.pick span')].map((s) => [s.style.transform, s.getBoundingClientRect().height < 60 && s.getBoundingClientRect().right < s.parentElement.getBoundingClientRect().right])"); check(f"a long answer is narrowed to one line ({sx})", "scaleX" in sx[0][0] and sx[0][1] and not sx[1][0])
+    pg.screenshot(path=f"{sp}/librorum-choice.png")
+    pg.click(".pick button >> nth=0"); check("yes goes back", line("again?")); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Enter"); check("no goes on, with the keyboard", line("Then we go on."))
+    ways = pg.evaluate("window.__opt.ways"); check(f"the last answer is kept ({ways})", ways == {"1000": [2000]})
+    # skipping: quiet, and only this scene
+    n = pg.evaluate("window.__plays.length"); pg.click('[data-r="skip"]'); ok = line("You said"); rest = pg.evaluate("(n) => window.__plays.slice(n)", n)
+    check(f"skipping plays nothing of what it passes ({rest})", rest == []); check(f"and stops at the next scene, which knows your answer ({said()})", ok and said() == "You said no." and not pg.evaluate("window.__done"))
+    # a smaller picture, with black around it
+    size = lambda: pg.evaluate("(() => { const r = document.querySelector('.screen').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()")
+    full = size(); pg.keyboard.press("t"); small = size(); pg.screenshot(path=f"{sp}/librorum-theater.png"); pg.keyboard.press("t"); check(f"T makes the picture smaller and back ({full}, {small})", full == size() == [0, 0, 1280, 640] and small[1:] == [80, 853, 480] and abs(small[0] - 213.5) < 1 and pg.evaluate("window.__opt.small || 75") == 75)
+    pg.click('[data-r="skip"]'); until("window.__done"); check("the last skip ends the section", pg.locator("#reader .end").count() == 1)
+    b.close()
+check(f"no errors on the page ({errs[:3]})", not errs)
+sys.exit(1 if fails else 0)

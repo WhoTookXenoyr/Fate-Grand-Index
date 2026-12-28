@@ -199,7 +199,7 @@ dialog input[type=range]{display:block;width:100%;margin-top:8px}
 .e-rest.lit{mix-blend-mode:plus-lighter}
 .e-dusk{z-index:2;left:-1000px;top:-400px;width:2000px;height:1400px;background:#04060f;opacity:0}.e-air.far{z-index:3}.e-air.near{z-index:140001}
 /* the light of the place on everybody */
-.e-lit{position:absolute;left:0;top:0;display:block}.e-lit.shade{mix-blend-mode:multiply}.e-lit.rim{mix-blend-mode:plus-lighter;opacity:.42}
+.e-lit{position:absolute;left:0;top:0;display:block}.e-lit.shade{mix-blend-mode:multiply}.e-lit.rim{mix-blend-mode:plus-lighter}
 .e-shine{position:absolute;z-index:140000;left:-900px;top:-612px;width:1800px;height:1800px;opacity:0;mix-blend-mode:color-dodge;pointer-events:none}
 .fr{position:absolute;left:0;top:-25px;height:1024px;background:no-repeat 0 0/100% 100%;pointer-events:none}
 .flash,.veil,.wipe{position:absolute;left:-672px;top:-26px;width:1344px;height:628px;pointer-events:none;opacity:0}.wipe{opacity:1}.wipe[hidden]{display:none}

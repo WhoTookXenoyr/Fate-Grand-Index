@@ -178,7 +178,7 @@ function mixer(O, tune) {
 let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
 const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_bgm.json").then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ICON = {full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
+const ICON = {prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
 /* open({title, scripts: [url], names: [title of each scene], from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
    onScene(s), onDone(all), next: {title, go} | null, onClose})
@@ -188,7 +188,7 @@ function open(R) {
   const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
   root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
     <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
-    <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
+    <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl step"><button type="button" data-r="prev" title="Previous text (left arrow)" disabled>${ICON.prev}Prev</button><button type="button" data-r="ahead" title="Next text (right arrow)">Next${ICON.ahead}</button></div><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div></div>`;
   root.hidden = false; root.className = ""; document.body.classList.add("reading"); root.tabIndex = -1; root.focus({preventScroll: true});
   const $ = (s) => root.querySelector(s), box = $(".stage"), dlg = $(".dlg"), nm = $(".nm"), nmt = $(".nm span"), bx = $(".tx"), tx = $(".ink"), spk = $('[data-r="sound"]'), big = $('[data-r="full"]'), scr = $(".screen"), grip = $(".grip"), wide = $('[data-r="wide"]');
   let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); }); O.onFilm = (v) => snd.reel(v);
@@ -196,6 +196,11 @@ function open(R) {
   const jumps = {n: 0};
   // where you are in this scene, and the way back to a spot: everything up to that line happens at once, out of sight and quietly
   let now = 0, said = 0, of = 0, picked = [], rush = 0, again = [], tune = null; const loops = new Map();
+  /* one text back or forward. trail has every line so far, so Prev knows the spot of the one before; it goes there the way a saved
+     spot does. Next rushes through what happens before the next text, live: in sight, and with the music following along. */
+  const tried = new Map(); let trail = [], goal = null, live = false, atLine = false; const LAST = 1e9, bPrev = $('[data-r="prev"]'), bNext = $('[data-r="ahead"]');
+  const behind = () => { let k = trail.length - 1; if (atLine) k--; while (k >= 0 && trail[k].on) k--; return trail[k] || (now > 0 && (!trail.length || trail[0].s === now) ? {s: now - 1, n: LAST, c: []} : null); };
+  const steps1 = () => { bPrev.disabled = !all.length || !!goal || !behind(); bNext.disabled = !all.length || inChoice || !!rush; };
 
   function fit() {
     const W = innerWidth, H = innerHeight, tall = W / H < .95, z = tall ? 1 : O.zoom / 100;
@@ -215,7 +220,7 @@ function open(R) {
   /* waiting. A click ends a wait for the reader; the script's own waits run their time, like in the game, so a quick
      click never brings the next line or a choice up in the middle of the action. Skipping and closing end both. */
   let held = null;
-  const pause = (ms, until, hold) => skip || dead ? Promise.resolve() : new Promise((r) => { let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; if (held === done) held = null; r(); }; if (hold) held = done; else wake = done; if (ms != null) t = setTimeout(done, ms); if (until) until.then(done); });
+  const pause = (ms, until, hold) => skip || dead || rush ? Promise.resolve() : new Promise((r) => { let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; if (held === done) held = null; r(); }; if (hold) held = done; else wake = done; if (ms != null) t = setTimeout(done, ms); if (until) until.then(done); });
   const hold = (ms, until) => pause(ms, until, true);
   const click = () => pause(auto ? 1100 + tx.textContent.length * 34 : null);
 
@@ -258,6 +263,7 @@ function open(R) {
     if (skip || dead) return;
     const c = a[0];
     if (rush) {
+      if (live && !/^(se|cueSe|t?[vV]oice)$/.test(c) && snd.run(a)) return;
       if (/^(bgm|jingle)$/.test(c)) tune = a[1] ? a : tune; else if (/^(bgmStop|soundStopAll)/.test(c)) { tune = null; if (c !== "bgmStop" && c !== "bgmStopEnd") loops.clear(); }
       else if (c === "seLoop") loops.set(a[1], a); else if (c === "seStop" || c === "cueSeStop") { loops.delete(a[1]); loops.delete(a[2]); }
       else if (c === "talkNameBack") dlg.classList.toggle("dark", !!a[1]);
@@ -285,11 +291,11 @@ function open(R) {
   }
 
   async function say(s) {
-    said++;
-    if (rush && said < rush) { log.push({who: s.who, h: html(s.ps)}); if (s.slot) stage.speaker(s.slot); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+    said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on});
+    if (rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); if (s.slot) stage.speaker(s.slot); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
-    log.push({who: s.who, h: html(s.ps)}); who = s.who;
+    log.push({s: now, who: s.who, h: html(s.ps)}); who = s.who; atLine = true; steps1();
     nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
     if (s.slot) stage.speaker(s.slot);
     bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
@@ -316,21 +322,23 @@ function open(R) {
         tick();
       });
     }
-    typing = null; if (dead || skip) return; if (s.on) return hold(250);
-    bx.classList.add("done"); await click(); bx.classList.remove("done");
+    typing = null; if (dead || skip) return; if (s.on) { await hold(250); atLine = false; return; }
+    bx.classList.add("done"); await click(); bx.classList.remove("done"); atLine = false; if (!dead && !skip) steps1();
   }
   // back at the line where you stopped
-  function land() { rush = 0; root.classList.remove("rush"); tx.textContent = ""; if (tune) snd.run([tune[0], tune[1], ".6", tune[3]]); loops.forEach((a) => snd.run(a)); loops.clear(); }
+  function land() { rush = 0; root.classList.remove("rush"); tx.textContent = ""; if (live) { live = false; stage.settle(true); return steps1(); } if (tune) snd.run([tune[0], tune[1], ".6", tune[3]]); loops.forEach((a) => snd.run(a)); loops.clear(); }
   async function pick(s) {
-    if (rush) { const n = s.picks[again[picked.length]] ? again[picked.length] : 0; picked.push(n); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n]; }
+    // on the way back a question that comes round again gets its next answer, or it might come round forever
+    if (rush && live) land(); // a choice is always yours
+    if (rush) { const i = tried.get(s) || 0, n = s.picks[again[picked.length]] ? again[picked.length] : Math.min(i, s.picks.length - 1); tried.set(s, i + 1); picked.push(n); log.push({s: now, me: true, h: html(s.picks[n].t)}); return s.picks[n]; }
     await hold(null, stage.rest(3000)); await hold(350); if (skip || dead) return s.picks[0]; // first let the action play out
-    inChoice = true;
+    inChoice = true; steps1();
     const el = document.createElement("div"); el.className = "pick";
     el.innerHTML = s.picks.map((p, i) => `<button type="button" data-p="${i}"><span>${html(p.t)}</span></button>`).join(""); scr.append(el); squeeze();
     // someone tapping quickly through the text must not land on a choice they haven't read
     const ready = performance.now() + 450; setTimeout(() => { const b = el.querySelector("button"); if (el.isConnected && b) b.focus({preventScroll: true}); }, 450);
     const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("out")) { e.stopPropagation(); snd.chime(); b.classList.add("on"); el.classList.add("out"); setTimeout(() => r(+b.dataset.p), 140); } }); });
-    drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); picked.push(n); log.push({me: true, h: html(s.picks[n].t)}); return s.picks[n];
+    drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); if (skip || dead) return s.picks[n]; steps1(); picked.push(n); log.push({s: now, me: true, h: html(s.picks[n].t)}); return s.picks[n];
   }
   /* where a [branch…] leads: the label's name, or "" to go straight on. Flags belong to one scene. The answers later scenes ask
      about are kept in O.ways, as {quest: [answers]}; the game knows a quest by the first eight digits of its scenes. Quests of the
@@ -387,16 +395,18 @@ function open(R) {
     if (dead) return;
     if (O.text) { gone(true); return prose(); }
     const ids = []; all.forEach((x) => each(x, (a) => ids.push(G.figure(a, O)))); await G.metas(ids);
-    const at = R.from || {s: 0};
-    for (const [n, steps] of all.entries()) {
-      if (dead || parked) return; if (n < at.s) continue;
-      now = n; said = 0; of = 0; picked = []; tune = null; loops.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
+    let at = R.from || {s: 0};
+    for (let n = at.s; n < all.length; n++) {
+      if (dead || parked) return; const steps = all[n], back = goal; if (back) { goal = null; trail = trail.filter((x) => x.s < n); log = log.filter((x) => x.s < n); }
+      now = n; said = 0; of = 0; picked = []; tune = null; live = atLine = false; loops.clear(); tried.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
       if (!rush) R.onSpot({s: n, n: 0, c: [], of: of}); if (R.names) $(".rbar b").textContent = R.names[n];
-      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark");
-      tx.textContent = "Fetching the scene\u2026"; gone(false); await preload(steps); if (dead) return;
+      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark"); steps1();
+      if (!back) { tx.textContent = "Fetching the scene\u2026"; gone(false); } await preload(steps); if (dead) return;
       if (!skip) { gone(!rush); await walk(steps); }
+      if (rush === LAST && !live && !skip && !goal) { let k = trail.length - 1; while (k > 0 && trail[k].on) k--; if (trail[k] && trail[k].s === n) goal = {...trail[k]}; } // that was only to find its last text
+      if (goal) { at = goal; n = at.s - 1; continue; }
       if (rush) land(); // the scene has become shorter since
-      if (!dead && !parked) R.onScene(n);
+      if (!dead && !parked) R.onScene(n); at = {s: -1};
     }
     if (!dead && !parked) finish();
   }
@@ -422,6 +432,8 @@ function open(R) {
   }
   /* skipping goes quiet at once and plays nothing of what it passes, like the game */
   const stop = () => { skip = true; snd.hush(0); stage.dark(); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
+  const goBack = () => { const t = behind(); if (goal || panel || !t || $(".end")) return; goal = {...t}; stop(); };
+  const goOn = () => { if (inChoice || panel || rush || skip || !all.length || $(".end")) return; root.classList.remove("hideui"); live = true; rush = said + 1; steps1(); if (typing) typing(); if (wake) wake(); if (held) held(); };
   const skipScene = () => { if (all.length && !skip && !$(".end")) stop(); };
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {
@@ -432,6 +444,7 @@ function open(R) {
     else if (k === "shut") { if (panel.dataset.prose) close(); else shut(); }
     else if (k === "auto") { auto = !auto; b.setAttribute("aria-pressed", auto); if (auto && wake && !typing) wake(); }
     else if (k === "sound") mute();
+    else if (k === "prev") goBack(); else if (k === "ahead") goOn();
     else if (k === "hide") root.classList.add("hideui");
     else if (k === "log") backlog();
     else if (k === "set") { if (panel && panel.classList.contains("side")) shut(); else settings(); }
@@ -454,7 +467,9 @@ function open(R) {
     const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater();
     if (panel) return; if (k === "l") return backlog();
     if (inChoice && /^arrow(up|down)$/.test(k)) { e.preventDefault(); const l = [...root.querySelectorAll(".pick button")], n = l.indexOf(document.activeElement); if (l.length) l[n < 0 ? 0 : (n + (k === "arrowup" ? l.length - 1 : 1)) % l.length].focus(); return; }
-    if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); step(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }
+    if (e.key === "ArrowRight") { e.preventDefault(); return goOn(); }
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); step(); }
   };
   root.onwheel = (e) => { if (e.deltaY < -20 && !panel && log.length && !$(".end")) backlog(); }; // scrolling up looks back
   addEventListener("keydown", key, true); start();

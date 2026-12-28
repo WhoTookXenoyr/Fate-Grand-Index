@@ -93,8 +93,8 @@ const EASE = (n) => {
 
 /* make(box, {female, name}) builds a stage inside the box */
 function make(box, O) {
-  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="reel" hidden></div><div class="figs over"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="100"></canvas><div class="veil"></div><div class="veil two"></div><div class="fr"></div></div>';
-  const q = (s) => box.querySelector(s), world = q(".world"), cam = q(".cam"), bgs = q(".bgs"), figs = q(".cam>.figs"), over = q(".over"), flash = q(".flash"), wipe = q(".wipe"), reel = q(".reel"), veils = box.querySelectorAll(".veil"), frames = box.querySelectorAll(".fr");
+  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="reel" hidden></div><div class="lights"></div><div class="figs over"></div><div class="lights top"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="100"></canvas><div class="veil"></div><div class="veil two"></div><div class="fr"></div></div>';
+  const q = (s) => box.querySelector(s), world = q(".world"), cam = q(".cam"), bgs = q(".bgs"), figs = q(".cam>.figs"), over = q(".over"), lights = q(".lights"), ltop = q(".lights.top"), flash = q(".flash"), wipe = q(".wipe"), reel = q(".reel"), veils = box.querySelectorAll(".veil"), frames = box.querySelectorAll(".fr");
   const wc = wipe.getContext("2d"), wd = wc.createImageData(VW, VH);
   let wide = false, view = 1024, dead = false, raf = 0, count = 0;
   let slots = {}, subs = {}, talk, C;
@@ -191,15 +191,15 @@ function make(box, O) {
   const FAMILY = {effect: "effect", fowardEffect: "front", backEffect: "back", charaEffect: "chara", charaBackEffect: "charaBack"};
   // where an effect goes: a figure put far outside only gets its effect ready
   function seat(x) {
-    const f = x.f, up = f ? host(f) : x.fam === "back" ? figs : x.look.full || x.fam === "front" ? over : figs, st = x.el.style; if (x.el.parentNode !== up) up.append(x.el);
+    const f = x.f, up = f ? host(f) : x.fam === "back" ? figs : x.fam === "front" ? ltop : x.look.full ? lights : figs, st = x.el.style; if (x.el.parentNode !== up) up.append(x.el);
     const px = x.x + (f ? f.x + f.fs * shift() + f.sx : 0), py = x.y - (f ? f.y - f.sy : 0), off = Math.abs(px) >= 1000 || Math.abs(py - H / 2) >= 700; st.visibility = off ? "hidden" : ""; x.off = off;
     st.transform = x.look.full ? `translateY(${H / 2}px)` : `translate(${px}px,${py}px) scale(${f ? f.sc : 1})`;
-    st.zIndex = f ? (f.depth + (talk.front && talk.on && !x.look.deep && x.fam === "chara" ? 1000 : 0) + 100) * 100 + f.n + (x.fam === "chara" ? 1 : -1) : x.fam === "back" ? 1 : x.fam === "front" ? 400000 : up === over ? 0 : 150000;
+    st.zIndex = f ? (f.depth + (talk.front && talk.on && !x.look.deep && x.fam === "chara" ? 1000 : 0) + 100) * 100 + f.n + (x.fam === "chara" ? 1 : -1) : x.fam === "back" ? 1 : up === figs ? 150000 : "auto";
   }
   const gone = (x) => { fx.delete(x); x.el.remove(); x.then.forEach((r) => r()); };
   const still1 = () => still.matches || O.calm;
   // with less motion, one still picture of the effect at its best
-  const pose = (x) => { x.at(x.look.once ? x.look.sec * .3 : 1.1); x.drawn = true; };
+  const pose = (x) => { x.at(x.look.best || (x.look.once ? x.look.sec * .3 : 1.1)); x.drawn = true; };
   function fxTick(now) {
     fxRaf = 0;
     for (const x of [...fx]) {
@@ -215,7 +215,7 @@ function make(box, O) {
   }
   function play(fam, f, name, at, flags) {
     const l = window.FGL_FX && window.FGL_FX.look(name); if (!l) return; const k = fam + "|" + (f ? f.slot : "") + "|" + name; if (!l.once) for (const x of [...fx]) if (x.k === k) gone(x);
-    const x = {k: k, fam: fam, f: f, look: l, x: at[0], y: H / 2 - at[1], t0: performance.now(), last: 0, end: 0, then: [], fade: /_fade/.test(name) ? 1 : 0, ...window.FGL_FX.make(l, ++fxSeed % 97)};
+    const x = {k: k, fam: fam, f: f, look: l, x: at[0], y: H / 2 - at[1], t0: performance.now(), last: 0, end: 0, then: [], fade: /_fade/.test(name) ? 1 : 0, ...window.FGL_FX.make(l, ++fxSeed % 97, !!f || Math.abs(at[0]) + Math.abs(at[1]) > 8)};
     if (x.turn) x.turn(/H/.test(flags) ? -1 : 1, /V/.test(flags) ? -1 : 1); fx.add(x); seat(x); if (still1()) pose(x); else x.at(0); if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
   }
   const strip = (test) => { for (const x of [...fx]) if (test(x)) gone(x); };
@@ -224,7 +224,7 @@ function make(box, O) {
   function effect(a) {
     const m = /^(effect|fowardEffect|backEffect|charaEffect|charaBackEffect)(Stop|Destroy|ForceStop|)$/.exec(a[0]); if (!m) return false; const on1 = /^chara/.test(m[1]), f = on1 ? slots[a[1]] : null, name = a[on1 ? 2 : 1], more = a.slice(on1 ? 3 : 2), fam = FAMILY[m[1]]; if (on1 && !f) return true;
     if (!m[2]) { const at = more.find((v) => /^-?[\d.]+(,-?[\d.]+)?$/.test(v)); play(fam, f, name, at ? spot(at) : [0, 0], more.filter((v) => /^[A-Z]$/.test(v)).join("")); return true; }
-    for (const x of [...fx]) if (x.fam === fam && x.f === f && (!name || x.look.name === name)) { if (m[2] === "Stop") x.end = x.end || performance.now(); else gone(x); }
+    for (const x of [...fx]) if (x.fam === fam && x.f === f && (!name || x.look.name === name)) { if (m[2] !== "Stop" || (x.look.once && performance.now() - x.t0 < 100)) gone(x); else if (!x.look.once) x.end = x.end || performance.now(); } // a blow that has begun plays out, as in the game
     return true;
   }
 
@@ -403,7 +403,7 @@ function make(box, O) {
   const speaker = (slot) => { if (slot && slots[slot] && slots[slot].kind === "chara") { if (talk.on) { talk.who = new Set([slot]); all(); } } };
   talk = {on: true, who: new Set(), front: true}; reset();
   return {run: run, fit: fit, wait: wait, settle: (quiet) => { settle(); if (quiet) { strip((x) => x.look.once || x.end); noFilm(); } }, left: left, dark: noFilm, rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
-    look: () => ({fx: [...fx].filter((x) => !x.off).map((x) => ({name: x.look.name, on: x.f ? x.f.slot : x.fam, in: x.el.parentNode === over ? "over" : x.el.closest(".sub") ? "sub" : "cam", ending: !!x.end})), film: film ? film.src.split("/").pop() : "", wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
+    look: () => ({fx: [...fx].filter((x) => !x.off).map((x) => ({name: x.look.name, on: x.f ? x.f.slot : x.fam, in: x.el.parentNode === over ? "over" : x.el.parentNode === lights ? "lights" : x.el.parentNode === ltop ? "top" : x.el.closest(".sub") ? "sub" : "cam", ending: !!x.end})), film: film ? film.src.split("/").pop() : "", wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
     close: () => { dead = true; cancelAnimationFrame(raf); cancelAnimationFrame(fxRaf); fx.clear(); noFilm(); [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); }};
 }
 

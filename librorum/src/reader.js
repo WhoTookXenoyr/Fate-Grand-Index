@@ -7,7 +7,7 @@
 "use strict";
 const G = window.FGL_STAGE, ST = G.ST, num = G.num, API = "https://api.atlasacademy.io";
 // what the reader can change while reading, and what it starts with
-const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", ways: {}};
+const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", help: true, ways: {}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // [a b "c d"] into words
 const words = (s) => (s.match(/"[^"]*"|\S+/g) || []).map((w) => w.replace(/^"|"$/g, ""));
@@ -190,13 +190,15 @@ function mixer(O, tune) {
 let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
 const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_bgm.json").then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ICON = {fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
+const ICON = {star: svg('<path d="M12 4.500l2.300 4.800 5.200.700-3.800 3.600.900 5.200L12 16.300l-4.600 2.500.900-5.200L4.500 10l5.200-.700z"/>'), fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
 /* open({title, scripts: [url], names: [title of each scene], card: {part, era, war, label, name} for the title cards, from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
    onScene(s), onDone(all), next: {title, go} | null, onClose})
+   words(text) -> [{at, n, k}] the hard words in a line, word(k) -> their card; away: {ms, was, url} how long ago you read, the
+   chapter it was in, and the scene before this one; kept(s, n) and keep(line): the lines you want to find back.
    A spot is a place in the section: scene s, its line n, and the answers c given on the way there; of is how many lines there are. */
 function open(R) {
-  R = {onSpot() {}, onScene() {}, ...R};
+  R = {onSpot() {}, onScene() {}, words: () => [], word: () => "", kept: () => false, keep: null, ...R};
   const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
   root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
     <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
@@ -234,7 +236,8 @@ function open(R) {
   let held = null;
   const pause = (ms, until, hold) => skip || dead || rush ? Promise.resolve() : new Promise((r) => { let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; if (held === done) held = null; r(); }; if (hold) held = done; else wake = done; if (ms != null) t = setTimeout(done, ms); if (until) until.then(done); });
   const hold = (ms, until) => pause(ms, until, true);
-  const click = () => pause(auto ? 1100 + tx.textContent.length * 34 : null);
+  // Auto waits while you read a note
+  const click = async () => { await pause(auto ? 1100 + tx.textContent.length * 34 : null); while (auto && panel && !skip && !dead && !rush) await hold(250); };
 
   /* sound and text settings: every change works at once and is remembered */
   function sync() {
@@ -249,7 +252,8 @@ function open(R) {
   const slide = (e) => { const k = e.target.dataset.o; if (!k) return; put(k, +e.target.value); if (k === "vol") put("sound", O.vol > 0); if (k === "zoom") { if (O.zoom < 100) put("small", O.zoom); fit(); } sync(); };
   root.oninput = slide;
   // our own effects or the game's, with one click; a word on the screen says which, as phones have no tooltips
-  let hush = 0; const lone = matchMedia("(prefers-reduced-motion:reduce)"), swap = () => { if (O.calm || lone.matches) return; put("fx", O.fx === "more" ? "game" : "more"); stage.refresh(); sync(); awake(); const s = $(".said"); s.textContent = O.fx === "more" ? "Enhanced effects" : "Effects like FGO"; s.classList.add("in"); clearTimeout(hush); hush = setTimeout(() => s.classList.remove("in"), 1700); };
+  let hush = 0; const lone = matchMedia("(prefers-reduced-motion:reduce)"), swap = () => { if (O.calm || lone.matches) return; put("fx", O.fx === "more" ? "game" : "more"); stage.refresh(); sync(); awake(); note(O.fx === "more" ? "Enhanced effects" : "Effects like FGO"); };
+  const note = (t) => { const s = $(".said"); s.textContent = t; s.classList.add("in"); clearTimeout(hush); hush = setTimeout(() => s.classList.remove("in"), 1700); };
   const theater = () => { put("zoom", O.zoom < 100 ? 100 : O.small); fit(); sync(); };
   // the corner of a smaller picture can be dragged
   grip.onpointerdown = (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.onpointermove = (m) => { put("zoom", Math.max(40, Math.min(100, Math.round((m.clientY - innerHeight / 2) / innerHeight * 200)))); if (O.zoom < 100) put("small", O.zoom); fit(); sync(); }; };
@@ -260,7 +264,7 @@ function open(R) {
   const seg = (k, t, l) => `<div class="lb">${t}</div><div class="seg" role="group" aria-label="${t}" data-seg="${k}">${l.map(([v, n]) => `<button type="button" value="${v}">${n}</button>`).join("")}</div>`;
   function settings() {
     side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
-      <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
+      <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("help", "Explain hard words", [[true, "On"], [false, "Off"]])}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
       <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Every section opens with its title, too. Like FGO is the game’s own look. E switches between them.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
@@ -319,10 +323,11 @@ function open(R) {
 
   async function say(s, quiet) {
     said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on || quiet});
-    if (quiet || rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+    const line = {s: now, n: said, c: picked.slice(), who: s.who, h: html(s.ps), t: plain(s.ps)};
+    if (quiet || rush && said < rush) { log.push(line); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
-    log.push({s: now, who: s.who, h: html(s.ps)}); who = s.who; atLine = true; steps1();
+    log.push(line); who = s.who; atLine = true; steps1();
     nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
     stage.speaker(s.slot, s.who);
     bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
@@ -350,7 +355,22 @@ function open(R) {
       });
     }
     typing = null; if (dead || skip) return; if (s.on) { await hold(250); atLine = false; return; }
-    bx.classList.add("done"); await click(); bx.classList.remove("done"); atLine = false; if (!dead && !skip) steps1();
+    bx.classList.add("done"); explain(); if (R.away) again1(); await click(); bx.classList.remove("done"); atLine = false; if (!dead && !skip) steps1();
+  }
+  /* a word the story uses and nobody explains gets a dotted line, once the whole text is there. A tap (or W) tells what it is. */
+  function explain() {
+    if (!O.help) return; const tour = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), l = []; while (tour.nextNode()) if (!tour.currentNode.parentElement.closest("rt")) l.push(tour.currentNode);
+    for (const n of l) for (const m of R.words(n.data).reverse()) { const w = n.splitText(m.at), e = document.createElement("span"); w.splitText(m.n); e.className = "gw"; e.dataset.w = m.k; e.tabIndex = 0; e.setAttribute("role", "button"); e.title = "What is that? (W)"; w.replaceWith(e); e.append(w); }
+  }
+  const tell = (e) => { if (!e) return; const y = dlg.getBoundingClientRect().top; side("tip", R.word(e.dataset.w), `bottom:${Math.round(innerHeight - y + 8)}px;max-height:${Math.round(y - 20)}px`); };
+  /* back after hours or days: the last lines you read, before you go on */
+  const ago = (ms) => { const h = ms / 36e5, d = Math.round(h / 24); return h < 14 ? "Earlier today" : d < 2 ? "Yesterday" : d < 14 ? `${d} days ago` : d < 60 ? `${Math.round(d / 7)} weeks ago` : `${Math.round(d / 30)} months ago`; };
+  const told = (steps) => steps.flatMap((s) => s.k === "say" ? [{who: s.who, h: html(s.ps)}] : s.k === "pick" ? told(s.picks[0].then) : []);
+  async function again1() {
+    const a = R.away; R.away = null; let l = log.slice(0, -1).slice(-5);
+    if (!l.length && a.url) try { const r = await fetch(a.url); if (r.ok) l = told(parse(await r.text(), O)).slice(-5); } catch (e) { /* then without */ }
+    if (!l.length || dead || skip || panel || inChoice) return; let was = null;
+    side("tip last", `<h2>Where were we?</h2><p class="src">${esc(ago(a.ms))}${a.was ? ", in " + esc(a.was) : ""}</p><dl>${l.map((x) => { const n = x.who && x.who !== was ? `<dt>${esc(x.who)}</dt>` : ""; was = x.who; return `${n}<dd>${x.h}</dd>`; }).join("")}</dl><button type="button" class="btn go" data-r="shut">Go on</button>`);
   }
   // back at the line where you stopped
   function land() { rush = 0; root.classList.remove("rush"); tx.textContent = ""; if (live) { live = false; stage.settle(true); return steps1(); } if (tune) snd.run([tune[0], tune[1], ".6", tune[3]]); loops.forEach((a) => snd.run(a)); loops.clear(); }
@@ -464,9 +484,11 @@ function open(R) {
   const flat = (steps) => steps.map((s) => s.k === "say" ? `${s.who ? `<dt>${esc(s.who)}</dt>` : ""}<dd>${html(s.ps)}</dd>` : s.k === "pick" ? s.picks.map((p) => `<dd class="me">${html(p.t)}</dd>${flat(p.then)}`).join("") : "").join("");
   /* the log: a name once, then everything they say in quotes; your own answers in red */
   function backlog() {
-    let was = null; side("back", `<dl aria-label="What was said so far">${log.map((l) => { const n = !l.me && l.who && l.who !== was ? `<dt>${esc(l.who)}</dt>` : ""; was = l.me ? was : l.who; return l.me ? `<dd class="me">Select<span>${l.h}</span></dd>` : `${n}<dd>${l.who ? `\u201c${l.h}\u201d` : l.h}</dd>`; }).join("")}</dl>`);
+    let was = null; side("back", `<dl aria-label="What was said so far">${log.map((l) => { const n = !l.me && l.who && l.who !== was ? `<dt>${esc(l.who)}</dt>` : ""; was = l.me ? was : l.who; return l.me ? `<dd class="me">Select<span>${l.h}</span></dd>` : `${n}<dd>${l.who ? "\u201c" : ""}${l.h}<span class="kw">${l.who ? "\u201d" : ""}${R.keep ? `<button type="button" class="kp" data-keep="${log.indexOf(l)}" aria-pressed="${R.kept(l.s, l.n)}" aria-label="Keep this line" title="Keep this line">${ICON.star}</button>` : ""}</span></dd>`; }).join("")}</dl>`);
     panel.scrollTop = panel.scrollHeight;
   }
+  // a line worth finding back: with its star in the log, or K for the one on the screen
+  function hold1(l) { if (!l || !R.keep || l.me) return false; const on = R.keep({s: l.s, n: l.n, c: l.c, who: l.who, t: l.t}); note(on ? "Line kept, it\u2019s in your collection" : "Line let go"); return on; }
   function prose() { stop(); parked = true; side("log full", `<h2>${esc(R.title)}</h2><dl>${all.map(flat).join("")}</dl><div class="acts"><button type="button" class="btn go" data-r="done">Mark as read</button></div>`); panel.dataset.prose = 1; }
   function close(stay) {
     if (dead) return; dead = true; clearTimeout(nap); document.removeEventListener("fullscreenchange", showFull); if (stay !== true && isFull()) document.exitFullscreen(); snd.hush(0); snd.drop(); stage.close(); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop();
@@ -480,9 +502,11 @@ function open(R) {
   const skipScene = () => { if (all.length && !skip && !$(".end")) stop(); };
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {
+    const kp = e.target.closest("[data-keep]"); if (kp) { snd.click("tap"); kp.setAttribute("aria-pressed", hold1(log[+kp.dataset.keep])); return; }
+    const hard = e.target.closest(".gw"); if (hard && !panel) { snd.click("tap"); return tell(hard); }
     const b = e.target.closest("[data-r]"), k = b && b.dataset.r, sg = e.target.closest("[data-seg] button"); if ((k || sg) && !/^(prev|ahead|sound)$/.test(k)) snd.click("tap");
-    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : x === "fx" ? sg.value : +sg.value); stage.refresh(); sync(); return; }
-    if (!b) { if (e.target.closest(".log,.card,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
+    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" || x === "help" ? sg.value === "true" : x === "fx" ? sg.value : +sg.value); stage.refresh(); sync(); return; }
+    if (!b) { if (e.target.closest(".log,.card,.tip,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
     if (k === "close") close();
     else if (k === "shut") { if (panel.dataset.prose) close(); else shut(); }
     else if (k === "auto") { auto = !auto; b.setAttribute("aria-pressed", auto); if (auto && wake && !typing) wake(); }
@@ -507,8 +531,10 @@ function open(R) {
     if (e.key === "Escape") { e.preventDefault(); if (panel && !panel.dataset.prose) shut(); else close(); return; }
     if ((e.target.matches && e.target.matches("input")) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("#reader button,#reader a") && (e.key === "Enter" || e.key === " ")) return;
+    if (!panel && e.target.closest && e.target.closest(".gw") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return tell(e.target.closest(".gw")); }
     const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater(); if (k === "e") return swap();
-    if (panel) return; if (k === "l") return backlog();
+    if (panel) { if (panel.classList.contains("tip") && (e.key === " " || e.key === "Enter")) { e.preventDefault(); shut(); } return; } if (k === "l") return backlog();
+    if (k === "w") return tell($(".gw")); if (k === "k" && atLine) { hold1(log[log.length - 1]); return; }
     if (inChoice && /^arrow(up|down)$/.test(k)) { e.preventDefault(); const l = [...root.querySelectorAll(".pick button")], n = l.indexOf(document.activeElement); if (l.length) l[n < 0 ? 0 : (n + (k === "arrowup" ? l.length - 1 : 1)) % l.length].focus(); return; }
     if (e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }
     if (e.key === "ArrowRight") { e.preventDefault(); return goOn(); }

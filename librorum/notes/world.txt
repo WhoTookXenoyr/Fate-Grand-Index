@@ -66,8 +66,8 @@ place|Mexico and Central America|19.4,-99.1
 place|The Caribbean|18,-74
 place|Australia|-25,134
 place|Chaldea and Antarctica|-76,25
-place|The Moon Cell|@1838,68
-place|The Servant Universe|@92,868
+place|The Mooncell|@1838,68
+place|The Servantverse|@92,868
 place|The whole Earth|0,0
 time|myth|t|16,60,272,142,196,144,148,149,214,359,360,361,183,239,321,300,383,340,84,85,301,101,381,382,248,107,242,274,306,371,373,376,393,429,215,357
 time|-2700|t|12,95,145,143

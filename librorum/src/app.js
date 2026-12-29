@@ -15,7 +15,7 @@ const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").r
 
 /* what you've read, kept in this browser */
 const KEY = "fgl:v1";
-let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", look: "gold", font: "", view: "list", ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
+let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", help: true, look: "gold", font: "", view: "list", ways: {}, parts: {}, spot: {}, marks: [], met: {}, text: false, all: false, by: "class"};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* starts empty */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } };
 const isDone = (id) => !!S.done[id];
@@ -282,21 +282,47 @@ function tally(w) {
   const n = new Set(w.q.filter((q) => q.s).map((q) => q.s)).size, m = new Map(), was = new Set(); w.q.filter((q) => !q.s).forEach((q) => { const t = q.t || q.n; if (was.has(t)) return; was.add(t); const k = (/fragment|interlude|prologue|epilogue|opening|introduction|prelude|side story|\bact\b/i.exec(t) || [w.q[0] === q ? "opening" : "interlude"])[0].toLowerCase(); m.set(k, (m.get(k) || 0) + 1); });
   const one = (k, x) => x > 1 ? `${x} ${k === "side story" ? "side stories" : k + "s"}` : `${/^[aeiou]/.test(k) ? "an" : "a"} ${k}`, l = [...(n ? [`${n} section${n > 1 ? "s" : ""}`] : []), ...[...m].sort((a, b) => b[1] - a[1]).map(([k, x]) => one(k, x))]; return (l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0]).replace(/^./, (x) => x.toUpperCase());
 }
-function readSection(c, w, i, at) {
-  const q = w.q[i], from = at || {s: 0, n: 0, c: []}, last = (n) => { S.last = {war: c.id, q: q.id, title: place(q, q.p[n])}; }; last(from.s); save();
+// look: only a look at a line you kept, so nothing about where you are changes
+function readSection(c, w, i, at, look) {
+  const q = w.q[i], from = at || {s: 0, n: 0, c: []}, away = Date.now() - (S.when || Infinity), was = S.last && S.last.title, u = from.s > 0 ? q.u[from.s - 1] : i > 0 ? w.q[i - 1].u.at(-1) : "", last = (n) => { if (!look) S.last = {war: c.id, q: q.id, title: place(q, q.p[n])}; }; last(from.s); save();
   const whole = () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); delete S.parts[q.id]; delete S.spot[q.id]; if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; };
   if (!tune.a.paused) tune.a.pause();
   window.FGL_READER.open({
-    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), card: {part: c.part, era: c.label, war: c.nm, label: q.s ? `Section ${q.s}` : q.t || "", name: q.n}, scripts: q.u, from: from, opts: {female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, fx: S.fx, ways: S.ways},
-    lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); },
-    onSpot: (s) => { S.spot[q.id] = s; if (!s.n) last(s.s); save(); },
-    onScene: (n) => { if (q.p[n + 1] === q.p[n] || (S.read[c.id] || []).includes(q.id)) return; const l = S.parts[q.id] = S.parts[q.id] || []; if (!l.includes(q.p[n])) l.push(q.p[n]); save(); },
+    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), card: {part: c.part, era: c.label, war: c.nm, label: q.s ? `Section ${q.s}` : q.t || "", name: q.n}, scripts: q.u, from: from, opts: {female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, fx: S.fx, help: S.help, ways: S.ways},
+    lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); }, words: hardWords, word: wordCard,
+    away: !look && away > 6 * 36e5 && away < Infinity ? {ms: away, was: was, url: u} : null,
+    kept: (s, n) => S.marks.some((m) => m.q === q.id && m.s === s && m.n === n),
+    keep: (l) => { const k = S.marks.findIndex((m) => m.q === q.id && m.s === l.s && m.n === l.n); if (k < 0) S.marks.push({...l, war: c.id, q: q.id, at: Date.now()}); else S.marks.splice(k, 1); save(); return k < 0; },
+    onSpot: (s) => { if (look) return; S.when = Date.now(); S.spot[q.id] = s; if (!s.n) last(s.s); save(); },
+    onScene: (n) => { if (look || q.p[n + 1] === q.p[n] || (S.read[c.id] || []).includes(q.id)) return; const l = S.parts[q.id] = S.parts[q.id] || []; if (!l.includes(q.p[n])) l.push(q.p[n]); save(); },
     onDone: (all) => {
+      if (look) return;
       delete S.spot[q.id]; if (all || partsOf(q).every((ph) => doneParts(c, q).includes(ph))) whole();
       const n = w.q[i + 1]; if (n) S.last = {war: c.id, q: n.id, title: place(n, n.p[0])}; else { const nc = nextUp(); S.last = nc ? {war: nc.id, q: 0, title: "From the beginning"} : null; } save();
     },
-    next: w.q[i + 1] ? {title: place(w.q[i + 1], w.q[i + 1].p[spotIn(c, w.q[i + 1]).s]), go: () => readSection(c, w, i + 1, spotIn(c, w.q[i + 1]))} : null, onClose: () => { if (route().slug === c.slug) pageChapter(c.slug); }
+    next: w.q[i + 1] && !look ? {title: place(w.q[i + 1], w.q[i + 1].p[spotIn(c, w.q[i + 1]).s]), go: () => readSection(c, w, i + 1, spotIn(c, w.q[i + 1]))} : null, onClose: () => { if (route().slug === c.slug) pageChapter(c.slug); else if (route().p === "collection") drawColl(); }
   });
+}
+/* the hard words in a line of the story, from the words page. Each is pointed out three times, or until you looked it up. Words that
+   also mean something ordinary only count with a capital, and not at the start of a sentence. */
+const FORMS = new Map(), PLAIN = new Set(["Master", "Magic", "Mystery", "Authority", "Beast", "Alter"]), LOOSE = /^(magecraft|homuncul|leyline|mana$|spiritron|familiars|rayshift)/i;
+D.words.forEach((w) => { const l = w.f.map((x) => x.replace(/^~/, "")); [...(l.includes("-") ? [] : [w.w]), ...l.filter((x) => x !== "-")].forEach((x) => { FORMS.set(x.toLowerCase(), [x, w]); if (/y$/.test(x)) FORMS.set(x.toLowerCase().replace(/y$/, "ies"), [x.replace(/y$/, "ies"), w]); else if (!/s$/.test(x)) FORMS.set(x.toLowerCase() + "s", [x + "s", w]); }); });
+const HARD = new RegExp("(?<![\\w-])(?:" + [...FORMS.keys()].sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w-]|['\u2019]s?\\w)", "gi");
+function hardWords(text) {
+  const out = [], here = new Set();
+  for (const m of text.matchAll(HARD)) {
+    const [form, w] = FORMS.get(m[0].toLowerCase()), k = slug(w.w); if (here.has(k) || (S.met[k] || 0) >= 3) continue;
+    if (!/ /.test(form) && !LOOSE.test(form) && m[0][0] !== form[0]) continue;
+    if (/^(foreign god|the throne)/i.test(form) && !/[A-Z]\w+$/.test(m[0])) continue;
+    if (w.w === "Magic" && /^ [A-Z]/.test(text.slice(m.index + m[0].length)) || w.w === "Beast" && /(?:Demonic|Magical|Divine|Sacred|Giant|Hundred|King of(?: the)?) $/.test(text.slice(0, m.index))) continue;
+    if (PLAIN.has(w.w) && (/^\W*$/.test(text.slice(0, m.index)) || /[.!?\u2026:]["\u201d\u2019)]?\s*["\u201c(]?$/.test(text.slice(0, m.index)))) continue;
+    here.add(k); S.met[k] = (S.met[k] || 0) + 1; out.push({at: m.index, n: m[0].length, k: k});
+  }
+  if (out.length) save(); return out;
+}
+function wordCard(k) {
+  const w = D.words.find((x) => slug(x.w) === k); if (!w) return ""; S.met[k] = 99; save(); const aka = w.f.filter((x) => x[0] !== "~");
+  return `<h2>${esc(w.w)}</h2><p>${esc(w.s)}</p>${shutW(w) ? `<p class="src">The rest opens when you’ve read ${esc((CHB.get(String(w.l)) || {nm: "further"}).nm)}.</p>` : `<p>${esc(w.t)}</p>`}${aka.length ? `<p class="src">Elsewhere it’s also called ${esc(aka.join(" or "))}.</p>` : ""}`;
 }
 // the servant who is speaking: same name, someone from this chapter's cast first
 const NAMES = new Map(); SV.forEach((s) => { const k = root(s); if (!NAMES.has(k)) NAMES.set(k, []); NAMES.get(k).push(s); });
@@ -329,14 +355,14 @@ const slug = (w) => fold(w).replace(/[^a-z0-9]+/g, "-");
 const GROUPS = {Heroes: "Servants and Masters", Magic: "Magic and its rules", Chaldea: "Chaldea and its machines", History: "What's wrong with the world", Elsewhere: "From other corners of Fate"};
 const shutW = (w) => !!w.l && !openCh(w.l);
 function wordsHTML() {
-  const q = fold(wq.trim()), l = D.words.filter((w) => !q || fold(w.w + " " + w.s + (shutW(w) ? "" : " " + w.t)).includes(q));
+  const q = fold(wq.trim()), l = D.words.filter((w) => !q || fold(w.w + " " + w.f.join(" ") + " " + w.s + (shutW(w) ? "" : " " + w.t)).includes(q));
   if (!l.length) return `<p class="none">“${esc(wq)}” isn’t in here yet.</p>`;
-  return Object.keys(GROUPS).map((g) => [g, l.filter((w) => w.g === g)]).filter((x) => x[1].length).map(([g, ws]) => `<section class="shelf"><h2>${esc(GROUPS[g])} <small>${ws.length}</small></h2><dl class="gl wd">${ws.map((w) => `<div id="w-${slug(w.w)}"><dt>${esc(w.w)}</dt><dd>${esc(w.s)}</dd>${shutW(w) ? `<dd class="who">The rest opens when you’ve read ${esc((CHB.get(String(w.l)) || {nm: "further"}).nm)}.</dd>` : `<dd class="more">${esc(w.t)}</dd>${w.a.length ? `<dd class="who">See also ${w.a.map((a) => `<a href="#/words/${slug(a)}">${esc(a)}</a>`).join(", ")}</dd>` : ""}`}</div>`).join("")}</dl></section>`).join("");
+  return Object.keys(GROUPS).map((g) => [g, l.filter((w) => w.g === g)]).filter((x) => x[1].length).map(([g, ws]) => `<section class="shelf"><h2>${esc(GROUPS[g])} <small>${ws.length}</small></h2><dl class="gl wd">${ws.map((w) => `<div id="w-${slug(w.w)}"><dt>${esc(w.w)}</dt><dd>${esc(w.s)}</dd>${shutW(w) ? `<dd class="who">The rest opens when you’ve read ${esc((CHB.get(String(w.l)) || {nm: "further"}).nm)}.</dd>` : `<dd class="more">${esc(w.t)}</dd>${w.f.some((x) => x[0] !== "~") ? `<dd class="who">Elsewhere it’s also called ${esc(w.f.filter((x) => x[0] !== "~").join(" or "))}.</dd>` : ""}${w.a.length ? `<dd class="who">See also ${w.a.map((a) => `<a href="#/words/${slug(a)}">${esc(a)}</a>`).join(", ")}</dd>` : ""}`}</div>`).join("")}</dl></section>`).join("");
 }
 function pageWords(id) {
   document.title = "Words · Fate/Grand Librorum"; if (id) wq = "";
   main.innerHTML = `<div class="lead"><h1>What even is that?</h1><p>The words everybody in Fate uses and nobody explains, in plain English. Anything that gives the story away waits until you’ve read it.</p></div><div class="tools"><label class="find">${FIND}<input type="search" id="wq" value="${esc(wq)}" placeholder="Search ${D.words.length} words" aria-label="Search the words"></label></div><div id="wl">${wordsHTML()}</div>`;
-  if (id) { const e = document.getElementById("w-" + id); if (e) { e.classList.add("hit"); e.scrollIntoView({block: "center"}); } }
+  if (id) { const w = D.words.find((x) => slug(x.w) === id || x.f.some((n) => slug(n) === id)), e = w && document.getElementById("w-" + slug(w.w)); if (e) { e.classList.add("hit"); e.scrollIntoView({block: "center"}); } }
 }
 function pageClasses(id) {
   main.innerHTML = `<div class="lead"><h1>The classes</h1><p>A class is a container. A hero’s legend is too big to summon whole, so the Grail picks one side of it.</p></div>` + D.classes.map((c) => {
@@ -381,14 +407,21 @@ const songs = async () => { if (!titles) { try { const r = await fetch(API.repla
 const songName = (id) => (titles && titles.get(id)) || "A song without a title";
 const shot = (x) => x.n === 2 ? `${ST}Back/back${x.id}.png` : `${ST}Image/${x.id}/${x.id}.png`;
 const pics = () => [...got[1].map((x) => ({...x, n: 1})), ...got[2].map((x) => ({...x, n: 2}))];
+/* the lines you kept with the star in the reader's log: who said it, and the way back to that very moment */
+function linesHTML() {
+  if (!S.marks.length) return '<p class="none">Nothing here yet. In the story, press K to keep the line you’re reading, or tap the star beside it in the log.</p>';
+  const by = new Map(NA.map((c) => [c, S.marks.filter((m) => m.war === c.id)]).filter((x) => x[1].length));
+  return [...by].map(([c, l]) => `<section class="shelf"><h2>${esc(c.nm)} <small>${l.length}</small></h2><ul class="lines">${l.map((m) => `<li><blockquote>${m.who ? `<b>${esc(m.who)}</b>` : ""}<p>${esc(m.t)}</p></blockquote><div class="acts"><button type="button" class="btn" data-goline="${S.marks.indexOf(m)}">Go there</button><button type="button" class="linkb" data-drop="${S.marks.indexOf(m)}">Let go</button></div></li>`).join("")}</ul></section>`).join("");
+}
 function collHTML() {
+  if (ctab === "lines") return linesHTML();
   const l = ctab === "music" ? got[0] : pics().sort((a, b) => NA.indexOf(a.c) - NA.indexOf(b.c)), by = new Map(); l.forEach((x, i) => { if (!by.has(x.c)) by.set(x.c, []); by.get(x.c).push([x, i]); });
   if (!l.length) return `<p class="none">${got.some((x) => x.length) ? "Nothing of this kind yet." : "Nothing here yet. Finish a scene and its music and pictures turn up."}</p>`;
   return [...by].map(([c, xs]) => { const all = ctab === "music" || more.has(c.id) || xs.length <= 13; return `<section class="shelf"><h2>${esc(c.nm)} <small>${xs.length}</small></h2>` + (ctab === "music"
     ? `<ol class="songs">${xs.map(([x, i]) => `<li><button type="button" data-song="${i}" data-id="${esc(x.id)}"${tune.id === x.id ? ' aria-current="true"' : ""}><i aria-hidden="true"></i><span>${esc(songName(x.id))}</span></button></li>`).join("")}</ol>`
     : `<div class="shots">${(all ? xs : xs.slice(0, 12)).map(([x, i]) => `<button type="button" data-shot="${i}" aria-label="Picture ${i + 1}, ${esc(c.nm)}"><img src="${shot(x)}" alt="" loading="lazy" decoding="async" data-shot-img></button>`).join("")}</div>${all ? "" : `<button type="button" class="btn" data-more="${c.id}">Show all ${xs.length}</button>`}`) + "</section>"; }).join("");
 }
-const tabsHTML = () => [["music", "Music", got[0].length], ["pictures", "Pictures", got[1].length + got[2].length]].map(([k, t, n]) => `<button type="button" data-ctab="${k}" aria-pressed="${ctab === k}">${t} <small>${n}</small></button>`).join("");
+const tabsHTML = () => [["music", "Music", got[0].length], ["pictures", "Pictures", got[1].length + got[2].length], ["lines", "Lines", S.marks.length]].map(([k, t, n]) => `<button type="button" data-ctab="${k}" aria-pressed="${ctab === k}">${t} <small>${n}</small></button>`).join("");
 function drawColl() { const e = document.getElementById("coll"); if (!e) return; e.innerHTML = collHTML(); document.getElementById("ctabs").innerHTML = tabsHTML(); }
 let walking = 0;
 async function gather(say) {
@@ -401,7 +434,7 @@ async function gather(say) {
 }
 function pageColl() {
   document.title = "Your collection · Fate/Grand Librorum";
-  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">The story</a></nav><div class="lead"><h1>Your collection</h1><p>Every song you’ve heard and every picture you’ve seen in the story. It fills up by itself with each scene you finish.</p></div><div class="tools"><div class="seg" id="ctabs" role="group" aria-label="What to show">${tabsHTML()}</div><p class="walk" id="walk" role="status"></p></div><div id="coll"></div>`;
+  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">The story</a></nav><div class="lead"><h1>Your collection</h1><p>Every song you’ve heard and every picture you’ve seen in the story. It fills up by itself with each scene you finish, and with the lines you keep.</p></div><div class="tools"><div class="seg" id="ctabs" role="group" aria-label="What to show">${tabsHTML()}</div><p class="walk" id="walk" role="status"></p></div><div id="coll"></div>`;
   songs().then(() => { if (route().p === "collection") drawColl(); });
   gather((n, all, lost) => { if (route().p !== "collection") { walking++; return; } drawColl(); const w = document.getElementById("walk"); w.textContent = n < all ? `Looking through your scenes, ${n} of ${all}…` : lost ? "Atlas Academy didn’t answer for some scenes. Open this page again later for the rest." : ""; }).catch(() => {});
 }
@@ -432,6 +465,8 @@ function clickColl(t) {
   const d = t.dataset;
   if (d.ctab) { ctab = d.ctab; drawColl(); document.querySelector(`[data-ctab="${ctab}"]`).focus(); }
   else if (d.song) { if (tune.id === d.id) { if (tune.a.paused) tune.a.play().catch(() => {}); else tune.a.pause(); } else { tune.list = got[0].slice(); playAt(+d.song); } }
+  else if (d.drop) { S.marks.splice(+d.drop, 1); save(); drawColl(); const b = document.querySelector("[data-drop]") || document.querySelector('[data-ctab="lines"]'); if (b) b.focus({preventScroll: true}); }
+  else if (d.goline) { const m = S.marks[+d.goline], c = m && CHB.get(String(m.war)); if (c) war(c.id).then((w) => { const i = w.q.findIndex((q) => q.id === m.q); if (i >= 0) readSection(c, w, i, {s: m.s, n: m.n, c: m.c || []}, true); }).catch(() => {}); }
   else if (d.more) { more.add(+d.more); drawColl(); }
   else { lookL = pics().sort((a, b) => NA.indexOf(a.c) - NA.indexOf(b.c)); lookAt = +d.shot; drawLook(); look.showModal(); }
 }
@@ -464,8 +499,8 @@ const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
 addEventListener("hashchange", (e) => { const go = keep[location.hash]; if (/#\/(servant|story\/)/.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-layer],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
-  if (d.ctab || d.song || d.shot || d.more) clickColl(t);
+  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-drop],[data-goline],[data-layer],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
+  if (d.ctab || d.song || d.shot || d.more || d.drop || d.goline) clickColl(t);
   else if (d.layer) { globe.layer(d.layer); document.querySelectorAll("[data-layer]").forEach((b) => b.setAttribute("aria-pressed", b === t)); }
   else if (t.id === "opt-btn") openOpts();
   else if (t.id === "theme-btn") { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); theme(); }

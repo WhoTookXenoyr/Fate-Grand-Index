@@ -101,6 +101,7 @@
   /* skills, classes and settings */
   .gl{gap:0 56px}.gl div{border:0;border-top:1px solid var(--line);background:none;padding:16px 0}.gl dt{font-size:23px;font-weight:600}.gl dd.who{font-size:15px}
   .cls{border:0;border-top:1px solid var(--line);background:none;padding:26px 0;margin:0}.cls h2{font-size:32px}.cls h2 small{font-family:Literata,serif;font-size:16px}
+  .lines li{border-radius:0}.lines b{color:var(--ink)}
   label{font-weight:400}
 }
 @media (max-width:1000px){[data-look=paper] body>:where(:not(#reader)) .hero{gap:22px}}

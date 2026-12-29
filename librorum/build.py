@@ -99,8 +99,9 @@ def world(servants, chapters, places):
     return {"story": story, "place": where}
 
 def words(chapters):
-    """The words page: term, group, the chapter it's locked to (or nothing), a line that's always safe, the rest, and related terms"""
-    out = [{"w": r[0], "g": r[1], "l": int(r[2]) if r[2] else 0, "s": r[3], "t": r[4], "a": [x.strip() for x in r[5].split(",") if x.strip()]} for r in rows("words.txt", 6)]
+    """The words page: term, group, the chapter it's locked to (or nothing), a line that's always safe, the rest, related terms, and other
+    names for it. With a ~ in front a name is only for finding it in the story; ~- keeps the word itself from being looked for there."""
+    out = [{"w": r[0], "g": r[1], "l": int(r[2]) if r[2] else 0, "s": r[3], "t": r[4], "a": [x.strip() for x in r[5].split(",") if x.strip()], "f": [x.strip() for x in r[6].split(",") if x.strip()]} for r in rows("words.txt", 7)]
     names = {d["w"] for d in out}
     for d in out:
         if d["l"] and str(d["l"]) not in chapters: raise SystemExit("notes/words.txt: no chapter %s (%s)" % (d["l"], d["w"]))

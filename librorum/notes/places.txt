@@ -24,6 +24,6 @@ Mexico and Central America|148,144,233,371,372,422,373
 The Caribbean|131,66,25,257
 Australia|393
 Chaldea and Antarctica|1,253,320
-The Moon Cell|266,58,164,163,167,238,426,166,220,424,425,421
-The Servant Universe|269,86,155,268,222,308,328,423
+The Mooncell|266,58,164,163,167,238,426,166,220,424,425,421
+The Servantverse|269,86,155,268,222,308,328,423
 The whole Earth|351

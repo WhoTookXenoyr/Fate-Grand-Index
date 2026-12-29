@@ -379,6 +379,13 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
 .wbox .wc{left:auto;right:-3%;top:50%;translate:0 -50%;width:auto;height:135%;opacity:.95}.wbox>span{position:relative;display:grid;gap:8px;max-width:min(38ch,46%)}.wbox b{font-size:27px;line-height:1.15;font-weight:650}.wbox:hover{border-color:var(--gold)}.wbox span span:last-child{color:var(--muted)}
 @media (max-width:1000px){.map.wm{aspect-ratio:1.5}.we{grid-auto-columns:68px}}
 @media (max-width:760px){.tab.wide{display:none}.wm .mz{top:auto;bottom:8px;right:8px;grid-auto-flow:column}.map.wm{aspect-ratio:1}.wk{grid-template-columns:1fr}.wk .bar-c{max-width:320px}.wbox{min-height:300px;align-items:end}.wbox .wc{height:auto;width:150%;right:-25%;top:0;translate:0 -8%}.wbox>span{max-width:none;padding-top:178px}.wbox b{font-size:23px}.wt{padding:12px 10px 6px}.wh p{order:3;width:100%}}
+/* hard words in the story, "where were we" and the lines you keep */
+.gw{border-bottom:max(2px,calc(2.2*var(--u))) dotted #e6c878;cursor:help}.gw:hover,.gw:focus-visible{border-bottom-style:solid;outline:0}
+.tip{position:absolute;z-index:4;left:50%;bottom:0;translate:-50% 0;width:min(620px,calc(100% - 28px));overflow:auto;padding:20px 24px;border:1px solid var(--gold);border-radius:16px;background:color-mix(in srgb,var(--panel) 97%,transparent);box-shadow:0 18px 50px #000a;color:var(--ink);animation:tip .16s ease-out}@keyframes tip{from{opacity:0;transform:translateY(8px)}}
+.tip h2{font-size:23px;margin:2px 90px 8px 0}.tip p{margin:0 0 8px;font-size:16.5px;line-height:1.5}.tip .close{float:right;margin:0 0 6px 12px}.tip .src{font-size:14px;margin:0}.tip dl{margin:12px 0 16px;padding:0 0 0 14px;border-left:3px solid var(--gold)}.tip dt{font-weight:650;color:var(--gold);margin-top:10px;font-size:15px}.tip dd{margin:2px 0 0;font-size:16px;line-height:1.5}.tip.last{bottom:50%;translate:-50% 50%;max-height:calc(100% - 90px)}
+@media (prefers-reduced-motion:reduce){.tip{animation:none}}
+.kw{white-space:nowrap}.kp{display:inline-grid;place-items:center;vertical-align:middle;width:1.5em;height:1.5em;margin-left:.35em;padding:0;border:0;background:none;color:#e6cf94;opacity:.45}.kp svg{width:1em;height:1em}.kp:hover,.kp:focus-visible{opacity:1}.kp[aria-pressed=true]{opacity:1}.kp[aria-pressed=true] svg{fill:currentColor}
+.lines{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}.lines li{display:flex;flex-direction:column;gap:12px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.lines blockquote{margin:0;flex:1}.lines b{color:var(--gold)}.lines p{margin:4px 0 0;font-family:Marmelad,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}.lines .acts{display:flex;align-items:center;gap:16px;margin:0}
 
 /* ---------- the paper look: Librorum's first design, picked in Settings (html[data-look=paper]) ----------
    As quiet as Wikipedia (Noyr's wish): white paper with black letters, or black with white ones, thin grey lines and no bright colours of
@@ -482,6 +489,7 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
   /* skills, classes and settings */
   .gl{gap:0 56px}.gl div{border:0;border-top:1px solid var(--line);background:none;padding:16px 0}.gl dt{font-size:23px;font-weight:600}.gl dd.who{font-size:15px}
   .cls{border:0;border-top:1px solid var(--line);background:none;padding:26px 0;margin:0}.cls h2{font-size:32px}.cls h2 small{font-family:Literata,serif;font-size:16px}
+  .lines li{border-radius:0}.lines b{color:var(--ink)}
   label{font-weight:400}
 }
 @media (max-width:1000px){[data-look=paper] body>:where(:not(#reader)) .hero{gap:22px}}

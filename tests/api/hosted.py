@@ -15,8 +15,9 @@ def free_port():
 
 @contextlib.contextmanager
 def server(seeded=True, d1_pics=False, bindings=None, state=None):
-    mport, port = free_port(), free_port()
-    mock = oauth_mock.start(mport)
+    # the site's port is picked while the stand-in already holds its own. Picked right after each other they were the same one
+    # about once in 18,000 starts, and then the stand-in answered the test instead of the site ("FAIL an account (400)")
+    mport = free_port(); mock = oauth_mock.start(mport); port = free_port()
     keep = state is not None
     state = state or tempfile.mkdtemp(prefix="fgi-hosted-")
     env = dict(os.environ, WRANGLER_SEND_METRICS="false", NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")

@@ -126,9 +126,21 @@ function mixer(O, tune) {
   const step = () => { const now = performance.now(); let more = false; for (const s of on) if (s.ramp) { const r = s.ramp, k = Math.min(1, (now - r.t0) / r.ms); s.v = r.from + (r.to - r.from) * k; turn(s); if (k === 1) { s.ramp = null; if (r.stop) kill(s); } else more = true; } if (!more) { clearInterval(timer); timer = 0; } };
   const kill = (s) => { on.delete(s); s.a.pause(); s.a.removeAttribute("src"); s.a.load(); if (music === s) song(null); };
   const ramp = (s, to, sec, stop) => { if (!(sec > 0)) { s.ramp = null; s.v = to; if (stop) kill(s); else turn(s); return; } s.ramp = {t0: performance.now(), ms: sec * 1000, from: s.v, to: to, stop: stop}; if (!timer) timer = setInterval(step, 40); };
+  /* a scene's sounds are fetched before it needs them, or they'd come late: a clock would burst and be heard two seconds
+     later. Sixteen wait at a time; one that is played makes room for the next. */
+  let ready = new Map(), queue = [];
+  const more = () => { while (ready.size < 16 && queue.length) { const u = queue.shift(), a = new Audio(); a.preload = "auto"; a.src = u; ready.set(u, a); } };
+  const primed = (u) => { const a = ready.get(u); if (!a) return new Audio(); ready.delete(u); more(); return a.error ? new Audio() : a; };
+  const drop = () => { ready.forEach((a) => { a.removeAttribute("src"); a.load(); }); ready = new Map(); queue = []; };
+  const at = (a) => /^se(Loop)?$/.test(a[0]) && a[1] ? `${ST}Audio/${folder(a[1])}/${a[1]}.mp3` : a[0] === "cueSe" && a[2] ? `${ST}Audio/${a[1]}/${a[2]}.mp3` : "";
+  // all = the sound commands of a scene in their order; the first n are worth waiting for
+  function prime(all, n) {
+    drop(); if (!level()) return Promise.resolve(); const first = new Set(all.slice(0, n).map(at)); queue = [...new Set(all.map(at))].filter(Boolean); more();
+    return Promise.all([...first].map((u) => ready.get(u)).filter(Boolean).map((a) => new Promise((r) => { if (a.readyState > 3) r(); else a.oncanplaythrough = a.onerror = () => r(); })));
+  }
   function play(id, url, base, loop, v, sec, bgm) {
-    const s = {id: id, bgm: !!bgm, a: new Audio(), base: base, v: sec > 0 ? 0 : v, ramp: null}; on.add(s); s.a.loop = loop; s.a.preload = "auto"; turn(s);
-    s.end = new Promise((r) => { s.a.onended = s.a.onerror = () => { on.delete(s); r(); }; s.a.onpause = () => r(); }); s.a.src = url; s.a.play().catch(() => {}); if (sec > 0) ramp(s, v, sec); return s;
+    const s = {id: id, bgm: !!bgm, a: primed(url), base: base, v: sec > 0 ? 0 : v, ramp: null}; on.add(s); s.a.loop = loop; s.a.preload = "auto"; turn(s);
+    s.end = new Promise((r) => { s.a.onended = s.a.onerror = () => { on.delete(s); r(); }; s.a.onpause = () => r(); }); if (!s.a.src) s.a.src = url; s.a.play().catch(() => {}); if (sec > 0) ramp(s, v, sec); return s;
   }
   const byId = (id) => [...on].filter((s) => s !== music && s.id === id);
   const folder = (id) => /^\d\d_/.test(id) ? "SE_" + id.slice(0, 2) : /^ba/.test(id) ? "Battle" : /^(ar|co|su|wo)/.test(id) ? "ResidentSE" : "SE";
@@ -161,18 +173,18 @@ function mixer(O, tune) {
   /* a video's own sound: it plays over the music, and in the game it is about twice as loud */
   let film = null; const reel = (v) => { film = v; if (v) turn({a: v, base: 1, v: 1}); };
   const hush = (sec) => { song(null); [...on].forEach((s) => ramp(s, 0, sec, true)); };
-  /* the bell when you pick an answer. The game's own (sy1) isn't on Atlas Academy, so this one is rebuilt from listening to
-     it: a glassy chord, each tone with its own loudness, start and fade, and a shimmer on top. */
-  const BELL = [[531, .38, .02, .18], [629, .42, .02, .2], [1069, .55, .05, .18], [1249, .74, .05, .26], [1404, .27, .03, .21], [1571, .25, .03, .3], [1686, .1, .03, .18], [1888, .15, .02, .13], [2125, .36, .015, .1], [2131, .06, .05, .4], [2529, .5, .01, .07], [2531, .13, .06, .5], [2789, .14, .006, .05], [3140, .12, .02, .16], [3232, .05, .05, .4], [4184, .14, .005, .05], [6245, .1, .07, .26], [6292, .12, .09, .22], [6342, .11, .11, .2], [12700, .05, .07, .12], [12860, .05, .06, .11]];
-  function bell(c, to, t, loud) {
-    const out = c.createGain(); out.gain.value = loud; out.connect(to);
-    BELL.forEach(([f, g, up, fade]) => { const o = c.createOscillator(), e = c.createGain(); o.frequency.value = f; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + up); e.gain.setTargetAtTime(0, t + up, fade); o.connect(e); e.connect(out); o.start(t); o.stop(t + up + fade * 7); });
+  /* the two clicks: "choice" when you pick an answer, "tap" for the other buttons (chimes.js has both) */
+  function click(kind) {
+    const v = level() * curve(O.se); if (!v || !window.FGL_CHIME) return;
+    try { ac = ac || new AudioContext(); ac.resume(); window.FGL_CHIME.play(ac, ac.destination, kind, ac.currentTime + .005, v * .93); } catch (e) { /* no sound here, no harm */ }
   }
-  function chime() {
-    const v = level() * curve(O.se); if (!v) return;
-    try { ac = ac || new AudioContext(); ac.resume(); bell(ac, ac.destination, ac.currentTime + .005, v * .036); } catch (e) { /* no sound here, no harm */ }
+  /* the sound of a title card. It gives back what ends it; a card that is tapped away takes its sound along */
+  let ringing = null;
+  function chord(kind) {
+    const v = level() * curve(O.se); if (!v || !window.FGL_CHIME) return () => {};
+    try { ac = ac || new AudioContext(); ac.resume(); const end = window.FGL_CHIME.play(ac, ac.destination, kind, ac.currentTime + .01, v * .93); ringing = kind; return () => { ringing = null; end(); }; } catch (e) { return () => {}; }
   }
-  return {run: run, hush: hush, chime: chime,  reel: reel, turn: () => { on.forEach(turn); if (film) turn({a: film, base: 1, v: 1}); }, ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted])};
+  return {run: run, hush: hush, click: click, chord: chord, prime: prime, drop: drop, reel: reel, turn: () => { on.forEach(turn); if (film) turn({a: film, base: 1, v: 1}); }, ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted]).concat(ringing ? [["card " + ringing, 1, false]] : [])};
 }
 
 let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
@@ -180,7 +192,7 @@ const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_b
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
-/* open({title, scripts: [url], names: [title of each scene], card: {era, war, label, name} for the title cards, from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
+/* open({title, scripts: [url], names: [title of each scene], card: {part, era, war, label, name} for the title cards, from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
    onScene(s), onDone(all), next: {title, go} | null, onClose})
    A spot is a place in the section: scene s, its line n, and the answers c given on the way there; of is how many lines there are. */
 function open(R) {
@@ -352,7 +364,7 @@ function open(R) {
     el.innerHTML = s.picks.map((p, i) => `<button type="button" data-p="${i}"><span>${html(p.t)}</span></button>`).join(""); scr.append(el); squeeze();
     // someone tapping quickly through the text must not land on a choice they haven't read
     const ready = performance.now() + 450; setTimeout(() => { const b = el.querySelector("button"); if (el.isConnected && b) b.focus({preventScroll: true}); }, 450);
-    const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("answered")) { e.stopPropagation(); snd.chime(); b.classList.add("chosen"); el.classList.add("answered"); setTimeout(() => r(+b.dataset.p), 140); } }); });
+    const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("answered")) { e.stopPropagation(); snd.click("choice"); b.classList.add("chosen"); el.classList.add("answered"); setTimeout(() => r(+b.dataset.p), 140); } }); });
     drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); if (skip || dead) return s.picks[n]; steps1(); picked.push(n); log.push({s: now, me: true, h: html(s.picks[n].t)}); return s.picks[n];
   }
   /* where a [branch…] leads: the label's name, or "" to go straight on. Flags belong to one scene. The answers later scenes ask
@@ -396,21 +408,26 @@ function open(R) {
 
   let all = [], titled = false;
   const each = (steps, f, line) => steps.forEach((s) => { if (s.k === "cmd") { if (f) f(s.a); } else if (s.k === "say") { if (line) line(); if (f) s.ps.forEach((p) => p.cmd && f(p.cmd)); } else s.picks.forEach((p) => each(p.then, f, line)); });
+  /* every scene of the game begins in the dark: the script puts its first picture up, waits, sometimes lets somebody talk,
+     and only then says "fadein". So the curtain is closed from the start, in the color it will open in. */
+  const curtain = (steps) => { let c = ""; each(steps, (a) => { if (!c && /^fade(in|Move)$/.test(a[0])) c = a[1] || "black"; }); if (c) stage.run(["fadeout", c, "0", "1"]); };
   /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
      while you read, and stage.js waits for a picture that isn't there yet. */
   async function preload(steps) {
     const list = [], seen = new Set(), fx = new Set(); each(steps, (a) => { if (/^(chara(Back)?|foward|back)?Effect$/i.test(a[0])) fx.add(a[/^chara/.test(a[0]) ? 2 : 1]); const n = G.needs(a, O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
-    if (window.FGL_FX) window.FGL_FX.warm(fx); let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) return;
+    if (window.FGL_FX) window.FGL_FX.warm(fx); let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) ok();
+    const talk = steps.findIndex((x) => x.k !== "cmd"), noisy = [], early = []; each(steps, (a) => { if (/^(se|seLoop|cueSe)$/.test(a[0])) noisy.push(a); }); each(talk < 0 ? steps : steps.slice(0, talk), (a) => { if (/^(se|seLoop|cueSe)$/.test(a[0])) early.push(a); });
+    const heard = Promise.race([snd.prime(noisy, Math.min(8, early.length)), new Promise((r) => setTimeout(r, 5000))]);
     const next = async () => { while (k < list.length && !dead) { const n = list[k++]; await G.pic(n[0], n[1]); if (++got === first) ok(); if (got < first) tx.textContent = `Fetching the scene\u2026 ${Math.round(got / first * 100)}%`; } };
     for (let i = 0; i < 6; i++) next();
-    await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]);
+    await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]); if (!rush) await heard;
   }
-  /* FGO opens every section with a card of its own; the scripts don't mention it. We know what it looks like in the
-     Lostbelts and the Ordeal Call, so those show it always, the other chapters only in Enhanced. Its pictures come in
-     meanwhile. A section whose script brings a card, at whatever place, doesn't get a second. A tap goes on. */
+  /* FGO opens every numbered section with a card of its own; the scripts don't mention it (cards.js draws them, chimes.js
+     has their sound). Enhanced gives one to the prologues and interludes too. The pictures of the scene come in meanwhile.
+     A section whose script brings a card, at whatever place, doesn't get a second. A tap goes on. */
   function opener(steps) {
-    if (!R.card || titled || (O.fx !== "more" && !/^(Lostbelt|Ordeal)/.test(R.card.era))) return null; const id = "bit_queststart401", card = (c) => stage.run([c, id]);
-    return (async () => { const pics = preload(steps); gone(true); await card("fowardEffect"); await pause(stage.left("front", null, id) || 6000); card("fowardEffectDestroy"); if (dead || skip) return; tx.textContent = "Fetching the scene\u2026"; const late = setTimeout(() => gone(false), 300); await pics; clearTimeout(late); })();
+    if (!R.card || titled || !window.FGL_CARDS || (O.fx !== "more" && !/^Section /.test(R.card.label || ""))) return null; const id = window.FGL_CARDS.name(), card = (c) => stage.run([c, id]);
+    return (async () => { gone(true); for (const f of window.FGL_MOMENTS.slow("sectionCard")) f(); const pics = preload(steps); await card("fowardEffect"); const hush = snd.chord(window.FGL_CARDS.kind()); await pause(stage.left("front", null, id) || 6000); card("fowardEffectDestroy"); hush(); if (dead || skip) return; tx.textContent = "Fetching the scene\u2026"; const late = setTimeout(() => gone(false), 300); await pics; clearTimeout(late); })();
   }
   async function start() {
     nm.classList.add("no"); tx.textContent = "Fetching the scene\u2026"; gone(false);
@@ -426,7 +443,7 @@ function open(R) {
       if (dead || parked) return; const steps = all[n], back = goal; if (back) { goal = null; trail = trail.filter((x) => x.s < n); log = log.filter((x) => x.s < n); }
       now = n; said = 0; of = 0; picked = []; tune = null; live = atLine = false; loops.clear(); tried.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
       if (!rush) R.onSpot({s: n, n: 0, c: [], of: of}); if (R.names) $(".rbar b").textContent = R.names[n];
-      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); tear(); window.FGL_CARD = R.card; fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark"); steps1();
+      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); curtain(steps); tear(); window.FGL_CARD = R.card && {...R.card, more: O.fx === "more"}; fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark"); steps1();
       const open1 = n === 0 && !rush && !back && !at.n && opener(steps); if (open1) await open1; else { if (!back) { tx.textContent = "Fetching the scene\u2026"; gone(false); } await preload(steps); } if (dead) return;
       if (!skip) { gone(!rush); await walk(steps); }
       if (rush === LAST && !live && !skip && !goal) { let k = trail.length - 1; while (k > 0 && trail[k].on) k--; if (trail[k] && trail[k].s === n) goal = {...trail[k]}; } // that was only to find its last text
@@ -452,18 +469,18 @@ function open(R) {
   }
   function prose() { stop(); parked = true; side("log full", `<h2>${esc(R.title)}</h2><dl>${all.map(flat).join("")}</dl><div class="acts"><button type="button" class="btn go" data-r="done">Mark as read</button></div>`); panel.dataset.prose = 1; }
   function close(stay) {
-    if (dead) return; dead = true; clearTimeout(nap); document.removeEventListener("fullscreenchange", showFull); if (stay !== true && isFull()) document.exitFullscreen(); snd.hush(0); stage.close(); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop();
+    if (dead) return; dead = true; clearTimeout(nap); document.removeEventListener("fullscreenchange", showFull); if (stay !== true && isFull()) document.exitFullscreen(); snd.hush(0); snd.drop(); stage.close(); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop();
     removeEventListener("resize", fit); removeEventListener("keydown", key, true); root.onclick = root.oninput = root.onwheel = root.onpointermove = root.onpointerdown = null; root.hidden = true; root.innerHTML = ""; document.body.classList.remove("reading"); G.forget();
     if (before && before.isConnected) before.focus({preventScroll: true}); R.onClose();
   }
   /* skipping goes quiet at once and plays nothing of what it passes, like the game */
-  const stop = () => { skip = true; snd.hush(0); stage.dark(); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
+  const stop = () => { skip = true; snd.hush(0); snd.drop(); stage.dark(); gone(true); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop(); };
   const goBack = () => { const t = behind(); if (goal || panel || !t || $(".end")) return; goal = {...t}; stop(); };
   const goOn = () => { if (inChoice || panel || rush || skip || !all.length || $(".end")) return; root.classList.remove("hideui"); live = true; rush = said + 1; steps1(); if (typing) typing(); if (wake) wake(); if (held) held(); };
   const skipScene = () => { if (all.length && !skip && !$(".end")) stop(); };
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {
-    const b = e.target.closest("[data-r]"), k = b && b.dataset.r, sg = e.target.closest("[data-seg] button");
+    const b = e.target.closest("[data-r]"), k = b && b.dataset.r, sg = e.target.closest("[data-seg] button"); if ((k || sg) && !/^(prev|ahead|sound)$/.test(k)) snd.click("tap");
     if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : x === "fx" ? sg.value : +sg.value); stage.refresh(); sync(); return; }
     if (!b) { if (e.target.closest(".log,.card,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
     if (k === "close") close();

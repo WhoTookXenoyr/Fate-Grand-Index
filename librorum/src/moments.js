@@ -229,5 +229,5 @@ function stars(g, t, p) { over(g); fill(g, [2, 3, 10], ramp(t, 0, .5)); add(g); 
 const DRAW = {rayshift, zeroSail, door, marble, lightWave, lastBlow, lastBlow2, chakram, answer, goldSpark, watched, camera, chapterCard, clearCard, stars};
 // the slow pieces, made while the scene is still loading
 const SLOW = {rayshift: [currents], zeroSail: [() => swirl("zerosail", TEAL, .05, 11)], marble: [0, 1].map((i) => () => marbled(i)), lightWave: [sky], lastBlow: [sky, ice], clearCard: [relief], chapterCard: [DUSK, DAWN]};
-window.FGL_MOMENTS = {draw: DRAW, slow: (k) => SLOW[k] || [], add: (k, f, l) => { DRAW[k] = f; SLOW[k] = l; }, tools: {ramp, out, into, soft, hump, mix, over, add, fill, keep, paint, noise, pixels, shades, clouds, say, words, zig, relief, pale, FONT, SERIF, INKY, WHITE, TAU}};
+window.FGL_MOMENTS = {draw: DRAW, slow: (k) => SLOW[k] || [], add: (k, f, l) => { DRAW[k] = f; SLOW[k] = l; }, tools: {ramp, out, into, soft, hump, mix, over, add, fill, keep, paint, noise, pixels, shades, clouds, say, words, zig, relief, pale, swirl, tunnel: dive, FONT, SERIF, INKY, WHITE, TAU}};
 })();

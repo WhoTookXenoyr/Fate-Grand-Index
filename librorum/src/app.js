@@ -67,7 +67,7 @@ const first = (s, n) => String(s || "").split(/(?<=[.!?]) /).slice(0, n).join(" 
 const face = (s) => `<img src="${ST}Servants/Status/${s.i}/status_servant_1.png" alt="" width="256" height="256" loading="lazy" data-art>`;
 // one of a list for today, another one tomorrow
 const daily = (l, salt, ok) => { let i = (Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) * 7919 + salt * 104729) % l.length; for (let k = 0; k < l.length; k++, i = (i + 1) % l.length) if (!ok || ok(l[i])) return l[i]; return null; };
-const faces = (l) => `<ul class="faces">${l.map((s) => `<li><a href="#/servant/${s.n}" style="${cl(s)}">${face(s)}<span>${esc(title1(s))}</span></a></li>`).join("")}</ul>`;
+const faces = (l, small) => `<ul class="faces">${l.map((s) => `<li><a href="#/servant/${s.n}" style="${cl(s)}">${face(s)}<span>${esc(title1(s))}</span>${small ? `<small>${esc(small(s))}</small>` : ""}</a></li>`).join("")}</ul>`;
 /* Only what you can read already: nobody whose note is still locked, and nobody's part in a chapter you haven't finished. */
 function pageHome() {
   const c = S.last && CHB.get(String(S.last.war)), nx = c || nextUp(), done = NA.filter((x) => isDone(x.id)).length, h = hand(), free = SV.filter((s) => !locked(s) && !sealed(s) && s.w);
@@ -81,6 +81,7 @@ function pageHome() {
     <section class="hs"><div class="hd"><h2>The story</h2><span>${done} of ${NA.length} chapters read</span><a href="#/collection">Your music and pictures</a><a href="#/story">All chapters</a></div>
       ${nx ? `<a class="on box" href="#/story/${esc(nx.slug)}">${bar(nx)}<span><span class="lab">${c ? "Where you are" : "Up next"}</span><b${c ? " data-last" : ""}>${c ? esc(S.last.title) : esc(nx.nm)}</b><span>${c ? esc(nx.nm) + (pct ? `, ${pct}% in` : "") : esc(nx.pre)}</span></span></a>` : ""}
       <div class="way" tabindex="0" role="group" aria-label="Every chapter in order">${NA.map((x) => `<a href="#/story/${x.slug}" class="${nx && x.id === nx.id ? "at" : isDone(x.id) ? "ok" : ""}" aria-label="${esc(x.nm)}${isDone(x.id) ? ", read" : ""}">${bar(x)}</a>`).join("")}</div></section>
+    <a class="box wbox" href="#/world">${window.FGL_WORLD.picture()}<span><span class="lab">Where and when</span><b>The world, from the first myths to now</b><span>Every chapter you’ve been to and everybody you can summon, at their own place and in their own time.</span></span></a>
     <section class="hs"><div class="hd"><h2>Today in the library</h2><span>Something new every day</span></div><div class="duo">
       ${one ? `<a class="box day" href="#/servant/${one.n}" style="${cl(one)}"><img class="big" src="${img(one, 1)}" alt="" loading="lazy" data-art><span><span class="lab">Somebody to meet</span><b>${esc(title1(one))}</b><span class="k">${cicon(one.c)}${esc(cname(one.c))}${one.p ? ", " + esc(one.p) : ""}</span><span>${esc(first(one.w, 2))}</span>${one.y ? `<span class="why">Why ${/^[AEIOU]/.test(cname(one.c)) ? "an" : "a"} ${esc(cname(one.c))}? ${esc(first(one.y, 2))}</span>` : ""}</span></a>` : ""}
       <div class="box day2"><span class="lab">Skill of the day</span><b>${esc(sk)}</b><p>${esc(D.skills[sk])}</p>${own.length ? `<span class="lab">Who has it</span>${faces(own.slice(0, 6))}` : ""}</div>
@@ -148,7 +149,7 @@ function pageServant(n) {
   const skill = (forms) => { const k = forms[0], nt = shut ? "" : skillNote(s, k[0], k[1]); return `<div class="sk"><h3>${esc(k[0])} <small>Cooldown ${k[3]}${k[4] !== k[3] ? " to " + k[4] : ""}</small></h3>${nt ? `<p>${esc(nt)}</p>` : ""}<p class="fx">${esc(k[2])}</p>${forms.length > 1 ? `<details><summary>${forms.length - 1} other ${forms.length === 2 ? "form" : "forms"}</summary>${forms.slice(1).map((f) => `<p><b>${esc(f[0])}</b><br>${esc(f[2])}</p>`).join("")}</details>` : ""}</div>`; };
   const cast = NA.filter((c) => c.cast.includes(s.n)), seen = cast.filter((c) => openCh(c.id)), near = SV.filter((o) => o !== s && s.p && o.p === s.p && !sealed(o) && root(o) !== root(s)), kn = kin(s);
   main.innerHTML = nav + `<article class="spread" style="${cl(s)}"><section class="pl"><figure class="plate"><img src="${img(s, 1)}" alt="${esc(title)}, first stage" data-plate></figure><div class="stages" role="group" aria-label="Ascension art">${[1, 2, 3, 4].map((k) => `<button type="button" data-stage="${k}" aria-pressed="${k === 1}">${["I", "II", "III", "IV"][k - 1]}</button>`).join("")}</div>
-    <dl class="facts" id="facts"><dt>Class</dt><dd><a href="#/classes/${s.c}">${esc(cname(s.c))}</a></dd><dt>Rarity</dt><dd>${s.r} ${s.r === 1 ? "star" : "stars"}</dd>${s.p ? `<dt>From</dt><dd>${esc(s.p)}</dd>` : ""}<dt>Profile</dt><dd id="fl">Loading from Atlas Academy…</dd></dl></section>
+    <dl class="facts" id="facts"><dt>Class</dt><dd><a href="#/classes/${s.c}">${esc(cname(s.c))}</a></dd><dt>Rarity</dt><dd>${s.r} ${s.r === 1 ? "star" : "stars"}</dd>${s.p ? `<dt>From</dt><dd>${esc(s.p)}</dd>` : ""}${s.t !== undefined && !shut ? `<dt>When</dt><dd>${esc(window.FGL_WORLD.when(s))}</dd>` : ""}<dt>Profile</dt><dd id="fl">Loading from Atlas Academy…</dd></dl></section>
     <section><header class="tt"><h1>${esc(title)}</h1><p>${esc(cname(s.c))}, No. ${s.n}</p>
     <nav class="out" aria-label="${esc(title)} elsewhere"><a class="btn go" href="https://fategrandindex.com/#past/${s.n}" target="_blank" rel="noopener">Open in Past Chaldea</a><span>or look them up on <a href="https://apps.atlasacademy.io/db/NA/servant/${s.n}" target="_blank" rel="noopener">Atlas Academy</a> or the <a href="${esc(wiki(s))}" target="_blank" rel="noopener">F/GO wiki</a></span></nav></header>${lore}
     ${cast.length ? `<h2>In the story</h2>${seen.length ? `<ul class="chips">${seen.map((c) => `<li><a href="#/story/${c.slug}">${esc(c.nm)}</a></li>`).join("")}</ul>` : ""}${cast.length > seen.length ? `<p class="src">${seen.length ? "They also turn up" : "They turn up"} in ${seen.length ? "chapters" : "a chapter"} you haven’t finished. We’ll list ${cast.length - seen.length === 1 ? "it" : "them"} once you have.</p>` : ""}` : ""}
@@ -232,11 +233,19 @@ function bar(c) {
 }
 function pageStory() {
   const nx = nextUp(), lc = S.last && CHB.get(String(S.last.war));
-  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p><p><a class="btn" href="#/collection">Your collection of music and pictures</a></p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
+  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p><p class="acts"><a class="btn" href="#/world">The map and the line of time</a><a class="btn" href="#/collection">Your music and pictures</a></p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
     const jp = typeof c.id !== "number", d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || jp;
     return `<li class="${now ? "now" : show ? "" : "shut"}"><a class="pic" href="#/story/${c.slug}" tabindex="-1" aria-hidden="true">${bar(c)}</a><div class="${show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `, ${esc(c.where)}` : ""}</span><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${jp ? "Elsewhere" : d ? "Read" : got ? got + " read" : now ? "Up next" : "Not yet"}</span></li>`;
   }).join("")}</ol>`).join("");
   ready();
+}
+/* the map of the world and the line of time (world.js): chapters show up once you got to them, sealed servants never */
+let globe = null;
+function pageWorld() {
+  document.title = "The world · Fate/Grand Librorum"; const nx = nextUp(), lc = S.last && CHB.get(String(S.last.war)), here = lc || nx, on = (c) => isDone(c.id) || S.all || (nx && nx.id === c.id) || c === lc || (S.read[c.id] || []).length > 0, list = NA.map((c, i) => ({c: c, no: i + 1, st: isDone(c.id) ? "ok" : c === here ? "here" : ""})).filter((x) => on(x.c));
+  main.innerHTML = `<div class="lead"><h1>Where and when</h1><p>Every chapter you’ve been to, at its own place and in its own year, between everybody who lived then. Pick a pin or a moment.</p></div><div class="tools"><div class="seg" role="group" aria-label="What to show">${[["all", "Everything"], ["story", "The story"], ["people", "Servants"]].map(([k, t]) => `<button type="button" data-layer="${k}" aria-pressed="${window.FGL_WORLD.layer() === k}">${t}</button>`).join("")}</div></div><div id="globe"></div>
+    <p class="src"><span>The chapters’ years are the game’s own. The servants’ years come from history books, or are a guess at when their tale is set. The coasts are from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</span></p>`;
+  globe = window.FGL_WORLD.mount(document.getElementById("globe"), {world: D.world, chapters: list, here: here, shut: NA.length - list.length, people: SV.filter((s) => !sealed(s) && !locked(s)), bar: bar, faces: faces});
 }
 const fc = (c) => `https://fatecafe.com/leitor/${c.slug}`;
 function pageChapter(slug) {
@@ -448,15 +457,16 @@ function route() { const p = location.hash.replace(/^#\/?/, "").split("/"); retu
 function show(stay) {
   const r = route(); document.title = "Fate/Grand Librorum";
   document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (r.p === "servant" ? "servants" : r.p === "collection" ? "story" : r.p); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "collection") pageColl(); else if (r.p === "skills") pageSkills(); else if (r.p === "words") pageWords(stay ? "" : r.slug); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
+  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "collection") pageColl(); else if (r.p === "world") pageWorld(); else if (r.p === "skills") pageSkills(); else if (r.p === "words") pageWords(stay ? "" : r.slug); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
   if (!stay && !((r.p === "classes" || r.p === "words") && r.slug)) { scrollTo(0, keep[location.hash] || 0); }
 }
 const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
 addEventListener("hashchange", (e) => { const go = keep[location.hash]; if (/#\/(servant|story\/)/.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
+  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-layer],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
   if (d.ctab || d.song || d.shot || d.more) clickColl(t);
+  else if (d.layer) { globe.layer(d.layer); document.querySelectorAll("[data-layer]").forEach((b) => b.setAttribute("aria-pressed", b === t)); }
   else if (t.id === "opt-btn") openOpts();
   else if (t.id === "theme-btn") { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); theme(); }
   else if (d.view) { S.view = d.view; save(); const c = CH.find((x) => x.slug === r.slug); if (c && wars[c.id]) { sections(c, wars[c.id]); const b = main.querySelector(`[data-view="${d.view}"]`); if (b) b.focus({preventScroll: true}); } }

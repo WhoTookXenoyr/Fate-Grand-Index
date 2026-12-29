@@ -315,6 +315,7 @@ function sigil(g, p) {
 // a spell: the circle flashes up twice, the second time bigger
 function circle(g, t, p) { if (!p.once) return ringed(g, t, p); for (const [d, R] of [[.18, .73], [1.18, .86]]) { const u = t - d; if (u > 0 && u < .85) (p.sign ? (q) => sigil(g, q) : (q) => ringed(g, u, q))({...p, big: p.big * R * (1 + .5 * into(u / .85)), fade: Math.min(1, u * 14) * (1 - into((u - .22) / .6))}); } }
 const RULES = [
+  [/yuga_clock/, "clock", {loop: 1, flat: 1, wide: 1, best: 5}], // its own file: clock.js
   [/noise(?!02_fs)|film/, "static", {loop: 1}], [/sepia/, "sepia", {loop: 1}],
   [/talk_10(_|$)|scan(_|$)|adm_communication/, holo, {loop: 1, flat: 1, c: "blue"}],
   [/quickmove/, blink, {sec: .32}], [/kengeki/, clash, {sec: .9, c: "red"}], [/quick_slash/, flurry, {sec: .85, best: .36, c: "blue"}], [/ichimon/, blade([[0, 0, 0, 0, 760, 9, 0]]), {}],
@@ -377,16 +378,16 @@ function scratch(g, t, p) {
 /* a drawing for the stage: an element, and a way to bring it to a moment */
 // far: an effect that stands to one side gets a canvas of twice the size, so that its edges stay off the screen
 function make(f, seed, far) {
-  const el = document.createElement("div"), c = document.createElement("canvas"); el.className = "fx"; el.append(c); el.dataset.fx = f.name; const p = {...f, seed: seed, r: rand(seed)};
+  const el = document.createElement("div"), c = document.createElement("canvas"); el.className = "fx"; el.append(c); el.dataset.fx = f.name; const p = {...f, seed: seed, r: rand(seed)}, own = f.draw === "clock";
   if (f.draw === "static") { c.width = 448; c.height = 313; el.classList.add("static"); return {el: el, rate: 24, at: () => fuzz(c, f)}; }
-  const big = far && f.once, z = big ? .625 : .75; c.width = big ? 1680 : 1008; c.height = big ? 785 : 471; const g = c.getContext("2d"); if (f.draw === "sepia") el.classList.add("sepia"); else if (!f.flat) el.classList.add("add"); if (big) el.classList.add("far");
-  return {el: el, rate: f.once ? 60 : 30, at(t) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2); if (p.mx) g.scale(p.mx, p.my); g.globalCompositeOperation = "lighter"; (f.draw === "sepia" ? scratch : f.draw)(g, t, p); }, turn(x, y) { p.mx = x; p.my = y; }};
+  const big = far && f.once, z = own ? 1.5 : big ? .625 : .75; c.width = own ? 2016 : big ? 1680 : 1008; c.height = own ? 942 : big ? 785 : 471; const g = c.getContext("2d"); if (f.draw === "sepia") el.classList.add("sepia"); else if (!f.flat) el.classList.add("add"); if (big) el.classList.add("far");
+  return {el: el, rate: f.once || own ? 60 : 30, at(t) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2); if (p.mx) g.scale(p.mx, p.my); g.globalCompositeOperation = "lighter"; (f.draw === "sepia" ? scratch : own ? window.FGL_CLOCK.draw : f.draw)(g, t, p); }, turn(x, y) { p.mx = x; p.my = y; }};
 }
 /* fire, smoke and dust are made of tinted clouds, and tinting the first ones takes a tenth of a second. A scene that is going to
    need them gets them ready beforehand, a little at a time. */
 const warmed = new Set();
 function warm(names) {
-  const jobs = []; names.forEach((n) => { const l = look(n); if (!l || warmed.has(n) || ![boom, flare, land, pillar, inferno, haunt].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
+  const jobs = []; names.forEach((n) => { const l = look(n); if (l && l.draw === "clock") return window.FGL_CLOCK.warm(n); if (!l || warmed.has(n) || ![boom, flare, land, pillar, inferno, haunt].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
   const next = () => { const j = jobs.shift(); if (j) { j(); setTimeout(next, 24); } }; next();
 }
 window.FGL_FX = {look: look, make: make, warm: warm, tools: {dot: dot, puff: puff, sliver: sliver, css: css, rand: rand, frac: frac, lim: lim, INK: INK, H: H, W: W}};

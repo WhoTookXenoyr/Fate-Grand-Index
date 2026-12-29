@@ -97,8 +97,8 @@ const EASE = (n) => {
 
 /* make(box, {female, name}) builds a stage inside the box */
 function make(box, O) {
-  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="reel" hidden></div><div class="lights"></div><div class="figs over"></div><div class="lights top"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="120"></canvas><div class="veil"></div><div class="veil two"></div><div class="fr"></div></div>';
-  const q = (s) => box.querySelector(s), world = q(".world"), cam = q(".cam"), bgs = q(".bgs"), figs = q(".cam>.figs"), over = q(".over"), lights = q(".lights"), ltop = q(".lights.top"), flash = q(".flash"), wipe = q(".wipe"), reel = q(".reel"), veils = box.querySelectorAll(".veil"), frames = box.querySelectorAll(".fr");
+  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="reel" hidden></div><div class="lights"></div><div class="figs over"></div><div class="lights top"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="120"></canvas><div class="veil"></div><div class="veil two"></div><div class="lights cards"></div><div class="fr"></div></div>';
+  const q = (s) => box.querySelector(s), world = q(".world"), cam = q(".cam"), bgs = q(".bgs"), figs = q(".cam>.figs"), over = q(".over"), lights = q(".lights"), ltop = q(".lights.top"), cards = q(".cards"), flash = q(".flash"), wipe = q(".wipe"), reel = q(".reel"), veils = box.querySelectorAll(".veil"), frames = box.querySelectorAll(".fr");
   const wc = wipe.getContext("2d"), wd = wc.createImageData(VW, VH);
   let wide = false, view = 1024, dead = false, raf = 0, count = 0;
   let slots = {}, subs = {}, talk, C;
@@ -195,12 +195,12 @@ function make(box, O) {
   /* ---- effects (effects.js draws them): on the whole stage, behind everybody, or going along with one figure ---- */
   const fx = new Set(); let fxRaf = 0, fxSeed = 0;
   const FAMILY = {effect: "effect", fowardEffect: "front", backEffect: "back", charaEffect: "chara", charaBackEffect: "charaBack"};
-  // where an effect goes: a figure put far outside only gets its effect ready
+  // where an effect goes: a figure put far outside only gets its effect ready; the card of a chapter shows through the dark between two scenes
   function seat(x) {
-    const f = x.f, up = f ? host(f) : x.fam === "back" ? figs : x.fam === "front" ? ltop : x.look.full ? lights : figs, st = x.el.style; if (x.el.parentNode !== up) up.append(x.el);
+    const f = x.f, up = f ? host(f) : /Card$/.test(x.look.draw) ? cards : x.fam === "back" ? figs : x.fam === "front" ? ltop : x.look.full && !x.look.under ? lights : figs, st = x.el.style; if (x.el.parentNode !== up) up.append(x.el);
     const px = x.x + (f ? f.x + f.fs * shift() + f.sx : 0), py = x.y - (f ? f.y - f.sy : 0), off = Math.abs(px) >= 1000 || Math.abs(py - H / 2) >= 700; st.visibility = off ? "hidden" : ""; x.off = off; x.px = px; x.py = py;
     st.transform = x.look.full ? `translateY(${H / 2}px)` : `translate(${px}px,${py}px) scale(${f ? f.sc : 1})`;
-    st.zIndex = f && f.prop && plus && x.fam === "chara" ? 150000 + f.depth : f ? (f.depth + (talk.front && talk.on && !x.look.deep && x.fam === "chara" ? 1000 : 0) + 100) * 100 + f.n + (x.fam === "chara" ? 1 : -1) : x.fam === "back" ? 1 : up === figs ? 150000 : "auto";
+    st.zIndex = f && f.prop && plus && x.fam === "chara" ? 150000 + f.depth : f ? (f.depth + (talk.front && talk.on && !x.look.deep && x.fam === "chara" ? 1000 : 0) + 100) * 100 + f.n + (x.fam === "chara" ? 1 : -1) : x.fam === "back" || x.look.under ? 1 : up === figs ? 150000 : "auto";
   }
   const gone = (x) => { fx.delete(x); x.el.remove(); x.then.forEach((r) => r()); };
   const still1 = () => still.matches || O.calm;

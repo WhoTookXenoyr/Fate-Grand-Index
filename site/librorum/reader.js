@@ -180,7 +180,7 @@ const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_b
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
-/* open({title, scripts: [url], names: [title of each scene], from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
+/* open({title, scripts: [url], names: [title of each scene], card: {era, war, label, name} for the title cards, from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
    onScene(s), onDone(all), next: {title, go} | null, onClose})
    A spot is a place in the section: scene s, its line n, and the answers c given on the way there; of is how many lines there are. */
 function open(R) {
@@ -249,7 +249,7 @@ function open(R) {
   function settings() {
     side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
       <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
-      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Like FGO is the game’s own look. E switches between them.</p></section>
+      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Every section opens with its title, too. Like FGO is the game’s own look. E switches between them.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
     sync(); playing();
@@ -294,9 +294,20 @@ function open(R) {
     await stage.run(a);
   }
 
-  async function say(s) {
-    said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on});
-    if (rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+  /* three scenes show their words as part of the picture: a long text that flies away between the stars, and pages of a
+     visual novel. The script keeps those words for the log only, so the page takes them from there. */
+  let leaf = null; const PAGE = /spacetext|visualnovel_text/;
+  const tear = () => { if (leaf) { leaf.remove(); leaf = null; } };
+  function page(steps, k) {
+    tear(); if (skip || dead || rush) return; const own = (s) => s.k === "cmd" && s.a[0], from = steps.findIndex((s, n) => n > k && own(s) === "backlogStart"), to = steps.findIndex((s, n) => n > from && own(s) === "backlogEnd"), said1 = from < 0 || to < 0 ? [] : steps.slice(from, to).filter((s) => s.k === "say"); if (!said1.length) return;
+    const far = /space/.test(steps[k].a[1]), wait = steps.slice(k, from).filter((s) => own(s) === "wt").reduce((t, s) => t + num(s.a[1], 0), 0), still = O.calm || lone.matches;
+    leaf = document.createElement("div"); leaf.className = "leaf" + (far ? " far" : "") + (still ? " still" : ""); leaf.innerHTML = `<div>${said1.map((s) => `<p>${html(s.ps)}</p>`).join("")}</div>`; scr.insertBefore(leaf, dlg);
+    if (far && !still) leaf.firstChild.style.animationDuration = Math.max(12, wait) + "s";
+  }
+
+  async function say(s, quiet) {
+    said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on || quiet});
+    if (quiet || rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
     log.push({s: now, who: s.who, h: html(s.ps)}); who = s.who; atLine = true; steps1();
@@ -363,13 +374,17 @@ function open(R) {
   // plays the steps; says the name of a label when the script jumps out of this part
   async function walk(steps) {
     const find = (to, from) => steps.findIndex((x, n) => n >= from && x.k === "cmd" && x.a[0] === "label" && x.a[1] === to);
+    let inlog = false;
     for (let k = 0; k < steps.length && !dead && !skip; k++) {
       const s = steps[k]; let to = "", from = 0;
-      if (s.k === "say") { jumps.n = 0; await say(s); }
+      if (s.k === "say") { jumps.n = 0; await say(s, inlog); }
       else if (s.k === "pick") { jumps.n = 0; const p = await pick(s); if (dead || skip) return ""; if (p.way) keep(s.picks, p.way); to = await walk(p.then) || p.go; }
       else if (s.a[0] === "end") return "";
       // what stands between these two is only for people who skipped the scene
       else if (s.a[0] === "input" && /^selectBranch/.test(s.a[1] || "")) { to = "selectBranch"; from = k + 1; if (find(to, from) < 0) to = ""; }
+      // words that already stand in the picture go into the log and nowhere else
+      else if (s.a[0] === "backlogStart") inlog = !!leaf || !!rush; else if (s.a[0] === "backlogEnd") inlog = false;
+      else if (PAGE.test(s.a[1] || "")) { if (s.a[0] === "effect") page(steps, k); else tear(); await run(s.a); }
       else if (s.a[0] === "flag") flags[s.a[1]] = s.a[2];
       else if (/^(masterB|b)ranch/.test(s.a[0])) to = branch(s.a);
       else await run(s.a);
@@ -379,7 +394,7 @@ function open(R) {
   }
   const keep = (picks, way) => { const q = quest(part.slice(0, 8)), old = (O.ways[q] || []).filter((w) => !picks.some((p) => p.way === w)); O.ways = {...O.ways, [q]: [...old, way]}; R.onOpt("ways", O.ways); };
 
-  let all = [];
+  let all = [], titled = false;
   const each = (steps, f, line) => steps.forEach((s) => { if (s.k === "cmd") { if (f) f(s.a); } else if (s.k === "say") { if (line) line(); if (f) s.ps.forEach((p) => p.cmd && f(p.cmd)); } else s.picks.forEach((p) => each(p.then, f, line)); });
   /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
      while you read, and stage.js waits for a picture that isn't there yet. */
@@ -390,11 +405,17 @@ function open(R) {
     for (let i = 0; i < 6; i++) next();
     await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]);
   }
+  /* FGO names only a few sections on a card. In Enhanced every section opens with one, while its pictures come in; a
+     section that has the game's own card, at whatever place, doesn't get a second. A tap goes on. */
+  function opener(steps) {
+    if (!R.card || titled || O.fx !== "more") return null; const id = "bit_queststart401", card = (c) => stage.run([c, id]);
+    return (async () => { const pics = preload(steps); gone(true); await card("fowardEffect"); await pause(stage.left("front", null, id) || 6000); card("fowardEffectDestroy"); if (dead || skip) return; tx.textContent = "Fetching the scene\u2026"; const late = setTimeout(() => gone(false), 300); await pics; clearTimeout(late); })();
+  }
   async function start() {
     nm.classList.add("no"); tx.textContent = "Fetching the scene\u2026"; gone(false);
     try {
       const texts = await Promise.all(R.scripts.map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.text(); }));
-      all = texts.map((t) => parse(t, O));
+      all = texts.map((t) => parse(t, O)); titled = texts.some((t) => /bit_(quest|chapter)start/.test(t));
     } catch (e) { if (dead) return; gone(true); end("The scene didn't load", "Atlas Academy didn't answer. Check your connection and try again.", true); return; }
     if (dead) return;
     if (O.text) { gone(true); return prose(); }
@@ -404,8 +425,8 @@ function open(R) {
       if (dead || parked) return; const steps = all[n], back = goal; if (back) { goal = null; trail = trail.filter((x) => x.s < n); log = log.filter((x) => x.s < n); }
       now = n; said = 0; of = 0; picked = []; tune = null; live = atLine = false; loops.clear(); tried.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
       if (!rush) R.onSpot({s: n, n: 0, c: [], of: of}); if (R.names) $(".rbar b").textContent = R.names[n];
-      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark"); steps1();
-      if (!back) { tx.textContent = "Fetching the scene\u2026"; gone(false); } await preload(steps); if (dead) return;
+      part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); tear(); window.FGL_CARD = R.card; fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark"); steps1();
+      const open1 = n === 0 && !rush && !back && !at.n && opener(steps); if (open1) await open1; else { if (!back) { tx.textContent = "Fetching the scene\u2026"; gone(false); } await preload(steps); } if (dead) return;
       if (!skip) { gone(!rush); await walk(steps); }
       if (rush === LAST && !live && !skip && !goal) { let k = trail.length - 1; while (k > 0 && trail[k].on) k--; if (trail[k] && trail[k].s === n) goal = {...trail[k]}; } // that was only to find its last text
       if (goal) { at = goal; n = at.s - 1; continue; }

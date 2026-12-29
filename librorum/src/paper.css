@@ -1,7 +1,8 @@
 
 /* ---------- the paper look: Librorum's first design, picked in Settings (html[data-look=paper]) ----------
    As quiet as Wikipedia (Noyr's wish): white paper with black letters, or black with white ones, thin grey lines and no bright colours of
-   its own; only the game's pictures have those. --rule is what a line or a button that matters is drawn in. The reader looks the same. */
+   its own; only the game's pictures have those. The one exception is a little gold (Noyr's wish too): --rule is a thin line that matters
+   (where you are, the top of a page), --gold the few letters in it. Buttons stay black and white. The reader looks the same. */
 @font-face{font-family:Literata;src:url(fonts/literata-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20C0}
 @font-face{font-family:Literata;src:url(fonts/literata-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122,U+2191-2193,U+2212}
 @font-face{font-family:Literata;font-style:italic;src:url(fonts/literata-latin-wght-italic.woff2) format("woff2");font-weight:200 900;font-display:swap}
@@ -10,8 +11,8 @@
 @font-face{font-family:Grenze;src:url(fonts/grenze-latin-ext-600-normal.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1EFF}
 @font-face{font-family:Grenze;src:url(fonts/grenze-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F}
 @font-face{font-family:Gotisch;src:url(fonts/grenze-gotisch-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root[data-look=paper]{--head:Grenze,"Palatino Linotype",serif;--rule:#202122;--bg:#f8f9fa;--panel:#fff;--sunken:#f1f2f4;--raised:#fff;--line:#c8ccd1;--ink:#202122;--muted:#54595d;--accent:#202122;--accent2:#202122;--on-accent:#fff;--gold:#202122;--trim:#a2a9b1;--good:#54595d;--warn:#f1f2f4;--warn-ink:#202122;--shadow:none;--bar:#fff;--shelf:#a2a9b1;--sealA:#d5d8dc;--sealB:#e1e4e7;--focus:#202122;--wire:84,89,93;--book:#6a6f76}
-:root[data-look=paper][data-theme=dark]{--rule:#eaecf0;--bg:#000;--panel:#0e1013;--sunken:#08090b;--raised:#191c20;--line:#33373d;--ink:#eaecf0;--muted:#a2a9b1;--accent:#eaecf0;--accent2:#eaecf0;--on-accent:#101215;--gold:#eaecf0;--trim:#54595d;--good:#a2a9b1;--warn:#0e1013;--warn-ink:#eaecf0;--bar:#000;--shelf:#26292e;--sealA:#1c1f23;--sealB:#141619;--focus:#eaecf0;--wire:162,169,177;--book:#3a3e44}
+:root[data-look=paper]{--head:Grenze,"Palatino Linotype",serif;--rule:#b3903f;--bg:#f8f9fa;--panel:#fff;--sunken:#f1f2f4;--raised:#fff;--line:#c8ccd1;--ink:#202122;--muted:#54595d;--accent:#202122;--accent2:#202122;--on-accent:#fff;--gold:#866612;--trim:#a2a9b1;--good:#54595d;--warn:#f1f2f4;--warn-ink:#202122;--shadow:none;--bar:#fff;--shelf:#a2a9b1;--sealA:#d5d8dc;--sealB:#e1e4e7;--focus:#202122;--wire:84,89,93;--book:#6a6f76}
+:root[data-look=paper][data-theme=dark]{--rule:#c9a54c;--bg:#000;--panel:#0e1013;--sunken:#08090b;--raised:#191c20;--line:#33373d;--ink:#eaecf0;--muted:#a2a9b1;--accent:#eaecf0;--accent2:#eaecf0;--on-accent:#101215;--gold:#dcba66;--trim:#54595d;--good:#a2a9b1;--warn:#0e1013;--warn-ink:#eaecf0;--bar:#000;--shelf:#26292e;--sealA:#1c1f23;--sealB:#141619;--focus:#eaecf0;--wire:162,169,177;--book:#3a3e44}
 [data-look=paper]{
   &{font:400 17px/1.6 Literata,Georgia,serif;scroll-padding-top:16px}
   #sky,.band::after{display:none}
@@ -35,9 +36,9 @@
   .tab{border-radius:0}.tab[aria-current]{color:var(--ink);background:none;box-shadow:inset 0 -3px var(--rule)}
   .top .end{margin-left:0;gap:2px}.icb{border:0;background:none;color:var(--muted)}.icb:hover{color:var(--ink)}
 
-  .btn{border-radius:3px;font-size:20px;font-weight:400;line-height:1.2;background:var(--raised)}.btn:hover{border-color:var(--muted)}.btn.go{background:var(--rule);border-color:var(--rule);color:var(--on-accent);box-shadow:none}
+  .btn{border-radius:3px;font-size:20px;font-weight:400;line-height:1.2;background:var(--raised)}.btn:hover{border-color:var(--muted)}.btn.go{background:var(--ink);border-color:var(--ink);color:var(--on-accent);box-shadow:none}
   .find input{height:46px;background:var(--raised);border-radius:3px}
-  .seg{border:0;background:none;gap:4px;padding:0}.seg button{font-size:20px;font-weight:400;padding:8px 10px;border-bottom:2px solid transparent}.seg button[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--gold)}
+  .seg{border:0;background:none;gap:4px;padding:0}.seg button{font-size:20px;font-weight:400;padding:8px 10px;border-bottom:2px solid transparent}.seg button[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--rule)}
   .box,.sheet,.spread>section{background:var(--panel);border:0}
   .crumb{font-size:16px}
 

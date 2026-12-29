@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.88.2-beta";
+const APP_VER = "0.88.3-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,9 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.88.3-beta", d: "29 Dec 2026", t: "A little gold on Paper", i: [
+    "<b>The Paper look</b> has a bit of gold after all, in its thin lines and a few letters. Buttons and pages stay black and white.",
+  ]},
   {v: "0.88.2-beta", d: "29 Dec 2026", t: "Paper, quieter", i: [
     "<b>A new logo</b>, by Noyr: dark blue letters on a silver diamond in light, and all gold in dark.",
     "<b>Fonts</b> has the standard ones now: Arial, Calibri, Cambria, Georgia, Times New Roman, Verdana and more, for headings, text and numbers. If your phone doesn't have one, its closest match shows.",

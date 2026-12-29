@@ -117,6 +117,33 @@ Four.
 [end]
 """
 # Enhanced: a snowy place, and an explosion in it
+LIGHT = """[charaSet A 1001000 1 Guide]
+[charaSet C 1001000 1 "Dr. Cook"]
+[charaSet D 1001000 1 "Dr. Cook"]
+[scene 10000]
+[fadein black 0.1]
+[charaTalk A]
+[charaFadein A 0.1 2]
+＠Guide
+One.
+[k]
+[charaFadein C 0.1 0]
+＠Dr. Cook
+Two.
+[k]
+＠Guide
+Three.
+[k]
+[charaTalk C]
+＠Guide
+Four.
+[k]
+[charaTalk off]
+＠Guide
+Five.
+[k]
+[end]
+"""
 MORE = """[enableFullScreen]
 [charaSet A 1001000 1 Guide]
 [scene 60601]
@@ -161,6 +188,7 @@ def route(r):
     if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000500010.txt"): r.fulfill(body=LIGHT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif "/Movie/" in u:
@@ -226,6 +254,10 @@ with sync_playwright() as p:
     spot = pg.evaluate("window.__spots.at(-1)"); pg.evaluate("window.__h.close(true)"); asked.clear(); pg.evaluate(OPENFX, spot); pg.wait_for_function("window.__h.look().waiting"); check(f"coming back to that line brings the tint back, but no old hits and no videos ({fx()}, {asked})", said() == "Four." and [x[0] for x in fx()] == ["bit_sepia01"] and asked == [])
     pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().film"); pg.click('[data-r="skip"]'); until("window.__done"); check("skipping stops the video", look()["film"] == "" and pg.locator(".reel video").count() == 0)
     # Enhanced is on from the start: there's weather, and a blow leaves its mark. One click (or E) gives the game's own look and back; without shaking it's gone too
+    # whoever talks stands in the light, also when the script only gives a name; an order in the script goes first
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000500010"), None); lit = []
+    for t, n in (("One.", 1), ("Two.", 2), ("Three.", 2), ("Four.", 2), ("Five.", 2)): to(t); until(f"window.__h.look().figs.length === {n}"); lit.append("".join(f["slot"] for f in look()["figs"] if not f["dim"])); pg.keyboard.press("Space")
+    check(f"whoever talks stands in the light ({lit})", lit == ["A", "C", "A", "C", "AC"])
     pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000900010").replace("onOpt() {}", "onOpt(k, v) { (window.__opt = window.__opt || {})[k] = v; }"), None); to("Snow."); plus = lambda: pg.evaluate("window.__h.look().more"); extra = lambda: pg.locator("[class^=e-]").count(); snows = lambda: pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); snows(); btn = lambda: (pg.locator('[data-r="fx"]').get_attribute("aria-pressed"), pg.locator(".said").inner_text(), window_fx()); window_fx = lambda: pg.evaluate("(window.__opt || {}).fx")
     pg.click('[data-r="fx"]'); off = (plus(), extra(), btn()); pg.keyboard.press("e"); on = btn(); check(f"one click gives effects like FGO, and E brings Enhanced back ({off}, {on})", off == (None, 0, ("false", "Effects like FGO", "game")) and on == ("true", "Enhanced effects", "more") and said() == "Snow.")
     pg.click('[data-r="set"]'); pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); pg.wait_for_timeout(500); snow = pg.evaluate("[...document.querySelectorAll('.e-air')].map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 60).length)"); kept = pg.locator('[data-seg="fx"] [aria-pressed="true"]').get_attribute("value")

@@ -296,12 +296,12 @@ function open(R) {
 
   async function say(s) {
     said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on});
-    if (rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); if (s.slot) stage.speaker(s.slot); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+    if (rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
     log.push({s: now, who: s.who, h: html(s.ps)}); who = s.who; atLine = true; steps1();
     nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
-    if (s.slot) stage.speaker(s.slot);
+    stage.speaker(s.slot, s.who);
     bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
     // the whole text is laid out at once and uncovered letter by letter, so words never jump to the next line
     const tour = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), parts = [];

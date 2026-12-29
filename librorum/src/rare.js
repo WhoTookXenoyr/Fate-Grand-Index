@@ -115,6 +115,43 @@ function dive(g, t, p) {
   over(g);
 }
 
-const list = {splatter: [splatter, [() => drops(0), () => drops(1)]], star: [star], bubbles: [bubbles], lift: [lift, [shaft]], sweepLight: [sweepLight], spears: [spears, [beam]], countdown: [countdown], notice: [notice], spaceDive: [dive, [eddy]]};
+/* Valentine's Day. We haven't seen the game's own, so this one is all ours: a present comes to you, its lid lifts and light and hearts
+   pour out (gift, the Master is given something), or it floats away into somebody else's hands (give). Behind it, a warm glow. */
+const heart = (g, x, y, s, turn) => { g.save(); g.translate(x, y); g.rotate(turn || 0); g.beginPath(); g.moveTo(0, s * .92); g.bezierCurveTo(-s * 1.5, -s * .15, -s * .72, -s * 1.18, 0, -s * .42); g.bezierCurveTo(s * .72, -s * 1.18, s * 1.5, -s * .15, 0, s * .92); g.fill(); g.restore(); };
+const round = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const GOLD = [[0, "#8d5f17"], [.18, "#f8dc8f"], [.42, "#d6a23c"], [.6, "#fff0bd"], [.82, "#c58f2c"], [1, "#7c5212"]], RED = [[0, "#6d0a26"], [.2, "#b81a45"], [.52, "#d83259"], [.8, "#a3143b"], [1, "#5a071f"]];
+const band = (g, x0, y0, x1, y1, l) => { const q = g.createLinearGradient(x0, y0, x1, y1); l.forEach(([a, c]) => q.addColorStop(a, c)); return q; };
+const crate = () => keep("gift-box", () => paint(520, 400, (g) => {
+  g.translate(260, 190); g.fillStyle = band(g, -190, 0, 190, 0, RED); round(g, -190, -110, 380, 290, 14); g.fill(); g.save(); g.clip();
+  g.fillStyle = "rgba(255,214,222,.2)"; for (let y = 0; y < 6; y++) for (let x = -5; x < 6; x++) heart(g, x * 58 + (y % 2) * 29, -84 + y * 52, 10, .12);
+  g.fillStyle = band(g, 0, -110, 0, 180, [[0, "rgba(20,0,8,.62)"], [.2, "rgba(20,0,8,0)"], [.75, "rgba(20,0,8,0)"], [1, "rgba(20,0,8,.5)"]]); g.fillRect(-190, -110, 380, 290); g.fillStyle = band(g, -34, 0, 34, 0, GOLD); g.fillRect(-34, -110, 68, 290); g.fillStyle = "rgba(60,30,0,.28)"; g.fillRect(-34, -110, 68, 22); g.restore();
+}));
+const lid = () => keep("gift-lid", () => paint(520, 330, (g) => {
+  g.translate(260, 250); g.fillStyle = band(g, -208, 0, 208, 0, RED); round(g, -208, -36, 416, 84, 12); g.fill(); g.fillStyle = band(g, 0, -36, 0, 48, [[0, "rgba(255,225,232,.42)"], [.16, "rgba(255,225,232,.06)"], [.7, "rgba(0,0,0,0)"], [1, "rgba(30,0,10,.5)"]]); round(g, -208, -36, 416, 84, 12); g.fill(); g.fillStyle = band(g, -36, 0, 36, 0, GOLD); g.fillRect(-36, -36, 72, 84);
+  for (const d of [-1, 1]) { g.save(); g.scale(d, 1); // the bow: a tail, a loop and the fold in it
+    g.fillStyle = band(g, 0, -40, 120, 60, GOLD); g.beginPath(); g.moveTo(4, -50); g.bezierCurveTo(50, -40, 78, -8, 112, 34); g.lineTo(78, 30); g.lineTo(66, 58); g.bezierCurveTo(46, 14, 26, -20, 0, -34); g.fill();
+    g.fillStyle = band(g, 0, -150, 150, -30, GOLD); g.beginPath(); g.moveTo(0, -56); g.bezierCurveTo(30, -150, 128, -188, 160, -128); g.bezierCurveTo(182, -78, 92, -36, 0, -44); g.fill(); g.fillStyle = "rgba(92,54,6,.72)"; g.beginPath(); g.moveTo(26, -64); g.bezierCurveTo(56, -120, 112, -142, 132, -114); g.bezierCurveTo(140, -86, 84, -62, 26, -58); g.fill(); g.restore(); }
+  g.fillStyle = band(g, -30, -76, 30, -30, GOLD); round(g, -29, -80, 58, 50, 17); g.fill();
+}));
+const PINK = [255, 120, 160], CREAM = [255, 236, 200];
+function hearts(g, t, p, n, from, reach) { // they fly up out of the box and turn while they fade
+  for (let i = 0; i < n; i++) { const at = from + .55 * p.r(i), life = 1.2 + .9 * p.r(i + 40), k = (t - at) / life; if (k <= 0 || k >= 1) continue; const w = (p.r(i + 80) - .5) * 2.5, d = reach * out(k) * (.45 + .75 * p.r(i + 120)), x = Math.sin(w) * d, y = -10 - Math.cos(w) * d * .72 + 90 * k * k, s = 7 + 17 * p.r(i + 160), a = Math.min(1, k * 9) * (1 - into(k)); dot(g, x, y, s * 2.6, PINK, .4 * a); g.globalAlpha = a; g.fillStyle = i % 4 ? css(mix([255, 84, 128], [255, 176, 196], p.r(i + 200)), 1) : css(CREAM, 1); heart(g, x, y, s * (1 - .25 * k), Math.sin(t * 2.4 + i) * .5); g.globalAlpha = 1; }
+}
+function gift(g, t, p) {
+  const end = p.sec, away = p.away, gone = ramp(t, end - (away ? .75 : .5), end), k = out(ramp(t, 0, away ? 2.4 : 1)), a = ramp(t, 0, .35) * (1 - (away ? ramp(t, 2.3, 2.9) : ramp(t, 2.1, 2.6))), open = away ? 0 : ramp(t, 1.45, 2.1), s = away ? .92 - .52 * k : .34 + .34 * k + .02 * Math.sin(t * 3), y = away ? 250 - 260 * k : -70 + 90 * k + 5 * Math.sin(t * 2.6), rock = away ? .05 * Math.sin(t * 3) : .1 * Math.sin(t * 7) * (1 - k) + .035 * Math.sin((t - 1.05) * 38) * hump(ramp(t, 1.05, 1.5));
+  add(g); dot(g, 0, y, 420, [255, 130, 150], .42 * ramp(t, 0, .6) * (1 - gone)); dot(g, 0, y, 230, CREAM, .3 * ramp(t, .1, .8) * (1 - gone));
+  if (a > 0) { over(g); g.save(); g.translate(0, y); g.rotate(rock); g.scale(s, s); g.globalAlpha = a;
+    g.drawImage(crate(), -260, -100); if (open) { add(g); dot(g, 0, 6, 300 * open, CREAM, 1.2 * open * a, 90 * open); dot(g, 0, 0, 180 * open, WHITE, open * a, 50); over(g); g.globalAlpha = a; } g.save(); g.translate(-60 * into(open), -230 * out(open)); g.rotate(-.5 * open); g.drawImage(lid(), -260, -270); g.restore();
+    const w = ramp(t, .75, 1.3); if (w > 0 && w < 1 && !away) { add(g); g.beginPath(); g.roundRect(-208, -56, 416, 84, 12); g.rect(-190, 28, 380, 250); g.clip(); g.fillStyle = css(WHITE, .5 * hump(w)); g.beginPath(); const x = -420 + 840 * w; g.moveTo(x, -60); g.lineTo(x + 70, -60); g.lineTo(x - 60, 290); g.lineTo(x - 130, 290); g.fill(); }
+    g.restore(); g.globalAlpha = 1; }
+  add(g); const f = away ? hump(ramp(t, 2.2, 3)) : hump(ramp(t, 1.55, 2.9)); if (f > 0) { dot(g, 0, y - 20, 200 + 330 * f, CREAM, .85 * f); dot(g, 0, y - 20, 90 + 120 * f, WHITE, f); for (let i = 0; i < 18; i++) { const w = i / 18 * TAU + t * .22, l = (150 + 230 * p.r(i + 300)) * f; g.fillStyle = css(CREAM, .3 * f); sliver(g, 0, y - 20, Math.cos(w) * l, y - 20 + Math.sin(w) * l, 13, 0); } }
+  over(g); hearts(g, t, p, away ? 22 : 46, away ? 2.1 : 1.6, away ? 260 : 440);
+}
+function fondness(g, t, p) { // behind them: a rosy haze and small lights and hearts drifting up, for as long as the script wants
+  const a = Math.min(1, t * 1.4); add(g); dot(g, 0, 130, 760, [255, 96, 140], .3 * a, 420); dot(g, 0, 200, 520, [255, 190, 150], .24 * a, 300);
+  for (let i = 0; i < 64; i++) { const v = t * (.16 + .16 * p.r(i)) + p.r(i + 70), k = frac(v), z = Math.floor(v), x = (frac(p.r(i + 140) + z * .37) - .5) * 1380 + 22 * Math.sin(t + i), y = 340 - 700 * k, s = 4 + 11 * p.r(i + 210), b = hump(k) * a; dot(g, x, y, s * 2.6, i % 3 ? PINK : CREAM, .5 * b); if (i % 4) dot(g, x, y, s * .7, WHITE, .8 * b); else { g.globalAlpha = .75 * b; g.fillStyle = css([255, 170, 192], 1); heart(g, x, y, s * 1.1, .3 * Math.sin(t + i)); g.globalAlpha = 1; } } over(g);
+}
+
+const list = {splatter: [splatter, [() => drops(0), () => drops(1)]], star: [star], bubbles: [bubbles], lift: [lift, [shaft]], sweepLight: [sweepLight], spears: [spears, [beam]], countdown: [countdown], notice: [notice], spaceDive: [dive, [eddy]], gift: [gift, [crate, lid]], give: [(g, t, p) => gift(g, t, {...p, away: 1}), [crate, lid]], fondness: [fondness]};
 for (const [k, [f, l]] of Object.entries(list)) M.add(k, f, l);
 })();

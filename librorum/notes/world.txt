@@ -1,0 +1,182 @@
+# Where and when, for the map with the timeline. Three kinds of lines:
+#   story|chapter|the year as we write it|the year to sort by (empty: none)|latitude,longitude, or @x,y for a spot next to the globe|a remark
+#     The years are the ones on the game's own chapter screens (Atlas Academy: war.age), or said in the chapter's first scenes.
+#   place|a place from places.txt|latitude,longitude, or @x,y
+#   time|year (below zero: BC, "myth": before any calendar)|h (from history) or t (when a tale is set, a rough guess)|servants
+#     Our own work, from history books and the tales themselves. Whoever isn't in it lived in no year of our history.
+story|100|2004|2004|35.2,135.4|Fuyuki isn't on real maps. It stands in for a port town in western Japan.
+story|101|1431|1431|47.9,1.9|The year Jeanne d'Arc was burned.
+story|102|AD 60|60|41.9,12.5|Nero has been emperor for six years.
+story|103|1573|1573|27,-42|Somewhere at sea. There's no land left to measure from.
+story|104|1888|1888|51.5,-0.1|The year of Jack the Ripper.
+story|105|1783|1783|39,-95|The year the real war for independence ended.
+story|106|1273|1273|31.8,35.2|Just after the Ninth Crusade.
+story|107|2655 BC|-2655|31.3,45.6|The furthest back you go by the ordinary calendar.
+story|108|2016|2016|@95,180|Outside of time. 2016 is the year it burned.
+story|8348|No year||@210,72|A place for souls, so it's on no map.
+story|201|1999|1999|35.7,139.7|Shinjuku is a real part of Tokyo.
+story|9088|2030|2030|11.3,142.2|The deepest spot in any ocean.
+story|202|2000|2000|43,84|Somewhere under central Asia.
+story|203|1639|1639|35.7,140.3|The game writes it the old Japanese way: Kan'ei 16.
+story|204|1692|1692|42.5,-70.9|The year of the real witch trials.
+story|8354|No year||30.4,46.6|Below Babylonia, where the dead go.
+story|300|December 2019|2019|-76,25|Chaldea stands on a mountain in the snow.
+story|301|1570?|1570|56,38|The game puts a question mark behind it: the year this history turned another way.
+story|302|1000 BC?|-1000|63,14|The question mark is the game's.
+story|303|210 BC|-210|34.3,108.9|In our history, the year the First Emperor died.
+story|9136|About 1650|1650|35.9,139.4|Inside Edo Castle, where Tokyo is now.
+story|304|??.11900||25.3,82.9|The game gives a number and hides which calendar it's from.
+story|9145|No year||@165,975|A sea that isn't on Earth.
+story|305|12000 BC?|-12000|31,-30|In the Atlantic Ocean, like the legend.
+story|306|12000 BC?|-12000|36,-22|The same history as Atlantis.
+story|307|1008|1008|35,135.8|Heian-kyo is the old name of Kyoto.
+story|308|2017, half hidden|2017|52,-3|The game covers up part of the date.
+story|309|No year||60.9,101.9|In 1908 something exploded in the sky over the real Tunguska.
+story|310|XX19|2019|45,-108|Nobody knows where it is at first. The best guess is America.
+story|311|No year||-6,-62|Under the ground of South America.
+story|400|No year||-62,70|On the way to Antarctica.
+story|401|No year||6,-150|Everywhere on the white surface.
+story|402|No year||@1800,1012|Inside a machine.
+story|403|No year||@1905,930|A city that's on no map.
+story|9171|2030|2030|25.2,55.3|A real city, a few years from now.
+story|404|3019|3019|@1905,195|A thousand years from now, and not on Earth.
+place|Britain|53,-1.5
+place|Ireland|53.3,-7.8
+place|Faerie Britain|55.5,-4.5
+place|Rome|41.9,12.5
+place|Germany and Austria|49.5,11.5
+place|France|46.8,2.5
+place|Hungary, Romania and Csejte|46.8,21.5
+place|Spain and Switzerland|40.4,-3.7
+place|The north: Scandinavia and Finland|62,15
+place|Across Europe|47.5,16
+place|Greece and Macedonia|39,22.5
+place|Russia and Ukraine|55.7,40
+place|Mesopotamia|33,44.4
+place|Egypt|27,31
+place|Persia and the Middle East|33,54
+place|Africa and Arabia|15,45
+place|India|23,78.5
+place|Central Asia|44,68
+place|China|34.5,109
+place|Vietnam|20.5,105.8
+place|Japan|36,138
+place|North America|40,-98
+place|Mexico and Central America|19.4,-99.1
+place|The Caribbean|18,-74
+place|Australia|-25,134
+place|Chaldea and Antarctica|-76,25
+place|The Mooncell|@1838,68
+place|The Servantverse|@92,868
+place|The whole Earth|0,0
+time|myth|t|16,60,272,142,196,144,148,149,214,359,360,361,183,239,321,300,383,340,84,85,301,101,381,382,248,107,242,274,306,371,373,376,393,429,215,357
+time|-2700|t|12,95,145,143
+time|-2180|t|120,177,370
+time|-1350|t|15,41,23,146,384,147,406
+time|-1325|h|427
+time|-1270|t|14,202,31,67,254,47,249,207,279,322,278,53,396
+time|-1250|h|118
+time|-1190|t|64,255,206,171,277,192
+time|-1050|t|193,331,366
+time|-970|t|63,83,152,194
+time|-810|h|199
+time|-750|t|22,280
+time|-480|h|21
+time|-330|h|28,108,55,335
+time|-300|h|394
+time|-227|h|42
+time|-215|h|229,352,420
+time|-205|h|226,230,288
+time|-72|h|50
+time|-50|h|7
+time|-40|h|139
+time|1|t|17,38,20,98,379,72,99,221,70,133
+time|30|t|30,135,330,260
+time|40|h|54,337
+time|60|h|5,90,175,378,26
+time|110|t|402
+time|190|h|49,258,348,231
+time|225|h|37,241
+time|240|h|292,364
+time|250|t|71,223,87
+time|270|h|325
+time|300|t|24
+time|440|t|6,345,213,88,287
+time|445|h|8,197
+time|500|t|2,3,4,73,78,119,129,265,179,48,121,76,132,122,123,126,256,354,313,309,150
+time|520|t|89
+time|564|h|227
+time|640|h|113
+time|690|h|170,358
+time|750|h|275
+time|800|t|343,344,94,270,232,273,165,387,169
+time|855|t|374
+time|928|t|56,134
+time|940|h|125
+time|950|h|57
+time|969|t|282
+time|985|t|332,419
+time|1000|t|51,115,112,225,116,217,114,181,403,298,297
+time|1005|h|237,291,276,323
+time|1050|h|203
+time|1090|t|154
+time|1120|t|159,365,367
+time|1150|t|40,110,124,408,62,128,58
+time|1160|h|350
+time|1184|h|19,27,218,304,303,184,290
+time|1190|h|432
+time|1200|t|13
+time|1307|t|246
+time|1310|h|324
+time|1431|h|59,216,106,141,219,9,32
+time|1450|h|372,422
+time|1453|h|342
+time|1460|h|52,140
+time|1492|h|172
+time|1500|h|127,253,320,302
+time|1530|h|79
+time|1540|t|35
+time|1560|h|252,400,397,185,188,294
+time|1570|h|205,395,380
+time|1575|h|69,178,250,399
+time|1580|h|65,251
+time|1585|h|362
+time|1590|h|18,61,138,326,46,263,117
+time|1595|t|316,368
+time|1600|h|34,162,327
+time|1605|t|347
+time|1610|t|189,262,39
+time|1612|h|153,261
+time|1620|h|186,187
+time|1630|h|228
+time|1638|h|93
+time|1645|h|405,404
+time|1692|h|195,289,430
+time|1718|h|25,66,131,257
+time|1760|h|10
+time|1785|h|29,130,407,410,36
+time|1790|h|204,43,259,319
+time|1805|h|212
+time|1818|t|82,176
+time|1820|h|349,341
+time|1830|h|198,264
+time|1835|t|96,409
+time|1840|h|33,80
+time|1855|h|97,271
+time|1858|h|245
+time|1865|h|68,267,161,293,363,398,210,211,329,375
+time|1868|t|296,401
+time|1876|h|269,105
+time|1880|t|44,174,339,81
+time|1885|h|104,100,180
+time|1888|h|75,295,428
+time|1891|t|173,156,346
+time|1893|h|77,103,158
+time|1900|h|102,235
+time|1910|h|45
+time|1918|h|201,318
+time|1977|h|281
+time|1989|t|413,414,415
+time|1998|t|91,92,200
+time|2004|t|109,111,136,137,286,388,236,11,157,243,369
+time|2016|t|1

@@ -7,7 +7,7 @@
 "use strict";
 const G = window.FGL_STAGE, ST = G.ST, num = G.num, API = "https://api.atlasacademy.io";
 // what the reader can change while reading, and what it starts with
-const START = {sound: true, vol: 55, bgm: 100, se: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", ways: {}};
+const START = {sound: true, vol: 55, bgm: 100, se: 100, vo: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", help: true, ways: {}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 // [a b "c d"] into words
 const words = (s) => (s.match(/"[^"]*"|\S+/g) || []).map((w) => w.replace(/^"|"$/g, ""));
@@ -121,7 +121,7 @@ function mixer(O, tune) {
   const curve = (v) => Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.6), on = new Set(), level = () => O.sound ? curve(O.vol) : 0;
   let music = null, timer = 0, ac = null;
   const song = (s) => { music = s; tune(s ? s.id : ""); };
-  const turn = (s) => { const v = level() * curve(s.bgm ? O.bgm : O.se) * s.base * s.v; s.a.volume = Math.max(0, Math.min(1, v)); s.a.muted = v <= 0; };
+  const turn = (s) => { const v = level() * curve(s.bgm ? O.bgm : s.id === "voice" ? O.vo : O.se) * s.base * s.v; s.a.volume = Math.max(0, Math.min(1, v)); s.a.muted = v <= 0; };
   // fades run on their own clock, so they also finish in a tab that isn't in front
   const step = () => { const now = performance.now(); let more = false; for (const s of on) if (s.ramp) { const r = s.ramp, k = Math.min(1, (now - r.t0) / r.ms); s.v = r.from + (r.to - r.from) * k; turn(s); if (k === 1) { s.ramp = null; if (r.stop) kill(s); } else more = true; } if (!more) { clearInterval(timer); timer = 0; } };
   const kill = (s) => { on.delete(s); s.a.pause(); s.a.removeAttribute("src"); s.a.load(); if (music === s) song(null); };
@@ -132,7 +132,8 @@ function mixer(O, tune) {
   const more = () => { while (ready.size < 16 && queue.length) { const u = queue.shift(), a = new Audio(); a.preload = "auto"; a.src = u; ready.set(u, a); } };
   const primed = (u) => { const a = ready.get(u); if (!a) return new Audio(); ready.delete(u); more(); return a.error ? new Audio() : a; };
   const drop = () => { ready.forEach((a) => { a.removeAttribute("src"); a.load(); }); ready = new Map(); queue = []; };
-  const at = (a) => /^se(Loop)?$/.test(a[0]) && a[1] ? `${ST}Audio/${folder(a[1])}/${a[1]}.mp3` : a[0] === "cueSe" && a[2] ? `${ST}Audio/${a[1]}/${a[2]}.mp3` : "";
+  const at = (a) => /^se(Loop)?$/.test(a[0]) && a[1] ? `${ST}Audio/${folder(a[1])}/${a[1]}.mp3` : /^(cueSe|tVoice)$/.test(a[0]) && a[2] ? `${ST}Audio/${a[1]}/${a[2]}.mp3` : a[0] === "tVoiceUser" ? at(mine(a)) : "";
+  const mine = (a) => ["tVoice", ...a.slice(O.female ? 3 : 1).slice(0, 2)]; // a line that names the Master exists twice
   // all = the sound commands of a scene in their order; the first n are worth waiting for
   function prime(all, n) {
     drop(); if (!level()) return Promise.resolve(); const first = new Set(all.slice(0, n).map(at)); queue = [...new Set(all.map(at))].filter(Boolean); more();
@@ -164,6 +165,7 @@ function mixer(O, tune) {
       case "seVolume": case "cueSeVolume": byId(a[1]).forEach((s) => ramp(s, num(a[3], 1), num(a[2], 0))); return true;
       case "voice": speak(said(a[1] || "")); return true;
       case "tVoice": speak(`${a[1]}/${a[2]}`); return true;
+      case "tVoiceUser": return run(mine(a));
       case "voiceStop": speak(""); return true;
       case "soundStopAll": case "soundStopAllEnd": hush(0); return true;
       case "soundStopAllFade": hush(num(a[1], .5)); return true;
@@ -184,19 +186,22 @@ function mixer(O, tune) {
     const v = level() * curve(O.se); if (!v || !window.FGL_CHIME) return () => {};
     try { ac = ac || new AudioContext(); ac.resume(); const end = window.FGL_CHIME.play(ac, ac.destination, kind, ac.currentTime + .01, v * .93); ringing = kind; return () => { ringing = null; end(); }; } catch (e) { return () => {}; }
   }
-  return {run: run, hush: hush, click: click, chord: chord, prime: prime, drop: drop, reel: reel, turn: () => { on.forEach(turn); if (film) turn({a: film, base: 1, v: 1}); }, ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted]).concat(ringing ? [["card " + ringing, 1, false]] : [])};
+  return {run: run, voice: () => [...on].some((s) => s.id === "voice" && !s.ramp), hush: hush, click: click, chord: chord, prime: prime, drop: drop, reel: reel, turn: () => { on.forEach(turn); if (film) turn({a: film, base: 1, v: 1}); }, ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted]).concat(ringing ? [["card " + ringing, 1, false]] : [])};
 }
 
 let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
 const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_bgm.json").then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ICON = {fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
+const ICON = {star: svg('<path d="M12 4.500l2.300 4.800 5.200.700-3.800 3.600.900 5.200L12 16.300l-4.600 2.500.900-5.200L4.500 10l5.200-.700z"/>'), fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
 /* open({title, scripts: [url], names: [title of each scene], card: {part, era, war, label, name} for the title cards, from: {s, n, c}, opts, lore(name) -> html or "", onSpot({s, n, c, of}),
-   onScene(s), onDone(all), next: {title, go} | null, onClose})
+   onScene(s), onDone(all), next: {title, go} | null, onClose, back: what the last button says, over: {title, text, pic} for the end,
+   cleared(quest) and has(card) say whether you've been there or own it, for scenes outside the story: they talk about it if so})
+   words(text) -> [{at, n, k}] the hard words in a line, word(k) -> their card; away: {ms, was, url} how long ago you read, the
+   chapter it was in, and the scene before this one; kept(s, n) and keep(line): the lines you want to find back.
    A spot is a place in the section: scene s, its line n, and the answers c given on the way there; of is how many lines there are. */
 function open(R) {
-  R = {onSpot() {}, onScene() {}, ...R};
+  R = {onSpot() {}, onScene() {}, words: () => [], word: () => "", kept: () => false, keep: null, ...R};
   const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
   root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
     <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
@@ -234,7 +239,9 @@ function open(R) {
   let held = null;
   const pause = (ms, until, hold) => skip || dead || rush ? Promise.resolve() : new Promise((r) => { let t = 0; const done = () => { clearTimeout(t); if (wake === done) wake = null; if (held === done) held = null; r(); }; if (hold) held = done; else wake = done; if (ms != null) t = setTimeout(done, ms); if (until) until.then(done); });
   const hold = (ms, until) => pause(ms, until, true);
-  const click = () => pause(auto ? 1100 + tx.textContent.length * 34 : null);
+  // Auto waits while you read a note
+  // on Auto a line that is spoken stays until it's been said
+  const click = async () => { const v = auto && snd.voice(); await pause(auto && !v ? 1100 + tx.textContent.length * 34 : null, v && snd.ended("voice", 25000).then(() => new Promise((r) => setTimeout(r, 450)))); while (auto && panel && !skip && !dead && !rush) await hold(250); };
 
   /* sound and text settings: every change works at once and is remembered */
   function sync() {
@@ -249,18 +256,19 @@ function open(R) {
   const slide = (e) => { const k = e.target.dataset.o; if (!k) return; put(k, +e.target.value); if (k === "vol") put("sound", O.vol > 0); if (k === "zoom") { if (O.zoom < 100) put("small", O.zoom); fit(); } sync(); };
   root.oninput = slide;
   // our own effects or the game's, with one click; a word on the screen says which, as phones have no tooltips
-  let hush = 0; const lone = matchMedia("(prefers-reduced-motion:reduce)"), swap = () => { if (O.calm || lone.matches) return; put("fx", O.fx === "more" ? "game" : "more"); stage.refresh(); sync(); awake(); const s = $(".said"); s.textContent = O.fx === "more" ? "Enhanced effects" : "Effects like FGO"; s.classList.add("in"); clearTimeout(hush); hush = setTimeout(() => s.classList.remove("in"), 1700); };
+  let hush = 0; const lone = matchMedia("(prefers-reduced-motion:reduce)"), swap = () => { if (O.calm || lone.matches) return; put("fx", O.fx === "more" ? "game" : "more"); stage.refresh(); sync(); awake(); note(O.fx === "more" ? "Enhanced effects" : "Effects like FGO"); };
+  const note = (t) => { const s = $(".said"); s.textContent = t; s.classList.add("in"); clearTimeout(hush); hush = setTimeout(() => s.classList.remove("in"), 1700); };
   const theater = () => { put("zoom", O.zoom < 100 ? 100 : O.small); fit(); sync(); };
   // the corner of a smaller picture can be dragged
   grip.onpointerdown = (e) => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.onpointermove = (m) => { put("zoom", Math.max(40, Math.min(100, Math.round((m.clientY - innerHeight / 2) / innerHeight * 200)))); if (O.zoom < 100) put("small", O.zoom); fit(); sync(); }; };
   grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; };
   const mute = () => { put("sound", !O.sound || !O.vol); if (O.sound && !O.vol) put("vol", 40); sync(); };
   const playing = async () => { const n = panel && panel.querySelector(".now b"); if (!n) return; const id = song; n.textContent = id ? "\u2026" : "Nothing right now"; if (!id) return; const t = await title(id); if (n.isConnected && id === song) n.textContent = t || "A song without a name"; };
-  const range = (k, t, a, b) => `<label>${t}<output></output><input type="range" data-o="${k}" min="${a}" max="${b}" step="${k === "vol" || k === "bgm" || k === "se" || k === "zoom" ? 1 : 5}"></label>`;
+  const range = (k, t, a, b) => `<label>${t}<output></output><input type="range" data-o="${k}" min="${a}" max="${b}" step="${k === "vol" || k === "bgm" || k === "se" || k === "vo" || k === "zoom" ? 1 : 5}"></label>`;
   const seg = (k, t, l) => `<div class="lb">${t}</div><div class="seg" role="group" aria-label="${t}" data-seg="${k}">${l.map(([v, n]) => `<button type="button" value="${v}">${n}</button>`).join("")}</div>`;
   function settings() {
-    side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
-      <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
+    side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}${range("vo", "Voices", 0, 100)}</section>
+      <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("help", "Explain hard words", [[true, "On"], [false, "Off"]])}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
       <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Every section opens with its title, too. Like FGO is the game’s own look. E switches between them.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
@@ -277,13 +285,13 @@ function open(R) {
   const CHAN = {charafade: "charaFade", charafadetimeloop: "charaFade", cameraroll: "cameraRoll"};
   async function run(a) {
     if (skip || dead) return;
-    const c = a[0];
+    a = real(a); const c = a[0];
     if (rush) {
-      if (live && !/^(se|cueSe|t?[vV]oice)$/.test(c) && snd.run(a)) return;
+      if (live && !/^(se|cueSe|t?[vV]oice(User)?)$/.test(c) && snd.run(a)) return;
       if (/^(bgm|jingle)$/.test(c)) tune = a[1] ? a : tune; else if (/^(bgmStop|soundStopAll)/.test(c)) { tune = null; if (c !== "bgmStop" && c !== "bgmStopEnd") loops.clear(); }
       else if (c === "seLoop") loops.set(a[1], a); else if (c === "seStop" || c === "cueSeStop") { loops.delete(a[1]); loops.delete(a[2]); }
       else if (c === "talkNameBack") dlg.classList.toggle("dark", !!a[1]);
-      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { if (c === "criMovie" || c === "movie") return; await stage.run(a); stage.settle(true); }
+      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice(User)?|voiceStop)$/.test(c)) { if (c === "criMovie" || c === "movie") return; await stage.run(a); stage.settle(true); }
       return;
     }
     if (c === "wt" || c === "twt") return hold(num(a[1], 0) * 1000);
@@ -319,10 +327,11 @@ function open(R) {
 
   async function say(s, quiet) {
     said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on || quiet});
-    if (quiet || rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+    const line = {s: now, n: said, c: picked.slice(), who: s.who, h: html(s.ps), t: plain(s.ps)};
+    if (quiet || rush && said < rush) { log.push(line); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
-    log.push({s: now, who: s.who, h: html(s.ps)}); who = s.who; atLine = true; steps1();
+    log.push(line); who = s.who; atLine = true; steps1();
     nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
     stage.speaker(s.slot, s.who);
     bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
@@ -337,6 +346,8 @@ function open(R) {
     words.forEach((p) => { p.h = document.createElement("span"); p.h.className = "h"; p.h.textContent = p.full; p.n.data = ""; p.n.after(p.h); });
     const all = () => { quick = true; drawn.forEach((p) => cover(p, 1)); words.forEach((p) => { p.n.data = p.full; p.h.remove(); }); };
     if (quick) all();
+    // "wait until it's been said", at the end of a line, is for Auto: whoever reads faster than that needs one tap, not two
+    const z = parts[parts.length - 1]; if (z && z.cmd && z.cmd[0] === "wait" && /^t?voice$/i.test(z.cmd[1])) parts.pop();
     for (const p of parts) {
       if (dead || skip) break;
       if (p.cmd) { if (quick && /^(t?wt|wait)$/.test(p.cmd[0]) || (p.cmd[0] === "wait" && p.cmd[1] === "touch" && !last)) continue; const w = typing; typing = () => { all(); if (wake) wake(); if (held) held(); }; await run(p.cmd); typing = w; continue; }
@@ -350,7 +361,22 @@ function open(R) {
       });
     }
     typing = null; if (dead || skip) return; if (s.on) { await hold(250); atLine = false; return; }
-    bx.classList.add("done"); await click(); bx.classList.remove("done"); atLine = false; if (!dead && !skip) steps1();
+    bx.classList.add("done"); explain(); if (R.away) again1(); await click(); snd.run(["voiceStop"]); bx.classList.remove("done"); atLine = false; if (!dead && !skip) steps1();
+  }
+  /* a word the story uses and nobody explains gets a dotted line, once the whole text is there. A tap (or W) tells what it is. */
+  function explain() {
+    if (!O.help) return; const tour = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), l = []; while (tour.nextNode()) if (!tour.currentNode.parentElement.closest("rt")) l.push(tour.currentNode);
+    for (const n of l) for (const m of R.words(n.data).reverse()) { const w = n.splitText(m.at), e = document.createElement("span"); w.splitText(m.n); e.className = "gw"; e.dataset.w = m.k; e.tabIndex = 0; e.setAttribute("role", "button"); e.title = "What is that? (W)"; w.replaceWith(e); e.append(w); }
+  }
+  const tell = (e) => { if (!e) return; const y = dlg.getBoundingClientRect().top; side("tip", R.word(e.dataset.w), `bottom:${Math.round(innerHeight - y + 8)}px;max-height:${Math.round(y - 20)}px`); };
+  /* back after hours or days: the last lines you read, before you go on */
+  const ago = (ms) => { const h = ms / 36e5, d = Math.round(h / 24); return h < 14 ? "Earlier today" : d < 2 ? "Yesterday" : d < 14 ? `${d} days ago` : d < 60 ? `${Math.round(d / 7)} weeks ago` : `${Math.round(d / 30)} months ago`; };
+  const told = (steps) => steps.flatMap((s) => s.k === "say" ? [{who: s.who, h: html(s.ps)}] : s.k === "pick" ? told(s.picks[0].then) : []);
+  async function again1() {
+    const a = R.away; R.away = null; let l = log.slice(0, -1).slice(-5);
+    if (!l.length && a.url) try { const r = await fetch(a.url); if (r.ok) l = told(parse(await r.text(), O)).slice(-5); } catch (e) { /* then without */ }
+    if (!l.length || dead || skip || panel || inChoice) return; let was = null;
+    side("tip last", `<h2>Where were we?</h2><p class="src">${esc(ago(a.ms))}${a.was ? ", in " + esc(a.was) : ""}</p><dl>${l.map((x) => { const n = x.who && x.who !== was ? `<dt>${esc(x.who)}</dt>` : ""; was = x.who; return `${n}<dd>${x.h}</dd>`; }).join("")}</dl><button type="button" class="btn go" data-r="shut">Go on</button>`);
   }
   // back at the line where you stopped
   function land() { rush = 0; root.classList.remove("rush"); tx.textContent = ""; if (live) { live = false; stage.settle(true); return steps1(); } if (tune) snd.run([tune[0], tune[1], ".6", tune[3]]); loops.forEach((a) => snd.run(a)); loops.clear(); }
@@ -371,12 +397,15 @@ function open(R) {
      about are kept in O.ways, as {quest: [answers]}; the game knows a quest by the first eight digits of its scenes. Quests of the
      main story count as finished here (you read in order), those of events don't. */
   let flags = {}, part = "";
+  // [bScene 1579:quest,1058:quest,1060]: the first place whose quest is behind you, or else the last
+  const real = (a) => a[0] !== "bScene" ? a : ["scene", a[1].split(",").map((x) => x.split(/[:\uff1a]/)).find(([, q]) => !q || !R.cleared || R.cleared(+q))[0], ...a.slice(2)];
   const quest = (id) => String(+id), took = (q, l) => (O.ways[quest(q)] || []).filter((w) => l.includes(w)).length, nums = (t) => String(t || "").split(",").map(Number);
   function branch(a) {
     const [c, to, x, y, how] = a, f = String(flags[x] === undefined ? false : flags[x]), same = (p, q) => p === q || (/^(0|false)$/.test(p) && /^(0|false)$/.test(q));
     if (c === "branch") return x === undefined || (y === undefined ? !/^(0|false)$/.test(f) : same(f, y)) ? to : "";
     if (c === "masterBranch") return a[O.female ? 2 : 1];
-    if (c === "branchQuestClear" || c === "branchQuestNotClear") return (+x < 9e7) === (c === "branchQuestClear") ? to : "";
+    if (c === "branchQuestClear" || c === "branchQuestNotClear") return (R.cleared ? R.cleared(+x) : +x < 9e7) === (c === "branchQuestClear") ? to : "";
+    if (c === "branchNotHaveSvtEquip") return R.has && R.has(+x) ? "" : to;
     if (c === "branchRouteSelect" || c === "branchNotRouteSelect") return (took(x, nums(y)) > 0) === (c === "branchRouteSelect") ? to : "";
     if (c === "branchRouteSelectCount") { const n = nums(how).reduce((t, q) => t + took(q, nums(a[5])), 0); return (y === "ABOVE" ? n >= +x : y === "BELOW" ? n <= +x : n === +x) ? to : ""; }
     // how the game replays a scene from its archive: used only if none of your answers were kept
@@ -414,9 +443,9 @@ function open(R) {
   /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
      while you read, and stage.js waits for a picture that isn't there yet. */
   async function preload(steps) {
-    const list = [], seen = new Set(), fx = new Set(); each(steps, (a) => { if (/^(chara(Back)?|foward|back)?Effect$/i.test(a[0])) fx.add(a[/^chara/.test(a[0]) ? 2 : 1]); const n = G.needs(a, O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
+    const list = [], seen = new Set(), fx = new Set(); each(steps, (a) => { if (/^(chara(Back)?|foward|back)?Effect$/i.test(a[0])) fx.add(a[/^chara/.test(a[0]) ? 2 : 1]); const n = G.needs(real(a), O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
     if (window.FGL_FX) window.FGL_FX.warm(fx); let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) ok();
-    const talk = steps.findIndex((x) => x.k !== "cmd"), noisy = [], early = []; each(steps, (a) => { if (/^(se|seLoop|cueSe)$/.test(a[0])) noisy.push(a); }); each(talk < 0 ? steps : steps.slice(0, talk), (a) => { if (/^(se|seLoop|cueSe)$/.test(a[0])) early.push(a); });
+    const talk = steps.findIndex((x) => x.k !== "cmd"), noisy = [], early = []; each(steps, (a) => { if (/^(se|seLoop|cueSe|tVoice|tVoiceUser)$/.test(a[0])) noisy.push(a); }); each(talk < 0 ? steps : steps.slice(0, talk), (a) => { if (/^(se|seLoop|cueSe|tVoice|tVoiceUser)$/.test(a[0])) early.push(a); });
     const heard = Promise.race([snd.prime(noisy, Math.min(8, early.length)), new Promise((r) => setTimeout(r, 5000))]);
     const next = async () => { while (k < list.length && !dead) { const n = list[k++]; await G.pic(n[0], n[1]); if (++got === first) ok(); if (got < first) tx.textContent = `Fetching the scene\u2026 ${Math.round(got / first * 100)}%`; } };
     for (let i = 0; i < 6; i++) next();
@@ -453,10 +482,11 @@ function open(R) {
     }
     if (!dead && !parked) finish();
   }
-  const finish = () => { R.onDone(); snd.hush(.6); stage.dark(); gone(true); end("End of this section", R.title, false); };
+  const finish = () => { R.onDone(); snd.hush(.6); stage.dark(); gone(true); over(); };
+  const over = () => R.over ? end(R.over.title, R.over.text, false) : end("End of this section", R.title, false);
   function end(h, p, bad) {
     shut(); const el = document.createElement("div"); el.className = "end";
-    el.innerHTML = `<div class="panel"><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="acts">${!bad && R.next ? `<button type="button" class="btn go" data-r="next">Next: ${esc(R.next.title)}</button>` : ""}${bad ? '<button type="button" class="btn go" data-r="again">Try again</button>' : ""}<button type="button" class="btn" data-r="close">Back to the chapter</button></div></div>`;
+    el.innerHTML = `<div class="panel">${!bad && R.over && R.over.pic ? `<img src="${esc(R.over.pic)}" alt="">` : ""}<h2>${esc(h)}</h2><p>${esc(p)}</p><div class="acts">${!bad && R.next ? `<button type="button" class="btn go" data-r="next">Next: ${esc(R.next.title)}</button>` : ""}${bad ? '<button type="button" class="btn go" data-r="again">Try again</button>' : ""}<button type="button" class="btn" data-r="close">${esc(R.back || "Back to the chapter")}</button></div></div>`;
     root.append(el); el.querySelector("button").focus();
   }
   function shut() { if (panel) { panel.remove(); panel = null; root.classList.remove("logging"); root.focus({preventScroll: true}); } }
@@ -464,9 +494,11 @@ function open(R) {
   const flat = (steps) => steps.map((s) => s.k === "say" ? `${s.who ? `<dt>${esc(s.who)}</dt>` : ""}<dd>${html(s.ps)}</dd>` : s.k === "pick" ? s.picks.map((p) => `<dd class="me">${html(p.t)}</dd>${flat(p.then)}`).join("") : "").join("");
   /* the log: a name once, then everything they say in quotes; your own answers in red */
   function backlog() {
-    let was = null; side("back", `<dl aria-label="What was said so far">${log.map((l) => { const n = !l.me && l.who && l.who !== was ? `<dt>${esc(l.who)}</dt>` : ""; was = l.me ? was : l.who; return l.me ? `<dd class="me">Select<span>${l.h}</span></dd>` : `${n}<dd>${l.who ? `\u201c${l.h}\u201d` : l.h}</dd>`; }).join("")}</dl>`);
+    let was = null; side("back", `<dl aria-label="What was said so far">${log.map((l) => { const n = !l.me && l.who && l.who !== was ? `<dt>${esc(l.who)}</dt>` : ""; was = l.me ? was : l.who; return l.me ? `<dd class="me">Select<span>${l.h}</span></dd>` : `${n}<dd>${l.who ? "\u201c" : ""}${l.h}<span class="kw">${l.who ? "\u201d" : ""}${R.keep ? `<button type="button" class="kp" data-keep="${log.indexOf(l)}" aria-pressed="${R.kept(l.s, l.n)}" aria-label="Keep this line" title="Keep this line">${ICON.star}</button>` : ""}</span></dd>`; }).join("")}</dl>`);
     panel.scrollTop = panel.scrollHeight;
   }
+  // a line worth finding back: with its star in the log, or K for the one on the screen
+  function hold1(l) { if (!l || !R.keep || l.me) return false; const on = R.keep({s: l.s, n: l.n, c: l.c, who: l.who, t: l.t}); note(on ? "Line kept, it\u2019s in your collection" : "Line let go"); return on; }
   function prose() { stop(); parked = true; side("log full", `<h2>${esc(R.title)}</h2><dl>${all.map(flat).join("")}</dl><div class="acts"><button type="button" class="btn go" data-r="done">Mark as read</button></div>`); panel.dataset.prose = 1; }
   function close(stay) {
     if (dead) return; dead = true; clearTimeout(nap); document.removeEventListener("fullscreenchange", showFull); if (stay !== true && isFull()) document.exitFullscreen(); snd.hush(0); snd.drop(); stage.close(); if (typing) typing(); if (wake) wake(); if (held) held(); if (drop) drop();
@@ -480,12 +512,14 @@ function open(R) {
   const skipScene = () => { if (all.length && !skip && !$(".end")) stop(); };
   const step = () => { if (root.classList.contains("hideui")) { root.classList.remove("hideui"); return; } if (inChoice || panel) return; if (typing) typing(); else if (wake) wake(); };
   root.onclick = (e) => {
+    const kp = e.target.closest("[data-keep]"); if (kp) { snd.click("tap"); kp.setAttribute("aria-pressed", hold1(log[+kp.dataset.keep])); return; }
+    const hard = e.target.closest(".gw"); if (hard && !panel) { snd.click("tap"); return tell(hard); }
     const b = e.target.closest("[data-r]"), k = b && b.dataset.r, sg = e.target.closest("[data-seg] button"); if ((k || sg) && !/^(prev|ahead|sound)$/.test(k)) snd.click("tap");
-    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" ? sg.value === "true" : x === "fx" ? sg.value : +sg.value); stage.refresh(); sync(); return; }
-    if (!b) { if (e.target.closest(".log,.card,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
+    if (sg) { const x = sg.parentElement.dataset.seg; put(x, x === "calm" || x === "help" ? sg.value === "true" : x === "fx" ? sg.value : +sg.value); stage.refresh(); sync(); return; }
+    if (!b) { if (e.target.closest(".log,.card,.tip,.side,.end,.pick,.ctl,.grip") || (e.target.closest(".back") && String(getSelection()))) return; const n = e.target.closest(".nm.has"); if (n) { const l = R.lore(who); if (l) side("card", l.html, "--cl:" + l.cl); return; } if (panel && !panel.dataset.prose) return shut(); return step(); }
     if (k === "close") close();
     else if (k === "shut") { if (panel.dataset.prose) close(); else shut(); }
-    else if (k === "auto") { auto = !auto; b.setAttribute("aria-pressed", auto); if (auto && wake && !typing) wake(); }
+    else if (k === "auto") { auto = !auto; b.setAttribute("aria-pressed", auto); if (auto && wake && !typing) { const w = wake; if (snd.voice()) snd.ended("voice", 25000).then(() => { if (auto && wake === w) w(); }); else w(); } }
     else if (k === "sound") mute();
     else if (k === "prev") goBack(); else if (k === "ahead") goOn();
     else if (k === "hide") root.classList.add("hideui");
@@ -495,7 +529,7 @@ function open(R) {
     else if (k === "reset") { for (const x in START) if (x !== "ways") put(x, START[x]); fit(); stage.refresh(); sync(); }
     else if (k === "text") { if (all.length) prose(); }
     else if (k === "skip") skipScene();
-    else if (k === "done") { R.onDone(true); shut(); end("End of this section", R.title, false); }
+    else if (k === "done") { R.onDone(true); shut(); over(); }
     else if (k === "next") { const n = R.next; close(true); n.go(); }
     else if (k === "again") { const again = R; close(true); open(again); }
     if (!dead && e.detail > 0 && b.closest(".ctl") && !panel) root.focus({preventScroll: true}); // so the space bar goes on with the story
@@ -507,8 +541,10 @@ function open(R) {
     if (e.key === "Escape") { e.preventDefault(); if (panel && !panel.dataset.prose) shut(); else close(); return; }
     if ((e.target.matches && e.target.matches("input")) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("#reader button,#reader a") && (e.key === "Enter" || e.key === " ")) return;
+    if (!panel && e.target.closest && e.target.closest(".gw") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return tell(e.target.closest(".gw")); }
     const k = e.key.toLowerCase(); if (k === "m") return mute(); if (k === "f") return full(); if (k === "t") return theater(); if (k === "e") return swap();
-    if (panel) return; if (k === "l") return backlog();
+    if (panel) { if (panel.classList.contains("tip") && (e.key === " " || e.key === "Enter")) { e.preventDefault(); shut(); } return; } if (k === "l") return backlog();
+    if (k === "w") return tell($(".gw")); if (k === "k" && atLine) { hold1(log[log.length - 1]); return; }
     if (inChoice && /^arrow(up|down)$/.test(k)) { e.preventDefault(); const l = [...root.querySelectorAll(".pick button")], n = l.indexOf(document.activeElement); if (l.length) l[n < 0 ? 0 : (n + (k === "arrowup" ? l.length - 1 : 1)) % l.length].focus(); return; }
     if (e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }
     if (e.key === "ArrowRight") { e.preventDefault(); return goOn(); }

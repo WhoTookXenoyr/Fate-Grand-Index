@@ -90,11 +90,23 @@
   .secs{gap:0;border-top:1px solid var(--line)}.secs li,.secs li.here{border:0;border-bottom:1px solid var(--line);background:none}.secs li.here{background:var(--sunken)}.secs li:hover{background:var(--sunken)}
   .secs b{font-size:20px;font-weight:400}.pts button{border-radius:3px}
 
+  /* the Craft Essences: plain cards on a plain page */
+  .books:has(.ce){display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));align-items:stretch;gap:14px 12px}.book{border-radius:0}.cscene,.cer,.eday img,.cer img{border-radius:0}.cscene{background:var(--panel);border-color:var(--rule)}.cscene b,.cer b,.eday b{font:600 22px/1.15 var(--head)}.cer b{font-size:20px}.verso{font-size:18.5px}.plate.ceart:hover{transform:none}
+  /* the map of the world: grey land, thin lines, gold only for where you are */
+  .map.wm,.wbox{--wsky:#fff;--wsea:#f4f5f7;--wland:#dcdfe3;--wline:#72777d;--wpin:#202122;--wpt:#fff}
+  :root[data-theme=dark] & .map.wm,:root[data-theme=dark] & .wbox{--wsky:#000;--wsea:#0b0d10;--wland:#23272d;--wline:#8b929a;--wpin:#eaecf0;--wpt:#101215}
+  .map,.wt,.we button,.wk{border-radius:0}.map .icb{background:var(--panel)!important;border:1px solid var(--line);color:var(--ink)}.wc .rose text{font-family:Grenze,serif}
+  .wq span{border-color:var(--wline);box-shadow:none}.wq.here span,.wq[aria-pressed=true] span{background:var(--rule);border-color:var(--rule);color:#101215;box-shadow:none}.wr .new,.wq.here span::before{stroke:var(--rule);border-color:var(--rule)}.wq em{border-radius:2px}
+  .wb{border-radius:0;background:var(--line)}.we [aria-pressed=true] .wb{background:var(--rule)}.we::before{background:var(--muted);height:1px}.wf i{border-color:var(--muted)}.wf .ok{background:var(--ink);color:var(--on-accent);border-color:var(--ink)}.wf .here{background:var(--rule);border-color:var(--rule);color:#101215;box-shadow:none}
+  .we button[aria-pressed=true]{background:var(--sunken)}.wt{background:var(--panel)}.wh p b{font:600 23px var(--head)}.we b{font:400 17px/1 var(--head)}.wp h3{font-size:24px}.wbox b,.wk b{font:600 28px/1.1 var(--head)}.linkb{color:var(--ink)}
+
   /* skills, classes and settings */
   .gl{gap:0 56px}.gl div{border:0;border-top:1px solid var(--line);background:none;padding:16px 0}.gl dt{font-size:23px;font-weight:600}.gl dd.who{font-size:15px}
   .cls{border:0;border-top:1px solid var(--line);background:none;padding:26px 0;margin:0}.cls h2{font-size:32px}.cls h2 small{font-family:Literata,serif;font-size:16px}
+  .lines li{border-radius:0}.lines b{color:var(--ink)}
   label{font-weight:400}
 }
 @media (max-width:1000px){[data-look=paper] body>:where(:not(#reader)) .hero{gap:22px}}
-@media (max-width:900px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.tab{padding:10px 7px;font-size:18px}.spread{grid-template-columns:1fr}.spread>.pl{box-shadow:none}.gl{gap:0}}}
-@media (max-width:760px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.top nav{justify-content:space-between;margin:0 -8px;width:calc(100% + 16px)}.tab{padding:10px 6px;font-size:18px}.first1{grid-template-columns:110px minmax(0,1fr)}.first1 div{padding:16px}.first1 b{font-size:27px}.first1 img{min-height:200px}.on>span:last-child>b,.day b,.day2 b{font-size:24px}.faces a{font-size:13px}.chs .now{box-shadow:none;padding-inline:12px}.cg b{font-size:18px}.secs li{padding-right:8px}}}
+@media (max-width:1180px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:76px}.top nav{gap:0}.tab{padding-inline:8px}}}
+@media (max-width:900px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.tab{padding:10px 6px;font-size:18px}.spread{grid-template-columns:1fr}.spread>.pl{box-shadow:none}.gl{gap:0}}}
+@media (max-width:760px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.top nav{margin:0 -16px;width:calc(100% + 32px)}.tab{padding:10px 6px;font-size:18px}.first1{grid-template-columns:110px minmax(0,1fr)}.first1 div{padding:16px}.first1 b{font-size:27px}.first1 img{min-height:200px}.on>span:last-child>b,.day b,.day2 b{font-size:24px}.faces a{font-size:13px}.chs .now{box-shadow:none;padding-inline:12px}.cg b{font-size:18px}.secs li{padding-right:8px}}}

@@ -72,12 +72,49 @@ def data():
     ids = {str(c["id"]) for c in chapters}
     for n, (l, _) in locks.items():
         if l != "other" and l not in ids: raise SystemExit("notes/locks.txt: no chapter %s (servant %d)" % (l, n))
-    return {"servants": out, "chapters": chapters, "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
-            "skills": dict(rows("skills.txt", 2)), "words": words(ids)}
+    return {"servants": out, "chapters": chapters, "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
+            "skills": dict(rows("skills.txt", 2)), "words": words(ids), "ces": essences({s["id"]: s["collectionNo"] for s in raw if s["collectionNo"]})}
+
+KINDS = {"svtEquipFriendShip": "b", "svtEquipChocolate": "v", "svtEquipEvent": "e", "svtEquipEventReward": "e", "svtEquipCampaign": "c"}
+def essences(svt):
+    """The Craft Essences: [number, id, name, stars, kind, whose it is, the script of its Valentine scene]. What's written on them stays at Atlas."""
+    with gzip.open(os.path.join(ROOT, "data", "atlas", "ces.json.gz")) as f: raw = json.load(f)
+    out = []
+    for c in sorted(raw, key=lambda c: c["collectionNo"]):
+        if not c["collectionNo"]: continue
+        v = c.get("valentineScript") or []
+        d = [c["collectionNo"], c["id"], " ".join(c["name"].split()), c["rarity"], KINDS.get(c["flag"], "a"), svt.get(c.get("bondEquipOwner") or c.get("valentineEquipOwner")) or 0, int(v[0]["scriptId"]) if v else 0]
+        while not d[-1]: d.pop()
+        out.append(d)
+    return out
+
+def world(servants, chapters, places):
+    """Where and when (notes/world.txt): {chapter: [year in words, year to sort by, spot, remark]}, {place: spot}, and a year for the servants.
+    A spot is [latitude, longitude], or [x, y, 1] next to the globe."""
+    story, where, when = {}, {}, {}
+    spot = lambda t: [float(x) for x in t[1:].split(",")] + [1] if t[0] == "@" else [float(x) for x in t.split(",")]
+    for i, l in enumerate(text("notes", "world.txt").splitlines(), 1):
+        if not l.strip() or l[0] == "#": continue
+        r = l.split("|"); kind = r[0]
+        if kind == "story" and len(r) == 6: story[r[1]] = [r[2], int(r[3]) if r[3] else None, spot(r[4]), r[5]]
+        elif kind == "place" and len(r) == 3: where[r[1]] = spot(r[2])
+        elif kind == "time" and len(r) == 4 and r[2] in "ht":
+            for n in nums(r[3]):
+                if n in when: raise SystemExit("notes/world.txt line %d: servant %d has a year already" % (i, n))
+                when[n] = [None if r[1] == "myth" else int(r[1]), r[2] == "t"]
+        else: raise SystemExit("notes/world.txt line %d can't be read" % i)
+    told = {str(c["id"]) for c in chapters if isinstance(c["id"], int)}
+    if set(story) != told: raise SystemExit("notes/world.txt: chapters without a line, or lines without a chapter: %s" % sorted(set(story) ^ told))
+    if places - set(where): raise SystemExit("notes/world.txt: no spot for %s" % sorted(places - set(where)))
+    for d in servants:
+        if d["n"] in when: d["t"] = "myth" if when[d["n"]][0] is None else when[d["n"]][0]; d.update({"tt": 1} if when[d["n"]][1] else {})
+    if set(when) - {d["n"] for d in servants}: raise SystemExit("notes/world.txt: no servant %s" % sorted(set(when) - {d["n"] for d in servants}))
+    return {"story": story, "place": where}
 
 def words(chapters):
-    """The words page: term, group, the chapter it's locked to (or nothing), a line that's always safe, the rest, and related terms"""
-    out = [{"w": r[0], "g": r[1], "l": int(r[2]) if r[2] else 0, "s": r[3], "t": r[4], "a": [x.strip() for x in r[5].split(",") if x.strip()]} for r in rows("words.txt", 6)]
+    """The words page: term, group, the chapter it's locked to (or nothing), a line that's always safe, the rest, related terms, and other
+    names for it. With a ~ in front a name is only for finding it in the story; ~- keeps the word itself from being looked for there."""
+    out = [{"w": r[0], "g": r[1], "l": int(r[2]) if r[2] else 0, "s": r[3], "t": r[4], "a": [x.strip() for x in r[5].split(",") if x.strip()], "f": [x.strip() for x in r[6].split(",") if x.strip()]} for r in rows("words.txt", 7)]
     names = {d["w"] for d in out}
     for d in out:
         if d["l"] and str(d["l"]) not in chapters: raise SystemExit("notes/words.txt: no chapter %s (%s)" % (d["l"], d["w"]))
@@ -90,7 +127,7 @@ def data_js(): return "window.FGL_DATA=" + json.dumps(data(), ensure_ascii=False
 def files():
     """{relative path: bytes}: the site as separate files, so its Content-Security-Policy can refuse inline scripts"""
     out = {"index.html": text("src", "index.html").encode(), "app.css": (text("src", "app.css") + text("src", "paper.css")).encode(), "data.js": data_js().encode()}
-    for n in ("app.js", "map.js", "reader.js", "stage.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js"): out[n] = text("src", n).encode()
+    for n in ("app.js", "map.js", "earth.js", "world.js", "reader.js", "stage.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js"): out[n] = text("src", n).encode()
     for n in ("logo.webp", "logo-dark.webp"):
         with open(os.path.join(HERE, "src", n), "rb") as f: out[n] = f.read()
     for n in sorted(os.listdir(os.path.join(HERE, "fonts"))):
@@ -103,7 +140,7 @@ def single():
     html = html.replace('<link rel="icon" href="logo.webp" type="image/webp">\n', "")
     html = html.replace('<link rel="stylesheet" href="app.css">', "<style>" + css + "</style>")
     for n in ("logo.webp", "logo-dark.webp"): html = html.replace('src="%s"' % n, 'src="data:image/webp;base64,%s"' % base64.b64encode(f[n]).decode())
-    for n in ("data.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "stage.js", "reader.js", "map.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
+    for n in ("data.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "stage.js", "reader.js", "map.js", "earth.js", "world.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
     return html
 
 if __name__ == "__main__":

@@ -90,7 +90,7 @@
 390|G|Mélusine off duty.|The profile says knighthood didn't suit her holiday, so she picked a better class.
 391|G|Barghest as a professional maid with a big gun.|She takes service seriously. The profile says she likes how light this role makes her feel.
 392|G|Baobhan Sith as a shrine cat with a stomach ache.|She changed class to look after an enshrined god. The profile treats the cat as a role she took on.
-393|G|A rain spirit from Aboriginal Australian tradition who came by way of the stars.|She arrives from the sky and the Servant Universe. The profile says she could be a Lancer too.
+393|G|A rain spirit from Aboriginal Australian tradition who came by way of the stars.|She arrives from the sky and the Servantverse. The profile says she could be a Lancer too.
 394|R|Alexander's general who became pharaoh and began the Library of Alexandria.|The lighthouse is his weapon. Light and knowledge, fired a long way.
 395|R|The warrior monk who shot at Nobunaga and missed.|One long shot from hiding made this sniper's name, and the failure of it fills his thoughts.
 396|G|The hero who killed the Minotaur and forgot to change his sails.|The sword that went into the Labyrinth. The profile adds that he's happy to use other weapons too.
@@ -121,8 +121,8 @@
 421|G|BB decides humanity should try to please her for once.|She's still the Moon's favourite error. The profile gives her a city to run and a cosmic form.
 422|R|Tenochtitlan in summer, a city built on a lake.|Her name is often read as linked to the Moon. The game doesn't spell out the reason, so treat this one as a guess.
 423|G|A wicked-looking Heroine XX who fell through a black hole.|The profile calls her a Villain Foreigner. She threw away her dark armour to get out.
-424|G|The Master of the Moon Cell Grail War, an ordinary student who kept getting up.|He's a copy born inside the Moon's computer who became real. The profile says he existed before anyone summoned him.
-425|G|The Master of the Moon Cell Grail War, an ordinary student who kept getting up.|She's a copy born inside the Moon's computer who became real. The profile says she existed before anyone summoned her.
+424|G|The Master of the Mooncell Grail War, an ordinary student who kept getting up.|He's a copy born inside the Moon's computer who became real. The profile says he existed before anyone summoned him.
+425|G|The Master of the Mooncell Grail War, an ordinary student who kept getting up.|She's a copy born inside the Moon's computer who became real. The profile says she existed before anyone summoned her.
 426|G|The smallest and wisest of the Sakura Five, who can't stand hypocrisy.|The profile names her the Alter Ego of compassion, made from BB like her sisters.
 427|G|The boy pharaoh, famous for his tomb more than his reign.|The profile says Caster and Rider suit him better. He was buried with dozens of bows, and he fights from a half-dead state.
 428|G|Van Gogh with a helmet and a pickaxe.|She got so excited that she changed class. Vincent lived with miners before he painted, and the pickaxe is long enough.

@@ -405,10 +405,11 @@ function open(R) {
     for (let i = 0; i < 6; i++) next();
     await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]);
   }
-  /* FGO names only a few sections on a card. In Enhanced every section opens with one, while its pictures come in; a
-     section that has the game's own card, at whatever place, doesn't get a second. A tap goes on. */
+  /* FGO opens every section with a card of its own; the scripts don't mention it. We know what it looks like in the
+     Lostbelts and the Ordeal Call, so those show it always, the other chapters only in Enhanced. Its pictures come in
+     meanwhile. A section whose script brings a card, at whatever place, doesn't get a second. A tap goes on. */
   function opener(steps) {
-    if (!R.card || titled || O.fx !== "more") return null; const id = "bit_queststart401", card = (c) => stage.run([c, id]);
+    if (!R.card || titled || (O.fx !== "more" && !/^(Lostbelt|Ordeal)/.test(R.card.era))) return null; const id = "bit_queststart401", card = (c) => stage.run([c, id]);
     return (async () => { const pics = preload(steps); gone(true); await card("fowardEffect"); await pause(stage.left("front", null, id) || 6000); card("fowardEffectDestroy"); if (dead || skip) return; tx.textContent = "Fetching the scene\u2026"; const late = setTimeout(() => gone(false), 300); await pics; clearTimeout(late); })();
   }
   async function start() {

@@ -7,6 +7,8 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#000;--panel:#0b0b0c;--sunken:#050505;--raised:#151517;--line:#27272b;--ink:#f2efe8;--muted:#a5a197;--accent:#e2c47e;--accent2:#e8d093;--on-accent:#0a0a0a;--gold:#d9b86c;--focus:#7cc4ff;--trim:rgba(224,194,122,.5);--good:#8fd19a;--warn:#15120a;--warn-ink:#f0d690;--shadow:0 16px 36px -20px rgba(0,0,0,.9);--bar:#000000f2;--wire:217,184,108}
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--ink);font:400 16px/1.6 Outfit,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+/* a font of your own, everywhere but in the story reader */
+:root[data-font],:root[data-font] body>:not(#reader),:root[data-font] body>:not(#reader) *{font-family:var(--own)!important}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column}
 body.reading{overflow:hidden}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -190,7 +192,7 @@ dialog input[type=range]{display:block;width:100%;margin-top:8px}
 .stage .sub{position:absolute;left:0;top:0;transform-origin:0 0}.sub[hidden]{display:none}
 .cut{position:absolute;inset:0;mask-size:100% 100%;-webkit-mask-size:100% 100%}.cut.masked{overflow:hidden}.edge{position:absolute;inset:0;width:100%;height:100%}.edge[hidden]{display:none}
 .reel{position:absolute;left:-672px;top:-26px;width:1344px;height:628px;background:#000}.reel[hidden]{display:none}.reel video{display:block;width:100%;height:100%;object-fit:cover}
-.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointer-events:none}.fx canvas{display:block;width:100%;height:100%}.fx.add{mix-blend-mode:plus-lighter}.fx.far{left:-1344px;top:-628px;width:2688px;height:1256px}
+div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointer-events:none}.fx canvas{display:block;width:100%;height:100%}.fx.add{mix-blend-mode:plus-lighter}.fx.far{left:-1344px;top:-628px;width:2688px;height:1256px}
 .fx.static::after,.fx.sepia::after{content:"";position:absolute;inset:0}.fx.static::after{background:radial-gradient(farthest-corner,transparent 62%,#00000059)}
 .fx.sepia{background:#be782c8d}.fx.sepia::after{background:radial-gradient(farthest-corner,transparent 55%,#0000006b)}
 /* Enhanced (enhance.js) */
@@ -199,7 +201,7 @@ dialog input[type=range]{display:block;width:100%;margin-top:8px}
 .e-rest.lit{mix-blend-mode:plus-lighter}
 .e-dusk{z-index:2;left:-1000px;top:-400px;width:2000px;height:1400px;background:#04060f;opacity:0}.e-air.far{z-index:3}.e-air.near{z-index:140001}
 /* the light of the place on everybody */
-.e-lit{position:absolute;left:0;top:0;display:block}.e-lit.shade{mix-blend-mode:multiply}.e-lit.rim{mix-blend-mode:plus-lighter;opacity:.42}
+.e-lit{position:absolute;left:0;top:0;display:block}.e-lit.shade{mix-blend-mode:multiply}.e-lit.rim{mix-blend-mode:plus-lighter}
 .e-shine{position:absolute;z-index:140000;left:-900px;top:-612px;width:1800px;height:1800px;opacity:0;mix-blend-mode:color-dodge;pointer-events:none}
 .fr{position:absolute;left:0;top:-25px;height:1024px;background:no-repeat 0 0/100% 100%;pointer-events:none}
 .flash,.veil,.wipe{position:absolute;left:-672px;top:-26px;width:1344px;height:628px;pointer-events:none;opacity:0}.wipe{opacity:1}.wipe[hidden]{display:none}
@@ -239,8 +241,8 @@ dialog input[type=range]{display:block;width:100%;margin-top:8px}
 .pick button::before,.pick button::after{content:"";position:absolute;inset:0;z-index:-1;--p:calc(18.2*var(--u));clip-path:polygon(var(--p) 0,100% 0,100% calc(100% - var(--p)),calc(100% - var(--p)) 100%,0 100%,0 var(--p))}
 .pick button::before{background:linear-gradient(#baefe4 6%,#abdddf 18%,#9dcbd4 33%,#89b1cb 47%,#6f9ac7 61%,#648fc0 71%,#5e80b9 85%,#4d6eae 95%)}
 .pick button::after{inset:calc(4.2*var(--u));--p:calc(15.8*var(--u));background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 326 84%22%3E%3ClinearGradient id=%22g%22%3E%3Cstop stop-color=%22%23fff%22 stop-opacity=%22.058%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fff%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3Cpath fill=%22url(%23g)%22 d=%22M8.6 -12.5 21.4 0 8.6 12.5 -4.2 0zM43 -12.5 55.8 0 43 12.5 30.2 0zM77 -12.5 92.6 0 77 12.5 61.4 0zM112.2 -12.5 127.8 0 112.2 12.5 96.6 0zM182.6 -12.5 198.2 0 182.6 12.5 167 0zM217.8 -12.5 233.4 0 217.8 12.5 202.2 0zM253 -12.5 268.6 0 253 12.5 237.4 0zM288.2 -12.5 303.8 0 288.2 12.5 272.6 0zM323.4 -12.5 339 0 323.4 12.5 307.8 0zM-8 1.5 4.8 14 -8 26.5 -20.8 14zM27 1.5 39.8 14 27 26.5 14.2 14zM59.4 1.5 75 14 59.4 26.5 43.8 14zM129.8 1.5 145.4 14 129.8 26.5 114.2 14zM165 1.5 180.6 14 165 26.5 149.4 14zM200.2 1.5 215.8 14 200.2 26.5 184.6 14zM235.4 1.5 251 14 235.4 26.5 219.8 14zM270.6 1.5 286.2 14 270.6 26.5 255 14zM305.8 1.5 321.4 14 305.8 26.5 290.2 14zM8.6 15.5 21.4 28 8.6 40.5 -4.2 28zM77 15.5 92.6 28 77 40.5 61.4 28zM112.2 15.5 127.8 28 112.2 40.5 96.6 28zM147.4 15.5 163 28 147.4 40.5 131.8 28zM217.8 15.5 233.4 28 217.8 40.5 202.2 28zM253 15.5 268.6 28 253 40.5 237.4 28zM288.2 15.5 303.8 28 288.2 40.5 272.6 28zM323.4 15.5 339 28 323.4 40.5 307.8 28zM-8 29.5 4.8 42 -8 54.5 -20.8 42zM59.4 29.5 75 42 59.4 54.5 43.8 42zM94.6 29.5 110.2 42 94.6 54.5 79 42zM200.2 29.5 215.8 42 200.2 54.5 184.6 42zM235.4 29.5 251 42 235.4 54.5 219.8 42zM270.6 29.5 286.2 42 270.6 54.5 255 42zM305.8 29.5 321.4 42 305.8 54.5 290.2 42zM8.6 43.5 21.4 56 8.6 68.5 -4.2 56zM43 43.5 55.8 56 43 68.5 30.2 56zM77 43.5 92.6 56 77 68.5 61.4 56zM112.2 43.5 127.8 56 112.2 68.5 96.6 56zM147.4 43.5 163 56 147.4 68.5 131.8 56zM182.6 43.5 198.2 56 182.6 68.5 167 56zM253 43.5 268.6 56 253 68.5 237.4 56zM288.2 43.5 303.8 56 288.2 68.5 272.6 56zM323.4 43.5 339 56 323.4 68.5 307.8 56zM-8 57.5 4.8 70 -8 82.5 -20.8 70zM27 57.5 39.8 70 27 82.5 14.2 70zM94.6 57.5 110.2 70 94.6 82.5 79 70zM129.8 57.5 145.4 70 129.8 82.5 114.2 70zM165 57.5 180.6 70 165 82.5 149.4 70zM200.2 57.5 215.8 70 200.2 82.5 184.6 70zM235.4 57.5 251 70 235.4 82.5 219.8 70zM270.6 57.5 286.2 70 270.6 82.5 255 70zM305.8 57.5 321.4 70 305.8 82.5 290.2 70z%22/%3E%3Cpath fill=%22url(%23g)%22 opacity=%22.5%22 d=%22M94.6 1.5 110.2 14 94.6 26.5 79 14zM43 15.5 55.8 28 43 40.5 30.2 28zM182.6 15.5 198.2 28 182.6 40.5 167 28zM165 29.5 180.6 42 165 54.5 149.4 42z%22/%3E%3C/svg%3E") repeat-y calc(-4.2*var(--u)) calc(-4.2*var(--u))/calc(326*var(--u)) calc(84*var(--u)),#000;box-shadow:inset 0 0 calc(1.4*var(--u)) #21406d}
-.pick button:hover::before{filter:brightness(1.2)}.pick button:focus-visible{outline:0}.keys .pick button:focus-visible::before,.pick button.on::before{filter:brightness(1.42)}
-.pick.out button:not(.on){opacity:0}
+.pick button:hover::before{filter:brightness(1.2)}.pick button:focus-visible{outline:0}.keys .pick button:focus-visible::before,.pick button.chosen::before{filter:brightness(1.42)}
+.pick.answered button:not(.chosen){opacity:0}
 
 /* the reader's own buttons, in F/GI's look */
 .rbar{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(#000000b0,transparent);transition:opacity .25s;pointer-events:none}

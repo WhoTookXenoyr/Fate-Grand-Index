@@ -749,6 +749,14 @@ const FONT_ROLES = [
   {k: "data", t: "Numbers and labels", v: "--f-data", fb: 'ui-monospace, "SFMono-Regular", Menlo, monospace', sample: "HP 13,896 · ATK 12,265 · NP2 · Lv 92"}
 ];
 const FONT_SUGGEST = ["Bricolage Grotesque", "Albert Sans", "IBM Plex Mono", "Cinzel", "Cormorant Garamond", "Playfair Display", "EB Garamond", "Marcellus", "Spectral", "Lora", "Shippori Mincho", "Zen Old Mincho", "Noto Serif JP", "Inter", "DM Sans", "Outfit", "Manrope", "Space Grotesk", "JetBrains Mono", "Space Mono", "DM Mono", "Fira Code"];
+// The fonts computers bring themselves (0.88.2). They aren't on Google, but some have a free twin there with the same widths, for
+// phones and other devices that don't have the real one: name → [twin on Google or "", its kind].
+const FONT_SYS = {"Arial": ["Arimo", 0], "Book Antiqua": ["", 1], "Calibri": ["Carlito", 0], "Cambria": ["Caladea", 1], "Candara": ["", 0], "Century Gothic": ["", 0], "Consolas": ["", 2], "Constantia": ["", 1], "Corbel": ["", 0], "Courier New": ["Cousine", 2], "Franklin Gothic Medium": ["Libre Franklin", 0], "Garamond": ["EB Garamond", 1], "Georgia": ["Gelasio", 1], "Helvetica": ["Arimo", 0], "Impact": ["Anton", 0], "Palatino Linotype": ["", 1], "Segoe UI": ["", 0], "Tahoma": ["", 0], "Times New Roman": ["Tinos", 1], "Trebuchet MS": ["", 0], "Verdana": ["", 0]};
+const FONT_KIND = ["system-ui, sans-serif", "Georgia, \"Times New Roman\", serif", "ui-monospace, monospace"];
+const sysFont = (n) => Object.prototype.hasOwnProperty.call(FONT_SYS, n) ? FONT_SYS[n] : null;
+// is it on this device? (a text gets another width than in the plain fonts it would fall back to)
+const hasFont = (n) => { const g = document.createElement("canvas").getContext("2d"), w = (f) => { g.font = "40px " + f; return g.measureText("mmmwwiilliAQ07&").width; }; return ["monospace", "serif", "sans-serif"].some((b) => w(`"${n}", ${b}`) !== w(b)); };
+const fontCss = (n, fb) => { const s = sysFont(n); return `"${n}", ` + (s ? (s[0] ? `"${s[0]}", ` : "") + FONT_KIND[s[1]] : fb); };
 const FONT_BUILTIN = new Set(Object.values(FONT_DEFAULT));
 const validFamily = (n) => typeof n === "string" && /^[A-Za-z0-9][A-Za-z0-9 ]{0,58}[A-Za-z0-9]$/.test(n);
 function fontPrefs() {
@@ -767,6 +775,8 @@ const fontLoads = {};
 // Tries the name as typed, then in Title Case; resolves with the family name Google accepted, or null.
 function loadFont(fam) {
   if (FONT_BUILTIN.has(fam)) return Promise.resolve(fam);
+  const sys = sysFont(fam);
+  if (sys) return (sys[0] && !hasFont(fam) ? loadFont(sys[0]) : Promise.resolve(fam)).then(() => fam);
   if (fontLoads[fam]) return fontLoads[fam];
   const names = [fam]; const tc = fam.replace(/\b[a-z]/g, (m) => m.toUpperCase()); if (tc !== fam) names.push(tc);
   const tries = []; names.forEach((n) => [":wght@400;500;600;700", ":wght@400;700", ""].forEach((w) => tries.push({n: n, w: w})));
@@ -789,7 +799,7 @@ function loadFont(fam) {
 }
 function applyFonts(f) {
   const r = document.documentElement.style;
-  FONT_ROLES.forEach((x) => { const n = f[x.k]; if (!n || n === FONT_DEFAULT[x.k]) r.removeProperty(x.v); else r.setProperty(x.v, '"' + n + '", ' + x.fb); });
+  FONT_ROLES.forEach((x) => { const n = f[x.k]; if (!n || n === FONT_DEFAULT[x.k]) r.removeProperty(x.v); else r.setProperty(x.v, fontCss(n, x.fb)); });
 }
 function initFonts() {
   const f = fontPrefs(); applyFonts(f);
@@ -812,7 +822,8 @@ function fontFromInput(raw) {
 }
 async function fontAdd() {
   const box = $("#font-new"), msg = $("#font-msg");
-  const name = fontFromInput(box.value);
+  const typed = fontFromInput(box.value), name = typed && (Object.keys(FONT_SYS).find((n) => n.toLowerCase() === typed.toLowerCase()) || typed);
+  if (name && sysFont(name)) { msg.textContent = name + " is already in the lists, under Standard fonts."; msg.className = "font-msg"; return; }
   if (!name) { msg.textContent = "Type a font name like Cinzel or Playfair Display, or paste its fonts.google.com link."; msg.className = "font-msg bad"; return; }
   msg.textContent = "Looking for " + name + " on Google Fonts…"; msg.className = "font-msg";
   const got = await loadFont(name);
@@ -827,10 +838,10 @@ function renderFontDlg() {
   const o = (n, cur) => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}${n === FONT_DEFAULT.display || n === FONT_DEFAULT.body || n === FONT_DEFAULT.data ? " (original)" : ""}</option>`;
   const options = (cur) => {
     const sug = FONT_SUGGEST.filter((n) => !f.added.includes(n));
-    const extra = !f.added.includes(cur) && !FONT_SUGGEST.includes(cur) ? o(cur, cur) : "";
-    return extra + (f.added.length ? `<optgroup label="Your fonts">${f.added.map((n) => o(n, cur)).join("")}</optgroup>` : "") + `<optgroup label="Suggestions">${sug.map((n) => o(n, cur)).join("")}</optgroup>`;
+    const extra = !f.added.includes(cur) && !FONT_SUGGEST.includes(cur) && !sysFont(cur) ? o(cur, cur) : "";
+    return extra + (f.added.length ? `<optgroup label="Your fonts">${f.added.map((n) => o(n, cur)).join("")}</optgroup>` : "") + `<optgroup label="Standard fonts">${Object.keys(FONT_SYS).map((n) => o(n, cur)).join("")}</optgroup><optgroup label="From Google Fonts">${sug.map((n) => o(n, cur)).join("")}</optgroup>`;
   };
-  $("#font-roles").innerHTML = FONT_ROLES.map((x) => `<div class="font-role"><label for="font-${x.k}">${x.t}</label><select id="font-${x.k}" data-font-role="${x.k}">${options(f[x.k])}</select><p class="font-sample" style="font-family:'${esc(f[x.k])}', ${esc(x.fb)}">${esc(x.sample)}</p></div>`).join("");
+  $("#font-roles").innerHTML = FONT_ROLES.map((x) => `<div class="font-role"><label for="font-${x.k}">${x.t}</label><select id="font-${x.k}" data-font-role="${x.k}">${options(f[x.k])}</select><p class="font-sample" style="font-family:${esc(fontCss(f[x.k], x.fb))}">${esc(x.sample)}</p></div>`).join("");
   $("#font-mine").innerHTML = f.added.length ? `<h3 class="font-h">Your fonts</h3>` + f.added.map((n) => `<div class="font-chip"><span class="nm" style="font-family:'${esc(n)}', system-ui">${esc(n)}</span><span class="use">${FONT_ROLES.map((x) => `<button type="button" class="btn sm${f[x.k] === n ? " primary" : ""}" data-action="font-use" data-role="${x.k}" data-name="${esc(n)}" aria-pressed="${f[x.k] === n}">${x.t}</button>`).join("")}<button type="button" class="btn ghost sm" data-action="font-del" data-name="${esc(n)}" aria-label="Remove ${esc(n)}">Remove</button></span></div>`).join("") : "";
 }
 function openFonts() {

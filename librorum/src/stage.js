@@ -24,6 +24,8 @@ function pic(urls, cors) {
   })());
   return pics.get(key);
 }
+// a figure is asked for in a way that lets Enhanced look at its colors; a browser that won't have that still gets the picture
+const figpic = async (id) => (await pic(urls.chara(id), true)) || pic(urls.chara(id));
 const urls = {
   chara: (id) => [`${ST}CharaFigure/${id}/${id}_merged.png`, `${ST}CharaFigure/${id}/${id}.png`],
   scene: (id) => [`${ST}Back/back${id}_1344_626.png`, `${ST}Back/back${id}.png`],
@@ -60,15 +62,17 @@ function sheet(im, m, face) {
 }
 
 /* ---------- wipes: every spot on the screen gets the moment (0 to 1) at which it is covered ---------- */
-const VW = 224, VH = 100, maps = new Map();
-function wipeMap(name, opening) {
-  const n = name.toLowerCase(), key = n + opening; if (maps.has(key)) return maps.get(key);
-  const strip = (t) => { const c = 12, i = Math.min(c - 1, Math.floor(t * c)); return .72 * i / (c - 1) + .28 * (t * c - i); }, inward = (d) => opening ? d : 1 - d;
+const VW = 224, VH = 120, maps = new Map();
+// (measured from the game, 29 Dec 2026: "wipein leftToRight" is "wipeout leftToRight" played backwards, so the light comes in from the
+// right and the dark leaves to the left; and the rectangle strips lie along the way they run, each with a start of its own)
+function wipeMap(name) {
+  const n = name.toLowerCase(), key = n; if (maps.has(key)) return maps.get(key);
+  const lag = (i) => { const r = Math.sin((i % 20 + 1) * 78.233) * 43758.5453, f = r - Math.floor(r); return f * f; }, strip = (t, side, c) => .42 * t + .4 * lag(Math.floor(side * c)), inward = (d) => 1 - d;
   const turn = (u, v) => (Math.atan2(u - .5, .5 - v) / (2 * Math.PI) + 1) % 1;
   const F = {
     lefttoright: (u) => u, righttoleft: (u) => 1 - u, uptodown: (u, v) => v, downtoup: (u, v) => 1 - v,
     leftuptorightdown: (u, v) => (u + v) / 2, rightdowntoleftup: (u, v) => 1 - (u + v) / 2, rightuptoleftdown: (u, v) => (1 - u + v) / 2, leftdowntorightup: (u, v) => (u + 1 - v) / 2,
-    rectanglestriplefttoright: (u) => strip(u), rectanglestriprighttoleft: (u) => strip(1 - u), rectanglestripuptodown: (u, v) => strip(v), rectanglestripdowntoup: (u, v) => strip(1 - v),
+    rectanglestriplefttoright: (u, v) => strip(u, v, 40), rectanglestriprighttoleft: (u, v) => strip(1 - u, v, 40), rectanglestripuptodown: (u, v) => strip(v, u, 19), rectanglestripdowntoup: (u, v) => strip(1 - v, u, 19),
     circlein: (u, v) => inward(Math.hypot((u - .5) * 2.24, v - .5) / 1.23), circleout: (u, v) => 1 - inward(Math.hypot((u - .5) * 2.24, v - .5) / 1.23),
     openeye: (u, v) => inward(Math.min(1, Math.abs(v - .5) * 2 + (u - .5) * (u - .5) * 1.2)),
     square: (u, v) => inward(Math.max(Math.abs(u - .5), Math.abs(v - .5)) * 2), diaout: (u, v) => inward(Math.abs(u - .5) + Math.abs(v - .5)), squaredia: (u, v) => inward(Math.abs(u - .5) + Math.abs(v - .5)),
@@ -93,7 +97,7 @@ const EASE = (n) => {
 
 /* make(box, {female, name}) builds a stage inside the box */
 function make(box, O) {
-  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="reel" hidden></div><div class="lights"></div><div class="figs over"></div><div class="lights top"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="100"></canvas><div class="veil"></div><div class="veil two"></div><div class="fr"></div></div>';
+  box.innerHTML = '<div class="world"><div class="cam"><div class="bgs"></div><div class="figs"></div></div><div class="reel" hidden></div><div class="lights"></div><div class="figs over"></div><div class="lights top"></div><div class="fr"></div><div class="flash"></div><canvas class="wipe" width="224" height="120"></canvas><div class="veil"></div><div class="veil two"></div><div class="fr"></div></div>';
   const q = (s) => box.querySelector(s), world = q(".world"), cam = q(".cam"), bgs = q(".bgs"), figs = q(".cam>.figs"), over = q(".over"), lights = q(".lights"), ltop = q(".lights.top"), flash = q(".flash"), wipe = q(".wipe"), reel = q(".reel"), veils = box.querySelectorAll(".veil"), frames = box.querySelectorAll(".fr");
   const wc = wipe.getContext("2d"), wd = wc.createImageData(VW, VH);
   let wide = false, view = 1024, dead = false, raf = 0, count = 0;
@@ -146,7 +150,7 @@ function make(box, O) {
   const source = (f) => f.kind === "scene" ? (wide || !f.x ? urls.scene(f.id) : urls.narrow(f.id)) : urls[f.kind](f.id);
   /* brings the figure's picture up to date; with a time, the old one melts into the new one */
   async function draw(f, sec, chan) {
-    const im = await pic(source(f)); if (dead || slots[f.slot] !== f) return false;
+    const im = f.kind === "chara" ? await figpic(f.id) : await pic(source(f)); if (dead || slots[f.slot] !== f) return false;
     if (!im) { f.gone = true; return false; }
     if (f.kind === "chara" && !meta[f.id]) await metas([f.id]);
     const w = im.naturalWidth, h = im.naturalHeight, mt = meta[f.id] || PLAIN;
@@ -169,10 +173,12 @@ function make(box, O) {
   }
   function drop(slot) { const f = slots[slot]; if (!f) return; [...tweens].forEach(([k, t]) => { if (t.slot === slot) cut(k); }); if (f.el) f.el.remove(); strip((x) => x.f === f); delete slots[slot]; talk.who.delete(slot); }
   async function show(f, to, sec, chan) {
+    f.up = to > 0;
     if (!f.el || !f.el.firstChild) { f.a = 0; await draw(f, 0); }
     const a = f.a; go("a" + f.slot, sec, chan || "charaFade", f.slot, (k) => { f.a = mix(a, to, k); put(f); });
   }
   function hide(f, sec, chan) {
+    f.up = false;
     talk.who.delete(f.slot); if (talk.on) all();
     const a = f.a; go("a" + f.slot, a > 0 ? sec : 0, chan || "charaFade", f.slot, (k) => { f.a = mix(a, 0, k); put(f); if (k === 1) { cut("shake" + f.slot); f.sx = f.sy = 0; if (f.el) { f.el.remove(); f.el = null; } } });
   }
@@ -293,10 +299,10 @@ function make(box, O) {
   const depth = () => { const far = plus && C.s >= 1 ? `translate(${(-C.x / C.s * .16).toFixed(1)}px,${(C.y / C.s * .16).toFixed(1)}px) scale(${Math.pow(C.s, -.14).toFixed(4)})` : ""; if (bgs.style.transform !== far) bgs.style.transform = far; };
   function camTo(p, s, sec, ease) { const a = {...C}; go("cam", sec, "camera", "", (k) => { C.x = mix(a.x, p[0], k); C.y = mix(a.y, p[1], k); C.s = mix(a.s, s, k); camera(); }, EASE(ease)); }
   function curtain(i, from, to, color, sec) { const [r, g, b, al] = rgba(color), v = veils[i]; if (to === 1 && film && film.held) { const w = film; setTimeout(() => { if (film === w) cutFilm(); }, sec * 1000 + 30); } v.style.background = `rgb(${r},${g},${b})`; const a = from == null ? +v.style.opacity || 0 : from * al, z = to * al; go("veil" + i, sec, i ? "mask" : "fade", "", (k) => { v.style.opacity = mix(a, z, k); }); }
-  function cover(map, t, soft, inv) { const p = wd.data, s = Math.max(.012, soft * .3), e = t * (1 + s); for (let i = 0; i < map.length; i++) { const c = Math.max(0, Math.min(1, (e - map[i]) / s)); p[i * 4 + 3] = 255 * (inv ? 1 - c : c); } wc.putImageData(wd, 0, 0); }
+  function cover(map, t, soft) { const p = wd.data, s = Math.max(.012, soft * .3), e = t * (1 + s); for (let i = 0; i < map.length; i++) { const c = Math.max(0, Math.min(1, (e - map[i]) / s)); p[i * 4 + 3] = 255 * c; } wc.putImageData(wd, 0, 0); }
   function doWipe(name, sec, soft, opening) {
-    const map = wipeMap(name || "fade", opening); wipe.hidden = false;
-    go("wipe", sec, "wipe", "", (k) => { cover(map, k, soft, opening); if (k === 1 && opening) wipe.hidden = true; });
+    const map = wipeMap(name || "fade"); if (/^rectangle/i.test(name)) soft *= 1.7; wipe.hidden = false;
+    go("wipe", sec, "wipe", "", (k) => { cover(map, opening ? 1 - k : k, soft); if (k === 1 && opening) wipe.hidden = true; });
   }
   const tint = (n) => { cam.style.filter = {gray: "grayscale(1)", grey: "grayscale(1)", sepia: "sepia(.75)", inversion: "invert(1)", invert: "invert(1)", darkred: "grayscale(1) brightness(.45) sepia(1) hue-rotate(-50deg) saturate(6)"}[n] || ""; };
   function blink(a) {
@@ -306,7 +312,7 @@ function make(box, O) {
   }
 
   function reset() {
-    [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); talk = {on: true, who: new Set(), front: true}; for (const k in slots) if (slots[k].el) slots[k].el.remove();
+    [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); talk = {on: true, who: new Set(), front: true, told: false, kept: ""}; for (const k in slots) if (slots[k].el) slots[k].el.remove();
     strip(() => true); if (plus) plus.wipe(); noFilm(); slots = {}; clearSubs(); C = {x: 0, y: 0, s: 1, r: 0, sx: 0, sy: 0}; camera(); cam.style.filter = bgs.style.filter = ""; bgs.innerHTML = ""; back = null; wide = false; wipe.hidden = true; flash.style.opacity = 0; veils.forEach((v) => { v.style.opacity = 0; }); frames.forEach((f) => { f.style.backgroundImage = ""; }); fitBack();
   }
 
@@ -350,7 +356,7 @@ function make(box, O) {
       case "charaLayer": if (f) { f.sub = a[2] === "sub" ? a[3] || "#A" : ""; if (f.el) host(f).append(f.el); else if (f.a > 0) await draw(f, 0); put(f); } return true;
       case "charaFilter": if (f) { const [r, g, b] = rgba(a[3]); f.ink = a[2] === "silhouette" ? `rgb(${r},${g},${b})` : ""; if (f.el) await draw(f, 0); } return true;
       case "charaShadow": if (f) { f.ink = /^t/i.test(a[2] || "") ? "#000" : ""; if (f.el) await draw(f, 0); } return true;
-      case "charaTalk": { const w = (a[1] || "").toLowerCase(); if (w === "on") talk.on = true; else if (w === "off") { talk.on = false; talk.who.clear(); } else if (w === "depthon") talk.front = true; else if (w === "depthoff") talk.front = false; else { talk.on = true; talk.who = new Set(a.slice(1).join(",").split(",").filter((x) => slots[x])); } all(); return true; }
+      case "charaTalk": { const w = (a[1] || "").toLowerCase(); if (w === "on") talk.on = true; else if (w === "off") { talk.on = false; talk.who.clear(); } else if (w === "depthon") talk.front = true; else if (w === "depthoff") talk.front = false; else { talk.on = true; talk.who = new Set(a.slice(1).join(",").split(",").filter((x) => slots[x])); talk.told = talk.who.size > 0; } all(); return true; }
       case "charaShake": if (f) rattle("shake" + a[1], a[1], num(a[2], .05), num(a[3], 4), num(a[4], 0), num(a[5], 0), (x, y) => { f.sx = x; f.sy = y; put(f); }); return true;
       case "charaShakeStop": if (f) calm("shake" + a[1], (x, y) => { f.sx = x; f.sy = y; put(f); }); return true;
       // sparkles and dissolves: what matters is who stands there afterwards
@@ -386,7 +392,8 @@ function make(box, O) {
       case "cameraFilter": tint(a[1]); return true;
       case "blur": if (a[1] === "lens") bgs.style.filter = `blur(${num(a[3], 2) * 1.2}px)`; return true;
       case "blurOff": bgs.style.filter = ""; return true;
-      case "criMovie": await roll(a[1], a[3] === "true"); return true;
+      // "bgmPlay false" plays beside the story, which has its own waits for it; without it the story waits for the end
+      case "criMovie": case "movie": await roll(a[1], a[3] !== "false"); return true;
       case "fadein": curtain(0, 1, 0, a[1], num(a[2], 0)); return true;
       case "fadeout": curtain(0, 0, num(a[3], 1), a[1], num(a[2], 0)); return true;
       case "fadeMove": curtain(0, null, num(a[3], 1), a[1], num(a[2], 0)); return true;
@@ -395,7 +402,7 @@ function make(box, O) {
       case "wipein": doWipe(a[1], num(a[2], 0), num(a[3], 1), true); return true;
       case "wipeout": doWipe(a[1], num(a[2], 0), num(a[3], 1), false); return true;
       case "wipeOff": cut("wipe"); wipe.hidden = true; return true;
-      case "wipeFilter": cut("wipe"); if (num(a[2], 0) > 0) { cover(wipeMap(a[1], false), num(a[2], 0), num(a[3], 0), false); wipe.hidden = false; } else wipe.hidden = true; return true;
+      case "wipeFilter": cut("wipe"); if (num(a[2], 0) > 0) { cover(wipeMap(a[1]), num(a[2], 0), num(a[3], 0)); wipe.hidden = false; } else wipe.hidden = true; return true;
       case "flashin": blink(a); return true;
       case "flashout": { const z = +flash.style.opacity || 0; go("flash", num(a[1], 0), "flash", "", (k) => { flash.style.opacity = mix(z, 0, k); }); return true; }
       case "flashOff": cut("flash"); flash.style.opacity = 0; return true;
@@ -412,10 +419,20 @@ function make(box, O) {
     view = vw; box.style.width = vw * s + "px"; box.style.height = vh * s + "px"; world.style.transform = `translate(${vw * s / 2}px,${(vh - H) / 2 * s}px) scale(${s})`;
     frames.forEach((f) => { f.style.width = Math.max(1024, vw) + "px"; f.style.marginLeft = -Math.max(1024, vw) / 2 + "px"; }); fitBack(); all(); return {s: s, h: vh * s};
   }
-  const speaker = (slot) => { if (slot && slots[slot] && slots[slot].kind === "chara") { if (talk.on) { talk.who = new Set([slot]); all(); } } };
-  talk = {on: true, who: new Set(), front: true}; reset();
+  /* who stands in the light during a line. Most lines only say a name, and the game then lights the figure called that
+     (seen in Id 6-4, 29 Dec 2026: the light moves without any charaTalk). An order given since the last line goes first. */
+  const plainName = (n) => String(n || "").toLowerCase().replace(/[\s"'“”‘’.,·・-]/g, "");
+  const speaker = (slot, name) => {
+    const told = talk.told, n = plainName(name); talk.told = false; if (!talk.on) return;
+    if (told) talk.kept = n; else if (n !== talk.kept) talk.kept = "";
+    let l = [];
+    if (slot && slots[slot]) { if (slots[slot].kind === "chara") l = [slot]; }
+    else if (n && !talk.kept) l = Object.keys(slots).filter((k) => { const f = slots[k]; return f.kind === "chara" && f.up && !f.prop && plainName(f.name) === n; });
+    if (l.length && !l.some((k) => talk.who.has(k))) { talk.who = new Set(l); all(); } else if (slot && l.length && !told && talk.who.size > 1) { talk.who = new Set(l); all(); }
+  };
+  talk = {on: true, who: new Set(), front: true, told: false, kept: ""}; reset();
   return {run: run, fit: fit, wait: wait, settle: (quiet) => { settle(); if (quiet) { strip((x) => x.look.once || x.end); if (plus) plus.wipe(); noFilm(); } }, refresh: () => { const P = more(); if (P) P.wake(); }, left: left, dark: noFilm, rest: lull, reset: reset, speaker: speaker, busy: (c, s) => match(c, s).length > 0,
-    look: () => ({fx: [...fx].filter((x) => !x.off).map((x) => ({name: x.look.name, on: x.f ? x.f.slot : x.fam, in: x.el.parentNode === over ? "over" : x.el.parentNode === lights ? "lights" : x.el.parentNode === ltop ? "top" : x.el.closest(".sub") ? "sub" : "cam", ending: !!x.end})), more: plus ? plus.look() : null, film: film ? film.src.split("/").pop() : "", wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
+    look: () => ({fx: [...fx].filter((x) => !x.off).map((x) => ({name: x.look.name, on: x.f ? x.f.slot : x.fam, in: x.el.parentNode === over ? "over" : x.el.parentNode === lights ? "lights" : x.el.parentNode === ltop ? "top" : x.el.closest(".sub") ? "sub" : "cam", ending: !!x.end})), more: plus ? plus.look() : null, film: film ? film.src.split("/").pop() : "", wide: wide, view: view, back: back && back.dataset.id, figs: Object.values(slots).filter((f) => f.a > 0).map((f) => ({slot: f.slot, kind: f.kind, id: f.id, x: f.x, y: f.y, sc: f.sc, a: f.a, sub: f.sub, drawn: !!(f.el && f.el.isConnected && f.el.firstChild), gone: !!f.gone, dim: !!(f.el && f.el.classList.contains("dim"))})), subs: Object.values(subs).filter((s) => s.a > 0).map((s) => s.ch), veil: Math.max(+veils[0].style.opacity || 0, +veils[1].style.opacity || 0, wipe.hidden ? 0 : .5)}),
     close: () => { dead = true; if (plus) plus.close(); cancelAnimationFrame(raf); cancelAnimationFrame(fxRaf); fx.clear(); noFilm(); [...tweens.values()].forEach((t) => t.then.forEach((r) => r())); tweens.clear(); }};
 }
 
@@ -424,9 +441,9 @@ function needs(a, O) {
   const c = a[0];
   if (c === "scene" || c === "sceneSet") return [urls.scene(c === "scene" ? a[1] : a[2])];
   if (c === "masterScene") return [urls.scene(O.female ? a[2] : a[1])];
-  if (/^chara(Set|Change|CrossFade)$/.test(c)) return [urls.chara(a[2])];
-  if (c === "masterSet") return [urls.chara(O.female ? a[3] : a[2])];
-  if (/^communicationChara(Loop)?$/.test(c)) return [urls.chara(a[1])];
+  if (/^chara(Set|Change|CrossFade)$/.test(c)) return [urls.chara(a[2]), true];
+  if (c === "masterSet") return [urls.chara(O.female ? a[3] : a[2]), true];
+  if (/^communicationChara(Loop)?$/.test(c)) return [urls.chara(a[1]), true];
   if (/^(vertical|horizontal)?imageSet$|^imageChange$/i.test(c)) return [urls.image(a[2])];
   if (/^pictureFrame/.test(c) && a[1]) return [urls.image(a[1])];
   if (c === "subCameraFilter") { const m = a.find((x) => /mask\d|_mask/.test(x)); if (m) return [urls.image(m), true]; }

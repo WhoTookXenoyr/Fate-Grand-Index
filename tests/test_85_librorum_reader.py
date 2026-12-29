@@ -117,6 +117,41 @@ Four.
 [end]
 """
 # Enhanced: a snowy place, and an explosion in it
+LIGHT = """[charaSet A 1001000 1 Guide]
+[charaSet C 1001000 1 "Dr. Cook"]
+[charaSet D 1001000 1 "Dr. Cook"]
+[scene 10000]
+[fadein black 0.1]
+[charaTalk A]
+[charaFadein A 0.1 2]
+＠Guide
+One.
+[k]
+[charaFadein C 0.1 0]
+＠Dr. Cook
+Two.
+[k]
+＠Guide
+Three.
+[k]
+[charaTalk C]
+＠Guide
+Four.
+[k]
+[charaTalk off]
+＠Guide
+Five.
+[k]
+[messageOff]
+[movie test_mov]
+[scene 10000]
+[criMovie test_mov]
+[scene 10000]
+＠Guide
+Six.
+[k]
+[end]
+"""
 MORE = """[enableFullScreen]
 [charaSet A 1001000 1 Guide]
 [scene 60601]
@@ -161,6 +196,7 @@ def route(r):
     if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000500010.txt"): r.fulfill(body=LIGHT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif "/Movie/" in u:
@@ -190,7 +226,8 @@ with sync_playwright() as p:
     early = pg.locator(".pick").count(); pg.wait_for_selector(".pick"); t = pg.evaluate("performance.now()") - n; check(f"clicking doesn't bring a choice up during the action ({early}, {t:.0f} ms)", early == 0 and t > 1200)
     pg.wait_for_timeout(500); sx = pg.evaluate("[...document.querySelectorAll('.pick span')].map((s) => [s.style.transform, s.getBoundingClientRect().height < 60 && s.getBoundingClientRect().right < s.parentElement.getBoundingClientRect().right])"); check(f"a long answer is narrowed to one line ({sx})", "scaleX" in sx[0][0] and sx[0][1] and not sx[1][0])
     pg.screenshot(path=f"{sp}/librorum-choice.png")
-    pg.click(".pick button >> nth=0"); check("yes goes back", line("again?")); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Enter"); check("no goes on, with the keyboard", line("Then we go on."))
+    mv = pg.evaluate("(() => { const b = document.querySelector('.pick button'), at = () => { const r = b.firstElementChild.getBoundingClientRect(), q = b.getBoundingClientRect(); return [r.left, r.top, r.width, q.left, q.top, q.width, q.height]; }, a = at(); b.click(); return at().map((x, i) => Math.abs(x - a[i])); })()"); check(f"an answer stays where it is when it's picked ({mv})", max(mv) < .6)
+    check("yes goes back", line("again?")); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Enter"); check("no goes on, with the keyboard", line("Then we go on."))
     ways = pg.evaluate("window.__opt.ways"); check(f"the last answer is kept ({ways})", ways == {"1000": [2000]})
     # skipping: quiet, and only this scene
     n = pg.evaluate("window.__plays.length"); pg.click('[data-r="skip"]'); ok = line("You said"); rest = pg.evaluate("(n) => window.__plays.slice(n)", n)
@@ -225,10 +262,17 @@ with sync_playwright() as p:
     spot = pg.evaluate("window.__spots.at(-1)"); pg.evaluate("window.__h.close(true)"); asked.clear(); pg.evaluate(OPENFX, spot); pg.wait_for_function("window.__h.look().waiting"); check(f"coming back to that line brings the tint back, but no old hits and no videos ({fx()}, {asked})", said() == "Four." and [x[0] for x in fx()] == ["bit_sepia01"] and asked == [])
     pg.keyboard.press("Space"); pg.wait_for_function("window.__h.look().film"); pg.click('[data-r="skip"]'); until("window.__done"); check("skipping stops the video", look()["film"] == "" and pg.locator(".reel video").count() == 0)
     # Enhanced is on from the start: there's weather, and a blow leaves its mark. One click (or E) gives the game's own look and back; without shaking it's gone too
+    # whoever talks stands in the light, also when the script only gives a name; an order in the script goes first
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000500010"), None); lit = []
+    for t, n in (("One.", 1), ("Two.", 2), ("Three.", 2), ("Four.", 2), ("Five.", 2)): to(t); until(f"window.__h.look().figs.length === {n}"); lit.append("".join(f["slot"] for f in look()["figs"] if not f["dim"])); pg.keyboard.press("Space")
+    check(f"whoever talks stands in the light ({lit})", lit == ["A", "C", "A", "C", "AC"])
+    n = pg.evaluate("performance.now()"); before = len(asked); to("Six."); t = pg.evaluate("performance.now()") - n; check(f"the story waits for a video that isn't told to play beside it, by either of its two names ({t:.0f} ms, {asked[before:]})", t > 1000 and asked[before:].count("test_mov.mp4") >= 2 and look()["film"] == "")
     pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000900010").replace("onOpt() {}", "onOpt(k, v) { (window.__opt = window.__opt || {})[k] = v; }"), None); to("Snow."); plus = lambda: pg.evaluate("window.__h.look().more"); extra = lambda: pg.locator("[class^=e-]").count(); snows = lambda: pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); snows(); btn = lambda: (pg.locator('[data-r="fx"]').get_attribute("aria-pressed"), pg.locator(".said").inner_text(), window_fx()); window_fx = lambda: pg.evaluate("(window.__opt || {}).fx")
     pg.click('[data-r="fx"]'); off = (plus(), extra(), btn()); pg.keyboard.press("e"); on = btn(); check(f"one click gives effects like FGO, and E brings Enhanced back ({off}, {on})", off == (None, 0, ("false", "Effects like FGO", "game")) and on == ("true", "Enhanced effects", "more") and said() == "Snow.")
     pg.click('[data-r="set"]'); pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); pg.wait_for_timeout(500); snow = pg.evaluate("[...document.querySelectorAll('.e-air')].map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 60).length)"); kept = pg.locator('[data-seg="fx"] [aria-pressed="true"]').get_attribute("value")
     check(f"the settings agree, and it snows where it's snowy, behind and in front ({kept}, {snow} px)", kept == "more" and min(snow) > 60)
+    BEARS = "(c) => { const p = document.createElement('canvas'); p.width = p.height = 64; const g = p.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 64, 64); return window.FGL_MORE.bears(p, {tone: [90, 130, 255], hard: 1, back: [.25, 0, -.08]}); }"
+    dim, white = pg.evaluate(BEARS, "#8a7f96"), pg.evaluate(BEARS, "#ffffff"); check(f"somebody who'd disappear in a blue night takes less of its light than somebody in white ({dim}, {white})", 0 <= dim < white <= 1)
     pg.wait_for_function("document.querySelectorAll('.fig.chara .e-lit').length === 2", timeout=5000); check("somebody in that place stands in its light, with one shade and one bright edge", True)
     pg.click('[data-r="shut"]'); pg.evaluate("(() => { window.__most = 0; window.__kick = 0; const f = () => { const m = window.__h.look().more; if (m) window.__most = Math.max(window.__most, m.bits); window.__kick = Math.max(window.__kick, document.querySelector('.cam').getAnimations().length); if (window.__most < 1e4) requestAnimationFrame(f); }; f(); })()"); pg.keyboard.press("Space"); to("Bang."); m = plus(); bang = pg.evaluate("[window.__most, window.__kick]"); pg.evaluate("window.__most = 1e5")
     check(f"an explosion knocks the camera, lights the place up and leaves embers behind ({bang}, {m})", bang[0] > 40 and bang[1] == 1 and m["bits"] > 10)
@@ -257,6 +301,7 @@ with sync_playwright() as p:
     # every servant leads on: F/GI's Past Chaldea first, then Atlas Academy and the wiki's own page for them
     pg.evaluate("location.hash = '#/servant/9'"); pg.wait_for_selector(".out"); out = pg.evaluate("[...document.querySelectorAll('.out a')].map((a) => a.getAttribute('href'))")
     check(f"a servant's page leads to Past Chaldea, Atlas Academy and the wiki ({out})", out == ["https://fategrandindex.com/#past/9", "https://apps.atlasacademy.io/db/NA/servant/9", "https://fategrandorder.fandom.com/wiki/Gilles_de_Rais_(Saber)"])
+    lost = "[...document.querySelectorAll('.sk .fx')].filter((x) => x.getBoundingClientRect().left < x.parentElement.getBoundingClientRect().left - 1 || getComputedStyle(x).position !== 'static').length"; n = pg.evaluate("document.querySelectorAll('.sk .fx').length"); check(f"what a skill does stands under its name ({n}, {pg.evaluate(lost)})", n > 3 and pg.evaluate(lost) == 0)
     # the words page: what gives the story away stays shut, a word opens on its own card, and the search finds words by their explanation
     still = "[...document.querySelectorAll('.wd > div')].filter((x) => !x.querySelector('.more')).map((x) => x.id)"
     pg.evaluate("location.hash = '#/words/saint-graph'"); pg.wait_for_selector(".wd .hit"); hit = pg.inner_text(".hit dt"); lk = pg.evaluate(still); pg.fill("#wq", "vampire"); pg.wait_for_function("document.querySelectorAll('.wd dt').length < 5"); got = pg.locator(".wd dt").all_inner_texts()
@@ -266,6 +311,14 @@ with sync_playwright() as p:
     pg.evaluate("location.hash = '#/servants'"); pg.wait_for_selector(".book")
     pg.click("#opt-btn"); pg.select_option("#o-l", "paper"); pg.click("#opts .go"); pg.wait_for_selector(".spine"); lk = lambda: pg.evaluate("[document.documentElement.dataset.look || '', document.querySelectorAll('.spine').length, document.querySelectorAll('.book').length, getComputedStyle(document.querySelector('.lead h1')).fontFamily.split(',')[0], getComputedStyle(document.querySelector('#reader')).fontFamily.split(',')[0]]"); on = lk()
     pg.reload(); pg.wait_for_selector(".spine"); pg.click("#opt-btn"); pg.select_option("#o-l", "gold"); pg.click("#opts .go"); pg.wait_for_selector(".book"); off = lk(); check(f"Settings switches to the paper look and back ({on}, {off})", on[0] == "paper" and on[1] > 0 and on[2] == 0 and on[3] == "Grenze" and on[4] == "Outfit" and off[0] == "" and off[1] == 0 and off[3] == "Outfit")
+    fam = "[getComputedStyle(document.querySelector('main h1, main h2')).fontFamily, getComputedStyle(document.querySelector('#reader')).fontFamily, document.documentElement.scrollWidth - innerWidth]"
+    pg.click("#opt-btn"); names = pg.evaluate("[...document.querySelectorAll('#o-f option')].map((x) => x.value)"); pg.select_option("#o-f", "Calibri"); pg.click("#opts .go"); mine = pg.evaluate(fam); pg.reload(); pg.wait_for_selector(".book"); kept = pg.evaluate(fam)
+    pg.click("#opt-btn"); pg.select_option("#o-f", ""); pg.click("#opts .go"); back = pg.evaluate(fam)
+    check(f"a standard font for the pages, kept, and back again; the reader keeps its own ({mine[0]}, {back[0]})", mine[0].startswith("Calibri") and kept == mine and back[0].startswith("Outfit") and "Calibri" not in mine[1] and "Arial" in names and not any("Comic" in n for n in names) and mine[2] <= 0)
+    # what was measured in the game's 6-4: black blades, a honeycomb wall, fire that covers the screen; and each of them really draws something
+    M = pg.evaluate("""() => ['bit_talk_barrier02_fs', 'bit_talk_gram_slash_violet_02', 'bit_talk_v_slash02', 'bit_talk_quick_slash_ppl', 'bit_talk_fire_wall', 'bit_talk_29', 'bit_talk_blow02', 'bit_talk_06_b3', 'bit_talk_43h_fs'].map((n) => {
+      const l = FGL_FX.look(n), m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'); m.at(l.best || 1.2); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let on = 0, sum = 0; for (let i = 0; i < d.length; i += 40) if (d[i + 3] > 40) { on++; sum += (d[i] + d[i + 1] + d[i + 2]) / 3; } return [n.slice(9), l.once, l.flat, Math.round(on / (d.length / 40) * 100), Math.round(sum / Math.max(1, on))]; })""")
+    check(f"the effects measured in 6-4 draw what they should ({M})", all(m[3] > 0 for m in M) and M[0][3] > 90 and not M[0][1] and all(m[2] and m[4] < 90 for m in M[1:3]) and M[4][3] > 90)
     # the collection: what's in the scenes you finished and nothing else, black isn't a picture, and a song plays on while you look around
     COL = "[[...document.querySelectorAll('#ctabs small')].map((x) => +x.textContent), document.querySelector('#walk').textContent, Object.keys(JSON.parse(localStorage.getItem('fgl:kept') || '{}'))]"
     def coll(state):

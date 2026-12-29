@@ -15,7 +15,7 @@ const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").r
 
 /* what you've read, kept in this browser */
 const KEY = "fgl:v1";
-let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", look: "gold", view: "list", ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
+let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", look: "gold", font: "", view: "list", ways: {}, parts: {}, spot: {}, text: false, all: false, by: "class"};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* starts empty */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } };
 const isDone = (id) => !!S.done[id];
@@ -31,7 +31,11 @@ const title1 = (s) => s.n === 417 ? "Space Ereshkigal" : s.nm;
 
 /* light or dark: the device's choice until you press the button. The look is F/GI's gold one, or paper, Librorum's first design (paper.css). */
 const sysDark = matchMedia("(prefers-color-scheme:dark)"), tb = document.getElementById("theme-btn");
-function theme() { const d = S.theme ? S.theme === "dark" : sysDark.matches; document.documentElement.dataset.theme = d ? "dark" : "light"; if (S.look === "paper") document.documentElement.dataset.look = "paper"; else delete document.documentElement.dataset.look; tb.innerHTML = d ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg>'; tb.title = d ? "Light look" : "Dark look"; tb.setAttribute("aria-label", d ? "Switch to the light look" : "Switch to the dark look"); sky(true); }
+// the fonts computers bring themselves; nothing is loaded for them, a device without one shows the next in line
+const FONTS = {Arial: "Arimo,Helvetica,sans-serif", "Book Antiqua": "Palatino,serif", Calibri: "Carlito,Candara,sans-serif", Cambria: "Caladea,Georgia,serif", Candara: "Optima,sans-serif", "Century Gothic": "Futura,sans-serif", Consolas: "Menlo,monospace", Constantia: "Georgia,serif", Corbel: "sans-serif", "Courier New": "Cousine,monospace", "Franklin Gothic Medium": "sans-serif", Garamond: "Georgia,serif", Georgia: "Gelasio,serif", Helvetica: "Arimo,Arial,sans-serif", "Palatino Linotype": "Palatino,serif", "Segoe UI": "system-ui,sans-serif", Tahoma: "Verdana,sans-serif", "Times New Roman": "Tinos,Times,serif", "Trebuchet MS": "sans-serif", Verdana: "Geneva,sans-serif"};
+const hasFont = (n) => { const g = document.createElement("canvas").getContext("2d"), w = (f) => { g.font = "40px " + f; return g.measureText("mmmwwiilliAQ07&").width; }; return ["monospace", "serif", "sans-serif"].some((b) => w(`"${n}",${b}`) !== w(b)); };
+function letters() { const h = document.documentElement, f = Object.hasOwn(FONTS, S.font) ? FONTS[S.font] : ""; h.toggleAttribute("data-font", !!f); if (f) h.style.setProperty("--own", `"${S.font}",${f}`); else h.style.removeProperty("--own"); }
+function theme() { letters(); const d = S.theme ? S.theme === "dark" : sysDark.matches; document.documentElement.dataset.theme = d ? "dark" : "light"; if (S.look === "paper") document.documentElement.dataset.look = "paper"; else delete document.documentElement.dataset.look; tb.innerHTML = d ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg>'; tb.title = d ? "Light look" : "Dark look"; tb.setAttribute("aria-label", d ? "Switch to the light look" : "Switch to the dark look"); sky(true); }
 
 /* F/GI's gold globe and net behind the page. It turns slowly, and rests while you read a scene or look at another tab. */
 const cv = document.getElementById("sky"), calm = matchMedia("(prefers-reduced-motion:reduce)"); let skyT = 0, turn = .4;
@@ -427,6 +431,7 @@ function clickColl(t) {
 function openOpts() {
   opts.innerHTML = `<form method="dialog"><h2 id="opts-h">Settings</h2>
     <label>Look<select id="o-l"><option value="gold"${S.look === "paper" ? "" : " selected"}>Gold, like Fate/Grand Index</option><option value="paper"${S.look === "paper" ? " selected" : ""}>Paper, the first Librorum</option></select></label>
+    <label>Font<select id="o-f"><option value="">The look's own</option>${Object.keys(FONTS).map((n) => `<option value="${n}"${S.font === n ? " selected" : ""}>${n}${hasFont(n) ? "" : " (not on this device)"}</option>`).join("")}</select><small>For the pages. The story's text box keeps the game's letters.</small></label>
     <label>Your name in the story<input type="text" id="o-name" maxlength="20" value="${esc(S.name)}" placeholder="Fujimaru"></label>
     <label>Protagonist<select id="o-g"><option value="m"${S.female ? "" : " selected"}>He</option><option value="f"${S.female ? " selected" : ""}>She</option></select></label>
     <label>Text speed<select id="o-s">${[[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "All at once"]].map(([v, t]) => `<option value="${v}"${S.speed === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -436,7 +441,7 @@ function openOpts() {
     <button class="btn go" value="ok">Done</button></form>`;
   opts.showModal();
 }
-opts.addEventListener("close", () => { const g = (i) => document.getElementById(i); if (!g("o-name")) return; S.name = g("o-name").value.trim().replace(/[[\]]/g, ""); S.female = g("o-g").value === "f"; S.speed = +g("o-s").value; if (+g("o-v").value) { S.vol = +g("o-v").value; S.sound = true; } else S.sound = false; S.look = g("o-l").value; S.text = g("o-t").checked; S.all = g("o-a").checked; save(); theme(); show(true); });
+opts.addEventListener("close", () => { const g = (i) => document.getElementById(i); if (!g("o-name")) return; S.name = g("o-name").value.trim().replace(/[[\]]/g, ""); S.female = g("o-g").value === "f"; S.speed = +g("o-s").value; if (+g("o-v").value) { S.vol = +g("o-v").value; S.sound = true; } else S.sound = false; S.look = g("o-l").value; S.font = g("o-f").value; S.text = g("o-t").checked; S.all = g("o-a").checked; save(); theme(); show(true); });
 
 /* ---------- addresses ---------- */
 function route() { const p = location.hash.replace(/^#\/?/, "").split("/"); return {p: p[0] || "home", n: +p[1], slug: p[1] || ""}; }

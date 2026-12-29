@@ -4,7 +4,7 @@
      place of the row of tabs, with everything that was in the header at its foot. On a computer it folds down to its
      icons (mini); on a phone it's a menu that slides in.
    - Classic: the page as it was in 0.28, with the sliding menu on phones only.
-   - Paper (0.88.0): the new look's page in other clothes (html[data-skin="paper"], 60-paper.css): blue-grey paper, square
+   - Paper (0.88.0): the new look's page in other clothes (html[data-skin="paper"], 60-paper.css): plain paper, square
      corners, serif letters, red where the others have gold, and nothing moving behind it. It was Fate/Grand Librorum's
      first design; Noyr liked it enough to want it here too.
    The sidebar is made of the page's own parts, moved (the logo, the tabs, the header's buttons), so every button keeps
@@ -140,9 +140,9 @@ function uiBuild() {
   uiSetFill();
   // the bar across the top: the menu button (phones), the page's name, and the logo small (phones)
   if (mast && !mast.querySelector(".top-bar")) {
-    const logo = document.querySelector(".brand-logo");
+    const logo = logoPair("top-img", 98, 44);
     mast.insertAdjacentHTML("afterbegin", `<div class="top-bar"><button type="button" class="side-btn" data-action="ui-open" aria-controls="side" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-      <a class="top-logo" href="#home" data-action="go-home" aria-label="Fate/Grand Index, Home">${logo ? `<img src="${logo.getAttribute("src")}" alt="" width="110" height="44">` : "Fate/Grand Index"}</a>
+      <a class="top-logo" href="#home" data-action="go-home" aria-label="Fate/Grand Index, Home">${logo || "Fate/Grand Index"}</a>
       <h2 class="top-title" id="top-title" aria-live="polite"></h2></div>`);
   }
   root.classList.add("has-side");

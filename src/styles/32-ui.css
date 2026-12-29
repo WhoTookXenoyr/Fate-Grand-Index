@@ -61,9 +61,6 @@ html[data-ui="beta"] .side { background: linear-gradient(180deg, var(--sd-bg1), 
 /* a thin gold rule down the inside edge, like the trim on the game's panels */
 html[data-ui="beta"] .side::after { content: ""; position: fixed; top: 0; bottom: 0; left: calc(var(--side-w) - 4px); width: 1px; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--sd-trim) 18%, var(--sd-trim) 82%, transparent); }
-/* (in light mode the logo gets the same thin navy outline it has on the light page, so its white letters read on white) */
-html:not([data-theme="dark"]) .top-logo img { filter: drop-shadow(0 0 1px rgba(28, 25, 21, .9)) drop-shadow(0 1px 3px rgba(28, 25, 21, .45)); }
-@media (prefers-color-scheme: dark) { html:not([data-theme]) .top-logo img { filter: none; } }
 .side-top { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
 .side .brand { margin: 0; }
 .side .brand-logo { width: 176px; height: auto; display: block; }

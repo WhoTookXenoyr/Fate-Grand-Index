@@ -262,6 +262,12 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.88.2-beta: Paper, quieter (29 Dec 2026)
+
+- The Paper look (`src/styles/60-paper.css`, and Librorum's `librorum/src/paper.css`) is black, white and grey, like Wikipedia. `--rule` is what it draws important lines and buttons in; it took the place of the red. What belongs to the game (skill and NP tables, cards, grails, class icons) isn't touched.
+- Fonts: the standard fonts of computers can be picked too (`FONT_SYS` in `src/app/07-…js`). Where a device doesn't have one, its free twin from Google Fonts takes its place (Carlito for Calibri, Arimo for Arial, …).
+- The logo is Noyr's new one, in two files: `src/assets/logo.webp` for the light theme and `logo-dark.webp`, the same drawing in gold, for the dark one. CSS shows the one that fits (`img.on-light`, `img.on-dark`).
+
 ## 0.88.1-beta: sections counted like the game (28 Dec 2026)
 
 `secTally` (`src/app/32-story.js`) counts a chapter's sections by the game's own numbers and names what has none (fragments, interludes, an opening). Quests with Atlas's `branch` flag are another way one of a section's battles can end, so `storyWarSmall` leaves them out (`STORY_V` 3 fetches the chapters again). Tested in `tests/test_28_story.py`.

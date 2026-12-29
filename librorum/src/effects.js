@@ -13,9 +13,9 @@ const frac = (x) => x - Math.floor(x);
 const rand = (seed) => (i) => frac(Math.sin((i + 1) * 127.1 + seed * 311.7) * 43758.5453);
 const css = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-const INK = {white: [235, 244, 255], red: [255, 52, 40], blue: [70, 150, 255], gold: [255, 196, 70], orange: [255, 132, 36], purple: [176, 84, 255], green: [96, 240, 130], pink: [255, 130, 190], teal: [80, 240, 225], black: [12, 6, 20], sand: [196, 160, 110], blood: [150, 6, 14], gray: [150, 150, 156], ice: [120, 225, 255], lime: [196, 255, 96], cyan: [40, 220, 255], magenta: [255, 36, 178], sky: [96, 110, 255]};
+const INK = {white: [235, 244, 255], red: [255, 52, 40], blue: [70, 150, 255], gold: [255, 196, 70], orange: [255, 132, 36], purple: [176, 84, 255], green: [96, 240, 130], pink: [255, 130, 190], teal: [80, 240, 225], black: [12, 6, 20], sand: [196, 160, 110], blood: [150, 6, 14], gray: [150, 150, 156], ice: [120, 225, 255], rose: [255, 30, 84], lime: [196, 255, 96], cyan: [40, 220, 255], magenta: [255, 36, 178], sky: [96, 110, 255]};
 // (kengekiall, gram_slash and rarrow: measured; kengekiall03 and the others are a guess)
-const HUE = [[/kengekiall01/, "lime"], [/kengekiall02/, "white"], [/kengekiall04/, "cyan"], [/gram_slash_0[1-4]/, "magenta"], [/gram_slash_05/, "cyan"], [/gram_slash_oko/, "red"], [/_(v|h|x)_slash0\d(_fs)?$/, "ice"], [/rarrow01b[re]/, "sky"], [/arrow01b[rl]|arrow_tl/, "cyan"], [/blk|black|_bk(_|$)|krm|shadow|dark/, "black"], [/violet|ppl|purple|\d+p(_|$)/, "purple"], [/gold|gld|yellow|_gl(_|$)|\d+y(_|$)|_ye$|ye$/, "gold"], [/orange|or$/, "orange"], [/pink|sakura/, "pink"], [/green|\d+g(_|$)|ele\d/, "green"], [/blue|blu(_|$)|_b\d?$|_bl(_|$)|\d+be?(_|$)/, "blue"], [/red|\d+r(_|$)|_r(_|$)|\d+re$/, "red"], [/\d+t(_|$)/, "teal"], [/white|wht|wh$|_w(_|$)|platinum/, "white"], [/sand|haboob/, "sand"]];
+const HUE = [[/barrier02/, "rose"], [/06_b3/, "blue"], [/kengekiall01/, "lime"], [/kengekiall02/, "white"], [/kengekiall04/, "cyan"], [/gram_slash_0[1-4]/, "magenta"], [/gram_slash_05/, "cyan"], [/gram_slash_oko/, "red"], [/_(v|h|x)_slash0\d(_fs)?$/, "ice"], [/rarrow01b[re]/, "sky"], [/arrow01b[rl]|arrow_tl/, "cyan"], [/blk|black|_bk(_|$)|krm|shadow|dark/, "black"], [/violet|ppl|purple|\d+p(_|$)/, "purple"], [/gold|gld|yellow|_gl(_|$)|\d+y(_|$)|_ye$|ye$/, "gold"], [/orange|or$/, "orange"], [/pink|sakura/, "pink"], [/green|\d+g(_|$)|ele\d/, "green"], [/blue|blu(_|$)|_b\d?$|_bl(_|$)|\d+be?(_|$)/, "blue"], [/red|\d+r(_|$)|_r(_|$)|\d+re$/, "red"], [/\d+t(_|$)/, "teal"], [/white|wht|wh$|_w(_|$)|platinum/, "white"], [/sand|haboob/, "sand"]];
 const hue = (n, or) => { const h = HUE.find(([r]) => r.test(n)); return h ? h[1] : or; };
 
 /* a soft round light, made once for each color */
@@ -123,7 +123,7 @@ function stain(g, t, p) {
 }
 /* flames along the bottom, or fire around somebody */
 function flames(g, t, p) {
-  const cols = p.hue === "blue" ? [[30, 70, 220], [90, 170, 255], [220, 240, 255]] : p.hue === "black" ? [[14, 6, 22], [60, 20, 90], [130, 60, 190]] : p.hue === "purple" ? [[90, 20, 160], [180, 90, 255], [245, 220, 255]] : [[205, 42, 12], [255, 128, 28], [255, 226, 130]], w = p.wide ? W : 420, env = Math.min(1, t * 4) * (p.once ? lim((p.sec - t) * 2) : 1); if (p.hue === "black") g.globalCompositeOperation = "source-over";
+  const cols = /blk_fire/.test(p.name) ? [[20, 2, 6], [96, 6, 18], [235, 30, 50]] : p.hue === "blue" ? [[30, 70, 220], [90, 170, 255], [220, 240, 255]] : p.hue === "black" ? [[14, 6, 22], [60, 20, 90], [130, 60, 190]] : p.hue === "purple" ? [[90, 20, 160], [180, 90, 255], [245, 220, 255]] : [[205, 42, 12], [255, 128, 28], [255, 226, 130]], w = p.wide ? W : 420, env = Math.min(1, t * 4) * (p.once ? lim((p.sec - t) * 2) : 1); if (p.hue === "black") g.globalCompositeOperation = "source-over";
   for (let l = 0; l < 3; l++) for (let i = 0; i < (p.wide ? 56 : 30); i++) { const u = t * (1.1 + p.r(i + l * 60) * .9) + p.r(i + l * 60 + 30), k = frac(u), r = rand(Math.floor(u) * 7 + i + l * 60 + p.seed), x = (r(1) - .5) * w + Math.sin(t * 5 + i) * 16 * k, y = H / 2 + 40 - k * ((p.wide ? 520 : 460) - l * 120) * (.6 + r(2) * .6), s = (96 - l * 24) * (1 - k * .65); dot(g, x, y, s, cols[l], .42 * (1 - k) * env, s * 1.7); }
 }
 /* clouds of dust, sand, smoke or fog drifting by */
@@ -164,7 +164,7 @@ function star(g, u, life, x, y, R, n, c, p, s0, glow = 1, fat = 1) {
   for (let i = 0; i < n; i++) { const a = (i + p.r(i + s0) * .9) / n * TAU, l = R * (.5 + .6 * p.r(i + s0 + 90)), o = l * out(k * 3 + .25), b = l * into((k - .12) / .88), w = (3 + 5 * p.r(i + s0 + 180)) * fat * (1 - k * .6), ca = Math.cos(a), sa = Math.sin(a); g.fillStyle = css(c, .4); sliver(g, x + ca * b, y + sa * b, x + ca * o, y + sa * o, w * 2.2, 0); g.fillStyle = css(WHITE, .95); sliver(g, x + ca * b, y + sa * b, x + ca * o, y + sa * o, w, 0); }
 }
 /* the blow under nearly every fight: a glow, one burst of spikes to the edges of the screen, a haze that clears */
-function burst(g, t, p) { const u = t - .1; dot(g, 0, 0, 230 * into(u / .08), p.c, .8 * lim(u / .06) * (1 - lim((u - .1) / .06))); star(g, u - .07, .2, 0, 0, 960 * p.big, 62, p.c, p, 0, .3, 1.15); if (u > .05) dot(g, 0, 0, 900, p.c, .34 * lim((u - .05) / .05) * (1 - lim((u - .12) / .26))); }
+function burst(g, t, p) { const u = t - .1; dot(g, 0, 0, 230 * into(u / .08), p.c, .8 * lim(u / .06) * (1 - lim((u - .1) / .06))); star(g, u - .07, .2, 0, 0, 960 * p.big, 62, p.c, p, 0, .2, 1.15); if (u > .05) dot(g, 0, 0, 900, p.c, .34 * lim((u - .05) / .05) * (1 - lim((u - .12) / .26))); }
 // a band of light along a curve, drawn from k0 to k1, w0 wide at its start and w1 at its end
 function ribbon(g, a, c, b, k0, k1, w0, w1, col, al) {
   if (k1 <= k0 || al <= 0) return; const n = 26; for (const [m, q, f] of [[2, col, .16], [1.35, col, .55], [1, WHITE, 1]]) { const L = [], R = []; for (let i = 0; i <= n; i++) { const k = k0 + (k1 - k0) * i / n, v = 1 - k, x = v * v * a[0] + 2 * v * k * c[0] + k * k * b[0], y = v * v * a[1] + 2 * v * k * c[1] + k * k * b[1], dx = 2 * v * (c[0] - a[0]) + 2 * k * (b[0] - c[0]), dy = 2 * v * (c[1] - a[1]) + 2 * k * (b[1] - c[1]), l = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * k) * m / 2 * Math.min(1, (n - i) / 5 + .15); L.push([x - dy / l * w, y + dx / l * w]); R.push([x + dy / l * w, y - dx / l * w]); } g.fillStyle = css(q, f * al); g.beginPath(); L.concat(R.reverse()).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); }
@@ -195,11 +195,6 @@ function boom(g, t, p) {
     g.globalCompositeOperation = "lighter"; star(g, u, .2, x, y, 430 * s, 48, pal[0], p, n * 500 + 60); dot(g, x, y - 10, 380 * s * out(u / .1), pal[0], 1.2 * lim(u * 20) * (1 - lim((u - .1) / .2))); dot(g, x, y - 10, 300 * s * out(u / .1), WHITE, 1.4 * lim(u * 20) * (1 - lim((u - .1) / .14)));
     if (u < .5) for (let i = 0; i < 26; i++) { const a = r(i + 360) * TAU, k = u / (.25 + r(i + 400) * .25); if (k >= 1) continue; const o = out(k) * 520 * s, b = out(k - .14) * 520 * s; g.fillStyle = css(mixc(WHITE, pal[1], k), 1 - k); sliver(g, x + Math.cos(a) * b, y + Math.sin(a) * b, x + Math.cos(a) * o, y + Math.sin(a) * o, 4, 0); }
   });
-}
-/* fire flaring up on one spot, over in half a second */
-function flare(g, t, p) {
-  const u = t - .16, hot = p.hue === "black" ? [180, 90, 255] : p.hue ? p.c : [255, 196, 24]; if (u < 0) return; const f = 1 - lim((u - .38) / .24); dot(g, 0, 60, 190, hot, .5 * lim(u / .06) * (1 - lim((u - .1) / .1))); star(g, u - .07, .16, 0, 0, 350 * p.big, 50, hot, p, 0);
-  if (u > .08) for (let i = 0; i < 34; i++) { const a = p.r(i + 300) * TAU, d = Math.sqrt(p.r(i + 340)) * 320 * out((u - .08) / .16) * p.big, y = Math.sin(a) * d * .85 - (u - .08) * 130 * p.r(i + 380); puff(g, Math.cos(a) * d, y, (130 + p.r(i + 420) * 110) * p.big, i % 5 === 0 ? hot.map((v) => v * .8) : i % 3 ? hot : [255, 240, 170], .8 * f * (.7 + .3 * Math.sin(t * 40 + i * 2)), i); }
 }
 /* something heavy comes down: a ring runs out over the ground, then dust climbs over everything, with pebbles flying through it */
 function land(g, t, p) {
@@ -241,6 +236,70 @@ function glint(g, t, p) { const k = Math.min(1, t * 4) * (.8 + .2 * Math.sin(t *
 // hair-thin lines rushing at the middle, a few at a time
 function streaks(g, t, p) { const dark = p.hue === "black"; if (dark) g.globalCompositeOperation = "source-over"; for (let i = 0; i < 16; i++) { const q = t / (.16 + p.r(i) * .16) + p.r(i + 20), k = frac(q), r = rand(Math.floor(q) * 17 + i + p.seed), a = r(1) * TAU, d = 760 - k * 420 * r(2) - 60, l = 120 + r(3) * 210; g.fillStyle = css(dark ? INK.black : p.hue ? p.c.map((c) => c + (255 - c) * .4) : WHITE, .75 * hump(k)); sliver(g, Math.cos(a) * d, Math.sin(a) * d * .62, Math.cos(a) * (d + l), Math.sin(a) * (d + l) * .62, 2.4, 0); } }
 
+/* ---- measured from the game's Id 6-4 (Noyr's recording, 29 Dec 2026) ---- */
+const FULL = (g, c, a) => { if (a > 0) { g.fillStyle = css(c, Math.min(1, a)); g.fillRect(-2000, -1000, 4000, 2000); } };
+/* a black blade with a glowing edge: it runs across, swells until everything is black, and the black clears */
+const swath = (list) => Object.assign((g, t, p) => {
+  g.globalCompositeOperation = "source-over"; const c = p.hue === "purple" ? [122, 20, 255] : [150, 4, 14], soft = p.hue === "purple" ? [190, 92, 255] : [110, 0, 8]; let done = 0;
+  for (const [deg, delay, x, y] of list) {
+    const u = t - .15 - delay; if (u < 0) continue; done = u; if (u > .5) continue; const r = deg * DEG, L = 860, k = out(u / .1), tip = -L + k * 2 * L, w = 10 + 66 * lim(u / .1) + 1500 * into((u - .13) / .16), thin = u < .1 ? .05 : .05 + .6 * lim((u - .1) / .1), ca = Math.cos(r), sa = Math.sin(r), nx = -sa, ny = ca;
+    const wedge = (h, col) => { const e = h * thin; g.fillStyle = col; g.beginPath(); g.moveTo(x - ca * L + nx * h, y - sa * L + ny * h); g.lineTo(x + ca * tip + nx * e, y + sa * tip + ny * e); g.lineTo(x + ca * tip - nx * e, y + sa * tip - ny * e); g.lineTo(x - ca * L - nx * h, y - sa * L - ny * h); g.fill(); };
+    const rim = 26 + w * (p.hue === "purple" ? .16 : .3); for (let i = 0; i < 7; i++) wedge(w / 2 + rim * (1 - i / 7) * lim(u * 14), css(i < 3 ? soft : c, .3 + i * .05)); wedge(w / 2, css([0, 0, 0], .97)); wedge(w / 2.3, "#000");
+    if (p.hue === "purple" && u < .16) for (let i = 0; i < 46; i++) { const q = p.r(i) * k, d = (p.r(i + 60) - .5) * 90; g.fillStyle = css(soft, .5 * p.r(i + 120)); g.fillRect(x + ca * (-L + q * 2 * L) + nx * d, y + sa * (-L + q * 2 * L) + ny * d, 5, 4); }
+  }
+  const u = t - .15 - list.at(-1)[1]; if (done > .2) FULL(g, [0, 0, 0], lim((u - .2) / .06) * (1 - .5 * lim((u - .31) / .12) - .5 * lim((u - .43) / .27)));
+}, {cuts: list, lands: .25, weight: .8});
+/* many cuts within half a second: thin lines from edge to edge, a few broad ones, and a flash where they meet */
+const FLURRY = [[.22, -520, -314, -740, 20, 9, .17], [.23, -215, -314, -375, 180, 13, .2], [.27, -302, -314, -720, 130, 15, .17], [.27, -224, -314, -76, 330, 15, .17], [.33, -680, -160, 340, 165, 17, .16], [.34, -510, 175, 640, 320, 14, .15], [.38, -505, -314, 170, 270, 34, .09], [.41, 540, -314, -70, 330, 40, .09]];
+function flurry(g, t, p) {
+  const c = p.hue === "purple" ? [196, 40, 255] : p.hue === "blue" ? [96, 110, 255] : p.c; if (t < .2 || t > .95) return;
+  for (const [x, y, d, R] of [[-128, -40, .33, 250], [-262, 113, .41, 220], [418, 72, .41, 240]]) { const u = t - d, a = lim(u / .03 + .4) * (1 - lim(u / .16)); if (u < -.03 || a <= 0) continue; dot(g, x, y, R, c, .9 * a); dot(g, x, y, R * .3, WHITE, 1.3 * a); }
+  FLURRY.forEach(([d, x0, y0, x1, y1, w, life], i) => { const u = t - d; if (u < 0 || u > life + .1) return; const f = out(u / .05), a = 1 - lim((u - life) / .1), X = x0 + (x1 - x0) * f, Y = y0 + (y1 - y0) * f; if (w > 20) { for (let j = -1; j < 2; j++) { g.fillStyle = css(c, .5 * a); sliver(g, x0 + j * 34, y0, X + j * 12, Y, w * .5, 0); g.fillStyle = css(WHITE, .35 * a); sliver(g, x0 + j * 22, y0, X + j * 9, Y, w * .22, 0); } return; } g.fillStyle = css(c, .42 * a); sliver(g, x0, y0, X, Y, w * 2.1, 0); g.fillStyle = css(c, .8 * a); sliver(g, x0, y0, X, Y, w * 1.3, 0); g.fillStyle = css(WHITE, a); sliver(g, x0, y0, X, Y, w * .62, 0); });
+  const v = t - .58; if (v > 0 && v < .16) { const a = 1 - v / .16; g.fillStyle = css(c, .55 * a); sliver(g, 700, -160, -40, -200, 26, 60); g.fillStyle = css(WHITE, .6 * a); sliver(g, 700, -160, -10, -200, 11, 60); }
+}
+/* a wall of light in front of everything: it bursts open, and then stands as a honeycomb that bulges toward us */
+const comb = (() => { let P = null; return () => { if (P) return P; P = []; const R = 930, S = 122, bulge = (x, y) => { const d = Math.hypot(x, y) || 1, k = R * Math.sin(Math.min(1.5, d / R)) / d; return [47 + x * k, 35 + y * k]; }; for (let r = -3; r <= 3; r++) for (let c = -6; c <= 6; c++) { const cx = (c + (r & 1) / 2) * 226, cy = r * S * 1.47; P.push([0, 1, 2, 3].map((i) => { const a = (i / 6 + 1 / 12) * TAU; return bulge(cx + Math.cos(a) * 130.5, cy + Math.sin(a) * S * .98); })); } return P; }; })();
+function wall(g, t, p) {
+  const u = t - .06, c = p.hue === "rose" ? [255, 30, 84] : p.c, deep = [c[0] * .86, c[1] * .1, c[2] * .62], up = lim((u - .33) / .16); if (u < 0) return;
+  if (u < .62) { const clear = 1 - lim((u - .34) / .26), R = 330 + 1500 * into(u / .3), q = g.createRadialGradient(0, 20, R * .8, 0, 20, R * 1.25 + 60); q.addColorStop(0, css(c, 0)); q.addColorStop(1, css(c, .8 * lim(u / .05) * (1 - lim((u - .1) / .2)))); g.fillStyle = q; g.fillRect(-1000, -500, 2000, 1000); FULL(g, c, .62 * lim((u - .1) / .2) * clear); dot(g, 0, 10, 300 + 620 * out(u / .32), c.map((v) => v + (255 - v) * .35), 1.1 * lim((u - .03) / .2) * clear); dot(g, 0, 10, 70 + 190 * lim(u / .32), WHITE, 1 * lim((u - .05) / .24) * clear); }
+  if (!up) return; FULL(g, deep, (.32 + .04 * Math.sin(u * 2.6)) * up); g.lineJoin = g.lineCap = "round";
+  g.beginPath(); for (const l of comb()) l.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x, y)); for (const [w, col] of [[20, css(c, .16 * up)], [11, css(c, .4 * up)], [6, css(c.map((v) => v + (255 - v) * .6), .75 * up)], [3.4, css(WHITE, up)]]) { g.lineWidth = w; g.strokeStyle = col; g.stroke(); }
+}
+/* fire over the whole screen: it runs along the floor, dies down to embers, and comes back as pillars that close into a wall */
+function inferno(g, t, p) {
+  const u = t - .07, blue = p.hue === "blue", hot = blue ? [60, 150, 255] : [255, 208, 30], red = blue ? [30, 40, 220] : [255, 44, 10], heat = blue ? [190, 225, 255] : [255, 250, 190]; if (u < 0) return;
+  if (u < .95) {
+    const a = lim(u * 14) * (1 - lim((u - .42) / .42)), R = 60 + 460 * out(u / .22), l = 60 + 980 * lim((u - .06) / .28), low = 1 - .5 * lim((u - .3) / .4); dot(g, 60, 330, 1000, red, 1.1 * lim(u * 5) * (1 - lim((u - .6) / .3)), 430);
+    for (let i = 0; i < 64; i++) { const s = p.r(i), x = 170 + (s < .5 ? -l * s * 1.7 : R * (s - .5) * 2), q = u * (2.2 + p.r(i + 80)) + p.r(i + 160), k = frac(q), y = 330 - k * 210 * low * (.5 + p.r(i + 240) * .8); puff(g, x, y, (120 + p.r(i + 320) * 90) * (.6 + .4 * lim(u * 8)), i % 4 ? hot : red, .85 * a * (1 - k * .7), i, 95 + p.r(i + 400) * 60); }
+    const b = lim(u * 16) * (1 - lim((u - .2) / .16)); for (let i = 0; i < 9; i++) dot(g, 170 + (i / 8 - .4) * R * 1.5, 270, 190, heat, .8 * b, 130);
+  }
+  if (u > .36 && u < 1.25) for (let i = 0; i < 90; i++) { const v = u - .36 - p.r(i) * .2, k = v / .65; if (k <= 0 || k >= 1) continue; const x = (p.r(i + 100) - .5) * W + Math.sin(v * 9 + i) * 20, y = 300 - (120 + p.r(i + 200) * 620) * out(k); dot(g, x, y, 9 + p.r(i + 300) * 7, hot, hump(k)); }
+  if (u > .84) for (let j = 0; j < 9; j++) {
+    const at = .86 + j * .055, v = u - at, off = 2.05 + p.r(j + 900) * .35; if (v < 0 || u > off + .45) continue; const x0 = -650 + j * 163, rise = out(v / .16), gone = lim((u - off) / .45), w = 105 + 45 * lim(v / .4), top = 340 - 760 * rise;
+    dot(g, x0, 0, 210, red, .5 * (1 - gone), 620); for (let i = 0; i < 15; i++) { const q = u * (1.5 + p.r(i + j * 20)) + p.r(i + j * 20 + 200), k = frac(q), r = rand(Math.floor(q) * 9 + i + j * 31), y = 340 - k * 760; if (y < top) continue; const a = Math.min(1, (1 - k) * 4) * (1 - gone) * (r(4) < gone * 1.2 ? .2 : 1); puff(g, x0 + (r(1) - .5) * w * .9, y, w * (.8 + r(2) * .4), hot, .95 * a, i, w * 1.25); if (i % 4 === 0) dot(g, x0 + (r(3) - .5) * w * .5, y, w * .55, heat, .6 * a * lim(v * 3), w * 1.2); }
+  }
+}
+/* fire flaring up from one spot until it fills the screen; it leaves upward. Over in half a second */
+function flare(g, t, p) {
+  const u = t - .19, blk = p.hue === "black", hot = blk ? [180, 90, 255] : p.hue ? p.c : [255, 214, 26], edge = blk ? [70, 10, 130] : p.hue ? p.c.map((v) => v * .55) : [255, 74, 12]; if (u < 0) return; const s = p.big, k = lim((u - .04) / .27), R = (70 + 430 * k * k * (3 - 2 * k)) * s, off = lim((u - .33) / .25), up = 90 * k + 620 * off * off, side = 1 - .62 * off, a = 1 - lim((u - .46) / .14);
+  dot(g, 0, 20, 130 + R * .8, hot, .7 * lim(u / .04) * (1 - off));
+  for (let i = 0; i < 46; i++) { const q = p.r(i + 300) * TAU, d = Math.sqrt(p.r(i + 340)), rim = d > .74, x = Math.cos(q) * d * R * side, y = Math.sin(q) * d * R * .92 - up * (.6 + p.r(i + 380) * .7) + 30; puff(g, x, y, (.42 + p.r(i + 420) * .3) * R + 30, rim ? edge : hot, (rim ? .7 : .95) * a * (off > p.r(i + 460) * 1.3 ? .25 : 1), i); }
+  const w = lim((u - .06) / .12) * (1 - lim((u - .3) / .12)); dot(g, 0, -up * .5, R * .95, WHITE, 1.25 * w);
+}
+/* a blow that sends a wave out: lines from the middle, then a ring of light that runs off the screen, with chips flying */
+function blast(g, t, p) {
+  const u = t - .1; if (u < 0) return; const col = p.hue ? p.c : [255, 214, 226]; star(g, u, .2, 0, 0, 1000, 46, WHITE, p, 0, .3, 1.1);
+  const v = u - .1; if (v > 0 && v < .4) { const R = 60 + 2600 * v, a = 1 - lim((v - .16) / .2), q = g.createRadialGradient(0, 0, Math.max(0, R - 170), 0, 0, R + 90); q.addColorStop(0, css(col, 0)); q.addColorStop(.52, css(col, .55 * a)); q.addColorStop(.66, css(WHITE, a)); q.addColorStop(1, css(col, 0)); g.fillStyle = q; g.fillRect(-1700, -900, 3400, 1800); for (let i = 0; i < 40; i++) { const b = p.r(i) * TAU, d = R * (.45 + p.r(i + 50) * .5); g.fillStyle = css([210, 205, 205], .22 * a); sliver(g, Math.cos(b) * d * .7, Math.sin(b) * d * .7, Math.cos(b) * d, Math.sin(b) * d, 16, 0); } }
+  if (v > 0) for (let i = 0; i < 110; i++) { const b = p.r(i + 200) * TAU, d = (120 + p.r(i + 320) * 760) * out(v / .5), a = 1 - lim((v - .25) / .3); g.fillStyle = css(WHITE, a); const s = 3 + p.r(i + 440) * 5; g.fillRect(Math.cos(b) * d, Math.sin(b) * d * .8, s * 1.7, s * .7); }
+}
+/* something from the other side: violet smoke that boils up from the floor, and upright threads of light */
+function haunt(g, t, p) {
+  const env = lim(t * 1.6), c = p.c === INK.blue ? [120, 20, 255] : p.c, warm = [205, 30, 255]; for (let i = 0; i < 34; i++) { const q = t * (.34 + p.r(i) * .3) + p.r(i + 40), k = frac(q), r = rand(Math.floor(q) * 7 + i + p.seed); puff(g, (r(1) + r(2) - 1) * 470, 330 - k * 230 * (.5 + r(3) * .6), 120 + r(4) * 90, r(5) > .45 ? c : warm, .55 * hump(k) * env, i); }
+  for (let i = 0; i < 26; i++) { const q = t * (.8 + p.r(i + 100) * .7) + p.r(i + 140), k = frac(q), r = rand(Math.floor(q) * 11 + i + p.seed), x = (r(1) - .5) * 720, y = 300 - k * 620, l = 130 + r(2) * 240, w = 3 + r(3) * r(4) * 26, a = hump(k) * env, f = g.createLinearGradient(0, y - l, 0, y + l); f.addColorStop(0, css(c, 0)); f.addColorStop(.5, css(w > 13 ? c : [232, 150, 255], (w > 13 ? .22 : .85) * a)); f.addColorStop(1, css(c, 0)); g.fillStyle = f; g.fillRect(x - w / 2, y - l, w, l * 2); }
+}
+// thin upright lines rushing past, for somebody who is falling or rising
+function plunge(g, t, p) { const span = H + 1100; for (let i = 0; i < 34; i++) { const s = 2700 + p.r(i) * 1700, l = 230 + p.r(i + 50) * 330, o = t * s + p.r(i + 100) * span, turn = Math.floor(o / span), y = -H / 2 - 560 + o % span, x = (frac(p.r(i + 150) + turn * .379) - .5) * W; g.fillStyle = css([255, 236, 240], .42 + .5 * p.r(i + 200)); sliver(g, x, y, x, y + l, .8 + p.r(i + 250) * 1.9, 0); } }
+
 /* ---- which name is what: the first line that fits wins ---- */
 /* a spell's circle: two rings with writing between them, a square and a diamond that sticks out at four points, a smaller set inside */
 function sigil(g, p) {
@@ -258,36 +317,37 @@ function circle(g, t, p) { if (!p.once) return ringed(g, t, p); for (const [d, R
 const RULES = [
   [/noise(?!02_fs)|film/, "static", {loop: 1}], [/sepia/, "sepia", {loop: 1}],
   [/talk_10(_|$)|scan(_|$)|adm_communication/, holo, {loop: 1, flat: 1, c: "blue"}],
-  [/quickmove/, blink, {sec: .32}], [/kengeki/, clash, {sec: .9, c: "red"}], [/quick_slash/, blade([[-32, 0, 0, 0, 480, 9, 60], [24, .07, 0, 0, 480, 8, -60]]), {sec: .6}], [/ichimon/, blade([[0, 0, 0, 0, 760, 9, 0]]), {}],
+  [/quickmove/, blink, {sec: .32}], [/kengeki/, clash, {sec: .9, c: "red"}], [/quick_slash/, flurry, {sec: .85, best: .36, c: "blue"}], [/ichimon/, blade([[0, 0, 0, 0, 760, 9, 0]]), {}],
+  [/gram_slash_violet_02/, swath([[202.7, 0, 0, 0]]), {sec: .85, best: .27, dark: 1}], [/gram_slash_violet|v_slash02/, swath([[78, 0, -80, 0]]), {sec: .85, best: .27, dark: 1}], [/h_slash02/, swath([[204, 0, 0, -30]]), {sec: .85, best: .27, dark: 1}], [/gram_slash_01_fs/, sweep([[202.7, 0, 0, 0]]), {sec: .85, best: .27}],
   [/_v_slash|gram_slash/, sweep([[80, 0, -100, 0]]), {sec: .85, best: .27}], [/_h_slash/, sweep([[204, 0, 0, -30]]), {sec: .85, best: .27}], [/_x_slash|slash_dual/, sweep([[50, 0, 0, 0], [130, .12, 0, 0]]), {sec: .97, best: .38}],
   [/claw|fang/, blade([[62, 0, -110, 0, 300, 12, 70], [62, .03, 0, 0, 350, 14, 70], [62, .06, 110, 0, 300, 12, 70]]), {}], [/whip/, blade([[-38, 0, 0, 0, 620, 27, 90]]), {}], [/slash|dark_blade/i, sweep([[130, 0, 0, 0]]), {sec: .85, best: .27}],
-  [/talk_41/, streaks, {loop: 1}], [/talk_40/, focus, {loop: 1}], [/talk_43|rush_red/, rush, {loop: 1, thick: 1}], [/talk_42/, rush, {loop: 1}],
+  [/talk_41/, streaks, {loop: 1}], [/talk_40/, focus, {loop: 1}], [/rush_red/, rush, {loop: 1, thick: 1}], [/talk_43/, plunge, {loop: 1}], [/talk_42/, rush, {loop: 1}],
   [/impactlanding|avalon_landing/, land, {sec: 2.3, best: .75, flat: 1}], [/back_splash/, rays, {loop: 1}], [/blood_(stay|pile)/, stain, {loop: 1, flat: 1}], [/blood_rain/, fall, {sec: 5, rain: 1, c: "red"}], [/blood_spla|neck_blood|explosion_blood/, splash, {sec: 1, flat: 1, c: "red"}], [/water_splash|liquid_attack/, splash, {sec: 1, flat: 1, c: "blue"}],
-  [/talk_12_/, hit, {sec: .5, side: 1, c: "red"}], [/talk_14/, burst, {sec: .5, best: .24, c: "ice"}], [/talk_12|attack_splash|_strike_|GuardMagic/, hit, {sec: .55, c: "gold"}], [/talk_13|blow/, hit, {sec: .6, big: 1.35, c: "white"}], [/talk_37/, hit, {sec: .4, big: .6, c: "gold"}],
-  [/talk_29/, flare, {sec: .85, best: .4}], [/explosion|bombing|shelling|talk_35|talk_20|talk_07(_fs|$)/, boom, {sec: 2.25, best: .6, flat: 1}], [/beam_shot|_beam$/, beam, {sec: .9, c: "blue"}], [/shot_|muzzleflash|magicbullet/, shot, {sec: .5}], [/bolg_/, spear, {sec: .85, c: "red"}], [/rarrow/, incoming, {sec: 1.85, best: 1.26, c: "orange"}], [/throw|kushizashi|clash_arrow/, dart, {sec: .55, c: "orange"}], [/arrow/, arrow, {sec: 1.75, best: 1.27, c: "orange"}],
+  [/talk_12_/, hit, {sec: .5, side: 1, c: "red"}], [/talk_14/, burst, {sec: .5, best: .24, c: "white"}], [/talk_12|attack_splash|_strike_|GuardMagic/, hit, {sec: .55, c: "gold"}], [/blow/, blast, {sec: .85, best: .3}], [/talk_13/, hit, {sec: .6, big: 1.35, c: "white"}], [/talk_37/, hit, {sec: .4, big: .6, c: "gold"}],
+  [/talk_29/, flare, {sec: .85, best: .42}], [/explosion|bombing|shelling|talk_35|talk_20|talk_07(_fs|$)/, boom, {sec: 2.25, best: .6, flat: 1}], [/beam_shot|_beam$/, beam, {sec: .9, c: "blue"}], [/shot_|muzzleflash|magicbullet/, shot, {sec: .5}], [/bolg_/, spear, {sec: .85, c: "red"}], [/rarrow/, incoming, {sec: 1.85, best: 1.26, c: "orange"}], [/throw|kushizashi|clash_arrow/, dart, {sec: .55, c: "orange"}], [/arrow/, arrow, {sec: 1.75, best: 1.27, c: "orange"}],
   [/thunder/, strike, {sec: .8, c: "blue"}], [/lightning_(03g|eds)/, storm, {sec: 2, c: "blue"}], [/lightning/, storm, {loop: 1, c: "blue"}],
   [/krm_aura/, aura, {sec: 2.6}], [/blk_fire|fire_kma/, flames, {loop: 1, c: "black"}], [/charge_(red|blu|ppl|rust|gld)/, blaze, {loop: 1}], [/talk_17/, pillar, {loop: 1, flat: 1}], [/talk_36/, glory, {loop: 1}], [/ophe_eye/, glint, {loop: 1, c: "red"}], [/aura|charge|kien|evil_spirits|suspicious|talk_(21|22|30|15|11|32|33)/, aura, {loop: 1, c: "blue"}],
-  [/atomization/, motes, {sec: 2.4, c: "gold"}], [/cure|powerup|attack_buf|np_buf/, motes, {sec: 1.6, c: "green"}], [/valentine|glitter|diremond|stardust/, motes, {loop: 1, star: 1, wide: 1, c: "white"}], [/sparkle|starshine|brilliant|twinkle/, motes, {sec: 1.8, star: 1, c: "gold"}], [/talk_06|ether_light/, motes, {loop: 1, c: "gold"}],
-  [/sparks/, ember, {loop: 1, quick: 1, c: "gold"}], [/embers02/, ember, {sec: 3, wide: 1, c: "orange"}], [/embers/, ember, {loop: 1, wide: 1, c: "orange"}], [/fire_wall|gouka/, flames, {sec: 3.2, wide: 1}], [/fire|surround_flames/, flames, {loop: 1}],
+  [/atomization/, motes, {sec: 2.4, c: "gold"}], [/cure|powerup|attack_buf|np_buf/, motes, {sec: 1.6, c: "green"}], [/valentine|glitter|diremond|stardust/, motes, {loop: 1, star: 1, wide: 1, c: "white"}], [/sparkle|starshine|brilliant|twinkle/, motes, {sec: 1.8, star: 1, c: "gold"}], [/talk_06_b3/, haunt, {loop: 1}], [/talk_06|ether_light/, motes, {loop: 1, c: "gold"}],
+  [/sparks_fs/, ember, {loop: 1, wide: 1, c: "red"}], [/sparks/, ember, {loop: 1, quick: 1, c: "gold"}], [/embers02/, ember, {sec: 3, wide: 1, c: "orange"}], [/embers/, ember, {loop: 1, wide: 1, c: "orange"}], [/fire_wall/, inferno, {sec: 2.95, best: 1.5}], [/gouka/, flames, {sec: 3.2, wide: 1}], [/fire|surround_flames/, flames, {loop: 1}],
   [/rubble_smoke/, land, {sec: 2.3, best: .75, flat: 1}], [/rubble|collapse_room/, stones, {loop: 1, flat: 1}], [/crack|mirror_break|ckk_break/, crack, {loop: 1, flat: 1}],
   [/_pon$|gift_break|tamatebako/, poof, {sec: 1.1, flat: 1}], [/sand_dust_fast/, fog, {sec: 2, flat: 1, fast: 1, c: "sand"}], [/haboob|sand_dust|sand_geyser/, fog, {loop: 1, flat: 1, fast: 1, c: "sand"}], [/fog|mist|smoke|incense/, fog, {loop: 1, flat: 1}],
   [/snowstorm|blizzard/, fall, {loop: 1, fast: 1}], [/snow/, fall, {loop: 1}], [/sakura/, fall, {loop: 1, flat: 1, leaf: 1}], [/rain01/, fall, {loop: 1, rain: 1}],
   [/tornado/, twist, {sec: 1.8}], [/gale|aerial_wave/, wind, {sec: 1.2}], [/strongwind|gust|windstorm/, wind, {loop: 1}],
   [/voice02|shock_wave|water_spread/, rings, {sec: 1}], [/voice|pressure/, rings, {loop: 1}],
-  [/CommandMantra/, seal, {sec: 1.4}], [/summon_failed/, null], [/summon/, circle, {loop: 1, c: "blue", points: 6}], [/spell/, circle, {sec: 2.1, best: .35, flat: 1, sign: 1, c: "purple"}], [/pentagram/, circle, {sec: 2.1, best: .35, flat: 1, c: "purple", points: 5}], [/taoism/, circle, {sec: 2.1, best: .35, flat: 1, c: "gold", points: 8}], [/barrier_white_once|barrier_ppl_once/, shield, {sec: 1.2, c: "white"}], [/barrier|shield/, shield, {loop: 1, c: "blue"}],
+  [/CommandMantra/, seal, {sec: 1.4}], [/summon_failed/, null], [/summon/, circle, {loop: 1, c: "blue", points: 6}], [/spell/, circle, {sec: 2.1, best: .35, flat: 1, sign: 1, c: "purple"}], [/pentagram/, circle, {sec: 2.1, best: .35, flat: 1, c: "purple", points: 5}], [/taoism/, circle, {sec: 2.1, best: .35, flat: 1, c: "gold", points: 8}], [/barrier_white_once|barrier_ppl_once/, shield, {sec: 1.2, c: "white"}], [/barrier\d*_fs/, wall, {loop: 1, wide: 1, c: "blue"}], [/barrier|shield/, shield, {loop: 1, c: "blue"}],
   [/mgn_light|np_light|release/, rays, {sec: 1.6, c: "white"}], [/radiallight|noble_light|avalon_light|under_light|light_(loop|b|range)|spotlight|divine_light|lens_flare/, rays, {loop: 1, c: "gold"}],
 ];
 /* ---- for "Enhanced" (enhance.js): when each drawing lands, how hard (p, 0 to 1), which way (a, in degrees), where (x, y from
    its middle), how long its light takes to fade (d), and what stays behind (k: spark, cut, fire, dust, light) ---- */
 const HITS = new Map([
-  [burst, [{t: .18, p: .5, k: "spark"}]], [hit, [{t: .02, p: .5, k: "spark"}]], [flare, [{t: .24, p: .6, k: "fire", d: .24}]], [strike, [{t: .02, p: .8, k: "spark", a: 90, y: 200, d: .22}]],
+  [burst, [{t: .18, p: .5, k: "spark"}]], [hit, [{t: .02, p: .5, k: "spark"}]], [flare, [{t: .3, p: .8, k: "fire", d: .3}]], [blast, [{t: .16, p: .8, k: "spark", d: .26}]], [flurry, [{t: .33, p: .34, k: "spark", x: -128, y: -40}, {t: .42, p: .4, k: "spark", x: 418, y: 72}]], [inferno, [{t: .12, p: .45, k: "fire", y: 240, x: 170, d: .4}, {t: 1.1, p: .7, k: "fire", d: .9}]], [strike, [{t: .02, p: .8, k: "spark", a: 90, y: 200, d: .22}]],
   [clash, [{t: .29, p: .28, k: "spark", y: -53}, {t: .36, p: .32, k: "spark", x: 280, y: -34}, {t: .51, p: .34, k: "spark", x: -130}, {t: .61, p: .72, k: "cut", a: 155, x: -95, y: 15, cut: 1}]],
   [boom, [{t: .19, p: 1, k: "fire", d: .62}]], [land, [{t: .15, p: .9, k: "dust", a: 90, c: [205, 196, 184]}]], [pillar, [{t: .62, p: .7, k: "light", a: 90}]],
   [arrow, [{t: 1.23, p: .75, k: "spark", a: 149, x: -215, y: 190, cut: .7}]], [incoming, [{t: 1.29, p: 1, k: "spark", x: 200, y: 90, d: .3}]], [beam, [{t: .09, p: .6, k: "spark", a: 0, d: .4}]], [spear, [{t: .13, p: .7, k: "cut", a: 155, cut: 1}]],
   [shot, [0, .11, .22].map((t) => ({t: t + .01, p: .26, k: "spark"}))], [dart, [{t: .14, p: .45, k: "spark", a: 5}]], [splash, [{t: .03, p: .3}]], [seal, [{t: .5, p: .55, k: "light"}]], [rings, [{t: .05, p: .45}]], [circle, [{t: .2, p: .16, k: "light", ring: 0}, {t: 1.2, p: .22, k: "light", ring: 0}]],
 ]);
 // what goes on burning lights up its surroundings: how much, and how restless
-const GLOWS = new Map([[blaze, [.34, .3]], [glory, [.26, .1]], [flames, [.34, .35]], [aura, [.2, .2]], [pillar, [.44, .2]], [storm, [.4, 1]], [rays, [.24, .1]], [ember, [.12, .3]], [ringed, [.2, .1]], [circle, [.2, .1]]]);
+const GLOWS = new Map([[wall, [.3, .06]], [haunt, [.2, .12]], [blaze, [.34, .3]], [glory, [.26, .1]], [flames, [.34, .35]], [aura, [.2, .2]], [pillar, [.44, .2]], [storm, [.4, 1]], [rays, [.24, .1]], [ember, [.12, .3]], [ringed, [.2, .1]], [circle, [.2, .1]]]);
 const landing = (o) => {
   const f = o.draw, l = f === boom && o.three ? [[-250, 30, 0], [230, -50, .22], [0, 10, .44]].map(([x, y, d]) => ({t: .19 + d, p: .75, k: "fire", d: .5, x: x, y: y})) : f.cuts ? f.cuts.map(([deg, d, x, y]) => ({t: f.lands + d, p: f.weight, k: "cut", a: deg, x: x, y: y, cut: 1})) : HITS.get(f) || [];
   return o.once ? l.map((h) => o.left && h.a != null && !f.cuts ? {...h, a: 180 - h.a} : h) : f === pillar ? l : [];
@@ -296,7 +356,7 @@ const known = new Map();
 /* what a name means: {draw, sec, ...} or null when we have nothing for it */
 function look(name) {
   if (known.has(name)) return known.get(name); let n = String(name || ""), o = null; const u = /^bit_(talk|shot|bolg|sepia)/.test(n) && RULES.find(([r]) => r.test(n));
-  if (u && u[1]) { const d = u[2], h = hue(n.replace(/^bit_/, ""), d.c || ""); o = {name: n, draw: u[1], once: !d.loop, sec: d.sec || (d.loop ? 1e9 : .5), best: d.best || 0, flat: !!d.flat || h === "black", hue: h, c: INK[h] || INK.white, big: (d.big || 1) * (/_fs/.test(n) && !d.loop ? 1.5 : 1), wide: !!d.wide || /_fs/.test(n), full: /_fs|talk_4[0-3]|noise|sepia/.test(n) || !!d.wide, deep: /depth/.test(n), back: /_back|_bk$/.test(n), left: /_L(_|$)|rarrow|_l(_|$)|left/.test(n), side: !!d.side, up: /_U(_|$)/.test(n), three: /triple/.test(n), many: /rarrow/.test(n), star: !!d.star, quick: !!d.quick, fast: !!d.fast, rain: !!d.rain, leaf: !!d.leaf, thick: !!d.thick, points: d.points || 6, sign: !!d.sign, strong: /Low/.test(n) ? .7 : /Middle/.test(n) ? .85 : 1}; if (/talk_10_red_ai/.test(n)) { o.once = true; o.sec = 1.2; } if (/talk_10_red$/.test(n)) { o.once = true; o.sec = 1.2; } o.hits = landing(o); o.glow = o.once ? null : GLOWS.get(o.draw) || null; }
+  if (u && u[1]) { const d = u[2], h = hue(n.replace(/^bit_/, ""), d.c || ""); o = {name: n, draw: u[1], once: !d.loop, sec: d.sec || (d.loop ? 1e9 : .5), best: d.best || 0, flat: !!d.flat || !!d.dark || h === "black", hue: h, c: INK[h] || INK.white, big: (d.big || 1) * (/_fs/.test(n) && !d.loop ? 1.5 : 1), wide: !!d.wide || /_fs/.test(n), full: /_fs|talk_4[0-3]|noise|sepia/.test(n) || !!d.wide, deep: /depth/.test(n), back: /_back|_bk$/.test(n), left: /_L(_|$)|rarrow|_l(_|$)|left/.test(n), side: !!d.side, up: /_U(_|$)/.test(n), three: /triple/.test(n), many: /rarrow/.test(n), star: !!d.star, quick: !!d.quick, fast: !!d.fast, rain: !!d.rain, leaf: !!d.leaf, thick: !!d.thick, points: d.points || 6, sign: !!d.sign, strong: /Low/.test(n) ? .7 : /Middle/.test(n) ? .85 : 1}; if (/talk_10_red_ai/.test(n)) { o.once = true; o.sec = 1.2; } if (/talk_10_red$/.test(n)) { o.once = true; o.sec = 1.2; } o.hits = landing(o); o.glow = o.once ? null : GLOWS.get(o.draw) || null; }
   known.set(name, o); return o;
 }
 
@@ -326,7 +386,7 @@ function make(f, seed, far) {
    need them gets them ready beforehand, a little at a time. */
 const warmed = new Set();
 function warm(names) {
-  const jobs = []; names.forEach((n) => { const l = look(n); if (!l || warmed.has(n) || ![boom, flare, land, pillar].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
+  const jobs = []; names.forEach((n) => { const l = look(n); if (!l || warmed.has(n) || ![boom, flare, land, pillar, inferno, haunt].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
   const next = () => { const j = jobs.shift(); if (j) { j(); setTimeout(next, 24); } }; next();
 }
 window.FGL_FX = {look: look, make: make, warm: warm, tools: {dot: dot, puff: puff, sliver: sliver, css: css, rand: rand, frac: frac, lim: lim, INK: INK, H: H, W: W}};

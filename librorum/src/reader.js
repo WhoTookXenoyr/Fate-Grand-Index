@@ -271,7 +271,7 @@ function open(R) {
       if (/^(bgm|jingle)$/.test(c)) tune = a[1] ? a : tune; else if (/^(bgmStop|soundStopAll)/.test(c)) { tune = null; if (c !== "bgmStop" && c !== "bgmStopEnd") loops.clear(); }
       else if (c === "seLoop") loops.set(a[1], a); else if (c === "seStop" || c === "cueSeStop") { loops.delete(a[1]); loops.delete(a[2]); }
       else if (c === "talkNameBack") dlg.classList.toggle("dark", !!a[1]);
-      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { if (c === "criMovie") return; await stage.run(a); stage.settle(true); }
+      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { if (c === "criMovie" || c === "movie") return; await stage.run(a); stage.settle(true); }
       return;
     }
     if (c === "wt" || c === "twt") return hold(num(a[1], 0) * 1000);
@@ -290,18 +290,18 @@ function open(R) {
     if (c === "messageShake") { if (!matchMedia("(prefers-reduced-motion:reduce)").matches) dlg.animate([0, 5, -5, 4, -4, 0].map((x) => ({translate: `${x}px ${x / 2}px`})), {duration: 200, iterations: Math.max(1, Math.min(6, Math.round(num(a[4], .4) / .2)))}); return; }
     if (c === "talkNameBack") { dlg.classList.toggle("dark", !!a[1]); return; }
     if (snd.run(a)) return;
-    if (c === "criMovie") { await hold(null, stage.run(a)); return; }
+    if (c === "criMovie" || c === "movie") { await hold(null, stage.run(a)); return; }
     await stage.run(a);
   }
 
   async function say(s) {
     said++; trail.push({s: now, n: said, c: picked.slice(), on: s.on});
-    if (rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); if (s.slot) stage.speaker(s.slot); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
+    if (rush && said < rush) { log.push({s: now, who: s.who, h: html(s.ps)}); stage.speaker(s.slot, s.who); for (const p of s.ps) if (p.cmd) await run(p.cmd); return; }
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
     log.push({s: now, who: s.who, h: html(s.ps)}); who = s.who; atLine = true; steps1();
     nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
-    if (s.slot) stage.speaker(s.slot);
+    stage.speaker(s.slot, s.who);
     bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
     // the whole text is laid out at once and uncovered letter by letter, so words never jump to the next line
     const tour = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), parts = [];
@@ -341,7 +341,7 @@ function open(R) {
     el.innerHTML = s.picks.map((p, i) => `<button type="button" data-p="${i}"><span>${html(p.t)}</span></button>`).join(""); scr.append(el); squeeze();
     // someone tapping quickly through the text must not land on a choice they haven't read
     const ready = performance.now() + 450; setTimeout(() => { const b = el.querySelector("button"); if (el.isConnected && b) b.focus({preventScroll: true}); }, 450);
-    const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("out")) { e.stopPropagation(); snd.chime(); b.classList.add("on"); el.classList.add("out"); setTimeout(() => r(+b.dataset.p), 140); } }); });
+    const n = await new Promise((r) => { drop = () => r(0); el.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && performance.now() > ready && !el.classList.contains("answered")) { e.stopPropagation(); snd.chime(); b.classList.add("chosen"); el.classList.add("answered"); setTimeout(() => r(+b.dataset.p), 140); } }); });
     drop = null; el.remove(); inChoice = false; root.focus({preventScroll: true}); if (skip || dead) return s.picks[n]; steps1(); picked.push(n); log.push({s: now, me: true, h: html(s.picks[n].t)}); return s.picks[n];
   }
   /* where a [branch…] leads: the label's name, or "" to go straight on. Flags belong to one scene. The answers later scenes ask

@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.goto(SEEDED + "#settings"); pg.wait_for_timeout(2200); new = pg.evaluate(LOOK)
     check(f"Settings has three looks, and New is on until you pick another ({new['three']})", new["three"] == ["New", "Paper", "Classic"] and new["on"] == "beta" and new["skin"] is None and not new["font"])
     pick(pg, "paper"); l = pg.evaluate(LOOK)
-    check(f"Paper: its own colours and letters ({l['bg']}, {l['g']}, {l['head']}, {l['body']})", l["skin"] == "paper" and l["ui"] == "beta" and l["g"] == ["#e6eaf1"] * 3 and l["head"].strip('"') == "Grenze" and l["body"].strip('"') == "Literata" and l["font"])
+    check(f"Paper: its own colours and letters ({l['bg']}, {l['g']}, {l['head']}, {l['body']})", l["skin"] == "paper" and l["ui"] == "beta" and l["g"] == ["#f8f9fa"] * 3 and l["head"].strip('"') == "Grenze" and l["body"].strip('"') == "Literata" and l["font"])
     check(f"square, flat panels ({l['card']}, {l['btn']})", l["card"] == ["0px", "0px", "none"] and l["btn"] == "3px" and new["card"][0] != "0px")
     check(f"nothing is behind the page, and Settings doesn't offer it ({pg.evaluate(BACK)}, {l['rows']})", pg.evaluate(BACK) == [] and l["rows"] == [] and len(new["rows"]) == 5)
     pg.locator("#theme-tgl").click(); pg.wait_for_timeout(1800); d = pg.evaluate(LOOK)
@@ -40,10 +40,13 @@ with sync_playwright() as p:
     check(f"the dark one is black ({d['bg']}, {d['g']})", d["bg"] == "#000000" and d["g"] == ["#000000"] * 3)
     pg.reload(); pg.wait_for_timeout(1200); l2 = pg.evaluate(LOOK)
     check("it's kept, and there from the page's first moment", l2["skin"] == "paper" and l2["on"] == "paper" and pg.evaluate("window.__first") == "paper")
+    pg.evaluate("document.querySelector('[data-action=\"fonts\"]').click()"); pg.wait_for_selector("#font-dlg[open]"); pg.select_option("#font-body", "Calibri"); fnt = pg.evaluate("[document.documentElement.style.getPropertyValue('--f-body'), [...document.querySelectorAll('#font-body optgroup')].map((x) => x.label), document.querySelector('#font-body').textContent.includes('Comic')]")
+    pg.click('[data-action="font-reset"]'); gone = pg.evaluate("document.documentElement.style.getPropertyValue('--f-body')"); pg.click('[data-action="font-close"]')
+    check(f"the standard fonts are there to pick, and leave again ({fnt}, {gone!r})", fnt[0].startswith('"Calibri", "Carlito"') and "Standard fonts" in fnt[1] and not fnt[2] and gone == "")
     # a servant's page: plain paper too, whatever the colours of their picture
     pg.goto(SEEDED + "#servants"); pg.wait_for_timeout(1000); pg.evaluate("document.querySelector('#list .row[data-id]').click()"); pg.wait_for_timeout(2000)
     s = pg.evaluate("(() => { const c = getComputedStyle(document.getElementById('dossier')); return [c.borderTopWidth, c.borderTopLeftRadius, c.boxShadow, ['--g1', '--g2', '--g3'].map((n) => document.documentElement.style.getPropertyValue(n).trim())]; })()")
-    check(f"a servant's page is a sheet with a coloured edge ({s})", s == ["10px", "0px", "none", ["#000000"] * 3] and pg.evaluate(BACK) == [])
+    check(f"a servant's page is a plain sheet with one dark line ({s})", s == ["2px", "0px", "none", ["#000000"] * 3] and pg.evaluate(BACK) == [])
     over = []
     for t in ("home", "servants", "story", "summon", "parties", "ranking", "versus", "battle", "mystic", "codes", "materials", "classscore", "past", "settings"):
         pg.goto(SEEDED + "#" + t); pg.wait_for_timeout(350); w = pg.evaluate("document.documentElement.scrollWidth - innerWidth")

@@ -172,6 +172,21 @@ Indoors.
 [wt 8]
 [end]
 """
+# a scene that puts its picture up, waits and lets somebody talk before it says "fadein"
+DARK = """[enableFullScreen]
+[scene 60601]
+[wt 0.4]
+[se ad1]
+＠Guide
+Dark.
+[k]
+[fadein black 0.1]
+[se ad2]
+＠Guide
+Light.
+[k]
+[end]
+"""
 # a chapter's card in the dark between two scenes, and words that are part of the picture
 CARDS = """[enableFullScreen]
 [scene 60601]
@@ -206,7 +221,7 @@ FILM = """() => new Promise((ok) => { const c = document.createElement("canvas")
   m.ondataavailable = (e) => out.push(e.data); m.onstop = () => { clearInterval(t); const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob(out)); }; m.start(); setTimeout(() => m.stop(), 700); })"""
 OPENFX = """(at) => { window.__done = 0; window.__spots = []; window.__h = FGL_READER.open({title: "Test", from: at, scripts: ["https://static.atlasacademy.io/NA/Script/00/0000300010.txt"], opts: {female: false, name: "Tester", speed: 0, sound: true, vol: 50, text: false}, lore: () => null, onOpt() {}, onSpot(s) { window.__spots.push(s); }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
 films, asked = {}, []
-INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
+INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; (window.__ready = window.__ready || []).push([v.split("/").pop(), window.__plays.length]); setTimeout(() => { if (a.oncanplaythrough) a.oncanplaythrough(); }, 20); }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
 OPEN = """(o) => { window.__opt = {}; window.__done = 0; window.__h = FGL_READER.open({title: "Test", scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
   opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false, ...o}, lore: () => null, onOpt(k, v) { window.__opt[k] = v; }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
 # the same scenes from a spot, writing down where you are
@@ -227,6 +242,7 @@ def route(r):
     elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000500010.txt"): r.fulfill(body=LIGHT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000700010.txt"): r.fulfill(body=DARK, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000800010.txt"): r.fulfill(body=CARDS, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif "/Movie/" in u:
@@ -351,21 +367,27 @@ with sync_playwright() as p:
       const l = FGL_FX.look(n), m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'); m.at(l.best || 1.2); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let on = 0, sum = 0; for (let i = 0; i < d.length; i += 40) if (d[i + 3] > 40) { on++; sum += (d[i] + d[i + 1] + d[i + 2]) / 3; } return [n.slice(9), l.once, l.flat, Math.round(on / (d.length / 40) * 100), Math.round(sum / Math.max(1, on))]; })""")
     check(f"the effects measured in 6-4 draw what they should ({M})", all(m[3] > 0 for m in M) and M[0][3] > 90 and not M[0][1] and all(m[2] and m[4] < 90 for m in M[1:3]) and M[4][3] > 90)
     # drawings of what the game shows on a black screen: the sixteen clocks and the moments, all of them there and moving
-    K = pg.evaluate("""(names) => names.map((n) => { const l = FGL_FX.look(n); if (!l) return [n, "unknown"]; FGL_MOMENTS.slow(l.draw).forEach((f) => f()); const m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'), at = (t) => { m.at(t); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, a = at(l.best || 1.2), b = /clock|Card/.test(l.draw) ? at(1) : at((l.best || 1.2) + .4); let on = 0, moved = 0; for (let i = 0; i < a.length; i += 40) { if (a[i + 3] > 40) on++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) moved++; } return [n, on, moved, l.draw]; })""",
-      [f"bit_talk_yuga_clock_{i:02}" for i in range(1, 17)] + ["bit_talk_07_02", "bit_talk_07_negaposi_inversion", "bit_talk_zero_sail2", "bit_talk_door_open", "bit_talk_marblebg", "bit_talk_light_wave", "bit_talk_arjuna_alter_np", "bit_talk_arjuna_alter_np2", "bit_talk_rama_np", "bit_talk_command_light", "bit_talk_golden_spark", "bit_talk_i_know02", "bit_talk_security", "bit_chapterstart402", "bit_queststart401", "bit_chapterclear402"])
-    dead = [k for k in K if len(k) < 4 or k[1] < 200 or k[2] < 8]; check(f"the clocks and the moments are drawn, and they move ({len(K)}, {dead})", len(K) == 32 and not dead)
+    K = pg.evaluate("""(names) => names.map((n) => { const l = FGL_FX.look(n); if (!l) return [n, "unknown"]; FGL_MOMENTS.slow(l.draw).forEach((f) => f()); const m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'), at = (t) => { m.at(t); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, a = at(l.best || 1.2), b = /clock|Card|countdown/.test(l.draw) ? at(1) : at((l.best || 1.2) + .4); let on = 0, moved = 0; for (let i = 0; i < a.length; i += 40) { if (a[i + 3] > 40) on++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) moved++; } return [n, on, moved, l.draw]; })""",
+      [f"bit_talk_yuga_clock_{i:02}" for i in range(1, 17)] + ["bit_talk_07_02", "bit_talk_07_negaposi_inversion", "bit_talk_zero_sail2", "bit_talk_door_open", "bit_talk_marblebg", "bit_talk_light_wave", "bit_talk_arjuna_alter_np", "bit_talk_arjuna_alter_np2", "bit_talk_rama_np", "bit_talk_command_light", "bit_talk_golden_spark", "bit_talk_i_know02", "bit_talk_security", "bit_chapterstart402", "bit_queststart401", "bit_chapterclear402"] + ["bit_talk_" + n for n in ("blood_hunt", "blight_01", "bubble_fs", "elevator_up01", "elevator_down", "light_wave02", "ereshki01", "ereshki02", "ereshki03", "telop01", "telop_fieldskill", "zero_dive1")])
+    dead = [k for k in K if len(k) < 4 or k[1] < (200 if k[-1] != "star" else 60) or k[2] < 8]; check(f"the clocks and the moments are drawn, and they move ({len(K)}, {dead})", len(K) == 44 and not dead)
     pg.evaluate("window.__h && window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000800010").replace('title: "Test",', 'title: "Test", card: {era: "Our era", war: "Our chapter", label: "Section 1", name: "Our title"},'), None); to("Card."); pg.keyboard.press("Space"); pg.wait_for_selector(".cards canvas"); pg.wait_for_timeout(4500)
     over = pg.evaluate("(() => { const c = document.querySelector('.cards'), v = [...document.querySelectorAll('.stage .veil')]; return [v.every((x) => !!(x.compareDocumentPosition(c) & 4)), window.FGL_CARD.war, +c.firstChild.style.opacity]; })()"); check(f"a chapter's card shows through the dark, with its name ({over})", over == [True, "Our chapter", 1])
     pg.wait_for_selector(".leaf", timeout=12000); leaf = pg.locator(".leaf").inner_text().split("\n"); boxed = pg.evaluate("document.querySelector('.dlg').classList.contains('gone')"); to("After."); pg.click('[data-r="log"]'); logged = pg.locator(".back").inner_text(); pg.click('[data-r="shut"]')
     check(f"words that belong to the picture fly by there, and end up in the log ({leaf}, {boxed})", "Far away." in leaf and "Long ago." in leaf and boxed and pg.locator(".leaf").count() == 0 and "Far away." in logged and "Long ago." in logged)
     # every section opens with its title; not when the game brings a card itself, not halfway. In FGO's own look only where we know the game's card
-    def opens(id, spot=None, fx="more", era=""):
-        pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", id).replace('title: "Test",', 'title: "Test", card: {era: "%s", war: "W", label: "Section 1", name: "N"},' % era).replace("opts: {", 'opts: {fx: "%s", ' % fx), spot)
+    def opens(id, spot=None, fx="more", era="", label="Section 1", part="oc"):
+        pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", id).replace('title: "Test",', 'title: "Test", card: {part: "%s", era: "%s", war: "W", label: "%s", name: "N"},' % (part, era, label)).replace("opts: {", 'opts: {fx: "%s", ' % fx), spot)
         pg.wait_for_function("document.querySelector('.cards canvas') || window.__h.look().waiting"); return pg.locator(".cards canvas").count()
-    o = [opens("0000900010"), opens("0000800010"), opens("0000900010", {"s": 0, "n": 2, "c": []}), opens("0000900010", None, "game")]; check(f"every section opens with its title, once ({o})", o == [1, 0, 0, 0])
-    o = [opens("0000900010", None, "game", "Lostbelt No.9"), opens("0000900010", None, "game", "Ordeal Call IX")]; check(f"FGO's own look shows the titles we know from the game ({o})", o == [1, 1])
-    ice = pg.evaluate("""() => { const f = (era) => { window.FGL_CARD = {era, war: "W", label: "Section 1", name: "N"}; const x = window.FGL_FX.make(window.FGL_FX.look("bit_queststart401"), 1); x.at(4); const c = x.el.firstChild, d = c.getContext("2d").getImageData(c.width * .5, c.height * .9, 1, 1).data; return d[0] + d[1] + d[2]; }; return [f("Lostbelt No.9"), f("Ordeal Call IX")]; }"""); check(f"a Lostbelt has a title card of its own, of ice ({ice})", ice[0] > 690 and ice[1] < 660)
+    o = [opens("0000900010"), opens("0000800010"), opens("0000900010", {"s": 0, "n": 2, "c": []}), opens("0000900010", None, "game", "", "Prologue")]; check(f"every section opens with its title, once ({o})", o == [1, 0, 0, 0])
+    o = [opens("0000900010", None, "game", e, part=p) for p, e in (("1", "First Singularity"), ("2", "Lostbelt No.9"))]; check(f"FGO's own look opens numbered sections with a title too ({o})", o == [1, 1])
+    rang = pg.evaluate("window.__h.look().sounds.map((x) => x[0]).filter((x) => /^card/.test(x))"); check(f"a title has its sound ({rang})", rang == ["card lostbelt"])
+    five = pg.evaluate("""() => [["1", "First Singularity", "W"], ["1.5", "Pseudo-Singularity I", "W"], ["2", "Lostbelt No.9", "W"], ["2", "Lostbelt No.6", "Avalon le Fae"], ["oc", "Ordeal Call IX", "W"], ["2", "Realm of W", "W"]].map(([part, era, war]) => { window.FGL_CARD = {part, era, war, label: "Section 1", name: "N", more: true}; const x = window.FGL_FX.make(window.FGL_FX.look(window.FGL_CARDS.name()), 1); const c = x.el.firstChild, at = (t) => { x.at(t); return c.getContext("2d").getImageData(0, 0, c.width, c.height).data; }, d = at(3); let r = 0, b = 0; for (let i = 0; i < d.length; i += 4000) { r += d[i]; b += d[i + 2]; } const n = d.length / 4000; return [window.FGL_CARDS.kind(), Math.round(r / n), Math.round(b / n)]; })"""); k = {x[0]: x for x in five}
+    check(f"each part of the story has a title card of its own ({five})", [x[0] for x in five] == ["part1", "remnant", "lostbelt", "avalon", "ordeal", "lostbelt"] and k["part1"][2] > k["part1"][1] and k["remnant"][1] < 60 and k["avalon"][1] > k["avalon"][2] + 15 and k["lostbelt"][2] > 220 and 150 < k["ordeal"][1] < 235)
+    notes = pg.evaluate("""async () => { const o = {}; for (const k of window.FGL_CHIME.kinds) { const c = new OfflineAudioContext(1, 22050 * 6, 22050); window.FGL_CHIME.play(c, c.destination, k, 0, 1); const d = (await c.startRendering()).getChannelData(0); let m = 0, z = 0; d.forEach((v, i) => { m = Math.max(m, Math.abs(v)); if (Math.abs(v) > .002) z = i; }); o[k] = [+m.toFixed(2), +(z / 22050).toFixed(1)]; } return o; }"""); check(f"titles and buttons sound, not too loud, and it ends ({notes})", len(notes) == 7 and all(.1 < m < 1 for m, z in notes.values()) and notes["tap"][1] < 1.2)
     opens("0000900010"); pg.wait_for_timeout(900); n = pg.evaluate("performance.now()"); pg.keyboard.press("Space"); to("Snow."); t = pg.evaluate("performance.now()") - n; check(f"a tap puts the title away ({t:.0f} ms)", t < 3000 and pg.locator(".cards canvas").count() == 0)
+    pg.evaluate("window.__h.close(true)"); pg.evaluate("window.__ready = []; window.__plays.length = 0; window.__peek = 0; window.__look = setInterval(() => { const v = document.querySelector('.stage .veil'), b = document.querySelector('.bgs').firstChild; if (b && +v.style.opacity < 1) window.__peek++; }, 15)"); pg.evaluate(OPENFX.replace("0000300010", "0000700010"), None); to("Dark."); peek = pg.evaluate("[window.__peek, document.querySelector('.stage .veil').style.opacity]"); pg.keyboard.press("Space"); to("Light."); pg.wait_for_timeout(200)
+    light = pg.evaluate("(() => { clearInterval(window.__look); return document.querySelector('.stage .veil').style.opacity; })()"); check(f"a scene stays dark until the script lets the light in ({peek}, {light})", peek == [0, "1"] and light == "0")
+    got = pg.evaluate("[window.__ready.filter((x) => /^ad/.test(x[0])), window.__plays]"); check(f"its sounds are fetched before they're needed, each once ({got})", got == [[["ad1.mp3", 0], ["ad2.mp3", 0]], ["ad1.mp3", "ad2.mp3"]])
     # the collection: what's in the scenes you finished and nothing else, black isn't a picture, and a song plays on while you look around
     COL = "[[...document.querySelectorAll('#ctabs small')].map((x) => +x.textContent), document.querySelector('#walk').textContent, Object.keys(JSON.parse(localStorage.getItem('fgl:kept') || '{}'))]"
     def coll(state):

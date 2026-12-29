@@ -162,7 +162,8 @@ KINDS[13] = (g, t) => {
   LAND.forEach((id, i) => { const at = 3 * i, a = .72 * ramp(t, 2 + at, 3.3 + at) * (1 - ramp(t, 4.2 + at, 5.1 + at)), v = land(id); if (i) m += 36 * ease(ramp(t, 1.6 + at, 2.2 + at)); h += 36 * ease(ramp(t, 2.2 + at, 4.55 + at)); if (a > 0 && v.naturalWidth) { const z = 1 + .07 * ramp(t, 2.1 + at, 5.1 + at); g.globalAlpha = a; g.drawImage(v, -672 * z, -313 * z, 1344 * z, 626 * z); } });
   g.restore(); views(g, t, 1, 1.9, m, h);
 };
-/* the last three, in which something goes wrong with it */
+/* the last three, in which something goes wrong with it. When it breaks is heard in the sounds the scripts play with them
+   (ad758 to ad760), so the cracks fall on those. */
 // a crack: from the middle outwards, black, with splinters to its sides
 function crack(g, x, y, a, l, w, c, seed, k) {
   if (k <= 0) return; const r = rand(seed), n = Math.ceil(l / 26); let q = a, X = x, Y = y; g.save(); g.globalCompositeOperation = "source-over"; g.strokeStyle = g.fillStyle = c; g.lineJoin = "miter"; const p = [[X, Y]];
@@ -174,23 +175,23 @@ function red(g, t, a, r) { if (a <= 0) return; g.save(); g.globalCompositeOperat
 const glow = (g, x, y, a, big) => { if (a <= 0) return; g.save(); g.globalCompositeOperation = "lighter"; T.dot(g, x, y, 520 * big, [255, 24, 60], .75 * a); T.dot(g, x, y, 250 * big, [255, 120, 150], .7 * a); g.restore(); };
 const jump = (t, a, b) => { const k = ramp(t, a, b); return k < 1 ? k * k * (3 - 2 * k) : 1 + .035 * Math.sin((t - b) * 16) * Math.exp(-(t - b) * 6); };
 KINDS[14] = (g, t, p) => {
-  const h = 162 + 108 * jump(t, 9.4, 10.2), v = ease(ramp(t, 10.6, 11.8)), m = 180 + (292 - 180) * v, a = ramp(t, 6.4, 8.2) * (t < 13 ? 1 - .12 * (.5 + .5 * Math.sin(t * 13)) : 0), [x, y] = near(m);
-  red(g, t, .9 * ramp(t, 5.4, 8), p.r); views(g, t, 1.1, 2.1, m, h, {swim: 9 * a}); glow(g, x, y, a, 1); crack(g, x, y, -.72, 430, 17, "#050101", 4, ramp(t, 12.95, 13.1));
+  const h = 162 + 108 * jump(t, 9.9, 10.73), v = ease(ramp(t, 11.1, 12.3)), m = 180 + (292 - 180) * v, a = ramp(t, 6.4, 8.2) * (t < 13.7 ? 1 - .12 * (.5 + .5 * Math.sin(t * 13)) : 0), [x, y] = near(m);
+  red(g, t, .9 * ramp(t, 5.4, 8), p.r); views(g, t, 1.1, 2.1, m, h, {swim: 9 * a}); glow(g, x, y, a, 1); crack(g, x, y, -.72, 430, 17, "#050101", 4, .3 * ramp(t, 13.35, 13.42) + .7 * ramp(t, 13.72, 13.84));
 };
 const flaws = (g, x, y, s, k) => { crack(g, x, y, -.72, 430 * s, 17 * s, "#050101", 4, 1); if (k > 0) for (const [a, l, w, q] of [[-2.5, 420, 15, 9], [2.8, 400, 12, 17], [.32, 420, 13, 23], [-1.75, 330, 9, 31]]) crack(g, x, y, a, l * s, w * s, "#050101", q, k); };
 KINDS[15] = (g, t, p) => {
   const h = 270 + 72 * jump(t, 7, 7.5) + 8 * Math.sin(Math.PI * ramp(t, 7.4, 8.4)), m = 292 + 68 * ease(ramp(t, 8.4, 9.4)), [x, y] = near(m), a = ramp(t, 4.1, 5.6) * (t < 10 ? 1 - .12 * (.5 + .5 * Math.sin(t * 13)) : 0), k = ramp(t, 1.7, 2.2);
-  red(g, t, .9 * ramp(t, 3.6, 6), p.r); views(g, t, 1.7, 2.2, m, h, {swim: 9 * a}); g.save(); g.globalAlpha = 1; if (k < 1) { if (t > .3) flaws(g, 0, 1.6, .46, 0); } else flaws(g, x, y, 1, ramp(t, 9.9, 10.1)); g.restore(); glow(g, x, y, a, 1);
+  red(g, t, .9 * ramp(t, 3.6, 6), p.r); views(g, t, 1.7, 2.2, m, h, {swim: 9 * a}); g.save(); g.globalAlpha = 1; if (k < 1) { if (t > .3) flaws(g, 0, 1.6, .46, 0); } else flaws(g, x, y, 1, ramp(t, 9.97, 10.1)); g.restore(); glow(g, x, y, a, 1);
 };
 KINDS[16] = (g, t, p) => {
-  const k = ease(ramp(t, 0, 1.4)), [x0, y0] = near(342), s = 1.5 + (.6 - 1.5) * k, x = x0 * 1.6 * (1 - k), y = y0 * 1.6 * (1 - k), burst = ramp(t, 7.9, 8.7), wild = ramp(t, 1.2, 2);
-  g.save(); g.globalCompositeOperation = "source-over"; if (t < 8.7) {
+  const k = ease(ramp(t, 0, 1.4)), [x0, y0] = near(342), s = 1.5 + (.6 - 1.5) * k, x = x0 * 1.6 * (1 - k), y = y0 * 1.6 * (1 - k), burst = ramp(t, 8.2, 9), wild = ramp(t, 1.2, 2);
+  g.save(); g.globalCompositeOperation = "source-over"; if (t < 9) {
     red(g, t * 2.4, ramp(t, 0, .8), p.r); for (let i = 0; i < 4; i++) { const u = T.frac(t * .55 + i / 4); g.strokeStyle = `rgba(255,70,60,${.4 * (1 - u) * wild})`; g.lineWidth = 14 * (1 - u) + 2; g.beginPath(); g.arc(x, y, 200 + u * 620, 0, TAU); g.stroke(); }
     const spin = 342 + wild * (Math.sin(t * 5.2) * 210 + Math.sin(t * 8.7 + 1) * 120); show(g, {x: x, y: y, s: s, hand: spin, tilt: wild * (Math.sin(t * 3.1) * 7 + Math.sin(t * 7.3) * 3), a: ramp(t, 0, .4), t: t, swim: 3 * wild}); flaws(g, x, y, s, 1); glow(g, x, y, .45, s);
-    for (const [a, w, at] of [[-.4, 7, 5.5], [2.5, 7, 5.6], [1.2, 6, 5.9], [-2, 8, 7], [3.4, 6, 7.05], [.45, 6, 7.1], [-1.2, 6, 7.3], [1.9, 7, 7.5]]) crack(g, x, y, a, 900, w, "#fff", 40 + at * 10, ramp(t, at, at + .16));
+    for (const [a, w, at] of [[-.4, 7, 5.82], [2.5, 7, 5.9], [1.2, 6, 6.48], [-2, 8, 7.34], [3.4, 6, 7.38], [.45, 6, 7.44], [-1.2, 6, 7.6], [1.9, 7, 7.8]]) crack(g, x, y, a, 900, w, "#fff", 40 + at * 10, ramp(t, at, at + .16));
   }
   if (burst > 0) { g.globalAlpha = 1; const r = 30 + 1500 * burst * burst, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "#fff"); q.addColorStop(.7, "#fff"); q.addColorStop(1, "#fff0"); g.fillStyle = burst < 1 ? q : "#fff"; g.fillRect(-T.W / 2 - 4, -T.H / 2 - 4, T.W + 8, T.H + 8); }
-  for (let i = 0; i < 22; i++) { const u = t - 8.3 - p.r(i + 300) * .6; if (u < 0 || u > 4) continue; g.globalAlpha = lim(u * 4) * lim(4 - u) * .8; g.fillStyle = ["#f7a8c6", "#ffc9dc", "#ee86b0"][i % 3]; g.beginPath(); g.ellipse((p.r(i + 330) - .5) * 1300 + u * 60, -260 + p.r(i + 360) * 420 + u * 70, 9, 5, u * 2 + i, 0, TAU); g.fill(); }
+  for (let i = 0; i < 22; i++) { const u = t - 8.6 - p.r(i + 300) * .6; if (u < 0 || u > 4) continue; g.globalAlpha = lim(u * 4) * lim(4 - u) * .8; g.fillStyle = ["#f7a8c6", "#ffc9dc", "#ee86b0"][i % 3]; g.beginPath(); g.ellipse((p.r(i + 330) - .5) * 1300 + u * 60, -260 + p.r(i + 360) * 420 + u * 70, 9, 5, u * 2 + i, 0, TAU); g.fill(); }
   g.restore();
 };
 window.FGL_CLOCK = {draw: (g, t, p) => { const n = +(/(\d+)$/.exec(p.name) || [])[1], f = KINDS[n]; if (f) f(g, t, p); }, warm: (name) => { parts(); if (/13$/.test(name)) LAND.forEach(land); }, kinds: KINDS};

@@ -206,7 +206,46 @@ const relief = () => keep("relief", () => paint(1344, 628, (g) => {
 const gemLine = (g, x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .7, y); g.lineTo(x, y + r); g.lineTo(x - r * .7, y); g.closePath(); g.stroke(); };
 function pale(g, t) { const s = 1.08 - .03 * out(t / 3); g.save(); g.scale(s, s); g.drawImage(relief(), -672, -314); g.restore(); }
 const INKY = [34, 32, 44], zig = (g, y, w, c, a) => { g.strokeStyle = css(c, a); g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= w * 2 / 7; i++) g.lineTo(-w + i * 7, y + (i & 1 ? 2 : -2)); g.stroke(); };
+/* the card of a Lostbelt's sections: ice as far as you see, a strip of sky above it, and a pale wheel of signs over everything */
+const FROST = () => keep("frost", () => paint(1344, 640, (g) => {
+  const n = noise(71), m = noise(93), r = rand(29), fog = (u, v, o, q) => { let k = 0, h = .5; for (let i = 0; i < o; i++, h *= .52, u = u * 2.03 + 5, v = v * 2.03 + 9) k += h * (i % 2 ? m : n)(u, v, 997, 997); return k * q; };
+  const big = pixels(560, 267, (x, y) => {
+    const u = x / 280 - 1, v = y / 133 - 1, far = lim(Math.hypot(u * .95, v * .6) - .1), k = lim((fog(x / 90 + y / 200, y / 46 + 3, 6, 1) - .34) * 2.1) * (.14 + .95 * far), sc = fog(x / 70 + y / 22, y / 5 - x / 60, 4, 1);
+    return mix(shades([[255, 255, 255], [241, 247, 253], [214, 231, 248], [176, 207, 241], [150, 188, 236]], k), [176, 184, 202], lim((sc - .52) * 2.2) * lim(1.05 - Math.abs(v + .2) * 1.8) * (.35 + .5 * Math.abs(u)));
+  }); g.imageSmoothingQuality = "high"; g.drawImage(big, 0, 0, 1344, 640);
+  // the sky over the edge of the ice
+  const sky = pixels(560, 45, (x, y) => mix([255, 255, 255], shades([[62, 84, 224], [98, 132, 246], [150, 190, 252], [214, 234, 255], [255, 255, 255]], (fog(x / 44, y / 20 + 7, 5, 1) - .26) * 2.2), lim(Math.abs(x / 280 - 1) * 2.1 - .75)));
+  const edge = (y) => { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(672, y - 96, 1344, y); }; g.save(); edge(96); g.lineTo(1344, 0); g.lineTo(0, 0); g.clip(); g.drawImage(sky, 0, 0, 1344, 106); g.restore(); g.lineWidth = 2; g.strokeStyle = "rgba(120,190,240,.45)"; edge(97); g.stroke(); for (let i = 0; i < 8; i++) { g.lineWidth = 5; g.strokeStyle = `rgba(255,255,255,${.75 - i * .09})`; edge(101 + i * 5); g.stroke(); }
+  for (let i = 0; i < 70; i++) { const x = r(i) * 1344, y = 150 + r(i + 80) * 480, l = 30 + r(i + 160) * 110, o = .05 + .13 * Math.abs(x / 672 - 1); g.lineWidth = 1; g.strokeStyle = `rgba(96,132,178,${o})`; g.beginPath(); if (i % 3) { g.moveTo(x, y); g.lineTo(x, y - l); } else { g.moveTo(x, y); g.lineTo(x + l, y + l * .7); g.lineTo(x + l, y + l * .7 + 30); } g.stroke(); }
+}));
+const WHEEL = () => keep("wheel", () => paint(1200, 1200, (g) => {
+  const r = rand(17), ink = (a, w) => { g.strokeStyle = `rgba(104,140,184,${a})`; g.lineWidth = w; }, at = (a, d) => [Math.cos(a) * d, Math.sin(a) * d]; g.translate(600, 600); g.lineCap = "round"; g.lineJoin = "round";
+  ink(.1, 52); g.beginPath(); g.arc(0, 0, 528, 0, TAU); g.stroke(); ink(.13, 1.5); for (const R of [502, 554]) { g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); }
+  for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU, b = a + TAU / 8, c = a + 3 * TAU / 8; ink(.09, 34); g.beginPath(); g.moveTo(...at(a, 440)); g.lineTo(...at(b, 440)); g.stroke(); ink(.09, 1.4); g.beginPath(); g.moveTo(...at(a, 440)); g.lineTo(...at(c, 440)); g.stroke(); }
+  // signs of nobody's alphabet, on the ring and in the circles
+  const sign = (i, w, h) => { g.beginPath(); for (let j = 0; j < 4; j++) { if (j === 2 && i % 3 === 0) g.moveTo((r(i * 5 + j + 60) - .5) * w, (r(i * 7 + j + 300) - .5) * h); g.lineTo((r(i * 5 + j) - .5) * w, (r(i * 7 + j + 900) - .5) * h); } g.stroke(); };
+  g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 3; for (let i = 0; i < 128; i++) { if (i % 16 < 2) continue; g.save(); g.rotate(i / 128 * TAU); g.translate(528, 0); sign(i, 30, 16); g.restore(); }
+  for (let i = 0; i < 8; i++) { g.save(); g.translate(...at((i + .5) / 8 * TAU, 440)); g.fillStyle = "rgba(251,253,255,.92)"; g.beginPath(); g.arc(0, 0, 50, 0, TAU); g.fill(); ink(.2, 2); g.stroke(); ink(.13, 5); sign(i + 200, 60, 60); g.beginPath(); g.arc(0, 0, 13 + 14 * r(i + 700), r(i + 710) * 6, r(i + 710) * 6 + 3.6); g.stroke(); g.restore(); }
+}));
+// the ornament beside the number: an open and a full diamond with a thorn on either end; s = the side it points to
+function thorn(g, x, y, s, a) {
+  const gem = (X, Y, r) => { g.beginPath(); g.moveTo(X, Y - r); g.lineTo(X + r * 1.12, Y); g.lineTo(X, Y + r); g.lineTo(X - r * 1.12, Y); g.closePath(); }, spike = (X, l, h) => { g.beginPath(); g.moveTo(X, -h); g.lineTo(X + l, 0); g.lineTo(X, h); g.fill(); };
+  g.save(); g.translate(x, y); g.scale(s, 1); g.globalAlpha = a; g.fillStyle = "#7ea6d6"; spike(26, 26, 5); g.strokeStyle = "#5b7fb4"; g.lineWidth = 1.7; gem(8, 0, 18); g.stroke(); g.fillStyle = "#16242f"; gem(-20, 0, 10); g.fill(); gem(-14, -10, 5); g.fill(); gem(-31, 6, 4.5); g.fill(); g.fillStyle = "#2f5288"; gem(-7, 9, 4); g.fill(); g.fillStyle = "#16242f"; spike(-28, -17, 4); g.restore();
+}
+const lost = () => /^Lostbelt/.test(words().era || "");
+function lostCard(g, t, p) {
+  const c = words(), two = c.label && c.name, a = ramp(t, .5, 1.5), b = ramp(t, 2.6, 3.4), l = ramp(t, 1.75, 2.4), z = 1.03 - .02 * out(t / 5), ink = [36, 33, 30], top = two ? c.label : c.war; over(g); g.drawImage(FROST(), -672 * z, -320 * z, 1344 * z, 640 * z); g.save(); g.globalAlpha = .9 * ramp(t, .3, 2); g.rotate(.02 * t); g.drawImage(WHEEL(), -520, -520, 1040, 1040); g.restore();
+  g.font = "58px " + FONT; const half = Math.min(450, g.measureText(top).width / 2), wide = Math.max(250, half + 112);
+  g.save(); g.globalAlpha = .8 * a; g.font = "39px " + SERIF; g.textAlign = "center"; g.textBaseline = "middle"; [..."Lostbelt"].forEach((q, i) => { const x = (i / 7 * 2 - 1) * wide; g.shadowColor = "rgba(90,120,160,.6)"; g.shadowBlur = 7; g.fillStyle = i % 7 ? "#b5a878" : "#8597a8"; g.fillText(q, x, -39); }); g.restore();
+  say(g, top, -68, 58, ink, a, 900); for (const s of [-1, 1]) thorn(g, s * (half + 62), -68, s, a);
+  if (l) { const w = 510 * out(l), q = g.createLinearGradient(-w, 0, w, 0); for (const [k, o] of [[0, 0], [.25, .5], [.5, 1], [.75, .5], [1, 0]]) q.addColorStop(k, `rgba(74,98,112,${o * l})`); g.fillStyle = q; g.fillRect(-w, -.8, w * 2, 1.7); dot(g, 0, 0, 14, [90, 120, 150], .6 * l); g.fillStyle = css([32, 50, 66], l); g.beginPath(); g.arc(0, 0, 3, 0, TAU); g.fill(); }
+  say(g, c.name || "", 82, 44.5, ink, b, 1010);
+  // light eats it from the middle, then the dark comes
+  const e = ramp(t, p.sec - 1.05, p.sec - .35); if (e) { const R = 60 + 900 * into(e), q = g.createRadialGradient(0, 0, R * .35, 0, 0, R); q.addColorStop(0, css(WHITE, lim(e * 4))); q.addColorStop(1, css(WHITE, 0)); g.fillStyle = q; g.fillRect(-900, -500, 1800, 1000); fill(g, WHITE, soft(ramp(t, p.sec - .8, p.sec - .35))); }
+  fill(g, WHITE, 1 - ramp(t, .05, .4)); fill(g, [0, 0, 0], ramp(t, p.sec - .3, p.sec - .02));
+}
 function sectionCard(g, t, p) {
+  if (lost()) return lostCard(g, t, p);
   const c = words(), a = ramp(t, .75, 1.3), two = c.label && c.name; over(g); pale(g, t); say(g, two ? c.label : c.war, -72, 58, INKY, a, 900); zig(g, 6, 300 * out(ramp(t, .9, 1.6)), [62, 84, 104], ramp(t, .9, 1.3)); say(g, c.name || "", 84, 46, INKY, ramp(t, 2.6, 3.3), 960); fill(g, WHITE, Math.max(1 - ramp(t, .55, .95), soft(ramp(t, p.sec - .55, p.sec - .15))) * ramp(t, 0, .15));
 }
 function clearCard(g, t, p) {
@@ -231,6 +270,6 @@ function stars(g, t, p) { over(g); fill(g, [2, 3, 10], ramp(t, 0, .5)); add(g); 
 
 const DRAW = {rayshift, zeroSail, door, marble, lightWave, lastBlow, lastBlow2, chakram, answer, goldSpark, watched, camera, chapterCard, sectionCard, clearCard, stars};
 // the slow pieces, made while the scene is still loading
-const SLOW = {rayshift: [currents], zeroSail: [() => swirl("zerosail", TEAL, .05, 11)], marble: [0, 1].map((i) => () => marbled(i)), lightWave: [sky], lastBlow: [sky, ice], sectionCard: [relief], clearCard: [relief], chapterCard: [DUSK, DAWN]};
+const SLOW = {rayshift: [currents], zeroSail: [() => swirl("zerosail", TEAL, .05, 11)], marble: [0, 1].map((i) => () => marbled(i)), lightWave: [sky], lastBlow: [sky, ice], sectionCard: [() => lost() ? FROST() : relief(), () => lost() && WHEEL()], clearCard: [relief], chapterCard: [DUSK, DAWN]};
 window.FGL_MOMENTS = {draw: DRAW, slow: (k) => SLOW[k] || []};
 })();

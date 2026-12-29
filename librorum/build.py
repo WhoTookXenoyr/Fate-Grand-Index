@@ -90,7 +90,7 @@ def data_js(): return "window.FGL_DATA=" + json.dumps(data(), ensure_ascii=False
 def files():
     """{relative path: bytes}: the site as separate files, so its Content-Security-Policy can refuse inline scripts"""
     out = {"index.html": text("src", "index.html").encode(), "app.css": (text("src", "app.css") + text("src", "paper.css")).encode(), "data.js": data_js().encode()}
-    for n in ("app.js", "map.js", "reader.js", "stage.js", "effects.js", "clock.js", "enhance.js"): out[n] = text("src", n).encode()
+    for n in ("app.js", "map.js", "reader.js", "stage.js", "effects.js", "clock.js", "moments.js", "enhance.js"): out[n] = text("src", n).encode()
     for n in ("logo.webp", "logo-dark.webp"):
         with open(os.path.join(HERE, "src", n), "rb") as f: out[n] = f.read()
     for n in sorted(os.listdir(os.path.join(HERE, "fonts"))):
@@ -103,7 +103,7 @@ def single():
     html = html.replace('<link rel="icon" href="logo.webp" type="image/webp">\n', "")
     html = html.replace('<link rel="stylesheet" href="app.css">', "<style>" + css + "</style>")
     for n in ("logo.webp", "logo-dark.webp"): html = html.replace('src="%s"' % n, 'src="data:image/webp;base64,%s"' % base64.b64encode(f[n]).decode())
-    for n in ("data.js", "effects.js", "clock.js", "enhance.js", "stage.js", "reader.js", "map.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
+    for n in ("data.js", "effects.js", "clock.js", "moments.js", "enhance.js", "stage.js", "reader.js", "map.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
     return html
 
 if __name__ == "__main__":

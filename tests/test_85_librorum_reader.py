@@ -172,6 +172,35 @@ Indoors.
 [wt 8]
 [end]
 """
+# a chapter's card in the dark between two scenes, and words that are part of the picture
+CARDS = """[enableFullScreen]
+[scene 60601]
+[fadein black 0.1]
+＠Guide
+Card.
+[k]
+[messageOff]
+[fadeout black 0.1]
+[wait fade]
+[fowardEffect bit_chapterstart402]
+[wait fowardEffect]
+[fadein black 0.1]
+[effect bit_talk_mxxo_spacetext01]
+[wt 2.5]
+[backlogStart]
+＠Teller
+Far away.
+[k]
+＠Teller
+Long ago.
+[k]
+[backlogEnd]
+[effectDestroy bit_talk_mxxo_spacetext01]
+＠Guide
+After.
+[k]
+[end]
+"""
 # a short video of our own, made by the browser itself
 FILM = """() => new Promise((ok) => { const c = document.createElement("canvas"); c.width = 134; c.height = 58; const g = c.getContext("2d"), out = [], m = new MediaRecorder(c.captureStream(20), {mimeType: "video/webm"}); let n = 0; const t = setInterval(() => { g.fillStyle = n++ % 2 ? "#f40" : "#04f"; g.fillRect(0, 0, 134, 58); }, 50);
   m.ondataavailable = (e) => out.push(e.data); m.onstop = () => { clearInterval(t); const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob(out)); }; m.start(); setTimeout(() => m.stop(), 700); })"""
@@ -198,6 +227,7 @@ def route(r):
     elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000500010.txt"): r.fulfill(body=LIGHT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000800010.txt"): r.fulfill(body=CARDS, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif "/Movie/" in u:
         asked.append(u.split("/")[-1]); r.fulfill(body=films["test"], content_type="video/webm") if u.endswith("test_mov.mp4") else r.fulfill(status=404, body="")
@@ -319,6 +349,14 @@ with sync_playwright() as p:
     M = pg.evaluate("""() => ['bit_talk_barrier02_fs', 'bit_talk_gram_slash_violet_02', 'bit_talk_v_slash02', 'bit_talk_quick_slash_ppl', 'bit_talk_fire_wall', 'bit_talk_29', 'bit_talk_blow02', 'bit_talk_06_b3', 'bit_talk_43h_fs'].map((n) => {
       const l = FGL_FX.look(n), m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'); m.at(l.best || 1.2); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let on = 0, sum = 0; for (let i = 0; i < d.length; i += 40) if (d[i + 3] > 40) { on++; sum += (d[i] + d[i + 1] + d[i + 2]) / 3; } return [n.slice(9), l.once, l.flat, Math.round(on / (d.length / 40) * 100), Math.round(sum / Math.max(1, on))]; })""")
     check(f"the effects measured in 6-4 draw what they should ({M})", all(m[3] > 0 for m in M) and M[0][3] > 90 and not M[0][1] and all(m[2] and m[4] < 90 for m in M[1:3]) and M[4][3] > 90)
+    # drawings of what the game shows on a black screen: the sixteen clocks and the moments, all of them there and moving
+    K = pg.evaluate("""(names) => names.map((n) => { const l = FGL_FX.look(n); if (!l) return [n, "unknown"]; FGL_MOMENTS.slow(l.draw).forEach((f) => f()); const m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'), at = (t) => { m.at(t); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, a = at(l.best || 1.2), b = /clock|Card/.test(l.draw) ? at(1) : at((l.best || 1.2) + .4); let on = 0, moved = 0; for (let i = 0; i < a.length; i += 40) { if (a[i + 3] > 40) on++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) moved++; } return [n, on, moved, l.draw]; })""",
+      [f"bit_talk_yuga_clock_{i:02}" for i in range(1, 17)] + ["bit_talk_07_02", "bit_talk_07_negaposi_inversion", "bit_talk_zero_sail2", "bit_talk_door_open", "bit_talk_marblebg", "bit_talk_light_wave", "bit_talk_arjuna_alter_np", "bit_talk_arjuna_alter_np2", "bit_talk_rama_np", "bit_talk_command_light", "bit_talk_golden_spark", "bit_talk_i_know02", "bit_talk_security", "bit_chapterstart402", "bit_queststart401", "bit_chapterclear402"])
+    dead = [k for k in K if len(k) < 4 or k[1] < 200 or k[2] < 8]; check(f"the clocks and the moments are drawn, and they move ({len(K)}, {dead})", len(K) == 32 and not dead)
+    pg.evaluate("window.__h && window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000800010").replace('title: "Test",', 'title: "Test", card: {era: "Our era", war: "Our chapter", label: "Section 1", name: "Our title"},'), None); to("Card."); pg.keyboard.press("Space"); pg.wait_for_selector(".cards canvas"); pg.wait_for_timeout(4500)
+    over = pg.evaluate("(() => { const c = document.querySelector('.cards'), v = [...document.querySelectorAll('.stage .veil')]; return [v.every((x) => !!(x.compareDocumentPosition(c) & 4)), window.FGL_CARD.war, +c.firstChild.style.opacity]; })()"); check(f"a chapter's card shows through the dark, with its name ({over})", over == [True, "Our chapter", 1])
+    pg.wait_for_selector(".leaf", timeout=12000); leaf = pg.locator(".leaf").inner_text().split("\n"); boxed = pg.evaluate("document.querySelector('.dlg').classList.contains('gone')"); to("After."); pg.click('[data-r="log"]'); logged = pg.locator(".back").inner_text(); pg.click('[data-r="shut"]')
+    check(f"words that belong to the picture fly by there, and end up in the log ({leaf}, {boxed})", "Far away." in leaf and "Long ago." in leaf and boxed and pg.locator(".leaf").count() == 0 and "Far away." in logged and "Long ago." in logged)
     # the collection: what's in the scenes you finished and nothing else, black isn't a picture, and a song plays on while you look around
     COL = "[[...document.querySelectorAll('#ctabs small')].map((x) => +x.textContent), document.querySelector('#walk').textContent, Object.keys(JSON.parse(localStorage.getItem('fgl:kept') || '{}'))]"
     def coll(state):

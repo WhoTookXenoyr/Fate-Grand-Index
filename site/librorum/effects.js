@@ -316,6 +316,10 @@ function sigil(g, p) {
 function circle(g, t, p) { if (!p.once) return ringed(g, t, p); for (const [d, R] of [[.18, .73], [1.18, .86]]) { const u = t - d; if (u > 0 && u < .85) (p.sign ? (q) => sigil(g, q) : (q) => ringed(g, u, q))({...p, big: p.big * R * (1 + .5 * into(u / .85)), fade: Math.min(1, u * 14) * (1 - into((u - .22) / .6))}); } }
 const RULES = [
   [/yuga_clock/, "clock", {loop: 1, flat: 1, wide: 1, best: 5}], // its own file: clock.js
+  // the moments that are nothing but an animation: moments.js
+  [/talk_07_(02|negaposi)/, "rayshift", {sec: 5.4, best: 3, flat: 1, wide: 1}], [/zero_sail/, "zeroSail", {sec: 7, best: 4.6, flat: 1, wide: 1}], [/door_open/, "door", {sec: 10, best: 3.4, flat: 1, wide: 1}], [/marblebg/, "marble", {loop: 1, best: 1, flat: 1, wide: 1, under: 1}], [/light_wave(?!02)/, "lightWave", {sec: 6.4, best: .9, flat: 1, wide: 1}],
+  [/alter_np02/, "lastBlow2", {sec: 1.8, best: .3, flat: 1, wide: 1}], [/alter_np/, "lastBlow", {sec: 8.4, best: 3, flat: 1, wide: 1}], [/rama_np/, "chakram", {sec: 5.6, best: 1.6, flat: 1, wide: 1}], [/command_light/, "answer", {sec: 6.6, best: 1.6, flat: 1, wide: 1}], [/golden_spark/, "goldSpark", {sec: 4, best: 2, flat: 1, wide: 1}], [/i_know02/, "watched", {loop: 1, best: 2.8, flat: 1, wide: 1}], [/security/, "camera", {loop: 1, best: 1, flat: 1, wide: 1}],
+  [/chapterstart/, "chapterCard", {sec: 11.6, best: 9, flat: 1, wide: 1}], [/queststart/, "sectionCard", {sec: 6, best: 3, flat: 1, wide: 1}], [/chapterclear/, "clearCard", {sec: 7, best: 3.4, flat: 1, wide: 1}], [/spacetext/, "stars", {loop: 1, best: 2, flat: 1, wide: 1}],
   [/noise(?!02_fs)|film/, "static", {loop: 1}], [/sepia/, "sepia", {loop: 1}],
   [/talk_10(_|$)|scan(_|$)|adm_communication/, holo, {loop: 1, flat: 1, c: "blue"}],
   [/quickmove/, blink, {sec: .32}], [/kengeki/, clash, {sec: .9, c: "red"}], [/quick_slash/, flurry, {sec: .85, best: .36, c: "blue"}], [/ichimon/, blade([[0, 0, 0, 0, 760, 9, 0]]), {}],
@@ -356,8 +360,9 @@ const landing = (o) => {
 const known = new Map();
 /* what a name means: {draw, sec, ...} or null when we have nothing for it */
 function look(name) {
-  if (known.has(name)) return known.get(name); let n = String(name || ""), o = null; const u = /^bit_(talk|shot|bolg|sepia)/.test(n) && RULES.find(([r]) => r.test(n));
-  if (u && u[1]) { const d = u[2], h = hue(n.replace(/^bit_/, ""), d.c || ""); o = {name: n, draw: u[1], once: !d.loop, sec: d.sec || (d.loop ? 1e9 : .5), best: d.best || 0, flat: !!d.flat || !!d.dark || h === "black", hue: h, c: INK[h] || INK.white, big: (d.big || 1) * (/_fs/.test(n) && !d.loop ? 1.5 : 1), wide: !!d.wide || /_fs/.test(n), full: /_fs|talk_4[0-3]|noise|sepia/.test(n) || !!d.wide, deep: /depth/.test(n), back: /_back|_bk$/.test(n), left: /_L(_|$)|rarrow|_l(_|$)|left/.test(n), side: !!d.side, up: /_U(_|$)/.test(n), three: /triple/.test(n), many: /rarrow/.test(n), star: !!d.star, quick: !!d.quick, fast: !!d.fast, rain: !!d.rain, leaf: !!d.leaf, thick: !!d.thick, points: d.points || 6, sign: !!d.sign, strong: /Low/.test(n) ? .7 : /Middle/.test(n) ? .85 : 1}; if (/talk_10_red_ai/.test(n)) { o.once = true; o.sec = 1.2; } if (/talk_10_red$/.test(n)) { o.once = true; o.sec = 1.2; } o.hits = landing(o); o.glow = o.once ? null : GLOWS.get(o.draw) || null; }
+  if (known.has(name)) return known.get(name); let n = String(name || ""), o = null; const u = /^bit_(talk|shot|bolg|sepia|chapter|quest)/.test(n) && RULES.find(([r]) => r.test(n));
+  if (u && u[1]) { const d = u[2], h = hue(n.replace(/^bit_/, ""), d.c || ""); o = {name: n, draw: u[1], once: !d.loop, sec: d.sec || (d.loop ? 1e9 : .5), best: d.best || 0, flat: !!d.flat || !!d.dark || h === "black", hue: h, c: INK[h] || INK.white, big: (d.big || 1) * (/_fs/.test(n) && !d.loop ? 1.5 : 1), wide: !!d.wide || /_fs/.test(n), full: /_fs|talk_4[0-3]|noise|sepia/.test(n) || !!d.wide, under: !!d.under, deep: /depth/.test(n), back: /_back|_bk$/.test(n), left: /_L(_|$)|rarrow|_l(_|$)|left/.test(n), side: !!d.side, up: /_U(_|$)/.test(n), three: /triple/.test(n), many: /rarrow/.test(n), star: !!d.star, quick: !!d.quick, fast: !!d.fast, rain: !!d.rain, leaf: !!d.leaf, thick: !!d.thick, points: d.points || 6, sign: !!d.sign, strong: /Low/.test(n) ? .7 : /Middle/.test(n) ? .85 : 1}; if (/talk_10_red_ai/.test(n)) { o.once = true; o.sec = 1.2; } if (/talk_10_red$/.test(n)) { o.once = true; o.sec = 1.2; } o.hits = landing(o); o.glow = o.once ? null : GLOWS.get(o.draw) || null; }
+  if (o && /07_02_Long/.test(n)) o.sec = 11.4;
   known.set(name, o); return o;
 }
 
@@ -378,16 +383,16 @@ function scratch(g, t, p) {
 /* a drawing for the stage: an element, and a way to bring it to a moment */
 // far: an effect that stands to one side gets a canvas of twice the size, so that its edges stay off the screen
 function make(f, seed, far) {
-  const el = document.createElement("div"), c = document.createElement("canvas"); el.className = "fx"; el.append(c); el.dataset.fx = f.name; const p = {...f, seed: seed, r: rand(seed)}, own = f.draw === "clock";
+  const el = document.createElement("div"), c = document.createElement("canvas"); el.className = "fx"; el.append(c); el.dataset.fx = f.name; const p = {...f, seed: seed, r: rand(seed)}, own = f.draw === "clock", moment = typeof f.draw === "string" && window.FGL_MOMENTS ? window.FGL_MOMENTS.draw[f.draw] : null;
   if (f.draw === "static") { c.width = 448; c.height = 313; el.classList.add("static"); return {el: el, rate: 24, at: () => fuzz(c, f)}; }
   const big = far && f.once, z = own ? 1.5 : big ? .625 : .75; c.width = own ? 2016 : big ? 1680 : 1008; c.height = own ? 942 : big ? 785 : 471; const g = c.getContext("2d"); if (f.draw === "sepia") el.classList.add("sepia"); else if (!f.flat) el.classList.add("add"); if (big) el.classList.add("far");
-  return {el: el, rate: f.once || own ? 60 : 30, at(t) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2); if (p.mx) g.scale(p.mx, p.my); g.globalCompositeOperation = "lighter"; (f.draw === "sepia" ? scratch : own ? window.FGL_CLOCK.draw : f.draw)(g, t, p); }, turn(x, y) { p.mx = x; p.my = y; }};
+  return {el: el, rate: f.once || own ? 60 : 30, at(t) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2); if (p.mx) g.scale(p.mx, p.my); g.globalCompositeOperation = "lighter"; (f.draw === "sepia" ? scratch : own ? window.FGL_CLOCK.draw : moment || f.draw)(g, t, p); }, turn(x, y) { p.mx = x; p.my = y; }};
 }
 /* fire, smoke and dust are made of tinted clouds, and tinting the first ones takes a tenth of a second. A scene that is going to
    need them gets them ready beforehand, a little at a time. */
 const warmed = new Set();
 function warm(names) {
-  const jobs = []; names.forEach((n) => { const l = look(n); if (l && l.draw === "clock") return window.FGL_CLOCK.warm(n); if (!l || warmed.has(n) || ![boom, flare, land, pillar, inferno, haunt].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
+  const jobs = []; names.forEach((n) => { const l = look(n); if (l && l.draw === "clock") return window.FGL_CLOCK.warm(n); if (l && typeof l.draw === "string" && window.FGL_MOMENTS && !warmed.has(l.draw)) { warmed.add(l.draw); jobs.push(...window.FGL_MOMENTS.slow(l.draw)); } if (!l || warmed.has(n) || ![boom, flare, land, pillar, inferno, haunt].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
   const next = () => { const j = jobs.shift(); if (j) { j(); setTimeout(next, 24); } }; next();
 }
 window.FGL_FX = {look: look, make: make, warm: warm, tools: {dot: dot, puff: puff, sliver: sliver, css: css, rand: rand, frac: frac, lim: lim, INK: INK, H: H, W: W}};

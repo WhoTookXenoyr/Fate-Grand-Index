@@ -234,6 +234,12 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
 .nm.has:hover span::after{background:#0a1a38}
 /* the choices, from another screenshot: black bars of 864 by 75, 25 apart, their top left and bottom right corners cut off,
    with a net of diamonds that fades out to the right. The one you point at lights up. */
+.leaf{position:absolute;inset:0;z-index:2;display:grid;place-content:center;overflow:hidden;pointer-events:none;color:#f4f4f4;background:rgba(0,0,0,.62);text-align:center;font:400 calc(34*var(--u)*var(--ts,1))/1.6 Marmelad,"Segoe UI",sans-serif;animation:leafin 1.2s ease-out}
+.leaf .line{background:currentColor}.leaf>div{max-width:calc(880*var(--u))}.leaf p{margin:0 0 1em;text-wrap:balance}.leaf p:last-child{margin:0}
+.leaf.far{display:block;background:none;perspective:calc(520*var(--u));perspective-origin:50% 22%;-webkit-mask:linear-gradient(transparent 14%,#000 46%);mask:linear-gradient(transparent 14%,#000 46%);color:#ffe27a;font-weight:700;animation:none}
+.leaf.far>div{position:absolute;left:50%;top:100%;width:calc(860*var(--u));margin-left:calc(-430*var(--u));max-width:none;transform-origin:50% 0;animation:leaffly 43s linear both}
+.leaf.still{-webkit-mask:none;mask:none;font-size:calc(21*var(--u))}.leaf.still.far{display:grid;perspective:none}.leaf.still.far>div{position:static;margin:0;width:auto;animation:none}
+@keyframes leafin{from{opacity:0}}@keyframes leaffly{from{transform:rotateX(56deg) translateY(0)}to{transform:rotateX(56deg) translateY(calc(-100% - 1500*var(--u)))}}
 .pick{position:absolute;left:50%;top:calc(50% - 71*var(--u));transform:translate(-50%,-50%);display:grid;grid-template-columns:minmax(0,1fr);gap:calc(25*var(--u));width:min(calc(864*var(--u)),calc(100% - 24px));font-family:Marmelad,"Segoe UI",sans-serif}
 .pick button{position:relative;isolation:isolate;display:grid;place-content:center;min-height:calc(75.2*var(--u));padding:calc(12*var(--u)) calc(24*var(--u));border:0;background:none;color:#efefef;font:400 calc(31.7*var(--u))/1.25 Marmelad,"Segoe UI",sans-serif;-webkit-text-stroke:.02em currentColor;text-align:center;animation:pop .1s both}
 @keyframes pop{from{opacity:0}}

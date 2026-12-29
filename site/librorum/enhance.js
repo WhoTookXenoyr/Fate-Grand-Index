@@ -48,8 +48,9 @@ const FIRE = {ember: .5, camp: .3}; // places where a fire lights everybody, and
 // the color of the light in places where the picture alone tells it wrong
 const TONE = {ember: [255, 200, 164], camp: [255, 204, 164], firefly: [146, 166, 220], glitter: [206, 234, 255], rain: [160, 178, 210], leaf: [255, 228, 196], sand: [255, 218, 170], wisp: [200, 176, 255]};
 
-/* ---- the light of a place, read from its background: which color it is, which side it comes from, how dark it is, and what's
-   behind the people standing there (back, a color in OKLab) ---- */
+/* ---- the light of a place, read from its background: which color it is, which side it comes from, how dark it is, how much it
+   does (much, 0 to 1: all of it by a fire or in the dark, where one lamp decides what you see, and little in broad daylight; Noyr's
+   pick), and what's behind the people standing there (back, a color in OKLab) ---- */
 const oklab = (r, g, b) => {
   const [x, y, z] = [r, g, b].map((v) => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)), l = Math.cbrt(.4122 * x + .5363 * y + .0515 * z), m = Math.cbrt(.2119 * x + .6807 * y + .1074 * z), s = Math.cbrt(.0883 * x + .2817 * y + .63 * z);
   return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s];
@@ -61,8 +62,9 @@ function lightOf(id, im) {
   const mean = (l) => [0, 1, 2, 3, 4, 5].map((k) => l.reduce((s, p) => s + p[k], 0) / l.length), all = mean(P), top = mean([...P].sort((a, b) => b[3] - a[3]).slice(0, Math.round(w * h * .1))), full = (l) => { const m = Math.max(l[0], l[1], l[2], 1); return [l[0], l[1], l[2]].map((v) => v / m * 255); };
   const kind = WEATHER.get(id) || "", fire = FIRE[kind], own = TONE[kind], dark = lim(1 - all[3] * 2.1), x = Math.max(-1, Math.min(1, top[4] * 2.2)), side = Math.abs(x) < .12 ? (id % 2 ? .35 : -.35) : x, up = fire ? .7 : Math.max(-1, Math.min(.3, top[5] * 1.4 - .25)), l = Math.hypot(side, up) || 1;
   const green = all[1] > all[0] && all[1] > all[2] * .92; // green light looks ill on a face, so its color stays faint, in the dark too
-  const tone = (own || mixed(WHITE, full(all), green ? .124 + dark * .05 : .42 + dark * .16)).map((v) => v * (1 - dark * (own ? .24 : .32))), mid = P.filter((p) => Math.abs(p[4]) < .6 && p[5] > -.85 && p[5] < .4).map((p) => oklab(p[0], p[1], p[2])), back = [0, 1, 2].map((j) => mid.reduce((n, q) => n + q[j], 0) / mid.length);
-  const light = {back: back, tone: tone, rim: mixed(full(top), fire ? HOT : WHITE, fire ? .55 : .2), dx: side / l, dy: up / l, hard: all[3] > .96 || all[3] < .02 ? 0 : lim(.45 + (top[3] - all[3]) * 1.3)};
+  const much = fire ? 1 : lim((.44 - all[3]) / .16), k = (soft, hard) => soft + (hard - soft) * much;
+  const tone = own ? mixed(WHITE, own, k(.6, 1)).map((v) => v * (1 - dark * k(.12, .24))) : mixed(WHITE, full(all), green ? .124 + dark * .05 : k(.2, .42) + dark * k(.08, .16)).map((v) => v * (1 - dark * k(.16, .32))), mid = P.filter((p) => Math.abs(p[4]) < .6 && p[5] > -.85 && p[5] < .4).map((p) => oklab(p[0], p[1], p[2])), back = [0, 1, 2].map((j) => mid.reduce((n, q) => n + q[j], 0) / mid.length);
+  const light = {much: much, far: k(.18, .34), edge: k(.42, .72), back: back, tone: tone, rim: mixed(full(top), fire ? HOT : WHITE, fire ? .55 : .2), dx: side / l, dy: up / l, hard: all[3] > .96 || all[3] < .02 ? 0 : lim(.45 + (top[3] - all[3]) * 1.3)};
   LIGHTS.set(id, light); return light;
 }
 /* how much of that light somebody can take before they disappear in what's behind them: 1 is all of it. Their head and shoulders have
@@ -77,13 +79,13 @@ function bears(src, L) {
 }
 /* a figure in that light: "shade" darkens and tints it, more on the far side; "rim" is the bright edge on the near side */
 function dress(src, L) {
-  const all = bears(src, L), tone = mixed(WHITE, L.tone, all), far = .34 * L.hard * (.4 + .6 * all);
+  const all = bears(src, L), tone = mixed(WHITE, L.tone, all), far = L.far * L.hard * (.4 + .6 * all);
   const w = src.width, h = src.height, layer = (cls) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.className = cls; const g = c.getContext("2d"); g.drawImage(src, 0, 0); return [c, g]; }, cx = w / 2, cy = Math.min(h, 768) * .52, R = 330;
   const [shade, s] = layer("e-lit shade"), k = s.createLinearGradient(cx + L.dx * R, cy + L.dy * R, cx - L.dx * R, cy - L.dy * R); k.addColorStop(0, css(mixed(tone, WHITE, .6).map(Math.round), 1)); k.addColorStop(.42, css(tone.map(Math.round), 1)); k.addColorStop(1, css(tone.map((v) => Math.round(v * (1 - far))), 1)); s.globalCompositeOperation = "source-in"; s.fillStyle = k; s.fillRect(0, 0, w, h);
   // the edge: what sticks out when the figure is moved away from the light, first wide and soft, then narrow and bright
   const [rim, r] = layer("e-lit rim"), one = document.createElement("canvas"); one.width = w; one.height = h; const o = one.getContext("2d"); r.clearRect(0, 0, w, h);
   for (const [n, a] of [[15, .2], [10, .26], [5.5, .5], [2.6, .6]]) { o.globalCompositeOperation = "source-over"; o.clearRect(0, 0, w, h); o.drawImage(src, 0, 0); o.globalCompositeOperation = "destination-out"; o.drawImage(src, -L.dx * n, -L.dy * n); r.globalAlpha = a; r.drawImage(one, 0, 0); }
-  r.globalAlpha = 1; r.globalCompositeOperation = "source-in"; r.fillStyle = css(L.rim.map(Math.round), 1); r.fillRect(0, 0, w, h); rim.style.opacity = (.94 - .22 * all).toFixed(2); rim.dataset.all = all.toFixed(1); // the less light, the brighter the edge
+  r.globalAlpha = 1; r.globalCompositeOperation = "source-in"; r.fillStyle = css(L.rim.map(Math.round), 1); r.fillRect(0, 0, w, h); rim.style.opacity = (L.edge + .22 * (1 - all)).toFixed(2); rim.dataset.all = all.toFixed(1); // the less light, the brighter the edge
   return [shade, rim];
 }
 

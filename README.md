@@ -262,6 +262,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.89.0-beta: the game's three grails (30 Dec 2026)
+
+- **Noyr (29 Dec 2026)** found out from the wiki that the game has three small Holy Grails beside a servant's stars: plain once grailed, with a small star at Lv 100, with a ring around that star at Lv 120. The card frames had the big ones since 0.58.0 (`cfStarsOf`); the text stars had none.
+- `grailTier(s)` (0 to 3, `src/app/18-guide-news-fresh-start.js`) goes by the level alone: past the rarity's own cap (★0: 65), 100 and up, 120. A level between two steps keeps the lower one's grail. `grailIc(s)` is the picture, used in the list, the SERVANTPAGE, Home's hand, Versus and formations; party pictures draw `GRAIL_PIC` themselves. In the list it stands before the level, since the stars get cut off when a servant page is open beside it (and are hidden on a phone).
+- `src/assets/grail-1.svg` to `grail-3.svg` are redrawn after the wiki's icons, since Atlas Academy has no file for them; they stay sharp at any size and work offline.
+- `tests/test_87_grail_icons.py`.
+
 ## 0.88.3-beta: a little gold on Paper (29 Dec 2026)
 
 Noyr (29 Dec 2026): "the quiet paper can have a bit of gold after all". In the Paper look of both sites `--rule` (the thin line under where you are, and on top of a page) and `--gold` (a few letters) are gold; the main buttons take `--ink` now, so they stay black and white.

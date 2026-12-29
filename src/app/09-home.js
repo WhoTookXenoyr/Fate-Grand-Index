@@ -59,7 +59,7 @@ function homeCardHTML(s, i, n) {
   const rk = rankOf(s.id);
   return `<button type="button" class="hm-card ${metal}${grTier(s)}" data-action="goto" data-id="${esc(s.id)}" style="--o:${off};--a:${Math.abs(off)};--d:${i}"
       data-cap="${esc(nmText(s))}" data-sub="${esc([s.cls, s.level ? "Lv " + s.level : "", s.npLevel ? "NP" + s.npLevel : "", rk ? "Rank #" + rk.rank : ""].filter(Boolean).join(" · "))}" aria-label="Open ${esc(s.name)}">
-      ${grTier(s) === " gr102" ? `<i class="hm-rb" aria-hidden="true"><b></b></i>` : ""}<span class="hm-face">${art}<span class="hm-plate">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}<span class="hm-stars">${"★".repeat(r)}</span></span></span>
+      ${grTier(s) === " gr102" ? `<i class="hm-rb" aria-hidden="true"><b></b></i>` : ""}<span class="hm-face">${art}<span class="hm-plate">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}<span class="hm-stars">${"★".repeat(r)}${grailIc(s)}</span></span></span>
     </button>`;
 }
 function homeHeroHTML(own, guests) {

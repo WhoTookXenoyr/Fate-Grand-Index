@@ -65,7 +65,7 @@ function fmColHTML(o) {
       <button type="button" class="gs-main" ${o.main || ""}${pr} aria-label="${esc(o.label || s.name)}"${o.disabled ? " disabled" : ""}>
         <span class="gs-figbox">${f.src ? `<img class="gs-fig ${f.k}" src="${esc(f.src)}"${f.fb ? ` data-fb="${esc(f.fb)}"` : ""} alt="" loading="lazy" draggable="false">` : ""}<span class="gs-logo" aria-hidden="true">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}</span></span>
         <span class="gs-badge">${o.emb || fmLogo(s.cls, "gs-bemb")}<b>${esc(String(s.cls || "").toUpperCase())}</b></span>
-        ${r ? `<span class="gs-stars" aria-hidden="true">${"★".repeat(r)}</span>` : ""}
+        ${r || grailTier(s) ? `<span class="gs-stars" aria-hidden="true">${"★".repeat(r)}${grailIc(s)}</span>` : ""}
         ${o.pos ? `<span class="gs-pos ${o.pos.k || ""}">${esc(o.pos.t)}</span>` : ""}
         <span class="gs-nm">${nmHTML(s)}</span>
         <span class="gs-sk"><span title="Skills">${esc(fmSk(s))}</span>${np ? `<span title="Noble Phantasm level">NP${np}</span>` : ""}</span>

@@ -1697,7 +1697,7 @@ function vsHeroHTML(s, i, ids) {
     <div class="vs-frame">${art}</div>
     <h3><button type="button" class="vs-name" data-action="goto" data-id="${esc(s.id)}" title="Open ${esc(s.name)}">${esc(s.name)}</button></h3>
     <p class="vs-cls">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}<span>${esc(s.cls || "No class")}</span></p>
-    <p class="vs-meta"><span class="stars" aria-label="${r} stars">${"★".repeat(r)}</span><span>Lv ${esc(s.level ?? "—")}</span>${s.npLevel ? `<span>NP${esc(s.npLevel)}</span>` : ""}${s.wish ? `<span class="tag">Guest</span>` : ""}</p>
+    <p class="vs-meta"><span class="stars" aria-label="${r} stars">${"★".repeat(r)}</span>${grailIc(s)}<span>Lv ${esc(s.level ?? "—")}</span>${s.npLevel ? `<span>NP${esc(s.npLevel)}</span>` : ""}${s.wish ? `<span class="tag">Guest</span>` : ""}</p>
   </article>`;
 }
 

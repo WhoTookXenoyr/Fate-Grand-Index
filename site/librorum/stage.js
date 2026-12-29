@@ -392,7 +392,8 @@ function make(box, O) {
       case "cameraFilter": tint(a[1]); return true;
       case "blur": if (a[1] === "lens") bgs.style.filter = `blur(${num(a[3], 2) * 1.2}px)`; return true;
       case "blurOff": bgs.style.filter = ""; return true;
-      case "criMovie": await roll(a[1], a[3] === "true"); return true;
+      // "bgmPlay false" plays beside the story, which has its own waits for it; without it the story waits for the end
+      case "criMovie": case "movie": await roll(a[1], a[3] !== "false"); return true;
       case "fadein": curtain(0, 1, 0, a[1], num(a[2], 0)); return true;
       case "fadeout": curtain(0, 0, num(a[3], 1), a[1], num(a[2], 0)); return true;
       case "fadeMove": curtain(0, null, num(a[3], 1), a[1], num(a[2], 0)); return true;

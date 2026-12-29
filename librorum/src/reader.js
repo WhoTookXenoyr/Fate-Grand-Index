@@ -271,7 +271,7 @@ function open(R) {
       if (/^(bgm|jingle)$/.test(c)) tune = a[1] ? a : tune; else if (/^(bgmStop|soundStopAll)/.test(c)) { tune = null; if (c !== "bgmStop" && c !== "bgmStopEnd") loops.clear(); }
       else if (c === "seLoop") loops.set(a[1], a); else if (c === "seStop" || c === "cueSeStop") { loops.delete(a[1]); loops.delete(a[2]); }
       else if (c === "talkNameBack") dlg.classList.toggle("dark", !!a[1]);
-      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { if (c === "criMovie") return; await stage.run(a); stage.settle(true); }
+      else if (!/^(t?wt|wait|messageOff|clear|messageShake|se|cueSe|seVolume|cueSeVolume|t?[vV]oice|voiceStop)$/.test(c)) { if (c === "criMovie" || c === "movie") return; await stage.run(a); stage.settle(true); }
       return;
     }
     if (c === "wt" || c === "twt") return hold(num(a[1], 0) * 1000);
@@ -290,7 +290,7 @@ function open(R) {
     if (c === "messageShake") { if (!matchMedia("(prefers-reduced-motion:reduce)").matches) dlg.animate([0, 5, -5, 4, -4, 0].map((x) => ({translate: `${x}px ${x / 2}px`})), {duration: 200, iterations: Math.max(1, Math.min(6, Math.round(num(a[4], .4) / .2)))}); return; }
     if (c === "talkNameBack") { dlg.classList.toggle("dark", !!a[1]); return; }
     if (snd.run(a)) return;
-    if (c === "criMovie") { await hold(null, stage.run(a)); return; }
+    if (c === "criMovie" || c === "movie") { await hold(null, stage.run(a)); return; }
     await stage.run(a);
   }
 

@@ -142,6 +142,14 @@ Four.
 ＠Guide
 Five.
 [k]
+[messageOff]
+[movie test_mov]
+[scene 10000]
+[criMovie test_mov]
+[scene 10000]
+＠Guide
+Six.
+[k]
 [end]
 """
 MORE = """[enableFullScreen]
@@ -258,6 +266,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000500010"), None); lit = []
     for t, n in (("One.", 1), ("Two.", 2), ("Three.", 2), ("Four.", 2), ("Five.", 2)): to(t); until(f"window.__h.look().figs.length === {n}"); lit.append("".join(f["slot"] for f in look()["figs"] if not f["dim"])); pg.keyboard.press("Space")
     check(f"whoever talks stands in the light ({lit})", lit == ["A", "C", "A", "C", "AC"])
+    n = pg.evaluate("performance.now()"); before = len(asked); to("Six."); t = pg.evaluate("performance.now()") - n; check(f"the story waits for a video that isn't told to play beside it, by either of its two names ({t:.0f} ms, {asked[before:]})", t > 1000 and asked[before:].count("test_mov.mp4") >= 2 and look()["film"] == "")
     pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000900010").replace("onOpt() {}", "onOpt(k, v) { (window.__opt = window.__opt || {})[k] = v; }"), None); to("Snow."); plus = lambda: pg.evaluate("window.__h.look().more"); extra = lambda: pg.locator("[class^=e-]").count(); snows = lambda: pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); snows(); btn = lambda: (pg.locator('[data-r="fx"]').get_attribute("aria-pressed"), pg.locator(".said").inner_text(), window_fx()); window_fx = lambda: pg.evaluate("(window.__opt || {}).fx")
     pg.click('[data-r="fx"]'); off = (plus(), extra(), btn()); pg.keyboard.press("e"); on = btn(); check(f"one click gives effects like FGO, and E brings Enhanced back ({off}, {on})", off == (None, 0, ("false", "Effects like FGO", "game")) and on == ("true", "Enhanced effects", "more") and said() == "Snow.")
     pg.click('[data-r="set"]'); pg.wait_for_function("(window.__h.look().more || {}).air === 'snow'"); pg.wait_for_timeout(500); snow = pg.evaluate("[...document.querySelectorAll('.e-air')].map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 60).length)"); kept = pg.locator('[data-seg="fx"] [aria-pressed="true"]').get_attribute("value")

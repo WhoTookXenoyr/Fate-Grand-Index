@@ -118,7 +118,7 @@ with sync_playwright() as p:
     # ---------- the menu across the top, and a phone ----------
     pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(300)
     pg.evaluate("localStorage.setItem('spirit-origin-list:v1:ui', JSON.stringify({nav: 'top'}))"); pg.reload(); ready(pg)
-    pr, lr = pg.locator("#side .rg-pill").bounding_box(), pg.locator("#side .brand-logo").bounding_box()
+    pr, lr = pg.locator("#side .rg-pill").bounding_box(), pg.locator("#side .brand-logo:visible").bounding_box()
     check(f"with the menu on top: beside the logo, inside the bar ({pr})", pr and lr and pr["x"] > lr["x"] + lr["width"] - 1 and pr["y"] >= 0 and pr["y"] + pr["height"] <= 60)
     pg.screenshot(path=f"{sp}/out/v62-top.png", clip={"x": 0, "y": 0, "width": 1280, "height": 120})
     pg.evaluate("localStorage.removeItem('spirit-origin-list:v1:ui')")

@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("https://**", lambda r: r.abort())
     pg.goto(f"file://{sp}/out/Fate_Grand_Index.html"); pg.wait_for_timeout(1500)
-    check("the shipped file opens on Home with an empty roster", pg.locator(".brand-logo").count() == 1 and pg.locator("#app-ver").count() == 1)
+    check("the shipped file opens on Home with an empty roster", pg.locator(".brand-logo:visible").count() == 1 and pg.locator("#app-ver").count() == 1)
     check("and the guide greets a first-time visitor", pg.locator(".tour-panel").is_visible())
     ctx.close()
 

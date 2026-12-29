@@ -3,9 +3,9 @@
 /* the logo is the title */
 .masthead h1.brand { margin: 2px 0 0; line-height: 0; }
 .brand-logo { display: block; height: clamp(62px, 7.8vw, 96px); width: auto; max-width: 100%; }
-/* white letters need a dark edge on a light page (a still filter, drawn once) */
-html:not([data-theme="dark"]) .brand-logo, html:not([data-theme="dark"]) .sf-logo { filter: drop-shadow(0 0 1px rgba(28,25,21,.9)) drop-shadow(0 1px 3px rgba(28,25,21,.45)); }
-@media (prefers-color-scheme: dark) { html:not([data-theme]) .brand-logo, html:not([data-theme]) .sf-logo { filter: none; } }
+/* two pictures: dark letters for the light theme, gold ones for the dark (0.88.2) */
+html[data-theme="dark"] img.on-light, html:not([data-theme="dark"]) img.on-dark { display: none !important; }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) img.on-light { display: none !important; } html:not([data-theme]) img.on-dark { display: block !important; } }
 .home-link:hover .brand-logo { opacity: .92; }
 
 /* ---------- Compact on a computer: the list spreads out, a servant opens as a window ---------- */

@@ -140,9 +140,9 @@ function uiBuild() {
   uiSetFill();
   // the bar across the top: the menu button (phones), the page's name, and the logo small (phones)
   if (mast && !mast.querySelector(".top-bar")) {
-    const logo = document.querySelector(".brand-logo");
+    const logo = logoPair("top-img", 98, 44);
     mast.insertAdjacentHTML("afterbegin", `<div class="top-bar"><button type="button" class="side-btn" data-action="ui-open" aria-controls="side" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-      <a class="top-logo" href="#home" data-action="go-home" aria-label="Fate/Grand Index, Home">${logo ? `<img src="${logo.getAttribute("src")}" alt="" width="110" height="44">` : "Fate/Grand Index"}</a>
+      <a class="top-logo" href="#home" data-action="go-home" aria-label="Fate/Grand Index, Home">${logo || "Fate/Grand Index"}</a>
       <h2 class="top-title" id="top-title" aria-live="polite"></h2></div>`);
   }
   root.classList.add("has-side");

@@ -8,7 +8,7 @@
    - with no servant (the Home page, a fresh list) it's true black in dark mode (a black pixel is a pixel switched off,
      which is the point) and cream in light mode.
    (For one build this was a choice on Settings, "Colours", next to the navy of 0.50; its key is cleared here.) */
-const PAL_CREAM = ["#f3ecdd", "#ece3cf", "#faf5ea"], PAL_PAPER = {light: "#e6eaf1", dark: "#000000"}; // (paper: 60-paper.css)
+const PAL_CREAM = ["#f3ecdd", "#ece3cf", "#faf5ea"], PAL_PAPER = {light: "#f8f9fa", dark: "#000000"}; // (paper: 60-paper.css)
 // is something giving the page its colours? (a servant on show, from the picture you gave them, or a chapter with the
 // Story look). With nothing, curPal is DEFAULT_PAL; a servant of an extra class without a picture gets a vivid copy of it,
 // which isn't theirs either (it turned Space Ereshkigal's page brown).

@@ -34,12 +34,16 @@ renderChrome = function () { const r = renderChrome18.apply(this, arguments); sy
 window.addEventListener("resize", () => { clearTimeout(syncCmpModal._t); syncCmpModal._t = setTimeout(syncCmpModal, 120); });
 
 /* ---------- the footer ---------- */
+// the logo comes twice, dark letters for the light theme and gold for the dark one (0.88.2); CSS shows the one that fits (10-brand-…css)
+function logoPair(cls, w, h, more) {
+  return [...document.querySelectorAll("h1.brand .brand-logo")].map((x) => `<img class="${cls} ${x.classList.contains("on-dark") ? "on-dark" : "on-light"}" src="${x.getAttribute("src")}" alt="Fate/Grand Index" width="${w}" height="${h}"${more || ""}>`).join("");
+}
 const FOOT_TABS = [["home", "Home"], ["servants", "Servants"], ["story", "Story"], ["summon", "Summoning"], ["parties", "Parties"], ["ranking", "Ranking"], ["versus", "Versus"], ["past", "Past Chaldea"]];
 function footHTML() {
-  const logo = (document.querySelector(".brand-logo") || {}).src || "";
+  const logo = logoPair("sf-logo", 156, 70, ' loading="lazy"');
   return `<div class="sf-grid">
       <div class="sf-brand">
-        ${logo ? `<img class="sf-logo" src="${logo}" alt="Fate/Grand Index" width="176" height="70" loading="lazy">` : `<b>Fate/Grand Index</b>`}
+        ${logo || `<b>Fate/Grand Index</b>`}
         <p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own.</p>
         <p><button type="button" class="ver-chip" data-action="news" title="What's new in this version">v${APP_NUM} · ${APP_STAGE}</button></p>
       </div>

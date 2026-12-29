@@ -265,6 +265,8 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 ## 0.88.2-beta: Paper, quieter (29 Dec 2026)
 
 - The Paper look (`src/styles/60-paper.css`, and Librorum's `librorum/src/paper.css`) is black, white and grey, like Wikipedia. `--rule` is what it draws important lines and buttons in; it took the place of the red. What belongs to the game (skill and NP tables, cards, grails, class icons) isn't touched.
+- Fonts: the standard fonts of computers can be picked too (`FONT_SYS` in `src/app/07-…js`). Where a device doesn't have one, its free twin from Google Fonts takes its place (Carlito for Calibri, Arimo for Arial, …).
+- The logo is Noyr's new one, in two files: `src/assets/logo.webp` for the light theme and `logo-dark.webp`, the same drawing in gold, for the dark one. CSS shows the one that fits (`img.on-light`, `img.on-dark`).
 
 ## 0.88.1-beta: sections counted like the game (28 Dec 2026)
 

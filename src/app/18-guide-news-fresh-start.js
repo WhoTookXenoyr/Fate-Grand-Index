@@ -165,6 +165,8 @@ function traitPanelHTML() {
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
   {v: "0.88.2-beta", d: "29 Dec 2026", t: "Paper, quieter", i: [
+    "<b>A new logo</b>, by Noyr: dark blue letters on a silver diamond in light, and all gold in dark.",
+    "<b>Fonts</b> has the standard ones now: Arial, Calibri, Cambria, Georgia, Times New Roman, Verdana and more, for headings, text and numbers. If your phone doesn't have one, its closest match shows.",
     "<b>The Paper look</b> has no bright colours of its own any more: white paper with black letters, or black with white ones, and thin grey lines. Skills, Noble Phantasms, cards and grails keep the colours they have everywhere else.",
   ]},
   {v: "0.88.1-beta", d: "28 Dec 2026", t: "Sections counted like the game", i: [

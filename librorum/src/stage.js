@@ -130,9 +130,9 @@ function make(box, O) {
     if (fx.size) for (const x of fx) if (x.f === f) seat(x);
     if (!f.el) return;
     const lit = !talk.on || !talk.who.size || talk.who.has(f.slot) || f.kind !== "chara", x = f.x + f.fs * shift() + f.sx, y = -f.y + f.sy, m = f.m, s = f.sc * m.k;
-    let t = f.kind === "scene" ? `translate(${x}px,${H / 2 + y - 200 * f.sc}px) scale(${s}) translate(-50%,-50%)` : f.kind === "chara" ? `translate(${x}px,${y}px) scale(${s}) translate(${m.ox - m.w / 2}px,${-m.oy}px)` : `translate(${x}px,${H / 2 + y}px) scale(${s * m.wx},${s}) translate(-50%,-50%)`;
+    let t = f.kind === "scene" && !m.half ? `translate(${x}px,${H / 2 + y - 200 * f.sc}px) scale(${s}) translate(-50%,-50%)` : f.kind === "chara" ? `translate(${x}px,${y}px) scale(${s}) translate(${m.ox - m.w / 2}px,${-m.oy}px)` : `translate(${x + (m.half ? Math.max(-1, Math.min(1, f.x / 512)) * m.flat * f.sc : 0)}px,${H / 2 + y}px) scale(${s * m.wx},${s}) translate(-50%,-50%)`;
     if (f.rot || f.turn) t = `translate(${x}px,${H / 2 + y}px) rotate(${-f.rot}deg) scaleX(${Math.cos(f.turn * Math.PI / 180)}) translate(${-x}px,${-(H / 2 + y)}px) ` + t;
-    f.el.style.transform = t; f.el.style.opacity = f.prop ? 0 : f.a; f.el.classList.toggle("dim", !lit);
+    f.el.style.transform = t; f.el.style.opacity = f.prop || (m.half && Math.abs(f.y) >= 280 + 512 * f.sc) ? 0 : f.a; f.el.classList.toggle("dim", !lit);
     f.el.style.zIndex = (f.depth + (talk.front && talk.on && f.kind === "chara" && talk.who.has(f.slot) ? 1000 : 0) + 100) * 100 + f.n;
   }
   const all = () => { for (const k in slots) put(slots[k]); };
@@ -147,6 +147,12 @@ function make(box, O) {
     if (f.com) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(40,150,255,.3)"; g.fillRect(0, 0, m.w, m.h); g.fillStyle = "rgba(4,20,60,.28)"; for (let y = 0; y < m.h; y += 5) g.fillRect(0, y, m.w, 2); }
     return c;
   }
+  /* plain black or white. Other backgrounds are drawn at the top of a square of 1024, so they hang 200 too high and scripts
+     put them at 0,-200. These fill their whole square: 1024 high around their own middle, and 1344 wide in a wide scene.
+     The scripts' numbers prove it: at 0,800 one is just out of sight, at 0,745 it's a cinema bar, two at 1100,0 and -1100,0
+     leave a narrower picture between them, and two halves at 700 and -700 exactly close the screen. We make them wider on the far side only,
+     for wide screens (Noyr saw bars of half the height in Avalon 26-4, 29 Dec 2026) */
+  const blank = (f) => /^(back)?1000[01]$|^black_fade/.test(f.id);
   const source = (f) => f.kind === "scene" ? (wide || !f.x ? urls.scene(f.id) : urls.narrow(f.id)) : urls[f.kind](f.id);
   /* brings the figure's picture up to date; with a time, the old one melts into the new one */
   async function draw(f, sec, chan) {
@@ -155,8 +161,9 @@ function make(box, O) {
     if (f.kind === "chara" && !meta[f.id]) await metas([f.id]);
     const w = im.naturalWidth, h = im.naturalHeight, mt = meta[f.id] || PLAIN;
     if (f.kind === "chara") { const s = sheet(im, mt, 0); f.m = {w: s.w, h: s.h, k: mt.scale > 0 ? mt.scale : 1, ox: mt.offsetX || 0, oy: f.com ? 0 : mt.offsetY || 0, wx: 1}; }
+    else if (blank(f)) { const own = wide && (f.kind === "scene" || f.full) ? 1344 : 1024, out = Math.max(own, 1434); f.m = {w: w, h: h, k: 1024 / h, wx: out * h / (1024 * w), flat: (out - own) / 2, half: out / 2}; }
     else if (f.kind === "scene") f.m = {w: w, h: h, k: wide && w < 1344 ? 1344 / w : 626 / h, wx: 1};
-    else f.m = {w: w, h: h, k: (Math.max(w, h) > 1024 ? 1024 / Math.max(w, h) : 1) * (f.full && wide ? 1.3125 : 1), wx: /^(back1000[01]|black_fade)/.test(f.id) ? (f.full && wide ? 1.05 : 1.4) : 1};
+    else f.m = {w: w, h: h, k: (Math.max(w, h) > 1024 ? 1024 / Math.max(w, h) : 1) * (f.full && wide ? 1.3125 : 1), wx: 1};
     const up = host(f);
     if (!f.el) { f.el = document.createElement("div"); f.el.className = "fig " + f.kind; }
     if (f.el.parentNode !== up) up.append(f.el);
@@ -210,7 +217,8 @@ function make(box, O) {
     if (!plus) { plus = window.FGL_MORE.make({cam: cam, world: world, before: ltop.nextSibling, moved: [cam, lights, over, ltop], place: place1, picture: (id) => pic(urls.scene(id), true), figures: () => Object.values(slots)}); depth(); } return plus;
   };
   // the place you're looking at: the background, or a picture that covers it
-  const place1 = () => { let id = back ? back.dataset.id : "", top = -1e9; for (const k in slots) { const f = slots[k]; if (f.kind !== "chara" && !f.sub && f.a > .5 && f.el && f.m.w * f.m.k * f.sc >= 1000 && f.depth * 1000 + f.n > top) { top = f.depth * 1000 + f.n; id = f.kind === "scene" ? f.id : ""; } } for (const x of fx) if (/fall|fog|ember/.test(x.look.draw.name)) return ""; return id; };
+  const aside = (f) => f.m.half && (Math.abs(f.x) > 512 || Math.abs(f.y) > 512); // a black bar at the edge isn't where we are
+  const place1 = () => { let id = back ? back.dataset.id : "", top = -1e9; for (const k in slots) { const f = slots[k]; if (f.kind !== "chara" && !f.sub && f.a > .5 && f.el && f.m.w * f.m.k * f.sc >= 1000 && !aside(f) && f.depth * 1000 + f.n > top) { top = f.depth * 1000 + f.n; id = f.kind === "scene" ? f.id : ""; } } for (const x of fx) if (/fall|fog|ember/.test(x.look.draw.name)) return ""; return id; };
   // the point of the stage an effect stands on, from its middle, with the camera taken along
   const spotOf = (x) => { const c = !x.f && x.fam !== "back" && x.look.full ? null : C, px = x.look.full && !x.f ? 0 : x.px, py = x.look.full && !x.f ? 0 : x.py - H / 2; return c && !(x.f && x.f.over) ? [C.x + C.s * px, -C.y + C.s * py] : [px, py]; };
   // with less motion, one still picture of the effect at its best

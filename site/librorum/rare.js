@@ -152,6 +152,42 @@ function fondness(g, t, p) { // behind them: a rosy haze and small lights and he
   for (let i = 0; i < 64; i++) { const v = t * (.16 + .16 * p.r(i)) + p.r(i + 70), k = frac(v), z = Math.floor(v), x = (frac(p.r(i + 140) + z * .37) - .5) * 1380 + 22 * Math.sin(t + i), y = 340 - 700 * k, s = 4 + 11 * p.r(i + 210), b = hump(k) * a; dot(g, x, y, s * 2.6, i % 3 ? PINK : CREAM, .5 * b); if (i % 4) dot(g, x, y, s * .7, WHITE, .8 * b); else { g.globalAlpha = .75 * b; g.fillStyle = css([255, 170, 192], 1); heart(g, x, y, s * 1.1, .3 * Math.sin(t + i)); g.globalAlpha = 1; } } over(g);
 }
 
-const list = {splatter: [splatter, [() => drops(0), () => drops(1)]], star: [star], bubbles: [bubbles], lift: [lift, [shaft]], sweepLight: [sweepLight], spears: [spears, [beam]], countdown: [countdown], notice: [notice], spaceDive: [dive, [eddy]], gift: [gift, [crate, lid]], give: [(g, t, p) => gift(g, t, {...p, away: 1}), [crate, lid]], fondness: [fondness]};
+/* insects (Avalon le Fae; Noyr missed them, 29 Dec 2026). Timed from playthroughs, drawn by us. A cloud is smoke with a black heart;
+   the insects themselves are specks that run ahead of it, three drawings of them taking turns so that they crawl. */
+const bugs = (n) => keep("bugs" + n, () => paint(300, 300, (g) => {
+  const r = rand(910 + n * 31); let k = 0; const q = () => r(k++); g.translate(150, 150);
+  for (let i = 0; i < 250; i++) { const a = q() * TAU, d = 142 * Math.pow(q(), .6), s = 1.1 + 2.7 * q() * q(); g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(q() * TAU); g.fillStyle = `rgba(12,8,10,${.55 + .45 * q()})`; g.beginPath(); g.ellipse(0, 0, s * 1.6, s * .8, 0, 0, TAU); g.fill();
+    if (s > 2.2) { g.fillStyle = "rgba(24,18,20,.45)"; g.beginPath(); g.ellipse(-s * .4, -s, s * 1.5, s * .5, -.6, 0, TAU); g.ellipse(-s * .4, s, s * 1.5, s * .5, .6, 0, TAU); g.fill(); } g.restore(); }
+}));
+const crawl = (g, x, y, r, a, i, t) => { if (a <= .01) return; g.save(); g.translate(x + 7 * Math.sin(t * 5 + i * 2), y + 7 * Math.cos(t * 4.3 + i)); g.rotate(i * 1.9 + .5 * Math.sin(t * 1.4 + i)); g.scale(r / 150, r / 150); g.globalAlpha = Math.min(1, a); g.drawImage(bugs((i + Math.floor(t * 12)) % 3), -150, -150); g.restore(); };
+const SOOT = [14, 14, 14], BILE = [156, 168, 36];
+// they climb up over somebody in the middle, from the hem of the cloak to the crown, and then take the whole screen: x, y, size, when
+const CLIMB = [[310, 215, 120, .1], [390, 270, 120, .4], [235, 270, 130, .7], [330, 180, 110, 1.1], [-120, 285, 150, .9], [-260, 290, 140, 1.2], [10, 260, 140, 1.1], [120, 290, 150, .9], [-150, 180, 140, 1.6], [-300, 230, 110, 1.7], [-70, 130, 130, 2], [60, 190, 130, 1.8], [-190, 50, 120, 2.3], [-260, 130, 110, 2.4], [-90, 10, 110, 2.7], [-240, -20, 100, 2.9], [-180, -90, 100, 3.3], [90, 70, 120, 3], [190, 110, 120, 3.1], [20, -50, 110, 3.6], [130, -10, 110, 3.7], [-60, -140, 110, 3.9], [220, 10, 110, 4.2],
+  [0, -170, 140, 4.1], [70, -260, 140, 4.4], [-110, -260, 140, 4.5], [150, -150, 130, 4.6], [-230, -190, 130, 4.8], [260, -230, 140, 5], [-320, -40, 130, 5], [300, -80, 130, 5.2], [-360, 130, 130, 5.3], [-350, -260, 140, 5.4], [400, 60, 140, 5.5], [430, -160, 150, 5.7], [-470, 20, 160, 5.8], [-480, -200, 160, 5.9], [-480, 230, 160, 5.9], [520, 210, 170, 5.9], [540, -20, 170, 6.1], [560, -250, 180, 6.2], [-620, 100, 190, 6.3], [-630, -130, 190, 6.4], [650, 110, 190, 6.5], [-640, 280, 190, 6.4], [660, -140, 190, 6.6]];
+function swarm(g, t, p) {
+  over(g); const all = ramp(t, 6.7, 7.7); if (all < 1) {
+    for (const [x, y, r, at] of CLIMB) if (t > at - .3 && t < at + 1.5) dot(g, x, y - r * .3, r * 1.7, BILE, .3 * hump(ramp(t - at, -.3, 1.5)));
+    CLIMB.forEach(([x, y, r, at], i) => { const u = t - at; if (u < -.8) return; crawl(g, x + (i % 2 ? 20 : -20), y - r * .45, r * 1.35, ramp(u, -.8, -.1) * (1 - ramp(u, 1.6, 2.6)), i, t); if (u <= 0) return; const k = out(u / 1.5), z = r * (.4 + .6 * k), a = Math.min(1, u * 1.8), X = x + 5 * Math.sin(t * 2.1 + i), Y = y + 5 * Math.cos(t * 1.7 + i * 2);
+      puff(g, X, Y - z * .1, z * 1.75, SOOT, a, i); if (u < 1.6) puff(g, Y > 0 ? X - 9 : X + 9, Y, z * 1.4, SOOT, a, i + 5); dot(g, X, Y + z * .1, z * 1.35, [0, 0, 0], a); });
+  }
+  fill(g, [0, 0, 0], all);
+}
+// or they eat somebody and stay: three clumps at the feet that grow together, never quite closed, for as long as the script wants
+const CLUMPS = [[-410, 150, 85, 1], [-400, 60, 85, 2.2], [-425, -30, 85, 3.2], [-390, -120, 80, 4.3], [-440, -190, 75, 5.6], [0, 145, 100, 1.4], [-60, 75, 105, 3], [70, 55, 105, 3.4], [-160, 105, 115, 3.2], [-180, -10, 110, 4.6], [-70, -40, 120, 5], [60, -80, 110, 6.2], [-90, -140, 110, 7.2], [30, -190, 100, 8.4], [235, 135, 105, 1.2], [300, 65, 95, 2.4], [205, 10, 105, 4.2], [265, -40, 95, 5.6], [165, -110, 100, 7], [240, -160, 85, 8.2], [350, 145, 90, 3], [-300, 190, 130, 3], [-310, 80, 105, 4], [-300, -40, 100, 5.4], [-250, -120, 95, 7.6], [120, 200, 140, 3], [410, 210, 100, 4]];
+function devour(g, t, p) {
+  over(g); CLUMPS.forEach(([x, y, r, at], i) => { const u = t - at; if (u < -1) return; const live = .5 + .5 * Math.sin(t * .9 + i * 1.7), k = out(u / 2), z = r * (.3 + .62 * k + .1 * live), a = lim(u * .9) * (.72 + .28 * live), X = x + 8 * Math.sin(t * 1.3 + i), Y = y + 8 * Math.cos(t * 1.1 + i * 2);
+    if (u > 0) { puff(g, X, Y, z * 1.7, [28, 28, 28], a, i); puff(g, X, Y + 8, z * 1.3, SOOT, a * .9, i + 5); } crawl(g, x, y - r * .35, r * 1.3, ramp(u, -1, 0) * (1 - .55 * ramp(u, 2, 4)), i, t); });
+}
+// or holes are eaten into the picture itself: spots that spread, while it all goes dark from the top down
+const HOLES = [[-325, -190, 74, .1], [-285, 254, 74, 1], [204, -68, 46, 1.3], [333, -41, 32, 1.5], [-225, -102, 40, 1.6], [-185, -27, 34, 1.8], [2, -8, 100, 2.1], [-512, 152, 84, 1.7], [160, 196, 32, 2.4], [-268, 74, 26, 2.3], [-512, -78, 60, 2.6], [560, -150, 80, 2], [610, 130, 70, 1.6], [-630, -190, 80, 1.9], [-620, 30, 60, 2.8], [-480, 34, 40, 3.2], [110, 92, 26, 2.9], [272, 169, 24, 3.5], [430, 60, 44, 3.2], [366, 247, 18, 4.3], [60, -190, 40, 3.3], [470, 230, 50, 3.9]];
+function eaten(g, t, p) {
+  over(g); const all = ramp(t, 4.9, 5.7); if (all < 1) {
+    HOLES.forEach(([x, y, r, at], i) => { const u = t - at; if (u <= 0) return; const k = ramp(u, 0, 3.4), z = 2 + r * Math.pow(k, 1.25); dot(g, x, y, z * 4.2, [0, 0, 0], .9 * lim(u * .7)); g.fillStyle = "#000"; g.beginPath(); for (let j = 0; j < 40; j++) { const w = j / 40 * TAU, d = z * (.82 + .1 * Math.sin(w * 2 + i * 2) + .035 * Math.sin(w * 5 + i * 3 + t) + .025 * Math.sin(w * 11 - t * 3 + i)); g.lineTo(x + Math.cos(w) * d * 1.08, y + Math.sin(w) * d); } g.shadowColor = "#000"; g.shadowBlur = 6 + z * .8; g.fill(); g.shadowBlur = 0; });
+    const d = ramp(t, 2.9, 5.2); if (d > 0) { const q = g.createLinearGradient(0, -300, 0, 330); q.addColorStop(0, css([0, 0, 0], lim(d * 1.5))); q.addColorStop(.62, css([0, 0, 0], lim(d * 1.2))); q.addColorStop(1, css([0, 0, 0], lim(d * 1.25 - .3))); g.fillStyle = q; g.fillRect(-900, -500, 1800, 1000); }
+  }
+  fill(g, [0, 0, 0], all);
+}
+
+const list = {swarm: [swarm, [() => bugs(0), () => bugs(1), () => bugs(2)]], devour: [devour, [() => bugs(0), () => bugs(1), () => bugs(2)]], eaten: [eaten], splatter: [splatter, [() => drops(0), () => drops(1)]], star: [star], bubbles: [bubbles], lift: [lift, [shaft]], sweepLight: [sweepLight], spears: [spears, [beam]], countdown: [countdown], notice: [notice], spaceDive: [dive, [eddy]], gift: [gift, [crate, lid]], give: [(g, t, p) => gift(g, t, {...p, away: 1}), [crate, lid]], fondness: [fondness]};
 for (const [k, [f, l]] of Object.entries(list)) M.add(k, f, l);
 })();

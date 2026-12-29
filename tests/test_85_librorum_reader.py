@@ -173,6 +173,33 @@ Indoors.
 [end]
 """
 # a scene that puts its picture up, waits and lets somebody talk before it says "fadein"
+# plain black as a wall left and right, and as cinema bars (Avalon le Fae 26-4 had walls that stopped halfway)
+BARS = """[enableFullScreen]
+[sceneSet I 10000 1]
+[charaScale I 1.01]
+[sceneSet J 10000 1]
+[charaScale J 1.01]
+[imageSet V back10000 1 1]
+[charaScale V 1.05]
+[imageSet W back10000 1 1]
+[charaScale W 1.05]
+[scene 60601]
+[charaFadein I 0.1 1100,0]
+[charaFadein J 0.1 -1100,0]
+[fadein black 0.1]
+＠Guide
+Walls.
+[k]
+[charaPut I 2000,2500]
+[charaPut J 0,800]
+[charaFadein V 0.1 0,-760]
+[charaFadein W 0.1 0,760]
+[wt 0.3]
+＠Guide
+Bars.
+[k]
+[end]
+"""
 DARK = """[enableFullScreen]
 [scene 60601]
 [wt 0.4]
@@ -262,6 +289,7 @@ def route(r):
     elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000500010.txt"): r.fulfill(body=LIGHT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("0000990010.txt"): r.fulfill(body=BARS, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000700010.txt"): r.fulfill(body=DARK, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000800010.txt"): r.fulfill(body=CARDS, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("9403350820.txt"): r.fulfill(body=GIFT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
@@ -422,9 +450,9 @@ with sync_playwright() as p:
       const l = FGL_FX.look(n), m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'); m.at(l.best || 1.2); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let on = 0, sum = 0; for (let i = 0; i < d.length; i += 40) if (d[i + 3] > 40) { on++; sum += (d[i] + d[i + 1] + d[i + 2]) / 3; } return [n.slice(9), l.once, l.flat, Math.round(on / (d.length / 40) * 100), Math.round(sum / Math.max(1, on))]; })""")
     check(f"the effects measured in 6-4 draw what they should ({M})", all(m[3] > 0 for m in M) and M[0][3] > 90 and not M[0][1] and all(m[2] and m[4] < 90 for m in M[1:3]) and M[4][3] > 90)
     # drawings of what the game shows on a black screen: the sixteen clocks and the moments, all of them there and moving
-    K = pg.evaluate("""(names) => names.map((n) => { const l = FGL_FX.look(n); if (!l) return [n, "unknown"]; FGL_MOMENTS.slow(l.draw).forEach((f) => f()); const m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'), at = (t) => { m.at(t); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, a = at(l.best || 1.2), b = /clock|Card|countdown/.test(l.draw) ? at(1) : at((l.best || 1.2) + .4); let on = 0, moved = 0; for (let i = 0; i < a.length; i += 40) { if (a[i + 3] > 40) on++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) moved++; } return [n, on, moved, l.draw]; })""",
-      [f"bit_talk_yuga_clock_{i:02}" for i in range(1, 17)] + ["bit_talk_07_02", "bit_talk_07_negaposi_inversion", "bit_talk_zero_sail2", "bit_talk_door_open", "bit_talk_marblebg", "bit_talk_light_wave", "bit_talk_arjuna_alter_np", "bit_talk_arjuna_alter_np2", "bit_talk_rama_np", "bit_talk_command_light", "bit_talk_golden_spark", "bit_talk_i_know02", "bit_talk_security", "bit_chapterstart402", "bit_queststart401", "bit_chapterclear402"] + ["bit_talk_" + n for n in ("blood_hunt", "blight_01", "bubble_fs", "elevator_up01", "elevator_down", "light_wave02", "ereshki01", "ereshki02", "ereshki03", "telop01", "telop_fieldskill", "zero_dive1")])
-    dead = [k for k in K if len(k) < 4 or k[1] < (200 if k[-1] != "star" else 60) or k[2] < 8]; check(f"the clocks and the moments are drawn, and they move ({len(K)}, {dead})", len(K) == 44 and not dead)
+    K = pg.evaluate("""(names) => names.map((n) => { const l = FGL_FX.look(n); if (!l) return [n, "unknown"]; FGL_MOMENTS.slow(l.draw).forEach((f) => f()); const m = FGL_FX.make(l, 1, false), c = m.el.querySelector('canvas'), at = (t) => { m.at(t); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, a = at(l.best || 1.2), b = /clock|Card|countdown/.test(l.draw) ? at(1) : at((l.best || 1.2) + .4); let on = 0, moved = 0; for (let i = 0; i < a.length; i += 40) { if (a[i + 3] > 40) on++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) > 6) moved++; } return [n, on, moved, l.draw]; })""",
+      [f"bit_talk_yuga_clock_{i:02}" for i in range(1, 17)] + ["bit_talk_07_02", "bit_talk_07_negaposi_inversion", "bit_talk_zero_sail2", "bit_talk_door_open", "bit_talk_marblebg", "bit_talk_light_wave", "bit_talk_arjuna_alter_np", "bit_talk_arjuna_alter_np2", "bit_talk_rama_np", "bit_talk_command_light", "bit_talk_golden_spark", "bit_talk_i_know02", "bit_talk_security", "bit_chapterstart402", "bit_queststart401", "bit_chapterclear402"] + ["bit_talk_" + n for n in ("blood_hunt", "blight_01", "bubble_fs", "elevator_up01", "elevator_down", "light_wave02", "ereshki01", "ereshki02", "ereshki03", "telop01", "telop_fieldskill", "zero_dive1", "black_insect", "black_insect02", "insect_blackout")])
+    dead = [k for k in K if len(k) < 4 or k[1] < (200 if k[-1] != "star" else 60) or k[2] < 8]; check(f"the clocks and the moments are drawn, and they move ({len(K)}, {dead})", len(K) == 47 and not dead)
     pg.evaluate("window.__h && window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000800010").replace('title: "Test",', 'title: "Test", card: {era: "Our era", war: "Our chapter", label: "Section 1", name: "Our title"},'), None); to("Card."); pg.keyboard.press("Space"); pg.wait_for_selector(".cards canvas"); pg.wait_for_timeout(4500)
     over = pg.evaluate("(() => { const c = document.querySelector('.cards'), v = [...document.querySelectorAll('.stage .veil')]; return [v.every((x) => !!(x.compareDocumentPosition(c) & 4)), window.FGL_CARD.war, +c.firstChild.style.opacity]; })()"); check(f"a chapter's card shows through the dark, with its name ({over})", over == [True, "Our chapter", 1])
     pg.wait_for_selector(".leaf", timeout=12000); leaf = pg.locator(".leaf").inner_text().split("\n"); boxed = pg.evaluate("document.querySelector('.dlg').classList.contains('gone')"); to("After."); pg.click('[data-r="log"]'); logged = pg.locator(".back").inner_text(); pg.click('[data-r="shut"]')
@@ -440,6 +468,11 @@ with sync_playwright() as p:
     check(f"each part of the story has a title card of its own ({five})", [x[0] for x in five] == ["part1", "remnant", "lostbelt", "avalon", "ordeal", "lostbelt"] and k["part1"][2] > k["part1"][1] and k["remnant"][1] < 60 and k["avalon"][1] > k["avalon"][2] + 15 and k["lostbelt"][2] > 220 and 150 < k["ordeal"][1] < 235)
     notes = pg.evaluate("""async () => { const o = {}; for (const k of window.FGL_CHIME.kinds) { const c = new OfflineAudioContext(1, 22050 * 6, 22050); window.FGL_CHIME.play(c, c.destination, k, 0, 1); const d = (await c.startRendering()).getChannelData(0); let m = 0, z = 0; d.forEach((v, i) => { m = Math.max(m, Math.abs(v)); if (Math.abs(v) > .002) z = i; }); o[k] = [+m.toFixed(2), +(z / 22050).toFixed(1)]; } return o; }"""); check(f"titles and buttons sound, not too loud, and it ends ({notes})", len(notes) == 7 and all(.1 < m < 1 for m, z in notes.values()) and notes["tap"][1] < 1.2)
     opens("0000900010"); pg.wait_for_timeout(900); n = pg.evaluate("performance.now()"); pg.keyboard.press("Space"); to("Snow."); t = pg.evaluate("performance.now()") - n; check(f"a tap puts the title away ({t:.0f} ms)", t < 3000 and pg.locator(".cards canvas").count() == 0)
+    # plain black fills its whole square: walls run from top to bottom, cinema bars are as thin as the script wants, and one at 0,800 is gone
+    pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", "0000990010"), None); rects = lambda: pg.evaluate("[...document.querySelectorAll('.fig.scene, .fig.image')].filter((n) => +n.style.opacity > 0).map((n) => { const r = n.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }).sort((a, b) => a[0] - b[0] || a[1] - b[1])")
+    to("Walls."); wall = rects(); pg.keyboard.press("Space"); to("Bars."); bar = rects()
+    check(f"black walls left and right run from top to bottom, and stand where the script puts them ({wall})", len(wall) == 2 and all(r[1] <= 0 and r[3] >= 640 for r in wall) and wall[0][0] <= 0 and wall[1][2] >= 1280 and abs((wall[1][0] - wall[0][2]) / 640 - 1.46) < .05)
+    check(f"cinema bars are thin, reach both sides, and one that's just out of sight isn't there ({bar})", len(bar) == 2 and all(r[0] <= 0 and r[2] >= 1280 for r in bar) and 60 < bar[0][3] < 86 and 60 < 640 - bar[1][1] < 86)
     pg.evaluate("window.__h.close(true)"); pg.evaluate("window.__ready = []; window.__plays.length = 0; window.__peek = 0; window.__look = setInterval(() => { const v = document.querySelector('.stage .veil'), b = document.querySelector('.bgs').firstChild; if (b && +v.style.opacity < 1) window.__peek++; }, 15)"); pg.evaluate(OPENFX.replace("0000300010", "0000700010"), None); to("Dark."); peek = pg.evaluate("[window.__peek, document.querySelector('.stage .veil').style.opacity]"); pg.keyboard.press("Space"); to("Light."); pg.wait_for_timeout(200)
     light = pg.evaluate("(() => { clearInterval(window.__look); return document.querySelector('.stage .veil').style.opacity; })()"); check(f"a scene stays dark until the script lets the light in ({peek}, {light})", peek == [0, "1"] and light == "0")
     got = pg.evaluate("[window.__ready.filter((x) => /^ad/.test(x[0])), window.__plays]"); check(f"its sounds are fetched before they're needed, each once ({got})", got == [[["ad1.mp3", 0], ["ad2.mp3", 0]], ["ad1.mp3", "ad2.mp3"]])

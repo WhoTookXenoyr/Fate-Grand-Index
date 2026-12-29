@@ -190,7 +190,8 @@ with sync_playwright() as p:
     early = pg.locator(".pick").count(); pg.wait_for_selector(".pick"); t = pg.evaluate("performance.now()") - n; check(f"clicking doesn't bring a choice up during the action ({early}, {t:.0f} ms)", early == 0 and t > 1200)
     pg.wait_for_timeout(500); sx = pg.evaluate("[...document.querySelectorAll('.pick span')].map((s) => [s.style.transform, s.getBoundingClientRect().height < 60 && s.getBoundingClientRect().right < s.parentElement.getBoundingClientRect().right])"); check(f"a long answer is narrowed to one line ({sx})", "scaleX" in sx[0][0] and sx[0][1] and not sx[1][0])
     pg.screenshot(path=f"{sp}/librorum-choice.png")
-    pg.click(".pick button >> nth=0"); check("yes goes back", line("again?")); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Enter"); check("no goes on, with the keyboard", line("Then we go on."))
+    mv = pg.evaluate("(() => { const b = document.querySelector('.pick button'), at = () => { const r = b.firstElementChild.getBoundingClientRect(), q = b.getBoundingClientRect(); return [r.left, r.top, r.width, q.left, q.top, q.width, q.height]; }, a = at(); b.click(); return at().map((x, i) => Math.abs(x - a[i])); })()"); check(f"an answer stays where it is when it's picked ({mv})", max(mv) < .6)
+    check("yes goes back", line("again?")); pg.keyboard.press("Space"); pg.wait_for_selector(".pick"); pg.wait_for_timeout(500); pg.keyboard.press("ArrowDown"); pg.keyboard.press("Enter"); check("no goes on, with the keyboard", line("Then we go on."))
     ways = pg.evaluate("window.__opt.ways"); check(f"the last answer is kept ({ways})", ways == {"1000": [2000]})
     # skipping: quiet, and only this scene
     n = pg.evaluate("window.__plays.length"); pg.click('[data-r="skip"]'); ok = line("You said"); rest = pg.evaluate("(n) => window.__plays.slice(n)", n)

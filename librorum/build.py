@@ -73,7 +73,20 @@ def data():
     for n, (l, _) in locks.items():
         if l != "other" and l not in ids: raise SystemExit("notes/locks.txt: no chapter %s (servant %d)" % (l, n))
     return {"servants": out, "chapters": chapters, "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
-            "skills": dict(rows("skills.txt", 2)), "words": words(ids)}
+            "skills": dict(rows("skills.txt", 2)), "words": words(ids), "ces": essences({s["id"]: s["collectionNo"] for s in raw if s["collectionNo"]})}
+
+KINDS = {"svtEquipFriendShip": "b", "svtEquipChocolate": "v", "svtEquipEvent": "e", "svtEquipEventReward": "e", "svtEquipCampaign": "c"}
+def essences(svt):
+    """The Craft Essences: [number, id, name, stars, kind, whose it is, the script of its Valentine scene]. What's written on them stays at Atlas."""
+    with gzip.open(os.path.join(ROOT, "data", "atlas", "ces.json.gz")) as f: raw = json.load(f)
+    out = []
+    for c in sorted(raw, key=lambda c: c["collectionNo"]):
+        if not c["collectionNo"]: continue
+        v = c.get("valentineScript") or []
+        d = [c["collectionNo"], c["id"], " ".join(c["name"].split()), c["rarity"], KINDS.get(c["flag"], "a"), svt.get(c.get("bondEquipOwner") or c.get("valentineEquipOwner")) or 0, int(v[0]["scriptId"]) if v else 0]
+        while not d[-1]: d.pop()
+        out.append(d)
+    return out
 
 def world(servants, chapters, places):
     """Where and when (notes/world.txt): {chapter: [year in words, year to sort by, spot, remark]}, {place: spot}, and a year for the servants.

@@ -322,6 +322,7 @@ const RULES = [
   [/chapterstart/, "chapterCard", {sec: 11.6, best: 9, flat: 1, wide: 1}], [/questcard_part1/, "sectionCard", {sec: 3.9, best: 2.6, flat: 1, wide: 1}], [/questcard_remnant/, "sectionCard", {sec: 5, best: 3.4, flat: 1, wide: 1}], [/questcard_avalon/, "sectionCard", {sec: 6.4, best: 4.4, flat: 1, wide: 1}], [/questcard|queststart/, "sectionCard", {sec: 6, best: 3, flat: 1, wide: 1}], [/chapterclear/, "clearCard", {sec: 7, best: 3.4, flat: 1, wide: 1}], [/spacetext/, "stars", {loop: 1, best: 2, flat: 1, wide: 1}],
   // one for one moment: rare.js
   [/blood_hunt/, "splatter", {sec: 9.2, best: 2, flat: 1, wide: 1}], [/blight_01/, "star", {loop: 1, best: 1, wide: 1}], [/bubble_fs/, "bubbles", {sec: 2.7, best: 1.4, flat: 1, wide: 1}], [/elevator_(up|down)/, "lift", {loop: 1, best: 1, flat: 1, wide: 1, under: 1}], [/light_wave02/, "sweepLight", {sec: .75, best: .14, flat: 1, wide: 1}],
+  [/valentinegift02/, "give", {sec: 3.6, best: 1.2, flat: 1, wide: 1}], [/valentinegift/, "gift", {sec: 3.6, best: 1.2, flat: 1, wide: 1}], [/valentine_brilliant/, "fondness", {loop: 1, best: 2, wide: 1}],
   [/ereshki0[123]/, "spears", {loop: 1, best: 3.2, flat: 1, wide: 1}], [/telop0[1-6]/, "countdown", {sec: 5.1, best: 3.6, flat: 1, wide: 1}], [/telop_fieldskill/, "notice", {sec: 5.1, best: 3, flat: 1, wide: 1}], [/zero_dive/, "spaceDive", {sec: 11.2, best: 5, flat: 1, wide: 1}],
   [/noise(?!02_fs)|film/, "static", {loop: 1}], [/sepia/, "sepia", {loop: 1}],
   [/talk_10(_|$)|scan(_|$)|adm_communication/, holo, {loop: 1, flat: 1, c: "blue"}],

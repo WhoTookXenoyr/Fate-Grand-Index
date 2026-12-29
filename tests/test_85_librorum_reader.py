@@ -221,7 +221,7 @@ FILM = """() => new Promise((ok) => { const c = document.createElement("canvas")
   m.ondataavailable = (e) => out.push(e.data); m.onstop = () => { clearInterval(t); const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob(out)); }; m.start(); setTimeout(() => m.stop(), 700); })"""
 OPENFX = """(at) => { window.__done = 0; window.__spots = []; window.__h = FGL_READER.open({title: "Test", from: at, scripts: ["https://static.atlasacademy.io/NA/Script/00/0000300010.txt"], opts: {female: false, name: "Tester", speed: 0, sound: true, vol: 50, text: false}, lore: () => null, onOpt() {}, onSpot(s) { window.__spots.push(s); }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
 films, asked = {}, []
-INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; (window.__ready = window.__ready || []).push([v.split("/").pop(), window.__plays.length]); setTimeout(() => { if (a.oncanplaythrough) a.oncanplaythrough(); }, 20); }, get() { return s; }}); a.play = () => { window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
+INIT = """window.__plays = []; window.Audio = function () { const a = document.createElement("audio"); let s = ""; Object.defineProperty(a, "src", {set(v) { s = v; (window.__ready = window.__ready || []).push([v.split("/").pop(), window.__plays.length]); setTimeout(() => { if (a.oncanplaythrough) a.oncanplaythrough(); }, 20); }, get() { return s; }}); a.play = () => { window.__last = a; window.__plays.push(s.split("/").pop()); return Promise.resolve(); }; a.load = a.pause = () => {}; return a; };"""
 OPEN = """(o) => { window.__opt = {}; window.__done = 0; window.__h = FGL_READER.open({title: "Test", scripts: ["https://static.atlasacademy.io/NA/Script/00/0000100010.txt", "https://static.atlasacademy.io/NA/Script/00/0000200010.txt"],
   opts: {female: false, name: "Tester", speed: 48, sound: true, vol: 50, text: false, ...o}, lore: () => null, onOpt(k, v) { window.__opt[k] = v; }, onDone() { window.__done = 1; }, next: null, onClose() {}}); }"""
 # the same scenes from a spot, writing down where you are
@@ -235,6 +235,26 @@ WAR = {"maps": [{"id": 7, "mapImage": "https://static.atlasacademy.io/NA/Termina
        "spots": [{"id": 72, "mapId": 7, "name": "The far shore", "x": 1500, "y": 900, "image": "https://static.atlasacademy.io/NA/Terminal/spot.png", "quests": [quest(4, "Across the water", -2, 2, "", ["0000400010"]), quest(5, "Across the water", -3, 98, "", ["0000300010"], flags=["branch"])]},
                  {"id": 70, "mapId": 7, "x": 999999, "y": 999999, "name": "", "quests": [quest(6, "Fragment (I)", -4, 87, " ", ["0000300010"])]},
                  {"id": 71, "mapId": 7, "name": "The gate", "x": 400, "y": 300, "image": "https://static.atlasacademy.io/NA/Terminal/spot.png", "quests": [quest(2, "A small walk", 900, 1, "", ["0000100010"], ["0000200010"]), quest(3, "A small walk", 899, 1, "", ["0000100010"], ["0000200010"]), quest(1, "Before it all", -1, 0, "Prologue", ["0000200010"])]}]}
+# a Valentine scene: it's outside the story, so it asks how far you are, and a line that names your Master is there twice
+GIFT = """＄94-03-35-08-2-0
+[soundStopAll]
+[bScene 38300：3000303,10400]
+[fadein black 0.1]
+[wait fade]
+[branchQuestClear lblYes 3000303]
+＠Mash
+[tVoiceUser ValVoice_1 0_V010 ValVoice_1 0_V020]
+Not yet.[wait tVoice]
+[k]
+[branch lblEnd]
+[label lblYes]
+＠Mash
+You were there.
+[k]
+[label lblEnd]
+[messageOff]
+[end]
+"""
 def route(r):
     u = r.request.url
     if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
@@ -244,6 +264,8 @@ def route(r):
     elif u.endswith("0000900010.txt"): r.fulfill(body=MORE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000700010.txt"): r.fulfill(body=DARK, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000800010.txt"): r.fulfill(body=CARDS, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif u.endswith("9403350820.txt"): r.fulfill(body=GIFT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
+    elif "/equip/" in u: r.fulfill(body=json.dumps({"profile": {"illustrator": "Somebody ", "comments": [{"comment": "The first <b>part</b>.\n\nAnd the\nsecond."}]}}), content_type="application/json", headers={"access-control-allow-origin": "*"})
     elif u.endswith("0000300010.txt"): r.fulfill(body=FX, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif "/Movie/" in u:
         asked.append(u.split("/")[-1]); r.fulfill(body=films["test"], content_type="video/webm") if u.endswith("test_mov.mp4") else r.fulfill(status=404, body="")
@@ -371,6 +393,21 @@ with sync_playwright() as p:
     got = [hard("Master! A Noble Phantasm, in this Singularity?"), hard("It is a mystery to me, an old familiar face."), hard("Two Singularities, Master."), hard("Trees of Emptiness and the Foreign God."), hard("My Noble Phantasms!"), hard("One more Noble Phantasm."), hard("And a fourth Noble Phantasm.")]
     check(f"hard words are found, ordinary ones left alone, and each three times at most ({got})", got == [["Noble Phantasm", "Singularity"], [], ["Singularities", "Master"], ["Trees of Emptiness", "Foreign God"], ["Noble Phantasms"], ["Noble Phantasm"], []])
     shut1 = pg.evaluate("window.__word('foreign-god')"); check("a word from further on says only what's safe", "The rest opens when" in shut1 and "bleaching" not in shut1); pg.click('[data-r="close"]')
+    # the Craft Essences: every card, nothing of a sealed servant, the text from Atlas, and the scene a Valentine's gift comes with
+    pg.evaluate("(() => { const S = JSON.parse(localStorage.getItem('fgl:v1') || '{}'); S.done = {}; S.open = {}; S.all = false; S.female = true; S.spot = {}; S.got = {}; S.marks = []; localStorage.setItem('fgl:v1', JSON.stringify(S)); })()"); pg.evaluate("location.hash = '#/essences'"); pg.reload(); pg.wait_for_selector(".book.ce")
+    many = pg.evaluate("[window.FGL_DATA.ces.length, new Set(window.FGL_DATA.ces.map((x) => x[0])).size, document.querySelectorAll('#el .book').length]"); pg.fill("#eq", "crown of the"); until("document.querySelectorAll('#el .book').length < 9"); one = pg.locator("#el .book b").all_inner_texts(); check(f"the Craft Essences are all there, and the search finds one ({many}, {one})", many[0] == many[1] > 2100 and many[2] > 200 and "Crown of the Star" in one)
+    pg.evaluate("Object.assign(window.FGL_DATA.servants.find((x) => x.n === 14), {x: 1, l: 'other'})"); pg.fill("#eq", ""); pg.click("[data-kind='']"); more = 0 # nobody who is sealed has a card so far, so seal somebody
+    while pg.locator("[data-rest]").count(): pg.click("[data-rest]"); more += 1
+    tile = pg.evaluate("(() => { const a = document.querySelector(`#el a[href='#/essence/233']`); return [a.className, a.querySelectorAll('img').length, a.querySelector('b').textContent, a.outerHTML.includes('Apple')]; })()"); check(f"a sealed servant's card says nothing ({tile})", tile == ["book sealed", 0, "Sealed", False] and more > 2 and pg.locator("#el .book").count() == many[0])
+    pg.fill("#eq", "golden apple"); until("document.querySelectorAll('#el .book').length < 9"); found = pg.locator("#el").inner_text(); pg.evaluate("location.hash = '#/essence/233'"); pg.wait_for_selector(".sheet .seal"); check(f"the search and its own page don't either ({found!r})", "233" not in found and pg.locator("#main img").count() == 0 and pg.inner_text("#main h1") == "A sealed card" and "Apple" not in pg.title())
+    pg.evaluate("location.hash = '#/essence/114'"); pg.wait_for_selector(".verso p"); back = pg.locator(".verso p").all_inner_texts(); check(f"a card has its text ({back})", back[:2] == ["The first <b>part</b>.", "And the\nsecond."] and "Drawn by Somebody" in back[2])
+    pg.evaluate("window.__plays.length = 0"); pg.click("[data-scene]"); until("document.querySelector('#reader .tx.done')"); first = said(); bg = pg.evaluate("document.querySelector('.bgs img').src.split('/').pop()"); heard = pg.evaluate("window.__plays"); check(f"its scene plays, with the voice for your Master, and keeps quiet about chapters you haven't read ({first}, {bg}, {heard})", "Not yet." in first and bg.startswith("back10400_") and heard[-1:] == ["0_V020.mp3"])
+    pg.keyboard.press("k"); pg.keyboard.press("Space"); until("document.querySelector('#reader .end .panel')"); end = " ".join(pg.inner_text("#reader .end .panel").split()); pic = pg.locator("#reader .end img").count(); pg.click('[data-r="close"]'); S1 = pg.evaluate("(() => { const S = JSON.parse(localStorage.getItem('fgl:v1')); return [S.got, S.spot, S.last && S.last.war, S.marks.map((m) => [m.war, m.q])]; })()")
+    check(f"at the end you get the card, and only the scene counts as seen ({end}, {S1})", "Crown Saber" in end and "Back to the card" in end and pic == 1 and S1[0] == {"114": 1} and S1[1] == {} and S1[3] == [["ce", 114]] and "again" in pg.inner_text("[data-scene]"))
+    pg.click("[data-scene]"); until("document.querySelector('#reader .tx.done')"); pg.click('[data-r="auto"]'); pg.wait_for_timeout(2300); stays = pg.locator("#reader .end").count(); pg.evaluate("window.__last.onended()"); pg.wait_for_selector("#reader .end .panel", timeout=4000); pg.click('[data-r="close"]'); check(f"on Auto a line stays until it's been said ({stays})", stays == 0)
+    pg.evaluate("location.hash = '#/collection'"); pg.click("[data-ctab=lines]"); pg.click("[data-goline]"); until("document.querySelector('#reader .tx.done')"); ok = "Not yet." in said(); pg.click('[data-r="close"]'); pg.click("[data-drop]"); check("a line you kept in it opens again", ok)
+    pg.evaluate("(() => { const S = JSON.parse(localStorage.getItem('fgl:v1')); S.done = {303: 1}; localStorage.setItem('fgl:v1', JSON.stringify(S)); })()"); pg.evaluate("location.hash = '#/essence/114'"); pg.reload(); pg.click("[data-scene]"); until("document.querySelector('#reader .tx.done')"); check(f"once you've read the chapter, it speaks freely ({said()})", "You were there." in said() and pg.evaluate("document.querySelector('.bgs img').src.split('/').pop()").startswith("back38300_")); pg.click('[data-r="close"]')
+    pg.evaluate("location.hash = '#/servant/2'"); pg.wait_for_selector(".cer"); mine = pg.locator(".cer").all_inner_texts(); check(f"a servant's page has their cards ({len(mine)})", any("Crown of the Star" in x for x in mine) and any("with a scene" in x.lower() and "Crown Saber" in x for x in mine))
     # the paper look: books on shelves, and back again; the reader has its own colours in both
     pg.evaluate("location.hash = '#/servants'"); pg.wait_for_selector(".book")
     pg.click("#opt-btn"); pg.select_option("#o-l", "paper"); pg.click("#opts .go"); pg.wait_for_selector(".spine"); lk = lambda: pg.evaluate("[document.documentElement.dataset.look || '', document.querySelectorAll('.spine').length, document.querySelectorAll('.book').length, getComputedStyle(document.querySelector('.lead h1')).fontFamily.split(',')[0], getComputedStyle(document.querySelector('#reader')).fontFamily.split(',')[0]]"); on = lk()

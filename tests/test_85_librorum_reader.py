@@ -357,6 +357,12 @@ with sync_playwright() as p:
     over = pg.evaluate("(() => { const c = document.querySelector('.cards'), v = [...document.querySelectorAll('.stage .veil')]; return [v.every((x) => !!(x.compareDocumentPosition(c) & 4)), window.FGL_CARD.war, +c.firstChild.style.opacity]; })()"); check(f"a chapter's card shows through the dark, with its name ({over})", over == [True, "Our chapter", 1])
     pg.wait_for_selector(".leaf", timeout=12000); leaf = pg.locator(".leaf").inner_text().split("\n"); boxed = pg.evaluate("document.querySelector('.dlg').classList.contains('gone')"); to("After."); pg.click('[data-r="log"]'); logged = pg.locator(".back").inner_text(); pg.click('[data-r="shut"]')
     check(f"words that belong to the picture fly by there, and end up in the log ({leaf}, {boxed})", "Far away." in leaf and "Long ago." in leaf and boxed and pg.locator(".leaf").count() == 0 and "Far away." in logged and "Long ago." in logged)
+    # every section opens with its title; not when the game brings a card itself, not halfway, and not in FGO's own look
+    def opens(id, spot=None, fx="more"):
+        pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX.replace("0000300010", id).replace('title: "Test",', 'title: "Test", card: {era: "", war: "W", label: "Section 1", name: "N"},').replace("opts: {", 'opts: {fx: "%s", ' % fx), spot)
+        pg.wait_for_function("document.querySelector('.cards canvas') || window.__h.look().waiting"); return pg.locator(".cards canvas").count()
+    o = [opens("0000900010"), opens("0000800010"), opens("0000900010", {"s": 0, "n": 2, "c": []}), opens("0000900010", None, "game")]; check(f"every section opens with its title, once ({o})", o == [1, 0, 0, 0])
+    opens("0000900010"); pg.wait_for_timeout(900); n = pg.evaluate("performance.now()"); pg.keyboard.press("Space"); to("Snow."); t = pg.evaluate("performance.now()") - n; check(f"a tap puts the title away ({t:.0f} ms)", t < 3000 and pg.locator(".cards canvas").count() == 0)
     # the collection: what's in the scenes you finished and nothing else, black isn't a picture, and a song plays on while you look around
     COL = "[[...document.querySelectorAll('#ctabs small')].map((x) => +x.textContent), document.querySelector('#walk').textContent, Object.keys(JSON.parse(localStorage.getItem('fgl:kept') || '{}'))]"
     def coll(state):

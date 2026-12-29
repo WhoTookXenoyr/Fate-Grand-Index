@@ -249,7 +249,7 @@ function open(R) {
   function settings() {
     side("side", `<section><h2>Sound <button type="button" class="btn" data-r="sound"></button></h2><div class="now">${ICON.disc}<div><small>Now playing</small><b></b></div></div>${range("vol", "Master volume", 0, 100)}${range("bgm", "Music", 0, 100)}${range("se", "Sound effects", 0, 100)}</section>
       <section><h2>Text</h2>${seg("speed", "Text speed", [[28, "Slow"], [48, "Normal"], [95, "Fast"], [0, "Instant"]])}${range("size", "Text size", 70, 150)}${range("lead", "Line spacing", 80, 150)}${range("glass", "Text box opacity", 0, 100)}${seg("calm", "Shaking and flashes", [[false, "On"], [true, "Off"]])}</section>
-      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Like FGO is the game’s own look. E switches between them.</p></section>
+      <section><h2>Effects</h2>${seg("fx", "Fights and weather", [["more", "Enhanced"], ["game", "Like FGO"]])}<p class="hint">Enhanced is ours: everybody stands in the light of the place they’re in, blows hit harder, sparks stay behind, and it really snows where it’s snowy. Every section opens with its title, too. Like FGO is the game’s own look. E switches between them.</p></section>
       <section class="pic"><h2>Picture</h2>${range("zoom", "Picture size", 40, 100)}<p class="hint">Below 100% there’s black around it. T switches between that and the whole window.</p></section>
       <button type="button" class="btn wide" data-r="reset">Restore defaults</button>`);
     sync(); playing();
@@ -394,7 +394,7 @@ function open(R) {
   }
   const keep = (picks, way) => { const q = quest(part.slice(0, 8)), old = (O.ways[q] || []).filter((w) => !picks.some((p) => p.way === w)); O.ways = {...O.ways, [q]: [...old, way]}; R.onOpt("ways", O.ways); };
 
-  let all = [];
+  let all = [], titled = false;
   const each = (steps, f, line) => steps.forEach((s) => { if (s.k === "cmd") { if (f) f(s.a); } else if (s.k === "say") { if (line) line(); if (f) s.ps.forEach((p) => p.cmd && f(p.cmd)); } else s.picks.forEach((p) => each(p.then, f, line)); });
   /* the pictures of a scene, in the order it needs them. It starts once the first ones are in; the rest keep coming
      while you read, and stage.js waits for a picture that isn't there yet. */
@@ -405,11 +405,17 @@ function open(R) {
     for (let i = 0; i < 6; i++) next();
     await Promise.race([enough, new Promise((r) => setTimeout(r, 12000))]);
   }
+  /* FGO names only a few sections on a card. In Enhanced every section opens with one, while its pictures come in; a
+     section that has the game's own card, at whatever place, doesn't get a second. A tap goes on. */
+  function opener(steps) {
+    if (!R.card || titled || O.fx !== "more") return null; const id = "bit_queststart401", card = (c) => stage.run([c, id]);
+    return (async () => { const pics = preload(steps); gone(true); await card("fowardEffect"); await pause(stage.left("front", null, id) || 6000); card("fowardEffectDestroy"); if (dead || skip) return; tx.textContent = "Fetching the scene\u2026"; const late = setTimeout(() => gone(false), 300); await pics; clearTimeout(late); })();
+  }
   async function start() {
     nm.classList.add("no"); tx.textContent = "Fetching the scene\u2026"; gone(false);
     try {
       const texts = await Promise.all(R.scripts.map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.text(); }));
-      all = texts.map((t) => parse(t, O));
+      all = texts.map((t) => parse(t, O)); titled = texts.some((t) => /bit_(quest|chapter)start/.test(t));
     } catch (e) { if (dead) return; gone(true); end("The scene didn't load", "Atlas Academy didn't answer. Check your connection and try again.", true); return; }
     if (dead) return;
     if (O.text) { gone(true); return prose(); }
@@ -420,7 +426,7 @@ function open(R) {
       now = n; said = 0; of = 0; picked = []; tune = null; live = atLine = false; loops.clear(); tried.clear(); each(steps, null, () => { of++; }); rush = n === at.s && at.n > 1 ? at.n : 0; again = at.c || []; root.classList.toggle("rush", rush > 0);
       if (!rush) R.onSpot({s: n, n: 0, c: [], of: of}); if (R.names) $(".rbar b").textContent = R.names[n];
       part = (/(\d+)\.txt/.exec(R.scripts[n]) || ["", ""])[1]; flags = {}; skip = false; snd.hush(0); stage.reset(); tear(); window.FGL_CARD = R.card; fit(); nmt.textContent = ""; nm.classList.add("no"); dlg.classList.remove("dark"); steps1();
-      if (!back) { tx.textContent = "Fetching the scene\u2026"; gone(false); } await preload(steps); if (dead) return;
+      const open1 = n === 0 && !rush && !back && !at.n && opener(steps); if (open1) await open1; else { if (!back) { tx.textContent = "Fetching the scene\u2026"; gone(false); } await preload(steps); } if (dead) return;
       if (!skip) { gone(!rush); await walk(steps); }
       if (rush === LAST && !live && !skip && !goal) { let k = trail.length - 1; while (k > 0 && trail[k].on) k--; if (trail[k] && trail[k].s === n) goal = {...trail[k]}; } // that was only to find its last text
       if (goal) { at = goal; n = at.s - 1; continue; }

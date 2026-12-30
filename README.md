@@ -262,6 +262,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.89.2-beta: where your list is kept (30 Dec 2026)
+
+- The guide said "No account, nothing uploaded" from before accounts (0.26.0). `keptHTML()` and `safeHTML()` (steps 1 and 5) have one wording that is true signed out and signed in, and another for the file opened from a computer (`HOSTED` false), which has no accounts.
+- Start fresh's window, signed in, said other devices keep their lists while it empties the account they sync with; `freshHTML` in `42-sync.js` replaces that line too. The footer's count says "and synced to your account" once the first sync is settled.
+- What syncs is `COLS` and `EXTRA_KEYS` in `42-sync.js`: before writing "kept in this browser" about something, look there.
+- `tests/api/test_hosted_ui.py`, `tests/test_00_open_as_file.py`.
+
 ## 0.89.0-beta: the game's three grails (30 Dec 2026)
 
 - **Noyr (29 Dec 2026)** found out from the wiki that the game has three small Holy Grails beside a servant's stars: plain once grailed, with a small star at Lv 100, with a ring around that star at Lv 120. The card frames had the big ones since 0.58.0 (`cfStarsOf`); the text stars had none.

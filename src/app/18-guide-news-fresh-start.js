@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.89.0-beta";
+const APP_VER = "0.89.2-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,11 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.89.2-beta", d: "30 Dec 2026", t: "Where your list is kept", i: [
+    "<b>The guide</b> still said there's no account and nothing is uploaded. It now says what really happens: without an account everything you add stays in your browser, and signed in it syncs to your account too.",
+    "<b>Start fresh</b>, signed in, no longer says your other devices keep their lists: the ones that sync with your account are emptied too.",
+    "The line at the bottom of the page, <b>Recent progress</b>, class affinity and the matches with NA's servants no longer say they're only in this browser when they sync.",
+  ]},
   {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
     "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",
     "It follows their level by itself, in your list, on servant pages, on Home, in Versus, in formations and in party pictures.",
@@ -768,13 +773,18 @@ function newsSeen() { lsSet(NEWS_KEY, APP_VER); syncNewsDot(); }
 function syncNewsDot() { const d = document.querySelector(".news-dot"); if (d) d.hidden = lsGet(NEWS_KEY) === APP_VER; }
 
 /* ---------- the guide ---------- */
+// where a list is kept, true signed out and signed in (0.89.2). The file opened from a computer has no accounts.
+const keptHTML = () => HOSTED ? `<p>Without an account, everything you add stays in <b>this browser</b>. If you sign in, it also syncs to <b>your account</b>, so your other devices have it too.</p>`
+  : `<p>Everything you add stays in <b>this browser</b>. This file has no account, and your list isn't uploaded.</p>`;
+const safeHTML = () => HOSTED ? `<p>Your list is saved in this browser, and in your account too once you <b>sign in</b>. Either way, make a <b>Full backup</b> with <b>Export</b> now and then. <b>Import</b> brings it back, or takes it to another browser without an account.</p>`
+  : `<p>Your list lives in this browser on this computer. Use <b>Export ▾ → Full backup</b> now and then, and <b>Import</b> to bring it to another computer or browser.</p>`;
 const TOUR = [
-  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p><p>Everything you add stays in <b>this browser</b>. No account, nothing uploaded.</p>
-    ${S.servants.length ? `<p class="tour-aside">Got this file from a friend and see their servants? <button type="button" class="linkish" data-action="sf-open">Start fresh</button> gives you an empty list. It only clears this browser.</p>` : ""}`, art: ["Saber", "Caster", "Berserker"]},
+  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p>${keptHTML()}
+    ${S.servants.length && !HOSTED ? `<p class="tour-aside">Got this file from a friend and see their servants? <button type="button" class="linkish" data-action="sf-open">Start fresh</button> gives you an empty list. It only clears this browser.</p>` : ""}`, art: ["Saber", "Caster", "Berserker"]},
   {t: "Find your servants in Past Chaldea", b: () => `<p>Every servant and Craft Essence on the NA server waits in <b>Past Chaldea</b>. Search by name, NP, class, attribute, alignment or trait.</p><p>Open one and press <b>Summon to roster</b> to add them, or <b>Add to Guests</b> for the ones you're still hoping for.</p>`, art: ["Archer", "Lancer", "Rider"]},
   {t: "Keep each servant up to date", b: () => `<p>On a servant's page, <b>+</b> and <b>−</b> set level, NP and skills. <b>Quick set</b> jumps to Max level, Lv 100, Lv 120 or Skills 10/10/10, and HP and ATK follow.</p><p>Empty parts and traits can be filled in from ${RGN}'s data in one press.</p>`, art: ["Ruler", "Avenger", "Moon Cancer"]},
   {t: "Plan, compare and dream", b: () => `<p><b>Parties</b> builds teams, <b>Ranking</b> and <b>Versus</b> weigh your servants against each other, and <b>Summoning</b> tries a banner with the real rates.</p><p><b>Home</b> sums it all up, with your recent progress and records.</p>`, art: ["Alter Ego", "Foreigner", "Pretender"]},
-  {t: "Keep it safe", b: () => `<p>Your list lives in this browser on this computer. Use <b>Export ▾ → Full backup</b> now and then, and <b>Import</b> to bring it to another computer or browser.</p><p>The sun / moon switch picks light or dark, and the <b>fps</b> button slows animations down for older computers.</p>`, art: ["Shielder", "Assassin", "Beast"]},
+  {t: "Keep it safe", b: () => `${safeHTML()}<p>The sun / moon switch picks light or dark, and the <b>fps</b> button slows animations down for older computers.</p>`, art: ["Shielder", "Assassin", "Beast"]},
 ];
 function tourHTML() {
   const i = clamp(pcOpen.step || 0, 0, TOUR.length - 1), st = TOUR[i], last = i === TOUR.length - 1;
@@ -804,7 +814,7 @@ function freshHTML() {
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
     <h2 id="pcd-title" class="pcd-name">Start fresh</h2>
     <p>This empties your Spirit Origin List <b>in this browser</b>: ${esc(what)}, their pictures, the progress log, ranking pins and NA matches. It can't be undone.</p>
-    <p class="sf-safe">Nothing else is touched. Other browsers and computers keep their own lists, so if a friend gave you this file, their list stays safe on their computer.</p>
+    <p class="sf-safe">Nothing else is touched. Other browsers and computers keep their own lists${HOSTED ? "" : ", so if a friend gave you this file, their list stays safe on their computer"}.</p>
     <ol class="sf-steps">
       <li><span>Keep a copy, just in case.</span> <button type="button" class="btn sm" data-action="export">Download a backup</button></li>
       <li><label class="sf-chk"><input type="checkbox" data-sf-prefs> Also reset settings: light / dark, fonts, frame rate, class affinity</label></li>

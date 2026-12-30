@@ -1785,7 +1785,7 @@ function affChartHTML(hl) {
     ${S.affConfirm ? `<div class="confirm"><p>Put every cell back to the standard chart? Your ${nOv} change${nOv === 1 ? "" : "s"} will be lost.</p><button type="button" class="btn danger solid sm" data-action="aff-reset-go">Reset</button><button type="button" class="btn ghost sm" data-action="aff-keep">Keep my changes</button></div>` : ""}
     <div class="aff-legend">${legend}${hl.length ? `<span class="aff-key"><i class="aff-sw hl-sw" aria-hidden="true"></i>Classes you're comparing</span>` : ""}${nOv ? `<span class="aff-key"><i class="aff-sw ov-sw" aria-hidden="true"></i>Changed by you</span>` : ""}</div>
     <div class="aff-scroll${ed ? " editing" : ""}"><table class="aff"><caption class="sr">Class affinity: the damage multiplier when the row class attacks the column class</caption><thead><tr><td class="aff-corner">Attacker ↓<br>Defender →</td>${head}</tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="aff-note">${ed ? "Press a cell to change it: 2× → 1.5× → 1× → ½×. " : ""}Beast changes from one Beast to the next; this chart uses Space Ereshkigal's, so change the Beast row and column for another Beast. Your changes stay in this browser and go into your backup.</p>`;
+    <p class="aff-note">${ed ? "Press a cell to change it: 2× → 1.5× → 1× → ½×. " : ""}Beast changes from one Beast to the next; this chart uses Space Ereshkigal's, so change the Beast row and column for another Beast. Your changes are saved with your list and go into your backup.</p>`;
 }
 
 function renderVersus() {

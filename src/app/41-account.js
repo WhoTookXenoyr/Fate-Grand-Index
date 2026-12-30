@@ -97,6 +97,9 @@ function acctPaint() {
   const f = document.querySelector(".sf-acct");
   if (f && API.on) f.innerHTML = API.user ? `<span class="sf-pill on">Account</span> <span>Signed in as <b>${esc(API.user.name)}</b>. ${esc(syncWords())}</span>`
     : `<span class="sf-pill">Local save</span> <span><button type="button" class="linkish" data-action="acct">Sign in</button> to sync your roster to every device and add friends.</span>`;
+  // the count beside it: signed in (and past the first sync's question) the list is in the account too
+  const sv = document.getElementById("sf-save");
+  if (sv) sv.textContent = sv.textContent.replace(/^Saved in this browser[^:]*:/, "Saved in this browser" + (API.user && syncState().ready ? " and synced to your account:" : ":"));
   appInstallPaint();
   if (!ACCT.root.hidden && ACCT.view === "home") acctRender();
 }

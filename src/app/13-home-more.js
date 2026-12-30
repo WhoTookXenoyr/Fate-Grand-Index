@@ -99,7 +99,7 @@ function homeLogHTML() {
   const body = log.length ? `<ol class="hl-list">${log.map((e) => { const s = S.servants.find((x) => x.id === e.id);
     return `<li class="hl-${esc(e.k)}">${s ? `<button type="button" class="hm-row" data-action="goto" data-id="${esc(s.id)}">` : `<span class="hm-row">`}${s ? miniAva(s) : `<span class="tr-ava"></span>`}<span class="hm-main"><b>${s ? nmHTML(s) : esc(e.name)}</b><small>${esc(logText(e, s))}</small></span><time class="hl-t" datetime="${new Date(e.t).toISOString()}">${esc(ago(e.t))}</time>${s ? `</button>` : `</span>`}</li>`; }).join("")}</ol>`
     : `<p class="tr-none">Level a skill, feed some Fou or summon a Guest, and it shows up here.</p>`;
-  return `<section class="d-sec hm-block hm-b-log"><h3>Recent progress <small>saved in this browser</small></h3>${body}</section>`;
+  return `<section class="d-sec hm-block hm-b-log"><h3>Recent progress</h3>${body}</section>`;
 }
 
 /* ---------- Summoning, in short ---------- */

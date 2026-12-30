@@ -132,7 +132,7 @@ const ICON_DISCORD = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill
 const ICON_GOOGLE = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2.1H12v4h6a5.1 5.1 0 0 1-2.2 3.4v2.7h3.6c2-1.9 3.2-4.7 3.2-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>`;
 const WHAT_KEPT = `<details class="acct-what"><summary>What an account keeps, and where</summary>
   <p>Your name, email, the key your password is turned into (never the password itself), your roster (servants, parties, Guests, the progress log and the other things the page remembers for you), the pictures you upload, your friends and what they see of your activity. It's kept by this site on Cloudflare. Nothing is sold. Your friends, and anyone you give your roster's link to, see what you let them; in the Packs' shops, everyone who's signed in sees your name on a card you put up.</p>
-  <p>Signed in with Discord or Google, the site gets your account's id, name and email from them, nothing else. You can delete your account at any time from this window: everything above goes with it. More in the <a href="/terms#privacy" target="_blank" rel="noopener">privacy part of the terms</a>.</p></details>`;
+  <p>Signed in with Discord or Google, the site gets your account's id, name and email from them, nothing else. You can delete your account at any time from this window: everything above goes with it. The <a href="/terms#privacy" target="_blank" rel="noopener">Privacy Policy</a> has the details.</p></details>`;
 function acctBody() {
   const v = ACCT.view, u = API.user, err = ACCT.err ? `<p class="acct-err" role="alert">${esc(ACCT.err)}</p>` : "", busy = ACCT.busy ? " disabled" : "";
   const pwOk = API.prov.password !== false;
@@ -152,7 +152,7 @@ function acctBody() {
         ${up ? "" : `<button type="button" class="linkish" data-action="acct-view" data-v="recover">Forgot your password?</button>`}</div>
         ${up ? `<p class="acct-note">No emails are sent: you get a recovery code instead, for a forgotten password.</p>` : ""}
       </form>` : err}
-      <p class="acct-note">By making an account, with email, Discord or Google, you agree to the <a href="/terms" target="_blank" rel="noopener">terms of use</a>.</p>
+      <p class="acct-note">By making an account, with email, Discord or Google, you agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Use and Privacy Policy</a>.</p>
       ${WHAT_KEPT}`;
   }
   if (v === "recover") return `<p class="acct-lead">With the recovery code you got when you made your account, you can set a new password. Every device that's signed in gets signed out, and you get a new code.</p>

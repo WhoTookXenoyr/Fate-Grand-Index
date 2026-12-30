@@ -177,7 +177,7 @@ function traitPanelHTML() {
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
   {v: "0.89.1-beta", d: "30 Dec 2026", t: "Terms of use", i: [
-    "<b>Terms of use and privacy</b> for Fate/Grand Index and Fate/Grand Librorum, in plain words: whose work Fate/Grand Order is, what's allowed here, and what an account keeps about you. The link is at the bottom of every page.",
+    "<b>Terms of Use and a Privacy Policy</b> for Fate/Grand Index and Fate/Grand Librorum: whose work Fate/Grand Order is, what's allowed here, and what an account keeps about you. The link is at the bottom of every page.",
   ]},
   {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
     "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",

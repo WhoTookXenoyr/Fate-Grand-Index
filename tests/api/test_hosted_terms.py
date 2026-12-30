@@ -23,7 +23,7 @@ def run(base):
         x.add_init_script("localStorage.setItem('spirit-origin-list:v1:intro','1');localStorage.setItem('spirit-origin-list:v1:news','9.9.9');")
         g.on("pageerror", lambda e: errs.append(str(e))); g.on("console", lambda m: errs.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text else None)
         res = g.goto(base + "/terms"); csp = res.headers.get("content-security-policy", "")
-        check(f"/terms opens without an account ({res.status}, {g.inner_text('h1')!r})", res.status == 200 and g.inner_text("h1") == "Terms of use and privacy")
+        check(f"/terms opens without an account ({res.status}, {g.inner_text('h1')!r})", res.status == 200 and g.inner_text("h1") == "Terms of Use and Privacy Policy")
         check(f"with a policy of its own ({csp[:60]!r})", csp.startswith("default-src 'none'"))
         check(f"and no errors ({errs[:2]})", not errs)
         dead = g.evaluate("[...document.querySelectorAll('a[href^=\"#\"]')].map((a) => a.getAttribute('href').slice(1)).filter((i) => !document.getElementById(i))")
@@ -41,7 +41,7 @@ def run(base):
         g.screenshot(path=os.path.join(OUT, "terms-signup.png"))
         check("the service worker is running", g.evaluate("!!navigator.serviceWorker.controller"))
         for path in ("/terms", "/terms#privacy", "/terms.html"):
-            g.goto("about:blank"); g.goto(base + path); check(f"with it, {path} is still the terms ({g.title()[:28]!r})", g.locator("h1").inner_text() == "Terms of use and privacy")
+            g.goto("about:blank"); g.goto(base + path); check(f"with it, {path} is still the terms ({g.title()[:28]!r})", g.locator("h1").inner_text() == "Terms of Use and Privacy Policy")
         b.close()
     with open(os.path.join(hosted.ROOT, "site", "librorum", "index.html"), encoding="utf-8") as f: foot = re.search(r"<footer.*?</footer>", f.read(), re.S).group(0)
     check("Librorum's footer says it's unofficial and links to it", "unofficial" in foot and 'href="https://fategrandindex.com/terms"' in foot)

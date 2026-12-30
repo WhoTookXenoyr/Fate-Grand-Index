@@ -265,6 +265,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 ## 0.89.1-beta: terms of use (30 Dec 2026)
 
 - **Noyr (30 Dec 2026)**: "I'm never taking credit for what's theirs [...] we should make our own terms of use". One page for both sites, `src/site/terms.html`, served at `/terms` (and privacy at `/terms#privacy`), without scripts and with a Content-Security-Policy of its own. The service worker leaves it alone, so it's never the app's page or an old copy.
+- Noyr wants them **formal** ("professional [...] so they don't think we don't take it seriously"): numbered sections, no jokes or chatty lines.
 - Linked from F/GI's footer, the account window (making an account means agreeing to them) and Librorum's footer.
 - **Keep it true**: it says what the server stores, who sees it, how long, and which other companies a visitor's browser talks to. A change to `server/schema.js`, to who sees what, or to where the page loads things from needs a look at it, and a new date at its top.
 - `tests/api/test_hosted_terms.py`.

@@ -263,13 +263,18 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
-## 0.93.0-beta: profile pictures (30 Dec 2026)
+## 0.94.0-beta: profile pictures (30 Dec 2026)
 
 - **Noyr (30 Dec 2026)**: "Add a customization feature where we can select profile pictures". In the account window: any servant's face, at any stage or in any costume; the servants on your list first. `src/app/88-profile-picture.js`, `src/styles/64-profile-picture.css`.
 - **What's kept**: `users.face` (schema step 7), only the number in the face's file name (`Faces/f_<number>.png` at Atlas Academy). The server takes nothing but digits, so a picture can't point anywhere else. Empty is the name's first letter.
 - **Drawn by** `avHTML(user, size)` (`41-account.js`), the one way to show someone's picture: the menu, the account window, Friends, the Packs' board. It always uses JP's copy of a face, which has NA's too, so a picture picked in the JP Chaldea shows in the NA one. A face that doesn't load leaves the letter.
 - Not in the Packs' shops, which everyone signed in can see: only the name is there. The Privacy Policy (`terms.html`) says who sees the picture.
 - `tests/api/test_hosted_picture.py`, `tests/api/test_api.py`.
+
+## 0.93.0-beta: filter by stars (30 Dec 2026)
+
+- Noyr (30 Dec 2026): "in servants, add a star rarity selection filter". `#f-rarity` in `page.html`, `setRarityFilter` in `07-…js`. `S.rar` is the list of rarities pressed, any number at once; empty means everyone, and pressing all six goes back to empty. `filtered()` applies it to the roster and the Guests under it. Like the other filters it isn't kept after a reload.
+- `tests/test_91_rarity_filter.py`.
 
 ## 0.92.0-beta: Mash's tutorial (30 Dec 2026)
 

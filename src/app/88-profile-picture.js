@@ -1,4 +1,4 @@
-/* ================= 0.93.0: profile pictures =================
+/* ================= 0.94.0: profile pictures =================
    Noyr (30 Dec 2026): "Add a customization feature where we can select profile pictures". In the account window, your
    picture (or the line under your friend code) opens this view of it (ACCT.view "face"): every servant's face, the ones on
    your list first; picking one shows their stages and costumes, and "Use this picture" saves it to the account.

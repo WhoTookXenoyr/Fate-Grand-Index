@@ -71,7 +71,7 @@ async function acctInit() {
 }
 window.addEventListener("online", () => { if (API.offline) { API.offline = false; acctInit(); } });
 
-/* ---------- someone's picture: the face they picked (0.93.0, 88-profile-picture.js), or their name's first letter ---------- */
+/* ---------- someone's picture: the face they picked (0.94.0, 88-profile-picture.js), or their name's first letter ---------- */
 // (JP's copy of the faces: it has NA's too, so a friend's picture shows whichever Chaldea they picked it in)
 const faceUrl = (f) => "https://static.atlasacademy.io/JP/Faces/f_" + f + ".png";
 const FACE_BAD = new Set(); // faces that didn't load (offline, say): the letter stays

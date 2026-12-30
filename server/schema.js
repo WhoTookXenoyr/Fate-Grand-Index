@@ -5,7 +5,7 @@
              recovery: hmac of the recovery code; code: the 9-digit friend code; vis: who sees the roster (private |
              friends | link); share: the link's token; feed: activity shown to friends; supports: servant ids lent to
              friends; rev: the account's sync counter; bytes: pictures stored; docs_bytes (0.54.1): the roster's share of
-             the database (sync.js docSize); face (0.93.0): the profile picture
+             the database (sync.js docSize); face (0.94.0): the profile picture
    idents    Discord / Google accounts linked to a user
    sessions  signed-in browsers; id is the sha-256 of the cookie's token
    docs      the roster: servants, parties, guests and extras, one JSON document each; data NULL = deleted. rev orders the
@@ -84,7 +84,7 @@ const V6 = [
   `CREATE INDEX IF NOT EXISTS gacha_cards_sid ON gacha_cards (sid, n)`,
   `ALTER TABLE gacha_users ADD COLUMN mkt TEXT NOT NULL DEFAULT '{}'`
 ];
-// 7 (0.93.0): the profile picture, the number of one of the game's faces (friends.js FACE; '' = the name's first letter)
+// 7 (0.94.0): the profile picture, the number of one of the game's faces (friends.js FACE; '' = the name's first letter)
 const V7 = [
   `ALTER TABLE users ADD COLUMN face TEXT NOT NULL DEFAULT ''`
 ];

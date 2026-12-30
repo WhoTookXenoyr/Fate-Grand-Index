@@ -27,7 +27,7 @@ export async function canSee(ctx, owner, what) {
 }
 
 const pub = (r) => ({id: r.id, name: r.name, code: r.code, vis: r.vis, face: r.face || ""});
-// 0.93.0: a profile picture is the number in a face's file name in the game (Faces/f_<number>.png at Atlas Academy), never an
+// 0.94.0: a profile picture is the number in a face's file name in the game (Faces/f_<number>.png at Atlas Academy), never an
 // address or a file, so nobody can make a friend's page load something else
 const FACE = /^\d{6,10}$/;
 // PATCH-like: name, profile picture, who sees the roster, activity on/off, supports

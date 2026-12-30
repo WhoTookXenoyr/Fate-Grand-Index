@@ -1,4 +1,4 @@
-/* ================= 0.93.0: profile pictures (88-profile-picture.js) ================= */
+/* ================= 0.94.0: profile pictures (88-profile-picture.js) ================= */
 .acct-av.huge { width: 76px; height: 76px; font-size: 32px; }
 .acct-pic { position: relative; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .acct-pic .acct-av.big { display: grid; width: 60px; height: 60px; font-size: 25px; }

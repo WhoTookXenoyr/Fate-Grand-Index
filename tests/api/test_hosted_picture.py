@@ -1,4 +1,4 @@
-"""Profile pictures on the hosted site (0.93.0): picking one in the account window (a servant, then a stage or costume),
+"""Profile pictures on the hosted site (0.94.0): picking one in the account window (a servant, then a stage or costume),
 where it shows (the menu, a friend's Friends page, after a reload), taking it off, and the letter when it doesn't load.
 
     python3 tests/api/test_hosted_picture.py

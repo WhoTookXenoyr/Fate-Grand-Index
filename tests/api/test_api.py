@@ -159,7 +159,7 @@ def run(base, mport, d1_pics):
     s, r, _ = A.post("/api/friends/%s/accept" % b_id)
     s, r, _ = B.get("/api/friends")
     check("accepted: friends both ways", len(r["friends"]) == 1 and r["friends"][0]["name"] == "Noyr")
-    # 0.93.0: a profile picture is a face's number, nothing else
+    # 0.94.0: a profile picture is a face's number, nothing else
     check("no profile picture to start with", r["friends"][0]["face"] == "")
     bad = [A.post("/api/account", {"face": x})[0] for x in ("https://x.test/a.png", "../1001000", "12", "1001000\n", 1001000, {"a": 1}, "9" * 11)]
     check(f"a profile picture that isn't a face's number is refused ({bad})", set(bad) == {400})

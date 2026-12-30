@@ -159,6 +159,14 @@ def run(base, mport, d1_pics):
     s, r, _ = A.post("/api/friends/%s/accept" % b_id)
     s, r, _ = B.get("/api/friends")
     check("accepted: friends both ways", len(r["friends"]) == 1 and r["friends"][0]["name"] == "Noyr")
+    # 0.93.0: a profile picture is a face's number, nothing else
+    check("no profile picture to start with", r["friends"][0]["face"] == "")
+    bad = [A.post("/api/account", {"face": x})[0] for x in ("https://x.test/a.png", "../1001000", "12", "1001000\n", 1001000, {"a": 1}, "9" * 11)]
+    check(f"a profile picture that isn't a face's number is refused ({bad})", set(bad) == {400})
+    s, r, _ = A.post("/api/account", {"face": "1001000"}); s2, r2, _ = B.get("/api/friends")
+    check("a profile picture is kept, and friends see it", s == 200 and r["user"]["face"] == "1001000" and r2["friends"][0]["face"] == "1001000" and A.get("/api/me")[1]["user"]["face"] == "1001000")
+    A.post("/api/account", {"feed": True}); check("another change leaves it alone", A.get("/api/me")[1]["user"]["face"] == "1001000")
+    s, r, _ = A.post("/api/account", {"face": ""}); check("and it can be taken off", s == 200 and r["user"]["face"] == "")
     s, r, _ = B.get("/api/u/%s/roster" % a_id)
     check(f"a friend opens the roster ({len(r.get('docs', []))} docs, no extras)", s == 200 and len(r["docs"]) == 3 and all(d["col"] != "extras" for d in r["docs"]))
     s, r, _ = B.get("/api/pics/%s/img_abc123" % a_id)

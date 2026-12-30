@@ -691,13 +691,13 @@ async function friends(env, a, b) { const [x, y] = pairOf(a, b); const f = await
 export async function board(ctx) {
   const env = ctx.env, u = await needUser(ctx);
   await reading(ctx, u.id);
-  const r = (await env.DB.prepare(`SELECT x.id, x.name, g.score, g.show, g.opened FROM users x JOIN gacha_users g ON g.id = x.id
+  const r = (await env.DB.prepare(`SELECT x.id, x.name, x.face, g.score, g.show, g.opened FROM users x JOIN gacha_users g ON g.id = x.id
      WHERE x.id = ?1 OR x.id IN (SELECT CASE WHEN a = ?1 THEN b ELSE a END FROM friends WHERE (a = ?1 OR b = ?1) AND state = 'accepted') LIMIT 300`).bind(u.id).all()).results || [];
   const cfg = await getCfg(env), bots = botsOn(cfg), tag = bots.length && (await botTag(env, cfg, now()));
   const br = bots.length ? (await env.DB.prepare("SELECT id, score, show, opened FROM gacha_users WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(bots.map((x) => x.id))).all()).results || [] : [];
   await readRows(ctx, u.id, r.length + br.length + 2);
   // (by score, then album size: Noyr, "Rank by score"; the bots with everyone, marked only with the tag on)
-  const b = r.concat(br.map((x) => Object.assign({}, x, {name: botOf(cfg, x.id).name, bot: true}))).map((x) => Object.assign({id: x.id, name: x.name, me: x.id === u.id, opened: x.opened, show: parse(x.show, [])}, x.bot && tag ? {bot: true} : {}, parse(x.score, {})));
+  const b = r.concat(br.map((x) => Object.assign({}, x, {name: botOf(cfg, x.id).name, bot: true}))).map((x) => Object.assign({id: x.id, name: x.name, face: x.face || "", me: x.id === u.id, opened: x.opened, show: parse(x.show, [])}, x.bot && tag ? {bot: true} : {}, parse(x.score, {})));
   b.sort((x, y) => (y.pts || 0) - (x.pts || 0) || ((y.sv || 0) + (y.ce || 0)) - ((x.sv || 0) + (x.ce || 0)) || (y.top || 0) - (x.top || 0));
   return json({board: b});
 }

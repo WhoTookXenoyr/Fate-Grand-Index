@@ -255,7 +255,7 @@ async function syncStart(fresh) {
   const u = API.user; if (!u) return;
   let st = syncState();
   if (st.uid !== u.id) { st = {uid: u.id, rev: 0, out: {}, up: {}, ready: false}; }
-  st.user = {id: u.id, name: u.name}; syncSave(st);
+  st.user = {id: u.id, name: u.name, face: u.face || ""}; syncSave(st);
   if (!SYNC.timer) SYNC.timer = setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 90000);
   if (API.offline) { SYNC.state = "idle"; syncPaint(); return; }
   if (!st.ready) return syncFirst();

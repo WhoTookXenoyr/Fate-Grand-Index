@@ -78,7 +78,7 @@ function mount(el, P) {
   let cur = seen.includes(P.at) ? P.at : seen[seen.length - 1] || 0, mid = 0, eye = null, well = null, view = null, late = 0;
   const open = ms.filter((m) => near.some((i) => placed(i).m === m.id)); if (!open.length) open.push(ms[0]); const last = (i) => placed(i) || placed(near.filter((k) => k <= i).pop() ?? near[0]); mid = (last(cur) || {m: open[0].id}).m;
   const off = seen.filter((i) => !placed(i)), btn = (m, t, i) => `<button type="button" class="icb" data-m="${m}" aria-label="${t}" title="${t}">${i}</button>`;
-  el.innerHTML = `<div class="map qm"><div class="mz">${btn("in", "Closer", ICO.in)}${btn("out", "Further away", ICO.out)}${btn("all", "Show the whole map", ICO.all)}${btn("song", "Play this map\u2019s music", ICO.song)}</div>${open.length > 1 ? `<div class="mt" role="group" aria-label="Which map">${open.map((m, i) => `<button type="button" data-mid="${m.id}" aria-label="Map ${i + 1}"><i>Map </i>${i + 1}</button>`).join("")}</div>` : ""}<section class="qb" aria-label="The section you picked"></section></div><div class="moff">${off.length ? `<span>Off the map</span>${off.map((i) => { const s = P.sec(i); return `<button type="button" data-sec="${i}"${s.ok ? ' class="ok"' : ""}>${esc(s.nm)}</button>`; }).join("")}` : ""}${P.open || P.shown >= w.q.length - 1 ? "" : "<p>The mist lifts as you read on.</p>"}</div>`;
+  el.innerHTML = `<div class="map qm"><div class="mz">${btn("in", "Closer", ICO.in)}${btn("out", "Further away", ICO.out)}${btn("all", "Show the whole map", ICO.all)}${btn("song", "Play this map\u2019s music", ICO.song)}</div>${open.length > 1 ? `<div class="mt" role="group" aria-label="Which map">${open.map((m, i) => `<button type="button" data-mid="${m.id}" aria-label="Map ${i + 1}"><i>Map </i>${i + 1}</button>`).join("")}</div>` : ""}<section class="qb" aria-label="The section you picked"></section></div><div class="moff">${off.length ? `<span>Off the map</span>${off.map((i) => { const s = P.sec(i); return `<button type="button" data-sec="${i}"${s.ok ? ' class="ok"' : ""}>${esc(s.nm)}</button>`; }).join("")}` : ""}${P.open || P.shown >= w.q.length - 1 ? "" : `<p>${ms.some((m) => m.deep) && window.FGL_WELL ? "The sealed layers open" : "The mist lifts"} as you read on.</p>`}</div>`;
   const box = el.querySelector(".map"), bar = el.querySelector(".qb"), map = () => ms.find((m) => m.id === mid), pad = () => bar.hidden ? 0 : bar.offsetHeight + 14, still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   // the places of this map, in the order the story comes to them
@@ -91,12 +91,12 @@ function mount(el, P) {
     const m = map(), ps = places(), way = near.filter((i) => placed(i).m === mid), at = way.map(placed), fr = way.filter(news).length; if (well) { well.end(); well = null; } if (view) view.remove(); clearTimeout(late);
     view = document.createElement("div"); view.className = "mv"; view.tabIndex = 0; view.setAttribute("role", "group"); view.setAttribute("aria-label", "Map. Arrow keys move it, plus and minus zoom."); box.prepend(view);
     if (m.deep && window.FGL_WELL) {
-      // a well: every place gets its own depth, in the order of the story, and its side of the wall from the game's numbers
-      const all = [...new Set(w.q.map((q, i) => i).filter((i) => placed(i) && placed(i).m === mid).map(key))], stop = (id) => { const i = all.indexOf(id), o = spots[id]; return {k: id, a: o.a / 331 * 1.1 + Math.sin(i * 1.9 + .4) * .5, d: .5 + i * .85}; }, stops = ps.map((p) => stop(p.id)), deep = (l) => l.length ? Math.max(...l.map((i) => stop(key(i)).d)) + .75 : .9;
+      // a well: every place lies in its own layer, on the side of the wall the game's numbers put it
+      const stop = (id) => { const o = spots[id], i = [...id].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7), all = [...new Set(w.q.map((q, i) => i).filter((i) => placed(i) && placed(i).m === mid).map(key))]; return {k: id, a: o.a / 331 * .95 + Math.sin(i % 97) * .16, d: window.FGL_WELL.deep[id] || 1 + all.indexOf(id) * .8}; }, stops = ps.map((p) => stop(p.id)), shut = (f) => window.FGL_WELL.seals.map((id) => P.open || w.q.some((q, i) => q.id === id && f(i)) ? 0 : 1), done = (i) => P.sec(i).ok;
       view.innerHTML = ps.map(node).join(""); const pins = [...view.children];
-      well = window.FGL_WELL.mount(view, {stops: stops, way: way.slice(1).map((i, k) => [stop(key(way[k])), stop(key(i))]).filter(([a, b]) => a.k !== b.k), reach: P.open ? 99 : deep(way.filter((i) => !news(i))), end: .5 + (all.length - 1) * .85, first: Math.max(0, ms.filter((x) => x.deep).indexOf(m)) * 6, pad: pad, light: () => document.documentElement.dataset.theme !== "dark", lost: () => { m.deep = 0; draw(); look(false); },
+      well = window.FGL_WELL.mount(view, {stops: stops, way: way.slice(1).map((i, k) => [stop(key(way[k])), stop(key(i))]).filter(([a, b]) => a.k !== b.k), shut: shut((i) => done(i) && i < had), end: Math.max(...stops.map((p) => p.d)), pad: pad, lost: () => { m.deep = 0; draw(); look(false); },
         seen: (l) => l.forEach((q, i) => { const e = pins[i]; e.hidden = !q || q.o < .02; if (e.hidden) return; e.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${(q.s * .62).toFixed(3)})`; e.style.setProperty("--k", (Math.max(.66, Math.min(1, q.s)) / q.s / .62).toFixed(3)); e.style.opacity = q.o.toFixed(2); e.style.zIndex = q.z; })});
-      if (well) { well.stop = stop; well.reach = P.open ? 99 : deep(way); view.classList.add("in"); }
+      if (well) { well.stop = stop; well.shut = shut(done); view.classList.add("in"); }
     }
     if (!well) {
       const line = at.map((o) => o.x + "," + o.y), cut = at.length - fr, road = (l, c) => ["mr rim", "mr"].map((k) => `<polyline class="${k}${c}" points="${l.join(" ")}"/>`).join("");
@@ -111,7 +111,7 @@ function mount(el, P) {
   // brings the place of the section into view; from: where you walk away from
   function look(smooth, from) {
     const o = last(cur); if (!o || o.m !== mid) return; const id = Object.keys(spots).find((k) => spots[k] === o);
-    if (well) { const s = well.stop(id); if (smooth) well.glide(s.a, s.d, undefined, well.reach); else well.go(s.a, s.d); return; }
+    if (well) { const s = well.stop(id); if (smooth) well.glide(s.a, s.d, undefined, well.shut); else well.go(s.a, s.d); return; }
     if (!smooth) return eye.go(o.x, o.y); eye.glide(o.x, o.y, Math.max(eye.z(), 1.2)); const t = view.querySelector(".trav"), a = from !== undefined && placed(from); if (!a || a === o || a.m !== mid || still()) return;
     t.hidden = false; t.getAnimations().forEach((x) => x.cancel()); t.animate([{left: a.x + "px", top: a.y + "px", opacity: 0}, {opacity: 1, offset: .15}, {opacity: 1, offset: .85}, {left: o.x + "px", top: o.y + "px", opacity: 0}], {duration: 800, easing: "cubic-bezier(.6,0,.4,1)"}).onfinish = () => { t.hidden = true; };
   }

@@ -6,7 +6,7 @@
    looked" is one query. The last save of a document wins; a device's unsent changes are kept back from what it pulls.
    Pictures people upload go to R2 when a bucket is bound (PICS), else into the database itself (pics.data, the free
    D1-only setup, so up to 1.9 MB a picture). */
-import {fail, json, now, body, clean} from "./util.js";
+import {fail, json, now, body, clean, randomId} from "./util.js";
 import {needUser, throttle, reading, readRows} from "./auth.js";
 import {room, noteSize} from "./space.js";
 
@@ -157,14 +157,41 @@ export async function putPic(ctx, id) {
     env.DB.prepare("UPDATE users SET bytes = bytes + ? WHERE id = ?").bind(size, u.id)]));
   return json({ok: true, size});
 }
+// 0.95.0: PUT /api/account/face, a profile picture of your own (the page sends it cut to a small square). It's a picture like
+// the uploaded ones, so only you, your friends and whoever has your roster's link can load it (friends.js canSee). The new
+// one takes the old one's place, which is deleted.
+export const FACE_MAX = 400000;
+export async function putFace(ctx) {
+  const env = ctx.env, u = await needUser(ctx), type = clean(ctx.request.headers.get("content-type"), 60);
+  if (!/^image\/(png|jpeg|webp)$/.test(type)) fail(415, "not_image", "Only pictures (PNG, JPEG, WebP).");
+  if (Number(ctx.request.headers.get("content-length")) > FACE_MAX) fail(413, "pic_too_big", "That picture is too big for a profile picture.");
+  const buf = await ctx.request.arrayBuffer(), size = buf.byteLength;
+  if (!size) fail(400, "empty", "That picture is empty.");
+  if (size > FACE_MAX) fail(413, "pic_too_big", "That picture is too big for a profile picture.");
+  if ((u.bytes || 0) + size > quota(env)) fail(507, "full", "Your picture space on the server is full. Remove some uploaded pictures first.");
+  await throttle(env, "pic:" + u.id, PIC_PER_HOUR, 3600000, 1, (m) => "That's a lot of pictures for one hour. Try again in " + m + " minutes.");
+  await room(env, env.PICS ? 200 : size + 200, "The server's storage is nearly full, so a new picture can't be kept right now.");
+  const id = "img_pfp" + randomId();
+  if (env.PICS) await env.PICS.put("u/" + u.id + "/" + id, buf, {httpMetadata: {contentType: type}});
+  noteSize(await env.DB.batch([env.DB.prepare("INSERT INTO pics (user_id, id, type, size, created, data) VALUES (?, ?, ?, ?, ?, ?)").bind(u.id, id, type, size, now(), env.PICS ? null : buf),
+    env.DB.prepare("UPDATE users SET bytes = bytes + ?, face = ? WHERE id = ?").bind(size, id, u.id)]));
+  await dropFace(env, u);
+  return u.id;
+}
+// the picture of their own someone had until now (u: the account as it was)
+export const ownFace = (f) => /^img_pfp[a-z0-9]+$/.test(f || "");
+export const dropFace = (env, u) => ownFace(u.face) ? dropPic(env, u.id, u.face) : null;
+async function dropPic(env, uid, id) {
+  const had = await env.DB.prepare("SELECT size FROM pics WHERE user_id = ? AND id = ?").bind(uid, id).first();
+  if (!had) return;
+  if (env.PICS) await env.PICS.delete("u/" + uid + "/" + id);
+  await env.DB.batch([env.DB.prepare("DELETE FROM pics WHERE user_id = ? AND id = ?").bind(uid, id),
+    env.DB.prepare("UPDATE users SET bytes = MAX(0, bytes - ?) WHERE id = ?").bind(had.size || 0, uid)]);
+}
 export async function delPic(ctx, id) {
   const env = ctx.env, u = await needUser(ctx);
   if (!okPic(id)) fail(400, "bad_id", "That picture id isn't valid.");
-  const had = await env.DB.prepare("SELECT size FROM pics WHERE user_id = ? AND id = ?").bind(u.id, id).first();
-  if (!had) return json({ok: true});
-  if (env.PICS) await env.PICS.delete("u/" + u.id + "/" + id);
-  await env.DB.batch([env.DB.prepare("DELETE FROM pics WHERE user_id = ? AND id = ?").bind(u.id, id),
-    env.DB.prepare("UPDATE users SET bytes = MAX(0, bytes - ?) WHERE id = ?").bind(had.size || 0, u.id)]);
+  await dropPic(env, u.id, id);
   return json({ok: true});
 }
 export async function picList(ctx) {

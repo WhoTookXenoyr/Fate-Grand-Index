@@ -5,6 +5,7 @@
    friends, as is their picture; activity only when feed is on. */
 import {fail, json, now, body, clean, cleanName, okName, nameKey, randomToken} from "./util.js";
 import {needUser, sessionUser, me, throttle, reader, reading, readRows} from "./auth.js";
+import {putFace, dropFace, ownFace} from "./sync.js";
 import {getCfg, botsOn, botTag} from "./gacha.js";
 
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
@@ -28,7 +29,8 @@ export async function canSee(ctx, owner, what) {
 
 const pub = (r) => ({id: r.id, name: r.name, code: r.code, vis: r.vis, face: r.face || ""});
 // 0.94.0: a profile picture is the number in a face's file name in the game (Faces/f_<number>.png at Atlas Academy), never an
-// address or a file, so nobody can make a friend's page load something else
+// address or a file, so nobody can make a friend's page load something else.
+// (0.95.0: one of your own goes through sync.js putFace, and is "img_pfp…" here)
 const FACE = /^\d{6,10}$/;
 // PATCH-like: name, profile picture, who sees the roster, activity on/off, supports
 // 0.66.1 (the daily security log): ACCOUNT_SAVES an hour per account, a new name counting as three (a name taken or not
@@ -59,8 +61,15 @@ export async function saveAccount(ctx) {
     sets.push("supports = ?"); args.push(JSON.stringify(Array.from(new Set(ids))));
   }
   if (sets.length) await env.DB.prepare("UPDATE users SET " + sets.join(", ") + " WHERE id = ?").bind(...args, u.id).run();
+  if (b.face != null) await dropFace(env, u);
   const nu = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(u.id).first();
   return json({user: await me(ctx, nu)});
+}
+
+// 0.95.0: a profile picture of your own (sync.js putFace keeps it)
+export async function saveFace(ctx) {
+  const id = await putFace(ctx);
+  return json({user: await me(ctx, await ctx.env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first())});
 }
 
 // 0.26.1: where someone is in the story ({w, q, ph}), from the page's remembered story progress (extras/story)
@@ -84,6 +93,8 @@ export async function list(ctx) {
   rows.forEach((r) => {
     let sup = 0; try { sup = JSON.parse(r.supports || "[]").length; } catch (e) {}
     const f = Object.assign(pub(r), {since: r.created, supports: sup, seen: r.seen});
+    // (a picture of their own only loads for friends, so someone who isn't one yet shows as their letter)
+    if (r.state !== "accepted" && ownFace(f.face)) f.face = "";
     if (r.state === "accepted") out.friends.push(f); else if (r.by === u.id) out.outgoing.push(f); else out.incoming.push(f);
   });
   // friends see where you are in the story, unless your roster is only for you

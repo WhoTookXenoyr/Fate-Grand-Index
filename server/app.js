@@ -24,6 +24,7 @@ const ROUTES = [
   ["GET", /^auth\/(discord|google)$/, (c, m) => auth.oauthStart(c, m[1])],
   ["GET", /^auth\/(discord|google)\/callback$/, (c, m) => auth.oauthCallback(c, m[1])],
   ["POST", /^account$/, fr.saveAccount],
+  ["PUT", /^account\/face$/, fr.saveFace],
   ["POST", /^account\/password$/, auth.setPassword],
   ["POST", /^account\/recovery$/, auth.newRecoveryCode],
   ["GET", /^account\/sessions$/, auth.sessions],

@@ -76,8 +76,10 @@ window.addEventListener("online", () => { if (API.offline) { API.offline = false
 const faceUrl = (f) => "https://static.atlasacademy.io/JP/Faces/f_" + f + ".png";
 const FACE_BAD = new Set(); // faces that didn't load (offline, say): the letter stays
 function avHTML(u, cls) {
-  const f = u && /^\d{6,10}$/.test(u.face || "") && !FACE_BAD.has(u.face) ? u.face : "";
-  return `<span class="acct-av${cls ? " " + cls : ""}" aria-hidden="true">${esc(((u && u.name) || "?").slice(0, 1).toUpperCase())}${f ? `<img src="${faceUrl(f)}" alt="" data-face="${f}" decoding="sync">` : ""}</span>`;
+  const f = u && !FACE_BAD.has(u.face) ? u.face || "" : "";
+  // one of the game's faces, a picture of their own (0.95.0, kept by the server), or one being picked (blob:)
+  const src = /^\d{6,10}$/.test(f) ? faceUrl(f) : /^img_[a-z0-9]+$/.test(f) && u.id ? "/api/pics/" + u.id + "/" + f : /^blob:/.test(f) ? f : "";
+  return `<span class="acct-av${cls ? " " + cls : ""}" aria-hidden="true">${esc(((u && u.name) || "?").slice(0, 1).toUpperCase())}${src ? `<img src="${esc(src)}" alt="" data-face="${esc(f)}" decoding="sync">` : ""}</span>`;
 }
 document.addEventListener("error", (e) => {
   const t = e.target; if (!t || t.tagName !== "IMG" || !t.dataset.face) return;

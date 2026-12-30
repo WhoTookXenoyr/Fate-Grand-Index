@@ -263,6 +263,12 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.95.0-beta: profile pictures of your own (30 Dec 2026)
+
+- **Noyr (30 Dec 2026)**: "custom pfps too". The picker's third tab, Your own: a file (chosen, dropped or pasted), or a picture on a servant on your list, Workshop servants first. It's framed in the circle on a canvas (`FPC` in `88-profile-picture.js`) and sent as a 256-pixel square.
+- **Server**: `PUT /api/account/face` (`putFace` in `server/sync.js`), 400 KB at most, counted in the account's picture space and hourly pace. `users.face` is then `img_pfp…`, a row in `pics`; a new picture, one of the game's or none deletes the old one. `POST /api/account` still takes only a game face's number.
+- **Who sees it**: whoever `canSee` lets load the account's pictures: friends, and people with the roster's link. Someone who isn't a friend yet gets no `img_…` in the friends list, so a stranger's request shows their letter and never a picture they made.
+
 ## 0.94.0-beta: profile pictures (30 Dec 2026)
 
 - **Noyr (30 Dec 2026)**: "Add a customization feature where we can select profile pictures". In the account window: any servant's face, at any stage or in any costume; the servants on your list first. `src/app/88-profile-picture.js`, `src/styles/64-profile-picture.css`.

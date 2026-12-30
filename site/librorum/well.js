@@ -12,8 +12,8 @@ const VS = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 // how far below the middle the camera hangs, and where each layer ends (the ninth goes on)
 const LOW = .27, ENDS = [2.3, 2.78, 4.6, 5.6, 7.2, 7.8, 9.1, 9.7];
-// the places of Nahui Mictlan by the game's number, each in the layer it belongs to; and the sections that open the four sealed layers
-const DEEP = {31102: .5, 31103: .8, 31104: 1.1, 31105: 1.5, 31106: 2.55, 31107: 2.98, 31109: 3.35, 31116: 3.62, 31111: 3.9, 31108: 4.25, 31112: 5.1, 31113: 6, 31114: 6.65, 31117: 7.5, 31118: 8.35, 31119: 8.6, 31122: 8.95, 31125: 9.4, 31126: 10.3, 31150: 10.7, 31173: 11.6}, SEALS = [3001303, 3001309, 3001315, 3001320];
+// the places of Nahui Mictlan by the game's number: how deep, in the layer they belong to, and on which side of the wall; and the sections that open the four sealed layers
+const DEEP = {31102: [.5, .62], 31103: [.8, .5], 31104: [1.1, .35], 31105: [1.5, .08], 31106: [2.55, -.3], 31107: [2.98, -.66], 31109: [3.35, .16], 31116: [3.62, -.95], 31111: [3.9, -.62], 31108: [4.25, -.16], 31112: [5.1, .1], 31113: [6, .55], 31114: [6.65, .95], 31117: [7.5, -.05], 31118: [8.35, -.12], 31119: [8.6, .3], 31122: [8.95, .2], 31125: [9.4, -.15], 31126: [10.3, .05], 31150: [10.7, .02], 31173: [11.6, .3]}, SEALS = [3001303, 3001309, 3001315, 3001320];
 const FS = `#version 300 es
 precision highp float;precision highp sampler2D;uniform vec2 size,mid;uniform float foc,cam,roll,t;uniform vec4 shut,B,E;uniform sampler2D N,T,M;out vec4 o;
 const float TAU=6.2831853,C=${LOW};
@@ -84,8 +84,8 @@ void main(){
    falls on it, green how high it is, blue a number of its own for every tree or mountain. */
 const dice = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function tile(S, n, one) {
-  const d = new Uint8Array(S * S * 4), rnd = dice(n * 977 + 3), seeds = Array.from({length: n * n}, () => [rnd(), rnd(), rnd(), rnd(), rnd()]), h = new Float32Array(S * S), id = new Float32Array(S * S), g = noise(), G = 256;
-  const at = (x, y) => g[(((y % G + G) % G | 0) * G + ((x % G + G) % G | 0)) * 4 + 1] / 255;
+  const d = new Uint8Array(S * S * 4), rnd = dice(n * 977 + 3), seeds = Array.from({length: n * n}, () => [rnd(), rnd(), rnd(), rnd(), rnd()]), h = new Float32Array(S * S), id = new Float32Array(S * S), g = noise();
+  const at = (x, y) => g[((y & 255) * 256 + (x & 255)) * 4 + 1] / 255;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const X = x / S * n, Y = y / S * n, cx = X | 0, cy = Y | 0; let best = 0, who = 0;
     for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const q = seeds[((cy + j + n) % n) * n + (cx + i + n) % n], v = one(X - cx - i - .5 - (q[0] - .5) * .8, Y - cy - j - .5 - (q[1] - .5) * .8, q); if (v > best) { best = v; who = q[4]; } }
@@ -98,9 +98,9 @@ function lit({S, h, id, at, d}, steep, rough, base) {
     d[i * 4] = 255 * Math.min(1, Math.max(0, base(v) + l / k * .5 + r)); d[i * 4 + 1] = 255 * Math.min(1, v); d[i * 4 + 2] = 255 * id[i]; d[i * 4 + 3] = 255; }
   return d;
 }
-const trees = (S) => lit(tile(S, 34, (x, y, q) => { const a = Math.atan2(y, x), r = (.50 + q[2] * .30) * (1 + .10 * Math.sin(a * 5 + q[3] * 9) + .06 * Math.sin(a * 9 + q[0] * 9)), k = 1 - (x * x + y * y) / (r * r); return k > 0 ? Math.sqrt(k) * (.55 + q[3] * .45) : 0; }), S / 34 * .55, .22, (v) => .12 + v * .50);
+const trees = (S) => lit(tile(S, 34, (x, y, q) => { if (x * x + y * y > .87) return 0; const a = Math.atan2(y, x), r = (.50 + q[2] * .30) * (1 + .10 * Math.sin(a * 5 + q[3] * 9) + .06 * Math.sin(a * 9 + q[0] * 9)), k = 1 - (x * x + y * y) / (r * r); return k > 0 ? Math.sqrt(k) * (.55 + q[3] * .45) : 0; }), S / 34 * .55, .22, (v) => .12 + v * .50);
 const peaks = (S) => { const g = noise(), n = (x, y) => g[(((y * 41 + 900 | 0) & 255) * 256 + ((x * 41 + 900 | 0) & 255)) * 4 + 1] / 255;
-  return lit(tile(S, 8, (x, y, q) => { const a = Math.atan2(y, x), l = Math.hypot(x, y), e = n(x + q[0] * 6, y + q[1] * 6), r = (.52 + q[2] * .36) * (1 + .20 * Math.sin(a * 3 + q[3] * 9 + l * 2) + .10 * Math.sin(a * 5 + q[0] * 9 - l * 4)), k = 1 - l / r; return k > 0 ? Math.pow(k, .9) * (.60 + q[3] * .40) * (.80 + .36 * e) : 0; }), S / 8 * .62, .20, (v) => .34 + v * .30); };
+  return lit(tile(S, 8, (x, y, q) => { if (x * x + y * y > 1.31) return 0; const a = Math.atan2(y, x), l = Math.hypot(x, y), e = n(x + q[0] * 6, y + q[1] * 6), r = (.52 + q[2] * .36) * (1 + .20 * Math.sin(a * 3 + q[3] * 9 + l * 2) + .10 * Math.sin(a * 5 + q[0] * 9 - l * 4)), k = 1 - l / r; return k > 0 ? Math.pow(k, .9) * (.60 + q[3] * .40) * (.80 + .36 * e) : 0; }), S / 8 * .62, .20, (v) => .34 + v * .30); };
 // clouds of noise in the four colours of one picture that fits onto itself on every side
 let grain = null;
 function noise(S = 256) {

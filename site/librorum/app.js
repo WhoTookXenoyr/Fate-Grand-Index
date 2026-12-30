@@ -235,7 +235,7 @@ async function war(id) {
   if (wars[id]) return wars[id];
   const jp = !!(CHB.get(String(id)) || {}).jp, [from, mine] = (jp && SHARED[id]) || [id, () => true], k = warKey(id); let old = null; try { old = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* fetched again */ }
   if (old && !old.q[0].p) old = null; // from before sections had parts
-  if (old && old.v === 3 && Date.now() - old.t < 7 * 864e5) return wars[id] = old;
+  if (old && old.v === 4 && Date.now() - old.t < 7 * 864e5) return wars[id] = old;
   try {
     const r = await fetch(jp ? `${API.replace("/NA/", "/JP/")}war/${from}?lang=en` : API + "war/" + id); if (!r.ok) throw new Error(r.status);
     const w = await r.json(), at = new Map(); w.spots.forEach((s) => s.quests.forEach((q) => at.set(q, s.id))); const told = w.spots.flatMap((s) => s.quests).filter((q) => mine(q) && q.phaseScripts.some((p) => p.scripts.length) && !(q.flags || []).includes("branch")), first = told.filter((q) => q.type === "main"), qs = first.length ? first : told; // an event that became a chapter can have only event quests
@@ -253,12 +253,12 @@ async function war(id) {
     if (!list.length) throw new Error("empty");
     // o: the places the story goes to, m: the maps they are on (a picture, its size, its music)
     const o = {}; w.spots.forEach((p) => { if (!p.blankEarth && (p.x || p.y) && p.x < 9e4 && list.some((q) => q.o === p.id)) o[p.id] = {n: (p.name || "").trim(), x: p.x, y: p.y, m: p.mapId, i: p.image || ""}; });
-    const m = (w.maps || []).filter((x) => x.mapImageW && Object.values(o).some((p) => p.m === x.id)).map((x) => ({id: x.id, u: x.mapImage, w: x.mapImageW, h: x.mapImageH, b: x.bgm && !x.bgm.notReleased && x.bgm.audioAsset ? x.bgm.fileName : ""}));
+    const m = (w.maps || []).filter((x) => x.mapImageW && Object.values(o).some((p) => p.m === x.id)).map((x) => ({id: x.id, u: x.mapImage, w: x.mapImageW, h: x.mapImageH, b: x.bgm && x.bgm.audioAsset ? x.bgm.fileName || "" : ""}));
     // a map that is a deep landscape in the game has places far outside its picture. It's drawn as a well (well.js), a keeps which side they're on; for a browser that can't, they go on a sheet of our own, winding down in the order of the story
     m.forEach((x) => { const l = [...new Set(list.map((q) => q.o))].map((k) => o[k]).filter((p) => p && p.m === x.id); if (!l.some((p) => p.x < 0 || p.y < 0 || p.x > x.w || p.y > x.h)) return; x.u = ""; x.deep = 1; l.forEach((p) => { p.a = p.x; }); x.h = Math.max(x.h, 260 + l.length * 190); l.forEach((p, i) => { p.x = Math.round(x.w / 2 + Math.sin(i * 1.15 + .5) * x.w * .27); p.y = Math.round(230 + i * (x.h - 460) / Math.max(1, l.length - 1)); }); });
     // events have no numbers of their own, but some have them in their names
     if (!jp && !list.some((q) => q.s)) { const no = (q) => /^Section (\d+): (.+)/.exec(q.n), any = list.some(no); list.forEach((q, i) => { const m = no(q); if (m) { q.s = m[1]; q.n = m[2]; } else if (!q.t && !any) q.s = String(i + 1); }); }
-    wars[id] = {v: 3, t: Date.now(), q: list, o: o, m: m}; try { localStorage.setItem(k, JSON.stringify(wars[id])); } catch (e) { /* no room */ }
+    wars[id] = {v: 4, t: Date.now(), q: list, o: o, m: m}; try { localStorage.setItem(k, JSON.stringify(wars[id])); } catch (e) { /* no room */ }
     return wars[id];
   } catch (e) { if (old) return wars[id] = old; throw e; }
 }
@@ -330,6 +330,16 @@ function recap(c) {
   if (!openCh(c.id)) return `<h2>Recap and cast</h2><p class="say">They open when you finish the chapter.</p><button type="button" class="btn" data-mark="${c.id}">I’ve already read this chapter</button>`;
   return `<h2>Recap</h2><p class="say">${esc(c.re)}</p><p class="src">Written from memory by Claude. If something’s off, the chapter is right and we’re wrong.</p>${c.cast.length ? `<h2>Who’s in it</h2>${chips([...new Set(c.cast)].map((n) => BY.get(n)).filter((s) => s && !sealed(s)))}` : ""}${isDone(c.id) ? `<p style="margin-top:24px"><button type="button" class="linkb" data-unmark="${c.id}">Mark as not read</button></p>` : ""}`;
 }
+/* The game's data gives most Lostbelts' maps the song of the Shadow Border: their real one is put on while you play. So these are the
+   chapters' own songs (BGM_MAP_ and the number), in the order they come. A second number is the quest one starts at, as in the scenes
+   or the game's data; without it they're spread evenly over the chapter, which is a guess. You only get the ones you got to. */
+const TUNES = {106: [[10], [11, 1000606], [12, 1000628]], 107: [[18], [19, 1000717]], 108: [[20], [21, 1000821], [22, 1000822]], 301: [[36]], 302: [[41], [40]], 303: [[44]], 304: [[49], [50], [51], [52]], 305: [[56], [57]], 306: [[58]], 307: [[66], [67]],
+  308: [[73], [74, 3000809], [75, 3000901], [76, 3000917], [77, 3001009]], 309: [[87]], 310: [[91], [92]], 311: [[97]], 400: [[100]], 401: [[100]], 402: [[101]], 9136: [[46]], 9145: [[65], [68], [69], [70]], 9171: [[123]]};
+function songsOf(c, w, m, at) {
+  const l = TUNES[c.id], own = m.b && m.b !== "BGM_CHALDEA_2"; if (!l || (own && c.id > 200)) return m.b ? [m.b] : [];
+  const from = l.map(([, q], i) => { const k = q ? w.q.findIndex((x) => x.id === q) : -1; return q ? (k < 0 ? Infinity : k) : Math.floor(i * w.q.length / l.length); });
+  return [...new Set(l.filter((x, i) => from[i] <= at).map(([n]) => "BGM_MAP_" + n).reverse())];
+}
 function sections(c, w) {
   const got = new Set(S.read[c.id] || []), at = document.getElementById("secs"), all = w.q.every((q) => got.has(q.id)), k = hereIn(c, w), q0 = w.q[k], sp = spotIn(c, q0), any = got.size || sp.n || sp.s || S.spot[q0.id];
   // names show up to the furthest section you've been in
@@ -344,7 +354,7 @@ function sections(c, w) {
     return {no: q.s, nm: nm, ok: ok && !hp, hp: hp, pct: hp ? far(s1) : 0, some: !!hp || (dn.length > 0 && !ok), arrows: arrows, act: ok && !hp ? "Read again" : hp && far(s1) ? `Continue, ${far(s1)}% in` : hp || dn.length ? "Continue" : "Read"};
   };
   const row = (i) => { const q = w.q[i], x = sec(i); return `<li class="${i === k && !all ? "here" : ""}"><button type="button" class="sec" data-read="${i}"><span>${esc(q.s || "\u25c6")}</span><b>${esc(x.nm)}</b></button>${x.arrows()}<span class="st${x.ok || got.has(q.id) ? " ok" : ""}">${x.ok ? "Read" : x.hp ? (x.pct ? x.pct + "%" : "Here") : ""}</span></li>`; }, sv = document.getElementById("sv");
-  if (maps) window.FGL_MAP.mount(sv, {w: w, id: c.id, shown: Math.max(seen, k), at: k, open: isDone(c.id) || S.all, done: all, over: all || isDone(c.id), sec: (i) => { const x = sec(i); return {...x, arrows: x.arrows(true)}; }, song: (id) => { tune.list = [{id: id, c: c}]; playAt(0); }});
+  if (maps) window.FGL_MAP.mount(sv, {w: w, id: c.id, shown: Math.max(seen, k), at: k, open: isDone(c.id) || S.all, done: all, over: all || isDone(c.id), sec: (i) => { const x = sec(i); return {...x, arrows: x.arrows(true)}; }, songs: (m) => songsOf(c, w, m, Math.max(seen, k)), song: (l) => { songs().then(drawTune); tune.list = l.map((id) => ({id: id, c: c, nm: "Map theme"})); playAt(0); }});
   else sv.innerHTML = `<ol class="secs">${w.q.map((q, i) => row(i)).join("")}</ol>`;
 }
 // "24 sections, 3 fragments and an opening": the game's own numbers count as sections, everything else by its own name
@@ -475,7 +485,7 @@ function sorted(list) {
   return r;
 }
 let titles = null, ctab = "music", got = [[], [], []], more = new Set();
-const songs = async () => { if (!titles) { try { const r = await fetch(API.replace("nice/NA/", "export/NA/nice_bgm.json")); titles = new Map((await r.json()).map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ").trim()])); } catch (e) { return new Map(); } } return titles; };
+const songs = async () => { if (!titles) { try { const r = await fetch(API.replace("nice/NA/", "export/NA/nice_bgm.json")); titles = new Map((await r.json()).map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ").replace(/^0$/, "").trim()])); } catch (e) { return new Map(); } } return titles; };
 const songName = (id) => (titles && titles.get(id)) || "A song without a title";
 const home = (x) => x.c && x.c.jp ? JST : ST, shot = (x) => x.n === 2 ? `${home(x)}Back/back${x.id}.png` : `${home(x)}Image/${x.id}/${x.id}.png`;
 const pics = () => [...got[1].map((x) => ({...x, n: 1})), ...got[2].map((x) => ({...x, n: 2}))];
@@ -518,7 +528,7 @@ function playAt(i) { const x = tune.list[i]; if (!x) return; tune.at = i; tune.i
 function stopTune() { tune.a.pause(); tune.a.removeAttribute("src"); tune.id = ""; tune.at = -1; drawTune(); }
 function drawTune() {
   const on = tune.at >= 0; tbar.hidden = !on; document.body.classList.toggle("tuned", on);
-  if (on) tbar.innerHTML = `<button type="button" class="icb" data-t="play"></button><button type="button" class="icb" data-t="next" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500v13l9-6.500zM16.500 5.500h2v13h-2z"/></svg></button><div class="tn"><b>${esc(songName(tune.id))}</b><small>${esc(tune.list[tune.at].c.nm)}</small></div><label class="tp"><span>0:00</span><input type="range" min="0" max="1000" value="0" data-t="seek" aria-label="Where in the song"></label><button type="button" class="icb" data-t="loop" aria-label="Repeat this song" title="Repeat this song" aria-pressed="${tune.loop}"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V9.500A2.500 2.500 0 0 1 7.500 7H18M15.500 4.500 18 7l-2.500 2.500M19 13v1.500a2.500 2.500 0 0 1-2.500 2.500H6M8.500 19.500 6 17l2.500-2.500"/></svg></button><label class="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/></svg><input type="range" min="0" max="100" value="${S.vol}" style="--v:${S.vol}%" data-t="vol" aria-label="Volume"></label><button type="button" class="icb" data-t="stop" aria-label="Close the player" title="Close the player"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>`;
+  if (on) tbar.innerHTML = `<button type="button" class="icb" data-t="play"></button><button type="button" class="icb" data-t="next" aria-label="Next song" title="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.500v13l9-6.500zM16.500 5.500h2v13h-2z"/></svg></button><div class="tn"><b>${esc((titles && titles.get(tune.id)) || tune.list[tune.at].nm || songName(tune.id))}</b><small>${esc(tune.list[tune.at].c.nm)}</small></div><label class="tp"><span>0:00</span><input type="range" min="0" max="1000" value="0" data-t="seek" aria-label="Where in the song"></label><button type="button" class="icb" data-t="loop" aria-label="Repeat this song" title="Repeat this song" aria-pressed="${tune.loop}"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V9.500A2.500 2.500 0 0 1 7.500 7H18M15.500 4.500 18 7l-2.500 2.500M19 13v1.500a2.500 2.500 0 0 1-2.500 2.500H6M8.500 19.500 6 17l2.500-2.500"/></svg></button><label class="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/></svg><input type="range" min="0" max="100" value="${S.vol}" style="--v:${S.vol}%" data-t="vol" aria-label="Volume"></label><button type="button" class="icb" data-t="stop" aria-label="Close the player" title="Close the player"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>`;
   document.querySelectorAll("[data-song]").forEach((b) => { if (b.dataset.id === tune.id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); pressTune();
 }
 function pressTune() { const b = tbar.querySelector('[data-t="play"]'), p = !tune.a.paused; if (b) { b.innerHTML = p ? PAUSE : PLAY; b.setAttribute("aria-label", p ? "Pause" : "Play"); b.title = p ? "Pause" : "Play"; } document.body.classList.toggle("tuning", p && !!tune.id); }
@@ -589,7 +599,7 @@ function show(stay) {
 }
 const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
-addEventListener("hashchange", (e) => { const go = keep[location.hash]; if (/#\/(servant|essence|story)\//.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
+addEventListener("hashchange", (e) => { window.FGL_MAP.leave(); const go = keep[location.hash]; if (/#\/(servant|essence|story)\//.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-drop],[data-goline],[data-layer],[data-kind],[data-scene],[data-luck],[data-rest],[data-over],[data-undo],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
   if (d.ctab || d.song || d.shot || d.more || d.drop || d.goline) clickColl(t);

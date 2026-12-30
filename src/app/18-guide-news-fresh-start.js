@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.88.3-beta";
+const APP_VER = "0.89.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -32,6 +32,18 @@ levelStatus = function (s) {
   if (st && st.kind === "grail") { const g = grailsOf(s); st.grails = g; st.text = "+" + (num(s.level) - CAPS[s.rarity]) + " · " + plural(g, "grail"); }
   return st;
 };
+// 0.89.0: the game's small Holy Grail beside a servant's stars: plain once grailed, with a star from Lv 100, and with a
+// ring around the star at Lv 120. Drawn as SVGs (Atlas Academy doesn't have these three), 0 when there's no grail.
+const GRAIL_PIC = ["", "@@asset:grail-1.svg@@", "@@asset:grail-2.svg@@", "@@asset:grail-3.svg@@"];
+function grailTier(s) {
+  const r = num(s.rarity), cap = r === 0 ? 65 : CAPS[r], lv = num(s.level);
+  return !cap || !(lv > cap) ? 0 : lv >= 120 ? 3 : lv >= 100 ? 2 : 1;
+}
+function grailIc(s) {
+  const t = grailTier(s); if (!t) return "";
+  const n = ["", "Grailed", "Grailed to Lv 100 or more", "Grailed to Lv 120"][t];
+  return `<img class="gr-ic" data-gr="${t}" src="${GRAIL_PIC[t]}" alt="${n}" title="${n}" draggable="false">`;
+}
 const grailTotal = (list) => list.reduce((a, s) => a + grailsOf(s), 0);
 
 /* ---------- quick set on a servant's page ---------- */
@@ -164,6 +176,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
+    "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",
+    "It follows their level by itself, in your list, on servant pages, on Home, in Versus, in formations and in party pictures.",
+  ]},
   {v: "0.88.3-beta", d: "29 Dec 2026", t: "A little gold on Paper", i: [
     "<b>The Paper look</b> has a bit of gold after all, in its thin lines and a few letters. Buttons and pages stay black and white.",
   ]},

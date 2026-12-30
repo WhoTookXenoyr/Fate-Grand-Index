@@ -84,6 +84,7 @@ async function pimgDraw(p, theme) {
   const slots = pimgSlots(p); PIMG.missed = 0;
   const arts = await Promise.all(slots.map((sl) => (sl.name ? pimgArt(sl) : Promise.resolve(null))));
   const logos = await Promise.all(slots.map((sl) => { const c = sl.s ? sl.s.cls : sl.g ? sl.g.cls : ""; return CLASS_LOGO[c] ? pimgLoad(CLASS_LOGO[c]) : Promise.resolve(null); }));
+  const grails = await Promise.all(slots.map((sl) => { const t = sl.s && !sl.support ? grailTier(sl.s) : 0; return t ? pimgLoad(GRAIL_PIC[t]) : Promise.resolve(null); }));
   const ceImgs = await Promise.all(slots.map((sl) => { const c = sl.ce ? ceByName(sl.ce) : null; return c ? pimgLoad(ceFace(c)) : Promise.resolve(null); }));
   const draw = (useRemote) => {
     const cv = document.createElement("canvas"); cv.width = W * K; cv.height = H * K;
@@ -129,7 +130,8 @@ async function pimgDraw(p, theme) {
       if (s && !sl.support) {
         const r = clamp(num(s.rarity) || 0, 0, 5);
         ctx.fillText(`Lv ${s.level ?? "—"}`, x + 12, ty);
-        ctx.fillStyle = P.gold; ctx.font = `600 12px ${fB}`; ctx.textAlign = "right"; ctx.fillText("★".repeat(r), x + cw - 12, ty); ctx.textAlign = "left";
+        ctx.fillStyle = P.gold; ctx.font = `600 12px ${fB}`; ctx.textAlign = "right"; const gi = grails[i]; ctx.fillText("★".repeat(r), x + cw - 12 - (gi ? 19 : 0), ty); ctx.textAlign = "left";
+        if (gi) ctx.drawImage(gi, x + cw - 28, ty - 13, 16.7, 16);
         ty += 22; ctx.font = `500 13px ${fM}`; ctx.fillStyle = P.muted;
         const sk = (s.skills || []).map((v) => typeof v === "number" ? v : "–").join("/");
         ctx.fillText(fitText(ctx, `${s.npLevel ? "NP" + s.npLevel : "NP–"}  ·  ${sk || "–/–/–"}`, cw - 24), x + 12, ty);

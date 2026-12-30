@@ -14,6 +14,14 @@ html[data-layout="compact"] .lay-tgl rect:not(:first-child) { opacity: .6; }
 .lay-tgl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* stars on a servant's page: ★4 beige, ★5 gold with a slow pulse, past Lv 100 rainbow, Beasts in their picture's colours */
+/* the small Holy Grail beside the stars (grailIc, 18-guide-news-fresh-start.js) */
+.gr-ic { display: inline-block; flex: none; height: 1.2em; width: auto; vertical-align: -.22em; margin-left: .25em; }
+.d-meta > .gr-ic { height: 20px; margin-left: -4px; }
+.row-lvn { white-space: nowrap; }
+.row-lvn > .gr-ic { margin: 0 .35em 0 0; }
+.hm-plate .hm-stars { white-space: nowrap; }
+.hm-plate .gr-ic { width: auto; height: 15px; margin-left: 2px; vertical-align: -3px; filter: none; }
+.gs-stars .gr-ic { height: 12px; margin-left: 1px; vertical-align: -3px; }
 .d-meta .stars { position: relative; display: inline-block; }
 .d-meta .stars.st-r4 { color: #b18a52; }
 html[data-theme="dark"] .d-meta .stars.st-r4 { color: #e6cf9f; }

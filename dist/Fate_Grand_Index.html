@@ -2296,6 +2296,14 @@ html[data-layout="compact"] .lay-tgl rect:not(:first-child) { opacity: .6; }
 .lay-tgl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* stars on a servant's page: ★4 beige, ★5 gold with a slow pulse, past Lv 100 rainbow, Beasts in their picture's colours */
+/* the small Holy Grail beside the stars (grailIc, 18-guide-news-fresh-start.js) */
+.gr-ic { display: inline-block; flex: none; height: 1.2em; width: auto; vertical-align: -.22em; margin-left: .25em; }
+.d-meta > .gr-ic { height: 20px; margin-left: -4px; }
+.row-lvn { white-space: nowrap; }
+.row-lvn > .gr-ic { margin: 0 .35em 0 0; }
+.hm-plate .hm-stars { white-space: nowrap; }
+.hm-plate .gr-ic { width: auto; height: 15px; margin-left: 2px; vertical-align: -3px; filter: none; }
+.gs-stars .gr-ic { height: 12px; margin-left: 1px; vertical-align: -3px; }
 .d-meta .stars { position: relative; display: inline-block; }
 .d-meta .stars.st-r4 { color: #b18a52; }
 html[data-theme="dark"] .d-meta .stars.st-r4 { color: #e6cf9f; }
@@ -9521,7 +9529,7 @@ function vsHeroHTML(s, i, ids) {
     <div class="vs-frame">${art}</div>
     <h3><button type="button" class="vs-name" data-action="goto" data-id="${esc(s.id)}" title="Open ${esc(s.name)}">${esc(s.name)}</button></h3>
     <p class="vs-cls">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}<span>${esc(s.cls || "No class")}</span></p>
-    <p class="vs-meta"><span class="stars" aria-label="${r} stars">${"★".repeat(r)}</span><span>Lv ${esc(s.level ?? "—")}</span>${s.npLevel ? `<span>NP${esc(s.npLevel)}</span>` : ""}${s.wish ? `<span class="tag">Guest</span>` : ""}</p>
+    <p class="vs-meta"><span class="stars" aria-label="${r} stars">${"★".repeat(r)}</span>${grailIc(s)}<span>Lv ${esc(s.level ?? "—")}</span>${s.npLevel ? `<span>NP${esc(s.npLevel)}</span>` : ""}${s.wish ? `<span class="tag">Guest</span>` : ""}</p>
   </article>`;
 }
 
@@ -10668,7 +10676,7 @@ function rosterRowHTML(s, sel) {
   return `<button class="row${sel === s.id ? " is-sel" : ""}${S.justSummoned === s.id ? " fresh" : ""}${grTier(s)}" data-action="select" data-id="${esc(s.id)}" aria-pressed="${sel === s.id}">
       ${grTier(s) ? grFX : ""}${iconHTML(s, "")}
       <span class="row-main"><span class="row-name">${nmHTML(s)}</span><span class="row-meta">${esc(s.cls || "No class")}<span class="row-r"> · <span class="stars" aria-label="${num(s.rarity) || 0} stars">${"★".repeat(clamp(num(s.rarity) || 0, 0, 5))}</span></span>${s.npLevel ? " · NP" + esc(s.npLevel) : ""}</span></span>
-      <span class="row-side"><span class="row-lv${st && st.kind === "grail" ? " has-gr" : ""}">Lv ${esc(s.level ?? "—")}${st && st.kind === "grail" ? `<em>+${num(s.level) - CAPS[s.rarity]}<small> · ${plural(st.grails || 0, "grail")}</small></em>` : ""}</span><span class="pips" aria-label="Skill levels">${pips}</span>${cardLetter(s.npCard)}</span>
+      <span class="row-side"><span class="row-lv${st && st.kind === "grail" ? " has-gr" : ""}"><span class="row-lvn">${grailIc(s)}Lv ${esc(s.level ?? "—")}</span>${st && st.kind === "grail" ? `<em>+${num(s.level) - CAPS[s.rarity]}<small> · ${plural(st.grails || 0, "grail")}</small></em>` : ""}</span><span class="pips" aria-label="Skill levels">${pips}</span>${cardLetter(s.npCard)}</span>
     </button>`;
 }
 function wishListHTML(sel) {
@@ -10966,7 +10974,7 @@ function renderDossier(force) {
     <header class="d-head">
       ${iconHTML(s, "lg")}
       <div><h2>${esc(s.name)}</h2>
-        <p class="d-meta"><span>${esc(s.cls || "No class")}</span><span class="stars">${"★".repeat(clamp(num(s.rarity) || 0, 0, 5))}</span>${s.role ? `<span class="tag">${esc(s.role)}</span>` : ""}${rk ? `<button class="tag rank-chip" data-action="tab" data-tab="ranking" title="Open the ranking (${rk.sc.mode === "power" ? "Power: how strong they are" : "Raised: how far they are raised"})">Rank\u00a0#${rk.rank}\u00a0of\u00a0${rk.of}\u00a0· ${RANK_NAME[rk.sc.mode]}\u00a0${rk.sc.total.toFixed(1)}</button>` : s.custom && !s.wish && !rankCustom() ? `<button class="tag rank-chip off" data-action="tab" data-tab="ranking" title="Custom servants are left out of the ranking. Count them again on the Ranking page">Not ranked</button>` : ""}</p></div>
+        <p class="d-meta"><span>${esc(s.cls || "No class")}</span><span class="stars">${"★".repeat(clamp(num(s.rarity) || 0, 0, 5))}</span>${grailIc(s)}${s.role ? `<span class="tag">${esc(s.role)}</span>` : ""}${rk ? `<button class="tag rank-chip" data-action="tab" data-tab="ranking" title="Open the ranking (${rk.sc.mode === "power" ? "Power: how strong they are" : "Raised: how far they are raised"})">Rank\u00a0#${rk.rank}\u00a0of\u00a0${rk.of}\u00a0· ${RANK_NAME[rk.sc.mode]}\u00a0${rk.sc.total.toFixed(1)}</button>` : s.custom && !s.wish && !rankCustom() ? `<button class="tag rank-chip off" data-action="tab" data-tab="ranking" title="Custom servants are left out of the ranking. Count them again on the Ranking page">Not ranked</button>` : ""}</p></div>
       <div class="d-head-actions"><button class="btn sm" data-action="vs-add" data-id="${esc(s.id)}" title="Compare in the Versus tab">Compare</button>${pcLinkHTML(s)}${S.readOnly ? "" : `<button class="btn sm" data-action="edit">Edit details</button>`}</div>
     </header>
     ${s.wish ? `<div class="wish-banner"><p><b>Guest.</b> Not summoned yet. Add their stage pictures under Ascension art, and summon them on the Summoning page when they join you.</p>${S.readOnly ? "" : `<span class="wish-acts"><button class="btn sm summon-btn" data-action="to-summon" data-id="${esc(s.id)}">Go to Summoning</button><button class="btn ghost sm" data-action="wish-remove" data-id="${esc(s.id)}">Remove from Guests</button></span><div id="wish-confirm" class="wish-confirm"></div>`}</div>` : ""}
@@ -12545,7 +12553,7 @@ function homeCardHTML(s, i, n) {
   const rk = rankOf(s.id);
   return `<button type="button" class="hm-card ${metal}${grTier(s)}" data-action="goto" data-id="${esc(s.id)}" style="--o:${off};--a:${Math.abs(off)};--d:${i}"
       data-cap="${esc(nmText(s))}" data-sub="${esc([s.cls, s.level ? "Lv " + s.level : "", s.npLevel ? "NP" + s.npLevel : "", rk ? "Rank #" + rk.rank : ""].filter(Boolean).join(" · "))}" aria-label="Open ${esc(s.name)}">
-      ${grTier(s) === " gr102" ? `<i class="hm-rb" aria-hidden="true"><b></b></i>` : ""}<span class="hm-face">${art}<span class="hm-plate">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}<span class="hm-stars">${"★".repeat(r)}</span></span></span>
+      ${grTier(s) === " gr102" ? `<i class="hm-rb" aria-hidden="true"><b></b></i>` : ""}<span class="hm-face">${art}<span class="hm-plate">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}<span class="hm-stars">${"★".repeat(r)}${grailIc(s)}</span></span></span>
     </button>`;
 }
 function homeHeroHTML(own, guests) {
@@ -14958,6 +14966,18 @@ levelStatus = function (s) {
   if (st && st.kind === "grail") { const g = grailsOf(s); st.grails = g; st.text = "+" + (num(s.level) - CAPS[s.rarity]) + " · " + plural(g, "grail"); }
   return st;
 };
+// 0.89.0: the game's small Holy Grail beside a servant's stars: plain once grailed, with a star from Lv 100, and with a
+// ring around the star at Lv 120. Drawn as SVGs (Atlas Academy doesn't have these three), 0 when there's no grail.
+const GRAIL_PIC = ["", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAtMSAyNSAyNCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmOWE4Ii8+PHN0b3Agb2Zmc2V0PSIuNDIiIHN0b3AtY29sb3I9IiNmMGRjOTIiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZTliMjBjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjdjZjI4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIuNiA1aDE4LjhjMCA1LTIuNiA4LjItNy4yIDkuMy4xIDEgLjkgMS4zLjkgMi4ycy0uNiAxLjEtLjYgMS43YzAgLjggMi45LjkgMi45IDIuM0g2LjZjMC0xLjQgMi45LTEuNSAyLjktMi4zIDAtLjYtLjYtLjgtLjYtMS43cy44LTEuMi45LTIuMkM1LjIgMTMuMiAyLjYgMTAgMi42IDV6IiBmaWxsPSIjMmIyNDE1IiBzdHJva2U9IiMyYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yLjYgNWgxOC44YzAgNS0yLjYgOC4yLTcuMiA5LjMuMSAxIC45IDEuMy45IDIuMnMtLjYgMS4xLS42IDEuN2MwIC44IDIuOS45IDIuOSAyLjNINi42YzAtMS40IDIuOS0xLjUgMi45LTIuMyAwLS42LS42LS44LS42LTEuN3MuOC0xLjIuOS0yLjJDNS4yIDEzLjIgMi42IDEwIDIuNiA1eiIgZmlsbD0idXJsKCNhKSIvPjwvZz48cGF0aCBkPSJNMy4zIDUuNWMuMyA0IDIuNSA2LjggNi4zIDcuOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmYmQwIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAtMSAyNSAyNCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmOWE4Ii8+PHN0b3Agb2Zmc2V0PSIuNDIiIHN0b3AtY29sb3I9IiNmMGRjOTIiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZTliMjBjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjdjZjI4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIuNiA1aDE4LjhjMCA1LTIuNiA4LjItNy4yIDkuMy4xIDEgLjkgMS4zLjkgMi4ycy0uNiAxLjEtLjYgMS43YzAgLjggMi45LjkgMi45IDIuM0g2LjZjMC0xLjQgMi45LTEuNSAyLjktMi4zIDAtLjYtLjYtLjgtLjYtMS43cy44LTEuMi45LTIuMkM1LjIgMTMuMiAyLjYgMTAgMi42IDV6IiBmaWxsPSIjMmIyNDE1IiBzdHJva2U9IiMyYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yLjYgNWgxOC44YzAgNS0yLjYgOC4yLTcuMiA5LjMuMSAxIC45IDEuMy45IDIuMnMtLjYgMS4xLS42IDEuN2MwIC44IDIuOS45IDIuOSAyLjNINi42YzAtMS40IDIuOS0xLjUgMi45LTIuMyAwLS42LS42LS44LS42LTEuN3MuOC0xLjIuOS0yLjJDNS4yIDEzLjIgMi42IDEwIDIuNiA1eiIgZmlsbD0idXJsKCNhKSIvPjwvZz48cGF0aCBkPSJNMy4zIDUuNWMuMyA0IDIuNSA2LjggNi4zIDcuOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmYmQwIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE4LjYgMC44MDAwMDAwMDAwMDAwN0wyMC4xNiA0Ljg0IDI0LjIwMDAwMDAwMDAwMDMgNi40IDIwLjE2IDcuOTYgMTguNiAxMi4wIDE3LjA0IDcuOTYgMTMuMDAwMDAwMDAwMDAwMiA2LjQgMTcuMDQgNC44NHoiIGZpbGw9IiNmZmZiYzAiIHN0cm9rZT0iIzJiMjQxNSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHBhaW50LW9yZGVyPSJzdHJva2UiLz48cGF0aCBkPSJNMTMuMDAwMDAwMDAwMDAwMiA2LjRIMjQuMjAwMDAwMDAwMDAwM0wyMC4xNiA3Ljk2IDE4LjYgMTIuMCAxNy4wNCA3Ljk2eiIgZmlsbD0iI2Q5OWEyZSIvPjwvc3ZnPgo=", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAtMSAyNSAyNCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmOWE4Ii8+PHN0b3Agb2Zmc2V0PSIuNDIiIHN0b3AtY29sb3I9IiNmMGRjOTIiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZTliMjBjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjdjZjI4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIuNiA1aDE4LjhjMCA1LTIuNiA4LjItNy4yIDkuMy4xIDEgLjkgMS4zLjkgMi4ycy0uNiAxLjEtLjYgMS43YzAgLjggMi45LjkgMi45IDIuM0g2LjZjMC0xLjQgMi45LTEuNSAyLjktMi4zIDAtLjYtLjYtLjgtLjYtMS43cy44LTEuMi45LTIuMkM1LjIgMTMuMiAyLjYgMTAgMi42IDV6IiBmaWxsPSIjMmIyNDE1IiBzdHJva2U9IiMyYjI0MTUiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yLjYgNWgxOC44YzAgNS0yLjYgOC4yLTcuMiA5LjMuMSAxIC45IDEuMy45IDIuMnMtLjYgMS4xLS42IDEuN2MwIC44IDIuOS45IDIuOSAyLjNINi42YzAtMS40IDIuOS0xLjUgMi45LTIuMyAwLS42LS42LS44LS42LTEuN3MuOC0xLjIuOS0yLjJDNS4yIDEzLjIgMi42IDEwIDIuNiA1eiIgZmlsbD0idXJsKCNhKSIvPjwvZz48cGF0aCBkPSJNMy4zIDUuNWMuMyA0IDIuNSA2LjggNi4zIDcuOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmYmQwIiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTguMiIgY3k9IjYuNiIgcj0iNC45IiBmaWxsPSIjNGEzYzEyIiBzdHJva2U9IiMyYjI0MTUiIHN0cm9rZS13aWR0aD0iMy40Ii8+PGNpcmNsZSBjeD0iMTguMiIgY3k9IjYuNiIgcj0iNC45IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMmRmNGEiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHBhdGggZD0iTTE4LjIgMi41TDE5LjU0IDUuMjYgMjIuMjk5OTk5OTk5OTk5OTk3IDYuNiAxOS41NCA3Ljk0IDE4LjIgMTAuNyAxNi44NiA3Ljk0IDE0LjEgNi42IDE2Ljg2IDUuMjZ6IiBmaWxsPSIjZmZmYmMwIi8+PHBhdGggZD0iTTE0LjEgNi42SDIyLjI5OTk5OTk5OTk5OTk5N0wxOS41NCA3Ljk0IDE4LjIgMTAuNyAxNi44NiA3Ljk0eiIgZmlsbD0iI2UwYTAzMCIvPjwvc3ZnPgo="];
+function grailTier(s) {
+  const r = num(s.rarity), cap = r === 0 ? 65 : CAPS[r], lv = num(s.level);
+  return !cap || !(lv > cap) ? 0 : lv >= 120 ? 3 : lv >= 100 ? 2 : 1;
+}
+function grailIc(s) {
+  const t = grailTier(s); if (!t) return "";
+  const n = ["", "Grailed", "Grailed to Lv 100 or more", "Grailed to Lv 120"][t];
+  return `<img class="gr-ic" data-gr="${t}" src="${GRAIL_PIC[t]}" alt="${n}" title="${n}" draggable="false">`;
+}
 const grailTotal = (list) => list.reduce((a, s) => a + grailsOf(s), 0);
 
 /* ---------- quick set on a servant's page ---------- */
@@ -15094,6 +15114,10 @@ const CHANGES = [
     "<b>The servant page</b> runs from top to bottom like a wiki page, in every look: Servant info and Stats, Skills, Passive Skills, Append Skills, Noble Phantasm, Ascension Materials, Skill Reinforcement Materials, Bond Level and Availability.",
     "<b>New on it</b>: the hits of Quick, Arts, Buster and Extra, ATK and HP at Lv 100 and 120, voice actor, illustrator, growth curve, the six parameters, every material, what each bond level takes and gives with the Bond 10 Craft Essence, and the summons they were on.",
     "<b>Paper</b> has the name and stars across the top, the facts on the left and the picture on the right, as big as before.",
+  ]},
+  {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
+    "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",
+    "It follows their level by itself, in your list, on servant pages, on Home, in Versus, in formations and in party pictures.",
   ]},
   {v: "0.88.3-beta", d: "29 Dec 2026", t: "A little gold on Paper", i: [
     "<b>The Paper look</b> has a bit of gold after all, in its thin lines and a few letters. Buttons and pages stay black and white.",
@@ -19171,6 +19195,7 @@ async function pimgDraw(p, theme) {
   const slots = pimgSlots(p); PIMG.missed = 0;
   const arts = await Promise.all(slots.map((sl) => (sl.name ? pimgArt(sl) : Promise.resolve(null))));
   const logos = await Promise.all(slots.map((sl) => { const c = sl.s ? sl.s.cls : sl.g ? sl.g.cls : ""; return CLASS_LOGO[c] ? pimgLoad(CLASS_LOGO[c]) : Promise.resolve(null); }));
+  const grails = await Promise.all(slots.map((sl) => { const t = sl.s && !sl.support ? grailTier(sl.s) : 0; return t ? pimgLoad(GRAIL_PIC[t]) : Promise.resolve(null); }));
   const ceImgs = await Promise.all(slots.map((sl) => { const c = sl.ce ? ceByName(sl.ce) : null; return c ? pimgLoad(ceFace(c)) : Promise.resolve(null); }));
   const draw = (useRemote) => {
     const cv = document.createElement("canvas"); cv.width = W * K; cv.height = H * K;
@@ -19216,7 +19241,8 @@ async function pimgDraw(p, theme) {
       if (s && !sl.support) {
         const r = clamp(num(s.rarity) || 0, 0, 5);
         ctx.fillText(`Lv ${s.level ?? "—"}`, x + 12, ty);
-        ctx.fillStyle = P.gold; ctx.font = `600 12px ${fB}`; ctx.textAlign = "right"; ctx.fillText("★".repeat(r), x + cw - 12, ty); ctx.textAlign = "left";
+        ctx.fillStyle = P.gold; ctx.font = `600 12px ${fB}`; ctx.textAlign = "right"; const gi = grails[i]; ctx.fillText("★".repeat(r), x + cw - 12 - (gi ? 19 : 0), ty); ctx.textAlign = "left";
+        if (gi) ctx.drawImage(gi, x + cw - 28, ty - 13, 16.7, 16);
         ty += 22; ctx.font = `500 13px ${fM}`; ctx.fillStyle = P.muted;
         const sk = (s.skills || []).map((v) => typeof v === "number" ? v : "–").join("/");
         ctx.fillText(fitText(ctx, `${s.npLevel ? "NP" + s.npLevel : "NP–"}  ·  ${sk || "–/–/–"}`, cw - 24), x + 12, ty);
@@ -32108,7 +32134,7 @@ function fmColHTML(o) {
       <button type="button" class="gs-main" ${o.main || ""}${pr} aria-label="${esc(o.label || s.name)}"${o.disabled ? " disabled" : ""}>
         <span class="gs-figbox">${f.src ? `<img class="gs-fig ${f.k}" src="${esc(f.src)}"${f.fb ? ` data-fb="${esc(f.fb)}"` : ""} alt="" loading="lazy" draggable="false">` : ""}<span class="gs-logo" aria-hidden="true">${CLASS_LOGO[s.cls] ? `<img src="${CLASS_LOGO[s.cls]}" alt="">` : ""}</span></span>
         <span class="gs-badge">${o.emb || fmLogo(s.cls, "gs-bemb")}<b>${esc(String(s.cls || "").toUpperCase())}</b></span>
-        ${r ? `<span class="gs-stars" aria-hidden="true">${"★".repeat(r)}</span>` : ""}
+        ${r || grailTier(s) ? `<span class="gs-stars" aria-hidden="true">${"★".repeat(r)}${grailIc(s)}</span>` : ""}
         ${o.pos ? `<span class="gs-pos ${o.pos.k || ""}">${esc(o.pos.t)}</span>` : ""}
         <span class="gs-nm">${nmHTML(s)}</span>
         <span class="gs-sk"><span title="Skills">${esc(fmSk(s))}</span>${np ? `<span title="Noble Phantasm level">NP${np}</span>` : ""}</span>

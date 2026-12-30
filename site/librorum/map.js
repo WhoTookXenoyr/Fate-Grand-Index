@@ -68,7 +68,7 @@ function mist(cv, m, way, fresh) {
 }
 
 /* mount(el, {w: the chapter, id: its number, shown: the last section you may see, at: the one you're in, open: nothing is hidden,
-   done: all of it is read,
+   done: all of it is read, over: that, or you marked the chapter as finished,
    sec(i) -> {no: its number, nm: its name, arrows: its parts as buttons, act: what the button says, ok: read, some: partly read}, song(id), cl}) */
 const LEFT = svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), RIGHT = svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), SHUT = svg('<path d="M7 7l10 10M17 7L7 17"/>');
 let was = {id: 0, shown: 0}; // what the map showed the last time: anything new since then appears while you watch
@@ -88,13 +88,16 @@ function mount(el, P) {
     return `<button type="button" class="pin${here ? " here" : ""}${ok ? " ok" : ""}${p.in.every(news) ? " new" : ""}" data-pin="${esc(p.id)}" style="left:${p.o.x}px;top:${p.o.y}px" aria-label="${esc(p.o.n || (nums.length ? "" : P.sec(p.in[0]).nm))}${nums.length ? `${p.o.n ? ", " : ""}section ${nums.join(", ")}` : p.o.n ? ", no numbered section" : ""}${here ? ". You are here" : ok ? ". Read" : ""}">${p.o.i ? `<img src="${esc(p.o.i)}" alt="" draggable="false" data-pin-img>` : ""}<span>${esc(nums.length === 2 ? nums.join(", ") : one ? one + (nums.length > 1 ? ` +${nums.length - 1}` : "") : "\u25c6")}</span>${here && !P.done ? `<em>${P.sec(P.at).some ? "Here" : "Next"}</em>` : ""}${p.o.n ? `<b>${esc(p.o.n)}</b>` : ""}</button>`;
   };
   function draw() {
-    const m = map(), ps = places(), way = near.filter((i) => placed(i).m === mid), at = way.map(placed), fr = way.filter(news).length; if (well) { well.end(); well = null; } if (view) view.remove(); clearTimeout(late);
+    const m = map(), ps = places(), way = near.filter((i) => placed(i).m === mid), at = way.map(placed), fr = way.filter(news).length; if (well) { well.end(); well = null; } if (view) view.remove(); clearTimeout(late); box.querySelectorAll(".mf").forEach((x) => x.remove());
     view = document.createElement("div"); view.className = "mv"; view.tabIndex = 0; view.setAttribute("role", "group"); view.setAttribute("aria-label", "Map. Arrow keys move it, plus and minus zoom."); box.prepend(view);
     if (m.deep && window.FGL_WELL) {
       // a well: every place lies in its own layer
-      const all = [...new Set(w.q.map((q, i) => i).filter((i) => placed(i) && placed(i).m === mid).map(key))], stop = (id) => { const i = all.indexOf(id), [d, a] = window.FGL_WELL.deep[id] || [1 + i * .8, spots[id].a / 331 * .95 + Math.sin(i * 1.9) * .2]; return {k: id, a: a, d: d}; }, stops = ps.map((p) => stop(p.id)), shut = (f) => window.FGL_WELL.seals.map((id) => P.open || w.q.some((q, i) => q.id === id && f(i)) ? 0 : 1), done = (i) => P.sec(i).ok;
+      const all = [...new Set(w.q.map((q, i) => i).filter((i) => placed(i) && placed(i).m === mid).map(key))], stop = (id) => { const i = all.indexOf(id), [d, a] = window.FGL_WELL.deep[id] || [1 + i * .8, spots[id].a / 331 * .95 + Math.sin(i * 1.9) * .2]; return {k: id, a: a, d: d}; }, stops = ps.map((p) => stop(p.id)), shut = (f) => window.FGL_WELL.seals.map((id) => P.open || w.q.some((q, i) => q.id === id && f(i)) ? 0 : 1), done = (i) => P.sec(i).ok, night = mid === window.FGL_WELL.night, low = Math.max(...stops.map((p) => window.FGL_WELL.floor(p.d)));
+      // a button for every layer you've come to, the deepest on top, just like it lies in the picture
+      if (!night) { const l = document.createElement("div"); l.className = "mf"; l.setAttribute("role", "group"); l.setAttribute("aria-label", "Strata"); l.innerHTML = window.FGL_WELL.names.slice(0, low + 1).map((n, i) => `<button type="button" data-floor="${i}" aria-label="Stratum ${i + 1}, ${esc(n)}"><i>${i + 1}</i><b>${esc(n)}</b></button>`).reverse().join(""); box.append(l); }
+      let level = -1; const floors = [...box.querySelectorAll(".mf button")];
       view.innerHTML = ps.map(node).join(""); const pins = [...view.children];
-      well = window.FGL_WELL.mount(view, {stops: stops, way: way.slice(1).map((i, k) => [stop(key(way[k])), stop(key(i))]).filter(([a, b]) => a.k !== b.k), shut: shut((i) => done(i) && i < had), end: Math.max(...stops.map((p) => p.d)), pad: pad, lost: () => { m.deep = 0; draw(); look(false); },
+      well = window.FGL_WELL.mount(view, {stops: stops, way: (window.FGL_WELL.roads(ps.map((p) => p.id)) || way.slice(1).map((i, k) => [key(way[k]), key(i)]).filter(([a, b]) => a !== b)).map((l) => l.map(stop)), shut: shut((i) => done(i) && i < had), end: Math.max(...stops.map((p) => p.d)), night: night, over: P.over, pad: pad, at: (i) => { if (i !== level) { level = i; floors.forEach((b) => b.setAttribute("aria-current", +b.dataset.floor === i)); } }, lost: () => { m.deep = 0; draw(); look(false); },
         seen: (l) => l.forEach((q, i) => { const e = pins[i]; e.hidden = !q || q.o < .02; if (e.hidden) return; e.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${(q.s * .62).toFixed(3)})`; e.style.setProperty("--k", (Math.max(.66, Math.min(1, q.s)) / q.s / .62).toFixed(3)); e.style.opacity = q.o.toFixed(2); e.style.zIndex = q.z; })});
       if (well) { well.stop = stop; well.shut = shut(done); view.classList.add("in"); }
     }
@@ -123,8 +126,9 @@ function mount(el, P) {
   // goes to a section: its map, its place, its bar
   function pick(i, from) { cur = i; const o = placed(i); if (o && o.m !== mid) { mid = o.m; draw(); show(); look(false); return; } show(); look(true, from); }
   el.onclick = (e) => {
-    const b = e.target.closest("[data-m],[data-mid],[data-pin],[data-sec],[data-step]"); if (!b || b.disabled) return; const d = b.dataset, back = (sel) => { const x = el.querySelector(sel); if (x && !x.disabled) x.focus({preventScroll: true}); };
+    const b = e.target.closest("[data-m],[data-mid],[data-pin],[data-sec],[data-step],[data-floor]"); if (!b || b.disabled) return; const d = b.dataset, back = (sel) => { const x = el.querySelector(sel); if (x && !x.disabled) x.focus({preventScroll: true}); };
     if (d.mid) { mid = +d.mid; const p = places()[0]; if (p) cur = p.in.includes(P.at) ? P.at : p.in[0]; draw(); show(); look(false); }
+    else if (d.floor) { const i = +d.floor, F = window.FGL_WELL, p = places().map((p) => well.stop(p.id)).filter((p) => F.floor(p.d) === i).sort((a, b) => a.d - b.d)[0]; if (p) well.glide(p.a, p.d + .1, 1100); else well.glide(0, F.from(i) + Math.min(.8, (F.to(i) - F.from(i)) * .6), 1100); }
     else if (d.pin) { if ((well || eye).dragged()) return; const l = near.filter((i) => key(i) === d.pin); pick(l.includes(P.at) ? P.at : l.find((i) => !P.sec(i).ok) ?? l[0]); }
     else if (d.sec) { const i = +d.sec; pick(i); back(`.qs [data-sec="${i}"]`); }
     else if (d.step) { const a = cur, i = seen[seen.indexOf(cur) + +d.step]; if (i !== undefined) { pick(i, a); back(`[data-step="${d.step}"]`); } }

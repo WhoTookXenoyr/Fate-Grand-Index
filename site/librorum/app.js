@@ -340,7 +340,7 @@ function sections(c, w) {
     return {no: q.s, nm: nm, ok: ok && !hp, hp: hp, pct: hp ? far(s1) : 0, some: !!hp || (dn.length > 0 && !ok), arrows: arrows, act: ok && !hp ? "Read again" : hp && far(s1) ? `Continue, ${far(s1)}% in` : hp || dn.length ? "Continue" : "Read"};
   };
   const row = (i) => { const q = w.q[i], x = sec(i); return `<li class="${i === k && !all ? "here" : ""}"><button type="button" class="sec" data-read="${i}"><span>${esc(q.s || "\u25c6")}</span><b>${esc(x.nm)}</b></button>${x.arrows()}<span class="st${x.ok || got.has(q.id) ? " ok" : ""}">${x.ok ? "Read" : x.hp ? (x.pct ? x.pct + "%" : "Here") : ""}</span></li>`; }, sv = document.getElementById("sv");
-  if (maps) window.FGL_MAP.mount(sv, {w: w, id: c.id, shown: Math.max(seen, k), at: k, open: isDone(c.id) || S.all, done: all, sec: (i) => { const x = sec(i); return {...x, arrows: x.arrows(true)}; }, song: (id) => { tune.list = [{id: id, c: c}]; playAt(0); }});
+  if (maps) window.FGL_MAP.mount(sv, {w: w, id: c.id, shown: Math.max(seen, k), at: k, open: isDone(c.id) || S.all, done: all, over: all || isDone(c.id), sec: (i) => { const x = sec(i); return {...x, arrows: x.arrows(true)}; }, song: (id) => { tune.list = [{id: id, c: c}]; playAt(0); }});
   else sv.innerHTML = `<ol class="secs">${w.q.map((q, i) => row(i)).join("")}</ol>`;
 }
 // "24 sections, 3 fragments and an opening": the game's own numbers count as sections, everything else by its own name

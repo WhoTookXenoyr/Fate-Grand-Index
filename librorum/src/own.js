@@ -10,10 +10,19 @@
 window.FGL_OWN = {
   stories: [{slug: "zero-percent", nm: "Zero Percent", sub: "The third Van Gogh", cover: "own/zero-percent/cover.webp", pic: "own/zero-percent/stand.webp", script: "own/zero-percent/story.txt",
     pre: "A new fry stand opens in Chaldea. The girl behind the counter says she’s Van Gogh. There are already two of those.",
-    by: "Van Gogh (Pretender) is Noyr’s own servant: her design, her pictures and where she comes from. The story was written with Claude.", end: "The fry stand is open every day, except when it isn’t."}],
+    by: "Van Gogh (Pretender) is Noyr’s own servant: her design, her pictures and where she comes from. The story was written with Claude.", end: "The fry stand is open every day, except when it isn’t."},
+  // a story with a map: `parts` are its sections and where they are, `waters` is the map after none, one, two... of them
+  {slug: "august", nm: "August", sub: "An interlude of Zero Percent", cover: "own/august/cover.webp",
+    pre: "The paper with her name on it is wet, and nobody can remember what it said. The way back to it goes through a calendar, to a village that lies under the sea.",
+    by: "This is part one, with the first four of twelve places. Read “Zero Percent” first. Van Gogh (Pretender) is Noyr’s own servant, the story was written with Claude, and the village and everybody in it are made up.",
+    size: [1920, 1080], waters: ["own/august/map-0.webp", "own/august/map-1.webp", "own/august/map-2.webp", "own/august/map-3.webp", "own/august/map-4.webp"],
+    parts: [{nm: "Wet paper", at: [128, 950], place: "A page of the calendar", script: "own/august/1.txt", end: "The page is wet all the way through. You step into it anyway."}, {nm: "Is there anyone I haven’t called?", at: [962, 392], place: "The church tower", script: "own/august/2.txt", end: "The sea sinks by the height of a house."},
+      {nm: "Bring it back on Monday", at: [640, 330], place: "The rooftops", script: "own/august/3.txt", end: "Five cups, with the handles all pointing the same way."}, {nm: "What you want to be", at: [1240, 640], place: "The school", script: "own/august/4.txt", end: "To be continued, at a fry stand with two coats."}]}],
   // figures: the sheet, and where the face goes on it (as Atlas writes it down for the game's)
-  fig: {990530201: "own/zero-percent/sprite.webp"}, meta: {990530201: {id: 990530201, faceX: 384, faceY: 149, offsetX: 0, offsetY: 100, scale: 1, extendData: {}}},
-  back: {own_stand: "own/zero-percent/stand.webp"},
+  fig: {990530201: "own/zero-percent/sprite.webp", 990530202: "own/august/sprite.webp"},
+  meta: Object.fromEntries([990530201, 990530202].map((id) => [id, {id: id, faceX: 384, faceY: 149, offsetX: 0, offsetY: 100, scale: 1, extendData: {}}])),
+  back: {own_stand: "own/zero-percent/stand.webp", own_drowned: "own/august/drowned.webp",
+    own_flood: "own/august/flood.webp", own_roofs: "own/august/roofs.webp", own_roofs_her: "own/august/roofs-her.webp", own_kitchen: "own/august/kitchen.webp", own_street: "own/august/street.webp", own_coats: "own/august/coats.webp"},
   snd: {own_theme: "own/zero-percent/theme.mp3", own_dawn: "own/zero-percent/dawn.mp3", own_drip: "own/zero-percent/drip.mp3", own_scan: "own/zero-percent/scan.mp3", own_sea: "own/zero-percent/sea.wav", own_sizzle: "own/zero-percent/sizzle.wav", own_bells: "own/zero-percent/bells.wav"}
 };
 const {ramp, out, into, soft, hump, mix, over, add, fill, keep, paint, noise, SERIF, FONT, TAU} = window.FGL_MOMENTS.tools;

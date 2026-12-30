@@ -1,0 +1,371 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet F 990530202 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[charaSet E 1098124500 1 "Da Vinci"]
+[scene 104200]
+[bgm BGM_EVENT_147 0.5 0.8]
+[fadein black 1.0]
+[wait fade]
+＠
+There's a piece of paper in the pocket of your uniform. You've carried it since the day the fry stand opened.
+[k]
+＠
+It has one word on it. A name.
+[k]
+[messageOff]
+[se own_drip]
+[wt 0.9]
+＠
+This morning, your pocket is wet.
+[k]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai? You've been standing there for a while.
+[k]
+？1：The ink has run.
+[charaFace D 14]
+＠D：Mash
+The ink... Is that the paper? The one with her name?
+[k]
+？2：Mash, do you remember her name?
+[charaFace D 14]
+＠D：Mash
+Of course I do! It's...
+[k]
+？！
+[wt 0.8]
+[charaFace D 6]
+＠D：Mash
+It's...
+[k]
+[charaFace D 15]
+＠D：Mash
+That's strange. I know that I knew it.
+[k]
+[charaFace D 24]
+＠D：Mash
+Maybe she can tell us herself? She'll be up by now. I can smell the fries.
+[k]
+[messageOff]
+[bgmStop BGM_EVENT_147 0.8]
+[charaFadeout D 0.2]
+[fadeout black 0.5]
+[wait fade]
+[charaFadeout D 0.2]
+[seLoop own_sizzle 0.6 0.4]
+[scene 158100]
+[bgm BGM_EVENT_2 0.5 0.8]
+[fadein black 0.5]
+[wait fade]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Goedemorgen! One large with mayo, one small for Mash, extra salt because she's too polite to ask for it!
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+H-How did you know?
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+You look at the salt. Every day. Like it's a puppy.
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Two kilos for me! And one for the road!
+[k]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+What road? You live upstairs.
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It's a long corridor!
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh would like a single fry. The smallest one. Van Gogh wants to paint it before it gets cold.
+[k]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+See, this is why I love this job. Nobody here is normal.
+[k]
+[bgmStop BGM_EVENT_2 1.5]
+？1：What's your name?
+[charaFace F 1]
+＠F：Pretender
+Straight to business again, huh? It's...
+[k]
+？2：Your paper got wet.
+[charaFace F 1]
+＠F：Pretender
+Paper? What pa... Oh. That paper. Well, no problem, I'll just write it down again. It's...
+[k]
+？！
+[seStop own_sizzle 0.6]
+[wt 0.6]
+[charaFace F 3]
+[wt 0.6]
+[charaFace F 3]
+＠F：Pretender
+...
+[k]
+[se own_drip]
+[wt 0.9]
+[charaFace F 2]
+＠F：Pretender
+Huh.
+[k]
+[charaFace F 2]
+＠F：Pretender
+It's right there. I can feel where it goes. It's like when you stick your tongue in the place where a tooth was.
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+Um... The calendar...
+[k]
+[messageOff]
+[charaFadeout D 0.2]
+[fadeout black 0.6]
+[wait fade]
+[scene own_stand]
+[cameraMove 0.0 0,-20 1.25]
+[fadein black 0.8]
+[cameraMoveEase 0,30 8.0 easeInOutSine 1.0]
+[wt 0.8]
+＠
+The calendar still hangs next to the register. Somebody turned it to September weeks ago.
+[k]
+＠
+It's back on August.
+[k]
+[se own_drip]
+[wt 0.8]
+＠
+The sunflowers are dripping.
+[k]
+[messageOff]
+[fadeout black 0.6]
+[wait fade]
+[cameraHome 0.0]
+[scene 158100]
+[fowardEffect bit_talk_own_water1]
+[fadein black 0.6]
+[wait fade]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I didn't touch it. I swear I didn't touch it.
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It's salty.
+[k]
+[charaFadeout C 0.1]
+[charaTalk D]
+[charaFace D 14]
+[charaFadein D 0.2 1]
+＠D：Mash
+Miner, did you just lick the calendar?!
+[k]
+[charaFadeout D 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+How else do you find out if it's the sea?
+[k]
+[charaFadeout C 0.1]
+[charaTalk D]
+[charaFace D 24]
+[charaFadein D 0.2 1]
+＠D：Mash
+...That's fair, actually. I'll call Da Vinci.
+[k]
+[messageOff]
+[fowardEffectStop bit_talk_own_water1]
+[fadeout black 0.6]
+[wait fade]
+[charaFadeout D 0.2]
+[scene 157900]
+[bgm BGM_EVENT_81 1.0 0.8]
+[fadein black 0.6]
+[wait fade]
+[charaTalk E]
+[charaFace E 3]
+[charaFadein E 0.2 1]
+＠E：Da Vinci
+It's a singularity. A tiny one. I've seen parking lots that were bigger.
+[k]
+[charaFace E 1]
+＠E：Da Vinci
+One village, one night: the thirty-first of January, 1953. And the only way in is through the month of August.
+[k]
+[charaFadeout E 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh has gone into paintings before. It's nice. You have to take your shoes off.
+[k]
+[charaFadeout B 0.1]
+[charaTalk E]
+[charaFace E 15]
+[charaFadein E 0.2 1]
+＠E：Da Vinci
+The trouble is, it's filling up. When it's full, it will be the way it was before anybody asked her. No name, and nobody who remembers there ever was one.
+[k]
+[charaFace E 15]
+＠E：Da Vinci
+That's why the ink ran. It isn't only on your paper. It's happening to everybody who knew.
+[k]
+[charaFadeout E 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Oh! Is that all?
+[k]
+[wt 0.4]
+[charaFace F 1]
+＠F：Pretender
+I thought it was something bad. It's only a name! I did fine without one for years.
+[k]
+[charaFace F 1]
+＠F：Pretender
+I've got Pretender. I've got "hey, fry girl". Emiya calls me "you again". That's three!
+[k]
+？1：I promised I'd ask you again.
+[charaFace F 3]
+＠F：Pretender
+...You did, didn't you?
+[k]
+？2：You asked me to write it down.
+[charaFace F 3]
+＠F：Pretender
+That was before. I was being dramatic. It was raining.
+[k]
+？！
+[wt 0.4]
+[charaFace F 3]
+＠F：Pretender
+Master, there's nothing there. I know how that village looks. It's water, and then it's more water.
+[k]
+[charaFace F 3]
+＠F：Pretender
+Everybody who could've told you is on that list. I'm not going to find my name down there. I'm only going to find them.
+[k]
+[wt 0.8]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Then you shouldn't go alone.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Yeah! There's three of us! That's a hundred percent of all the Van Goghs we have!
+[k]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I'm zero percent. We measured.
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Then you're the discount!
+[k]
+[charaFace F 1]
+[wt 0.5]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+...Pfft.
+[k]
+[charaFace F 1]
+＠F：Pretender
+Fine. Fine! But I'm not wearing the good apron to a flood.
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 17]
+[charaFadein D 0.2 1]
+＠D：Mash
+Then I'll look after the fry stand while you're gone. I've read the entire manual.
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+There's a manual?
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 20]
+[charaFadein D 0.2 1]
+＠D：Mash
+I wrote one.
+[k]
+[messageOff]
+[charaFadeout D 0.2]
+[fadeout black 0.6]
+[wait fade]
+[wt 0.4]
+[se own_drip]
+[wt 0.8]
+＠
+Before you leave, you fold the wet paper and put it back in your pocket.
+[k]
+＠
+You can't read it anymore. You take it with you anyway.
+[k]
+[messageOff]
+[bgmStop BGM_EVENT_81 1.5]
+[wt 1.0]
+[end]

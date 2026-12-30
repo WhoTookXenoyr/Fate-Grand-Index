@@ -1,0 +1,495 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[scene own_flood]
+[seLoop own_sea 1.0 0.9]
+[bgm BGM_EVENT_123 2.0 0.7]
+[effect bit_talk_rain01]
+[backEffect bit_talk_own_water2]
+[fadein black 2.0]
+[wait fade]
+＠
+Water, as far as you can see. The sky is the same color, so it's hard to say where one stops.
+[k]
+＠
+In the middle of it stands half a church tower.
+[k]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Where's the village?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You're floating over it.
+[k]
+[wt 0.6]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+...Sorry.
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Don't be. I was going to say "mind the chimneys".
+[k]
+[charaFace A 2]
+＠A：Pretender
+All right! That's the church. I've never been here, so everybody be careful.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[seLoop own_bells 1.0 0.5]
+[wt 1.4]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+The bells are ringing. There's nobody on the ropes.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+They did that the whole night. The water was pulling them.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[fadeout black 1.0]
+[wait fade]
+[effectStop bit_talk_rain01]
+[backEffectStop bit_talk_own_water2]
+[seVolume own_sea 1.0 0.3]
+[scene 41500]
+[fadein black 1.2]
+[wait fade]
+＠
+You climb in through the window under the bells. A staircase goes down, round and round.
+[k]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Skip the fourth step, it's loose.
+[k]
+[wt 0.6]
+[charaFace A 4]
+＠A：Pretender
+...How do I know that?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+You've never been here.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I've never been here.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Uh, guys? There's people.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[wt 0.4]
+[backEffect bit_talk_own_water1]
+[wt 1.4]
+＠
+They're sitting along the wall, shoulder to shoulder, in their Sunday coats. You can see the stones right through them.
+[k]
+＠
+They're made of water.
+[k]
+＠
+Nobody looks afraid. They look like people in a waiting room.
+[k]
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+H-Hello! We're Van Gogh! All of us except that one!
+[k]
+[wt 0.5]
+[charaFadeout C 0.2]
+＠
+An old man lifts his hat to her.
+[k]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+He's nice! Here, sir. It's a potato.
+[k]
+[charaFadeout C 0.2]
+＠
+He takes it in both hands. He doesn't seem to know what to do with it, but he holds it very carefully.
+[k]
+[wt 0.4]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Shh. It's starting.
+[k]
+[bgmStop BGM_EVENT_123 2.0]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 1.4]
+＠Voice
+...
+[k]
+＠
+From somewhere high up in the dark, a voice reads out a name.
+[k]
+＠
+You can hear that it's a name. You can't hear which one. It isn't yours to know.
+[k]
+＠
+By the door, a woman stands up. She smooths her skirt.
+[k]
+[se own_drip]
+[wt 0.9]
+＠
+Then she's only water, and the water runs out under the door, quietly, as if it's going home.
+[k]
+[wt 0.5]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+They're waiting to be called.
+[k]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+If somebody says your name, you can go.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+That's all they need? Just somebody saying it?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That's all anybody needs.
+[k]
+[wt 0.6]
+[charaFadeout A 0.2]
+＠
+Another name. A man and a boy stand up together.
+[k]
+[se own_drip]
+[wt 0.7]
+＠
+Another. Another.
+[k]
+[se own_drip]
+[wt 0.7]
+＠
+The old man is called. He looks at the potato. He puts it in his coat pocket, and lifts his hat one more time.
+[k]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+He took it with him...
+[k]
+[charaFace C 10]
+＠C：Van Gogh (Miner)
+He took it with him!!
+[k]
+[wt 0.4]
+[messageOff]
+[charaFadeout C 0.2]
+[wt 0.6]
+＠
+The benches get emptier. She has started counting under her breath.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+There's the baker. And that's the one with the dog. That's... I don't... She used to give us the burnt ones for free.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+"Us"?
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Huh?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+You said "us".
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Did I? You know, us. The... customers.
+[k]
+[wt 0.5]
+[charaFadeout A 0.2]
+＠
+An old woman by the pillar looks at her for a long time. Then she moves over, to make room.
+[k]
+＠
+There's a gap on the bench now, just wide enough for one girl.
+[k]
+＠
+And beside it another one, much smaller. The old woman keeps her hand on it, so that nobody takes the place.
+[k]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+...
+[k]
+[charaFace B 22]
+＠B：Van Gogh (Foreigner)
+Van Gogh will remember that.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Remember what?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+The light. Ehehe. It's very blue in here.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[wt 0.6]
+[se own_drip]
+[wt 1.0]
+＠
+The old woman is the last. Then all the benches are empty.
+[k]
+＠Voice
+Is there anyone I haven't called?
+[k]
+[wt 0.8]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...
+[k]
+[charaFadeout A 0.2]
+＠
+She doesn't raise her hand.
+[k]
+？1：(Raise her hand.)
+＠
+You take her wrist and lift it up. It's cold, and she lets you.
+[k]
+？2：(Raise your own hand.)
+＠
+You put your hand up. After a moment, so does Foreigner. Then Miner puts up both of hers.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+What are you all doing...
+[k]
+[charaFadeout A 0.2]
+＠
+Very slowly, she puts hers up too.
+[k]
+？！
+[wt 0.6]
+＠Voice
+Name?
+[k]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I...
+[k]
+[wt 0.6]
+[charaFace A 1]
+＠A：Pretender
+Van Gogh.
+[k]
+[wt 1.2]
+[charaFadeout A 0.2]
+＠
+It's quiet for a long time. You can hear pages turning.
+[k]
+＠Voice
+He isn't from here.
+[k]
+[wt 1.0]
+[charaFace A 5]
+[wt 0.8]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+No. He isn't.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[shake 0.05 4 4 0.8]
+[wt 0.6]
+[backEffectStop bit_talk_own_water1]
+[wt 1.4]
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Hey! The water's going down! I can see the floor!
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+They took it with them. Everybody carried a little.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[fadeout black 0.8]
+[wait fade]
+[seVolume own_sea 1.0 0.8]
+[scene own_roofs]
+[fadein black 1.0]
+[wait fade]
+＠
+Outside, the sea has sunk by the height of a house. All around the tower, roofs are coming up. Dozens of them, shining wet.
+[k]
+[bgm BGM_EVENT_147 2.0 0.7]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+There's the village!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+There it is! That's the bakery! And the smith, and the... Ha! It's all still here!
+[k]
+[wt 0.5]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai, can you hear me? Your signal's much better. I'm reading one Pretender with you.
+[k]
+[charaFace D 15]
+＠D：Mash
+And one on the roof of the town hall.
+[k]
+[wt 0.6]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+One what?
+[k]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+One Pretender. It's the same Spirit Origin. It's... her.
+[k]
+[bgmStop BGM_EVENT_147 1.0]
+[messageOff]
+[charaFadeout D 0.2]
+[fadeout black 0.5]
+[wait fade]
+[scene own_roofs_her]
+[cameraMove 0.0 0,0 1.0]
+[fadein black 0.5]
+[cameraMoveEase 0,0 7.0 easeInOutSine 1.7]
+[wt 0.8]
+＠
+Far off, on the highest roof that's still in the water, somebody is standing with both arms stretched out.
+[k]
+＠
+Like a scarecrow. Or like someone holding a door shut.
+[k]
+[messageOff]
+[fadeout black 0.3]
+[wait fade]
+[scene own_drowned]
+[cameraMove 0.0 0,0 1.3]
+[fadein black 0.2]
+[wt 0.9]
+[fadeout black 0.2]
+[wait fade]
+[cameraHome 0.0]
+[scene own_roofs]
+[fadein black 0.6]
+[wait fade]
+＠
+When you blink, the roof is empty.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...
+[k]
+[charaFace A 1]
+＠A：Pretender
+Seagull. Big one.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[fadeout black 1.2]
+[wait fade]
+[seStop own_sea 1.0]
+[wt 0.6]
+[end]

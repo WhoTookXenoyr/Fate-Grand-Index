@@ -68,7 +68,7 @@ function mist(cv, m, way, fresh) {
   new MutationObserver((l, o) => { if (cv.isConnected) paint(performance.now()); else o.disconnect(); }).observe(document.documentElement, {attributeFilter: ["data-theme"]});
 }
 
-/* mount(el, {w: the chapter, id: its number, shown: the last section you may see, at: the one you're in, open: nothing is hidden,
+/* mount(el, {w: the chapter (a map with `clear` has no mist, one with `old` starts as that picture and fades), hint: what the line below says instead of the mist, id: its number, shown: the last section you may see, at: the one you're in, open: nothing is hidden,
    done: all of it is read, over: that, or you marked the chapter as finished,
    sec(i) -> {no: its number, nm: its name, arrows: its parts as buttons, act: what the button says, ok: read, some: partly read}, songs(map) -> the songs you can hear there, song(those), cl}) */
 const LEFT = svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), RIGHT = svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), SHUT = svg('<path d="M7 7l10 10M17 7L7 17"/>');
@@ -79,7 +79,7 @@ function mount(el, P) {
   let cur = seen.includes(P.at) ? P.at : seen[seen.length - 1] || 0, mid = 0, eye = null, well = null, view = null, late = 0;
   const open = ms.filter((m) => near.some((i) => placed(i).m === m.id)); if (!open.length) open.push(ms[0]); const last = (i) => placed(i) || placed(near.filter((k) => k <= i).pop() ?? near[0]); mid = (last(cur) || {m: open[0].id}).m;
   const off = seen.filter((i) => !placed(i)), btn = (m, t, i) => `<button type="button" class="icb" data-m="${m}" aria-label="${t}" title="${t}">${i}</button>`;
-  el.innerHTML = `<div class="map qm"><div class="mz">${btn("in", "Closer", ICO.in)}${btn("out", "Further away", ICO.out)}${btn("all", "Show the whole map", ICO.all)}${btn("full", "Fill the window", ICO.full)}${btn("song", "Play this map\u2019s music", ICO.song)}</div>${open.length > 1 ? `<div class="mt" role="group" aria-label="Which map">${open.map((m, i) => `<button type="button" data-mid="${m.id}" aria-label="Map ${i + 1}"><i>Map </i>${i + 1}</button>`).join("")}</div>` : ""}<section class="qb" aria-label="The section you picked"></section></div><div class="moff">${off.length ? `<span>Off the map</span>${off.map((i) => { const s = P.sec(i); return `<button type="button" data-sec="${i}"${s.ok ? ' class="ok"' : ""}>${esc(s.nm)}</button>`; }).join("")}` : ""}${P.open || P.shown >= w.q.length - 1 ? "" : `<p>${ms.some((m) => m.deep) && window.FGL_WELL ? "The sealed layers open" : "The mist lifts"} as you read on.</p>`}</div>`;
+  el.innerHTML = `<div class="map qm"><div class="mz">${btn("in", "Closer", ICO.in)}${btn("out", "Further away", ICO.out)}${btn("all", "Show the whole map", ICO.all)}${btn("full", "Fill the window", ICO.full)}${btn("song", "Play this map\u2019s music", ICO.song)}</div>${open.length > 1 ? `<div class="mt" role="group" aria-label="Which map">${open.map((m, i) => `<button type="button" data-mid="${m.id}" aria-label="Map ${i + 1}"><i>Map </i>${i + 1}</button>`).join("")}</div>` : ""}<section class="qb" aria-label="The section you picked"></section></div><div class="moff">${off.length ? `<span>Off the map</span>${off.map((i) => { const s = P.sec(i); return `<button type="button" data-sec="${i}"${s.ok ? ' class="ok"' : ""}>${esc(s.nm)}</button>`; }).join("")}` : ""}${P.open || P.shown >= w.q.length - 1 ? "" : `<p>${P.hint ? esc(P.hint) : (ms.some((m) => m.deep) && window.FGL_WELL ? "The sealed layers open" : "The mist lifts") + " as you read on."}</p>`}</div>`;
   const box = el.querySelector(".map"), bar = el.querySelector(".qb"), map = () => ms.find((m) => m.id === mid), pad = () => bar.hidden ? 0 : bar.offsetHeight + 14, still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   // the places of this map, in the order the story comes to them
@@ -89,7 +89,7 @@ function mount(el, P) {
     return `<button type="button" class="pin${here ? " here" : ""}${ok ? " ok" : ""}${p.in.every(news) ? " new" : ""}" data-pin="${esc(p.id)}" style="left:${p.o.x}px;top:${p.o.y}px" aria-label="${esc(p.o.n || (nums.length ? "" : P.sec(p.in[0]).nm))}${nums.length ? `${p.o.n ? ", " : ""}section ${nums.join(", ")}` : p.o.n ? ", no numbered section" : ""}${here ? ". You are here" : ok ? ". Read" : ""}">${p.o.i ? `<img src="${esc(p.o.i)}" alt="" draggable="false" data-pin-img>` : ""}<span>${esc(nums.length === 2 ? nums.join(", ") : one ? one + (nums.length > 1 ? ` +${nums.length - 1}` : "") : "\u25c6")}</span>${here && !P.done ? `<em>${P.sec(P.at).some ? "Here" : "Next"}</em>` : ""}${p.o.n ? `<b>${esc(p.o.n)}</b>` : ""}</button>`;
   };
   function draw() {
-    const m = map(), ps = places(), way = near.filter((i) => placed(i).m === mid), at = way.map(placed), fr = way.filter(news).length; if (well) { well.end(); well = null; } if (view) view.remove(); clearTimeout(late); box.querySelectorAll(".mf").forEach((x) => x.remove());
+    const m = map(), fog = !P.open && !m.clear, ps = places(), way = near.filter((i) => placed(i).m === mid), at = way.map(placed), fr = way.filter(news).length; if (well) { well.end(); well = null; } if (view) view.remove(); clearTimeout(late); box.querySelectorAll(".mf").forEach((x) => x.remove());
     view = document.createElement("div"); view.className = "mv"; view.tabIndex = 0; view.setAttribute("role", "group"); view.setAttribute("aria-label", "Map. Arrow keys move it, plus and minus zoom."); box.prepend(view);
     if (m.deep && window.FGL_WELL) {
       // a well: every place lies in its own layer
@@ -104,9 +104,9 @@ function mount(el, P) {
     }
     if (!well) {
       const line = at.map((o) => o.x + "," + o.y), cut = at.length - fr, road = (l, c) => ["mr rim", "mr"].map((k) => `<polyline class="${k}${c}" points="${l.join(" ")}"/>`).join("");
-      view.innerHTML = `<div class="mw${m.u ? "" : " bare"}" style="width:${m.w}px;height:${m.h}px">${m.u ? `<img class="mi" src="${esc(m.u)}" alt="" draggable="false" data-map-img>` : ""}${P.open ? "" : '<canvas class="fog"></canvas>'}<svg class="ml" viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true">${road(line.slice(0, fr ? cut : undefined), "")}${fr ? road(line.slice(Math.max(0, cut - 1)), " new") : ""}</svg>${ps.map(node).join("")}<i class="trav" hidden></i></div>`;
+      view.innerHTML = `<div class="mw${m.u ? "" : " bare"}" style="width:${m.w}px;height:${m.h}px">${m.u ? `<img class="mi" src="${esc(m.u)}" alt="" draggable="false" data-map-img>` : ""}${m.old ? `<img class="mi gone" src="${esc(m.old)}" alt="" draggable="false">` : ""}${fog ? '<canvas class="fog"></canvas>' : ""}<svg class="ml" viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true">${road(line.slice(0, fr ? cut : undefined), "")}${fr ? road(line.slice(Math.max(0, cut - 1)), " new") : ""}</svg>${ps.map(node).join("")}<i class="trav" hidden></i></div>`;
       eye = pane(view, view.firstElementChild, () => [m.w, m.h], {pad: pad, whole: true, put: () => { if (well) return; el.querySelector('[data-m="out"]').disabled = eye.z() <= eye.low(); el.querySelector('[data-m="in"]').disabled = eye.z() >= eye.max; }});
-      if (!P.open) mist(view.querySelector(".fog"), m, at, fr); eye.fit(); eye.set(m.u ? 1.35 : 1.15);
+      if (fog) mist(view.querySelector(".fog"), m, at, fr); eye.fit(); eye.set(m.u ? 1.35 : 1.15);
     } else el.querySelectorAll('[data-m="in"],[data-m="out"]').forEach((b) => { b.disabled = false; });
     const whole = el.querySelector('[data-m="all"]'); whole.title = well ? "Back up to the top" : "Show the whole map"; whole.setAttribute("aria-label", whole.title);
     el.querySelectorAll("[data-mid]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mid === mid)); el.querySelector('[data-m="song"]').hidden = !P.songs(m).length; mark();

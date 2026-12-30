@@ -9,3 +9,10 @@ file is missing there, or listed but not here.
 Van Gogh the Pretender is Noyr's own servant. `sprite.webp` has the size and faces of FGO's figures: 1024x768 for the body, then
 faces of 256x256 (1 neutral, 2 happy, 3 sad, 4 shocked, 5 seen the water). The sounds are made in code (`tools/own_sounds.py`) and hold
 nothing of the game's. What loops is a wav, because an mp3 has a little silence at both ends.
+
+## august
+
+The interlude after Zero Percent, in sections (`1.txt`, `2.txt`...), each with a place on a map. `parts` and `waters` in `src/own.js`
+say where the places are and which `map-N.webp` shows after N of them; progress is kept per section. `sprite.webp` is the
+Pretender in her fry stand outfit (1 happy, 2 sad, 3 shocked, 4 seen the water). The map and the places with water in them are painted
+in code. The village isn't a real one, and nobody in it has the name of somebody who was in the flood of 1953.

@@ -44,6 +44,7 @@ When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-
 
 ```sh
 python3 tools/fetch_na.py        # downloads NA's exports into data/atlas/ when they changed (--force: anyway)
+python3 tools/fetch_pages.py     # the servant page's extras (parameters, hits, voice actors, summons), NA and JP
 python3 tools/gen_atlas.py       # rebuilds src/data/atlas_data.js
 python3 tools/build.py
 ```
@@ -262,6 +263,16 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.90.0-beta: the new servant page (30 Dec 2026)
+
+Noyr (30 Dec 2026), with pictures of a wiki page: the servant page from top to bottom is Servant info and Stats, Skills, Passive Skills, Append Skills, Noble Phantasm, Ascension Materials, Skill Reinforcement Materials, Bond Level, Availability, "all in our own design", in all three looks; Paper also takes the wiki's top, with the picture as big as in the others.
+
+- **The order** is `renderDossier`'s own (`07-…js`); the new parts are in `85-servant-page.js` and `61-servant-page.css`. What isn't on Noyr's list stays beside what it belongs to: Progress and HP & ATK after Stats, the damage calculator in Noble Phantasm, the Planner after the materials, the bond calculator in Bond Level, and Command Codes, "Works well together" (the traits' old section, whose chips are in Servant info now), Best supports, Team and Notes at the end.
+- **Data**: `tools/fetch_pages.py` reads Atlas Academy's lore and gacha exports of both regions into `data/atlas/pages.json.gz` and `data/atlas/jp/pages.json.gz`; the NA data job runs it before `gen_atlas.py`, which adds to each servant `co` (cost), `ja` (Japanese name), `cv`, `il`, `pr` (Strength, Endurance, Agility, Mana, Luck, NP), `hc` (hits of Quick, Arts, Buster, Extra), `bc` (Servant Coins per bond level, only where they differ from everyone's: Mash) and `ga` (summons: title, first day, last day, kind), and `ATLAS_GT` (the titles).
+- **Not in Atlas's data**: the Saint Quartz of the bond levels (3 at 6 to 9, 30 from 11) is from the F/GO wiki, and so are the growth curves' names. Summons name everyone on them only since `ATLAS_GT.s` (NA December 2025, JP December 2024); the page says so and links to the wiki.
+- **Paper** on a wide window: `compactDossier` (`20-…js`) puts the top together in both layouts, facts left, picture and cards right; the stages are tabs above the picture. On a phone Paper keeps the order of the others.
+- Craft Essences that name their servant say the name now instead of "[servantName 2800300]" (`clean` in `gen_atlas.py`).
+
 ## 0.88.3-beta: a little gold on Paper (29 Dec 2026)
 
 Noyr (29 Dec 2026): "the quiet paper can have a bit of gold after all". In the Paper look of both sites `--rule` (the thin line under where you are, and on top of a page) and `--gold` (a few letters) are gold; the main buttons take `--ink` now, so they stay black and white.

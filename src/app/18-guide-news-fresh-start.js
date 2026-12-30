@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.88.3-beta";
+const APP_VER = "0.90.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -164,6 +164,11 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.90.0-beta", d: "30 Dec 2026", t: "The new servant page", i: [
+    "<b>The servant page</b> runs from top to bottom like a wiki page, in every look: Servant info and Stats, Skills, Passive Skills, Append Skills, Noble Phantasm, Ascension Materials, Skill Reinforcement Materials, Bond Level and Availability.",
+    "<b>New on it</b>: the hits of Quick, Arts, Buster and Extra, ATK and HP at Lv 100 and 120, voice actor, illustrator, growth curve, the six parameters, every material, what each bond level takes and gives with the Bond 10 Craft Essence, and the summons they were on.",
+    "<b>Paper</b> has the name and stars across the top, the facts on the left and the picture on the right, as big as before.",
+  ]},
   {v: "0.88.3-beta", d: "29 Dec 2026", t: "A little gold on Paper", i: [
     "<b>The Paper look</b> has a bit of gold after all, in its thin lines and a few letters. Buttons and pages stay black and white.",
   ]},
@@ -847,7 +852,7 @@ renderDossier = function (force) {
     if (s) {
       const lv = d.querySelector('[data-action="bump"][data-f="level"]'), sec = lv && lv.closest(".d-sec");
       if (sec && !sec.querySelector(".ql")) sec.insertAdjacentHTML("beforeend", quickHTML(s));
-      const x = traitDiff(s), trs = d.querySelector(".tr-sec");
+      const x = traitDiff(s), trs = d.querySelector(".sp-info");
       if (x && trs && !trs.querySelector(".tr-one") && !trKeep().has(x.sig)) {
         const el = document.createElement("div"); el.className = "fill-one tr-one";
         el.innerHTML = `<p>Compared with ${RGN}'s data for <b>${esc(x.a.n)}</b>: ${diffLines(x).map((l) => `<span class="tr-l"><i>${esc(l[0])}</i> ${esc(l[1])}</span>`).join(" ")}</p><button type="button" class="btn sm primary" data-action="tr-one" data-id="${esc(s.id)}">Fix</button><button type="button" class="btn ghost sm" data-action="tr-keep" data-k="${esc(x.sig)}">Keep mine</button>`;

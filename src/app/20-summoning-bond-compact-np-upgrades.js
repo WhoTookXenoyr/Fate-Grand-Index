@@ -136,8 +136,14 @@ function compactDossier(d) {
   const head = d.querySelector(":scope > .d-head"), art = sec(".scene"); if (!head || !art) return;
   const top = document.createElement("div"); top.className = "cmp-top";
   const L = document.createElement("div"); L.className = "cmp-l"; const R = document.createElement("div"); R.className = "cmp-r";
-  art.before(top); L.append(art); R.append(head);
-  [sec(".cmd"), sec('[data-action="bump"][data-f="level"]'), sec(".stat-grid")].forEach((x) => { if (x) R.append(x); });
+  const info = d.querySelector(":scope > .sp-info"), stats = d.querySelector(":scope > .sp-stats"), deck = sec(".cmd"), prog = sec('[data-action="bump"][data-f="level"]');
+  art.before(top); L.append(art);
+  // 0.90.0: Paper's is a wiki page: the name across the top, the facts on the left, the picture and the cards on the right
+  if (spPaper()) { top.classList.add("sp-paper"); [info, stats, pageLayout === "compact" ? prog : null].forEach((x) => { if (x) R.append(x); }); if (deck) L.append(deck); top.append(R, L); return; }
+  R.append(head);
+  // (on a phone the picture is small, and only what you press most fits beside it)
+  if (isWide() && stats) L.append(stats);
+  (isWide() ? [info, deck, prog] : [prog]).forEach((x) => { if (x) R.append(x); });
   top.append(L, R);
 }
 const renderDossier17 = renderDossier;
@@ -159,7 +165,7 @@ renderDossier = function (force) {
         const T = npTableOf(s).T, vi = npVi(s, T), ci = npGuess(vs, T.v[vi], s, vi), title = d.querySelector(".np-sec .npt-title");
         if (title && ci >= 0 && !title.querySelector(".upsw")) title.insertAdjacentHTML("beforeend", upSwitchHTML(vs.length, ci, `data-action="npup"`));
       }
-      if (pageLayout === "compact") compactDossier(d);
+      if (pageLayout === "compact" || spPaper()) compactDossier(d);
     }
   }
   return r;

@@ -129,7 +129,7 @@ renderDossier = function (force) {
     const d = document.getElementById("dossier");
     if (d && !S.editing && !d.querySelector("#servant-form") && !d.querySelector(".bc")) {
       const s = S.servants.find((v) => v.id === shownId()), row = d.querySelector(".lv-row");
-      const sec = row && row.closest(".d-sec");
+      const sec = d.querySelector(".sp-bondsec") || (row && row.closest(".d-sec"));
       if (s && !s.wish && sec) sec.insertAdjacentHTML("beforeend", bcHTML(s));
     }
   } catch (e) { console.error(e); }

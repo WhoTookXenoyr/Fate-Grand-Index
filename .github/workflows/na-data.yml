@@ -80,6 +80,8 @@ jobs:
         if: steps.fetch.outputs.changed == 'true' || steps.fetchjp.outputs.jp_changed == 'true' || steps.fetchstory.outputs.story_changed == 'true'
         run: |
           cp src/data/atlas_data.js /tmp/atlas_data_before.js
+          # 0.90.0: the servant page's extras (voice actor, parameters, hits, rate-ups); a failure keeps the ones it had
+          python tools/fetch_pages.py || echo "::warning::The servant pages' extras (tools/fetch_pages.py) couldn't be downloaded: the page keeps the ones it had."
           python tools/gen_atlas.py
           # (JP's page data failing to build keeps the JP data the page had, and doesn't hold up NA's)
           if [ -f src/data/atlas_jp.json ]; then cp src/data/atlas_jp.json /tmp/atlas_jp_before.json; fi

@@ -149,9 +149,9 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1400)
     check("…and nobody asks again after a reload", note.is_hidden() and pg.locator("#dossier .tr-one").count() == 0)
     pg.click('[data-id="shuten"]'); pg.wait_for_timeout(500)
-    check("her page shows Demonic Beast as its own trait", "Demonic Beast" in pg.locator("#dossier .tr-sec").inner_text() and "Demonic Beast Servant" not in pg.locator("#dossier .tr-sec").inner_text())
+    check("her page shows Demonic Beast as its own trait", "Demonic Beast" in pg.locator("#dossier .sp-info").inner_text() and "Demonic Beast Servant" not in pg.locator("#dossier .sp-info").inner_text())
     pg.click('[data-id="alt"]'); pg.wait_for_timeout(500)
-    trs = pg.locator("#dossier .tr-sec").inner_text()
+    trs = pg.locator("#dossier .sp-info").inner_text()
     check("a saved 'Saberface' shows as Artoria Face", "Artoria Face" in trs and "Saberface" not in trs)
     ctx.close()
 

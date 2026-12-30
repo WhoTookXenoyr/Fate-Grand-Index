@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.route("https://**", lambda r: r.abort())
     pg.goto(f"file://{sp}/out/Fate_Grand_Index.html"); pg.wait_for_timeout(1500)
     check("the shipped file opens on Home with an empty roster", pg.locator(".brand-logo:visible").count() == 1 and pg.locator("#app-ver").count() == 1)
-    check("and the guide greets a first-time visitor", "Mash Kyrielight" in pg.locator(".mt-say").inner_text())
+    check("and the guide greets a first-time visitor", "Mash Kyrielight" in pg.locator(".msh-say").inner_text())
     ctx.close()
 
     ctx = p.chromium.launch_persistent_context(tempfile.mkdtemp(), viewport={"width": 1360, "height": 1000})

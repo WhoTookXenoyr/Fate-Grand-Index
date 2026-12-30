@@ -3,7 +3,7 @@
    concept to click through. It replaces the five windows of text from v15:
    - The tour, for an empty list only: a first servant, their level and skills, one summon that is a ★4 servant for sure (the
      game's own first one is), and where the list is kept. It happens on the real pages: Mash stands in a dock at the bottom,
-     nothing is blocked, and what to press gets a ring (.mt-hot). Someone who already has a list signs in or imports it.
+     nothing is blocked, and what to press gets a ring (.msh-hot). Someone who already has a list signs in or imports it.
    - After it Mash explains each page once, the first time it's opened (MT_TIPS). Ask Mash says it again. Settings turns the
      tips on and off; they start off for everyone who knew the site before.
    - Keep Mash spoiler-free: the hoodie and glasses (figure 98001000), no story. Mash asks one plain question at a time.
@@ -39,10 +39,10 @@ const mtMe = () => S.servants.find((s) => s.id === MG.me && !s.wish);
 const mtOff = () => S.readOnly || VIEWING();
 
 const mtEl = document.createElement("div");
-mtEl.id = "mash"; mtEl.className = "mt"; mtEl.hidden = true;
-mtEl.innerHTML = `<img class="mt-pic" alt="" width="360" height="610"><section class="mt-box" tabindex="-1" aria-label="Mash"><h2>Mash</h2><div class="mt-dots" aria-hidden="true"></div><p class="mt-say" aria-live="polite"></p><div class="mt-acts"></div></section>`;
+mtEl.id = "mash"; mtEl.className = "msh"; mtEl.hidden = true;
+mtEl.innerHTML = `<img class="msh-pic" alt="" width="360" height="610"><section class="msh-box" tabindex="-1" aria-label="Mash"><h2>Mash</h2><div class="msh-dots" aria-hidden="true"></div><p class="msh-say" aria-live="polite"></p><div class="msh-acts"></div></section>`;
 const mtAsk = document.createElement("button");
-mtAsk.type = "button"; mtAsk.className = "mt-ask"; mtAsk.hidden = true; mtAsk.dataset.action = "mt-ask"; mtAsk.innerHTML = `<i class="mt-face" aria-hidden="true"><img src="${MASH_PIC.smile}" alt=""></i><span>Ask Mash</span>`; mtAsk.setAttribute("aria-label", "Ask Mash");
+mtAsk.type = "button"; mtAsk.className = "msh-ask"; mtAsk.hidden = true; mtAsk.dataset.action = "msh-ask"; mtAsk.innerHTML = `<i class="msh-face" aria-hidden="true"><img src="${MASH_PIC.smile}" alt=""></i><span>Ask Mash</span>`; mtAsk.setAttribute("aria-label", "Ask Mash");
 document.body.append(mtEl, mtAsk);
 
 // not where the tour is: another page, or (step 2) another servant's page or none
@@ -78,12 +78,12 @@ function mtHot() {
   return Array.isArray(s.skills) && s.skills.every((v) => num(v) >= 10) ? "" : "ql-sk";
 }
 function mtSpot() {
-  document.querySelectorAll(".mt-hot").forEach((e) => e.classList.remove("mt-hot"));
+  document.querySelectorAll(".msh-hot").forEach((e) => e.classList.remove("msh-hot"));
   if (MG.step == null || mtEl.hidden || mtAway()) return;
-  const e = MG.step === 2 && mtHot() ? document.querySelector(`#dossier [data-action="${mtHot()}"]`) : MG.step === 3 && !mtGot ? document.querySelector(".mt-rite .mt-card") : null;
+  const e = MG.step === 2 && mtHot() ? document.querySelector(`#dossier [data-action="${mtHot()}"]`) : MG.step === 3 && !mtGot ? document.querySelector(".msh-rite .msh-card") : null;
   if (!e) return;
-  e.classList.add("mt-hot");
-  const k = MG.step + mtHot(); if (mtSpot.k !== k) { mtSpot.k = k; setTimeout(() => { const h = document.querySelector(".mt-hot"); if (h && mtSpot.k === k) h.scrollIntoView({block: "nearest", behavior: RM.matches ? "auto" : "smooth"}); }, MG.step === 2 && mtHot() === "ql-lv" ? 1300 : 60); } // (their page and its colours are seen first)
+  e.classList.add("msh-hot");
+  const k = MG.step + mtHot(); if (mtSpot.k !== k) { mtSpot.k = k; setTimeout(() => { const h = document.querySelector(".msh-hot"); if (h && mtSpot.k === k) h.scrollIntoView({block: "nearest", behavior: RM.matches ? "auto" : "smooth"}); }, MG.step === 2 && mtHot() === "ql-lv" ? 1300 : 60); } // (their page and its colours are seen first)
 }
 function mtDraw() {
   // (a servant list that arrived while Mash asked how to bring it in: signed in, or imported)
@@ -92,22 +92,22 @@ function mtDraw() {
   if (MG.step === 1) { const s = S.servants.find((x) => !x.wish); if (s) { MG.step = 2; MG.me = s.id; mtSave(); } }
   if (MG.step === 2 && !mtMe()) { MG.step = 1; mtSave(); }
   const l = mtOff() ? null : mtLine(), root = document.documentElement;
-  mtEl.hidden = !l; root.classList.toggle("mt-on", !!l);
+  mtEl.hidden = !l; root.classList.toggle("msh-on", !!l);
   mtAsk.hidden = !!l || mtOff() || !MG.tips || !MT_TIPS[S.tab];
-  document.querySelectorAll("nav.tabs .tab").forEach((t) => t.classList.toggle("mt-new", MG.tips && MG.step == null && t.dataset.tab !== S.tab && !!MT_TIPS[t.dataset.tab] && !MG.seen.includes(t.dataset.tab)));
-  document.querySelectorAll('#view-settings [data-action="mt-tips"]').forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "1") === !!MG.tips)));
+  document.querySelectorAll("nav.tabs .tab").forEach((t) => t.classList.toggle("msh-new", MG.tips && MG.step == null && t.dataset.tab !== S.tab && !!MT_TIPS[t.dataset.tab] && !MG.seen.includes(t.dataset.tab)));
+  document.querySelectorAll('#view-settings [data-action="msh-tips"]').forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "1") === !!MG.tips)));
   if (l) {
     const k = JSON.stringify(l);
     if (k !== mtDrawn) {
       const had = mtEl.contains(document.activeElement);
-      mtEl.querySelector(".mt-pic").src = MASH_PIC[l[0]];
-      mtEl.querySelector(".mt-say").textContent = l[1];
-      mtEl.querySelector(".mt-acts").innerHTML = l[2].map(([t, a, p]) => `<button type="button" class="btn ${p ? "primary" : "ghost"}" data-action="mt-go" data-v="${a}">${esc(t)}</button>`).join("");
-      mtEl.querySelector(".mt-dots").innerHTML = MG.step > 0 && !MG.old ? [1, 2, 3, 4].map((i) => `<i${i <= MG.step ? ` class="on"` : ""}></i>`).join("") : "";
-      if (had) (mtEl.querySelector(".mt-acts .primary") || mtEl.querySelector(".mt-box")).focus({preventScroll: true});
+      mtEl.querySelector(".msh-pic").src = MASH_PIC[l[0]];
+      mtEl.querySelector(".msh-say").textContent = l[1];
+      mtEl.querySelector(".msh-acts").innerHTML = l[2].map(([t, a, p]) => `<button type="button" class="btn ${p ? "primary" : "ghost"}" data-action="msh-go" data-v="${a}">${esc(t)}</button>`).join("");
+      mtEl.querySelector(".msh-dots").innerHTML = MG.step > 0 && !MG.old ? [1, 2, 3, 4].map((i) => `<i${i <= MG.step ? ` class="on"` : ""}></i>`).join("") : "";
+      if (had) (mtEl.querySelector(".msh-acts .primary") || mtEl.querySelector(".msh-box")).focus({preventScroll: true});
     }
     mtDrawn = k;
-    root.style.setProperty("--mt-h", mtEl.querySelector(".mt-box").offsetHeight + 28 + "px");
+    root.style.setProperty("--msh-h", mtEl.querySelector(".msh-box").offsetHeight + 28 + "px");
   } else mtDrawn = "";
   mtSpot();
 }
@@ -133,7 +133,7 @@ function mtStep(n, more) {
   if (n === 2 && mtMe()) { if (S.tab !== "servants" || S.selected !== MG.me) goServant(MG.me); } else mtTo(MT_TAB[n]);
   renderPast(); renderSummon(); renderHome(); window.scrollTo({top: 0}); mtSync();
 }
-function mtStart() { if (mtOff()) return; if (!pcDlg.hidden) pcClose(); mtStep(0, {old: false, me: ""}); const b = mtEl.querySelector(".mt-acts .btn"); if (b) b.focus({preventScroll: true}); }
+function mtStart() { if (mtOff()) return; if (!pcDlg.hidden) pcClose(); mtStep(0, {old: false, me: ""}); const b = mtEl.querySelector(".msh-acts .btn"); if (b) b.focus({preventScroll: true}); }
 // the tour is over, or skipped: from here Mash only speaks on a page's first visit
 function mtEnd(quiet) {
   lsSet(INTRO_KEY, "seen"); mtGot = null; mtTip = "";
@@ -179,11 +179,11 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest("[data-action]"); if (!b) return;
   const a = b.dataset.action;
   if (a === "tour") { mtStart(); return; }
-  if (a === "mt-go") { mtDo(b.dataset.v); return; }
-  if (a === "mt-ask") { mtTip = S.tab; mtDraw(); const f = mtEl.querySelector(".mt-acts .btn"); if (f) f.focus({preventScroll: true}); return; }
-  if (a === "mt-roll") { mtRoll(); return; }
-  if (a === "mt-tips") { if (b.dataset.v === "1") { MG.tips = true; MG.seen = [S.tab]; } else MG.tips = false; mtSave(); mtDraw(); return; }
-  if (a === "mt-first") { if (mtBusy) return; mtBusy = true; try { const o = await mtAdd(Number(b.dataset.no)); if (o) { MG.step = 2; MG.me = o.id; renderAll(); mtStep(2); } } finally { mtBusy = false; } }
+  if (a === "msh-go") { mtDo(b.dataset.v); return; }
+  if (a === "msh-ask") { mtTip = S.tab; mtDraw(); const f = mtEl.querySelector(".msh-acts .btn"); if (f) f.focus({preventScroll: true}); return; }
+  if (a === "msh-roll") { mtRoll(); return; }
+  if (a === "msh-tips") { if (b.dataset.v === "1") { MG.tips = true; MG.seen = [S.tab]; } else MG.tips = false; mtSave(); mtDraw(); return; }
+  if (a === "msh-first") { if (mtBusy) return; mtBusy = true; try { const o = await mtAdd(Number(b.dataset.no)); if (o) { MG.step = 2; MG.me = o.id; renderAll(); mtStep(2); } } finally { mtBusy = false; } }
 });
 
 /* ---------- on the pages ---------- */
@@ -193,9 +193,9 @@ renderPast = function () {
   const r = renderPast86.apply(this, arguments), el = document.getElementById("past");
   if (MG.step === 1 && S.tab === "past" && el && S.dbState === "ok" && !mtOff()) {
     const l = MT_FIRST.map((n) => ATLAS_BY_NO.get(n)).filter(Boolean);
-    el.insertAdjacentHTML("afterbegin", `<section class="d-sec mt-first" aria-labelledby="mt-first-h"><h3 id="mt-first-h">Your first servant</h3><p class="muted">Pick one of these six, or search for anyone below, open them and press Summon to roster.</p>
-      <div class="mt-six">${l.map((x) => `<button type="button" class="mt-sv" data-action="mt-first" data-no="${x.no}"><span class="mt-im">${CLASS_LOGO[x.c] ? `<img class="mt-lg" src="${CLASS_LOGO[x.c]}" alt="">` : ""}<img class="mt-art" src="${mtFace(x)}" alt=""></span><b>${esc(x.n)}</b><small>${esc(x.c)}</small></button>`).join("")}</div></section>`);
-    el.querySelectorAll(".mt-art").forEach((i) => i.addEventListener("error", () => i.remove(), {once: true}));
+    el.insertAdjacentHTML("afterbegin", `<section class="d-sec msh-first" aria-labelledby="msh-first-h"><h3 id="msh-first-h">Your first servant</h3><p class="muted">Pick one of these six, or search for anyone below, open them and press Summon to roster.</p>
+      <div class="msh-six">${l.map((x) => `<button type="button" class="msh-sv" data-action="msh-first" data-no="${x.no}"><span class="msh-im">${CLASS_LOGO[x.c] ? `<img class="msh-lg" src="${CLASS_LOGO[x.c]}" alt="">` : ""}<img class="msh-art" src="${mtFace(x)}" alt=""></span><b>${esc(x.n)}</b><small>${esc(x.c)}</small></button>`).join("")}</div></section>`);
+    el.querySelectorAll(".msh-art").forEach((i) => i.addEventListener("error", () => i.remove(), {once: true}));
   }
   return r;
 };
@@ -204,9 +204,9 @@ renderSummon = function () {
   const r = renderSummon86.apply(this, arguments), el = document.getElementById("summoning");
   if (MG.step === 3 && S.tab === "summon" && el && S.dbState === "ok" && !mtOff()) {
     const x = mtGot;
-    el.insertAdjacentHTML("afterbegin", `<section class="d-sec mt-rite" aria-label="Your first summon"><div class="mt-card${x ? " up" : ""}"><img src="${CARD_BACK}" alt="">${x ? `<img class="mt-art" src="${mtFace(x)}" alt="">` : ""}</div>
-      <div><h3>${x ? esc(x.n) : "Your first summon"}</h3><p class="muted">${x ? "★★★★ " + esc(x.c) : "It costs nothing, and it doesn't count on the banner below."}</p>${x ? "" : `<button type="button" class="btn primary" data-action="mt-roll">Summon</button>`}</div></section>`);
-    const i = el.querySelector(".mt-rite .mt-art"); if (i) i.addEventListener("error", () => i.remove(), {once: true});
+    el.insertAdjacentHTML("afterbegin", `<section class="d-sec msh-rite" aria-label="Your first summon"><div class="msh-card${x ? " up" : ""}"><img src="${CARD_BACK}" alt="">${x ? `<img class="msh-art" src="${mtFace(x)}" alt="">` : ""}</div>
+      <div><h3>${x ? esc(x.n) : "Your first summon"}</h3><p class="muted">${x ? "★★★★ " + esc(x.c) : "It costs nothing, and it doesn't count on the banner below."}</p>${x ? "" : `<button type="button" class="btn primary" data-action="msh-roll">Summon</button>`}</div></section>`);
+    const i = el.querySelector(".msh-rite .msh-art"); if (i) i.addEventListener("error", () => i.remove(), {once: true});
   }
   return r;
 };
@@ -221,7 +221,7 @@ acctPaint = function () { const r = acctPaint86.apply(this, arguments); if (MG.s
 // Settings: under Help, beside the guide's button
 (() => {
   const g = document.querySelector("#view-settings .set-guide"); if (!g) return;
-  g.insertAdjacentHTML("afterend", `<div class="set-row set-mash"><div class="set-l"><b>Mash's tips</b><small>Mash explains a page the first time you open it.</small></div><div class="set-c" data-set="mash"><div class="seg set-seg" role="group" aria-label="Mash's tips"><button type="button" data-action="mt-tips" data-v="1">On</button><button type="button" data-action="mt-tips" data-v="0">Off</button></div></div></div>`);
+  g.insertAdjacentHTML("afterend", `<div class="set-row set-mash"><div class="set-l"><b>Mash's tips</b><small>Mash explains a page the first time you open it.</small></div><div class="set-c" data-set="mash"><div class="seg set-seg" role="group" aria-label="Mash's tips"><button type="button" data-action="msh-tips" data-v="1">On</button><button type="button" data-action="msh-tips" data-v="0">Off</button></div></div></div>`);
 })();
-window.addEventListener("resize", () => { if (!mtEl.hidden) document.documentElement.style.setProperty("--mt-h", mtEl.querySelector(".mt-box").offsetHeight + 28 + "px"); });
+window.addEventListener("resize", () => { if (!mtEl.hidden) document.documentElement.style.setProperty("--msh-h", mtEl.querySelector(".msh-box").offsetHeight + 28 + "px"); });
 window.__fgiMash = {get: () => Object.assign({tip: mtTip, got: mtGot && mtGot.no}, MG), tips: MT_TIPS}; // for the tests

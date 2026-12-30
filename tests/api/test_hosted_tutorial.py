@@ -16,16 +16,16 @@ def new(b, base):
     x.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
     g.on("pageerror", lambda e: errs.append(str(e))); g.on("console", lambda m: errs.append(m.text) if "Content Security Policy" in m.text else None)
     g.goto(base + "/"); g.wait_for_selector("#mash", state="visible"); g.wait_for_selector("#acct-btn"); return g
-say = lambda g: g.locator(".mt-say").inner_text()
-go = lambda g, v: (g.click(f'[data-action="mt-go"][data-v="{v}"]'), g.wait_for_timeout(400))
+say = lambda g: g.locator(".msh-say").inner_text()
+go = lambda g, v: (g.click(f'[data-action="msh-go"][data-v="{v}"]'), g.wait_for_timeout(400))
 own = lambda g: g.evaluate("JSON.parse(localStorage.getItem('spirit-origin-list:v1') || '{\"servants\":[]}').servants.length")
 
 def run(base):
     with sync_playwright() as p:
         b = p.chromium.launch(); a = new(b, base); sent = []
         a.on("request", lambda r: sent.append(r.url) if r.method != "GET" else None)
-        go(a, "pick"); a.locator(".mt-sv").first.click(); a.wait_for_timeout(800); go(a, "summon")
-        a.click('[data-action="mt-roll"]'); a.click("#summon .sm-done"); a.wait_for_timeout(600); go(a, "safe")
+        go(a, "pick"); a.locator(".msh-sv").first.click(); a.wait_for_timeout(800); go(a, "summon")
+        a.click('[data-action="msh-roll"]'); a.click("#summon .sm-done"); a.wait_for_timeout(600); go(a, "safe")
         check("the last step says what's true with an account and without one", "With an account it also syncs" in say(a) and "stays in this browser" in say(a))
         check(f"nothing was sent so far ({sent[:2]})", not sent and own(a) == 1)
         go(a, "signin"); a.wait_for_selector(".acct-panel"); a.click(".acct [data-acct-close].cep-x"); a.wait_for_timeout(300)

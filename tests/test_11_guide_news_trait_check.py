@@ -42,10 +42,10 @@ with sync_playwright() as p:
     ctx, pg = page(p)
     pg.goto(EMPTY); pg.wait_for_timeout(1700)
     check("the shared file opens with no servants of anyone's", pg.evaluate("localStorage.getItem('spirit-origin-list:v1')") is None and pg.locator("#home .hm-lead").inner_text().startswith("Your Chaldea is empty"))
-    check("the guide opens for a first-timer (0.91.0: Mash; the tour itself is in test_88)", pg.locator("#mash").is_visible() and "first time here" in pg.locator(".mt-say").inner_text())
-    pg.click('[data-action="mt-go"][data-v="quiet"], [data-action="mt-go"][data-v="skip"]'); pg.wait_for_timeout(300)
+    check("the guide opens for a first-timer (0.91.0: Mash; the tour itself is in test_88)", pg.locator("#mash").is_visible() and "first time here" in pg.locator(".msh-say").inner_text())
+    pg.click('[data-action="msh-go"][data-v="quiet"], [data-action="msh-go"][data-v="skip"]'); pg.wait_for_timeout(300)
     check("skipped, it's seen for good", pg.evaluate("localStorage.getItem('spirit-origin-list:v1:intro')") == "seen")
-    pg.click("[data-action='mt-go'][data-v='quiet']"); go_tab(pg, "past"); pg.wait_for_timeout(700)
+    pg.click("[data-action='msh-go'][data-v='quiet']"); go_tab(pg, "past"); pg.wait_for_timeout(700)
     pg.reload(); pg.wait_for_timeout(1400)
     check("no guide on the next visit", not pg.locator("#mash").is_visible())
 

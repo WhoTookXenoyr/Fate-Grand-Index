@@ -265,7 +265,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 ## 0.91.0-beta: Mash's tutorial (30 Dec 2026)
 
 - **Noyr (30 Dec 2026)**: "completely upgrading the tutorial", with Mash as the guide (Space Ereshkigal is a spoiler). It replaces v15's five windows of text. `src/app/86-tutorial.js`, `src/styles/62-tutorial.css`, five pictures `src/assets/mash-*.webp` (figure 98001000 with its faces put in).
-- **The tour** runs on the real pages of an empty list (`MG.step`): 0 hello, 1 a first servant (six on top of Past Chaldea, or anyone from it), 2 Max level and skills, 3 a summon that is a ★4 servant for sure, 4 where the list is kept. Nothing is blocked; what to press gets `.mt-hot`. "I already have a list" goes to signing in or Import. With servants on the list the Guide button only offers the tips, so a real list is never touched.
+- **The tour** runs on the real pages of an empty list (`MG.step`): 0 hello, 1 a first servant (six on top of Past Chaldea, or anyone from it), 2 Max level and skills, 3 a summon that is a ★4 servant for sure, 4 where the list is kept. Nothing is blocked; what to press gets `.msh-hot`. "I already have a list" goes to signing in or Import. With servants on the list the Guide button only offers the tips, so a real list is never touched.
 - **The tips** (`MT_TIPS`): each page's line on its first visit, and again with Ask Mash. Off for everyone who had seen the old guide. **A new page needs a line there.**
 - **Mash's lines**: spoiler-free, and one plain question at a time, never a second "or ...?" after it (Noyr).
 - `tests/test_88_tutorial.py`, `tests/api/test_hosted_tutorial.py`.

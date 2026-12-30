@@ -23,7 +23,7 @@ const S = {
   db: null, dbState: "connecting", readOnly: false, downloads: null,
   assets: null, viewStage: {}, uploading: null, urlCache: {}, artConfirm: null,
   tab: "servants", selected: null, editing: null, confirmDel: false, npEdit: null, npVer: {}, npConfirm: null, psEdit: null, icEd: null, npGrp: {}, skSet: {}, skMgr: {}, skConfirm: null,
-  partyEdit: null, guestEdit: null, importData: null, q: "", cls: "", card: "", sort: "order", newWish: false, justSummoned: null, affEdit: false, affConfirm: false, formArt: null, formArtNew: [], formArtSlot: null, formArtBusy: null, trait: "", dnaMode: "stall", dnaWish: true
+  partyEdit: null, guestEdit: null, importData: null, q: "", cls: "", card: "", rar: [], sort: "order", newWish: false, justSummoned: null, affEdit: false, affConfirm: false, formArt: null, formArtNew: [], formArtSlot: null, formArtBusy: null, trait: "", dnaMode: "stall", dnaWish: true
 };
 
 const $ = (s) => document.querySelector(s);

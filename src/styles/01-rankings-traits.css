@@ -43,6 +43,8 @@
 .tr-banner p { margin: 0; flex: 1 1 220px; font-size: 13.5px; line-height: 1.5; }
 .tr-banner small { color: var(--muted); }
 .toolbar #f-trait { max-width: 200px; }
+.toolbar #f-rarity { max-width: 100%; }
+@media (max-width: 420px) { .toolbar #f-rarity button { padding-inline: 8px; } }
 /* form */
 #fs-traits .form-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .tr-group { display: flex; flex-direction: column; gap: 6px; }

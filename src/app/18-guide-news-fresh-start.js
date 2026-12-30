@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.89.2-beta";
+const APP_VER = "0.91.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,11 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.91.0-beta", d: "30 Dec 2026", t: "Mash shows you around", i: [
+    "<b>A new tutorial with Mash.</b> On an empty list you pick a first servant, set their level and skills, do one summon and choose where your list is kept, on the real pages.",
+    "<b>Mash's tips:</b> after that, Mash explains each page the first time you open it. <b>Ask Mash</b> in the corner says it again.",
+    "Already know the site? Nothing changes for you. <b>Guide</b> or <b>Settings → Mash's tips</b> turns the tips on.",
+  ]},
   {v: "0.89.2-beta", d: "30 Dec 2026", t: "Where your list is kept", i: [
     "<b>The guide</b> still said there's no account and nothing is uploaded. It now says what really happens: without an account everything you add stays in your browser, and signed in it syncs to your account too.",
     "<b>Start fresh</b>, signed in, no longer says your other devices keep their lists: the ones that sync with your account are emptied too.",
@@ -772,35 +777,7 @@ function newsHTML() {
 function newsSeen() { lsSet(NEWS_KEY, APP_VER); syncNewsDot(); }
 function syncNewsDot() { const d = document.querySelector(".news-dot"); if (d) d.hidden = lsGet(NEWS_KEY) === APP_VER; }
 
-/* ---------- the guide ---------- */
-// where a list is kept, true signed out and signed in (0.89.2). The file opened from a computer has no accounts.
-const keptHTML = () => HOSTED ? `<p>Without an account, everything you add stays in <b>this browser</b>. If you sign in, it also syncs to <b>your account</b>, so your other devices have it too.</p>`
-  : `<p>Everything you add stays in <b>this browser</b>. This file has no account, and your list isn't uploaded.</p>`;
-const safeHTML = () => HOSTED ? `<p>Your list is saved in this browser, and in your account too once you <b>sign in</b>. Either way, make a <b>Full backup</b> with <b>Export</b> now and then. <b>Import</b> brings it back, or takes it to another browser without an account.</p>`
-  : `<p>Your list lives in this browser on this computer. Use <b>Export ▾ → Full backup</b> now and then, and <b>Import</b> to bring it to another computer or browser.</p>`;
-const TOUR = [
-  {t: "Welcome to Fate/Grand Index", b: () => `<p>A Fate/Grand Order index with every ${RGN} servant and Craft Essence, and a Spirit Origin List of your own: levels, skills, Noble Phantasms, traits, parties and more.</p>${keptHTML()}
-    ${S.servants.length && !HOSTED ? `<p class="tour-aside">Got this file from a friend and see their servants? <button type="button" class="linkish" data-action="sf-open">Start fresh</button> gives you an empty list. It only clears this browser.</p>` : ""}`, art: ["Saber", "Caster", "Berserker"]},
-  {t: "Find your servants in Past Chaldea", b: () => `<p>Every servant and Craft Essence on the NA server waits in <b>Past Chaldea</b>. Search by name, NP, class, attribute, alignment or trait.</p><p>Open one and press <b>Summon to roster</b> to add them, or <b>Add to Guests</b> for the ones you're still hoping for.</p>`, art: ["Archer", "Lancer", "Rider"]},
-  {t: "Keep each servant up to date", b: () => `<p>On a servant's page, <b>+</b> and <b>−</b> set level, NP and skills. <b>Quick set</b> jumps to Max level, Lv 100, Lv 120 or Skills 10/10/10, and HP and ATK follow.</p><p>Empty parts and traits can be filled in from ${RGN}'s data in one press.</p>`, art: ["Ruler", "Avenger", "Moon Cancer"]},
-  {t: "Plan, compare and dream", b: () => `<p><b>Parties</b> builds teams, <b>Ranking</b> and <b>Versus</b> weigh your servants against each other, and <b>Summoning</b> tries a banner with the real rates.</p><p><b>Home</b> sums it all up, with your recent progress and records.</p>`, art: ["Alter Ego", "Foreigner", "Pretender"]},
-  {t: "Keep it safe", b: () => `${safeHTML()}<p>The sun / moon switch picks light or dark, and the <b>fps</b> button slows animations down for older computers.</p>`, art: ["Shielder", "Assassin", "Beast"]},
-];
-function tourHTML() {
-  const i = clamp(pcOpen.step || 0, 0, TOUR.length - 1), st = TOUR[i], last = i === TOUR.length - 1;
-  const art = st.art.map((c) => CLASS_LOGO[c] ? `<img src="${CLASS_LOGO[c]}" alt="">` : "").join("");
-  return `<div class="pcd-panel v15-panel tour-panel" tabindex="-1">
-    <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close the guide">×</button>
-    <div class="tour-art" aria-hidden="true">${art}</div>
-    <p class="pcd-kick">Guide · ${i + 1} of ${TOUR.length}</p>
-    <h2 id="pcd-title" class="pcd-name">${esc(st.t)}</h2>
-    <div class="tour-body">${st.b()}</div>
-    <div class="tour-dots" aria-hidden="true">${TOUR.map((x, k) => `<i${k === i ? ` class="on"` : ""}></i>`).join("")}</div>
-    <div class="fill-act">${i ? `<button type="button" class="btn ghost" data-action="tour-step" data-d="-1">Back</button>` : `<button type="button" class="btn ghost" data-action="pc-close">Skip</button>`}
-      ${last ? `<button type="button" class="btn primary" data-action="tour-done" data-autofocus>${S.servants.length ? "Done" : "Open Past Chaldea"}</button>${S.servants.length ? "" : `<button type="button" class="btn" data-action="pc-close">Look around first</button>`}`
-        : `<button type="button" class="btn primary" data-action="tour-step" data-d="1" data-autofocus>Next</button>`}</div>
-  </div>`;
-}
+/* (the guide is Mash's tutorial now: 86-tutorial.js) */
 
 /* ---------- start fresh ---------- */
 // Only this browser's copy is emptied: other browsers and computers each keep their own list.
@@ -845,7 +822,7 @@ const pcRenderDetail14 = pcRenderDetail;
 pcRenderDetail = function () {
   if (pcOpen && pcOpen.v15) {
     const sc = pcDlg.querySelector(".pcd-panel"), top = sc ? sc.scrollTop : 0;
-    pcDlg.innerHTML = {tour: tourHTML, news: newsHTML, fresh: freshHTML, traits: traitPanelHTML}[pcOpen.v15]();
+    pcDlg.innerHTML = {news: newsHTML, fresh: freshHTML, traits: traitPanelHTML}[pcOpen.v15]();
     const p2 = pcDlg.querySelector(".pcd-panel"); if (p2 && pcOpen.keep) p2.scrollTop = top;
     return;
   }
@@ -859,10 +836,6 @@ function v15Show(kind, extra) {
   const shell = document.querySelector(".shell"); if (shell) shell.inert = true;
   const f = pcDlg.querySelector("[data-autofocus]") || pcDlg.querySelector(".pcd-x"); if (f) f.focus({preventScroll: true});
 }
-// a guide closed any way counts as seen
-const pcClose14 = pcClose;
-pcClose = function () { if (pcOpen && pcOpen.v15 === "tour") lsSet(INTRO_KEY, "seen"); return pcClose14(); };
-
 /* ---------- on the page ---------- */
 const renderDossier14 = renderDossier;
 renderDossier = function (force) {
@@ -890,7 +863,7 @@ function maybeIntro() {
   if (lsGet(INTRO_KEY)) return;
   // someone who already has servants here knows the page
   if (S.servants.length || (S.parties || []).length) { lsSet(INTRO_KEY, "seen"); return; }
-  setTimeout(() => { if (pcDlg.hidden && !S.servants.length) v15Show("tour", {step: 0}); }, 350);
+  setTimeout(() => { if (pcDlg.hidden && !S.servants.length && MG.step == null) mtStart(); }, 350);
 }
 const renderAll14 = renderAll;
 renderAll = function () { renderAll14(); renderTraitNote(); maybeIntro(); syncNewsDot(); };
@@ -914,9 +887,6 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-action]"); if (!b) return;
   const a = b.dataset.action;
   if (a === "news") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; v15Show("news"); newsSeen(); return; }
-  if (a === "tour") { v15Show("tour", {step: 0}); return; }
-  if (a === "tour-step") { pcOpen.step = clamp((pcOpen.step || 0) + Number(b.dataset.d || 0), 0, TOUR.length - 1); pcRenderDetail(); const f = pcDlg.querySelector("[data-autofocus]"); if (f) f.focus({preventScroll: true}); return; }
-  if (a === "tour-done") { const go = !S.servants.length; pcClose(); if (go) { const t = document.getElementById("tab-past"); if (t) t.click(); window.scrollTo({top: 0}); } return; }
   if (a === "sf-open") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; const w = document.getElementById("btn-export"); if (w) w.setAttribute("aria-expanded", "false"); v15Show("fresh"); return; }
   if (a === "sf-go") { const w = pcDlg.querySelector("[data-sf-word]"), p = pcDlg.querySelector("[data-sf-prefs]"); if (!w || w.value.trim().toUpperCase() !== SF_WORD) return; b.disabled = true; b.textContent = "Clearing…"; startFresh(!!(p && p.checked)); return; }
   if (a === "ql-lv") { const v = Number(b.dataset.v); if (v >= 1 && v <= 120) quickSet("lv", v); return; }

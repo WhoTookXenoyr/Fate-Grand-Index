@@ -15,7 +15,7 @@ const RG_KEY = "spirit-origin-list:v1:region", RG_FILE = "@@jpdata@@", RG_SITE =
 const RG_NA = "spirit-origin-list:v1", RG_JP = RG_NA + ":jp";
 // the keys both Chaldeas share: how this browser shows the page, not what's in a Chaldea
 const RG_SHARED = new Set(["theme", "fonts", "fps", "ui", "layout", "bg3d", "bg3d-fx", "bg3d-q", "bg3d-cls", "cardframe", "icauto", "power", "scenecam",
-  "intro", "news", "folds", "scroll", "announce", "palette", "region", "past", "rankView", "rankMode", "affinity"].map((s) => RG_NA + ":" + s));
+  "intro", "mash", "news", "folds", "scroll", "announce", "palette", "region", "past", "rankView", "rankMode", "affinity"].map((s) => RG_NA + ":" + s));
 const RG = {id: "na", want: "na", data: null, error: "", file: RG_FILE, key: RG_KEY, na: RG_NA, jp: RG_JP, shared: RG_SHARED,
   // the key a Chaldea's own key has in the JP Chaldea (the same key for what both share)
   jpKey: (k) => typeof k === "string" && (k === RG_NA || k.startsWith(RG_NA + ":")) && k !== RG_JP && !k.startsWith(RG_JP + ":") && !RG_SHARED.has(k) ? RG_JP + k.slice(RG_NA.length) : k};

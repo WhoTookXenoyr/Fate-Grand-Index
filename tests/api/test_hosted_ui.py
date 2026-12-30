@@ -59,11 +59,8 @@ def run(base):
         csp = a.evaluate("fetch('/').then(r => r.headers.get('content-security-policy') || '')")
         check("the page runs only its own two scripts (Content-Security-Policy)", "script-src 'sha256-" in csp and "unsafe-inline' https://fonts" in csp and csp.count("'sha256-") == 2)
         check("there's a Sign in button and a Friends tab", a.locator("#acct-btn").inner_text().strip() == "Sign in" and a.locator("#tab-friends").is_visible())
-        # (0.89.2) where the list is kept: what the guide and the footer say, and that nothing is sent signed out
+        # (0.89.2) where the list is kept: what the footer says (the guide: test_hosted_tutorial.py), and that nothing is sent signed out
         sent = []; a.on("request", lambda r: sent.append(r.method + " " + r.url) if r.method != "GET" else None)
-        guide = lambda pg, i: pg.evaluate("(i) => { document.querySelector('[data-action=\"tour\"]').click(); for (let k = 0; k < i; k++) document.querySelector('.tour-panel [data-d=\"1\"]').click(); const t = document.querySelector('.tour-panel').innerText; document.querySelector('.tour-panel .pcd-x').click(); return t; }", i)
-        g1, g5 = guide(a, 0), guide(a, 4)
-        check("the guide says where the list is kept, with and without an account", "Without an account" in g1 and "syncs to your account" in g1 and "nothing uploaded" not in g1.lower() and "once you sign in" in g5)
         check("signed out, the footer says it's in this browser", a.locator("#sf-save").inner_text().startswith("Saved in this browser: "))
         a.evaluate("document.querySelector('#list [data-id=\"artoria\"]').click()"); a.wait_for_timeout(700)
         a.locator('#dossier [data-action="npup"]').click(); a.wait_for_timeout(3000)

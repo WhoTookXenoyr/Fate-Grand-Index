@@ -5,7 +5,7 @@
    0.62.0: JP's data (data/jp-<hash>.json, only fetched by a browser that opens the JP Chaldea) is kept with it, and a
    new version that finds it in the old one's cache fetches its own JP data before it takes over, so the JP Chaldea
    still opens offline after an update. 0.64.0: a Grand Servant's card and icon (data/grand/…), once shown, are kept too. */
-const V = "fgi-1d999c16b118", JP = "data/jp-c0d56eb33c72.json";
+const V = "fgi-d46afc08e8cc", JP = "data/jp-c0d56eb33c72.json";
 const SHELL = ["./", "manifest.webmanifest", "icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const usedJP = async () => {
   for (const k of await caches.keys()) {
@@ -31,6 +31,8 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(r.url); if (u.origin !== self.location.origin || u.pathname.startsWith("/api/")) return;
   // Fate/Grand Librorum is its own site behind a sign-in: never this page, never from this cache
   if (u.pathname === "/librorum" || u.pathname.startsWith("/librorum/")) return;
+  // the terms of use (0.89.1) are a page of their own, always the newest
+  if (/^\/terms(\.html|\/)?$/.test(u.pathname)) return;
   // the page for any address in the app; a real file (robots.txt, a picture) is fetched as it is
   const page = u.pathname === "/" || u.pathname.endsWith("/index.html") || (r.mode === "navigate" && !/\.[a-z0-9]{2,5}$/i.test(u.pathname));
   e.respondWith((async () => {

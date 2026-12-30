@@ -186,6 +186,9 @@ const CHANGES = [
     "<b>Start fresh</b>, signed in, no longer says your other devices keep their lists: the ones that sync with your account are emptied too.",
     "The line at the bottom of the page, <b>Recent progress</b>, class affinity and the matches with NA's servants no longer say they're only in this browser when they sync.",
   ]},
+  {v: "0.89.1-beta", d: "30 Dec 2026", t: "Terms of use", i: [
+    "<b>Terms of Use and a Privacy Policy</b> for Fate/Grand Index and Fate/Grand Librorum: whose work Fate/Grand Order is, what's allowed here, and what an account keeps about you. The link is at the bottom of every page.",
+  ]},
   {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
     "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",
     "It follows their level by itself, in your list, on servant pages, on Home, in Versus, in formations and in party pictures.",

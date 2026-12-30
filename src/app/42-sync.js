@@ -336,7 +336,8 @@ const freshHTML26 = freshHTML;
 freshHTML = function () {
   const h = freshHTML26.apply(this, arguments);
   if (!syncOn() || !syncState().ready) return h;
-  return h.replace("<b>in this browser</b>", "<b>in this browser and in your account</b> (so on every device you sync)").replace("Delete everything in this browser", "Delete everything here and in my account");
+  return h.replace("<b>in this browser</b>", "<b>in this browser and in your account</b> (so on every device you sync)").replace("Delete everything in this browser", "Delete everything here and in my account")
+    .replace(/(<p class="sf-safe">)[^<]*/, "$1Your other devices that sync with this account are emptied too. Only a browser that isn't signed in to it keeps its own list.");
 };
 // (0.63.0: the Chaldea that's open; the JP Chaldea's Start fresh, in 72-regions.js, asks this first too)
 async function syncEmpty() {

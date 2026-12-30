@@ -59,6 +59,12 @@ def run(base):
         csp = a.evaluate("fetch('/').then(r => r.headers.get('content-security-policy') || '')")
         check("the page runs only its own two scripts (Content-Security-Policy)", "script-src 'sha256-" in csp and "unsafe-inline' https://fonts" in csp and csp.count("'sha256-") == 2)
         check("there's a Sign in button and a Friends tab", a.locator("#acct-btn").inner_text().strip() == "Sign in" and a.locator("#tab-friends").is_visible())
+        # (0.91.1) where the list is kept: what the footer says (the guide: test_hosted_tutorial.py), and that nothing is sent signed out
+        sent = []; a.on("request", lambda r: sent.append(r.method + " " + r.url) if r.method != "GET" else None)
+        check("signed out, the footer says it's in this browser", a.locator("#sf-save").inner_text().startswith("Saved in this browser: "))
+        a.evaluate("document.querySelector('#list [data-id=\"artoria\"]').click()"); a.wait_for_timeout(700)
+        a.locator('#dossier [data-action="npup"]').click(); a.wait_for_timeout(3000)
+        check(f"signed out, a change is sent nowhere ({sent[:2]})", not sent)
         a.click("#tab-friends"); a.wait_for_timeout(400)
         check("signed out, Friends asks you to sign in", "needs an account" in a.locator("#friends").inner_text())
         # ---------- a new account ----------
@@ -80,6 +86,10 @@ def run(base):
         check("the line under the header says it's synced", "synced to Noyr's account" in a.locator("#save-note").inner_text())
         a.click(".acct [data-acct-close].cep-x"); a.wait_for_timeout(300)
         check("and the footer too", "Signed in as" in a.locator(".sf-acct").inner_text() and a.locator('.site-foot [data-tab="friends"]').count() == 1)
+        check("and its count says it's in the account too", a.locator("#sf-save").inner_text().startswith("Saved in this browser and synced to your account: "))
+        a.evaluate("document.querySelector('[data-action=\"sf-open\"]').click()"); fresh = a.locator(".sf-panel").inner_text()
+        check("signed in, Start fresh says the other devices are emptied too", "in your account" in fresh and "are emptied too" in fresh and "keep their own lists" not in fresh)
+        a.click(".sf-panel .pcd-x"); a.wait_for_timeout(200)
         # ---------- a second device ----------
         c2, d = browser_ctx(b, 390, 844, True, True, roster={"servants": [], "parties": [], "guests": []})
         d.goto(base + "/#servants"); d.wait_for_timeout(2500)
@@ -225,6 +235,7 @@ def run(base):
         check(f"offline, the app still opens with the roster ({rows(a)})", a.title() == "Fate/Grand Index" and rows(a) == n0 + 2)
         c1.set_offline(False); a.reload(); a.wait_for_timeout(3000)
         a.click("#acct-btn"); a.wait_for_selector('[data-action="acct-signout"]'); a.click('[data-action="acct-signout"]'); a.wait_for_timeout(1500)
+        check("signed out again, the footer's count is this browser's only", a.locator("#sf-save").inner_text().startswith("Saved in this browser: "))
         check("signed out: the roster stays in the browser", rows(a) == n0 + 2 and a.locator("#acct-btn").inner_text().strip() == "Sign in")
         check(f"no errors on any page ({errs[:2]})", not errs)
         b.close()

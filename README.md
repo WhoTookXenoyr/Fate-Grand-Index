@@ -263,6 +263,21 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.92.0-beta: Mash's tutorial (30 Dec 2026)
+
+- **Noyr (30 Dec 2026)**: "completely upgrading the tutorial", with Mash as the guide (Space Ereshkigal is a spoiler). It replaces v15's five windows of text. `src/app/87-tutorial.js`, `src/styles/63-tutorial.css`, five pictures `src/assets/mash-*.webp` (figure 98001000 with its faces put in).
+- **The tour** runs on the real pages of an empty list (`MG.step`): 0 hello, 1 a first servant (six on top of Past Chaldea, or anyone from it), 2 Max level and skills, 3 a summon that is a ★4 servant for sure, 4 where the list is kept. Nothing is blocked; what to press gets `.msh-hot`. "I already have a list" goes to signing in or Import. With servants on the list the Guide button only offers the tips, so a real list is never touched.
+- **The tips** (`MT_TIPS`): each page's line on its first visit, and again with Ask Mash. Off for everyone who had seen the old guide. **A new page needs a line there.**
+- **Mash's lines**: spoiler-free, and one plain question at a time, never a second "or ...?" after it (Noyr).
+- `tests/test_90_tutorial.py`, `tests/api/test_hosted_tutorial.py`.
+
+## 0.91.1-beta: where your list is kept (30 Dec 2026)
+
+- The guide said "No account, nothing uploaded" from before accounts (0.26.0). It said what is true signed out and signed in from here on, and Mash's tutorial (0.92.0) took that over: `mtLine()` has other words for the file opened from a computer (`HOSTED` false), which has no accounts.
+- Start fresh's window, signed in, said other devices keep their lists while it empties the account they sync with; `freshHTML` in `42-sync.js` replaces that line too. The footer's count says "and synced to your account" once the first sync is settled.
+- What syncs is `COLS` and `EXTRA_KEYS` in `42-sync.js`: before writing "kept in this browser" about something, look there.
+- `tests/api/test_hosted_ui.py`, `tests/test_00_open_as_file.py`.
+
 ## 0.91.0-beta: Bond Craft Essences of your own (30 Dec 2026)
 
 Noyr (30 Dec 2026), on the new servant page's fields: "We should also add these to the Servant Workshop so we can also make our own custom Bond CE's and bond system".

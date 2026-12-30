@@ -168,6 +168,6 @@ function banAuto() {
 }
 const renderSummon76 = renderSummon;
 renderSummon = function () {
-  if (S.tab === "summon" && S.dbState === "ok" && banAuto()) setTimeout(() => toast(SM.ban.n + ": " + RGN + "'s current banner is loaded. \"Back to your own banner\" under Banner picks your own rate-ups."), 0);
+  if (S.tab === "summon" && S.dbState === "ok" && banAuto()) setTimeout(() => MG.step === 3 ? 0 : toast(SM.ban.n + ": " + RGN + "'s current banner is loaded. \"Back to your own banner\" under Banner picks your own rate-ups."), 0);
   return renderSummon76.apply(this, arguments);
 };

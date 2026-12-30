@@ -43,16 +43,6 @@
 .pcd:has(.v15-panel) { animation: v15in .16s ease-out both; }
 @keyframes v15in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pcd:has(.v15-panel) { animation: none; } }
-.tour-panel { width: min(540px, 100%); }
-.tour-art { display: flex; gap: 10px; align-items: center; height: 56px; }
-.tour-art img { width: 48px; height: 48px; object-fit: contain; opacity: .92; }
-.tour-art img:nth-child(2) { width: 56px; height: 56px; }
-.tour-body p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
-.tour-body p:last-child { margin-bottom: 0; }
-.tour-aside { padding: 10px 12px; border-radius: 12px; background: var(--sunken); font-size: 14px !important; }
-.tour-dots { display: flex; gap: 6px; }
-.tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-.tour-dots i.on { background: var(--ink); width: 20px; border-radius: 4px; }
 .news-panel { width: min(720px, 100%); }
 .cl-v { border-top: 1px solid var(--line); padding-top: 12px; }
 .cl-v h3 { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 16px; }

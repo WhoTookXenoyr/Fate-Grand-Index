@@ -3700,8 +3700,9 @@ html.pcd-on #toast { z-index: 80; }
 .acct-btn { gap: 8px; padding: 0 14px 0 6px; min-height: 38px; }
 .acct-btn:not(.in) { padding: 0 16px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
 .acct-btn:not(.in):hover { filter: brightness(1.12); }
-.acct-av { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #e8c46a, #9e7a2c); color: #1c1814; font: 700 13px var(--f-display); }
+.acct-av { position: relative; overflow: hidden; display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #e8c46a, #9e7a2c); color: #1c1814; font: 700 13px var(--f-display); }
 .acct-av.big { width: 48px; height: 48px; font-size: 21px; }
+.acct-av > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #2a2230; }
 .acct-nm { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #6dbb75; flex: none; }
 .sync-dot.s-busy { background: var(--gold); animation: sync-pulse 1s ease-in-out infinite alternate; }
@@ -6745,6 +6746,8 @@ img.pk-broken { visibility: hidden; }
 .pk-bd { display: grid; grid-template-columns: 28px minmax(120px, 1.2fr) repeat(4, minmax(64px, .6fr)) minmax(120px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--panel); }
 .pk-bd.me { border-color: var(--gold); }
 .pk-bd-n { font: 800 18px var(--f-display); color: var(--muted); }
+.pk-bd-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pk-bd-who > span:last-child { min-width: 0; }
 .pk-bd-who small, .pk-bd-s small { display: block; color: var(--muted); font-size: 12px; }
 .pk-bd-s b { font: 800 18px var(--f-display); }
 .pk-bd-s[style] b { color: color-mix(in srgb, var(--tc) 70%, var(--ink)); }
@@ -6753,7 +6756,7 @@ img.pk-broken { visibility: hidden; }
 .pk-th img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(9px * var(--rk, 1)); padding: 2px; }
 .pk-fshow { margin-top: 4px; }
 .pk-fshow .pk-th { width: 28px; height: 28px; }
-@media (max-width: 820px) { .pk-bd { grid-template-columns: 24px 1fr repeat(3, auto); } .pk-bd-show { grid-column: 2 / -1; } .pk-bd > .btn { grid-column: 2 / -1; justify-self: start; } }
+@media (max-width: 820px) { .pk-bd { grid-template-columns: 24px repeat(4, minmax(0, 1fr)); } .pk-bd-who { grid-column: 2 / -1; } .pk-bd-n { align-self: center; } .pk-bd-pts { grid-column: 2; } .pk-bd-show { grid-column: 2 / -1; } .pk-bd > .btn { grid-column: 2 / -1; justify-self: start; } }
 
 /* trades */
 .pk-trades h3 { margin: 18px 0 8px; }
@@ -7763,6 +7766,45 @@ html.side-mini .tab.msh-new::after, html:not(.has-side) .tab.msh-new::after { to
 }
 @media (prefers-reduced-motion: reduce) { .msh { animation: none; } }
 @media print { .msh, .msh-ask { display: none; } }
+/* ================= 0.94.0: profile pictures (88-profile-picture.js) ================= */
+.acct-av.huge { width: 76px; height: 76px; font-size: 32px; }
+.acct-pic { position: relative; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.acct-pic .acct-av.big { display: grid; width: 60px; height: 60px; font-size: 25px; }
+.acct-pic i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 400 13px/1 var(--f-body); }
+.acct-pic:hover i { border-color: var(--ink); }
+.fp-top { position: sticky; top: -14px; z-index: 1; display: grid; gap: 10px; margin: -14px -22px 0; padding: 14px 22px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.fp-now { display: flex; align-items: center; gap: 14px; }
+.fp-now b, .fp-now small { display: block; }
+.fp-now b { font-size: 16px; }
+.fp-now small { min-height: 1.3em; color: var(--muted); font-size: 13px; }
+.fp-vars { display: flex; gap: 8px; overflow-x: auto; margin: 0 -4px; padding: 4px; }
+.fp-vars .fp-b { flex: none; width: 48px; }
+.fp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fp-tools input { flex: 1 1 150px; width: auto; min-width: 0; }
+.fp-tools select { flex: 0 1 150px; width: auto; min-width: 0; }
+.fp-find { display: flex; flex: 1 1 240px; gap: 8px; min-width: 0; }
+.fp-find[hidden] { display: none; }
+.fp-up { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.fp-up .btn { position: relative; overflow: hidden; }
+.fp-up input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.fp-up .btn:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fp-up .acct-note { flex: 1 1 200px; }
+.fp-h { margin: 16px 0 10px; font: 500 11px var(--f-data); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.fpc { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.fpc-c { width: min(280px, 100%); aspect-ratio: 1; border-radius: 50%; background: #2a2230; box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--gold); margin: 6px; cursor: grab; touch-action: none; }
+.fpc-c:active { cursor: grabbing; }
+.fpc-c:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; }
+.fpc-z { display: flex; align-items: center; gap: 12px; width: min(280px, 100%); font-size: 13px; font-weight: 600; }
+.fpc-z input { flex: 1; min-width: 0; accent-color: var(--gold); }
+.fp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 10px; }
+.fp-b { display: block; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; border: 0; border-radius: 50%; background: var(--sunken); cursor: pointer; }
+.fp-b[hidden] { display: none; }
+.fp-b img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fp-b.is-art img { object-position: 50% 8%; }
+.fp-b:hover { box-shadow: 0 0 0 2px var(--line); }
+.fp-b[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--gold); }
+.fp-b:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 600px) { .fp-top { top: -12px; margin: -12px -16px 0; padding: 12px 16px; } .fp-tools .seg { flex: 1 1 100%; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c1624">
@@ -15053,7 +15095,7 @@ renderAll = function () { renderAll13(); renderFillNote(); };
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.93.0-beta";
+const APP_VER = "0.95.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -15228,6 +15270,14 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.95.0-beta", d: "30 Dec 2026", t: "Profile pictures of your own", i: [
+    "<b>Your own picture</b>: upload, drop or paste one in <b>Your own</b>, then drag and zoom it into the circle. Your friends see it, and so does anyone you gave your roster's link.",
+    "<b>Workshop servants</b> too: every picture on the servants you made is there to pick from.",
+  ]},
+  {v: "0.94.0-beta", d: "30 Dec 2026", t: "Profile pictures", i: [
+    "<b>Pick a profile picture</b> in your account: any servant, at any stage or in any costume. The servants on your list come first.",
+    "It takes the place of your name's first letter in the menu, on your friends' <b>Friends</b> page and on the <b>Packs</b> board.",
+  ]},
   {v: "0.93.0-beta", d: "30 Dec 2026", t: "Filter by stars", i: [
     "<b>Star buttons on the Servants page</b>: ★5 to ★0 above your list. Press more than one to see them together, like ★4 and ★5. They work along with the search, class, trait and card filters, and count for your Guests too.",
   ]},
@@ -20961,12 +21011,28 @@ async function acctInit() {
 }
 window.addEventListener("online", () => { if (API.offline) { API.offline = false; acctInit(); } });
 
+/* ---------- someone's picture: the face they picked (0.94.0, 88-profile-picture.js), or their name's first letter ---------- */
+// (JP's copy of the faces: it has NA's too, so a friend's picture shows whichever Chaldea they picked it in)
+const faceUrl = (f) => "https://static.atlasacademy.io/JP/Faces/f_" + f + ".png";
+const FACE_BAD = new Set(); // faces that didn't load (offline, say): the letter stays
+function avHTML(u, cls) {
+  const f = u && !FACE_BAD.has(u.face) ? u.face || "" : "";
+  // one of the game's faces, a picture of their own (0.95.0, kept by the server), or one being picked (blob:)
+  const src = /^\d{6,10}$/.test(f) ? faceUrl(f) : /^img_[a-z0-9]+$/.test(f) && u.id ? "/api/pics/" + u.id + "/" + f : /^blob:/.test(f) ? f : "";
+  return `<span class="acct-av${cls ? " " + cls : ""}" aria-hidden="true">${esc(((u && u.name) || "?").slice(0, 1).toUpperCase())}${src ? `<img src="${esc(src)}" alt="" data-face="${esc(f)}" decoding="sync">` : ""}</span>`;
+}
+document.addEventListener("error", (e) => {
+  const t = e.target; if (!t || t.tagName !== "IMG" || !t.dataset.face) return;
+  FACE_BAD.add(t.dataset.face); t.remove();
+}, true);
+window.addEventListener("online", () => FACE_BAD.clear());
+
 /* ---------- the header button and the footer line ---------- */
 function acctBtnHTML() {
   if (!API.on) return "";
   const u = API.user, st = typeof SYNC !== "undefined" ? SYNC.state : "off";
   const dot = u ? `<i class="sync-dot s-${esc(st)}" aria-hidden="true"></i>` : "";
-  return u ? `<span class="acct-av" aria-hidden="true">${esc((u.name || "?").slice(0, 1).toUpperCase())}</span><span class="acct-nm">${esc(u.name)}</span>${dot}` : `<span>Sign in</span>`;
+  return u ? `${avHTML(u)}<span class="acct-nm">${esc(u.name)}</span>${dot}` : `<span>Sign in</span>`;
 }
 function acctPaint() {
   let b = document.getElementById("acct-btn");
@@ -20976,7 +21042,9 @@ function acctPaint() {
     b = document.getElementById("acct-btn");
   }
   if (b) {
-    b.hidden = !API.on; b.innerHTML = acctBtnHTML();
+    b.hidden = !API.on;
+    // (only when it changed: syncing repaints this often, and the picture would blink)
+    const h = acctBtnHTML(); if (b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
     const st = typeof SYNC !== "undefined" ? syncWords() : "";
     b.title = API.user ? "Your account: " + API.user.name + (st ? " · " + st : "") : "Sign in or create an account";
     b.setAttribute("aria-label", b.title);
@@ -21024,7 +21092,7 @@ function oauthHTML(mode) {
 const ICON_DISCORD = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15.3 15.3 0 0 0-6 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.8a16.7 16.7 0 0 0 5 2.6l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.6 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.6c.4-4.4-.7-8.2-3-11.5ZM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>`;
 const ICON_GOOGLE = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2.1H12v4h6a5.1 5.1 0 0 1-2.2 3.4v2.7h3.6c2-1.9 3.2-4.7 3.2-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>`;
 const WHAT_KEPT = `<details class="acct-what"><summary>What an account keeps, and where</summary>
-  <p>Your name, email, the key your password is turned into (never the password itself), your roster (servants, parties, Guests, the progress log and the other things the page remembers for you), the pictures you upload, your friends and what they see of your activity. It's kept by this site on Cloudflare. Nothing is sold. Your friends, and anyone you give your roster's link to, see what you let them; in the Packs' shops, everyone who's signed in sees your name on a card you put up.</p>
+  <p>Your name, profile picture, email, the key your password is turned into (never the password itself), your roster (servants, parties, Guests, the progress log and the other things the page remembers for you), the pictures you upload, your friends and what they see of your activity. It's kept by this site on Cloudflare. Nothing is sold. Your friends, and anyone you give your roster's link to, see what you let them; in the Packs' shops, everyone who's signed in sees your name on a card you put up.</p>
   <p>Signed in with Discord or Google, the site gets your account's id, name and email from them, nothing else. You can delete your account at any time from this window: everything above goes with it. The <a href="/terms#privacy" target="_blank" rel="noopener">Privacy Policy</a> has the details.</p></details>`;
 function acctBody() {
   const v = ACCT.view, u = API.user, err = ACCT.err ? `<p class="acct-err" role="alert">${esc(ACCT.err)}</p>` : "", busy = ACCT.busy ? " disabled" : "";
@@ -21085,10 +21153,11 @@ function acctHomeHTML(u) {
       <p class="acct-note">Your other devices get signed out.</p></form>` : "";
   const ses = ACCT.sessions;
   return `<section class="acct-sec acct-me">
-      <div class="acct-id"><span class="acct-av big" aria-hidden="true">${esc(u.name.slice(0, 1).toUpperCase())}</span>
+      <div class="acct-id"><button type="button" class="acct-pic" data-action="acct-face" aria-label="Change your profile picture" title="Change your profile picture">${avHTML(u, "big")}<i aria-hidden="true">✎</i></button>
         <div>${O.name ? `<form class="acct-namef" data-acct-form="name"><input id="acct-name" class="field-input" value="${esc(u.name)}" maxlength="20" aria-label="Your name"><button type="submit" class="btn sm primary">Save</button><button type="button" class="linkish" data-action="acct-toggle" data-k="name">Cancel</button></form>`
           : `<h3>${esc(u.name)} <button type="button" class="linkish" data-action="acct-toggle" data-k="name">Rename</button></h3>`}
-        <p>Friend code <b class="acct-fc">${fmtCode(u.code)}</b> <button type="button" class="linkish" data-action="acct-copy" data-copy="${esc(fmtCode(u.code))}">Copy</button></p></div></div>
+        <p>Friend code <b class="acct-fc">${fmtCode(u.code)}</b> <button type="button" class="linkish" data-action="acct-copy" data-copy="${esc(fmtCode(u.code))}">Copy</button></p>
+        <p><button type="button" class="linkish" data-action="acct-face">${u.face ? "Change your picture" : "Pick a profile picture"}</button></p></div></div>
       ${err}
     </section>
     <section class="acct-sec"><h4>Sync</h4><p class="acct-sync">${esc(syncWords(true))}</p>
@@ -21117,7 +21186,7 @@ function devName(ua) {
 }
 function acctRender(full) {
   if (ACCT.root.hidden) return;
-  const t = {signin: "Sign in", signup: "Create an account", recover: "Forgot your password", code: "Your recovery code", merge: "Sync this browser", home: "Your account"}[ACCT.view] || "Your account";
+  const t = {signin: "Sign in", signup: "Create an account", recover: "Forgot your password", code: "Your recovery code", merge: "Sync this browser", home: "Your account", face: "Your profile picture"}[ACCT.view] || "Your account";
   const keep = !full && ACCT.root.querySelector(".acct-body");
   const st = keep ? keep.scrollTop : 0, act = document.activeElement && document.activeElement.id;
   // what was typed stays typed when the window redraws (an error, a busy button)
@@ -21498,7 +21567,7 @@ async function syncStart(fresh) {
   const u = API.user; if (!u) return;
   let st = syncState();
   if (st.uid !== u.id) { st = {uid: u.id, rev: 0, out: {}, up: {}, ready: false}; }
-  st.user = {id: u.id, name: u.name}; syncSave(st);
+  st.user = {id: u.id, name: u.name, face: u.face || ""}; syncSave(st);
   if (!SYNC.timer) SYNC.timer = setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 90000);
   if (API.offline) { SYNC.state = "idle"; syncPaint(); return; }
   if (!st.ready) return syncFirst();
@@ -21702,7 +21771,7 @@ function renderFriends() {
     const sup = open ? `<div class="fr-sups">${FR.sup.list ? (FR.sup.list.length ? FR.sup.list.map((s) => `<div class="fr-sv">${frFaceHTML(s)}<span><b>${nmHTML(s)}</b><small>${esc(s.cls || "")} · ${esc(supStats(s))}</small></span>
         <span class="fr-sv-b"><button type="button" class="btn ghost sm" data-action="fr-vs" data-k="${esc(s.id)}">Versus</button>${mineHas(s) ? "" : `<button type="button" class="btn ghost sm" data-action="fr-guest" data-k="${esc(s.id)}" title="Add ${esc(s.name)} to your Guests with ${esc(f.name)}'s levels">+ Guest</button>`}</span></div>`).join("") : `<p class="muted">${esc(f.name)} hasn't picked supports yet.</p>`) : `<p class="muted">Loading…</p>`}</div>` : "";
     const sc = kind === "friend" && f.story ? STORY_BY.get(f.story.w) : null;
-    return `<li class="fr-card"><span class="acct-av" aria-hidden="true">${esc(f.name.slice(0, 1).toUpperCase())}</span><div class="fr-who"><b>${esc(f.name)}</b><small>${fmtCode(f.code)}${f.seen && kind === "friend" ? " · seen " + frAgo(f.seen) : ""}</small>${sc ? `<small class="fr-story" style="${palVars(sc)}">Story: <b>${esc(sc.n)}</b></small>` : ""}</div><div class="fr-acts">${acts}</div>${sup}</li>`;
+    return `<li class="fr-card">${avHTML(f)}<div class="fr-who"><b>${esc(f.name)}</b><small>${fmtCode(f.code)}${f.seen && kind === "friend" ? " · seen " + frAgo(f.seen) : ""}</small>${sc ? `<small class="fr-story" style="${palVars(sc)}">Story: <b>${esc(sc.n)}</b></small>` : ""}</div><div class="fr-acts">${acts}</div>${sup}</li>`;
   };
   el.innerHTML = `<div class="fr-grid">
     <div class="fr-col">
@@ -33279,7 +33348,7 @@ function pkFriendsHTML() {
   // (by score: Noyr, "Rank by score"; then album size)
   const rows = PK.board.slice().sort((a, b) => (b.pts || 0) - (a.pts || 0) || ((b.sv || 0) + (b.ce || 0)) - ((a.sv || 0) + (a.ce || 0)) || (b.top || 0) - (a.top || 0));
   const mine = PK.me.show || [];
-  const row = (r, i) => `<li class="pk-bd${r.me ? " me" : ""}"><span class="pk-bd-n">${i + 1}</span><span class="pk-bd-who"><b>${pkWho(r.name, r.bot)}${r.me ? " (you)" : ""}</b><small>${pkNum(r.opened || 0)} packs opened</small></span>
+  const row = (r, i) => `<li class="pk-bd${r.me ? " me" : ""}"><span class="pk-bd-n">${i + 1}</span><span class="pk-bd-who">${avHTML(r.me ? Object.assign({}, r, {face: API.user.face}) : r)}<span><b>${pkWho(r.name, r.bot)}${r.me ? " (you)" : ""}</b><small>${pkNum(r.opened || 0)} packs opened</small></span></span>
     <span class="pk-bd-s pk-bd-pts"><b>${pkNum(r.pts || 0)}</b><small>score</small></span><span class="pk-bd-s"><b>${r.sv || 0}</b><small>of ${sv} servants</small></span><span class="pk-bd-s"><b>${r.ce || 0}</b><small>of ${ce} Craft Essences</small></span><span class="pk-bd-s"${pkTierAttr(top)} style="${pkTierStyle(top)}"><b>${r.top || 0}</b><small>${esc(top.name)}</small></span>
     <span class="pk-bd-show">${(r.show || []).map((id) => pkThumb(id)).join("") || `<span class="muted">No showcase</span>`}</span>
     ${!r.me && PK.cfg.trades ? `<button type="button" class="btn ghost sm" data-action="pk-t-with" data-id="${esc(r.id)}">Trade</button>` : ""}</li>`;
@@ -36320,6 +36389,210 @@ acctPaint = function () { const r = acctPaint87.apply(this, arguments); if (MG.s
 })();
 window.addEventListener("resize", () => { if (!mtEl.hidden) document.documentElement.style.setProperty("--msh-h", mtEl.querySelector(".msh-box").offsetHeight + 28 + "px"); });
 window.__fgiMash = {get: () => Object.assign({tip: mtTip, got: mtGot && mtGot.no}, MG), tips: MT_TIPS}; // for the tests
+/* ================= 0.94.0: profile pictures =================
+   Noyr (30 Dec 2026): "Add a customization feature where we can select profile pictures". In the account window, your
+   picture (or the line under your friend code) opens this view of it (ACCT.view "face"): every servant's face, the ones on
+   your list first; picking one shows their stages and costumes, and "Use this picture" saves it to the account.
+
+   0.95.0 (Noyr: "custom pfps too"): the third tab, Your own: a picture from the computer or phone (also dropped or pasted),
+   or one that's on a servant on your list, Workshop servants first. It's framed in the circle (FPC) and goes up as a small
+   square (PUT account/face, server/sync.js putFace); the original stays where it was.
+
+   For one of the game's, the account keeps only the number in the face's file name (users.face, server/friends.js), and avHTML (41-account.js)
+   draws it wherever a Master is shown: the menu, the account window, Friends, the Packs' board. No picture: the letter. */
+const FP = {pick: "", q: "", cls: "", tab: "mine"}; // tab: mine (on your list) | all | own
+// a servant's faces: [number, what it is]
+function fpFaces(a) {
+  const out = [1, 2, 3, 4].map((n) => [String(a.id) + (n - 1), "Stage " + n]);
+  (a.cs || []).forEach((p, i) => { const id = cosIdOf(p); if (id) out.push([id + "0", (a.csn || [])[i] || "Costume " + (i + 1)]); });
+  return out;
+}
+let fpIndex = null; // face number -> its servant
+function fpServant(f) {
+  if (!fpIndex) { fpIndex = new Map(); ATLAS_S.forEach((a) => fpFaces(a).forEach(([k]) => { if (!fpIndex.has(k)) fpIndex.set(k, a); })); }
+  return fpIndex.get(f) || null;
+}
+// the servants on your own list, in its order (not a friend's you're looking at, and not Guests)
+function fpMine() {
+  const nos = new Set(); store.servants.forEach((s) => { const a = s.wish ? null : atlasOf(s); if (a && a.id) nos.add(a.no); });
+  return Array.from(nos).map((no) => ATLAS_BY_NO.get(no)).filter(Boolean);
+}
+function fpList() {
+  const q = nick(FP.q), base = FP.tab === "mine" ? fpMine() : ATLAS_S;
+  return base.filter((a) => a.id && (!FP.cls || a.c === FP.cls) && (!q || nick(a.n).includes(q) || String(a.no) === q));
+}
+function fpGridHTML() {
+  if (FP.tab === "own") return fpOwnHTML();
+  const list = fpList(), cur = fpServant(FP.pick);
+  if (!list.length) return `<p class="muted">No servant matches${FP.tab === "mine" ? ` on your list. <button type="button" class="linkish" data-action="fp-who" data-v="all">Look through everyone</button>` : "."}</p>`;
+  return `<ul class="fp-grid">${list.map((a) => `<li><button type="button" class="fp-b" data-action="fp-sv" data-no="${a.no}" aria-pressed="${!!cur && cur.no === a.no}" aria-label="${esc(a.n)}, ${esc(a.c)}" title="${esc(a.n)}"><img src="${faceUrl(a.id + "0")}" alt="" loading="lazy" decoding="async"></button></li>`).join("")}</ul>`;
+}
+function fpTopHTML() {
+  const u = API.user, a = fpServant(FP.pick), faces = a ? fpFaces(a) : [], now = faces.find((x) => x[0] === FP.pick), same = FP.pick === (u.face || "");
+  return `<div class="fp-now">${avHTML({id: u.id, name: u.name, face: FP.pick}, "huge")}<div><b>${a ? esc(a.n) : FP.pick ? "A picture of your own" : "Your name's first letter"}</b><small>${now ? esc(now[1]) : FP.pick ? "" : "Pick a picture below."}</small></div></div>
+    ${a ? `<div class="fp-vars" role="group" aria-label="${esc(a.n)}'s stages and costumes">${faces.map(([k, t]) => `<button type="button" class="fp-b" data-action="fp-face" data-f="${k}" aria-pressed="${k === FP.pick}" aria-label="${esc(t)}" title="${esc(t)}"><img src="${faceUrl(k)}" alt="" decoding="async"></button>`).join("")}</div>` : ""}
+    <div class="acct-acts"><button type="button" class="btn primary sm" data-action="fp-save"${same || ACCT.busy ? " disabled" : ""}>${ACCT.busy ? "Saving…" : FP.pick || same ? "Use this picture" : "Use the letter"}</button>${FP.pick ? `<button type="button" class="btn ghost sm" data-action="fp-none">No picture</button>` : ""}<button type="button" class="linkish" data-action="fp-back">Back</button></div>`;
+}
+function fpHTML() {
+  if (FPC.img) return fpcHTML();
+  const seg = (v, t) => `<button type="button" data-action="fp-who" data-v="${v}" aria-pressed="${FP.tab === v}">${t}</button>`;
+  const cl = Array.from(new Set(ATLAS_S.map((a) => a.c)));
+  return `<div class="fp-top">${fpTopHTML()}</div>${ACCT.err ? `<p class="acct-err" role="alert">${esc(ACCT.err)}</p>` : ""}
+    <div class="fp-tools"><div class="seg" role="group" aria-label="Which pictures">${seg("mine", "On your list")}${seg("all", "Everyone")}${seg("own", "Your own")}</div>
+      <span class="fp-find"${FP.tab === "own" ? " hidden" : ""}><input type="search" id="fp-q" class="field-input" placeholder="Search a servant" aria-label="Search a servant" autocomplete="off" value="${esc(FP.q)}">
+      <select class="field-input" data-fp-cls aria-label="Class"><option value="">Every class</option>${cl.map((c) => `<option${c === FP.cls ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></span></div>
+    <div class="fp-list">${fpGridHTML()}</div>`;
+}
+const acctBody88 = acctBody;
+acctBody = function () { return ACCT.view === "face" && API.user ? fpHTML() : acctBody88.apply(this, arguments); };
+
+function fpOpen() {
+  Object.assign(FP, {pick: API.user.face || "", q: "", cls: "", tab: /^img_/.test(API.user.face || "") ? "own" : fpMine().length ? "mine" : "all"});
+  fpcDrop();
+  ACCT.view = "face"; ACCT.err = ""; acctRender(true);
+  // on a touch screen the search box would bring the keyboard up over the pictures
+  if (matchMedia("(pointer: coarse)").matches) { const x = ACCT.root.querySelector(".cep-x"); if (x) x.focus({preventScroll: true}); }
+}
+function fpBack() {
+  fpcDrop();
+  ACCT.view = "home"; ACCT.err = ""; acctRender(true);
+  const b = ACCT.root.querySelector(".acct-pic"); if (b) b.focus({preventScroll: true});
+}
+// only what changed is drawn again, so the pictures below stay as they are
+function fpPicked(f, focus) {
+  FP.pick = f;
+  const top = ACCT.root.querySelector(".fp-top"), a = fpServant(f); if (!top) return;
+  top.innerHTML = fpTopHTML();
+  ACCT.root.querySelectorAll(".fp-list .fp-b").forEach((b) => b.setAttribute("aria-pressed", String(!!a && Number(b.dataset.no) === a.no)));
+  const el = focus && top.querySelector(focus); if (el) el.focus({preventScroll: true});
+}
+const fpRelist = () => { const el = ACCT.root.querySelector(".fp-list"); if (el) el.innerHTML = fpGridHTML(); };
+ACCT.root.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-action]"); if (!b || !API.user) return;
+  const a = b.dataset.action;
+  if (a === "acct-face") { fpOpen(); return; }
+  if (ACCT.view !== "face" || ACCT.busy) return;
+  if (a === "fp-back") { fpBack(); return; }
+  if (a === "fp-sv") { const sv = ATLAS_BY_NO.get(Number(b.dataset.no)); if (sv && fpServant(FP.pick) !== sv) fpPicked(sv.id + "0"); return; }
+  if (a === "fp-face") { fpPicked(b.dataset.f, `[data-f="${b.dataset.f}"]`); return; }
+  if (a === "fp-none") { fpPicked("", '[data-action="fp-save"]'); return; }
+  if (a === "fp-who") {
+    FP.tab = b.dataset.v; fpRelist(); ACCT.err = "";
+    ACCT.root.querySelector(".fp-find").hidden = FP.tab === "own";
+    ACCT.root.querySelectorAll('.fp-tools [data-action="fp-who"]').forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === FP.tab)));
+    return;
+  }
+  if (a === "fp-pic") { const x = fpPics()[Number(b.dataset.i)]; if (x) fpcOpen(x.src); return; }
+  if (a === "fpc-no") { fpcDrop(); acctRender(); return; }
+  if (a === "fpc-save") { const blob = await fpcBlob(); if (blob) fpSend(() => api("PUT", "account/face", blob)); else acctErr({message: "This picture can't be used. Try another one."}); return; }
+  if (a === "fp-save") fpSend(() => api("POST", "account", {face: FP.pick}));
+});
+async function fpSend(ask) {
+  ACCT.busy = true; ACCT.err = ""; acctRender();
+  try {
+    const j = await ask();
+    ACCT.busy = false; API.user = j.user;
+    const st = syncState(); if (st.user) { st.user.face = j.user.face; syncSave(st); }
+    if (ACCT.view === "face") fpBack();
+    acctPaint(); toast(j.user.face ? "That's your profile picture now." : "Your profile picture is gone; your name's first letter is back.");
+  } catch (er) { if (API.user) acctErr(er); else ACCT.busy = false; }
+}
+
+/* ---------- a picture of your own ---------- */
+// the pictures on your servants: every one of a Workshop servant's, and the ones you uploaded for the others
+function fpPics() {
+  const out = [], seen = new Set(), list = store.servants;
+  list.filter((s) => s.custom).concat(list.filter((s) => !s.custom)).forEach((s) => Object.values(s.art || {}).forEach((v) => {
+    if (typeof v !== "string" || seen.has(v) || !S.urlCache[v] || (!s.custom && !/^img_/.test(v))) return;
+    seen.add(v); out.push({src: S.urlCache[v], name: s.name});
+  }));
+  return out;
+}
+function fpOwnHTML() {
+  const pics = fpPics();
+  return `<div class="fp-up"><label class="btn primary sm">Choose a picture<input type="file" data-fp-file accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label><p class="acct-note">Or drop or paste one here. Only your friends see it, and anyone you gave your roster's link.</p></div>
+    ${pics.length ? `<h4 class="fp-h">From your servants</h4><ul class="fp-grid">${pics.map((x, i) => `<li><button type="button" class="fp-b is-art" data-action="fp-pic" data-i="${i}" aria-label="${esc(x.name)}, picture ${i + 1}" title="${esc(x.name)}"><img src="${esc(x.src)}" alt="" loading="lazy" decoding="async"></button></li>`).join("")}</ul>` : ""}`;
+}
+// framing: z is how far it's zoomed in (1: the short side fills the circle), x and y the middle of the circle in the picture
+const FPC = {img: null, url: "", z: 1, x: 0, y: 0}, FPC_OUT = 256, FPC_MAX = 6;
+function fpcDrop() { if (FPC.url) URL.revokeObjectURL(FPC.url); FPC.img = null; FPC.url = ""; }
+async function fpcOpen(from) {
+  const own = from instanceof Blob, url = own ? URL.createObjectURL(from) : from, im = new Image();
+  if (/^https?:/.test(url)) im.crossOrigin = "anonymous";
+  const ok = await new Promise((res) => { im.onload = () => res(im.naturalWidth > 0); im.onerror = () => res(false); im.src = url; });
+  if (ACCT.view !== "face" || ACCT.root.hidden || !ok) {
+    if (own) URL.revokeObjectURL(url);
+    if (!ok && ACCT.view === "face") acctErr({message: "That picture can't be opened. Use a PNG, JPG, WebP or GIF."});
+    return;
+  }
+  fpcDrop();
+  // a tall picture (a servant's art, say) starts zoomed in a little on its upper part, where the face usually is
+  const w = im.naturalWidth, h = im.naturalHeight, tall = h > w * 1.2;
+  Object.assign(FPC, {img: im, url: own ? url : "", z: tall ? 1.8 : 1, x: w / 2, y: tall ? h * 0.22 : h / 2});
+  ACCT.err = ""; acctRender();
+  const c = ACCT.root.querySelector(".fpc-c"); if (c) c.focus({preventScroll: true});
+}
+function fpcHTML() {
+  return `<div class="fpc"><canvas class="fpc-c" width="560" height="560" tabindex="0" role="img" aria-label="Your picture in the circle. Drag it, or use the arrow keys, to move it."></canvas>
+    <label class="fpc-z"><span>Zoom</span><input type="range" data-fpc-z min="1" max="${FPC_MAX}" step="0.01" value="${FPC.z}"></label>
+    <p class="acct-note">Drag the picture to move it.</p>${ACCT.err ? `<p class="acct-err" role="alert">${esc(ACCT.err)}</p>` : ""}
+    <div class="acct-acts"><button type="button" class="btn primary sm" data-action="fpc-save"${ACCT.busy ? " disabled" : ""}>${ACCT.busy ? "Saving…" : "Use this picture"}</button><button type="button" class="btn ghost sm" data-action="fpc-no"${ACCT.busy ? " disabled" : ""}>Pick another</button></div></div>`;
+}
+const fpcSide = () => Math.min(FPC.img.naturalWidth, FPC.img.naturalHeight) / FPC.z; // how much of the picture the circle holds
+function fpcDraw(cv) {
+  const im = FPC.img, r = fpcSide() / 2, w = im.naturalWidth, h = im.naturalHeight, g = cv.getContext("2d");
+  FPC.x = clamp(FPC.x, r, w - r); FPC.y = clamp(FPC.y, r, h - r);
+  g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = "high";
+  g.drawImage(im, FPC.x - r, FPC.y - r, r * 2, r * 2, 0, 0, cv.width, cv.height);
+}
+function fpcPaint() { const c = ACCT.root.querySelector(".fpc-c"); if (c && FPC.img) fpcDraw(c); }
+function fpcZoom(z) { FPC.z = clamp(z, 1, FPC_MAX); const i = ACCT.root.querySelector("[data-fpc-z]"); if (i) i.value = FPC.z; fpcPaint(); }
+function fpcMove(dx, dy) { FPC.x += dx; FPC.y += dy; fpcPaint(); }
+async function fpcBlob() {
+  if (!FPC.img) return null;
+  const cv = document.createElement("canvas"); cv.width = cv.height = FPC_OUT;
+  // (WebP where the browser can make it; Safari makes a PNG of it instead)
+  try { fpcDraw(cv); return await new Promise((res) => cv.toBlob((b) => res(b && b.size ? b : null), "image/webp", 0.9)); } catch (e) { return null; }
+}
+const acctRender88 = acctRender;
+acctRender = function () { const r = acctRender88.apply(this, arguments); if (ACCT.view === "face") fpcPaint(); return r; };
+const acctClose88 = acctClose;
+acctClose = function () { const r = acctClose88.apply(this, arguments); if (ACCT.root.hidden) fpcDrop(); return r; };
+
+// dragging with one finger or the mouse, two fingers to zoom
+const fpcPt = new Map();
+const fpcGap = () => { const [a, b] = Array.from(fpcPt.values()); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+ACCT.root.addEventListener("pointerdown", (e) => {
+  if (!e.target.matches(".fpc-c") || ACCT.busy) return;
+  if (e.isPrimary) fpcPt.clear();
+  e.target.setPointerCapture(e.pointerId); fpcPt.set(e.pointerId, {x: e.clientX, y: e.clientY});
+});
+ACCT.root.addEventListener("pointermove", (e) => {
+  const p = fpcPt.get(e.pointerId); if (!p || !FPC.img || !e.target.matches(".fpc-c")) return;
+  const gap = fpcGap(), k = fpcSide() / e.target.getBoundingClientRect().width / fpcPt.size, dx = p.x - e.clientX, dy = p.y - e.clientY;
+  fpcPt.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (gap) fpcZoom(FPC.z * fpcGap() / gap);
+  fpcMove(dx * k, dy * k);
+});
+["pointerup", "pointercancel"].forEach((t) => ACCT.root.addEventListener(t, (e) => fpcPt.delete(e.pointerId)));
+ACCT.root.addEventListener("wheel", (e) => { if (!e.target.matches(".fpc-c") || ACCT.busy) return; e.preventDefault(); fpcZoom(FPC.z * Math.exp(-e.deltaY / 500)); }, {passive: false});
+ACCT.root.addEventListener("keydown", (e) => {
+  if (!e.target.matches(".fpc-c") || ACCT.busy) return;
+  const s = fpcSide() / 20, d = {ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s]}[e.key];
+  if (d) fpcMove(d[0], d[1]); else if (e.key === "+" || e.key === "=") fpcZoom(FPC.z * 1.1); else if (e.key === "-") fpcZoom(FPC.z / 1.1); else return;
+  e.preventDefault();
+});
+// a file dropped on the window, or pasted
+const fpFile = (dt) => ACCT.view === "face" && !ACCT.root.hidden && !ACCT.busy && API.user ? Array.from((dt && dt.files) || []).find((f) => /^image\//.test(f.type)) : null;
+ACCT.root.addEventListener("dragover", (e) => { if (ACCT.view === "face") e.preventDefault(); });
+ACCT.root.addEventListener("drop", (e) => { if (ACCT.view !== "face") return; e.preventDefault(); const f = fpFile(e.dataTransfer); if (f) fpcOpen(f); });
+document.addEventListener("paste", (e) => { const f = fpFile(e.clipboardData); if (f) { e.preventDefault(); e.stopPropagation(); fpcOpen(f); } }, true);
+
+let fpT = 0;
+ACCT.root.addEventListener("input", (e) => { if (e.target.matches("[data-fpc-z]")) { fpcZoom(Number(e.target.value)); return; } if (e.target.id !== "fp-q") return; FP.q = e.target.value; clearTimeout(fpT); fpT = setTimeout(fpRelist, 120); });
+ACCT.root.addEventListener("change", (e) => { if (e.target.matches("[data-fp-file]")) { const f = e.target.files[0]; if (f) fpcOpen(f); return; } if (!e.target.matches("[data-fp-cls]")) return; FP.cls = e.target.value; fpRelist(); });
+// a stage or costume the game has no face for isn't offered
+ACCT.root.addEventListener("error", (e) => { const b = e.target.tagName === "IMG" && e.target.closest(".fp-b"); if (b && navigator.onLine) b.hidden = true; }, true);
 // Where the page is scrolled when it opens (0.23.1):
 // - While the page builds itself, the browser's scroll anchoring followed the footer down as the views filled in, so a
 //   reload on a phone ended at the bottom. Anchoring is off until the page has settled.

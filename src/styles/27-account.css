@@ -3,8 +3,9 @@
 .acct-btn { gap: 8px; padding: 0 14px 0 6px; min-height: 38px; }
 .acct-btn:not(.in) { padding: 0 16px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
 .acct-btn:not(.in):hover { filter: brightness(1.12); }
-.acct-av { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #e8c46a, #9e7a2c); color: #1c1814; font: 700 13px var(--f-display); }
+.acct-av { position: relative; overflow: hidden; display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #e8c46a, #9e7a2c); color: #1c1814; font: 700 13px var(--f-display); }
 .acct-av.big { width: 48px; height: 48px; font-size: 21px; }
+.acct-av > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #2a2230; }
 .acct-nm { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #6dbb75; flex: none; }
 .sync-dot.s-busy { background: var(--gold); animation: sync-pulse 1s ease-in-out infinite alternate; }

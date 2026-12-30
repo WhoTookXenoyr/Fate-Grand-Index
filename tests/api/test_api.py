@@ -159,6 +159,26 @@ def run(base, mport, d1_pics):
     s, r, _ = A.post("/api/friends/%s/accept" % b_id)
     s, r, _ = B.get("/api/friends")
     check("accepted: friends both ways", len(r["friends"]) == 1 and r["friends"][0]["name"] == "Noyr")
+    # 0.94.0: a profile picture is a face's number, nothing else
+    check("no profile picture to start with", r["friends"][0]["face"] == "")
+    bad = [A.post("/api/account", {"face": x})[0] for x in ("https://x.test/a.png", "../1001000", "12", "1001000\n", 1001000, {"a": 1}, "9" * 11)]
+    check(f"a profile picture that isn't a face's number is refused ({bad})", set(bad) == {400})
+    s, r, _ = A.post("/api/account", {"face": "1001000"}); s2, r2, _ = B.get("/api/friends")
+    check("a profile picture is kept, and friends see it", s == 200 and r["user"]["face"] == "1001000" and r2["friends"][0]["face"] == "1001000" and A.get("/api/me")[1]["user"]["face"] == "1001000")
+    A.post("/api/account", {"feed": True}); check("another change leaves it alone", A.get("/api/me")[1]["user"]["face"] == "1001000")
+    s, r, _ = A.post("/api/account", {"face": ""}); check("and it can be taken off", s == 200 and r["user"]["face"] == "")
+    # 0.95.0: one of your own
+    png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+    used = A.get("/api/me")[1]["user"]["bytes"]; put = lambda c, raw, t="image/png": c.call("PUT", "/api/account/face", raw=raw, ctype=t)
+    bad = [put(anon, png)[0], put(A, png, "image/svg+xml")[0], put(A, png, "text/html")[0], put(A, b"")[0], put(A, b"x" * 400001)[0], A.post("/api/account", {"face": "img_pfpabcd"})[0]]
+    check(f"a picture of your own: signed out, not a picture, empty, too big or only a name is refused ({bad})", bad == [401, 415, 415, 400, 413, 400])
+    s, r, _ = put(A, png); f1 = r["user"]["face"]; s2, got, h = B.get("/api/pics/%s/%s" % (a_id, f1)); fr = B.get("/api/friends")[1]["friends"][0]["face"]
+    check("a picture of your own is kept, and a friend sees it", s == 200 and f1.startswith("img_pfp") and r["user"]["bytes"] == used + len(png) and s2 == 200 and got == png and h["content-type"] == "image/png" and fr == f1)
+    check("nobody else does", anon.get("/api/pics/%s/%s" % (a_id, f1))[0] == 404)
+    s, r, _ = put(A, png); f2 = r["user"]["face"]
+    check("a new one takes the old one's place", f2 != f1 and A.get("/api/pics/%s/%s" % (a_id, f1))[0] == 404 and A.get("/api/pics/%s/%s" % (a_id, f2))[0] == 200 and r["user"]["bytes"] == used + len(png))
+    s, r, _ = A.post("/api/account", {"face": "1001000"}); check("one of the game's instead deletes it", A.get("/api/pics/%s/%s" % (a_id, f2))[0] == 404 and r["user"]["face"] == "1001000" and A.get("/api/me")[1]["user"]["bytes"] == used)
+    A.post("/api/account", {"face": ""})
     s, r, _ = B.get("/api/u/%s/roster" % a_id)
     check(f"a friend opens the roster ({len(r.get('docs', []))} docs, no extras)", s == 200 and len(r["docs"]) == 3 and all(d["col"] != "extras" for d in r["docs"]))
     s, r, _ = B.get("/api/pics/%s/img_abc123" % a_id)

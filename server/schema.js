@@ -5,7 +5,7 @@
              recovery: hmac of the recovery code; code: the 9-digit friend code; vis: who sees the roster (private |
              friends | link); share: the link's token; feed: activity shown to friends; supports: servant ids lent to
              friends; rev: the account's sync counter; bytes: pictures stored; docs_bytes (0.54.1): the roster's share of
-             the database (sync.js docSize)
+             the database (sync.js docSize); face (0.94.0): the profile picture
    idents    Discord / Google accounts linked to a user
    sessions  signed-in browsers; id is the sha-256 of the cookie's token
    docs      the roster: servants, parties, guests and extras, one JSON document each; data NULL = deleted. rev orders the
@@ -18,7 +18,7 @@
              currency, packs since the pity tier (dry), album sizes for friends (score), showcase, version, (step 4)
              the daily streak and the rewards taken, and (step 5) today's missions (gacha_users); their cards (gacha_cards: one row a card, n copies; a Craft Essence is 100000 + its number);
              trades between friends (gacha_trades: a offers give for want, b answers) */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 const V1 = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS users (
@@ -84,7 +84,11 @@ const V6 = [
   `CREATE INDEX IF NOT EXISTS gacha_cards_sid ON gacha_cards (sid, n)`,
   `ALTER TABLE gacha_users ADD COLUMN mkt TEXT NOT NULL DEFAULT '{}'`
 ];
-const STEPS = [V1, V2, V3, V4, V5, V6];
+// 7 (0.94.0): the profile picture, the number of one of the game's faces (friends.js FACE; '' = the name's first letter)
+const V7 = [
+  `ALTER TABLE users ADD COLUMN face TEXT NOT NULL DEFAULT ''`
+];
+const STEPS = [V1, V2, V3, V4, V5, V6, V7];
 let ready = false;
 const schemaVersion = async (db) => { try { const r = await db.prepare("SELECT v FROM meta WHERE k = 'schema'").first(); return r ? Number(r.v) || 0 : 0; } catch (e) { return 0; } };
 export async function ensureSchema(db) {

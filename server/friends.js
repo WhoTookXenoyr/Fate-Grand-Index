@@ -5,6 +5,7 @@
    friends, as is their picture; activity only when feed is on. */
 import {fail, json, now, body, clean, cleanName, okName, nameKey, randomToken} from "./util.js";
 import {needUser, sessionUser, me, throttle, reader, reading, readRows} from "./auth.js";
+import {dropFace, ownFace} from "./sync.js";
 import {getCfg, botsOn, botTag} from "./gacha.js";
 
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
@@ -26,8 +27,12 @@ export async function canSee(ctx, owner, what) {
   return o.vis === "link" && !!o.share && !!t && t === o.share && what !== "supports-only";
 }
 
-const pub = (r) => ({id: r.id, name: r.name, code: r.code, vis: r.vis});
-// PATCH-like: name, who sees the roster, activity on/off, supports
+const pub = (r) => ({id: r.id, name: r.name, code: r.code, vis: r.vis, face: r.face || ""});
+// 0.94.0: a profile picture is the number in a face's file name in the game (Faces/f_<number>.png at Atlas Academy), never an
+// address or a file, so nobody can make a friend's page load something else.
+// (0.95.0: one of your own goes through sync.js putFace, and is "img_pfp…" here)
+const FACE = /^\d{6,10}$/;
+// PATCH-like: name, profile picture, who sees the roster, activity on/off, supports
 // 0.66.1 (the daily security log): ACCOUNT_SAVES an hour per account, a new name counting as three (a name taken or not
 // tells whether someone has it, so trying names one after another is slowed down like friend requests are)
 export const ACCOUNT_SAVES = 60;
@@ -39,6 +44,10 @@ export async function saveAccount(ctx) {
     if (!okName(n)) fail(400, "bad_name", "A name is 3–20 letters or digits (spaces, _ . - in between are fine).");
     if (nameKey(n) !== u.name_key && await env.DB.prepare("SELECT 1 FROM users WHERE name_key = ? AND id <> ?").bind(nameKey(n), u.id).first()) fail(409, "name_taken", "Someone already has that name. Try another.");
     sets.push("name = ?", "name_key = ?"); args.push(n, nameKey(n));
+  }
+  if (b.face != null) {
+    if (b.face !== "" && !(typeof b.face === "string" && FACE.test(b.face))) fail(400, "bad_face", "Pick one of the pictures.");
+    sets.push("face = ?"); args.push(b.face);
   }
   if (b.vis != null) {
     if (!["private", "friends", "link"].includes(b.vis)) fail(400, "bad_vis", "Pick who can see your roster.");
@@ -52,6 +61,7 @@ export async function saveAccount(ctx) {
     sets.push("supports = ?"); args.push(JSON.stringify(Array.from(new Set(ids))));
   }
   if (sets.length) await env.DB.prepare("UPDATE users SET " + sets.join(", ") + " WHERE id = ?").bind(...args, u.id).run();
+  if (b.face != null) await dropFace(env, u);
   const nu = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(u.id).first();
   return json({user: await me(ctx, nu)});
 }
@@ -71,12 +81,14 @@ async function storyOf(env, ids) {
 }
 export async function list(ctx) {
   const env = ctx.env, u = await needUser(ctx);
-  const rows = (await env.DB.prepare(`SELECT f.state, f.by, f.created, x.id, x.name, x.code, x.vis, x.supports, x.seen FROM friends f
+  const rows = (await env.DB.prepare(`SELECT f.state, f.by, f.created, x.id, x.name, x.code, x.vis, x.face, x.supports, x.seen FROM friends f
      JOIN users x ON x.id = (CASE WHEN f.a = ?1 THEN f.b ELSE f.a END) WHERE f.a = ?1 OR f.b = ?1 ORDER BY x.name_key`).bind(u.id).all()).results || [];
   const out = {friends: [], incoming: [], outgoing: []};
   rows.forEach((r) => {
     let sup = 0; try { sup = JSON.parse(r.supports || "[]").length; } catch (e) {}
     const f = Object.assign(pub(r), {since: r.created, supports: sup, seen: r.seen});
+    // (a picture of their own only loads for friends, so someone who isn't one yet shows as their letter)
+    if (r.state !== "accepted" && ownFace(f.face)) f.face = "";
     if (r.state === "accepted") out.friends.push(f); else if (r.by === u.id) out.outgoing.push(f); else out.incoming.push(f);
   });
   // friends see where you are in the story, unless your roster is only for you
@@ -158,7 +170,7 @@ export async function roster(ctx, owner) {
 }
 // the link someone shared: whose roster it is
 export async function shared(ctx, token) {
-  const o = token ? await ctx.env.DB.prepare("SELECT id, name, code, vis FROM users WHERE share = ? AND vis = 'link'").bind(clean(token, 60)).first() : null;
+  const o = token ? await ctx.env.DB.prepare("SELECT id, name, code, vis, face FROM users WHERE share = ? AND vis = 'link'").bind(clean(token, 60)).first() : null;
   if (!o) fail(404, "not_found", "That link doesn't work any more.");
   return json({user: pub(o)});
 }

@@ -421,7 +421,7 @@ function pkFriendsHTML() {
   // (by score: Noyr, "Rank by score"; then album size)
   const rows = PK.board.slice().sort((a, b) => (b.pts || 0) - (a.pts || 0) || ((b.sv || 0) + (b.ce || 0)) - ((a.sv || 0) + (a.ce || 0)) || (b.top || 0) - (a.top || 0));
   const mine = PK.me.show || [];
-  const row = (r, i) => `<li class="pk-bd${r.me ? " me" : ""}"><span class="pk-bd-n">${i + 1}</span><span class="pk-bd-who"><b>${pkWho(r.name, r.bot)}${r.me ? " (you)" : ""}</b><small>${pkNum(r.opened || 0)} packs opened</small></span>
+  const row = (r, i) => `<li class="pk-bd${r.me ? " me" : ""}"><span class="pk-bd-n">${i + 1}</span><span class="pk-bd-who">${avHTML(r.me ? Object.assign({}, r, {face: API.user.face}) : r)}<span><b>${pkWho(r.name, r.bot)}${r.me ? " (you)" : ""}</b><small>${pkNum(r.opened || 0)} packs opened</small></span></span>
     <span class="pk-bd-s pk-bd-pts"><b>${pkNum(r.pts || 0)}</b><small>score</small></span><span class="pk-bd-s"><b>${r.sv || 0}</b><small>of ${sv} servants</small></span><span class="pk-bd-s"><b>${r.ce || 0}</b><small>of ${ce} Craft Essences</small></span><span class="pk-bd-s"${pkTierAttr(top)} style="${pkTierStyle(top)}"><b>${r.top || 0}</b><small>${esc(top.name)}</small></span>
     <span class="pk-bd-show">${(r.show || []).map((id) => pkThumb(id)).join("") || `<span class="muted">No showcase</span>`}</span>
     ${!r.me && PK.cfg.trades ? `<button type="button" class="btn ghost sm" data-action="pk-t-with" data-id="${esc(r.id)}">Trade</button>` : ""}</li>`;

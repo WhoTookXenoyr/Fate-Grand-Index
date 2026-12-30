@@ -141,7 +141,7 @@ export function isOwner(env, u) {
 export async function me(ctx, u) {
   const idents = (await ctx.env.DB.prepare("SELECT provider, label FROM idents WHERE user_id = ?").bind(u.id).all()).results || [];
   let supports = []; try { supports = JSON.parse(u.supports || "[]"); } catch (e) {}
-  return {id: u.id, name: u.name, email: u.email || null, code: u.code, vis: u.vis, share: u.vis === "link" ? u.share : null, feed: !!u.feed,
+  return {id: u.id, name: u.name, face: u.face || "", email: u.email || null, code: u.code, vis: u.vis, share: u.vis === "link" ? u.share : null, feed: !!u.feed,
     supports: supports, idents: idents, hasPassword: !!u.pw, bytes: u.bytes || 0, docBytes: u.docs_bytes || 0, created: u.created, rev: u.rev, owner: isOwner(ctx.env, u),
     // 0.56.1: the owner sees how full the site's database is (space.js)
     server: isOwner(ctx.env, u) ? await fill(ctx.env) : undefined};

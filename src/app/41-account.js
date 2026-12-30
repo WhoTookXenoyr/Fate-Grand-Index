@@ -71,12 +71,28 @@ async function acctInit() {
 }
 window.addEventListener("online", () => { if (API.offline) { API.offline = false; acctInit(); } });
 
+/* ---------- someone's picture: the face they picked (0.94.0, 88-profile-picture.js), or their name's first letter ---------- */
+// (JP's copy of the faces: it has NA's too, so a friend's picture shows whichever Chaldea they picked it in)
+const faceUrl = (f) => "https://static.atlasacademy.io/JP/Faces/f_" + f + ".png";
+const FACE_BAD = new Set(); // faces that didn't load (offline, say): the letter stays
+function avHTML(u, cls) {
+  const f = u && !FACE_BAD.has(u.face) ? u.face || "" : "";
+  // one of the game's faces, a picture of their own (0.95.0, kept by the server), or one being picked (blob:)
+  const src = /^\d{6,10}$/.test(f) ? faceUrl(f) : /^img_[a-z0-9]+$/.test(f) && u.id ? "/api/pics/" + u.id + "/" + f : /^blob:/.test(f) ? f : "";
+  return `<span class="acct-av${cls ? " " + cls : ""}" aria-hidden="true">${esc(((u && u.name) || "?").slice(0, 1).toUpperCase())}${src ? `<img src="${esc(src)}" alt="" data-face="${esc(f)}" decoding="sync">` : ""}</span>`;
+}
+document.addEventListener("error", (e) => {
+  const t = e.target; if (!t || t.tagName !== "IMG" || !t.dataset.face) return;
+  FACE_BAD.add(t.dataset.face); t.remove();
+}, true);
+window.addEventListener("online", () => FACE_BAD.clear());
+
 /* ---------- the header button and the footer line ---------- */
 function acctBtnHTML() {
   if (!API.on) return "";
   const u = API.user, st = typeof SYNC !== "undefined" ? SYNC.state : "off";
   const dot = u ? `<i class="sync-dot s-${esc(st)}" aria-hidden="true"></i>` : "";
-  return u ? `<span class="acct-av" aria-hidden="true">${esc((u.name || "?").slice(0, 1).toUpperCase())}</span><span class="acct-nm">${esc(u.name)}</span>${dot}` : `<span>Sign in</span>`;
+  return u ? `${avHTML(u)}<span class="acct-nm">${esc(u.name)}</span>${dot}` : `<span>Sign in</span>`;
 }
 function acctPaint() {
   let b = document.getElementById("acct-btn");
@@ -86,7 +102,9 @@ function acctPaint() {
     b = document.getElementById("acct-btn");
   }
   if (b) {
-    b.hidden = !API.on; b.innerHTML = acctBtnHTML();
+    b.hidden = !API.on;
+    // (only when it changed: syncing repaints this often, and the picture would blink)
+    const h = acctBtnHTML(); if (b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
     const st = typeof SYNC !== "undefined" ? syncWords() : "";
     b.title = API.user ? "Your account: " + API.user.name + (st ? " · " + st : "") : "Sign in or create an account";
     b.setAttribute("aria-label", b.title);
@@ -134,7 +152,7 @@ function oauthHTML(mode) {
 const ICON_DISCORD = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15.3 15.3 0 0 0-6 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.8a16.7 16.7 0 0 0 5 2.6l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.6 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.6c.4-4.4-.7-8.2-3-11.5ZM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>`;
 const ICON_GOOGLE = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2.1H12v4h6a5.1 5.1 0 0 1-2.2 3.4v2.7h3.6c2-1.9 3.2-4.7 3.2-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>`;
 const WHAT_KEPT = `<details class="acct-what"><summary>What an account keeps, and where</summary>
-  <p>Your name, email, the key your password is turned into (never the password itself), your roster (servants, parties, Guests, the progress log and the other things the page remembers for you), the pictures you upload, your friends and what they see of your activity. It's kept by this site on Cloudflare. Nothing is sold. Your friends, and anyone you give your roster's link to, see what you let them; in the Packs' shops, everyone who's signed in sees your name on a card you put up.</p>
+  <p>Your name, profile picture, email, the key your password is turned into (never the password itself), your roster (servants, parties, Guests, the progress log and the other things the page remembers for you), the pictures you upload, your friends and what they see of your activity. It's kept by this site on Cloudflare. Nothing is sold. Your friends, and anyone you give your roster's link to, see what you let them; in the Packs' shops, everyone who's signed in sees your name on a card you put up.</p>
   <p>Signed in with Discord or Google, the site gets your account's id, name and email from them, nothing else. You can delete your account at any time from this window: everything above goes with it. The <a href="/terms#privacy" target="_blank" rel="noopener">Privacy Policy</a> has the details.</p></details>`;
 function acctBody() {
   const v = ACCT.view, u = API.user, err = ACCT.err ? `<p class="acct-err" role="alert">${esc(ACCT.err)}</p>` : "", busy = ACCT.busy ? " disabled" : "";
@@ -195,10 +213,11 @@ function acctHomeHTML(u) {
       <p class="acct-note">Your other devices get signed out.</p></form>` : "";
   const ses = ACCT.sessions;
   return `<section class="acct-sec acct-me">
-      <div class="acct-id"><span class="acct-av big" aria-hidden="true">${esc(u.name.slice(0, 1).toUpperCase())}</span>
+      <div class="acct-id"><button type="button" class="acct-pic" data-action="acct-face" aria-label="Change your profile picture" title="Change your profile picture">${avHTML(u, "big")}<i aria-hidden="true">✎</i></button>
         <div>${O.name ? `<form class="acct-namef" data-acct-form="name"><input id="acct-name" class="field-input" value="${esc(u.name)}" maxlength="20" aria-label="Your name"><button type="submit" class="btn sm primary">Save</button><button type="button" class="linkish" data-action="acct-toggle" data-k="name">Cancel</button></form>`
           : `<h3>${esc(u.name)} <button type="button" class="linkish" data-action="acct-toggle" data-k="name">Rename</button></h3>`}
-        <p>Friend code <b class="acct-fc">${fmtCode(u.code)}</b> <button type="button" class="linkish" data-action="acct-copy" data-copy="${esc(fmtCode(u.code))}">Copy</button></p></div></div>
+        <p>Friend code <b class="acct-fc">${fmtCode(u.code)}</b> <button type="button" class="linkish" data-action="acct-copy" data-copy="${esc(fmtCode(u.code))}">Copy</button></p>
+        <p><button type="button" class="linkish" data-action="acct-face">${u.face ? "Change your picture" : "Pick a profile picture"}</button></p></div></div>
       ${err}
     </section>
     <section class="acct-sec"><h4>Sync</h4><p class="acct-sync">${esc(syncWords(true))}</p>
@@ -227,7 +246,7 @@ function devName(ua) {
 }
 function acctRender(full) {
   if (ACCT.root.hidden) return;
-  const t = {signin: "Sign in", signup: "Create an account", recover: "Forgot your password", code: "Your recovery code", merge: "Sync this browser", home: "Your account"}[ACCT.view] || "Your account";
+  const t = {signin: "Sign in", signup: "Create an account", recover: "Forgot your password", code: "Your recovery code", merge: "Sync this browser", home: "Your account", face: "Your profile picture"}[ACCT.view] || "Your account";
   const keep = !full && ACCT.root.querySelector(".acct-body");
   const st = keep ? keep.scrollTop : 0, act = document.activeElement && document.activeElement.id;
   // what was typed stays typed when the window redraws (an error, a busy button)

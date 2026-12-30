@@ -15,7 +15,7 @@ const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").r
 
 /* what you've read, kept in this browser */
 const KEY = "fgl:v1";
-let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, vo: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", help: true, look: "gold", font: "", view: "list", ways: {}, parts: {}, spot: {}, got: {}, marks: [], met: {}, text: false, all: false, by: "class"};
+let S = {read: {}, done: {}, open: {}, last: null, name: "", female: false, speed: 48, sound: true, vol: 55, bgm: 100, se: 100, vo: 100, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", help: true, look: "gold", font: "", show: "map", ways: {}, parts: {}, spot: {}, got: {}, marks: [], met: {}, text: false, all: false, by: "class"};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* starts empty */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } };
 const isDone = (id) => !!S.done[id];
@@ -232,7 +232,7 @@ async function war(id) {
   if (wars[id]) return wars[id];
   const k = "fgl:war:" + id; let old = null; try { old = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* fetched again */ }
   if (old && !old.q[0].p) old = null; // from before sections had parts
-  if (old && old.v === 2 && Date.now() - old.t < 7 * 864e5) return wars[id] = old;
+  if (old && old.v === 3 && Date.now() - old.t < 7 * 864e5) return wars[id] = old;
   try {
     const r = await fetch(API + "war/" + id); if (!r.ok) throw new Error(r.status);
     const w = await r.json(), at = new Map(); w.spots.forEach((s) => s.quests.forEach((q) => at.set(q, s.id))); const told = w.spots.flatMap((s) => s.quests).filter((q) => q.phaseScripts.some((p) => p.scripts.length) && !(q.flags || []).includes("branch")), first = told.filter((q) => q.type === "main"), qs = first.length ? first : told; // an event that became a chapter can have only event quests
@@ -251,10 +251,11 @@ async function war(id) {
     // o: the places the story goes to, m: the maps they are on (a picture, its size, its music)
     const o = {}; w.spots.forEach((p) => { if (!p.blankEarth && (p.x || p.y) && p.x < 1e5 && list.some((q) => q.o === p.id)) o[p.id] = {n: (p.name || "").trim(), x: p.x, y: p.y, m: p.mapId, i: p.image || ""}; });
     const m = (w.maps || []).filter((x) => x.mapImageW && Object.values(o).some((p) => p.m === x.id)).map((x) => ({id: x.id, u: x.mapImage, w: x.mapImageW, h: x.mapImageH, b: x.bgm && !x.bgm.notReleased && x.bgm.audioAsset ? x.bgm.fileName : ""}));
-    // a map that is a deep landscape in the game has places far outside its picture: they go on a sheet of our own, winding down in the order of the story
-    m.forEach((x) => { const l = [...new Set(list.map((q) => q.o))].map((k) => o[k]).filter((p) => p && p.m === x.id); if (!l.some((p) => p.x < 0 || p.y < 0 || p.x > x.w || p.y > x.h)) return; x.u = ""; x.h = Math.max(x.h, 260 + l.length * 190); l.forEach((p, i) => { p.x = Math.round(x.w / 2 + Math.sin(i * 1.15 + .5) * x.w * .27); p.y = Math.round(230 + i * (x.h - 460) / Math.max(1, l.length - 1)); }); });
-    if (!list.some((q) => q.s)) list.forEach((q, i) => { if (!q.t) q.s = String(i + 1); }); // events have no numbers of their own
-    wars[id] = {v: 2, t: Date.now(), q: list, o: o, m: m}; try { localStorage.setItem(k, JSON.stringify(wars[id])); } catch (e) { /* no room */ }
+    // a map that is a deep landscape in the game has places far outside its picture. It's drawn as a well (well.js), a keeps which side they're on; for a browser that can't, they go on a sheet of our own, winding down in the order of the story
+    m.forEach((x) => { const l = [...new Set(list.map((q) => q.o))].map((k) => o[k]).filter((p) => p && p.m === x.id); if (!l.some((p) => p.x < 0 || p.y < 0 || p.x > x.w || p.y > x.h)) return; x.u = ""; x.deep = 1; l.forEach((p) => { p.a = p.x; }); x.h = Math.max(x.h, 260 + l.length * 190); l.forEach((p, i) => { p.x = Math.round(x.w / 2 + Math.sin(i * 1.15 + .5) * x.w * .27); p.y = Math.round(230 + i * (x.h - 460) / Math.max(1, l.length - 1)); }); });
+    // events have no numbers of their own, but some have them in their names
+    if (!list.some((q) => q.s)) { const no = (q) => /^Section (\d+): (.+)/.exec(q.n), any = list.some(no); list.forEach((q, i) => { const m = no(q); if (m) { q.s = m[1]; q.n = m[2]; } else if (!q.t && !any) q.s = String(i + 1); }); }
+    wars[id] = {v: 3, t: Date.now(), q: list, o: o, m: m}; try { localStorage.setItem(k, JSON.stringify(wars[id])); } catch (e) { /* no room */ }
     return wars[id];
   } catch (e) { if (old) return wars[id] = old; throw e; }
 }
@@ -313,9 +314,9 @@ function pageChapter(slug) {
   const c = CH.find((x) => x.slug === slug); if (!c) return notFound();
   document.title = c.nm + " · Fate/Grand Librorum";
   const jp = typeof c.id !== "number", d = isDone(c.id);
-  const nx = nextUp(), ahead = !jp && !d && nx && nx.id !== c.id && !(S.read[c.id] || []).length && !S.all;
-  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><article class="sheet"><div class="top-c">${bar(c)}<div><h1>${esc(c.nm)}</h1><p class="sub">${esc(c.label)}${ahead ? "" : ". " + esc(c.where)}</p></div></div>
-    ${ahead ? `<div class="seal"><p>You’re up to ${esc(nx.nm)}. Starting here would spoil what comes before it.</p><a class="btn" href="#/story/${nx.slug}">Go to ${esc(nx.nm)}</a></div>` : `<p class="say first">${esc(c.pre)}</p>`}
+  const nx = nextUp(), ahead = !jp && !d && nx && nx.id !== c.id && !(S.read[c.id] || []).length && !S.all, lean = !jp && !ahead && S.show !== "list";
+  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><article class="sheet"><div class="top-c${lean ? " lean" : ""}">${bar(c)}<div><h1>${esc(c.nm)}</h1><p class="sub">${esc(c.label)}${ahead ? "" : ". " + esc(c.where)}</p>${lean ? `<p class="say">${esc(c.pre)}</p>` : ""}</div></div>
+    ${ahead ? `<div class="seal"><p>You’re up to ${esc(nx.nm)}. Starting here would spoil what comes before it.</p><a class="btn" href="#/story/${nx.slug}">Go to ${esc(nx.nm)}</a></div>` : lean ? "" : `<p class="say first">${esc(c.pre)}</p>`}
     <div id="secs">${jp ? "" : "<p>Loading the sections from Atlas Academy…</p>"}</div>
     ${!jp ? `<div id="recap">${recap(c)}</div>` : ""}
     <p style="margin-top:30px">${jp ? "Fate Café’s FGO Reader has it, with a fan translation: " : "Prefer another reader? "}<a href="${fc(c)}" target="_blank" rel="noopener">${esc(c.nm)} on Fate Café’s FGO Reader</a>.</p></article>`;
@@ -329,13 +330,17 @@ function sections(c, w) {
   const got = new Set(S.read[c.id] || []), at = document.getElementById("secs"), all = w.q.every((q) => got.has(q.id)), k = hereIn(c, w), q0 = w.q[k], sp = spotIn(c, q0), any = got.size || sp.n || sp.s || S.spot[q0.id];
   // names show up to the furthest section you've been in
   const seen = Math.max(k, ...w.q.map((q, i) => got.has(q.id) || S.spot[q.id] || S.parts[q.id] ? i : 0)), ph0 = q0.p[sp.s], redo = far(sp) || q0.p.indexOf(ph0) < sp.s;
-  at.innerHTML = `<div class="acts"><button type="button" class="btn go" data-read="${k}">${all && !sp.n && !sp.s ? "Read it again" : any || k ? "Continue with " + esc(short(q0, ph0)) + (far(sp) ? `, ${far(sp)}% in` : "") : "Start reading"}</button>${redo ? `<button type="button" class="btn" data-read="${k}" data-part="${ph0}">Start ${esc(short(q0, ph0))} over</button>` : ""}</div><div class="hd two"><h2>${esc(tally(w))}</h2>${window.FGL_MAP.has(w) ? `<div class="seg" role="group" aria-label="How to show the sections">${[["list", "List"], ["map", "Map"]].map(([v, t]) => `<button type="button" data-view="${v}" aria-pressed="${(S.view === "map") === (v === "map")}">${t}</button>`).join("")}</div>` : ""}</div><div id="sv"></div>`;
-  const row = (i) => {
-    const q = w.q[i], ps = partsOf(q), dn = doneParts(c, q), s1 = S.spot[q.id], hp = s1 && s1.s < q.u.length ? q.p[s1.s] : 0, ok = got.has(q.id), nm = ok || i <= seen || S.all ? named(q) : q.s ? "Section " + q.s : q.t || (i ? "Interlude" : "Opening");
-    const tell = (ph) => { const h = ph === hp; return `${q.s ? `${q.s}-${ph}` : `Part ${ph}`}${h ? `, you stopped here${far(s1) ? `, ${far(s1)}% in` : ""}` : dn.includes(ph) ? ", read" : ""}`; };
-    return `<li class="${i === k && !all ? "here" : ""}"><button type="button" class="sec" data-read="${i}"><span>${esc(q.s || "\u25c6")}</span><b>${esc(nm)}</b></button>${ps.length > 1 ? `<div class="pts" role="group" aria-label="Progress in ${esc(nm)}">${ps.map((ph) => { const h = ph === hp, d = dn.includes(ph); return `<button type="button" class="${h ? "at" : d ? "ok" : ""}" data-read="${i}" data-part="${ph}"${h ? ` data-go style="--v:${Math.max(18, far(s1))}%"` : ""} data-tip="${esc(q.s ? `${q.s}-${ph}` : ph)}" aria-label="${esc(tell(ph))}"><i></i></button>`; }).join("")}</div>` : ""}<span class="st${ok ? " ok" : ""}">${ok && !hp ? "Read" : hp ? (far(s1) ? far(s1) + "%" : "Here") : ""}</span></li>`;
-  }, sv = document.getElementById("sv");
-  if (S.view === "map" && window.FGL_MAP.has(w)) { sv.className = "maps"; window.FGL_MAP.mount(sv, {w: w, shown: Math.max(seen, k), at: k, open: isDone(c.id) || S.all, num: (q) => q.s, row: row, song: (id) => { tune.list = [{id: id, c: c}]; playAt(0); }}); }
+  const maps = S.show !== "list" && window.FGL_MAP.has(w), go = all && !sp.n && !sp.s ? "Read it again" : any || k ? "Continue with " + esc(short(q0, ph0)) + (far(sp) ? `, ${far(sp)}% in` : "") : "Start reading";
+  at.innerHTML = `<div class="hd two"><div class="acts"><button type="button" class="btn go" data-read="${k}">${go}</button>${redo ? `<button type="button" class="btn" data-read="${k}" data-part="${ph0}">Start ${esc(short(q0, ph0))} over</button>` : ""}</div><h2>${esc(tally(w))}</h2>${window.FGL_MAP.has(w) ? `<div class="seg" role="group" aria-label="How to show the sections">${[["map", "Map"], ["list", "List"]].map(([v, t]) => `<button type="button" data-view="${v}" aria-pressed="${maps === (v === "map")}">${t}</button>`).join("")}</div>` : ""}</div><div id="sv"></div>`;
+  // a section, for its row in the list and its bar on the map. arrows(always): its parts, on the map also when there's only one
+  const sec = (i) => {
+    const q = w.q[i], ps = partsOf(q), dn = doneParts(c, q), s1 = S.spot[q.id], hp = s1 && s1.s < q.u.length ? q.p[s1.s] : 0, ok = got.has(q.id), one = ps.length < 2, nm = ok || i <= seen || S.all ? named(q) : q.s ? "Section " + q.s : q.t || (i ? "Interlude" : "Opening");
+    const tell = (ph) => { const h = ph === hp; return `${one ? "Read" : q.s ? `${q.s}-${ph}` : `Part ${ph}`}${h ? `, you stopped here${far(s1) ? `, ${far(s1)}% in` : ""}` : dn.includes(ph) ? one ? ", again" : ", read" : ""}`; };
+    const arrows = (big) => one && !big ? "" : `<div class="pts${big ? " big" : ""}" role="group" aria-label="${one ? esc(nm) : `Progress in ${esc(nm)}`}">${ps.map((ph) => { const h = ph === hp, d = dn.includes(ph); return `<button type="button" class="${h ? "at" : d ? "ok" : ""}" data-read="${i}" data-part="${ph}"${h ? ` data-go style="--v:${Math.max(18, far(s1))}%"` : ""} data-tip="${esc(one ? q.s || "Read" : q.s ? `${q.s}-${ph}` : ph)}" aria-label="${esc(tell(ph))}"><i></i></button>`; }).join("")}</div>`;
+    return {no: q.s, nm: nm, ok: ok && !hp, hp: hp, pct: hp ? far(s1) : 0, some: !!hp || (dn.length > 0 && !ok), arrows: arrows, act: ok && !hp ? "Read again" : hp && far(s1) ? `Continue, ${far(s1)}% in` : hp || dn.length ? "Continue" : "Read"};
+  };
+  const row = (i) => { const q = w.q[i], x = sec(i); return `<li class="${i === k && !all ? "here" : ""}"><button type="button" class="sec" data-read="${i}"><span>${esc(q.s || "\u25c6")}</span><b>${esc(x.nm)}</b></button>${x.arrows()}<span class="st${x.ok || got.has(q.id) ? " ok" : ""}">${x.ok ? "Read" : x.hp ? (x.pct ? x.pct + "%" : "Here") : ""}</span></li>`; }, sv = document.getElementById("sv");
+  if (maps) window.FGL_MAP.mount(sv, {w: w, id: c.id, shown: Math.max(seen, k), at: k, open: isDone(c.id) || S.all, done: all, over: all || isDone(c.id), sec: (i) => { const x = sec(i); return {...x, arrows: x.arrows(true)}; }, song: (id) => { tune.list = [{id: id, c: c}]; playAt(0); }});
   else sv.innerHTML = `<ol class="secs">${w.q.map((q, i) => row(i)).join("")}</ol>`;
 }
 // "24 sections, 3 fragments and an opening": the game's own numbers count as sections, everything else by its own name
@@ -571,7 +576,7 @@ document.addEventListener("click", (e) => {
   else if ("rest" in d) { rest += 480; drawEssences(); }
   else if (t.id === "opt-btn") openOpts();
   else if (t.id === "theme-btn") { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); theme(); }
-  else if (d.view) { S.view = d.view; save(); const c = CH.find((x) => x.slug === r.slug); if (c && wars[c.id]) { sections(c, wars[c.id]); const b = main.querySelector(`[data-view="${d.view}"]`); if (b) b.focus({preventScroll: true}); } }
+  else if (d.view) { S.show = d.view; save(); const c = CH.find((x) => x.slug === r.slug), y = scrollY; if (c && wars[c.id]) { pageChapter(c.slug); war(c.id).then(() => { scrollTo(0, y); const b = main.querySelector(`[data-view="${d.view}"]`); if (b) b.focus({preventScroll: true}); }); } }
   else if (d.by) { S.by = d.by; save(); document.querySelectorAll("[data-by]").forEach((b) => b.setAttribute("aria-pressed", b === t)); document.getElementById("sh").innerHTML = shelvesHTML(); }
   else if (d.open) { S.open[d.open] = 1; save(); show(true); main.focus({preventScroll: true}); }
   else if (d.stage) { const s = BY.get(r.n), i = main.querySelector("[data-plate]"); if (i) i.src = img(s, +d.stage); document.querySelectorAll("[data-stage]").forEach((b) => b.setAttribute("aria-pressed", b === t)); }

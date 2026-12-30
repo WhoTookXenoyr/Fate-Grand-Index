@@ -41,8 +41,10 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelector('#dossier [data-action=\"sk-icons\"][data-sec=\"np\"]').click()"); pg.wait_for_timeout(400) # (0.85.0) the buttons are there while "Change icons" is on
         ic = pg.locator("#dossier button.ln-ic").first
         if ic.count():
-            ic.scroll_into_view_if_needed(); ar = ic.bounding_box(); ic.click(); pg.wait_for_timeout(400)
-            pk = rect(pg, ".ic-pick")
+            # (30 Dec 2026: the button is measured at the same moment as the picker, like the tier card below. On GitHub's machine
+            #  it stood 78 px higher before the click than where the picker opened, so the page was still settling)
+            ic.scroll_into_view_if_needed(); pg.wait_for_timeout(300); ic.click(); pg.wait_for_timeout(400)
+            m = pg.evaluate(f"(() => {{ const r = {R}, b = [...document.querySelectorAll('#dossier button.ln-ic')][0].getBoundingClientRect(); return [r('.ic-pick'), b.x, b.y, b.height]; }})()"); pk, ar = m[0], {"x": m[1], "y": m[2], "height": m[3]}
             # under the button, or over it when there's no room below (kept 8 px from the top at most)
             # under the button or over it (shortened to fit when neither side has room), never covering it
             near = pk and (abs(pk[1] - (ar["y"] + ar["height"] + 6)) < 3 or abs(pk[3] - (ar["y"] - 6)) < 3) and abs(pk[0] - (ar["x"] - 8)) < 420

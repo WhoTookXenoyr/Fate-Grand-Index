@@ -16,7 +16,7 @@ def check(label, ok):
 launch = lambda p: p.chromium.launch(**({"executable_path": os.environ["CHROMIUM"]} if os.environ.get("CHROMIUM") else {}))
 PW = "correct horse battery"
 WHO = {"Noyr": "owner@example.test", "Friend": "friend@example.test", "Asked": "asked@example.test", "Stranger": "stranger@example.test", "Second": "second@example.test"}
-FILES = ["/librorum/", "/librorum/data.js", "/librorum/app.js", "/librorum/reader.js", "/librorum/stage.js", "/librorum/effects.js", "/librorum/clock.js", "/librorum/moments.js", "/librorum/cards.js", "/librorum/rare.js", "/librorum/chimes.js", "/librorum/enhance.js", "/librorum/app.css", "/librorum/logo.webp", "/librorum/fonts/LICENSES.txt"]
+FILES = ["/librorum/", "/librorum/data.js", "/librorum/app.js", "/librorum/reader.js", "/librorum/stage.js", "/librorum/effects.js", "/librorum/clock.js", "/librorum/moments.js", "/librorum/cards.js", "/librorum/rare.js", "/librorum/chimes.js", "/librorum/enhance.js", "/librorum/own.js", "/librorum/own/zero-percent/story.txt", "/librorum/own/zero-percent/sprite.webp", "/librorum/app.css", "/librorum/logo.webp", "/librorum/fonts/LICENSES.txt"]
 # other spellings of the same address, which must not walk around the check
 ODD = ["/librorum/index.html", "/librorum/index", "/librorum//data.js", "/%6cibrorum/data.js", "/librorum%2Fdata.js", "//librorum/data.js", "/x/../librorum/data.js", "/Librorum/data.js", "/librorum/data.js?x=/api/me"]
 
@@ -62,6 +62,11 @@ def run(base):
         g.goto(base + "/librorum/#/servant/417"); g.wait_for_selector("h1"); g.wait_for_timeout(600)
         check(f"the owner sees a servant's book ({g.inner_text('h1')!r})", "Space Ereshkigal" in g.inner_text("main"))
         g.goto(base + "/librorum/#/story"); g.wait_for_timeout(400); check("and the story", "Fuyuki" in g.inner_text("main"))
+        # a story of our own: its script, pictures and sounds come from this site, and the Content-Security-Policy lets them
+        got = []; g.on("response", lambda r: got.append((r.url.split("/librorum/")[1], r.status)) if "/librorum/own/" in r.url else None)
+        g.goto(base + "/librorum/#/own/zero-percent"); g.wait_for_selector("[data-own]"); g.click("[data-own]"); g.get_by_text("do you smell that").first.wait_for(timeout=20000)
+        kinds = {u.rsplit(".", 1)[1] for u, s in got if s in (200, 206, 304)}; check(f"a story of our own plays from here ({sorted(got)})", {"txt", "webp"} <= kinds and all(s in (200, 206, 304) for _, s in got))
+        check("its sounds may play", g.evaluate("new Promise((r) => { const a = new Audio('own/zero-percent/drip.mp3'); a.oncanplaythrough = () => r(true); a.onerror = () => r(false); })"))
         check(f"no errors ({errs[:3]})", not errs)
         b.close()
 

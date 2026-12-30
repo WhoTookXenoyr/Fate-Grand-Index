@@ -301,8 +301,21 @@ function pageStory() {
   main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p><p class="acts"><a class="btn" href="#/world">The map and the line of time</a><a class="btn" href="#/collection">Your music and pictures</a>${begun() ? '<button type="button" class="btn" data-over="all">Reset my progress</button>' : ""}</p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
     const d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || c.jp;
     return `<li class="${now ? "now" : show ? "" : "shut"}"><a class="pic" href="#/story/${c.slug}" tabindex="-1" aria-hidden="true">${bar(c)}</a><div class="${show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `, ${esc(c.where)}` : ""}</span><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${d ? "Read" : got ? got + " read" : now ? "Up next" : c.jp ? "In Japanese" : "Not yet"}</span></li>`;
-  }).join("")}</ol>`).join("");
+  }).join("")}</ol>`).join("") + ownShelf();
   ready();
+}
+/* stories of our own (own.js): a shelf under the game's chapters, and a page for each */
+const OWNS = window.FGL_OWN.stories, ownId = (o) => "own-" + o.slug, ownBar = (o) => `<span class="bar-c own"><img src="${o.cover}" alt="" width="900" height="268"></span>`;
+const ownShelf = () => `<h2 class="part">Stories of our own</h2><p class="src">Made by us and our friends. They aren’t part of Fate/Grand Order’s story, so you can read them whenever you like.</p><ol class="chs">${OWNS.map((o) => { const id = ownId(o), d = isDone(id); return `<li><a class="pic" href="#/own/${o.slug}" tabindex="-1" aria-hidden="true">${ownBar(o)}</a><div><span class="lb">${esc(o.sub)}</span><h3><a href="#/own/${o.slug}">${esc(o.nm)}</a></h3><p>${esc(o.pre)}</p></div><span class="st${d ? " ok" : ""}">${S.spot[id] ? "Started" : d ? "Read" : "Not yet"}</span></li>`; }).join("")}</ol>`;
+function pageOwn(slug) {
+  const o = OWNS.find((x) => x.slug === slug); if (!o) return notFound(); const id = ownId(o), spot = S.spot[id];
+  document.title = o.nm + " · Fate/Grand Librorum";
+  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><article class="sheet ownp"><figure><img src="${o.pic}" alt="" width="1344" height="626"></figure><h1>${esc(o.nm)}</h1><p class="sub">${esc(o.sub)}</p><p class="say first">${esc(o.pre)}</p><p class="acts"><button type="button" class="btn go" data-own="${o.slug}">${spot ? "Go on" : isDone(id) ? "Read it again" : "Start reading"}</button>${spot ? `<button type="button" class="btn" data-own="${o.slug}" data-anew>From the beginning</button>` : ""}</p><p class="src">${esc(o.by)}</p></article>`;
+}
+function readOwn(slug, anew) {
+  const o = OWNS.find((x) => x.slug === slug); if (!o) return; const id = ownId(o); if (!tune.a.paused) tune.a.pause();
+  window.FGL_READER.open({title: o.nm, scripts: [o.script], from: (!anew && S.spot[id]) || {s: 0, n: 0, c: []}, opts: optsNow(), lore: () => null, onOpt: (k, v) => { S[k] = v; save(); }, words: hardWords, word: wordCard, onScene: () => {}, onSpot: (s) => { S.spot[id] = s; save(); },
+    onDone: () => { delete S.spot[id]; S.done[id] = 1; save(); }, next: null, back: "Back to the story’s page", over: {title: o.nm, text: o.end, pic: o.pic}, onClose: () => { if (route().p === "own") pageOwn(route().slug); }});
 }
 /* the map of the world and the line of time (world.js): chapters show up once you got to them, sealed servants never */
 let globe = null;
@@ -593,19 +606,20 @@ opts.addEventListener("close", () => { const g = (i) => document.getElementById(
 function route() { const p = location.hash.replace(/^#\/?/, "").split("/"); return {p: p[0] || "home", n: +p[1], slug: p[1] || ""}; }
 function show(stay) {
   const r = route(); document.title = "Fate/Grand Librorum";
-  document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (r.p === "servant" ? "servants" : r.p === "essence" ? "essences" : r.p === "collection" ? "story" : r.p); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); if (on) { const v = a.parentElement; v.scrollLeft = a.offsetLeft - v.offsetLeft - (v.clientWidth - a.offsetWidth) / 2; } });
-  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "collection") pageColl(); else if (r.p === "world") pageWorld(); else if (r.p === "essences") pageEssences(); else if (r.p === "essence") pageEssence(r.n); else if (r.p === "skills") pageSkills(); else if (r.p === "words") pageWords(stay ? "" : r.slug); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
+  document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === (r.p === "servant" ? "servants" : r.p === "essence" ? "essences" : r.p === "collection" || r.p === "own" ? "story" : r.p); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); if (on) { const v = a.parentElement; v.scrollLeft = a.offsetLeft - v.offsetLeft - (v.clientWidth - a.offsetWidth) / 2; } });
+  if (r.p === "home") pageHome(); else if (r.p === "servants") pageServants(); else if (r.p === "servant") pageServant(r.n); else if (r.p === "story") r.slug ? pageChapter(r.slug) : pageStory(); else if (r.p === "own") pageOwn(r.slug); else if (r.p === "collection") pageColl(); else if (r.p === "world") pageWorld(); else if (r.p === "essences") pageEssences(); else if (r.p === "essence") pageEssence(r.n); else if (r.p === "skills") pageSkills(); else if (r.p === "words") pageWords(stay ? "" : r.slug); else if (r.p === "classes") pageClasses(stay ? "" : r.slug); else notFound();
   if (!stay && !((r.p === "classes" || r.p === "words") && r.slug)) { scrollTo(0, keep[location.hash] || 0); }
 }
 const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
-addEventListener("hashchange", (e) => { window.FGL_MAP.leave(); const go = keep[location.hash]; if (/#\/(servant|essence|story)\//.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
+addEventListener("hashchange", (e) => { window.FGL_MAP.leave(); const go = keep[location.hash]; if (/#\/(servant|essence|story|own)\//.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-drop],[data-goline],[data-layer],[data-kind],[data-scene],[data-luck],[data-rest],[data-over],[data-undo],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
+  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-drop],[data-goline],[data-layer],[data-kind],[data-scene],[data-luck],[data-rest],[data-own],[data-over],[data-undo],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
   if (d.ctab || d.song || d.shot || d.more || d.drop || d.goline) clickColl(t);
   else if (d.layer) { globe.layer(d.layer); document.querySelectorAll("[data-layer]").forEach((b) => b.setAttribute("aria-pressed", b === t)); }
   else if (d.kind !== undefined) { kind = d.kind; rest = 240; pageEssences(); document.querySelector(`[data-kind="${kind}"]`).focus({preventScroll: true}); }
   else if (d.scene) readScene(CES.get(+d.scene));
+  else if (d.own) readOwn(d.own, "anew" in d);
   else if ("luck" in d) { const l = CE.filter((e) => !hidden(e) && (r.p === "essence" || !kind || e.k === kind)); location.hash = "#/essence/" + l[Math.floor(Math.random() * l.length)].n; }
   else if ("rest" in d) { rest += 480; drawEssences(); }
   else if (t.id === "opt-btn") openOpts();

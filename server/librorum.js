@@ -4,14 +4,15 @@
    the same account and the same sign-in cookie. Everyone else gets a short page saying so, for every file, not just the
    page itself. What there is to read (data.js: the notes on every servant, the recaps) is part of this function and not a
    static file, because Cloudflare also serves static files under addresses that skip functions (/librorum//data.js).
-   The story isn't on this server at all: the reader fetches it from Atlas Academy in the visitor's browser. */
+   The game's story isn't on this server at all: the reader fetches it from Atlas Academy in the visitor's browser. Only the
+   stories of our own are here (own/), which is why the page may also load sounds and scripts of scenes from this site. */
 import {ensureSchema} from "./schema.js";
 import {sessionUser, isOwner} from "./auth.js";
 import {DATA, TAG} from "./librorum_data.js";
 
 const ATLAS = "https://static.atlasacademy.io";
-const CSP = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: ${ATLAS}; media-src ${ATLAS}; ` +
-  `connect-src ${ATLAS} https://api.atlasacademy.io; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+const CSP = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: ${ATLAS}; media-src 'self' ${ATLAS}; ` +
+  `connect-src 'self' ${ATLAS} https://api.atlasacademy.io; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 const COMMON = {"strict-transport-security": "max-age=31536000; includeSubDomains", "x-content-type-options": "nosniff", "x-frame-options": "DENY",
   "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()"};
 

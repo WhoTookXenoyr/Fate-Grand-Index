@@ -185,6 +185,9 @@ const CHANGES = [
     "<b>New on it</b>: the hits of Quick, Arts, Buster and Extra, ATK and HP at Lv 100 and 120, voice actor, illustrator, growth curve, the six parameters, every material, what each bond level takes and gives with the Bond 10 Craft Essence, and the summons they were on.",
     "<b>Paper</b> has the name and stars across the top, the facts on the left and the picture on the right, as big as before.",
   ]},
+  {v: "0.89.1-beta", d: "30 Dec 2026", t: "Terms of use", i: [
+    "<b>Terms of Use and a Privacy Policy</b> for Fate/Grand Index and Fate/Grand Librorum: whose work Fate/Grand Order is, what's allowed here, and what an account keeps about you. The link is at the bottom of every page.",
+  ]},
   {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
     "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",
     "It follows their level by itself, in your list, on servant pages, on Home, in Versus, in formations and in party pictures.",

@@ -15162,6 +15162,9 @@ const CHANGES = [
     "<b>New on it</b>: the hits of Quick, Arts, Buster and Extra, ATK and HP at Lv 100 and 120, voice actor, illustrator, growth curve, the six parameters, every material, what each bond level takes and gives with the Bond 10 Craft Essence, and the summons they were on.",
     "<b>Paper</b> has the name and stars across the top, the facts on the left and the picture on the right, as big as before.",
   ]},
+  {v: "0.89.1-beta", d: "30 Dec 2026", t: "Terms of use", i: [
+    "<b>Terms of Use and a Privacy Policy</b> for Fate/Grand Index and Fate/Grand Librorum: whose work Fate/Grand Order is, what's allowed here, and what an account keeps about you. The link is at the bottom of every page.",
+  ]},
   {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
     "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",
     "It follows their level by itself, in your list, on servant pages, on Home, in Versus, in formations and in party pictures.",
@@ -16494,7 +16497,7 @@ function footHTML() {
     </div>
     <div class="sf-bottom">
       <p>Servant and Craft Essence data and pictures from <a href="https://atlasacademy.io" target="_blank" rel="noopener">Atlas Academy</a>; skill notes from the <a href="https://fategrandorder.fandom.com" target="_blank" rel="noopener">Fate/Grand Order Wiki</a>. 3D background by <a href="https://www.vantajs.com" target="_blank" rel="noopener">vanta.js</a> and <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT).</p>
-      <p>Fate/Grand Index is a fan project, not affiliated with or endorsed by TYPE-MOON, Aniplex or Lasengle. Fate/Grand Order and its characters belong to their owners.</p>
+      <p>Fate/Grand Index is an unofficial fan project, not affiliated with or endorsed by TYPE-MOON, Aniplex or Lasengle. Fate/Grand Order and its characters belong to their owners. <a href="https://fategrandindex.com/terms" target="_blank" rel="noopener">Terms of Use and Privacy Policy</a></p>
       <button type="button" class="sf-top" data-action="to-top">Back to top ↑</button>
     </div>`;
 }
@@ -20960,8 +20963,8 @@ function oauthHTML(mode) {
 const ICON_DISCORD = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15.3 15.3 0 0 0-6 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.8a16.7 16.7 0 0 0 5 2.6l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.6 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.6c.4-4.4-.7-8.2-3-11.5ZM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>`;
 const ICON_GOOGLE = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2.1H12v4h6a5.1 5.1 0 0 1-2.2 3.4v2.7h3.6c2-1.9 3.2-4.7 3.2-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>`;
 const WHAT_KEPT = `<details class="acct-what"><summary>What an account keeps, and where</summary>
-  <p>Your name, email, the key your password is turned into (never the password itself), your roster (servants, parties, Guests, the progress log and the other things the page remembers for you), the pictures you upload, your friends and what they see of your activity. It's kept by this site on Cloudflare. Nothing is sold or shown to anyone you haven't made friends with or given your link to.</p>
-  <p>Signed in with Discord or Google, the site gets your account's id, name and email from them, nothing else. You can delete your account at any time from this window: everything above goes with it.</p></details>`;
+  <p>Your name, email, the key your password is turned into (never the password itself), your roster (servants, parties, Guests, the progress log and the other things the page remembers for you), the pictures you upload, your friends and what they see of your activity. It's kept by this site on Cloudflare. Nothing is sold. Your friends, and anyone you give your roster's link to, see what you let them; in the Packs' shops, everyone who's signed in sees your name on a card you put up.</p>
+  <p>Signed in with Discord or Google, the site gets your account's id, name and email from them, nothing else. You can delete your account at any time from this window: everything above goes with it. The <a href="/terms#privacy" target="_blank" rel="noopener">Privacy Policy</a> has the details.</p></details>`;
 function acctBody() {
   const v = ACCT.view, u = API.user, err = ACCT.err ? `<p class="acct-err" role="alert">${esc(ACCT.err)}</p>` : "", busy = ACCT.busy ? " disabled" : "";
   const pwOk = API.prov.password !== false;
@@ -20981,6 +20984,7 @@ function acctBody() {
         ${up ? "" : `<button type="button" class="linkish" data-action="acct-view" data-v="recover">Forgot your password?</button>`}</div>
         ${up ? `<p class="acct-note">No emails are sent: you get a recovery code instead, for a forgotten password.</p>` : ""}
       </form>` : err}
+      <p class="acct-note">By making an account, with email, Discord or Google, you agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Use and Privacy Policy</a>.</p>
       ${WHAT_KEPT}`;
   }
   if (v === "recover") return `<p class="acct-lead">With the recovery code you got when you made your account, you can set a new password. Every device that's signed in gets signed out, and you get a new code.</p>

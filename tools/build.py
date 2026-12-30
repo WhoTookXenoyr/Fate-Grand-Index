@@ -204,7 +204,7 @@ def site_files(html):
     # (dist/), which asks the site for it and may be older than the site
     if jp_path: out[jp_path] = jp_bytes; out["data/jp.json"] = jp_bytes
     for path, data in grand_files().values(): out[path] = data
-    for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html"): out[name] = read("site", name).encode()
+    for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html", "terms.html"): out[name] = read("site", name).encode()
     # the page's two scripts are allowed by their hashes, and nothing else runs: a name or note from someone else's
     # roster can't carry a script (friends' rosters and shared links show other people's data on this page)
     hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
@@ -215,6 +215,8 @@ def site_files(html):
            "base-uri 'none'; form-action 'self'; frame-ancestors 'none'") % hashes
     headers = read("site", "_headers").rstrip("\n") + "\n"
     for path in ("/", "/index.html"): headers += "%s\n  Content-Security-Policy: %s\n" % (path, csp)
+    # 0.89.1: the terms of use, a plain page without scripts (Cloudflare serves terms.html as /terms)
+    for path in ("/terms", "/terms.html"): headers += "%s\n  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n" % path
     out["_headers"] = headers.encode()
     for name in sorted(os.listdir(os.path.join(SRC, "site", "icons"))):
         with open(os.path.join(SRC, "site", "icons", name), "rb") as f: out["icons/" + name] = f.read()

@@ -70,6 +70,12 @@ function fillClassFilter() {
   document.querySelectorAll("img[data-card-img]").forEach((im) => { im.src = CARD_IMG[im.dataset.cardImg] || ""; });
 }
 
+// the star buttons: any number of rarities at once; none, or all six, is every servant
+function setRarityFilter(list) {
+  S.rar = list.length > 5 ? [] : list;
+  document.querySelectorAll("#f-rarity button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.r === "" ? !S.rar.length : S.rar.includes(+x.dataset.r))));
+}
+
 function filtered(src) {
   let arr = (src || owned()).slice();
   const q = S.q.trim().toLowerCase();
@@ -77,6 +83,7 @@ function filtered(src) {
   if (S.trait) arr = arr.filter((s) => tagsOf(s).includes(S.trait));
   if (S.cls) arr = arr.filter((s) => s.cls === S.cls);
   if (S.card) arr = arr.filter((s) => s.npCard === S.card);
+  if (S.rar.length) arr = arr.filter((s) => S.rar.includes(num(s.rarity)));
   const by = {
     name: (a, b) => String(a.name).localeCompare(String(b.name)),
     level: (a, b) => (num(b.level) || 0) - (num(a.level) || 0),
@@ -1033,8 +1040,12 @@ document.addEventListener("click", async (e) => {
   if (a === "theme") { toggleTheme(b); return; }
   if (a === "goal-clear") { const s = S.servants.find((x) => x.id === shownId()); if (s && !S.readOnly) { delete s.goal; scheduleWrite("servants", s); renderDossier(); } return; }
   if (a === "card") { S.card = b.dataset.card; document.querySelectorAll("#f-card button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderList(); if (!S.editing) renderDossier(); return; }
+  if (a === "rarity") {
+    const r = b.dataset.r; setRarityFilter(r === "" ? [] : S.rar.includes(+r) ? S.rar.filter((x) => x !== +r) : S.rar.concat(+r));
+    renderList(); if (!S.editing) renderDossier(); return;
+  }
   if (a === "clear-filters") {
-    S.q = ""; S.cls = ""; S.card = ""; $("#q").value = ""; $("#f-class").value = ""; setTraitFilter("");
+    S.q = ""; S.cls = ""; S.card = ""; setRarityFilter([]); $("#q").value = ""; $("#f-class").value = ""; setTraitFilter("");
     document.querySelectorAll("#f-card button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.card === ""))); renderList(); renderDossier(); return;
   }
   if (a === "bump") { bump(b.dataset.f, Number(b.dataset.d)); return; }

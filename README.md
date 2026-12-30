@@ -263,6 +263,11 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.93.0-beta: filter by stars (30 Dec 2026)
+
+- Noyr (30 Dec 2026): "in servants, add a star rarity selection filter". `#f-rarity` in `page.html`, `setRarityFilter` in `07-…js`. `S.rar` is the list of rarities pressed, any number at once; empty means everyone, and pressing all six goes back to empty. `filtered()` applies it to the roster and the Guests under it. Like the other filters it isn't kept after a reload.
+- `tests/test_91_rarity_filter.py`.
+
 ## 0.92.0-beta: Mash's tutorial (30 Dec 2026)
 
 - **Noyr (30 Dec 2026)**: "completely upgrading the tutorial", with Mash as the guide (Space Ereshkigal is a spoiler). It replaces v15's five windows of text. `src/app/87-tutorial.js`, `src/styles/63-tutorial.css`, five pictures `src/assets/mash-*.webp` (figure 98001000 with its faces put in).

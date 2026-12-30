@@ -1,0 +1,400 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[se ad311 0 2.88]
+[wt 1.4]
+[se own_creak 0 0.89]
+[wt 0.8]
+[scene own_kitchen]
+[fadein black 1.6]
+[wait fade]
+[wt 1.0]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Oh.
+[k]
+[wt 1.0]
+[charaFadeout C 0.2]
+＠
+It's a kitchen. The table is set for breakfast.
+[k]
+＠
+Five plates. Five cups, with the handles all pointing the same way. A loaf of bread under a cloth.
+[k]
+＠
+The water has been in here to the ceiling. There's a line on the wall to prove it. Not one of the cups has fallen over.
+[k]
+[bgm BGM_EVENT_123 3.0 0.55]
+[se own_drip 0 2.34]
+[wt 0.8]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Who sets the table and then doesn't eat?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You do it the night before. On Saturday.
+[k]
+[charaFace A 5]
+＠A：Pretender
+On Sunday everybody has to be in church by nine, and somebody can never find their shoes. So you set the table before you go to bed. Then you've got ten minutes more.
+[k]
+[wt 1.0]
+[charaFace A 3]
+＠A：Pretender
+It's a nice thing to do for someone.
+[k]
+[wt 0.8]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I'm taking my helmet off.
+[k]
+[se ad657 0 2.56]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+She puts it on the floor, very softly, and then she doesn't know what to do with her hair.
+[k]
+[messageOff]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+There's a coffee grinder. There's a clock, with a little boat on it that goes up and down.
+[k]
+[charaFace B 9]
+＠B：Van Gogh (Foreigner)
+It isn't going up and down now.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I can fix clocks! You just hit them, on the...
+[k]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+No. I'll leave it.
+[k]
+[se ad77 0 1.59]
+[charaFadeout C 0.2]
+＠
+Foreigner sits down on the wood box and opens her sketchbook. For a while there's only the scratching of her pencil.
+[k]
+？1：What are you drawing?
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+The cups. Somebody turned them all the same way. Van Gogh wants to remember that there was somebody who did that.
+[k]
+？2：(Look at the drawing.)
+[charaFadeout B 0.2]
+＠
+It's the table. She's drawn five people around it. They don't have faces yet. She's left the faces open.
+[k]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+In case somebody remembers them.
+[k]
+？！
+[messageOff]
+[charaFadeout B 0.2]
+[wt 0.6]
+＠
+The fry stand girl is walking through the kitchen with her hands behind her back, like a visitor in a museum.
+[k]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Is this your house?
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+No. I don't think so. Ours smelled of frying fat. You could smell it on the...
+[k]
+[wt 0.7]
+[charaFace A 4]
+＠A：Pretender
+...
+[k]
+[charaFace A 5]
+＠A：Pretender
+I don't know why I said that.
+[k]
+？1：What else did it smell of?
+[charaFace A 3]
+＠A：Pretender
+Wet wool. Floor soap. And something sweet, like... milk, but on somebody's hair.
+[k]
+[charaFace A 4]
+＠A：Pretender
+That's a weird thing to remember. Who smells like that?
+[k]
+？2：Take your time.
+[charaFace A 3]
+＠A：Pretender
+I've got lots. That's the thing with being dead. It's all evenings.
+[k]
+？！
+[wt 0.6]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+My favorite smell is potatoes, but before you wash them.
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That's just dirt, Miner.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+YES!
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad60 0 2.52]
+[wt 0.7]
+＠
+Foreigner walks along the wall with one finger on the paint. She stops at the door.
+[k]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+There are lines here.
+[k]
+[wt 0.5]
+[charaFadeout B 0.2]
+＠
+Pencil marks, one above the other, all the way up the door frame. A whole street's worth of children, growing.
+[k]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Ooh, we did this in the mine! With people who stood still too long!
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Some of them have a drawing beside them, so that you know who it is. A fish. A boot. A star.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That's smart. The little ones can't read yet, so you give them a picture.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+The boot stopped growing for two years!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+And then look! Whoosh! That must've been a summer!
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Good for you, boot!
+[k]
+[wt 0.6]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+And this one is a sunflower.
+[k]
+[bgmStop BGM_EVENT_123 2.5]
+[wt 0.9]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Where?
+[k]
+[charaFadeout A 0.2]
+＠
+It's there. The lines with the sunflower go up, and up, and up. The last one says "January 1953".
+[k]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Huh.
+[k]
+[wt 0.5]
+[charaFace A 1]
+＠A：Pretender
+Well, somebody liked flowers.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+You should stand next to it!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Why would I stand next to it?
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+For science!
+[k]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+She puts her back against the door frame. She does it without thinking about it, like you'd sit down in your own chair. Heels against the wood. Chin down.
+[k]
+[messageOff]
+[se bac22 0 0.79]
+[wt 1.1]
+[se bac22 0 0.79]
+[wt 1.1]
+＠
+The line touches the top of her head. Exactly.
+[k]
+[wt 1.0]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...That's a coincidence.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It's a really good one!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Lots of people are this tall!
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 19]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+And Van Gogh is told that lots of people like sunflowers.
+[k]
+[wt 0.8]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Don't look at me like that. All three of you. Stop it.
+[k]
+[charaFace A 3]
+＠A：Pretender
+There was a house here, and people measured their kids. That's all. That's what doors are for.
+[k]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaFadeout A 0.2]
+＠
+She's already walked back into the kitchen. She's opening cupboards and closing them again.
+[k]
+[se ad93 0 1.89]
+[wt 0.8]
+[se ad93 0 1.89]
+[wt 1.0]
+＠
+You're still standing at the door frame. That's why you see it.
+[k]
+[bgm BGM_EVENT_123 4.0 0.45]
+＠
+Low on the wood, by your knee, there's one more sunflower. It's a wobbly one. Somebody helped to hold the pencil.
+[k]
+[wt 0.6]
+＠
+There are only two lines beside it.
+[k]
+[wt 1.4]
+？1：(Tell her.)
+＠
+You turn around. She has her back to you. She's humming something, very loudly, the way you hum when you don't want anybody to say anything.
+[k]
+＠
+You'll tell her. But maybe not in this kitchen.
+[k]
+？2：(Don't tell her yet.)
+＠
+You cover it with your hand for a moment. The wood is dry there, and almost warm.
+[k]
+＠
+Then you follow the others.
+[k]
+？！
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+...Master saw it too.
+[k]
+[charaFace B 22]
+＠B：Van Gogh (Foreigner)
+Van Gogh won't say anything. But she's going to draw it.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[fadeout black 1.4]
+[wait fade]
+[wt 0.6]
+[end]

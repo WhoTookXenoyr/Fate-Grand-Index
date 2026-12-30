@@ -58,7 +58,10 @@ with sync_playwright() as p:
     # August: a story with a map. A section that is read brings the next place, and other water
     pg.evaluate("location.hash = '#/own/august'"); pg.wait_for_selector(".map .pin span"); MAP = "[document.querySelectorAll('.pin').length, document.querySelector('.mi').src.length, document.querySelectorAll('.mi.gone').length, document.querySelectorAll('.fog').length]"; m0 = pg.evaluate(MAP)
     pg.click(".hd [data-read]"); pg.wait_for_function("window.__h.look().waiting || window.__h.look().typing", timeout=30000); pg.locator("#reader").get_by_role("button", name="Close").click(); pg.wait_for_selector(".hd [data-read]"); check("a section you're in can be continued", "Continue with section 1" in pg.inner_text(".acts"))
-    pg.click(".hd [data-read]"); pg.wait_for_selector("#reader"); pg.evaluate("window.__a.onDone()"); pg.locator("#reader").get_by_role("button", name="Close").click(); pg.wait_for_timeout(400); m1 = pg.evaluate(MAP)
+    pg.click(".hd [data-read]"); pg.wait_for_selector("#reader"); pg.evaluate("window.__a.onScene(0)"); pg.locator("#reader").get_by_role("button", name="Close").click(); pg.wait_for_selector(".hd [data-read]")
+    if not pg.locator(".qb .pts button").count(): pg.locator(".map .pin").first.evaluate("(b) => (b.matches('button') ? b : b.querySelector('button') || b).click()")
+    pg.wait_for_selector(".qb .pts button", state="attached"); check(f"every section has its arrows, the first is gold once you've read it ({pg.evaluate('[...document.querySelectorAll(`.qb .pts button`)].map((b) => b.className)')})", pg.locator(".qb .pts button").count() == 3 and pg.locator(".qb .pts .ok, .qb .pts .at").count() >= 1)
+    pg.click(".hd [data-read]"); pg.wait_for_selector("#reader"); pg.evaluate("window.__a.onDone(true)"); pg.locator("#reader").get_by_role("button", name="Close").click(); pg.wait_for_timeout(400); m1 = pg.evaluate(MAP)
     check(f"the first section read: a second place, and the water of before fades ({m0} {m1})", m0[0] == 1 and m1[0] == 2 and m0[1] != m1[1] and m0[2:] == [0, 0] and m1[2:] == [1, 0] and "section 2" in pg.inner_text(".acts"))
     pg.click("[data-anew]"); pg.wait_for_timeout(200); check("from the beginning: the water is back", pg.evaluate(MAP)[:2] == m0[:2] and "Start with section 1" in pg.inner_text(".acts"))
     for w in (390, 768):

@@ -1,0 +1,396 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[scene own_roofs]
+[seLoop own_sea 1.0 0.87]
+[bgm BGM_EVENT_77 0.8 0.65]
+[fadein black 1.0]
+[wait fade]
+[se ad951 0 1.98]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Roofs! Finally, something with an inside!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You're not going to dig through somebody's roof.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Of course not! I'd knock first.
+[k]
+[se own_creak 0 0.89]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Walk on the ridge, one foot on each side. If a tile's loose, say so. If you're falling, also say so.
+[k]
+[se ad60 0 2.52]
+[wt 0.7]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh likes it up here. Everything's a triangle.
+[k]
+[se own_creak 0 0.89]
+[shake 0.03 8 2 0.3]
+[charaFace B 19]
+＠B：Van Gogh (Foreigner)
+A triangle is loose.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Got you! Hold on to my hand. No, the other... You're holding the sketchbook. Put it in your teeth.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Hehhehhe.
+[k]
+[se ad8 0 2.00]
+[wt 1.2]
+[se ade150 0 2.48]
+[wt 0.8]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+And that's why you say "loose".
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[se ad60 0 2.52]
+[wt 0.7]
+＠
+You go from roof to roof. Where the gap is too wide, there's always something lying across it. A ladder. A plank. A barn door.
+[k]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+These are good bridges. Who put them here?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+People who needed to get across.
+[k]
+[wt 0.7]
+[charaFadeout A 0.2]
+＠
+One of the ladders has a rope tied around it, with a big, old-fashioned knot. Miner looks at it for a while, and doesn't make a joke about it.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+That's a much better knot than mine.
+[k]
+[se ad951 0 1.98]
+[wt 0.6]
+？1：Is that somebody's laundry?
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Where? Oh! On the line! Ha, it's still pinned!
+[k]
+？2：What's that, on the chimney?
+[charaFace A 2]
+＠A：Pretender
+That's a sock! That's a whole row of socks!
+[k]
+？！
+[charaFadeout A 0.2]
+＠
+Between two chimneys, there's a washing line. Seven socks are dancing in the wind. None of them belong together.
+[k]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+There's always one house where they've never got two of the same. It's not their fault. It's the machine. It eats them.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Did they have washing machines?
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...No. So then it's the goat.
+[k]
+[se ad31 0 2.16]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 26]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai! I've sold my first portion!
+[k]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Already?! Who to?
+[k]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+To Emiya. He said it was "a beginning".
+[k]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That's high praise! That's two steps under "a temperature"!
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Master. This one's hollow.
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+They're all hollow, Miner, they're houses.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I'm going to knock now!
+[k]
+[wt 0.5]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad570 0 3.03]
+[wt 0.8]
+[se ad144 0 0.70]
+[shake 0.05 12 12 0.6]
+[wt 0.6]
+[se ad144 0 0.70]
+[shake 0.05 12 12 0.6]
+[wt 0.9]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+THAT'S NOT KNOCKING!
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Nobody answered!
+[k]
+[se own_creak 0 0.89]
+[wt 0.8]
+[charaFace C 2]
+＠C：Van Gogh (Miner)
+Uh-oh.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad144 0 0.70]
+[shake 0.04 18 18 1.2]
+[se ad33 0 1.37]
+[fadeout black 0.3]
+[wait fade]
+[bgmStop BGM_EVENT_77 0.5]
+[wt 1.4]
+[se ad657 0 2.56]
+[wt 0.9]
+＠
+There's a long crash, then a short one. Then there's the sound of something round, rolling down a flight of stairs.
+[k]
+[se ad7 0 1.16]
+[wt 0.35]
+[se ad7 0 1.16]
+[wt 0.35]
+[se ad7 0 1.16]
+[wt 0.35]
+[se ad7 0 1.16]
+[wt 1.0]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I'm okay! There was a bed!
+[k]
+[wt 0.7]
+[charaFace C 1]
+＠C：Van Gogh (Miner)
+There isn't a bed anymore.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[scene 117800]
+[fadein black 0.8]
+[wait fade]
+[bgm BGM_EVENT_77 1.0 0.5]
+[se ad7 0 1.16]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+A very nice attic. The hole gives it good light.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I'm so sorry, whoever you are. I'll fix it. I'll... She'll fix it.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I can fix it! I'm great with holes!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You're great with one half of holes.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+That's true...
+[k]
+[se ad33 0 1.37]
+[wt 0.5]
+[charaFadeout C 0.2]
+＠
+There's a chair that somebody's halfway through mending. A box of tin soldiers. A dress for a wedding, in tissue paper.
+[k]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Look. The floor is almost dry.
+[k]
+[charaFace B 7]
+＠B：Van Gogh (Foreigner)
+And somebody made the other bed. The corners are tucked in. Vincent never tucked in his corners.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+He never paid his rent, either. What a guy.
+[k]
+[wt 0.6]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I broke one bed, and I broke it completely.
+[k]
+[se ad6 0 2.83]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Then we'll make the one that's left. Extra nice. Come on, take that side.
+[k]
+[se ad77 0 1.59]
+[wt 0.9]
+[se ad77 0 1.59]
+[wt 0.7]
+[charaFadeout A 0.2]
+＠
+So you make a bed. It takes four people a surprisingly long time.
+[k]
+＠
+She shows Miner how to do the corners. Fold, under, over, and flat with your hand. She does the last bit twice.
+[k]
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Where'd you learn that?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You just learn that. If you share a bed with somebody who kicks.
+[k]
+[wt 0.8]
+[charaFace A 3]
+＠A：Pretender
+...
+[k]
+[charaFace A 4]
+＠A：Pretender
+I've never shared a bed with anybody.
+[k]
+[wt 0.9]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Come on, let's see downstairs! Maybe there's a cellar! I love a house that keeps going!
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[bgmStop BGM_EVENT_77 1.5]
+[se ad60 0 2.52]
+[fadeout black 0.9]
+[wait fade]
+[wt 0.6]
+[end]

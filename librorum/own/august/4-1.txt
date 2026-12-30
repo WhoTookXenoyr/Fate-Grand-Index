@@ -1,0 +1,334 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[scene own_street]
+[seLoop own_sea 1.0 0.66]
+[bgm BGM_EVENT_147 1.5 0.6]
+[backEffect bit_talk_own_water1]
+[fadein black 1.4]
+[wait fade]
+[se ade150 0 1.98]
+[wt 0.8]
+＠
+You can walk through the street now, if you don't mind wet knees.
+[k]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Left at the pump. Mind the curb. The dog here bites, but only on weekdays.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I thought you'd never been here?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...I'm getting worse at that, aren't I?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+You're getting better at the other thing.
+[k]
+[se ade150 0 1.98]
+[wt 0.8]
+[charaFadeout B 0.2]
+＠
+The houses are leaning on each other a little. The water has left a brown line on all of them, just under the gutters. Below it, everything is the same color.
+[k]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Vincent would've cried. All the paint has gone.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It wasn't that colorful before, either. Black door, green door, black door. Sunday coat, weekday coat.
+[k]
+[charaFace A 1]
+＠A：Pretender
+I told you, didn't I? There was one yellow thing in this village, and it was a page of a calendar.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+And you hung it next to the register.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+And I NEVER turned it! People got so mad. "Miss, it's November." I said, "Not in here it isn't!"
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Hahaha! That's good business!
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ade150 0 1.98]
+[wt 0.7]
+[se ade150 0 1.98]
+[wt 0.7]
+？1：What did they sell there?
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That one? Everything! Rope, buttons, licorice. You could get one piece of licorice for a cent, or two if she was in love that week.
+[k]
+？2：Whose is that big window?
+[charaFace A 2]
+＠A：Pretender
+That's the shop! It had everything! Rope, buttons, licorice. If you stood here with your nose against the glass, she'd give you a piece to make you go away.
+[k]
+？！
+[charaFadeout A 0.2]
+＠
+Behind the glass, there's still a row of jars. Miner presses her nose against the window.
+[k]
+[wt 0.7]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It doesn't work anymore.
+[k]
+[se ad77 0 1.59]
+[wt 0.7]
+[charaFadeout C 0.2]
+＠
+The fry stand girl looks at her. Then she digs through her pockets, and finds something in a bit of paper.
+[k]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It's a cough drop. But it's nearly licorice.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+You're the best village ever!
+[k]
+[se ade161 0 2.88]
+[messageOff]
+[charaFadeout C 0.2]
+[wt 0.6]
+[se ad657 0 2.56]
+[wt 0.8]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Something is swimming there.
+[k]
+[charaFadeout B 0.2]
+＠
+It's a wooden shoe. It comes around the corner of the pump, turns once, and bumps against her leg.
+[k]
+[se adm23 0 1.16]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Oh, hello, you.
+[k]
+[charaFadeout A 0.2]
+＠
+She picks it up, and shakes the water out of it. It's a very small wooden shoe. It would fit on the palm of your hand.
+[k]
+[wt 0.8]
+？1：Where's the other one?
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+They never lose both. That's how you can tell it's a kid's. It's always the left one, too. You can tie them on, you can put straw in them. Doesn't help. You turn around, and she's on one leg again.
+[k]
+？2：That one's tiny.
+[charaFace A 1]
+＠A：Pretender
+That's two years old, maybe. They walk like little drunk people in these. And they always lose the left one. You turn around, and she's on one leg again.
+[k]
+？！
+[wt 0.7]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+"She".
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+They. Kids.
+[k]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+She looks for a dry place, and puts the shoe on a windowsill, with the toe pointing at the street. So that whoever's looking for it will see it.
+[k]
+[messageOff]
+[bgmStop BGM_EVENT_147 2.0]
+[se ad951 0 1.98]
+[wt 1.0]
+[se ad59 0 3.60]
+[wt 0.8]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Hey! Somebody's over there!
+[k]
+[charaFadeout C 0.2]
+＠
+At the end of the street, somebody's crossing from one side to the other. A long coat. A straw hat. She doesn't splash.
+[k]
+[se adm23 0 1.16]
+[wt 1.0]
+＠
+A door closes. A key turns.
+[k]
+[se own_key 0 3.60]
+[wt 1.0]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+That was the scarecrow from the roof.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+She's got your hat!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It's MY hat. I'd like to know why everybody here has got my stuff.
+[k]
+？1：What's she doing?
+[charaFace A 5]
+＠A：Pretender
+Locking up.
+[k]
+？2：Let's go after her.
+[charaFace A 5]
+＠A：Pretender
+No. Not yet. She'd only lock that, too.
+[k]
+？！
+[wt 0.8]
+[charaFace A 5]
+＠A：Pretender
+I don't think that she's mad at us. I think she's doing her rounds. You go past all the doors, and you check that nobody can get out.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Or in.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Yeah. Or in.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.5]
+[bgm BGM_EVENT_147 1.5 0.5]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+What day is it, anyway?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Saturday. It has been Saturday for a very long time.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Then we're fine! School's only until noon!
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+School?!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You've never been to school, have you?
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I've been UNDER one!
+[k]
+[se ade150 0 1.98]
+[wt 0.8]
+[messageOff]
+[charaFadeout C 0.2]
+[fadeout black 1.0]
+[wait fade]
+[backEffectStop bit_talk_own_water1]
+[seStop own_sea 1.5]
+[wt 0.6]
+[se ad93 0 1.89]
+[wt 1.0]
+[end]

@@ -305,7 +305,7 @@ function pageStory() {
   ready();
 }
 /* stories of our own (own.js): a shelf under the game's chapters, and a page for each */
-const OWNS = window.FGL_OWN.stories, ownId = (o, i) => "own-" + o.slug + (o.parts && i !== undefined ? "-" + (i + 1) : ""), ownRead = (o) => o.parts ? o.parts.filter((p, i) => isDone(ownId(o, i))).length : +isDone(ownId(o)), ownBusy = (o) => o.parts ? o.parts.some((p, i) => S.spot[ownId(o, i)]) || (ownRead(o) > 0 && ownRead(o) < o.parts.length) : !!S.spot[ownId(o)], ownBar = (o) => `<span class="bar-c own"><img src="${o.cover}" alt="" width="900" height="268"></span>`;
+const OWNS = window.FGL_OWN.stories, ownId = (o, i) => "own-" + o.slug + (o.parts && i !== undefined ? "-" + (i + 1) : ""), ownRead = (o) => o.parts ? o.parts.filter((p, i) => isDone(ownId(o, i))).length : +isDone(ownId(o)), ownPart = (o, i) => S.parts[ownId(o, i)] || [], ownBusy = (o) => o.parts ? o.parts.some((p, i) => S.spot[ownId(o, i)] || ownPart(o, i).length) || (ownRead(o) > 0 && ownRead(o) < o.parts.length) : !!S.spot[ownId(o)], ownBar = (o) => `<span class="bar-c own"><img src="${o.cover}" alt="" width="900" height="268"></span>`;
 const ownShelf = () => `<h2 class="part">Stories of our own</h2><p class="src">Made by us and our friends. They aren’t part of Fate/Grand Order’s story, so you can read them whenever you like.</p><ol class="chs">${OWNS.map((o) => { const d = ownRead(o) === (o.parts ? o.parts.length : 1), busy = ownBusy(o); return `<li><a class="pic" href="#/own/${o.slug}" tabindex="-1" aria-hidden="true">${ownBar(o)}</a><div><span class="lb">${esc(o.sub)}</span><h3><a href="#/own/${o.slug}">${esc(o.nm)}</a></h3><p>${esc(o.pre)}</p></div><span class="st${d ? " ok" : ""}">${busy ? "Started" : d ? "Read" : "Not yet"}</span></li>`; }).join("")}</ol>`;
 function pageOwn(slug) {
   const o = OWNS.find((x) => x.slug === slug); if (!o) return notFound(); const id = ownId(o), spot = S.spot[id];
@@ -317,17 +317,23 @@ function pageOwn(slug) {
 let water = {slug: "", n: 0};
 function ownMap(o) {
   const n = o.parts.length, done = o.parts.map((p, i) => isDone(ownId(o, i))), first = done.indexOf(false), read = first < 0 ? n : first, k = Math.min(read, n - 1), all = read === n, last = o.waters.length - 1, rose = water.slug === o.slug && water.n < read ? o.waters[Math.min(water.n, last)] : ""; water = {slug: o.slug, n: read};
-  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><div class="top-c lean">${ownBar(o)}<div><h1>${esc(o.nm)}</h1><p class="sub">${esc(o.sub)}</p><p class="say">${esc(o.pre)}</p></div></div><div class="hd two"><div class="acts"><button type="button" class="btn go" data-read="${all ? 0 : k}">${all ? "Read it again" : `${S.spot[ownId(o, k)] || k ? "Continue with" : "Start with"} section ${k + 1}`}</button>${read || S.spot[ownId(o, 0)] ? `<button type="button" class="btn" data-own="${o.slug}" data-anew>From the beginning</button>` : ""}</div><h2>${read} of ${n} places read</h2></div><div id="sv"></div><p class="src">${esc(o.by)}</p>`;
+  main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><div class="top-c lean">${ownBar(o)}<div><h1>${esc(o.nm)}</h1><p class="sub">${esc(o.sub)}</p><p class="say">${esc(o.pre)}</p></div></div><div class="hd two"><div class="acts"><button type="button" class="btn go" data-read="${all ? 0 : k}">${all ? "Read it again" : `${S.spot[ownId(o, k)] || ownPart(o, k).length || k ? "Continue with" : "Start with"} section ${k + 1}`}</button>${read || S.spot[ownId(o, 0)] || ownPart(o, 0).length ? `<button type="button" class="btn" data-own="${o.slug}" data-anew>From the beginning</button>` : ""}</div><h2>${read} of ${n} places read</h2></div><div id="sv"></div><p class="src">${esc(o.by)}</p>`;
   const w = {m: [{id: 1, u: o.waters[Math.min(read, last)], old: rose, clear: 1, w: o.size[0], h: o.size[1], b: ""}], q: o.parts.map((p, i) => ({o: i, s: String(i + 1), id: ownId(o, i)})), o: Object.fromEntries(o.parts.map((p, i) => [i, {n: p.place, x: p.at[0], y: p.at[1], m: 1, i: ""}]))};
   window.FGL_MAP.mount(document.getElementById("sv"), {w: w, id: ownId(o), shown: k, at: k, open: S.all || all, done: all, over: all, hint: "The water sinks as you read on.", songs: () => [], song: () => {},
-    sec: (i) => { const id = ownId(o, i), at = S.spot[id], ok = isDone(id), act = at ? "Continue" : ok ? "Read again" : "Read"; return {no: i + 1, nm: o.parts[i].nm, ok: ok && !at, some: !!at, act: act, arrows: ""}; }});
+    sec: (i) => { const id = ownId(o, i), p = o.parts[i], at = S.spot[id], ok = isDone(id), dn = ownPart(o, i), go = at ? at.s : ok ? -1 : p.s.findIndex((x, j) => !dn.includes(j)), pct = at ? far(at) : 0;
+      // its parts as arrows, like a chapter's: gold once you've read them, filling up where you are
+      const arrows = `<div class="pts big" role="group" aria-label="Progress in ${esc(p.nm)}">${p.s.map((x, j) => { const h = j === go, d = ok || dn.includes(j), no = `${i + 1}-${j + 1}`; return `<button type="button" class="${h ? "at" : d ? "ok" : ""}" data-read="${i}" data-part="${j}"${h ? ` data-go style="--v:${Math.max(18, pct)}%"` : ""} data-tip="${no}" title="${esc(x.nm)}" aria-label="${esc(`${no}: ${x.nm}, ${h ? "you are here" : d ? "read" : "not read yet"}`)}"><i></i></button>`; }).join("")}</div>`;
+      return {no: i + 1, nm: p.nm, ok: ok && !at, some: !ok && (!!at || dn.length > 0), act: ok && !at ? "Read again" : pct ? `Continue, ${pct}% in` : at || dn.length ? "Continue" : "Read", arrows: arrows}; }});
 }
 // one more go: everything you've read of it is forgotten, and the water is back
-function ownAnew(o) { o.parts.forEach((p, i) => { delete S.done[ownId(o, i)]; delete S.spot[ownId(o, i)]; }); save(); water = {slug: "", n: 0}; pageOwn(o.slug); }
-function readOwn(slug, anew, part) {
+function ownAnew(o) { o.parts.forEach((p, i) => { delete S.done[ownId(o, i)]; delete S.spot[ownId(o, i)]; delete S.parts[ownId(o, i)]; }); save(); water = {slug: "", n: 0}; pageOwn(o.slug); }
+// part: which section of a story with a map; from: which of its arrows, or nothing to go on where you were
+function readOwn(slug, anew, part, from) {
   const o = OWNS.find((x) => x.slug === slug); if (!o) return; if (o.parts && part === undefined) return ownAnew(o); const p = o.parts && o.parts[part], id = ownId(o, part); if (o.parts && !p) return; if (!tune.a.paused) tune.a.pause();
-  window.FGL_READER.open({title: p ? `${o.nm}, ${part + 1}: ${p.nm}` : o.nm, scripts: [(p || o).script], from: (!anew && S.spot[id]) || {s: 0, n: 0, c: []}, opts: optsNow(), lore: () => null, onOpt: (k, v) => { S[k] = v; save(); }, words: hardWords, word: wordCard, onScene: () => {}, onSpot: (s) => { S.spot[id] = s; save(); },
-    onDone: () => { delete S.spot[id]; S.done[id] = 1; save(); }, next: null, back: p ? "Back to the map" : "Back to the story’s page", over: p ? {title: p.nm, text: p.end} : {title: o.nm, text: o.end, pic: o.pic}, onClose: () => { if (route().p === "own") pageOwn(route().slug); }});
+  const spot = !anew && S.spot[id], next = p ? p.s.findIndex((x, j) => !ownPart(o, part).includes(j)) : 0, at = from !== undefined && !(spot && spot.s === from) ? {s: from, n: 0, c: []} : spot || {s: isDone(id) ? 0 : Math.max(0, next), n: 0, c: []};
+  const read = (n) => { if (!p || isDone(id)) return; const l = S.parts[id] = S.parts[id] || []; if (!l.includes(n)) l.push(n); }, whole = () => { delete S.parts[id]; S.done[id] = 1; };
+  window.FGL_READER.open({title: p ? `${o.nm}, ${part + 1}: ${p.nm}` : o.nm, names: p ? p.s.map((x, j) => `${o.nm}, ${part + 1}-${j + 1}: ${x.nm}`) : null, scripts: p ? p.s.map((x) => x.script) : [o.script], from: at, opts: optsNow(), lore: () => null, onOpt: (k, v) => { S[k] = v; save(); }, words: hardWords, word: wordCard, onScene: (n) => { read(n); save(); }, onSpot: (s) => { S.spot[id] = s; save(); },
+    onDone: (all) => { delete S.spot[id]; if (!p || all || p.s.every((x, j) => ownPart(o, part).includes(j))) whole(); save(); }, next: null, back: p ? "Back to the map" : "Back to the story’s page", over: p ? {title: p.nm, text: p.end} : {title: o.nm, text: o.end, pic: o.pic}, onClose: () => { if (route().p === "own") pageOwn(route().slug); }});
 }
 /* the map of the world and the line of time (world.js): chapters show up once you got to them, sealed servants never */
 let globe = null;
@@ -640,7 +646,7 @@ document.addEventListener("click", (e) => {
   else if (d.by) { S.by = d.by; save(); document.querySelectorAll("[data-by]").forEach((b) => b.setAttribute("aria-pressed", b === t)); document.getElementById("sh").innerHTML = shelvesHTML(); }
   else if (d.open) { S.open[d.open] = 1; save(); show(true); main.focus({preventScroll: true}); }
   else if (d.stage) { const s = BY.get(r.n), i = main.querySelector("[data-plate]"); if (i) i.src = img(s, +d.stage); document.querySelectorAll("[data-stage]").forEach((b) => b.setAttribute("aria-pressed", b === t)); }
-  else if (d.read && r.p === "own") readOwn(r.slug, false, +d.read);
+  else if (d.read && r.p === "own") readOwn(r.slug, false, +d.read, d.part === undefined ? undefined : +d.part);
   else if (d.read) {
     const c = CH.find((x) => x.slug === r.slug), w = c && wars[c.id], q = w && w.q[+d.read]; if (!q) return;
     // a whole section opens where you stopped; a part from its start, unless you stopped in it

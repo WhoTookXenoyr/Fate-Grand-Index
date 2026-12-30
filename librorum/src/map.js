@@ -7,7 +7,8 @@
 (() => {
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ICO = {in: svg('<path d="M12 6v12M6 12h12"/>'), out: svg('<path d="M6 12h12"/>'), all: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), song: svg('<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>')};
+const ICO = {in: svg('<path d="M12 6v12M6 12h12"/>'), out: svg('<path d="M6 12h12"/>'), all: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), full: svg('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'), song: svg('<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>')};
+let full = false;
 // the maps the sections happen on, and the place of each. A chapter without any gets a sheet with its sections in a row.
 function plan(w) {
   const ms = (w.m || []).filter((m) => w.q.some((q) => w.o[q.o] && w.o[q.o].m === m.id)); if (ms.length) return {ms: ms, o: w.o, key: (i) => String(w.q[i].o)};
@@ -69,7 +70,7 @@ function mist(cv, m, way, fresh) {
 
 /* mount(el, {w: the chapter, id: its number, shown: the last section you may see, at: the one you're in, open: nothing is hidden,
    done: all of it is read, over: that, or you marked the chapter as finished,
-   sec(i) -> {no: its number, nm: its name, arrows: its parts as buttons, act: what the button says, ok: read, some: partly read}, song(id), cl}) */
+   sec(i) -> {no: its number, nm: its name, arrows: its parts as buttons, act: what the button says, ok: read, some: partly read}, songs(map) -> the songs you can hear there, song(those), cl}) */
 const LEFT = svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), RIGHT = svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), SHUT = svg('<path d="M7 7l10 10M17 7L7 17"/>');
 let was = {id: 0, shown: 0}; // what the map showed the last time: anything new since then appears while you watch
 function mount(el, P) {
@@ -78,7 +79,7 @@ function mount(el, P) {
   let cur = seen.includes(P.at) ? P.at : seen[seen.length - 1] || 0, mid = 0, eye = null, well = null, view = null, late = 0;
   const open = ms.filter((m) => near.some((i) => placed(i).m === m.id)); if (!open.length) open.push(ms[0]); const last = (i) => placed(i) || placed(near.filter((k) => k <= i).pop() ?? near[0]); mid = (last(cur) || {m: open[0].id}).m;
   const off = seen.filter((i) => !placed(i)), btn = (m, t, i) => `<button type="button" class="icb" data-m="${m}" aria-label="${t}" title="${t}">${i}</button>`;
-  el.innerHTML = `<div class="map qm"><div class="mz">${btn("in", "Closer", ICO.in)}${btn("out", "Further away", ICO.out)}${btn("all", "Show the whole map", ICO.all)}${btn("song", "Play this map\u2019s music", ICO.song)}</div>${open.length > 1 ? `<div class="mt" role="group" aria-label="Which map">${open.map((m, i) => `<button type="button" data-mid="${m.id}" aria-label="Map ${i + 1}"><i>Map </i>${i + 1}</button>`).join("")}</div>` : ""}<section class="qb" aria-label="The section you picked"></section></div><div class="moff">${off.length ? `<span>Off the map</span>${off.map((i) => { const s = P.sec(i); return `<button type="button" data-sec="${i}"${s.ok ? ' class="ok"' : ""}>${esc(s.nm)}</button>`; }).join("")}` : ""}${P.open || P.shown >= w.q.length - 1 ? "" : `<p>${ms.some((m) => m.deep) && window.FGL_WELL ? "The sealed layers open" : "The mist lifts"} as you read on.</p>`}</div>`;
+  el.innerHTML = `<div class="map qm"><div class="mz">${btn("in", "Closer", ICO.in)}${btn("out", "Further away", ICO.out)}${btn("all", "Show the whole map", ICO.all)}${btn("full", "Fill the window", ICO.full)}${btn("song", "Play this map\u2019s music", ICO.song)}</div>${open.length > 1 ? `<div class="mt" role="group" aria-label="Which map">${open.map((m, i) => `<button type="button" data-mid="${m.id}" aria-label="Map ${i + 1}"><i>Map </i>${i + 1}</button>`).join("")}</div>` : ""}<section class="qb" aria-label="The section you picked"></section></div><div class="moff">${off.length ? `<span>Off the map</span>${off.map((i) => { const s = P.sec(i); return `<button type="button" data-sec="${i}"${s.ok ? ' class="ok"' : ""}>${esc(s.nm)}</button>`; }).join("")}` : ""}${P.open || P.shown >= w.q.length - 1 ? "" : `<p>${ms.some((m) => m.deep) && window.FGL_WELL ? "The sealed layers open" : "The mist lifts"} as you read on.</p>`}</div>`;
   const box = el.querySelector(".map"), bar = el.querySelector(".qb"), map = () => ms.find((m) => m.id === mid), pad = () => bar.hidden ? 0 : bar.offsetHeight + 14, still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   // the places of this map, in the order the story comes to them
@@ -108,7 +109,7 @@ function mount(el, P) {
       if (!P.open) mist(view.querySelector(".fog"), m, at, fr); eye.fit(); eye.set(m.u ? 1.35 : 1.15);
     } else el.querySelectorAll('[data-m="in"],[data-m="out"]').forEach((b) => { b.disabled = false; });
     const whole = el.querySelector('[data-m="all"]'); whole.title = well ? "Back up to the top" : "Show the whole map"; whole.setAttribute("aria-label", whole.title);
-    el.querySelectorAll("[data-mid]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mid === mid)); el.querySelector('[data-m="song"]').hidden = !m.b; mark();
+    el.querySelectorAll("[data-mid]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mid === mid)); el.querySelector('[data-m="song"]').hidden = !P.songs(m).length; mark();
   }
   const mark = () => { const o = placed(cur); el.querySelectorAll(".pin").forEach((b) => b.setAttribute("aria-pressed", !bar.hidden && !!o && b.dataset.pin === key(cur))); el.querySelectorAll(".moff [data-sec]").forEach((b) => b.setAttribute("aria-pressed", !bar.hidden && +b.dataset.sec === cur)); };
   // brings the place of the section into view; from: where you walk away from
@@ -125,15 +126,20 @@ function mount(el, P) {
   }
   // goes to a section: its map, its place, its bar
   function pick(i, from) { cur = i; const o = placed(i); if (o && o.m !== mid) { mid = o.m; draw(); show(); look(false); return; } show(); look(true, from); }
+  // the map as large as the window. It stays that way when you come back from a section, until you close it
+  function fill(on) {
+    full = on; box.classList.toggle("big", on); document.documentElement.classList.toggle("bigmap", on); const b = el.querySelector('[data-m="full"]'), t = on ? "Back to the page (Escape)" : "Fill the window"; b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-pressed", on);
+  }
+  fill(full); box.onkeydown = (e) => { if (e.key === "Escape" && full) { e.stopPropagation(); fill(false); } };
   el.onclick = (e) => {
     const b = e.target.closest("[data-m],[data-mid],[data-pin],[data-sec],[data-step],[data-floor]"); if (!b || b.disabled) return; const d = b.dataset, back = (sel) => { const x = el.querySelector(sel); if (x && !x.disabled) x.focus({preventScroll: true}); };
     if (d.mid) { mid = +d.mid; const p = places()[0]; if (p) cur = p.in.includes(P.at) ? P.at : p.in[0]; draw(); show(); look(false); }
     else if (d.floor) { const i = +d.floor, F = window.FGL_WELL, p = places().map((p) => well.stop(p.id)).filter((p) => F.floor(p.d) === i).sort((a, b) => a.d - b.d)[0]; if (p) well.glide(p.a, p.d + .1, 1100); else well.glide(0, F.from(i) + Math.min(.8, (F.to(i) - F.from(i)) * .6), 1100); }
-    else if (d.pin) { if ((well || eye).dragged()) return; const l = near.filter((i) => key(i) === d.pin); pick(l.includes(P.at) ? P.at : l.find((i) => !P.sec(i).ok) ?? l[0]); }
+    else if (d.pin) { if ((well || eye).dragged()) return; const l = near.filter((i) => key(i) === d.pin); pick(l.includes(P.at) ? P.at : l.find((i) => !P.sec(i).ok) ?? l[0]); if (!full && bar.getBoundingClientRect().bottom > innerHeight) bar.scrollIntoView({block: "end", behavior: still() ? "auto" : "smooth"}); }
     else if (d.sec) { const i = +d.sec; pick(i); back(`.qs [data-sec="${i}"]`); }
     else if (d.step) { const a = cur, i = seen[seen.indexOf(cur) + +d.step]; if (i !== undefined) { pick(i, a); back(`[data-step="${d.step}"]`); } }
     else if (d.m === "shut") { bar.hidden = true; mark(); if (!well) eye.fit(); else well.fit(); view.focus({preventScroll: true}); }
-    else if (d.m === "in") (well || eye).zoom(1.5); else if (d.m === "out") (well || eye).zoom(1 / 1.5); else if (d.m === "all") { bar.hidden = true; mark(); (well || eye).all(); } else if (d.m === "song") P.song(map().b);
+    else if (d.m === "in") (well || eye).zoom(1.5); else if (d.m === "out") (well || eye).zoom(1 / 1.5); else if (d.m === "all") { bar.hidden = true; mark(); (well || eye).all(); } else if (d.m === "song") P.song(P.songs(map())); else if (d.m === "full") fill(!full);
   };
   // Atlas answers with an empty picture, or none, where the game builds its map out of moving pieces
   const bare = (i) => { i.parentElement.classList.add("bare"); i.remove(); };
@@ -143,5 +149,6 @@ function mount(el, P) {
   // something new: start where you were, and walk there
   const from = fresh && !still() ? near.filter((i) => !news(i)).pop() : undefined, to = cur; if (from !== undefined && placed(from).m === mid) { cur = from; draw(); show(); look(false); late = setTimeout(() => { if (view.isConnected && cur === from) pick(to, from); }, 700); } else { draw(); show(); look(false); }
 }
-window.FGL_MAP = {has: (w) => !!w.o && w.q.length > 0, mount: mount, pane: pane};
+const leave = () => { full = false; document.documentElement.classList.remove("bigmap"); };
+window.FGL_MAP = {leave: leave, has: (w) => !!w.o && w.q.length > 0, mount: mount, pane: pane};
 })();

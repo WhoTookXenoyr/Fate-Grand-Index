@@ -95,7 +95,7 @@
   /* the map of the world: grey land, thin lines, gold only for where you are */
   .map.wm,.wbox{--wsky:#fff;--wsea:#f4f5f7;--wland:#dcdfe3;--wline:#72777d;--wpin:#202122;--wpt:#fff}
   :root[data-theme=dark] & .map.wm,:root[data-theme=dark] & .wbox{--wsky:#000;--wsea:#0b0d10;--wland:#23272d;--wline:#8b929a;--wpin:#eaecf0;--wpt:#101215}
-  .map,.wt,.we button,.wk{border-radius:0}.map .icb{background:var(--panel)!important;border:1px solid var(--line);color:var(--ink)}.wc .rose text{font-family:Grenze,serif}
+  .map,.wt,.we button,.wk,.qb,.qb .icb,.qs button,.moff button,.mt,.mt button{border-radius:0!important}.map.qm{height:clamp(480px,calc(100vh - 462px),820px)}.map .icb{background:var(--panel)!important;border:1px solid var(--line);color:var(--ink)}.wc .rose text{font-family:Grenze,serif}
   .wq span{border-color:var(--wline);box-shadow:none}.wq.here span,.wq[aria-pressed=true] span{background:var(--rule);border-color:var(--rule);color:#101215;box-shadow:none}.wr .new,.wq.here span::before{stroke:var(--rule);border-color:var(--rule)}.wq em{border-radius:2px}
   .wb{border-radius:0;background:var(--line)}.we [aria-pressed=true] .wb{background:var(--rule)}.we::before{background:var(--muted);height:1px}.wf i{border-color:var(--muted)}.wf .ok{background:var(--ink);color:var(--on-accent);border-color:var(--ink)}.wf .here{background:var(--rule);border-color:var(--rule);color:#101215;box-shadow:none}
   .we button[aria-pressed=true]{background:var(--sunken)}.wt{background:var(--panel)}.wh p b{font:600 23px var(--head)}.we b{font:400 17px/1 var(--head)}.wp h3{font-size:24px}.wbox b,.wk b{font:600 28px/1.1 var(--head)}.linkb{color:var(--ink)}

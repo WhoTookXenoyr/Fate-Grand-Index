@@ -22,7 +22,8 @@ const isDone = (id) => !!S.done[id];
 const openCh = (id) => S.all || isDone(id);
 const locked = (s) => !!s.l && !(S.all || S.open[s.n] || (s.l !== "other" && isDone(s.l)));
 const sealed = (s) => !!s.x && locked(s);
-const NA = CH.filter((c) => typeof c.id === "number"), nextUp = () => NA.find((c) => !isDone(c.id));
+// every chapter in order. c.jp: NA doesn't have it yet, so it plays in Japanese, from Atlas's copy of the Japanese game (JST has all of its pictures and sounds)
+const NA = CH, JST = ST.replace("/NA/", "/JP/"), nextUp = () => NA.find((c) => !isDone(c.id));
 const img = (s, n) => `${ST}CharaGraph/${s.i}/${s.i}${n > 2 ? "b@" + (n - 2) : "a@" + n}.png`;
 const lockWhy = (s) => s.l === "other" ? "This note gives away another Fate story or an event." : `This note gives away part of ${(CHB.get(s.l) || {nm: "a later chapter"}).nm}.`;
 
@@ -227,15 +228,17 @@ function readScene(e, at, look) {
 
 /* ---------- the story ---------- */
 const PARTS = [["1", "Part 1: Observer on Timeless Temple"], ["1.5", "Part 1.5: Epic of Remnant"], ["2", "Part 2: Cosmos in the Lostbelt"], ["oc", "Ordeal Call"], ["jp", "Only in Japan so far"]];
-const wars = {};
+const wars = {}, warKey = (id) => "fgl:war:" + ((CHB.get(String(id)) || {}).jp ? "jp:" : "") + id;
+// the last chapter's prologue is a chapter of its own on the story screen, but its scenes stand at the front of the chapter itself
+const SHARED = {406: [407, (q) => q.id < 4000700], 407: [407, (q) => q.id >= 4000700]};
 async function war(id) {
   if (wars[id]) return wars[id];
-  const k = "fgl:war:" + id; let old = null; try { old = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* fetched again */ }
+  const jp = !!(CHB.get(String(id)) || {}).jp, [from, mine] = (jp && SHARED[id]) || [id, () => true], k = warKey(id); let old = null; try { old = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* fetched again */ }
   if (old && !old.q[0].p) old = null; // from before sections had parts
   if (old && old.v === 3 && Date.now() - old.t < 7 * 864e5) return wars[id] = old;
   try {
-    const r = await fetch(API + "war/" + id); if (!r.ok) throw new Error(r.status);
-    const w = await r.json(), at = new Map(); w.spots.forEach((s) => s.quests.forEach((q) => at.set(q, s.id))); const told = w.spots.flatMap((s) => s.quests).filter((q) => q.phaseScripts.some((p) => p.scripts.length) && !(q.flags || []).includes("branch")), first = told.filter((q) => q.type === "main"), qs = first.length ? first : told; // an event that became a chapter can have only event quests
+    const r = await fetch(jp ? `${API.replace("/NA/", "/JP/")}war/${from}?lang=en` : API + "war/" + id); if (!r.ok) throw new Error(r.status);
+    const w = await r.json(), at = new Map(); w.spots.forEach((s) => s.quests.forEach((q) => at.set(q, s.id))); const told = w.spots.flatMap((s) => s.quests).filter((q) => mine(q) && q.phaseScripts.some((p) => p.scripts.length) && !(q.flags || []).includes("branch")), first = told.filter((q) => q.type === "main"), qs = first.length ? first : told; // an event that became a chapter can have only event quests
     /* in the order of the game: by priority, or by id in the few chapters where some priorities were never filled in (they're below
        zero, and would put the prologue last). A quest that plays the same scenes as an earlier one is another way through a battle. */
     const by = qs.some((q) => q.priority < 0) ? (a, b) => a.id - b.id : (a, b) => b.priority - a.priority || a.id - b.id, seen = new Set(), list = [];
@@ -244,17 +247,17 @@ async function war(id) {
       const l = q.phaseScripts.slice().sort((a, b) => a.phase - b.phase).flatMap((p) => p.scripts.map((s) => [s.script, p.phase])).filter(([u]) => /^https:\/\/static\.atlasacademy\.io\//.test(u)), same = l.map((x) => x[0]).join();
       if (!l.length || seen.has(same)) continue; seen.add(same);
       // s: the number the game gives it, t: or the word it has instead ("Prologue"), p: which part each scene of u belongs to
-      const str = q.chapterSubStr || "", no = /^Section (\d+)/.exec(str);
-      list.push({id: q.id, o: at.get(q), n: q.name, s: no ? no[1] : !str && q.chapterSubId > 0 && q.chapterSubId < 90 ? String(q.chapterSubId) : "", t: no ? "" : str.replace(/:/g, "").trim(), u: l.map((x) => x[0]), p: l.map((x) => x[1])});
+      const str = (q.chapterSubStr || "").replace("プロローグ", "Prologue").replace("エピローグ", "Epilogue"), bare = jp && (q.flags || []).includes("disableChapterSub"), no = /^Section (\d+)/.exec(str);
+      list.push({id: q.id, o: at.get(q), n: q.name.trim(), s: no ? no[1] : !str && !bare && q.chapterSubId > 0 && q.chapterSubId < 90 ? String(q.chapterSubId) : "", t: no ? "" : str.replace(/:/g, "").trim(), u: l.map((x) => x[0]), p: l.map((x) => x[1])});
     }
     if (!list.length) throw new Error("empty");
     // o: the places the story goes to, m: the maps they are on (a picture, its size, its music)
-    const o = {}; w.spots.forEach((p) => { if (!p.blankEarth && (p.x || p.y) && p.x < 1e5 && list.some((q) => q.o === p.id)) o[p.id] = {n: (p.name || "").trim(), x: p.x, y: p.y, m: p.mapId, i: p.image || ""}; });
+    const o = {}; w.spots.forEach((p) => { if (!p.blankEarth && (p.x || p.y) && p.x < 9e4 && list.some((q) => q.o === p.id)) o[p.id] = {n: (p.name || "").trim(), x: p.x, y: p.y, m: p.mapId, i: p.image || ""}; });
     const m = (w.maps || []).filter((x) => x.mapImageW && Object.values(o).some((p) => p.m === x.id)).map((x) => ({id: x.id, u: x.mapImage, w: x.mapImageW, h: x.mapImageH, b: x.bgm && !x.bgm.notReleased && x.bgm.audioAsset ? x.bgm.fileName : ""}));
     // a map that is a deep landscape in the game has places far outside its picture. It's drawn as a well (well.js), a keeps which side they're on; for a browser that can't, they go on a sheet of our own, winding down in the order of the story
     m.forEach((x) => { const l = [...new Set(list.map((q) => q.o))].map((k) => o[k]).filter((p) => p && p.m === x.id); if (!l.some((p) => p.x < 0 || p.y < 0 || p.x > x.w || p.y > x.h)) return; x.u = ""; x.deep = 1; l.forEach((p) => { p.a = p.x; }); x.h = Math.max(x.h, 260 + l.length * 190); l.forEach((p, i) => { p.x = Math.round(x.w / 2 + Math.sin(i * 1.15 + .5) * x.w * .27); p.y = Math.round(230 + i * (x.h - 460) / Math.max(1, l.length - 1)); }); });
     // events have no numbers of their own, but some have them in their names
-    if (!list.some((q) => q.s)) { const no = (q) => /^Section (\d+): (.+)/.exec(q.n), any = list.some(no); list.forEach((q, i) => { const m = no(q); if (m) { q.s = m[1]; q.n = m[2]; } else if (!q.t && !any) q.s = String(i + 1); }); }
+    if (!jp && !list.some((q) => q.s)) { const no = (q) => /^Section (\d+): (.+)/.exec(q.n), any = list.some(no); list.forEach((q, i) => { const m = no(q); if (m) { q.s = m[1]; q.n = m[2]; } else if (!q.t && !any) q.s = String(i + 1); }); }
     wars[id] = {v: 3, t: Date.now(), q: list, o: o, m: m}; try { localStorage.setItem(k, JSON.stringify(wars[id])); } catch (e) { /* no room */ }
     return wars[id];
   } catch (e) { if (old) return wars[id] = old; throw e; }
@@ -288,7 +291,7 @@ function ready() {
 }
 /* FGO's own bar for each chapter, the one on its map screen, as on F/GI's Story page. Its number is the chapter's own, except
    for these. "j" pictures are Japan's: those chapters aren't on NA yet. Where the picture doesn't load, a drawn bar with the name stands in. */
-const BARS = {303: 304, 304: 305, 305: 307, 306: 308, 307: 309, 308: 312, 309: 313, 310: 315, 311: 317, 404: 405, 8348: "event_war_80199", 9088: "event_war_80258", 8354: "event_war_80245", 9136: "event_war_108", 9145: "event_war_110", 9171: "event_war_80467", J1: "j406", J2: "j408", J3: "j410", J4: "j500", J5: "j502"};
+const BARS = {303: 304, 304: 305, 305: 307, 306: 308, 307: 309, 308: 312, 309: 313, 310: 315, 311: 317, 404: 405, 405: "j406", 406: "j408", 407: "j410", 500: "j500", 501: "j502", 8348: "event_war_80199", 9088: "event_war_80258", 8354: "event_war_80245", 9136: "event_war_108", 9145: "event_war_110", 9171: "event_war_80467"};
 function bar(c) {
   const b = String(BARS[c.id] === undefined ? c.id : BARS[c.id]), jp = b[0] === "j", drawn = `<small>${esc(c.label === c.nm ? "" : c.label)}</small><b>${esc(c.nm)}</b>`;
   return `<span class="bar-c">${b ? `<img src="${ST.replace("/NA/", jp ? "/JP/" : "/NA/")}Banner/${b[0] === "e" ? b : "questboard_cap" + b.replace("j", "")}.png" alt="" loading="lazy" decoding="async" width="450" height="134" data-bar>` : ""}<span class="drawn"${b ? " hidden" : ""}>${drawn}</span></span>`;
@@ -296,8 +299,8 @@ function bar(c) {
 function pageStory() {
   const nx = nextUp(), lc = S.last && CHB.get(String(S.last.war));
   main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p><p class="acts"><a class="btn" href="#/world">The map and the line of time</a><a class="btn" href="#/collection">Your music and pictures</a></p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
-    const jp = typeof c.id !== "number", d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || jp;
-    return `<li class="${now ? "now" : show ? "" : "shut"}"><a class="pic" href="#/story/${c.slug}" tabindex="-1" aria-hidden="true">${bar(c)}</a><div class="${show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `, ${esc(c.where)}` : ""}</span><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${jp ? "Elsewhere" : d ? "Read" : got ? got + " read" : now ? "Up next" : "Not yet"}</span></li>`;
+    const d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || c.jp;
+    return `<li class="${now ? "now" : show ? "" : "shut"}"><a class="pic" href="#/story/${c.slug}" tabindex="-1" aria-hidden="true">${bar(c)}</a><div class="${show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `, ${esc(c.where)}` : ""}</span><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${d ? "Read" : got ? got + " read" : now ? "Up next" : c.jp ? "In Japanese" : "Not yet"}</span></li>`;
   }).join("")}</ol>`).join("");
   ready();
 }
@@ -313,14 +316,15 @@ const fc = (c) => `https://fatecafe.com/leitor/${c.slug}`;
 function pageChapter(slug) {
   const c = CH.find((x) => x.slug === slug); if (!c) return notFound();
   document.title = c.nm + " · Fate/Grand Librorum";
-  const jp = typeof c.id !== "number", d = isDone(c.id);
-  const nx = nextUp(), ahead = !jp && !d && nx && nx.id !== c.id && !(S.read[c.id] || []).length && !S.all, lean = !jp && !ahead && S.show !== "list";
+  const d = isDone(c.id);
+  const nx = nextUp(), ahead = !d && nx && nx.id !== c.id && !(S.read[c.id] || []).length && !S.all, lean = !ahead && S.show !== "list";
   main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><article class="sheet"><div class="top-c${lean ? " lean" : ""}">${bar(c)}<div><h1>${esc(c.nm)}</h1><p class="sub">${esc(c.label)}${ahead ? "" : ". " + esc(c.where)}</p>${lean ? `<p class="say">${esc(c.pre)}</p>` : ""}</div></div>
     ${ahead ? `<div class="seal"><p>You’re up to ${esc(nx.nm)}. Starting here would spoil what comes before it.</p><a class="btn" href="#/story/${nx.slug}">Go to ${esc(nx.nm)}</a></div>` : lean ? "" : `<p class="say first">${esc(c.pre)}</p>`}
-    <div id="secs">${jp ? "" : "<p>Loading the sections from Atlas Academy…</p>"}</div>
-    ${!jp ? `<div id="recap">${recap(c)}</div>` : ""}
-    <p style="margin-top:30px">${jp ? "Fate Café’s FGO Reader has it, with a fan translation: " : "Prefer another reader? "}<a href="${fc(c)}" target="_blank" rel="noopener">${esc(c.nm)} on Fate Café’s FGO Reader</a>.</p></article>`;
-  if (!jp) war(c.id).then((w) => { if (route().slug === slug) sections(c, w); }).catch(() => { const e = document.getElementById("secs"); if (e && route().slug === slug) e.innerHTML = '<p>Atlas Academy didn’t answer, so the sections can’t load right now.</p><button type="button" class="btn" data-retry>Try again</button>'; });
+    ${c.jp ? `<p class="src">This one plays in Japanese, because NA doesn’t have it yet. It turns into English when NA gets it.</p>` : ""}
+    <div id="secs"><p>Loading the sections from Atlas Academy…</p></div>
+    <div id="recap">${recap(c)}</div>
+    <p style="margin-top:30px">${c.jp ? "Rather have it in English? Fate Café’s FGO Reader has a fan translation: " : "Prefer another reader? "}<a href="${fc(c)}" target="_blank" rel="noopener">${esc(c.nm)} on Fate Café’s FGO Reader</a>.</p></article>`;
+  war(c.id).then((w) => { if (route().slug === slug) sections(c, w); }).catch(() => { const e = document.getElementById("secs"); if (e && route().slug === slug) e.innerHTML = '<p>Atlas Academy didn’t answer, so the sections can’t load right now.</p><button type="button" class="btn" data-retry>Try again</button>'; });
 }
 function recap(c) {
   if (!openCh(c.id)) return `<h2>Recap and cast</h2><p class="say">They open when you finish the chapter.</p><button type="button" class="btn" data-mark="${c.id}">I’ve already read this chapter</button>`;
@@ -357,7 +361,7 @@ function readSection(c, w, i, at, look) {
   const whole = () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); delete S.parts[q.id]; delete S.spot[q.id]; if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; };
   if (!tune.a.paused) tune.a.pause();
   window.FGL_READER.open({
-    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), card: {part: c.part, era: c.label, war: c.nm, label: q.s ? `Section ${q.s}` : q.t || "", name: q.n}, scripts: q.u, from: from, opts: optsNow(),
+    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), card: {part: c.part, era: c.label, war: c.nm, label: q.s ? `Section ${q.s}` : q.t || "", name: q.n}, scripts: q.u, jp: !!c.jp, alias: (n) => D.names[n] || "", from: from, opts: optsNow(),
     lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); }, words: hardWords, word: wordCard,
     away: !look && away > 6 * 36e5 && away < Infinity ? {ms: away, was: was, url: u} : null,
     ...keeper(c.id, q.id),
@@ -400,7 +404,7 @@ function speaker(name, c) {
   return l.find((s) => c.cast.includes(s.n) && !sealed(s)) || l.find((s) => !sealed(s)) || (ALSO[k] ? BY.get(ALSO[k]) : null);
 }
 function loreCard(name, c) {
-  const s = speaker(name, c); if (!s) return null; const shut = locked(s);
+  const s = speaker(D.names[name] || name, c); if (!s) return null; const shut = locked(s);
   return {cl: COLOR[s.c], html: `<h2>${esc(title1(s))}</h2>${shut ? `<p>${esc(s.safe || "")}</p><p class="src">${esc(lockWhy(s))} It opens when you’ve read that far.</p>` : `<p>${esc(s.w)}</p><h3>Why ${esc(cname(s.c))}?</h3><p>${esc(s.y)}</p>`}${s.p ? `<p class="src">From: ${esc(s.p)}</p>` : ""}<p><a href="#/servant/${s.n}" target="_blank" rel="noopener">Open their page in a new tab</a></p>`};
 }
 
@@ -458,7 +462,7 @@ function inScript(t) {
 async function finished() {
   const out = [];
   for (const c of NA) {
-    let has = isDone(c.id) || (S.read[c.id] || []).length; if (!has) { let w = wars[c.id]; if (!w) try { w = JSON.parse(localStorage.getItem("fgl:war:" + c.id) || "null"); } catch (e) { /* none */ } has = w && w.q.some((q) => S.parts[q.id] || S.spot[q.id]); }
+    let has = isDone(c.id) || (S.read[c.id] || []).length; if (!has) { let w = wars[c.id]; if (!w) try { w = JSON.parse(localStorage.getItem(warKey(c.id)) || "null"); } catch (e) { /* none */ } has = w && w.q.some((q) => S.parts[q.id] || S.spot[q.id]); }
     if (!has) continue;
     const w = await war(c.id).catch(() => null); if (!w) { out.missed = true; continue; }
     for (const q of w.q) { const ps = isDone(c.id) ? partsOf(q) : doneParts(c, q), sp = S.spot[q.id]; q.u.forEach((u, i) => { if (ps.includes(q.p[i]) || (sp && i < sp.s && q.p[i] === q.p[sp.s])) out.push({c: c, u: u}); }); }
@@ -473,7 +477,7 @@ function sorted(list) {
 let titles = null, ctab = "music", got = [[], [], []], more = new Set();
 const songs = async () => { if (!titles) { try { const r = await fetch(API.replace("nice/NA/", "export/NA/nice_bgm.json")); titles = new Map((await r.json()).map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ").trim()])); } catch (e) { return new Map(); } } return titles; };
 const songName = (id) => (titles && titles.get(id)) || "A song without a title";
-const shot = (x) => x.n === 2 ? `${ST}Back/back${x.id}.png` : `${ST}Image/${x.id}/${x.id}.png`;
+const home = (x) => x.c && x.c.jp ? JST : ST, shot = (x) => x.n === 2 ? `${home(x)}Back/back${x.id}.png` : `${home(x)}Image/${x.id}/${x.id}.png`;
 const pics = () => [...got[1].map((x) => ({...x, n: 1})), ...got[2].map((x) => ({...x, n: 2}))];
 /* the lines you kept with the star in the reader's log: who said it, and the way back to that very moment */
 function linesHTML() {
@@ -510,7 +514,7 @@ function pageColl() {
 const tune = {id: "", at: -1, list: [], loop: false, a: new Audio()}, tbar = document.getElementById("tune"); tune.a.preload = "none";
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg>';
 const loud = () => { const c = (v) => Math.pow(v / 100, 1.6); tune.a.volume = Math.min(1, c(S.vol) * .8); }, clock = (s) => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
-function playAt(i) { const x = tune.list[i]; if (!x) return; tune.at = i; tune.id = x.id; tune.a.src = `${ST}Audio/Bgm/${x.id}/${x.id}.mp3`; loud(); tune.a.play().catch(() => {}); drawTune(); }
+function playAt(i) { const x = tune.list[i]; if (!x) return; tune.at = i; tune.id = x.id; tune.a.src = `${home(x)}Audio/Bgm/${x.id}/${x.id}.mp3`; loud(); tune.a.play().catch(() => {}); drawTune(); }
 function stopTune() { tune.a.pause(); tune.a.removeAttribute("src"); tune.id = ""; tune.at = -1; drawTune(); }
 function drawTune() {
   const on = tune.at >= 0; tbar.hidden = !on; document.body.classList.toggle("tuned", on);
@@ -600,7 +604,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id === "wq") { wq = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("wl"); if (x) x.innerHTML = wordsHTML(); }, 90); }
   if (e.target.id === "sq") { sq = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const x = document.getElementById("sl"); if (x) x.innerHTML = skillsHTML(); }, 90); }
 });
-document.addEventListener("error", (e) => { const i = e.target; if (i.matches && i.matches("[data-art]")) i.remove(); if (i.matches && i.matches("[data-shot-img]")) { const b = `${ST}Back/${i.src.split("/").slice(-2)[0]}.png`; if (/\/Image\//.test(i.src)) i.src = b; else i.parentElement.remove(); } if (i.matches && i.matches("[data-bar]")) { i.nextElementSibling.hidden = false; i.remove(); } if (i.matches && i.matches("[data-plate]")) { i.hidden = true; if (!i.nextSibling) i.after("No picture for this stage"); } }, true);
+document.addEventListener("error", (e) => { const i = e.target; if (i.matches && i.matches("[data-art]")) i.remove(); if (i.matches && i.matches("[data-shot-img]")) { const b = `${/\/JP\//.test(i.src) ? JST : ST}Back/${i.src.split("/").slice(-2)[0]}.png`; if (/\/Image\//.test(i.src)) i.src = b; else i.parentElement.remove(); } if (i.matches && i.matches("[data-bar]")) { i.nextElementSibling.hidden = false; i.remove(); } if (i.matches && i.matches("[data-plate]")) { i.hidden = true; if (!i.nextSibling) i.after("No picture for this stage"); } }, true);
 document.addEventListener("load", (e) => { const i = e.target; if (i.matches && i.matches("[data-plate]")) { i.hidden = false; if (i.nextSibling) i.nextSibling.remove(); } }, true);
 show();
 })();

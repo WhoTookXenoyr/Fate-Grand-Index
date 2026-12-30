@@ -5,7 +5,9 @@
    loaded. */
 (() => {
 "use strict";
-const ST = "https://static.atlasacademy.io/NA/", API = "https://api.atlasacademy.io/raw/NA/svtScript";
+// where the pictures come from: the NA game, or the Japanese one for chapters NA doesn't have
+let ST = "https://static.atlasacademy.io/NA/", API = "https://api.atlasacademy.io/raw/NA/svtScript";
+const region = (r) => { ST = ST.replace(/\/(NA|JP)\/$/, `/${r}/`); API = API.replace(/\/(NA|JP)\//, `/${r}/`); };
 const num = (s, d) => { const n = parseFloat(String(s == null ? "" : s).replace(/^(\d+),(\d+)$/, "$1.$2")); return Number.isFinite(n) ? n : d; };
 const SPOT = [-256, 0, 256, -438, -512, 438, 512], H = 576, still = matchMedia("(prefers-reduced-motion:reduce)");
 // "x,y", one of the game's fixed places (0 to 6), or a bare x
@@ -458,5 +460,5 @@ function needs(a, O) {
   return null;
 }
 const figure = (a, O) => /^chara(Set|Change|CrossFade)$/.test(a[0]) ? a[2] : a[0] === "masterSet" ? (O.female ? a[3] : a[2]) : /^communicationChara(Loop)?$/.test(a[0]) ? a[1] : "";
-window.FGL_STAGE = {make: make, pic: pic, metas: metas, needs: needs, figure: figure, num: num, ST: ST, forget: () => { pics.clear(); }};
+window.FGL_STAGE = {make: make, pic: pic, metas: metas, needs: needs, figure: figure, num: num, region: region, get ST() { return ST; }, forget: () => { pics.clear(); }};
 })();

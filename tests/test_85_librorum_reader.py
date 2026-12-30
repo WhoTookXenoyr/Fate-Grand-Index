@@ -282,8 +282,22 @@ You were there.
 [messageOff]
 [end]
 """
+JPT = """＄04-00-07-01-1-0
+[scene 10400]
+[fadein black 0.1]
+[seContinue se9 0 1.0 3]
+＠マシュ
+先輩。
+[k]
+[end]
+"""
+def jpq(i, name, no, word, f): return {**quest(i, name, 5000000 - i, no, word), "phaseScripts": [{"phase": 1, "scripts": [{"script": "https://static.atlasacademy.io/JP/Script/04/%s.txt" % f}]}]}
+# the last chapter of Japan: its first quests are the prologue, which has a place of its own on the story screen
+JPW = {"maps": [], "spots": [{"id": 9, "mapId": 1, "name": "", "x": 99999, "y": 99999, "quests": [jpq(4000691, "Before", 91, "プロローグ", "0400069110"), jpq(4000701, "One", 1, "", "0400070110"), jpq(4000702, "Zero", 0, "プロローグ", "0400070210")]}]}
 def route(r):
     u = r.request.url
+    if "/nice/JP/war/407" in u: return r.fulfill(body=json.dumps(JPW), content_type="application/json", headers={"access-control-allow-origin": "*"})
+    if "/JP/Script/" in u: return r.fulfill(body=JPT, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     if u.endswith("/war/100"): return r.fulfill(body=json.dumps(WAR), content_type="application/json", headers={"access-control-allow-origin": "*"})
     if u.endswith("0000100010.txt"): r.fulfill(body=ONE, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
     elif u.endswith(("0000200010.txt", "0000400010.txt")): r.fulfill(body=TWO, content_type="text/plain; charset=utf-8", headers={"access-control-allow-origin": "*"})
@@ -431,7 +445,7 @@ with sync_playwright() as p:
     check(f"the words page opens on a word, finds one by what it says, and keeps spoilers shut, for the search too ({hit}, {got}, {len(lk)} shut, {none})", hit == "Spirit Origin" and got == ["Dead Apostle"] and "w-lostbelt" in lk and "w-servant" not in lk and none == 0)
     # the world: only the chapters you got to, a moment shows what belongs to it, and it plays through time and back
     pg.evaluate("(() => { const S = JSON.parse(localStorage.getItem('fgl:v1') || '{}'); S.done = {100: 1, 101: 1}; S.last = null; localStorage.setItem('fgl:v1', JSON.stringify(S)); })()"); pg.evaluate("location.hash = '#/world'"); pg.reload(); pg.wait_for_selector(".wq.here span"); PIN = "[...document.querySelectorAll('.wq:not(.place)')].map((x) => x.querySelector('em').textContent)"
-    pins = pg.evaluate(PIN); left = pg.locator(".wp .src").inner_text(); body = pg.locator("#globe").inner_text(); check(f"the world has the chapters you got to and not the others ({pins}, {left})", pins == ["Fuyuki", "Orleans", "Septem"] and "33 chapters" in left and "Okeanos" not in body and "Babylonia" not in body)
+    pins = pg.evaluate(PIN); left = pg.locator(".wp .src").inner_text(); body = pg.locator("#globe").inner_text(); check(f"the world has the chapters you got to and not the others ({pins}, {left})", pins == ["Fuyuki", "Orleans", "Septem"] and "38 chapters" in left and "Okeanos" not in body and "Babylonia" not in body)
     sealed = pg.evaluate("(() => { const l = window.FGL_DATA.servants.filter((s) => s.x).map((s) => '#/servant/' + s.n), was = document.querySelectorAll('.we button').length; let n = 0, seen = 0; for (let i = 0; i < was; i++) { document.querySelectorAll('.we button')[i].click(); const m = document.querySelector('[data-m=more]'); if (m) m.click(); document.querySelectorAll('.wp .faces a').forEach((a) => { seen++; n += l.includes(a.getAttribute('href')); }); document.querySelectorAll('.we button')[i].click(); } return [seen, n]; })()"); check(f"nobody with a sealed page is in it, in any time ({sealed})", sealed[0] > 250 and sealed[1] == 0)
     pg.click("[data-era]:has(b:text-is('1400s'))"); pins = pg.evaluate(PIN); who = pg.locator(".wp").inner_text(); check(f"a moment keeps its own chapters and people ({pins})", pins == ["Orleans"] and "Jeanne d'Arc" in who and "Constant" in who.replace("K\u014dnstant\u00ednos", "Constant").replace("K\u014dnstant\u00eenos", "Constant") and "Gilgamesh" not in who)
     pg.click("[data-m=reset]"); pg.click("[data-layer=story]"); n = pg.locator(".wq.place").count(); pg.click("[data-layer=people]"); m = pg.evaluate(PIN); pg.click("[data-layer=all]"); check(f"the story and the servants can stand alone ({n}, {m})", n == 0 and m == [])
@@ -502,6 +516,12 @@ with sync_playwright() as p:
     pg.evaluate("window.__h.close(true)"); pg.evaluate("window.__ready = []; window.__plays.length = 0; window.__peek = 0; window.__look = setInterval(() => { const v = document.querySelector('.stage .veil'), b = document.querySelector('.bgs').firstChild; if (b && +v.style.opacity < 1) window.__peek++; }, 15)"); pg.evaluate(OPENFX.replace("0000300010", "0000700010"), None); to("Dark."); peek = pg.evaluate("[window.__peek, document.querySelector('.stage .veil').style.opacity]"); pg.keyboard.press("Space"); to("Light."); pg.wait_for_timeout(200)
     light = pg.evaluate("(() => { clearInterval(window.__look); return document.querySelector('.stage .veil').style.opacity; })()"); check(f"a scene stays dark until the script lets the light in ({peek}, {light})", peek == [0, "1"] and light == "0")
     got = pg.evaluate("[window.__ready.filter((x) => /^ad/.test(x[0])), window.__plays]"); check(f"its sounds are fetched before they're needed, each once ({got})", got == [[["ad1.mp3", 0], ["ad2.mp3", 0]], ["ad1.mp3", "ad2.mp3"]])
+    # a chapter that's only in Japan: from the Japanese game in all things, with English names, split from its prologue, and what's in English stays that way
+    seen = []; pg.on("request", lambda r: seen.append(r.url)); pg.evaluate("window.__h.close(true)"); pg.evaluate("location.hash = '#/story/final-chapter-prologue'"); pg.wait_for_selector("#secs [data-read]"); pro = pg.evaluate("document.querySelector('#secs h2').textContent")
+    pg.evaluate("location.hash = '#/story/final-chapter'"); until("/^1 section/.test((document.querySelector('#secs h2') || {}).textContent)"); fin = pg.evaluate("document.querySelector('#secs h2').textContent"); pg.evaluate("window.__plays.length = 0"); pg.click("#secs [data-read]"); until("document.querySelector('#reader .tx.done')")
+    jp = pg.evaluate("[document.getElementById('reader').lang, document.querySelector('.nm span').firstChild.data, document.querySelector('.nm small').textContent, document.querySelector('.ink').textContent, [...window.__plays]]"); src = [u for u in seen if "/NA/" in u and ("/Back/" in u or "/Script/" in u or "/war/" in u)]
+    check(f"a chapter that's only in Japan plays in Japanese ({pro}, {fin}, {jp}, {src})", pro == "A prologue" and fin == "1 section and a prologue" and jp == ["ja", "マシュ", "Mash", "先輩。", ["se9.mp3"]] and not src and any("/JP/Back/back10400" in u for u in seen))
+    pg.keyboard.press("Escape"); pg.evaluate("window.__h.close(true)"); pg.evaluate(OPENFX, None); until("!!document.querySelector('.bgs img')"); check("and the next English scene is English again", pg.evaluate("document.getElementById('reader').lang === '' && FGL_STAGE.ST.endsWith('/NA/')")); pg.evaluate("window.__h.close(true)")
     # the collection: what's in the scenes you finished and nothing else, black isn't a picture, and a song plays on while you look around
     COL = "[[...document.querySelectorAll('#ctabs small')].map((x) => +x.textContent), document.querySelector('#walk').textContent, Object.keys(JSON.parse(localStorage.getItem('fgl:kept') || '{}'))]"
     def coll(state):

@@ -400,5 +400,5 @@ function warm(names) {
   const jobs = []; names.forEach((n) => { const l = look(n); if (l && l.draw === "clock") return window.FGL_CLOCK.warm(n); if (l && typeof l.draw === "string" && window.FGL_MOMENTS && !warmed.has(l.draw)) { warmed.add(l.draw); jobs.push(...window.FGL_MOMENTS.slow(l.draw)); } if (!l || warmed.has(n) || ![boom, flare, land, pillar, inferno, haunt].includes(l.draw)) return; warmed.add(n); const x = make(l, 1, true); for (let t = .16; t < (l.once ? l.sec : 1); t += .05) jobs.push(() => x.at(t)); });
   const next = () => { const j = jobs.shift(); if (j) { j(); setTimeout(next, 24); } }; next();
 }
-window.FGL_FX = {look: look, make: make, warm: warm, tools: {dot: dot, puff: puff, sliver: sliver, css: css, rand: rand, frac: frac, lim: lim, INK: INK, H: H, W: W}};
+window.FGL_FX = {look: look, add: (l) => { RULES.unshift(...l); known.clear(); }, make: make, warm: warm, tools: {dot: dot, puff: puff, sliver: sliver, css: css, rand: rand, frac: frac, lim: lim, INK: INK, H: H, W: W}};
 })();

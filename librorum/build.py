@@ -134,20 +134,29 @@ def files():
     names = re.findall(r"@keyframes ([\w-]+)", text("src", "app.css") + text("src", "paper.css"))
     if twice := sorted({n for n in names if names.count(n) > 1}): raise SystemExit("two animations share a name in the CSS, and the last one wins everywhere: " + ", ".join(twice))
     out = {"index.html": text("src", "index.html").encode(), "app.css": (text("src", "app.css") + text("src", "paper.css")).encode(), "data.js": data_js().encode()}
-    for n in ("app.js", "well.js", "map.js", "earth.js", "world.js", "reader.js", "stage.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js"): out[n] = text("src", n).encode()
+    for n in ("app.js", "well.js", "map.js", "earth.js", "world.js", "reader.js", "stage.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "own.js"): out[n] = text("src", n).encode()
     for n in ("logo.webp", "logo-dark.webp"):
         with open(os.path.join(HERE, "src", n), "rb") as f: out[n] = f.read()
     for n in sorted(os.listdir(os.path.join(HERE, "fonts"))):
         with open(os.path.join(HERE, "fonts", n), "rb") as f: out["fonts/" + n] = f.read()
+    # stories of our own (own.js says what is what): each folder in own/ with its script, pictures and sounds
+    for d in sorted(os.listdir(os.path.join(HERE, "own"))):
+        if not os.path.isdir(os.path.join(HERE, "own", d)): continue
+        for n in sorted(os.listdir(os.path.join(HERE, "own", d))):
+            with open(os.path.join(HERE, "own", d, n), "rb") as f: out["own/%s/%s" % (d, n)] = f.read()
+    told = set(re.findall(r'"(own/[\w./-]+)"', text("src", "own.js"))); there = {n for n in out if n.startswith("own/")}
+    if told != there: raise SystemExit("src/own.js and own/ don't agree about: " + ", ".join(sorted(told ^ there)))
     return out
 
+MIME = {"webp": "image/webp", "mp3": "audio/mpeg", "wav": "audio/wav", "txt": "text/plain;charset=utf-8"}
 def single():
     f = files(); html = f["index.html"].decode()
+    f["own.js"] = re.sub(r'"(own/[\w./-]+)"', lambda m: '"data:%s;base64,%s"' % (MIME[m.group(1).rsplit(".", 1)[1]], base64.b64encode(f[m.group(1)]).decode()), f["own.js"].decode()).encode()
     css = re.sub(r"url\((fonts/[\w.-]+)\)", lambda m: "url(data:font/woff2;base64,%s)" % base64.b64encode(f[m.group(1)]).decode(), f["app.css"].decode())
     html = html.replace('<link rel="icon" href="logo.webp" type="image/webp">\n', "")
     html = html.replace('<link rel="stylesheet" href="app.css">', "<style>" + css + "</style>")
     for n in ("logo.webp", "logo-dark.webp"): html = html.replace('src="%s"' % n, 'src="data:image/webp;base64,%s"' % base64.b64encode(f[n]).decode())
-    for n in ("data.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "stage.js", "reader.js", "well.js", "map.js", "earth.js", "world.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
+    for n in ("data.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "own.js", "stage.js", "reader.js", "well.js", "map.js", "earth.js", "world.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
     return html
 
 if __name__ == "__main__":

@@ -419,6 +419,8 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
 /* chapters that are only in Japanese: letters every device has, and who's speaking in English beside the name */
 #reader:lang(ja) :is(.dlg,.nm,.leaf,.pick button,.back){font-family:Marmelad,"Hiragino Maru Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP","Noto Sans JP",sans-serif}
 .nm small{margin-left:.7em;font-size:max(12px,.62em);opacity:.85;-webkit-text-stroke:0}
+/* stories of our own */
+.bar-c.own img{border-radius:9px;object-fit:cover}.part+.src{margin:-6px 0 14px}.ownp figure{margin:0 0 26px}.ownp figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;object-position:50% 30%;border-radius:12px}.ownp .acts{margin:20px 0 26px}
 
 /* ---------- the paper look: Librorum's first design, picked in Settings (html[data-look=paper]) ----------
    As quiet as Wikipedia (Noyr's wish): white paper with black letters, or black with white ones, thin grey lines and no bright colours of
@@ -447,7 +449,7 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
   h1,h2,h3,.btn,.tab,.seg button,.on b,.day b,.day2 b,.wday b,.left b,.trio b,.gl dt,.cg b,.secs b,.chs .st,.pg a,.chips a{font-family:var(--head);letter-spacing:0}
   h1,h2,h3{font-weight:600}
   .lab{font-size:15px;font-weight:400;letter-spacing:0;text-transform:none}
-  .box,.sheet,.spread>section,.btn,.icb,.seg,.seg button,.find input,.chs li,.cls,.gl div,.left,.secs li,.secs .sec,.pts button,.seal,.stages,.stages button,.plate,.plate img,.gcard,.gcard img,.faces img,.pg a,.chips a,.way a,input[type=text],select{border-radius:0}
+  .bar-c.own img,.ownp figure img,.box,.sheet,.spread>section,.btn,.icb,.seg,.seg button,.find input,.chs li,.cls,.gl div,.left,.secs li,.secs .sec,.pts button,.seal,.stages,.stages button,.plate,.plate img,.gcard,.gcard img,.faces img,.pg a,.chips a,.way a,input[type=text],select{border-radius:0}
 
   /* the bar on top: big logo, words at the right, a line under where you are */
   .top{height:auto;max-width:1360px;margin:0 auto;padding:10px clamp(16px,4vw,48px);gap:4px 20px}

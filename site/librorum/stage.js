@@ -28,9 +28,10 @@ function pic(urls, cors) {
 }
 // a figure is asked for in a way that lets Enhanced look at its colors; a browser that won't have that still gets the picture
 const figpic = async (id) => (await pic(urls.chara(id), true)) || pic(urls.chara(id));
+const OWN = window.FGL_OWN; // what stories of our own bring along (own.js)
 const urls = {
-  chara: (id) => [`${ST}CharaFigure/${id}/${id}_merged.png`, `${ST}CharaFigure/${id}/${id}.png`],
-  scene: (id) => [`${ST}Back/back${id}_1344_626.png`, `${ST}Back/back${id}.png`],
+  chara: (id) => OWN.fig[id] ? [OWN.fig[id]] : [`${ST}CharaFigure/${id}/${id}_merged.png`, `${ST}CharaFigure/${id}/${id}.png`],
+  scene: (id) => OWN.back[id] ? [OWN.back[id]] : [`${ST}Back/back${id}_1344_626.png`, `${ST}Back/back${id}.png`],
   narrow: (id) => [`${ST}Back/back${id}.png`],
   image: (id) => /^\d+$/.test(id) ? [`${ST}Back/back${id}.png`] : [`${ST}Image/${id}/${id}.png`, `${ST}Back/${id}.png`],
   movie: (id) => `${ST}Movie/${id}.mp4`,
@@ -38,7 +39,7 @@ const urls = {
 };
 
 /* ---------- where a figure's face goes, and how far it is moved to stand right ---------- */
-const meta = {}, PLAIN = {faceX: 384, faceY: 149, offsetX: 0, offsetY: 0, scale: 1, extendData: {}};
+const meta = {...OWN.meta}, PLAIN = {faceX: 384, faceY: 149, offsetX: 0, offsetY: 0, scale: 1, extendData: {}};
 async function metas(ids) {
   const want = [...new Set(ids)].filter((x) => x && !meta[x]);
   for (let k = 0; k < want.length; k += 40) {

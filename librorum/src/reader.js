@@ -132,7 +132,7 @@ function mixer(O, tune) {
   const more = () => { while (ready.size < 16 && queue.length) { const u = queue.shift(), a = new Audio(); a.preload = "auto"; a.src = u; ready.set(u, a); } };
   const primed = (u) => { const a = ready.get(u); if (!a) return new Audio(); ready.delete(u); more(); return a.error ? new Audio() : a; };
   const drop = () => { ready.forEach((a) => { a.removeAttribute("src"); a.load(); }); ready = new Map(); queue = []; };
-  const at = (a) => /^se(Loop|Continue)?$/.test(a[0]) && a[1] ? `${G.ST}Audio/${folder(a[1])}/${a[1]}.mp3` : /^(cueSe(Continue)?|tVoice)$/.test(a[0]) && a[2] ? `${G.ST}Audio/${a[1]}/${a[2]}.mp3` : a[0] === "tVoiceUser" ? at(mine(a)) : "";
+  const at = (a) => /^se(Loop|Continue)?$/.test(a[0]) && a[1] ? window.FGL_OWN.snd[a[1]] || `${G.ST}Audio/${folder(a[1])}/${a[1]}.mp3` : /^(cueSe(Continue)?|tVoice)$/.test(a[0]) && a[2] ? `${G.ST}Audio/${a[1]}/${a[2]}.mp3` : a[0] === "tVoiceUser" ? at(mine(a)) : "";
   const mine = (a) => ["tVoice", ...a.slice(O.female ? 3 : 1).slice(0, 2)]; // a line that names the Master exists twice
   // all = the sound commands of a scene in their order; the first n are worth waiting for
   function prime(all, n) {
@@ -150,7 +150,7 @@ function mixer(O, tune) {
     const now = performance.now(), one = [...on].filter((s) => s !== music && !s.a.loop);
     if (byId(id).some((s) => loop || now - s.at < 90)) return; // the same sound twice at once is only louder
     if (one.length > 7) ramp(one[0], 0, .15, true);
-    play(id, `${G.ST}Audio/${dir}/${id}.mp3`, .6, loop, v, sec).at = now;
+    play(id, window.FGL_OWN.snd[id] || `${G.ST}Audio/${dir}/${id}.mp3`, .6, loop, v, sec).at = now;
   }
   const said = (id) => { const m = /^(\d+)_(\d+)_(\w+)$/.exec(id); return /^NP_/.test(id) ? `NoblePhantasm_${id.split("_")[1]}/${id}` : m ? `${/^B/.test(m[3]) ? "Servants" : "ChrVoice"}_${m[1]}/${m[2]}_${m[3]}` : ""; };
   const speak = (path) => { [...on].filter((s) => s.id === "voice").forEach((s) => ramp(s, 0, .1, true)); if (path && level()) play("voice", `${G.ST}Audio/${path}.mp3`, .9, false, 1, 0); };

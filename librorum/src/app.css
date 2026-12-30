@@ -419,3 +419,5 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
 /* chapters that are only in Japanese: letters every device has, and who's speaking in English beside the name */
 #reader:lang(ja) :is(.dlg,.nm,.leaf,.pick button,.back){font-family:Marmelad,"Hiragino Maru Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP","Noto Sans JP",sans-serif}
 .nm small{margin-left:.7em;font-size:max(12px,.62em);opacity:.85;-webkit-text-stroke:0}
+/* stories of our own */
+.bar-c.own img{border-radius:9px;object-fit:cover}.part+.src{margin:-6px 0 14px}.ownp figure{margin:0 0 26px}.ownp figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;object-position:50% 30%;border-radius:12px}.ownp .acts{margin:20px 0 26px}

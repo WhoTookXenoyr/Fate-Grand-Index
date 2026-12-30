@@ -121,12 +121,12 @@ button.sp-item { cursor: pointer; }
   html[data-skin="paper"] #dossier .sp-paper .stage-list { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--line); }
   html[data-skin="paper"] #dossier .sp-paper .stage-btn { flex: 0 0 auto; width: auto; min-width: 0; min-height: 30px; padding: 4px 9px; border: 0; background: none; box-shadow: none; font-size: 13px; }
   html[data-skin="paper"] #dossier .sp-paper .stage-btn[aria-pressed="true"] { box-shadow: inset 0 -2px var(--rule); }
-  html[data-skin="paper"] #dossier .sp-paper .stage-btn b { display: block; font-size: 12.5px; white-space: nowrap; }
+  html[data-skin="paper"] #dossier .sp-paper .stage-btn b { display: block; font-size: 12.5px; line-height: 1.5; white-space: nowrap; }
   html[data-skin="paper"] #dossier .sp-paper .stage-btn :is(.thumb, small) { display: none; }
   html[data-skin="paper"] #dossier .sp-paper .cos-cell .stage-btn { padding-right: 22px; }
   html[data-skin="paper"] #dossier .sp-paper .cos-x { top: 6px; right: 2px; width: 18px; height: 18px; box-shadow: none; }
-  html[data-skin="paper"] #dossier .sp-paper .stage-btn.add { flex-direction: row; align-items: center; color: var(--muted); }
-  html[data-skin="paper"] #dossier .sp-paper .stage-btn.add .plus { width: auto; height: auto; min-height: 0; aspect-ratio: auto; border: 0; font-size: 14px; }
+  html[data-skin="paper"] #dossier .sp-paper .stage-btn.add { flex-direction: row; align-items: center; gap: 3px; color: var(--muted); }
+  html[data-skin="paper"] #dossier .sp-paper .stage-btn.add .plus { width: auto; height: auto; line-height: 1.35; min-height: 0; aspect-ratio: auto; border: 0; font-size: 14px; }
   html[data-skin="paper"] #dossier .sp-paper .cmp-l .cls-badge { display: none; }
   html[data-skin="paper"] #dossier .sp-paper .cmp-l > .d-sec:first-child > h3 { display: none; }
 }

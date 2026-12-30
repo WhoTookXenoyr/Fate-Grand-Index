@@ -74,18 +74,12 @@ function overlapMatrixHTML(s, tags, sim) {
 }
 function traitsSectionHTML(s) {
   const info = traitInfo(s), tags = infoTags(info);
-  const head = `<div class="sec-head"><h3>Traits &amp; alignment ${info.fromWiki && tags.length ? `<small>from the wiki</small>` : ""}</h3>${S.readOnly ? "" : `<button type="button" class="btn sm" data-action="edit-traits">${tags.length ? "Edit traits" : "Add traits"}</button>`}</div>`;
+  // 0.90.0: the attribute, alignment and traits themselves are in Servant info (85-servant-page.js); this is who they go with
+  const head = `<div class="sec-head"><h3>Works well together <small>by traits and buffs</small></h3></div>`;
   const allBuffs = buffsOf(s);
-  if (!tags.length && !allBuffs.length) return `<section class="d-sec tr-sec">${head}<p class="d-empty">Not filled in yet. Add the attribute, alignment and traits so you can filter by buff targets and see who works well together.</p></section>`;
-  const al = info.order.concat(info.moral).map((v) => "align:" + v), tr = info.traits.map((v) => "trait:" + v);
+  if (!tags.length && !allBuffs.length) return `<section class="d-sec tr-sec">${head}<p class="d-empty">No traits yet. Add the attribute, alignment and traits in Servant info so you can filter by buff targets and see who works well together.</p></section>`;
   const sim = similarTo(s.id, tags, 6), works = buffHits(tags, s.id), boosts = boostsOf({buffs: allBuffs}, s.id);
   return `<section class="d-sec tr-sec">${head}
-    <dl class="tr-kv">
-      <div><dt>Attribute</dt><dd>${info.attr ? tagChip("attr:" + info.attr) : `<span class="muted">—</span>`}</dd></div>
-      <div><dt>Alignment</dt><dd>${al.length ? al.map((t) => tagChip(t)).join("") : `<span class="muted">—</span>`}</dd></div>
-      <div class="wide"><dt>Traits</dt><dd>${tr.length ? tr.map((t) => tagChip(t)).join("") : `<span class="muted">—</span>`}</dd></div>
-    </dl>
-    <p class="tr-hint">Press a trait to list everyone in your roster who has it.</p>
     <div class="tr-cols">
       <div><h4 class="tr-h">Works well with</h4>${worksHTML(works)}</div>
       ${boosts.length ? `<div><h4 class="tr-h">${esc(s.name)} boosts</h4>${boostsHTML(boosts)}</div>` : ""}

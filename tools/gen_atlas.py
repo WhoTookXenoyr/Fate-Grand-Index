@@ -34,6 +34,11 @@ S = json.load(_open(os.path.join(SRC, "servants.json"))) if JPR else NA_S
 C = json.load(_open(os.path.join(SRC, "ces.json")))
 NA_C = json.load(_open(os.path.join(ATLAS, "ces.json"))) if JPR else C
 COSTUMES = json.load(_open(os.path.join(SRC, "costumes.json")))
+# 0.90.0: what a servant's page shows beside their kit (tools/fetch_pages.py): voice actor, illustrator, parameters, hits per
+# card, Servant Coins from Bond levels and the summons they were on. JP_NAME: every servant's name in Japanese.
+PAGES = json.load(_open(os.path.join(SRC, "pages.json"))) if _has(os.path.join(SRC, "pages.json")) else {}
+JP_NAME = {x["id"]: re.sub(r"\s+", " ", x.get("originalName") or "").strip() for x in (S if JPR else json.load(_open(os.path.join(ATLAS, "jp", "servants.json"))) if _has(os.path.join(ATLAS, "jp", "servants.json")) else [])}
+BOND_COINS = [5, 5, 5, 5, 5, 5, 20, 20, 20, 40, 50, 60, 60, 60, 60]  # everyone's, except Mash's
 # 0.51.0: servants JP has and NA doesn't yet (data/atlas/upcoming.json, fetched by tools/fetch_upcoming.py): ATLAS_UP
 # (none in JP's data: JP has them all)
 UP_LIST = json.load(open(os.path.join(ATLAS, "upcoming.json"), encoding="utf-8"))["servants"] if os.path.exists(os.path.join(ATLAS, "upcoming.json")) and not JPR else []
@@ -171,8 +176,11 @@ def all_traits(x):
                 if t["name"] not in tr: tr.append(t["name"])
     return tr
 
+# (Bond CEs say "[servantName 2800300]" where the game puts the servant's name)
+SVT_NAME = {str(x["id"]): x["name"] for x in S}; SVT_NAME.update({str(k): v for k, v in NA_SVN.items()})
 def clean(t):
     t = (t or "").replace("\u3000", " ")
+    t = re.sub(r"\[servantName (\d+)\]", lambda m: SVT_NAME.get(m.group(1), "this servant"), t)
     t = re.sub(r"\s*▲", "", t)
     t = re.sub(r"\[/?[a-z]\]", "", t)
     t = re.sub(r"\s+\)", ")", t)
@@ -670,6 +678,18 @@ for x in S + U:
     if ng and (ng.get("arts") or [None])[0] is not None: rec["na"] = ng["arts"][0]
     if ng and (ng.get("defence") or [None])[0] is not None: rec["nd"] = ng["defence"][0]
     if x["type"] == "heroine": rec["h"] = 1
+    # 0.90.0: Servant info, Stats, Bond Level and Availability on the servant's page ("co" cost, "ja" Japanese name, "cv", "il",
+    # "pr" parameters, "hc" hits [Quick, Arts, Buster, Extra], "bc" coins when they aren't everyone's, "ga" summons)
+    rec["co"] = x.get("cost") or 0
+    if JP_NAME.get(x["id"]): rec["ja"] = JP_NAME[x["id"]]
+    pg = (PAGES.get("svt") or {}).get(str(x["id"]))
+    if pg:
+        for k in ("cv", "il"):
+            if pg[k]: rec[k] = pg[k]
+        if any(pg["st"]): rec["pr"] = pg["st"]
+        if any(pg["h"]): rec["hc"] = pg["h"]
+        if pg["bc"] and [n for n in pg["bc"]][:15] != BOND_COINS: rec["bc"] = pg["bc"][:15]
+        if pg["ga"]: rec["ga"] = pg["ga"]
     # 0.25.0: the costumes' NA names, in the order of "cs" (the servant icons match a costume slot to one by its name)
     if cos:
         lore = {str(c[0]): c for c in COSTUMES.get(str(x["id"]), [])}
@@ -919,6 +939,7 @@ js += "const ATLAS_MATS = %s;\n" % json.dumps(MAT_LIST, ensure_ascii=False, sepa
 js += "const ATLAS_APPENDS = %s;\n" % json.dumps(APPENDS, ensure_ascii=False, separators=(",", ":"))
 js += "const ATLAS_EXP = %s;\n" % json.dumps(EXPS, separators=(",", ":"))
 js += "const ATLAS_BOND = %s;\n" % json.dumps(BONDS, separators=(",", ":"))
+js += "const ATLAS_GT = %s;\n" % json.dumps({"t": PAGES.get("titles") or [], "s": PAGES.get("since") or ""}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "\\u003c!--")
 js += "const ATLAS_CC = %s;\n" % json.dumps(ccs, ensure_ascii=False, separators=(",", ":"))
 js += "const ATLAS_CB = %s;\n" % json.dumps(cb, ensure_ascii=False, separators=(",", ":"))
 # QP per grail by rarity, and how far each grail raises the level cap ([qp, addLvMax] for grail 1, 2, ...), from Atlas

@@ -1,4 +1,4 @@
-# 0.91.0-beta: Mash's tutorial. An empty list gets the tour on the real pages (a first servant, level and skills, a sure
+# 0.92.0-beta: Mash's tutorial. An empty list gets the tour on the real pages (a first servant, level and skills, a sure
 # ★4 summon, where the list is kept), it goes on after a reload, it can be skipped, and then each page is explained once.
 import json, os, sys, tempfile
 from playwright.sync_api import sync_playwright

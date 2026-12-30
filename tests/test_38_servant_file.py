@@ -32,7 +32,7 @@ with sync_playwright() as p:
     A.click('#view-servants .toolbar [data-action="ws-new"]'); A.wait_for_timeout(400)
     A.click('[data-ws="dice"]'); A.wait_for_timeout(500)
     go(A, 1); typ(A, "#ws-name", "Camellya"); A.wait_for_timeout(300)
-    go(A, 7); A.click('[data-ws="save"]'); A.wait_for_timeout(1000); quiet(A)
+    go(A, 8); A.click('[data-ws="save"]'); A.wait_for_timeout(1000); quiet(A)
     cam = cams(A)[0]
     A.set_input_files('#dossier input[type="file"][data-art-file]', f"{sp}/ph_purple.png"); A.wait_for_timeout(900)
     A.evaluate(f"""() => {{ const d = JSON.parse(localStorage.getItem('{KEY}')), s = d.servants.find((x) => x.id === '{cam["id"]}'); s.bond = 7; s.notes = "made offline"; localStorage.setItem('{KEY}', JSON.stringify(d)); }}""")

@@ -379,6 +379,7 @@ function deckHTML(s) {
   return `<section class="d-sec deck-sec">
     <div class="sec-head"><h3>Deck <small>${set.length ? counts.map((x) => x[1] + " " + x[0]).join(" · ") : (can ? "click a card to set it" : "not set")}</small></h3>${can && set.length ? `<div class="deck-tools"><button type="button" class="btn ghost sm" data-action="deck-sort">Sort Q · A · B</button><button type="button" class="btn ghost sm" data-action="deck-clear">Clear</button></div>` : ""}</div>
     <div class="deck" role="group" aria-label="Command cards">${d.map(card).join("")}</div>
+    ${spHitsHTML(s)}
   </section>`;
 }
 
@@ -409,9 +410,11 @@ function renderDossier(force) {
 
     ${artHTML(s)}
 
-    ${baseStatsHTML(s)}
+    ${spInfoHTML(s)}
 
     ${deckHTML(s)}
+
+    ${spParamsHTML(s)}
 
     <section class="d-sec"><h3>Progress</h3>
       <div class="steps three lv-row">
@@ -424,15 +427,9 @@ function renderDossier(force) {
       </div>
     </section>
 
-    <section class="d-sec"><h3>Stats <small>at Lv ${esc(s.level ?? "—")}, Fou included</small></h3>
+    <section class="d-sec"><h3>HP &amp; ATK <small>at Lv ${esc(s.level ?? "—")}, Fou included</small></h3>
       <div class="stat-grid">${statBox("hp", "HP", hp, num(s.hp), s.fouHp)}${statBox("atk", "ATK", atk, num(s.atk), s.fouAtk)}</div>${goalHTML(s)}
     </section>
-
-    ${traitsSectionHTML(s)}
-
-    ${bestSupportsHTML(s)}
-
-    ${npSectionHTML(s)}
 
     ${skSetsPanelHTML(s)}
 
@@ -440,7 +437,21 @@ function renderDossier(force) {
 
     ${passivesHTML(s)}
 
-    <section class="d-sec"><h3>Team</h3>
+    ${npSectionHTML(s)}
+
+    ${spAscHTML(s)}
+
+    ${spSkillMatHTML(s)}
+
+    ${spBondHTML(s)}
+
+    ${spAvailHTML(s)}
+
+    ${traitsSectionHTML(s)}
+
+    ${bestSupportsHTML(s)}
+
+    <section class="d-sec tm-sec"><h3>Team</h3>
       <dl class="kv">
         <dt>Best party</dt><dd>${esc(s.party || "—")}</dd>
         <dt>Teammates</dt><dd>${esc(s.mates || "—")}</dd>
@@ -448,7 +459,7 @@ function renderDossier(force) {
       </dl>
     </section>
 
-    <section class="d-sec"><h3>Notes</h3>
+    <section class="d-sec nt-sec"><h3>Notes</h3>
       <p class="notes">${esc(s.notes || "No notes yet.")}</p>
       ${s.url && /^https:\/\//.test(s.url) ? `<a class="wiki" href="${esc(s.url)}" target="_blank" rel="noopener">Open wiki page ↗</a>` : ""}
     </section>`;

@@ -10,9 +10,9 @@
 const WS_KEY = "spirit-origin-list:v1:workshop";
 const WS_STEPS = [
   {k: "start", t: "Start"}, {k: "who", t: "Who they are"}, {k: "stats", t: "Stats & growth"}, {k: "cards", t: "Cards"},
-  {k: "np", t: "Noble Phantasm"}, {k: "skills", t: "Skills"}, {k: "ps", t: "Passives"}, {k: "go", t: "Summon"}
+  {k: "np", t: "Noble Phantasm"}, {k: "skills", t: "Skills"}, {k: "ps", t: "Passives"}, {k: "bond", t: "Bond"}, {k: "go", t: "Summon"}
 ];
-const W = {open: false, step: 0, k: null, id: null, copy: null, art: null, artNew: [], mode: "", q: "", code: "", sk: 0, fm: 0, nf: 0, add: null, pvLv: null, pvOpen: false, back: null, savedAt: 0, err: "", seen: []};
+const W = {open: false, step: 0, k: null, id: null, copy: null, art: null, bart: null, artNew: [], mode: "", q: "", code: "", sk: 0, fm: 0, nf: 0, add: null, pvLv: null, pvOpen: false, back: null, savedAt: 0, err: "", seen: []};
 const NP_RANKS = ["EX", "A++", "A+", "A", "B+", "B", "C+", "C", "D", "E"];
 const NP_TYPES = ["Anti-Unit", "Anti-Army", "Anti-Fortress", "Anti-World", "Anti-Country", "Anti-Planet", "Anti-Personnel", "Anti-Team", "Anti-Evil", "Anti-Divine", "Anti-King", "Anti-Dragon", "Barrier", "Fortress"];
 const SK_RANKS = ["EX", "A++", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D", "E"];
@@ -110,7 +110,7 @@ function wsBlank(cls, r) {
   const k = {v: 1, name: "", cls: cls, r: r, attr: T.attr, order: [], moral: [], gender: "Unknown", traits: ["Humanoid"],
     growth: T.growth, hp: T.hp.slice(), atk: T.atk.slice(), feel: {bal: 0, pow: 0}, deck: T.deck,
     np: {name: "", sub: "", rank: "A", type: T.tg === "AoE" ? "Anti-Army" : "Anti-Unit", card: T.card, tg: T.tg, hits: T.tg === "AoE" ? 3 : 5, mode: "std", up: false, dmg: npStdDmg(T.tg, T.card, false), se: null, fx: []},
-    sk: [wsSkill(), wsSkill(), wsSkill()], ps: wsPsDefault(cls),
+    sk: [wsSkill(), wsSkill(), wsSkill()], ps: wsPsDefault(cls), pg: pgClean(null),
     auto: {stats: true, growth: true, deck: true, card: true, ps: true, attr: true}};
   return k;
 }
@@ -255,7 +255,7 @@ function wsFromNa(no) {
   });
   k.ps = (x.ps || []).map((p) => { const m = PS_RANK_RE.exec(p.n || ""); return {name: m ? m[1] : p.n, rank: m ? m[2] : "", e: (p.e || []).slice(), ic: p.ic || ""}; });
   k.auto = {stats: false, growth: false, deck: false, card: false, ps: false, attr: false};
-  k.from = x.no;
+  k.from = x.no; k.pg = pgFromNa(x); // (0.91.0)
   return k;
 }
 
@@ -319,6 +319,7 @@ function wsClean(k0) {
   if (str(k.npBase, 40).trim()) o.npBase = str(k.npBase, 40).trim();
   if (str(k.skBase, 40).trim()) o.skBase = str(k.skBase, 40).trim();
   if (num(k.from)) o.from = num(k.from);
+  o.pg = pgClean(k.pg); // (0.91.0: the rest of their page, 86-workshop-page.js)
   return o;
 }
 
@@ -536,7 +537,7 @@ async function packBytes(bytes, how) {
   return new Uint8Array(await out.arrayBuffer());
 }
 async function wsCodeOf(k) {
-  const c = kitSettle(wsClone(k)); delete c.auto; delete c.feel;
+  const c = pgSlim(kitSettle(wsClone(k))); delete c.auto; delete c.feel;
   const bytes = new TextEncoder().encode(JSON.stringify({fgi: 1, k: c}));
   if (typeof CompressionStream === "function") { try { return "FGI2." + b64e(await packBytes(bytes, "c")); } catch (e) {} }
   return "FGI1." + b64e(bytes);
@@ -562,7 +563,7 @@ function wsSaveSoon(nav) {
   clearTimeout(wsSaveT);
   wsSaveT = setTimeout(() => {
     if (!W.k) return;
-    try { localStorage.setItem(WS_KEY, JSON.stringify({k: W.k, step: W.step, id: W.id, copy: W.copy, art: W.art, artNew: W.artNew, sk: W.sk, fm: W.fm, nf: W.nf, seen: W.seen, t: Date.now()})); W.savedAt = Date.now(); } catch (e) {}
+    try { localStorage.setItem(WS_KEY, JSON.stringify({k: W.k, step: W.step, id: W.id, copy: W.copy, art: W.art, bart: W.bart, artNew: W.artNew, sk: W.sk, fm: W.fm, nf: W.nf, seen: W.seen, t: Date.now()})); W.savedAt = Date.now(); } catch (e) {}
     const el = document.getElementById("ws-saved"); if (el) { el.textContent = "Draft saved"; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
   }, 350);
 }
@@ -593,11 +594,11 @@ function wsOpen(opts) {
     const mine = d && d.id === s.id, typed = opts.typed ? wsTyped(s, opts.typed, mine ? d.k : null) : null;
     if (mine) { wsLoad(d); if (!typed) toast("Picked up your changes where you left off."); }
     // (with anything changed on their page since, see kitSync)
-    else { W.k = wsClean(kitNow(s) || {}); W.k.name = s.name; W.id = s.id; W.copy = null; W.art = null; W.artNew = []; W.step = 1; W.sk = 0; W.seen = WS_STEPS.map((x, i) => i); }
+    else { W.k = wsClean(kitNow(s) || {}); W.k.name = s.name; W.id = s.id; W.copy = null; W.art = null; W.bart = artOf(s, PG_ART); W.artNew = []; W.step = 1; W.sk = 0; W.seen = WS_STEPS.map((x, i) => i); }
     if (typed) { W.k = typed; wsSaveSoon(); toast(mine ? "Picked up your changes here, with what you just typed in Edit details. Save changes to keep them." : "What you typed in Edit details came along. Save changes to keep it."); }
-  } else if (opts.no) { W.k = wsFromNa(opts.no); W.id = null; W.copy = wsCopyDefault(W.k); W.art = null; W.artNew = []; W.step = 1; W.sk = 0; W.seen = WS_STEPS.map((x, i) => i); }
+  } else if (opts.no) { W.k = wsFromNa(opts.no); W.id = null; W.copy = wsCopyDefault(W.k); W.art = null; W.bart = null; W.artNew = []; W.step = 1; W.sk = 0; W.seen = WS_STEPS.map((x, i) => i); }
   else if (d && !d.id) { wsLoad(d); W.step = 0; }
-  else { W.k = null; W.id = null; W.copy = null; W.art = null; W.artNew = []; W.step = 0; W.sk = 0; }
+  else { W.k = null; W.id = null; W.copy = null; W.art = null; W.bart = null; W.artNew = []; W.step = 0; W.sk = 0; }
   W.open = true; W.pvLv = null;
   ws.hidden = false; document.documentElement.classList.add("ws-on");
   const sh = document.querySelector(".shell"); if (sh) sh.inert = true;
@@ -648,7 +649,8 @@ function wsLoad(d) {
   if (W.id && d.nf === undefined && !W.k.nps) { const now = wsClean(kitNow(wsSv()) || {}); if (now.nps) W.k.nps = now.nps; if (now.npBase) W.k.npBase = now.npBase; }
   if (W.id && d.fm === undefined && !W.k.sets) { const now = wsClean(kitNow(wsSv()) || {}); if (now.sets) W.k.sets = now.sets; if (now.skBase) W.k.skBase = now.skBase; }
   W.copy = d.copy && typeof d.copy === "object" ? Object.assign(wsCopyDefault(W.k), d.copy) : (W.id ? null : wsCopyDefault(W.k));
-  W.art = typeof d.art === "string" ? d.art : null; W.artNew = Array.isArray(d.artNew) ? d.artNew.filter((x) => typeof x === "string") : [];
+  W.art = typeof d.art === "string" ? d.art : null; W.bart = typeof d.bart === "string" ? d.bart : W.id && d.bart === undefined ? artOf(wsSv(), PG_ART) : null;
+  W.artNew = Array.isArray(d.artNew) ? d.artNew.filter((x) => typeof x === "string") : [];
   W.step = clamp(num(d.step) || 1, 0, WS_STEPS.length - 1); W.sk = clamp(num(d.sk) || 0, 0, 2); W.fm = clamp(num(d.fm) || 0, 0, wsSets(W.k).length); W.nf = clamp(num(d.nf) || 0, 0, wsNps(W.k).length);
   W.seen = Array.isArray(d.seen) ? d.seen.filter((x) => typeof x === "number") : [];
   W.dirty = true;
@@ -661,7 +663,7 @@ function wsClose() {
 }
 function wsBegin(k, step, all) {
   if (W.k && !W.id && W.artNew.length) wsFreeArt(W.artNew);
-  W.k = k; W.id = null; W.copy = wsCopyDefault(k); W.art = null; W.artNew = []; W.sk = 0; W.fm = 0; W.nf = 0; W.mode = ""; W.pvLv = null;
+  W.k = k; W.id = null; W.copy = wsCopyDefault(k); W.art = null; W.bart = null; W.artNew = []; W.sk = 0; W.fm = 0; W.nf = 0; W.mode = ""; W.pvLv = null;
   W.seen = all ? WS_STEPS.map((x, i) => i) : [0];
   wsGo(step == null ? 1 : step);
 }
@@ -685,6 +687,7 @@ const stepDone = (k, i) => {
   if (st === "np") return [k.np].concat(wsNps(k).map((x) => x.np)).every((x) => x.name.trim());
   if (st === "skills") return [k.sk].concat(wsSets(k).map((x) => x.sk)).every((l) => l.every((s) => s.fx.length));
   if (st === "ps") return k.ps.length > 0;
+  if (st === "bond") return !!k.pg.bd.ce.n.trim();
   return false;
 };
 function wsRender(full) {
@@ -749,6 +752,9 @@ function wsLive() {
   wsAfter();
 }
 function wsAfter() {
+  // (0.91.0) on a phone the steps are a strip that scrolls: the one you're on stays in sight
+  const now = ws.querySelector('.ws-rail [aria-current="step"]'), rail = now && now.closest(".ws-rail");
+  if (rail && rail.scrollWidth > rail.clientWidth) rail.scrollLeft = now.offsetLeft + now.offsetWidth / 2 - rail.clientWidth / 2;
   // the chart: drag (or click) to look at a level (on the box around it, which stays while the chart is redrawn)
   const c = ws.querySelector(".ws-chart");
   if (c && !c._ws) { c._ws = 1; c.addEventListener("pointerdown", wsChartDown); }
@@ -815,7 +821,7 @@ function wsPowerHTML(small) {
 /* ---------- the steps ---------- */
 function wsStepHTML(st) {
   if (st === "start") return wsStartHTML();
-  return ({who: wsWhoHTML, stats: wsStatsHTML, cards: wsCardsHTML, np: wsNpHTML, skills: wsSkillsHTML, ps: wsPsHTML, go: wsGoHTML})[st]();
+  return ({who: wsWhoHTML, stats: wsStatsHTML, cards: wsCardsHTML, np: wsNpHTML, skills: wsSkillsHTML, ps: wsPsHTML, bond: wsBondHTML, go: wsGoHTML})[st]();
 }
 const seg = (path, opts, cur, label, cls) => `<div class="ws-seg${cls ? " " + cls : ""}" role="group" aria-label="${esc(label)}">${opts.map((o) => { const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return `<button type="button" data-ws="set" data-p="${path}" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}" data-fk="${esc(path + "=" + v)}">${t}</button>`; }).join("")}</div>`;
 const togs = (path, opts, cur, label) => `<div class="ws-seg multi" role="group" aria-label="${esc(label)}">${opts.map((v) => `<button type="button" data-ws="tog" data-p="${path}" data-v="${esc(v)}" aria-pressed="${(cur || []).includes(v)}" data-fk="${esc(path + "~" + v)}">${esc(v)}</button>`).join("")}</div>`;
@@ -867,6 +873,7 @@ function wsWhoHTML() {
         <datalist id="ws-traits">${trs.map((t) => `<option value="${esc(t)}"></option>`).join("")}</datalist>
         ${sugg.length ? `<div class="ws-sugg">${sugg.map((t) => `<button type="button" class="chip" data-ws="trait-quick" data-v="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div>` : ""}</div>
     </div>
+    ${pgWhoHTML()}
     ${W.id ? `<p class="ws-note">Their pictures stay on their page: change them under Ascension art there.</p>` : `<div class="ws-field"><p class="ws-lab">Picture <small class="muted">optional; more stages and costumes can go on their page later</small></p>
       <label class="ws-drop${W.art ? " has" : ""}">${W.art ? `<img src="${esc(artSrc(W.art))}" alt="">` : `<span>${S.assets ? "Drop a picture here or press to choose one" : "Pictures can't be added in this view"}</span>`}<input type="file" accept="image/*" data-ws-file${S.assets ? "" : " disabled"}></label>
       ${W.art ? `<button type="button" class="btn ghost sm" data-ws="art-del">Remove picture</button>` : ""}</div>`}`;
@@ -887,7 +894,8 @@ function wsStatsHTML() {
     <div data-live="meters">${wsPowerHTML(false)}</div>
     <div class="ws-field"><p class="ws-lab">Growth curve ${autoTag(k.auto.growth, who + "s")} <small class="muted">how HP and ATK climb from Lv 1 to ${M}; grails past that are the same for everyone</small></p>
       <div class="ws-curves" role="group" aria-label="Growth curve">${GROWTH.map((g) => `<button type="button" class="ws-curve" data-ws="set" data-p="growth" data-v="${g.k}" aria-pressed="${k.growth === g.k}" data-fk="growth=${g.k}">${wsCurveSvg(g.k, k.r)}<b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${cnt(g.k) ? cnt(g.k) + " of " + P.list.length + " " + esc(who) + "s" : "&nbsp;"}</small></button>`).join("")}</div></div>
-    <div class="ws-chart" data-live="chart">${wsChartHTML()}</div>`;
+    <div class="ws-chart" data-live="chart">${wsChartHTML()}</div>
+    ${pgStatsHTML()}`;
 }
 function wsCurveSvg(type, r) {
   const c = ATLAS_CURVES[curveKey(type, r)], M = maxLvOf(r), W0 = 84, H0 = 40;
@@ -935,6 +943,7 @@ function wsCardsHTML() {
   return `<h3>Command cards</h3>
     <div class="ws-field"><p class="ws-lab">Deck ${autoTag(k.auto.deck, k.cls + "s")} <small class="muted">the five cards they bring to every turn</small></p>
       <div class="ws-decks" role="group" aria-label="Deck">${DECKS.map((d) => `<button type="button" class="ws-deck" data-ws="set" data-p="deck" data-v="${d}" aria-pressed="${k.deck === d}" data-fk="deck=${d}"><span class="ws-dcards">${d.split("").map((c) => `<img src="${CARD_IMG[CARD_OF[c]]}" alt="">`).join("")}</span><b>${["Quick", "Arts", "Buster"].map((c) => { const n = d.split("").filter((x) => CARD_OF[x] === c).length; return n + " " + c; }).join(" · ")}</b><small>${dn(d) ? dn(d) + " of " + list.length + " " + esc(k.cls) + "s" : "&nbsp;"}</small></button>`).join("")}</div></div>
+    ${pgHitsHTML()}
     ${wsFormsHTML("np", true)}${wsVersHTML("np", true)}
     <div class="ws-field"><p class="ws-lab">Noble Phantasm card ${autoTag(k.auto.card && !W.nf, k.cls + "s")}</p>
       <div class="ws-npcards" role="group" aria-label="Noble Phantasm card">${CARDS.map((c) => `<button type="button" class="ws-npcard c-${c.toLowerCase()}" data-ws="set" data-p="${N}.card" data-v="${c}" aria-pressed="${k.np.card === c}" data-fk="${N}.card=${c}"><img src="${CARD_IMG[c]}" alt=""><b>${c}</b><small>${cn(c) ? cn(c) + " " + esc(k.cls) + "s" : "&nbsp;"}</small></button>`).join("")}</div></div>
@@ -1122,7 +1131,8 @@ function wsGoHTML() {
     ...wsNps(k).map((x, j) => { const n = x.np.name.trim(); return [!!n && x.slots.length > 0, (n ? "Noble Phantasm: " + n : "A Noble Phantasm with no name") + " (" + wsFmName(j + 1, "np") + ")" + (x.slots.length ? "" : ": not at any stage yet"), 4, j + 1]; }),
     [k.sk.every((s) => s.fx.length), k.sk.filter((s) => s.fx.length).length + " of 3 skills do something" + (wsSets(k).length ? " (" + wsFmName(0) + ")" : ""), 5, 0],
     ...wsSets(k).map((x, j) => { const n = x.sk.filter((s) => s.fx.length).length; return [n === 3 && x.slots.length > 0, n + " of 3 skills do something (" + wsFmName(j + 1) + ")" + (x.slots.length ? "" : ": not at any stage yet"), 5, j + 1]; }),
-    [k.ps.length > 0, k.ps.length ? k.ps.length + " passive" + (k.ps.length === 1 ? "" : "s") : "No passives", 6]
+    [k.ps.length > 0, k.ps.length ? k.ps.length + " passive" + (k.ps.length === 1 ? "" : "s") : "No passives", 6],
+    [true, (k.pg.bd.ce.n.trim() ? "Bond Craft Essence: " + k.pg.bd.ce.n.trim() : "No Bond Craft Essence, which is fine") + (k.pg.bd.top < PG_LV ? "; bond goes up to " + k.pg.bd.top : ""), 7]
   ];
   return `<h3>${W.id ? "Save " + esc(nm || "them") : "Ready to summon " + esc(nm || "them")}</h3>
     <ul class="ws-checks">${checks.map((x) => `<li class="${x[0] ? "ok" : "todo"}"><span aria-hidden="true">${x[0] ? "✓" : "!"}</span>${esc(x[1])}${x[0] ? "" : ` <button type="button" class="linkish" data-ws="go" data-i="${x[2]}"${x[3] != null ? ` data-fm="${x[3]}" data-g="${x[2] === 4 ? "np" : "sk"}"` : ""}>fix</button>`}</li>`).join("")}</ul>
@@ -1231,13 +1241,13 @@ ws.addEventListener("input", (e) => {
 ws.addEventListener("change", (e) => {
   const t = e.target;
   if (t.dataset.wsSe != null) { wsNp().se = t.checked ? {vs: "", vals: SE_STD.slice()} : null; wsSaveSoon(); wsRender(); return; }
-  if (t.dataset.wsFile != null && t.files && t.files[0]) { wsUpload(t.files[0]); t.value = ""; return; }
+  if (t.dataset.wsFile != null && t.files && t.files[0]) { wsUpload(t.files[0], t.dataset.wsFile); t.value = ""; return; }
   if (/np\.type$/.test(t.dataset.wk || "") || /\.rank$|\.u$/.test(t.dataset.wk || "")) { wsLive(); return; }
 });
 ws.addEventListener("dragover", (e) => { const d = e.target.closest && e.target.closest(".ws-drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
 ws.addEventListener("dragleave", (e) => { const d = e.target.closest && e.target.closest(".ws-drop"); if (d) d.classList.remove("over"); });
-ws.addEventListener("drop", (e) => { const d = e.target.closest && e.target.closest(".ws-drop"); if (!d) return; e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) wsUpload(f); });
-async function wsUpload(file) {
+ws.addEventListener("drop", (e) => { const d = e.target.closest && e.target.closest(".ws-drop"); if (!d) return; e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) wsUpload(f, d.querySelector("[data-ws-file]").dataset.wsFile); });
+async function wsUpload(file, to) {
   if (!S.assets || S.readOnly) { toast("Pictures can't be added in this view."); return; }
   if (!/^image\//.test(file.type || "")) { toast("That file isn't an image."); return; }
   const blob = await shrink(file);
@@ -1245,6 +1255,7 @@ async function wsUpload(file) {
   try { r = await S.assets.upload(blob, {type: blob.type || file.type}); } catch (e) { uploadFailed(e); return; }
   if (!r) return;
   S.urlCache[r.id] = r.url;
+  if (to === "bart") { wsBart(r.id); return; } // (0.91.0) the Bond Craft Essence's
   if (W.art && W.artNew.includes(W.art)) { const old = W.art; W.artNew = W.artNew.filter((x) => x !== old); wsFreeArt([old]); }
   W.art = r.id; W.artNew.push(r.id); wsSaveSoon(); wsRender();
 }
@@ -1325,20 +1336,21 @@ ws.addEventListener("click", async (e) => {
   if (a === "blank" || a === "na" || a === "code") { W.mode = W.mode === a ? "" : a; W.q = ""; W.err = ""; wsRender(); const f = ws.querySelector(a === "na" ? "#ws-naq" : a === "code" ? "#ws-code" : ".ws-pane button"); if (f) f.focus(); return; }
   if (a === "blank-cls") { ws.querySelectorAll('[data-ws="blank-cls"]').forEach((x) => x.setAttribute("aria-pressed", String(x === b))); W.blankCls = b.dataset.v; return; }
   if (a === "blank-go") { const k2 = wsBlank(W.blankCls || "Saber", num(b.dataset.r)); W.blankCls = null; wsBegin(k2); return; }
-  if (a === "dice") { const k2 = wsRandomKit(); wsBegin(k2, 7, true); ws.querySelector(".ws-card") && ws.querySelector(".ws-card").classList.add("roll"); toast("Meet " + k2.name + ". Roll again from Start, or change anything."); return; }
+  if (a === "dice") { const k2 = wsRandomKit(); wsBegin(k2, WS_STEPS.length - 1, true); ws.querySelector(".ws-card") && ws.querySelector(".ws-card").classList.add("roll"); toast("Meet " + k2.name + ". Roll again from Start, or change anything."); return; }
   if (a === "from-na") { const k2 = wsFromNa(b.dataset.no); if (k2) wsBegin(k2, 1, true); return; }
-  if (a === "code-go") { const k2 = await wsReadCode(W.code); if (!k2) { W.err = "That doesn't look like a Workshop share code. It starts with FGI and a number."; wsRender(); return; } wsBegin(k2, 7, true); toast((k2.name || "Their servant") + " is in your Workshop. Summon them on this step."); return; }
+  if (a === "code-go") { const k2 = await wsReadCode(W.code); if (!k2) { W.err = "That doesn't look like a Workshop share code. It starts with FGI and a number."; wsRender(); return; } wsBegin(k2, WS_STEPS.length - 1, true); toast((k2.name || "Their servant") + " is in your Workshop. Summon them on this step."); return; }
   if (a === "draft-go") { const d = wsDraft(); if (d) { wsLoad(d); wsGo(Math.max(1, W.step)); } return; }
-  if (a === "draft-drop") { const d = wsDraft(); if (d) { W.artNew = Array.isArray(d.artNew) ? d.artNew : []; wsDropDraft(); } W.k = null; W.id = null; W.art = null; W.artNew = []; wsRender(); toast("Draft thrown away."); return; }
+  if (a === "draft-drop") { const d = wsDraft(); if (d) { W.artNew = Array.isArray(d.artNew) ? d.artNew : []; wsDropDraft(); } W.k = null; W.id = null; W.art = null; W.bart = null; W.artNew = []; wsRender(); toast("Draft thrown away."); return; }
   if (!k) return;
   if (a === "cls") { k.cls = b.dataset.v; wsChanged("cls"); wsRender(); return; }
   if (a === "set") {
-    const p = b.dataset.p, v = b.dataset.t === "num" ? num(b.dataset.v) : (/\.cd$|\.hits$/.test(p) ? num(b.dataset.v) : b.dataset.v);
+    const p = b.dataset.p, v = b.dataset.t === "num" ? num(b.dataset.v) : (/\.cd$|\.hits$|\.top$/.test(p) ? num(b.dataset.v) : b.dataset.v);
     wsSet(p, v);
     if (/\.tg$/.test(p) && /\.fx\.\d+\.tg$/.test(p)) { const f = wsAt(p.replace(/\.tg$/, "")), def = FX_BY[f.e]; if (def && def.v && !/^(?:nps\.\d+\.)?np\./.test(p)) { const was = f.v; const want = (v === "s" && def.vs ? def.vs : def.v); if (JSON.stringify(was) === JSON.stringify(def.v) || JSON.stringify(was) === JSON.stringify(def.vs)) f.v = want.slice(); } if (def && def.ds != null && f.d === (v === "s" ? def.d : def.ds)) f.d = v === "s" ? def.ds : def.d; }
     wsChanged(p); wsRender(); return;
   }
   if (a === "tog") { const p = b.dataset.p, arr = wsAt(p) || [], v = b.dataset.v, i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); wsSet(p, arr); wsChanged(p); wsRender(); return; }
+  if (pgClick(a, b)) return;
   if (a === "dice-name") { k.name = pick(WS_NAMES) + pick(WS_EPI); wsChanged("name"); wsRender(); return; }
   if (a === "dice-np") { wsNp().name = pick(WS_NP_A) + " " + pick(WS_NP_B); wsChanged("np.name"); wsRender(); return; }
   if (a === "trait-add") { const i = document.getElementById("ws-trait"); if (i) wsAddTrait(i.value); return; }
@@ -1456,7 +1468,7 @@ async function wsSave(thenVs) {
   if (!nm) { W.err = "Give them a name first."; wsGo(1); const n = document.getElementById("ws-name"); if (n) n.focus(); return; }
   k.name = nm;
   const base = W.id ? S.servants.find((x) => x.id === W.id) : null, prev = base ? wsClone(base) : null;
-  const d = kitDerive(k), o = Object.assign({}, base || {}, d, {name: nm, custom: true, kit: k});
+  const d = kitDerive(k), o = Object.assign({}, base || {}, d, {name: nm, custom: true, kit: pgSlim(k)});
   // an NP changed by hand on their page stays, unless it was changed here; so do forms added there
   if (base && base.kit && npNorm(base.npTable)) o.npTable = wsNpMerge(npNorm(base.npTable), kitDerive(wsClean(kitNow(base))).npTable, d.npTable);
   delete o.atlas; delete o.skUpKeep; delete S.skSet[o.id];
@@ -1467,6 +1479,9 @@ async function wsSave(thenVs) {
     if (c.wish) o.wish = true; else delete o.wish;
     if (W.art) { o.art = {"1": W.art}; o.artStage = "1"; }
   }
+  // (0.91.0) their Bond Craft Essence's picture; one it replaces stays while Undo is on offer
+  const bart0 = (base && base.art && base.art[PG_ART]) || null;
+  if (W.bart !== bart0 && (W.bart || artOf(base, PG_ART))) { o.art = Object.assign({}, o.art || {}); if (W.bart) o.art[PG_ART] = W.bart; else delete o.art[PG_ART]; }
   const rec = growthRec(o); if (rec && num(o.level)) { o.hp = statAt(rec, o.level, "hp"); o.atk = statAt(rec, o.level, "atk"); }
   // a share code of someone else's servant keeps where it came from out of yours
   if (o.kit.from && !ATLAS_BY_NO.has(o.kit.from)) delete o.kit.from;
@@ -1477,6 +1492,7 @@ async function wsSave(thenVs) {
   clearTimeout(wsSaveT);
   try { localStorage.removeItem(WS_KEY); } catch (e) {}
   W.artNew = [];
+  if (bart0 && o.art[PG_ART] !== bart0) setTimeout(() => wsFreeArt([bart0]), 20000);
   wsClose();
   if (!base && !o.wish && SM.anim !== false) { try { await playSummon(o); } catch (e) {} }
   S.tab = "servants"; S.selected = o.id; S.lastSel = o.id; S.editing = null; if (!base && !o.wish) { S.justSummoned = o.id; setTimeout(() => { if (S.justSummoned === o.id) S.justSummoned = null; }, 3200); }

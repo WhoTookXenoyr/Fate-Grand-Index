@@ -203,8 +203,8 @@ renderDossier = function (force) {
   try {
     const d = document.getElementById("dossier");
     if (d && !S.editing && !S.readOnly && !d.querySelector("#servant-form") && !d.querySelector(".cc-sec")) {
-      const s = S.servants.find((v) => v.id === shownId()), deck = d.querySelector(".deck-sec");
-      if (s && deck) deck.insertAdjacentHTML("afterend", ccSecHTML(s));
+      const s = S.servants.find((v) => v.id === shownId()), at = d.querySelector(".sp-avail") || d.querySelector(".pl-sec") || d.querySelector(".np-sec");
+      if (s && at) at.insertAdjacentHTML("afterend", ccSecHTML(s));
     }
   } catch (e) { console.error(e); }
   return r;

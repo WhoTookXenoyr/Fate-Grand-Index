@@ -14,7 +14,7 @@ function ceByName(t) {
   const k2 = nname(String(t).replace(/\([^)]*\)/g, " ")).replace(/\b(mlb|lb\d?|max|lv ?\d+|level ?\d+)\b/g, " ").replace(/\s+/g, " ").trim();
   return CE_BY_NAME.get(k2) || CE_BY_NAME.get(k2.replace(/^the /, "")) || null;
 }
-const ceFace = (c) => c && c.fc ? aimg(c.fc) : "";
+const ceFace = (c) => c && c.pic ? c.pic : c && c.fc ? aimg(c.fc) : ""; // (pic: a servant of your own's, 86-workshop-page.js)
 const ceStatsText = (c) => [c.hp[1] ? "HP " + fmt(c.hp[1]) : "", c.atk[1] ? "ATK " + fmt(c.atk[1]) : ""].filter(Boolean).join(" · ") || "No stats";
 
 /* ---------- the Craft Essence picker: search by name or effect, with pictures ---------- */

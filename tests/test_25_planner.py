@@ -196,8 +196,8 @@ with sync_playwright() as p:
     # ---------- Compact ----------
     pg.evaluate("localStorage.setItem('spirit-origin-list:v1:layout', 'compact')"); pg.reload(); pg.wait_for_timeout(1500)
     pg.click('#list [data-id="artoria"]'); pg.wait_for_timeout(800)
-    check("in Compact the planner comes right under the top block", pg.evaluate("(() => { const t = document.querySelector('#dossier .cmp-top'); return !!t && t.nextElementSibling && t.nextElementSibling.classList.contains('pl-sec'); })()"))
-    check("and the append skills right after the skills", pg.evaluate("(() => { const s = document.querySelector('#dossier .skills'); const sec = s && s.closest('.d-sec'); return !!sec && sec.nextElementSibling && sec.nextElementSibling.classList.contains('ap-sec'); })()"))
+    check("the planner comes right after the materials (0.90.0)", pg.evaluate("(() => { const t = document.querySelector('#dossier .mt-skill'); return !!t && t.nextElementSibling && t.nextElementSibling.classList.contains('pl-sec'); })()"))
+    check("and the append skills right after the passive skills", pg.evaluate("(() => { const sec = document.querySelector('#dossier .ps-sec'); return !!sec && sec.nextElementSibling && sec.nextElementSibling.classList.contains('ap-sec'); })()"))
     pg.evaluate("localStorage.setItem('spirit-origin-list:v1:layout', 'modern')")
     ctx.close()
 

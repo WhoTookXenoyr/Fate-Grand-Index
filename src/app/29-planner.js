@@ -223,10 +223,10 @@ renderDossier = function (force) {
     const s = S.servants.find((v) => v.id === shownId());
     if (s && !d.querySelector(".pl-sec")) {
       const a = atlasOf(s);
-      // the planner after the stats (after the top block in Compact), the appends after the skills
-      const st = d.querySelector(".stat-grid"), at = d.querySelector(".cmp-top") || (st && st.closest(".d-sec"));
+      // 0.90.0: the planner after the materials (a servant of your own has none: after the Noble Phantasm), the appends after the passives
+      const at = d.querySelector(".mt-skill") || d.querySelector(".mt-asc") || d.querySelector(".np-sec");
       if (at) at.insertAdjacentHTML("afterend", plSecHTML(s, a)); else d.insertAdjacentHTML("beforeend", plSecHTML(s, a));
-      const sk = d.querySelector(".skills"), sks = sk && sk.closest(".d-sec");
+      const sks = d.querySelector(".ps-sec");
       if (sks) sks.insertAdjacentHTML("afterend", apSecHTML(s, a)); else d.insertAdjacentHTML("beforeend", apSecHTML(s, a));
     }
   }

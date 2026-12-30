@@ -147,15 +147,15 @@ with sync_playwright() as p:
     ps = K(pg)["ps"]
     check(f"an NA passive can be added by name ({[x['name'] + ' ' + x['rank'] for x in ps]})", any(x["name"] == "Divinity" for x in ps))
     check("passives that change NP damage say so", pg.locator(".ws-psv").count() >= 1)
-    go(pg, 7)
-    check("Summon lists what's done", pg.locator(".ws-checks li.ok").count() == 5)
+    go(pg, 8)
+    check("Summon lists what's done", pg.locator(".ws-checks li.ok").count() == 6)
     # the draft survives a reload, and the Workshop offers to go on with it
     pg.reload(); pg.wait_for_timeout(1300)
     pg.click('#view-servants .toolbar [data-action="ws-new"]'); pg.wait_for_timeout(300)
     check("after a reload the draft is offered", "Ysolde the Unbroken" in pg.locator(".ws-draft").inner_text())
     pg.click('[data-ws="draft-go"]'); pg.wait_for_timeout(300)
     check("and Continue brings it back", pg.locator("#ws-title").inner_text() == "Ysolde the Unbroken")
-    go(pg, 7)
+    go(pg, 8)
     pg.locator('[data-wc="level"]').evaluate("(e) => { e.value = '70'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
     pg.click('[data-ws="copy"][data-p="np"][data-v="2"]'); pg.wait_for_timeout(200)
     n0 = len(pg.evaluate(LS)["servants"])
@@ -183,7 +183,7 @@ with sync_playwright() as p:
     go(pg, 3); pg.click('[data-ws="set"][data-p="np.card"][data-v="Buster"]'); pg.click('[data-ws="set"][data-p="np.tg"][data-v="AoE"]'); pg.wait_for_timeout(200)
     go(pg, 6)
     if not any(x["name"] == "Riding Skill" for x in K(pg)["ps"]): pg.locator('[data-ws="ps-add"][data-v="Riding Skill"]').first.click(); pg.wait_for_timeout(200)
-    go(pg, 7); quiet(pg)
+    go(pg, 8); quiet(pg)
     pg.click('[data-ws="save"]'); pg.wait_for_timeout(900); quiet(pg)
     wren = sv(pg, lambda x: x["name"] == "Wren of Glass")
     check("a servant from Surprise me can be renamed and summoned", wren is not None and wren["cls"] == "Rider" and wren["rarity"] == 5)
@@ -202,7 +202,7 @@ with sync_playwright() as p:
     pg.click('#dossier .d-head [data-action="ws-open"]'); pg.wait_for_timeout(400)
     check("Workshop opens them as they are", pg.locator("#ws-title").inner_text() == "Wren of Glass" and pg.locator('.ws-rail [aria-current="step"]').inner_text().strip().endswith("Who they are"))
     go(pg, 5); typ(pg, '[data-wk="sk.0.name"]', "Mana Overflow"); pg.wait_for_timeout(200)
-    go(pg, 7)
+    go(pg, 8)
     check("editing has no 'your copy' part (their levels stay)", pg.locator(".ws-copy").count() == 0 and "Save changes" in pg.locator('[data-ws="save"]').inner_text())
     pg.click('[data-ws="save"]'); pg.wait_for_timeout(800)
     w3 = sv(pg, lambda x: x["id"] == wren["id"])
@@ -216,7 +216,7 @@ with sync_playwright() as p:
     pg.click('#servant-form [data-action="cancel-edit"]'); pg.wait_for_timeout(300)
 
     # ---------- share codes ----------
-    pg.click('#dossier .d-head [data-action="ws-open"]'); pg.wait_for_timeout(300); go(pg, 7)
+    pg.click('#dossier .d-head [data-action="ws-open"]'); pg.wait_for_timeout(300); go(pg, 8)
     pg.click('[data-ws="share"]'); pg.wait_for_timeout(500)
     code = pg.evaluate("navigator.clipboard.readText().catch(() => '')") or (pg.locator(".ws-codeout").input_value() if pg.locator(".ws-codeout").count() else "")
     check(f"Copy a share code gives a short code ({code[:12]}…, {len(code)} characters)", code.startswith("FGI") and len(code) < 2400)
@@ -275,7 +275,7 @@ with sync_playwright() as p:
     ph.goto(SEEDED + "#servants"); ph.wait_for_timeout(1300)
     ph.click('#view-servants .toolbar [data-action="ws-new"]'); ph.wait_for_timeout(300)
     ph.click('[data-ws="dice"]'); ph.wait_for_timeout(500)
-    for i in range(1, 8):
+    for i in range(1, 9):
         ph.click(f".ws-rail [data-i='{i}']"); ph.wait_for_timeout(250)
         over = ph.evaluate("(() => { const m = document.querySelector('.ws-main'); return [m.scrollWidth - m.clientWidth, document.documentElement.scrollWidth - innerWidth]; })()")
         if over[0] > 1 or over[1] > 1: check(f"phone: step {i} fits the width ({over})", False); break

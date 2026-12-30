@@ -43,10 +43,10 @@ with sync_playwright() as p:
     # ---------- a servant's base stats, and Past Chaldea beside Compare ----------
     pg.goto(SEEDED + "#servants"); pg.wait_for_timeout(1500)
     pg.click('[data-action="select"][data-id="cu-chulainn-alter"]'); pg.wait_for_timeout(600)
-    st = pg.evaluate("[...document.querySelectorAll('#dossier .base-stats > div')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent])")
+    st = pg.evaluate("[...document.querySelectorAll('#dossier .sp-f[class*=\"bs-\"]')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent])")
     want = [["Star Absorption", str(CU["sa"])], ["Star Generation", f"{CU['sg'] / 10:g}%"], ["NP Charge ATK", f"{CU['na'] / 100:g}%"], ["NP Charge DEF", f"{CU['nd'] / 100:g}%"], ["Death Rate", f"{CU['dt'] / 10:g}%"]]
     check(f"the five base stats from NA's data ({st})", st == want and st[2][1] == "0.69%" and st[3][1] == "5%")
-    order = pg.evaluate("[...document.querySelectorAll('#dossier > section.d-sec')].map((s) => s.classList.contains('base-sec') ? 'base' : s.classList.contains('deck-sec') ? 'deck' : '').filter(Boolean)")
+    order = pg.evaluate("[...document.querySelectorAll('#dossier > section.d-sec')].map((s) => s.classList.contains('sp-info') ? 'base' : s.classList.contains('deck-sec') ? 'deck' : '').filter(Boolean)")
     check(f"right above the Deck ({order})", order[:2] == ["base", "deck"])
     pc = pg.locator("#dossier .d-head-actions .pc-link")
     check("a Past Chaldea button beside Compare", pc.count() == 1 and pg.evaluate("document.querySelector('#dossier .d-head-actions .pc-link').previousElementSibling.dataset.action") == "vs-add")

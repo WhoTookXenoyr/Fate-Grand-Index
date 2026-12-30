@@ -53,7 +53,7 @@ with sync_playwright() as p:
     # the draft, a share code, and saving while the old version is being edited
     tap(pg, '[data-ws="up"][data-i="0"]'); tap(pg, '[data-ws="close"]'); pg.reload(); pg.wait_for_timeout(1300); tap(pg, '#view-servants .toolbar [data-action="ws-new"]'); tap(pg, '[data-ws="draft-go"]')
     check(f"the draft keeps them ({vers(pg)})", vers(pg) == [("Before upgrade", True), ("Upgraded", False)])
-    tap(pg, ".ws-rail [data-i='7']"); pg.evaluate("void (navigator.clipboard.writeText = () => Promise.reject())"); tap(pg, '[data-ws="share"]'); code = pg.locator(".ws-codeout").input_value()
+    tap(pg, ".ws-rail [data-i='8']"); pg.evaluate("void (navigator.clipboard.writeText = () => Promise.reject())"); tap(pg, '[data-ws="share"]'); code = pg.locator(".ws-codeout").input_value()
     tap(pg, '[data-ws="save"]', 1500); s = pg.evaluate(SV)
     check("saved with the upgraded one in effect, whichever was being edited", s["skillInfo"][0]["rank"] == "A+" and s["kit"]["sk"][0]["at"] == 1 and "on" not in s["kit"]["sk"][0])
     # ---------- on their page ----------
@@ -79,10 +79,10 @@ with sync_playwright() as p:
     # back in the Workshop
     pg.evaluate("document.querySelector('[data-action=\"ws-open\"]').click()"); pg.wait_for_timeout(600); tap(pg, ".ws-rail [data-i='5']")
     check(f"the Workshop opens at the version their page shows ({vers(pg)})", vers(pg) == [("Before upgrade", True), ("Upgraded", False)])
-    tap(pg, '[data-ws="up"][data-i="1"]'); tap(pg, ".ws-rail [data-i='7']"); tap(pg, '[data-ws="save"]', 1200)
+    tap(pg, '[data-ws="up"][data-i="1"]'); tap(pg, ".ws-rail [data-i='8']"); tap(pg, '[data-ws="save"]', 1200)
     check("looking at another version there doesn't switch their page", pg.evaluate(SV)["kit"]["sk"][0]["at"] == 0)
     pg.evaluate("document.querySelector('[data-action=\"ws-open\"]').click()"); pg.wait_for_timeout(600); tap(pg, ".ws-rail [data-i='5']")
-    tap(pg, '[data-ws="up"][data-i="1"]'); tap(pg, '[data-ws="up-on"]'); tap(pg, '[data-ws="up"][data-i="0"]'); tap(pg, '[data-ws="up-del"]'); tap(pg, ".ws-rail [data-i='7']"); tap(pg, '[data-ws="save"]', 1200)
+    tap(pg, '[data-ws="up"][data-i="1"]'); tap(pg, '[data-ws="up-on"]'); tap(pg, '[data-ws="up"][data-i="0"]'); tap(pg, '[data-ws="up-del"]'); tap(pg, ".ws-rail [data-i='8']"); tap(pg, '[data-ws="save"]', 1200)
     s = pg.evaluate(SV); check("removing down to one version takes the switch away", "u" not in s["kit"]["sk"][0] and "at" not in s["kit"]["sk"][0] and s["skillInfo"][0]["rank"] == "A+" and pg.locator('#dossier [data-action="skup"]').count() == 1)
     # ---------- a friend, on a phone, with the code ----------
     q = new_page(b, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)

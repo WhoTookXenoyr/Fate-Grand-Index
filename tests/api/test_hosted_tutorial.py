@@ -1,4 +1,4 @@
-"""Mash's tutorial on the hosted site (0.91.0): the last step says what an account does and opens the sign-in window; an
+"""Mash's tutorial on the hosted site (0.92.0): the last step says what an account does and opens the sign-in window; an
 account made there gets the list; on another device "I already have a list" brings it in; nothing is sent before signing in.
 
     python3 tests/api/test_hosted_tutorial.py

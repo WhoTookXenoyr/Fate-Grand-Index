@@ -370,6 +370,7 @@ function customKit(s) {
       }).filter(Boolean);
       return {n: [sk.name, sk.rank].filter(Boolean).join(" ") || "Skill " + (i + 1), ic: customSkillIcon({kit: k0}, i, infos[i] || {}, fi), b: b};
     })};
+  { const b = pgRaw(pgKit(s).b); a.sa = b.sa; a.sg = b.sg; a.na = b.na; } // (0.91.0) their own star numbers count in the battle
   if (skSets(s).length) a.form = skSetName(s, fi);
   KIT_CACHE.set(s.kit, {s: s, fi: fi, ni: ni, a: a});
   return a;

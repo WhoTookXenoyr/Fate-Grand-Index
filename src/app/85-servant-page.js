@@ -1,0 +1,163 @@
+/* ================= 0.90.0: the servant page, top to bottom like a wiki page =================
+   Noyr (30 Dec 2026): Servant info and Stats, Skills, Passive Skills, Append Skills, Noble Phantasm, Ascension Materials,
+   Skill Reinforcement Materials, Bond Level, Availability, "all in our own design", in every look. What was on the page
+   and isn't on that list keeps its place beside what it belongs to: your levels, HP and ATK after Stats, the Planner after
+   the materials, the bond calculator in Bond Level; Command Codes, teammates, supports, Team and Notes come last.
+   The order itself is renderDossier's (07-core-rendering-forms-events.js); this file has the new sections.
+   - What's in them comes with the servant data (tools/fetch_pages.py, tools/gen_atlas.py): "co", "ja", "cv", "il", "pr", "hc",
+     "bc", "ga" and ATLAS_GT. A servant of your own shows what they have and leaves out the rest.
+   - Paper (60-paper.css) lays its top out like the wiki: the name and stars across, the facts on the left, the picture on
+     the right, as wide as in the other looks (compactDossier). */
+// how the HP and ATK climb: the game's curves come in fives, one for each rarity (names as on the F/GO wiki, checked against their shapes)
+const SP_CURVES = ["Linear", "Reverse S", "S", "", "Semi Reverse S", "Semi S"], spCurve = (id) => SP_CURVES[Math.ceil(id / 5) - 1] || "";
+const spPaper = () => document.documentElement.dataset.skin === "paper" && isWide();
+const SP_FACT_IC = {sa: "B:325", sg: "B:321", na: "B:303", nd: "B:335", dt: "B:337"};
+const SP_CARDS = ["Quick", "Arts", "Buster", "Extra"];
+
+/* ---------- Servant info ---------- */
+// what the page says about a servant: the game's data, or what a servant of your own was given
+function spFacts(s) {
+  const a = atlasOf(s);
+  if (!a) {
+    // (0.91.0) a servant of your own: what the Workshop was given, else the usual numbers of their class and rarity
+    const p = pgKit(s), g = growthRec(s), at = (k) => [g[k][0], g[k][1], statAt(g, 100, k), statAt(g, 120, k)], st = g ? {hp: at("hp"), atk: at("atk"), lv: maxLvOf(num(s.rarity) || 5), curve: (GROWTH_BY[s.growth.type] || {}).t || ""} : {};
+    if (!p) return {};
+    const k = kitAt(s.kit, skSetIdx(s), kitNpIdx(s, s.kit)), np = k.np || {};
+    return Object.assign(st, {ja: p.ja, cost: p.cost, cv: p.cv, il: p.il, base: baseStatsOf(pgRaw(p.b)), pr: p.pr, hits: p.hc, npHits: np.tg !== "Support" ? num(np.hits) || 0 : 0});
+  }
+  return {no: a.no, ja: a.ja || a.jn || "", cost: a.co, cv: a.cv || "", il: a.il || "", curve: a.gc ? spCurve(a.gc) : "", hp: a.hp, atk: a.atk, lv: a.lv, base: baseStatsOf(a), pr: a.pr || null, hits: a.hc || null, npHits: a.np && a.np.h && a.np.tg !== "Support" ? a.np.h : 0};
+}
+function spInfoHTML(s) {
+  const f = spFacts(s), info = traitInfo(s), none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => tagChip(t)).join("") : none;
+  const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd></div>`; };
+  const pair = (l) => `${fmt(l[0])}<i class="sp-sl">/</i>${fmt(l[1])}`, sex = info.traits.filter((t) => t === "Male" || t === "Female"), R = [];
+  if (f.ja && f.ja !== s.name) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
+  if (f.no) R.push(row("ID", f.no));
+  if (f.cost != null) R.push(row("Cost", f.cost, {cls: f.no ? "" : "wide"})); // (alone on its line, so ATK and HP stay side by side)
+  if (f.atk) R.push(row("ATK", pair(f.atk), {h: `At Lv 1 / Lv ${f.lv}`}));
+  if (f.hp) R.push(row("HP", pair(f.hp), {h: `At Lv 1 / Lv ${f.lv}`}));
+  [[2, 100], [3, 120]].forEach(([i, L]) => { if (f.atk && f.hp && f.atk[i] != null && f.hp[i] != null) R.push(row(`Lv ${L} Grail ATK`, fmt(f.atk[i]), {cls: "gr"}), row(`Lv ${L} Grail HP`, fmt(f.hp[i]), {cls: "gr"})); });
+  if (f.cv) R.push(row("Voice actor", esc(f.cv)));
+  if (f.il) R.push(row("Illustrator", esc(f.il)));
+  R.push(row("Attribute", info.attr ? tagChip("attr:" + info.attr) : none));
+  R.push(row("Alignment", chips(info.order.concat(info.moral).map((v) => "align:" + v))));
+  if (sex.length) R.push(row("Gender", chips(sex.map((v) => "trait:" + v))));
+  if (f.curve) R.push(row("Growth curve", f.curve, {h: "How their HP and ATK climb between Lv 1 and their max level"}));
+  (f.base || []).forEach((o) => R.push(row(esc(o.t), esc(o.v), {ic: SP_FACT_IC[o.k], h: o.h, cls: "bs-" + o.k})));
+  R.push(row("Basic traits", chips(info.traits.filter((t) => !sex.includes(t)).map((v) => "trait:" + v)), {cls: "wide tags"}));
+  return `<section class="d-sec sp-info"><div class="sec-head"><h3>Servant info</h3>${S.readOnly ? "" : `<button type="button" class="btn ghost sm" data-action="edit-traits">${infoTags(info).length ? "Edit traits" : "Add traits"}</button>`}</div>
+    <dl class="sp-facts">${R.join("")}</dl></section>`;
+}
+// under the five cards: how often each one hits; a support Noble Phantasm hits nobody
+function spHitsHTML(s) {
+  const f = spFacts(s); if (!f.hits || !f.hits.some(Boolean)) return "";
+  const one = (k, n, pic) => `<li class="h-${k.toLowerCase()}" title="${k}: ${plural(n, "hit")}">${pic}<span>${k}</span><b>${n}</b></li>`;
+  return `<div class="sp-hits"><span class="sp-hk">Hits</span><ul>${f.hits.map((n, i) => n ? one(SP_CARDS[i], n, CARD_IMG[SP_CARDS[i]] ? `<img src="${CARD_IMG[SP_CARDS[i]]}" alt="">` : `<i class="sp-ex" aria-hidden="true">EX</i>`) : "").join("")}${f.npHits ? one("NP", f.npHits, `<i class="sp-ex np" aria-hidden="true">NP</i>`) : ""}</ul></div>`;
+}
+
+/* ---------- Stats: the six parameters ---------- */
+const SP_PARAMS = ["Strength", "Endurance", "Agility", "Mana", "Luck", "NP"];
+// E is one bar and A five; a + or − is in the letter only, and EX goes past the scale
+const spRank = (r) => { const m = /^(EX|[A-E])/.exec(String(r || "").trim().toUpperCase()); return !m ? 0 : m[1] === "EX" ? 6 : 5 - "ABCDE".indexOf(m[1]); };
+function spParamsHTML(s) {
+  const f = spFacts(s); if (!f.pr || !f.pr.some(Boolean)) return "";
+  return `<section class="d-sec sp-stats"><h3>Stats</h3><dl class="sp-params">${SP_PARAMS.map((t, i) => {
+    const r = f.pr[i] && f.pr[i] !== "None" ? f.pr[i] : "—", n = spRank(r);
+    return `<div class="${n === 6 ? "ex" : ""}"><dt>${t}</dt><dd>${esc(r)}</dd><span class="sp-bar" aria-hidden="true">${[1, 2, 3, 4, 5].map((k) => `<i${k <= n ? ' class="on"' : ""}></i>`).join("")}</span></div>`;
+  }).join("")}</dl></section>`;
+}
+
+/* ---------- Ascension and Skill Reinforcement Materials ---------- */
+const spItem = (pic, n, name) => `<span class="sp-item" title="${esc(name)}: ${fmt(n)}"><img src="${esc(pic)}" alt="${esc(name)}" loading="lazy" decoding="async"><b>${n >= 1e4 ? qpShort(n) : fmt(n)}</b></span>`;
+// a row of the game's data: [material, amount, material, amount, …] and its QP
+function spMatRow(label, sub, list, qp, done) {
+  const it = [];
+  for (let i = 0; i + 1 < (list || []).length; i += 2) { const m = ATLAS_MATS[list[i]]; if (m) it.push(spItem(aimg(m[2]), list[i + 1], m[1])); }
+  if (qp) it.push(spItem(aimg(QP_IC), qp, "QP"));
+  return `<li class="${done ? "done" : ""}"><span class="sp-ml"><b>${label}</b><small>${done ? "Done" : sub}</small></span><span class="sp-items">${it.join("") || `<span class="muted">Nothing</span>`}</span></li>`;
+}
+const spSum = (l) => (l || []).reduce((x, y) => x + (y || 0), 0);
+function spAscHTML(s) {
+  const a = atlasOf(s); if (!a || !(a.ma || []).some((r) => r && r.length)) return "";
+  const caps = ascCaps(a), n = ascDone(s, a);
+  return `<section class="d-sec sp-mats mt-asc"><h3>Ascension Materials <small>${qpShort(spSum(a.qa))} QP for all four</small></h3>
+    <ol class="sp-ml-list">${a.ma.map((r, i) => spMatRow(["1st", "2nd", "3rd", "4th"][i] || i + 1, `At Lv ${caps[i]}`, r, (a.qa || [])[i], i < n)).join("")}</ol></section>`;
+}
+let spApOpen = false;
+function spSkillMatHTML(s) {
+  const a = atlasOf(s); if (!a || !(a.ms || []).some((r) => r && r.length)) return "";
+  const sk = skLevels(s), ap = apLevels(s), low = Math.min(...sk);
+  const rows = (m, q, past) => `<ol class="sp-ml-list two">${m.map((r, i) => spMatRow(`Lv ${i + 1} → ${i + 2}`, past(i + 2), r, (q || [])[i], past(i + 2) === true)).join("")}</ol>`;
+  // (how many of yours are past a step; all of them: done)
+  const by = (lv, total) => (to) => { const k = lv.filter((v) => v >= to).length; return k >= total ? true : k ? `${k} of ${total} done` : ""; };
+  return `<section class="d-sec sp-mats mt-skill"><h3>Skill Reinforcement Materials <small>for one skill; ${qpShort(spSum(a.qs) * 3)} QP for all three</small></h3>
+    ${rows(a.ms, a.qs, by(sk, 3))}
+    ${(a.mp || []).some((r) => r && r.length) ? `<details class="sp-ap"${spApOpen ? " open" : ""}><summary>Append skill materials</summary>${rows(a.mp, a.qp, by(ap, 5))}</details>` : ""}</section>`;
+}
+document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("#dossier .sp-ap")) spApOpen = e.target.open; }, true);
+
+/* ---------- Bond Level ---------- */
+// the same for everyone in the game's data, except Mash ("bc"); the quartz isn't in Atlas's list, it's from the F/GO wiki
+const SP_COINS = [5, 5, 5, 5, 5, 5, 20, 20, 20, 40, 50, 60, 60, 60, 60], BOND_SQ = {6: 3, 7: 3, 8: 3, 9: 3, 11: 30, 12: 30, 13: 30, 14: 30, 15: 30, 16: 30};
+const SQ_PIC = "@@asset:saint-quartz.webp@@";
+function spBondHTML(s) {
+  const a = atlasOf(s), t = bcTable(s); if (!t) return "";
+  const b = clamp(Math.floor(num(s.bond) || 0), 0, bondTopOf(s)), own = a ? null : pgKit(s), coins = own ? own.coins : a.bc || SP_COINS, sq = (n) => own ? own.sq[n - 1] : a.h ? 0 : BOND_SQ[n], ce = gsBondCe(s), top = bcTop(t);
+  const cell = (n) => {
+    const rw = [];
+    if (coins[n - 1]) rw.push(a && a.ci ? spItem(aimg(a.ci), coins[n - 1], "Servant Coins") : `<span class="sp-item"><b>${coins[n - 1]} coins</b></span>`);
+    if (sq(n)) rw.push(spItem(SQ_PIC, sq(n), "Saint Quartz"));
+    if (n === 10 && ce && own) rw.push(`<span class="sp-item ce" title="${esc(ce.n)}">${ce.pic ? `<img src="${esc(ce.pic)}" alt="${esc(ce.n)}" loading="lazy" decoding="async">` : ""}<b>CE</b></span>`);
+    else if (n === 10 && ce) rw.push(`<button type="button" class="sp-item ce" data-action="ce-open" data-no="${ce.no}" title="${esc(ce.n)}"><img src="${esc(ceFace(ce))}" alt="${esc(ce.n)}" loading="lazy" decoding="async"><b>CE</b></button>`);
+    if (own && own.t[n - 1]) rw.push(`<span class="sp-new">${esc(own.t[n - 1])}</span>`);
+    if (n === 15 && !own && RG.id === "jp") rw.push(`<span class="sp-new">New passive</span>`);
+    return `<li class="${n <= b ? "got" : n === b + 1 ? "next" : ""}"><span class="sp-bn"><i class="bg g${n <= 10 ? n : n - 10}" aria-hidden="true"></i><b>${n}</b></span>
+      <span class="sp-bp"><b>${fmt(bcAt(t, n) - bcAt(t, n - 1))}</b><small><span class="sr">In total </span>${fmt(bcAt(t, n))}</small></span><span class="sp-items">${rw.join("")}</span></li>`;
+  };
+  const list = (from, to) => `<ol class="sp-bond">${Array.from({length: to - from + 1}, (_, i) => cell(from + i)).join("")}</ol>`;
+  return `<section class="d-sec sp-bondsec"><div class="sec-head"><h3>Bond Level <small>${b ? `yours is ${b}; ` : ""}points for the level, the total so far, what it gives</small></h3>${own && !S.readOnly ? `<button type="button" class="btn ghost sm" data-action="ws-bond" data-id="${esc(s.id)}">${ce ? "Edit" : "Make their Bond CE"}</button>` : ""}</div>
+    ${list(1, Math.min(10, top))}
+    ${ce && own ? pgCeHTML(ce) : ce ? `<div class="sp-bce"><button type="button" class="sp-bce-p" data-action="ce-open" data-no="${ce.no}" title="Open ${esc(ce.n)}"><img src="${esc(ceFace(ce))}" alt="" loading="lazy" decoding="async"></button>
+      <div><span class="sp-k">Bond 10 Craft Essence</span><h4>${esc(ce.n)}</h4><div class="effect">${iconLinesHTML(null, (ce.x && ce.x.length ? ce.x : ce.e).join("\n"), true)}</div></div></div>` : ""}
+    ${top > 10 ? `<h4 class="sp-h4">Past Bond 10 ${own ? "" : `<small>each level first takes a Chaldean Visionary Flame${top > 15 ? ", and Bond 16 a Great one" : ""}</small>`}</h4>${list(11, top)}` : ""}
+  </section>`;
+}
+
+/* ---------- Availability ---------- */
+const spDay = (d, y) => new Date(d * 864e5).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: y ? "numeric" : undefined, timeZone: "UTC"});
+const SP_SHOW = 9; let spAllFor = "";
+function spAvailHTML(s) {
+  const a = atlasOf(s); if (!a) return "";
+  const now = Math.floor(Date.now() / 864e5), L = (a.ga || []).filter((g) => ATLAS_GT.t[g[0]]), all = spAllFor === s.id, list = all ? L : L.slice(0, SP_SHOW), nm = esc(a.n);
+  const since = ATLAS_GT.s ? new Date(ATLAS_GT.s + "-01T00:00:00Z").toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"}) : "";
+  const free = a.h ? `${nm} is with you from the start of the story.` : a.cn === 0 && !L.length ? `${nm} can't be summoned: they join you from an event, a reward or the story.` : "";
+  const say = free || (L.length ? `${nm} had a rate-up on ${RGN} in:` : `No rate-up for ${nm} on ${RGN} in the summons this page knows.`);
+  const li = (g) => { const on = g[1] <= now && now <= g[2], soon = g[1] > now, y = new Date(g[1] * 864e5).getUTCFullYear() !== new Date(g[2] * 864e5).getUTCFullYear();
+    return `<li class="${on ? "on" : soon ? "soon" : ""}"><b${RG.id === "jp" && /[\u3040-\u9fff]/.test(ATLAS_GT.t[g[0]]) ? ' lang="ja"' : ""}>${esc(ATLAS_GT.t[g[0]])}</b><span>${spDay(g[1], y)} to ${spDay(g[2], true)}${on ? ` <em>On now</em>` : soon ? ` <em>Coming</em>` : ""}${g[3] === "p" ? " · guaranteed, paid" : g[3] === "f" ? " · Friend Points" : ""}</span></li>`; };
+  return `<section class="d-sec sp-avail"><h3>Availability</h3><p class="sp-say">${say}</p>
+    ${!free && L.length ? `<ul class="sp-av">${list.map(li).join("")}</ul>${L.length > SP_SHOW ? `<button type="button" class="btn ghost sm" data-action="sp-av-all">${all ? "Show fewer" : `Show all ${L.length}`}</button>` : ""}` : ""}
+    ${free ? "" : `<p class="sp-foot">${since ? `Atlas Academy's list names everyone on a summon since ${since}${RG.id === "na" ? "; before that, only the one a summon was named after" : ""}.` : ""} <a href="${esc(servantWiki(a))}" target="_blank" rel="noopener">The F/GO wiki has the rest ↗</a></p>`}</section>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest('[data-action="sp-av-all"]'); if (!b) return;
+  spAllFor = spAllFor === shownId() ? "" : shownId(); renderDossier(true);
+  const n = document.querySelector('#dossier [data-action="sp-av-all"]'); if (n) n.focus({preventScroll: true});
+});
+
+/* ---------- the links under the top, and Paper's top ---------- */
+const SP_NAV = [["Skills", ".sk-sec"], ["Passive Skills", ".ps-sec"], ["Append Skills", ".ap-sec"], ["Noble Phantasm", ".np-sec"], ["Ascension", ".mt-asc"], ["Skill materials", ".mt-skill"], ["Planner", ".pl-sec"], ["Bond Level", ".sp-bondsec"], ["Availability", ".sp-avail"], ["Teammates", ".tr-sec"], ["Notes", ".nt-sec"]];
+function spNav(d) {
+  const at = d.querySelector(".sk-ask, .sk-mgr, .sk-sec"); if (!at || d.querySelector(".sp-nav")) return;
+  const on = SP_NAV.filter((x) => d.querySelector(x[1]));
+  at.insertAdjacentHTML("beforebegin", `<nav class="sp-nav" aria-label="On this page">${on.map((x) => `<button type="button" data-sp-go="${esc(x[1])}">${x[0]}</button>`).join("")}</nav>`);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("#dossier [data-sp-go]"); if (!b) return;
+  const el = document.querySelector("#dossier " + b.dataset.spGo); if (el) el.scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
+});
+const renderDossier85 = renderDossier;
+renderDossier = function (force) {
+  const r = renderDossier85.apply(this, arguments);
+  const d = document.getElementById("dossier"); if (d && !S.editing && !d.querySelector("#servant-form")) spNav(d);
+  return r;
+};

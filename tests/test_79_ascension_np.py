@@ -56,7 +56,7 @@ with sync_playwright() as p:
     typ(pg, '[data-wk="nps.0.name"]', "Drowned")
     tap(pg, '[data-ws="close"]'); pg.reload(); pg.wait_for_timeout(1300); tap(pg, '#view-servants .toolbar [data-action="ws-new"]'); tap(pg, '[data-ws="draft-go"]')
     check(f"the draft keeps it ({on(pg)})", on(pg) == ["Drowned"])
-    step(pg, 7); t = pg.locator(".ws-checks").inner_text()
+    step(pg, 8); t = pg.locator(".ws-checks").inner_text()
     check("Summon lists both", "Calm Sea (Stages 1–2)" in t and "The Night the Sea Came In (Drowned)" in t)
     pg.evaluate("void (navigator.clipboard.writeText = () => Promise.reject())"); tap(pg, '[data-ws="share"]'); code = pg.locator(".ws-codeout").input_value()
     # ---------- on their page ----------
@@ -82,9 +82,9 @@ with sync_playwright() as p:
     # an old draft doesn't drop them, and saving keeps the page's own form
     pg.evaluate("(s) => localStorage.setItem('spirit-origin-list:v1:workshop', JSON.stringify({k: Object.assign({}, s.kit, {nps: undefined}), id: s.id, step: 4, fm: 0}))", pg.evaluate(SV)); ws_open()
     check(f"a draft from before keeps them ({tabs(pg)})", len(tabs(pg)) == 2)
-    typ(pg, '[data-wk="np.name"]', "Calmer Sea"); step(pg, 7); tap(pg, '[data-ws="save"]', 1200); s = pg.evaluate(SV)
+    typ(pg, '[data-wk="np.name"]', "Calmer Sea"); step(pg, 8); tap(pg, '[data-ws="save"]', 1200); s = pg.evaluate(SV)
     check("saving keeps the form added on their page", s["npName"] == "Calmer Sea" and len(s["npTable"]["g"]) == 3 and [g.get("f") for g in s["npTable"]["g"]] == [None, 1, None])
-    ws_open(); step(pg, 4); tap(pg, '[data-ws="fm"][data-i="1"]'); tap(pg, '[data-ws="fm-del"]'); step(pg, 7); tap(pg, '[data-ws="save"]', 1200); s = pg.evaluate(SV)
+    ws_open(); step(pg, 4); tap(pg, '[data-ws="fm"][data-i="1"]'); tap(pg, '[data-ws="fm-del"]'); step(pg, 8); tap(pg, '[data-ws="save"]', 1200); s = pg.evaluate(SV)
     check("removing it in the Workshop takes it off their page", "nps" not in s["kit"] and len(s["npTable"]["g"]) == 2 and not any("Night the Sea" in v["name"] and v["grp"] == 0 for v in s["npTable"]["v"]))
     # ---------- a friend, on a phone, with the code ----------
     q = new_page(b, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
@@ -96,7 +96,7 @@ with sync_playwright() as p:
     check(f"a share code carries both ({tabs(q)})", tabs(q) == ["Stages 1–2", "Drowned"] and K(q)["nps"][0]["np"]["name"] == "The Night the Sea Came In")
     q.screenshot(path=f"{sp}/v081-phone.png")
     # the usual one deleted on their page: the other becomes it
-    tap(q, ".ws-rail [data-i='7']") if q.locator(".ws-rail [data-i='7']").is_visible() else q.evaluate("document.querySelector(\".ws-rail [data-i='7']\").click()")
+    tap(q, ".ws-rail [data-i='8']") if q.locator(".ws-rail [data-i='8']").is_visible() else q.evaluate("document.querySelector(\".ws-rail [data-i='8']\").click()")
     q.wait_for_timeout(300); tap(q, '[data-ws="save"]', 1500)
     if not q.locator('#dossier [data-action="np-edit"]').count(): q.get_by_text("Two Seas").first.click(); q.wait_for_timeout(700)
     def go(sel): q.evaluate("(s) => document.querySelector(s).click()", sel); q.wait_for_timeout(700)

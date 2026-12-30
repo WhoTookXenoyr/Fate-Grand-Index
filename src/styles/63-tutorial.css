@@ -1,4 +1,4 @@
-/* ================= 0.91.0: Mash's tutorial (86-tutorial.js) =================
+/* ================= 0.92.0: Mash's tutorial (87-tutorial.js) =================
    A dock at the bottom of the page: over a servant's window (57), under every other window (60 and up). */
 .msh { position: fixed; z-index: 59; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 12px calc(14px + env(safe-area-inset-bottom, 0px)); pointer-events: none; animation: v15in .2s ease-out both; }
 .msh[hidden], .msh-ask[hidden] { display: none; }

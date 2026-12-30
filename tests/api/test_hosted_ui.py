@@ -59,7 +59,7 @@ def run(base):
         csp = a.evaluate("fetch('/').then(r => r.headers.get('content-security-policy') || '')")
         check("the page runs only its own two scripts (Content-Security-Policy)", "script-src 'sha256-" in csp and "unsafe-inline' https://fonts" in csp and csp.count("'sha256-") == 2)
         check("there's a Sign in button and a Friends tab", a.locator("#acct-btn").inner_text().strip() == "Sign in" and a.locator("#tab-friends").is_visible())
-        # (0.89.2) where the list is kept: what the footer says (the guide: test_hosted_tutorial.py), and that nothing is sent signed out
+        # (0.91.1) where the list is kept: what the footer says (the guide: test_hosted_tutorial.py), and that nothing is sent signed out
         sent = []; a.on("request", lambda r: sent.append(r.method + " " + r.url) if r.method != "GET" else None)
         check("signed out, the footer says it's in this browser", a.locator("#sf-save").inner_text().startswith("Saved in this browser: "))
         a.evaluate("document.querySelector('#list [data-id=\"artoria\"]').click()"); a.wait_for_timeout(700)

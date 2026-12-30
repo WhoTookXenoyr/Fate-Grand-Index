@@ -94,7 +94,7 @@ with sync_playwright() as p:
     pg.click('.ws-sktabs [data-i="2"]'); pg.wait_for_timeout(200)
     for i in range(13): add_fx(pg, "own"); pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [f'[data-wk="sk.2.fx.{i}.txt"]', f"Effect number {i + 1} [Demerit]"])
     # on their page
-    pg.click(".ws-rail [data-i='7']"); pg.wait_for_timeout(300); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1500)
+    pg.click(".ws-rail [data-i='8']"); pg.wait_for_timeout(300); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1500)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     if not pg.locator("#dossier .skill .sk-ic").count():
         pg.get_by_text("Orielle of the Last Light").first.click(); pg.wait_for_timeout(900)

@@ -1,4 +1,4 @@
-/* ================= 0.91.0-beta: Mash's tutorial =================
+/* ================= 0.92.0-beta: Mash's tutorial =================
    Noyr (30 Dec 2026): "completely upgrading the tutorial", with Mash as the guide (Space Ereshkigal is a spoiler), after a
    concept to click through. It replaces the five windows of text from v15:
    - The tour, for an empty list only: a first servant, their level and skills, one summon that is a ★4 servant for sure (the
@@ -188,9 +188,9 @@ document.addEventListener("click", async (e) => {
 
 /* ---------- on the pages ---------- */
 const mtFace = (x) => esc(aimg((x.im || [])[0] || ""));
-const renderPast86 = renderPast;
+const renderPast87 = renderPast;
 renderPast = function () {
-  const r = renderPast86.apply(this, arguments), el = document.getElementById("past");
+  const r = renderPast87.apply(this, arguments), el = document.getElementById("past");
   if (MG.step === 1 && S.tab === "past" && el && S.dbState === "ok" && !mtOff()) {
     const l = MT_FIRST.map((n) => ATLAS_BY_NO.get(n)).filter(Boolean);
     el.insertAdjacentHTML("afterbegin", `<section class="d-sec msh-first" aria-labelledby="msh-first-h"><h3 id="msh-first-h">Your first servant</h3><p class="muted">Pick one of these six, or search for anyone below, open them and press Summon to roster.</p>
@@ -199,9 +199,9 @@ renderPast = function () {
   }
   return r;
 };
-const renderSummon86 = renderSummon;
+const renderSummon87 = renderSummon;
 renderSummon = function () {
-  const r = renderSummon86.apply(this, arguments), el = document.getElementById("summoning");
+  const r = renderSummon87.apply(this, arguments), el = document.getElementById("summoning");
   if (MG.step === 3 && S.tab === "summon" && el && S.dbState === "ok" && !mtOff()) {
     const x = mtGot;
     el.insertAdjacentHTML("afterbegin", `<section class="d-sec msh-rite" aria-label="Your first summon"><div class="msh-card${x ? " up" : ""}"><img src="${CARD_BACK}" alt="">${x ? `<img class="msh-art" src="${mtFace(x)}" alt="">` : ""}</div>
@@ -210,14 +210,14 @@ renderSummon = function () {
   }
   return r;
 };
-const renderDossier86 = renderDossier;
-renderDossier = function () { const r = renderDossier86.apply(this, arguments); if (MG.step === 2) mtDraw(); return r; };
-const renderChrome86 = renderChrome;
-renderChrome = function () { const r = renderChrome86.apply(this, arguments); mtSync(); return r; };
-const renderAll86 = renderAll;
-renderAll = function () { const r = renderAll86.apply(this, arguments); if (S.dbState === "ok" && S.loaded.servants) mtSync(); return r; };
-const acctPaint86 = acctPaint;
-acctPaint = function () { const r = acctPaint86.apply(this, arguments); if (MG.step === 4) mtDraw(); return r; };
+const renderDossier87 = renderDossier;
+renderDossier = function () { const r = renderDossier87.apply(this, arguments); if (MG.step === 2) mtDraw(); return r; };
+const renderChrome87 = renderChrome;
+renderChrome = function () { const r = renderChrome87.apply(this, arguments); mtSync(); return r; };
+const renderAll87 = renderAll;
+renderAll = function () { const r = renderAll87.apply(this, arguments); if (S.dbState === "ok" && S.loaded.servants) mtSync(); return r; };
+const acctPaint87 = acctPaint;
+acctPaint = function () { const r = acctPaint87.apply(this, arguments); if (MG.step === 4) mtDraw(); return r; };
 // Settings: under Help, beside the guide's button
 (() => {
   const g = document.querySelector("#view-settings .set-guide"); if (!g) return;

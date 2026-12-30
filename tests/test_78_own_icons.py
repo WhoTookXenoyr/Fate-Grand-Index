@@ -97,7 +97,7 @@ with sync_playwright() as p:
     check(f"Automatic goes back to the game's own ({was} → {now})", now == "Curse" and pg.evaluate(WSK)["k"]["ps"][0]["ic"] == was)
 
     # ---------- on their page, and on an effect line ----------
-    pg.click(".ws-rail [data-i='7']"); pg.wait_for_timeout(300); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1500)
+    pg.click(".ws-rail [data-i='8']"); pg.wait_for_timeout(300); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1500)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     if not pg.locator("#dossier .skill .sk-ic").count(): pg.get_by_text("Orielle of the Sunflowers").first.click(); pg.wait_for_timeout(900)
     check("their page shows it", src(pg, "#dossier .skill .sk-ic") == key[2:])

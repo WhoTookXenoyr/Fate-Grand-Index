@@ -45,10 +45,10 @@ with sync_playwright() as p:
             check("a link in the strip goes to its part", pg.evaluate("(() => { const r = document.querySelector('.sp-avail').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })()"))
             # a servant the game doesn't have: their page has what's known and leaves out the rest
             pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(500); pg.click('#view-servants .toolbar [data-action="ws-new"]'); pg.wait_for_timeout(400); pg.click('[data-ws="dice"]'); pg.wait_for_timeout(500)
-            pg.click(".ws-rail [data-i='1']"); pg.wait_for_timeout(250); pg.fill("#ws-name", "Nobody Anyone Knows"); pg.wait_for_timeout(300); pg.click(".ws-rail [data-i='7']"); pg.wait_for_timeout(250); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1200)
+            pg.click(".ws-rail [data-i='1']"); pg.wait_for_timeout(250); pg.fill("#ws-name", "Nobody Anyone Knows"); pg.wait_for_timeout(300); pg.click(".ws-rail [data-i='8']"); pg.wait_for_timeout(250); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1200)
             pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(500); pg.evaluate("[...document.querySelectorAll('#list .row[data-id]')].find((x) => x.textContent.includes('Nobody Anyone')).click()"); pg.wait_for_timeout(900)
-            n = pg.evaluate("""(() => { const d = document.getElementById('dossier'); return [d.querySelector('h2').textContent, d.querySelectorAll('.sp-info').length, d.querySelectorAll('.mt-asc, .sp-avail, .sp-stats, .sp-bondsec').length, /undefined|NaN/.test(d.textContent)]; })()""")
-            check(f"a servant of your own ({n})", n[0].startswith("Nobody Anyone Knows") and n[1] == 1 and n[2] == 0 and not n[3])
+            n = pg.evaluate("""(() => { const d = document.getElementById('dossier'); return [d.querySelector('h2').textContent, d.querySelectorAll('.sp-info').length, d.querySelectorAll('.mt-asc, .sp-avail, .sp-stats').length, /undefined|NaN/.test(d.textContent)]; })()""")
+            check(f"a servant of your own: the usual numbers, and no materials or summons ({n})", n[0].startswith("Nobody Anyone Knows") and n[1] == 1 and n[2] == 0 and not n[3])
         pg.context.close()
     check(f"Paper's picture is at least as big as the others' ({art})", art["paper", "modern", 1280] >= art["beta", "modern", 1280] and art["paper", "compact", 1280] >= art["beta", "compact", 1280])
     b.close()

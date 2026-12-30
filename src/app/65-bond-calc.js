@@ -22,13 +22,16 @@ function bcState() {
 }
 const bcSave = () => { bcRaw = JSON.stringify(bcObj); lsSet(BC_KEY, bcRaw); };
 if (typeof EXTRA_KEYS !== "undefined") { EXTRA_KEYS.bondcalc = BC_KEY; EXTRA_BY_KEY.set(BC_KEY, "bondcalc"); }
-// the total bond to reach each level, 1 to 15 (cumulative), or null for a hand-made servant
+// the total bond to reach each level, 1 to 15 (cumulative), or null for a servant without one
 function bcTable(s) {
+  const own = pgKit(s); if (own) return pgTable(own); // (0.91.0) a servant of your own has their own levels
   const a = atlasOf(s); if (!a || a.bg == null || typeof ATLAS_BOND === "undefined") return null;
   const t = ATLAS_BOND[a.bg]; return Array.isArray(t) && t.length >= 15 ? t : null;
 }
 // (0.63.0: JP's tables go to Bond 16)
 const bcTop = (t) => Math.min(BOND_TOP, t ? t.length : 15);
+// the highest bond level of a servant (your own can stop earlier)
+const bondTopOf = (s) => { const t = s && s.custom ? bcTable(s) : null; return t ? bcTop(t) : BOND_TOP; };
 const bcAt = (t, lv) => lv <= 0 ? 0 : t[Math.min(lv, bcTop(t)) - 1];
 // bond per run
 function bcPerRun(st) {
@@ -39,13 +42,13 @@ function bcPerRun(st) {
 }
 // how far it is from where the servant is now to a level
 function bcNeed(s, t, goal) {
-  const b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP); if (goal <= b) return 0;
+  const b = clamp(Math.floor(num(s.bond) || 0), 0, bondTopOf(s)); if (goal <= b) return 0;
   const st = bcState(), r = st.rem[s.id], rem = Array.isArray(r) && num(r[0]) === b && num(r[1]) > 0 ? Math.min(num(r[1]), bcAt(t, b + 1) - bcAt(t, b)) : null;
   return (rem != null ? rem : bcAt(t, b + 1) - bcAt(t, b)) + bcAt(t, goal) - bcAt(t, b + 1);
 }
 function bcGoal(s) {
-  const b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP), g = num(bcState().goal[s.id]);
-  return g > b && g <= BOND_TOP ? g : b < 10 ? 10 : b < 15 ? 15 : BOND_TOP;
+  const b = clamp(Math.floor(num(s.bond) || 0), 0, bondTopOf(s)), g = num(bcState().goal[s.id]);
+  const top = bondTopOf(s); return g > b && g <= top ? g : b < 10 ? 10 : b < 15 ? Math.min(15, top) : top;
 }
 const bcDays = (ap) => ap / 288;
 function bcDaysText(ap) {
@@ -55,8 +58,8 @@ function bcDaysText(ap) {
 
 /* ---------- the block ---------- */
 function bcSumText(s, t) {
-  const b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP), st = bcState(), per = bcPerRun(st);
-  if (b >= BOND_TOP) return "Bond " + BOND_TOP + ": nothing left to earn";
+  const b = clamp(Math.floor(num(s.bond) || 0), 0, bondTopOf(s)), st = bcState(), per = bcPerRun(st);
+  if (b >= bondTopOf(s)) return "Bond " + b + ": nothing left to earn";
   const g = bcGoal(s), need = bcNeed(s, t, g);
   return per ? "Bond " + g + " in " + fmt(Math.ceil(need / per)) + " runs" : fmt(need) + " points to Bond " + g;
 }
@@ -73,8 +76,8 @@ function bcQuestHTML(st) {
     ${BC.busy ? `<p class="bc-note">Loading the quest…</p>` : BC.err ? `<p class="bc-warn">${esc(BC.err)}</p>` : q && q.n ? `<p class="bc-note">From <b>${esc(q.n)}</b>: ${fmt(q.bond)} bond${q.ap ? ", " + q.ap + " AP" : ""} a run.</p>` : ""}</div>`;
 }
 function bcBodyHTML(s, t) {
-  const st = bcState(), b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP);
-  if (b >= BOND_TOP) return `<p class="bc-note">${esc(nmText(s))} is at Bond ${BOND_TOP}, the highest there is.</p>`;
+  const st = bcState(), b = clamp(Math.floor(num(s.bond) || 0), 0, bondTopOf(s));
+  if (b >= bondTopOf(s)) return `<p class="bc-note">${esc(nmText(s))} is at Bond ${b}, the highest there is.</p>`;
   const r = st.rem[s.id], rem = Array.isArray(r) && num(r[0]) === b ? num(r[1]) || "" : "", step = bcAt(t, b + 1) - bcAt(t, b), g = bcGoal(s);
   const nf = (k, label, unit, ph) => `<label class="npc-f"><span>${label}</span><span class="npc-in"><input type="number" min="0" step="1" inputmode="numeric" data-bc="${k}" value="${esc(String(st[k] != null && st[k] !== "" ? st[k] : ""))}" placeholder="${esc(ph || "0")}">${unit ? `<i>${unit}</i>` : ""}</span></label>`;
   return `<div class="npc-grid bc-grid">
@@ -95,7 +98,7 @@ function bcBodyHTML(s, t) {
     <div class="bc-out" data-bc-o="out">${bcOutHTML(s, t)}</div>`;
 }
 function bcOutHTML(s, t) {
-  const st = bcState(), b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP), per = bcPerRun(st), ap = clamp(num(st.ap) || 0, 0, 200), g = bcGoal(s);
+  const st = bcState(), b = clamp(Math.floor(num(s.bond) || 0), 0, bondTopOf(s)), per = bcPerRun(st), ap = clamp(num(st.ap) || 0, 0, 200), g = bcGoal(s);
   const need = bcNeed(s, t, g), runs = per ? Math.ceil(need / per) : 0;
   const big = per ? `<div class="bc-big"><b>${fmt(runs)}</b><span>${runs === 1 ? "run" : "runs"} to Bond ${g}${ap ? `, ${fmt(runs * ap)} AP (${bcDaysText(runs * ap)})` : ""}</span></div>`
     : `<div class="bc-big"><b>${fmt(need)}</b><span>bond points to Bond ${g}. Add the quest's bond to see the runs.</span></div>`;
@@ -105,7 +108,7 @@ function bcOutHTML(s, t) {
     const p = bcNeed(s, t, n), r = per ? Math.ceil(p / per) : 0;
     return `<tr${n === g ? ' class="on"' : ""}><th>${n}</th><td>${fmt(p)}</td>${per ? `<td>${fmt(r)}</td>` : ""}${per && ap ? `<td>${fmt(r * ap)}</td>` : ""}</tr>`;
   }).join("")}</tbody></table>`;
-  return big + how + tab + `<p class="bc-foot">${RGN}'s bond table for ${esc(nmText(s))}: ${fmt(bcAt(t, 10))} points to Bond 10, ${fmt(bcAt(t, 15))} to Bond 15${BOND_TOP > 15 && t.length > 15 ? `, ${fmt(bcAt(t, 16))} to Bond 16` : ""}. The game rounds along the way, so a run can come out a point or two apart.</p>`;
+  return big + how + tab + `<p class="bc-foot">${pgKit(s) ? "The" : RGN + "'s"} bond table for ${esc(nmText(s))}: ${fmt(bcAt(t, 10))} points to Bond 10${bcTop(t) > 10 ? `, ${fmt(bcAt(t, Math.min(15, bcTop(t))))} to Bond ${Math.min(15, bcTop(t))}` : ""}${BOND_TOP > 15 && t.length > 15 ? `, ${fmt(bcAt(t, 16))} to Bond 16` : ""}. The game rounds along the way, so a run can come out a point or two apart.</p>`;
 }
 function bcHTML(s) {
   const t = bcTable(s); if (!t) return "";
@@ -146,7 +149,7 @@ document.addEventListener("toggle", (e) => {
 }, true);
 function bcSet(t) {
   const box = t.closest(".bc"), s = box && S.servants.find((x) => x.id === box.dataset.bcFor); if (!s) return;
-  const st = bcState(), k = t.dataset.bc, b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP);
+  const st = bcState(), k = t.dataset.bc, b = clamp(Math.floor(num(s.bond) || 0), 0, bondTopOf(s));
   if (k === "rem") { const v = num(t.value); if (v > 0) st.rem[s.id] = [b, Math.round(v)]; else delete st.rem[s.id]; }
   else if (k === "goal") st.goal[s.id] = num(t.value) || undefined;
   else if (k === "front") st.front = t.value !== "0";

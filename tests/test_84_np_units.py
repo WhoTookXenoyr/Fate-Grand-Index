@@ -36,7 +36,7 @@ with sync_playwright() as p:
     typ(pg, f'[data-wk="{F}.l"]', "Quick+"); check("also when the name changes", unit() == "stars")
     pg.locator(f'[data-wk="{F}.nu"]').scroll_into_view_if_needed(); pg.screenshot(path=f"{sp}/v0874-unit.png")
     # saved: with the unit, and a kit from before 0.87.4 gets the one its name says
-    tap(pg, ".ws-rail [data-i='7']"); tap(pg, '[data-ws="save"]', 1500)
+    tap(pg, ".ws-rail [data-i='8']"); tap(pg, '[data-ws="save"]', 1500)
     s = pg.evaluate("JSON.parse(localStorage.getItem('spirit-origin-list:v1')).servants.find((s) => s.name === 'Unit Test')")
     check(f"saved with the servant ({s['npTable']['v'][0]['ocRows']})", s["npTable"]["v"][0]["ocRows"][-1]["vals"][0] == "10 stars" and s["kit"]["np"]["fx"][n]["nu"] == "stars")
     b.close()

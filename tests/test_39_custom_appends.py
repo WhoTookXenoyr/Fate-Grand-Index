@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.click('#view-servants .toolbar [data-action="ws-new"]'); pg.wait_for_timeout(400)
     pg.click('[data-ws="dice"]'); pg.wait_for_timeout(500)
     go(pg, 1); typ(pg, "#ws-name", "Camellya"); pg.wait_for_timeout(300)
-    go(pg, 7); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
+    go(pg, 8); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
     cam = next(x for x in pg.evaluate(LS)["servants"] if x["name"] == "Camellya"); sid = cam["id"]
     pg.wait_for_selector(AP, timeout=8000)
 
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     pg.click('#servant-form button[type="submit"]'); pg.wait_for_timeout(1500); quiet(pg)
     check("through Edit details", get(pg, sid).get("appendPick") == "Anti-Berserker (ATK Up)" and get(pg, sid)["appends"][2] == 10)
     pg.click('#dossier .d-head [data-action="ws-open"]'); pg.wait_for_timeout(500)
-    go(pg, 7); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1800); quiet(pg)
+    go(pg, 8); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1800); quiet(pg)
     pg.wait_for_selector(AP, timeout=8000)
     check("and through a save in the Workshop", get(pg, sid).get("appendPick") == "Anti-Berserker (ATK Up)" and pg.locator(AP).nth(2).locator("select").input_value() == "Anti-Berserker (ATK Up)")
     # it goes along in a single-servant file (the whole servant is exported)

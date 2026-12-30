@@ -1,0 +1,43 @@
+/* 0.91.0: the servant page's fields in the Workshop, and a servant of your own's Bond Craft Essence (86-workshop-page.js) */
+.pg-pr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.pg-base { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pg-hits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pg-hits .ws-num > span { display: flex; align-items: center; gap: 6px; }
+.pg-hits img, .pg-hits .sp-ex { width: 26px; height: 26px; flex: none; }
+.pg-pr select { width: 100%; }
+.ws-s-stats .pg-prs { margin-top: 22px; }
+.ws .pg-cef textarea { font: inherit; line-height: 1.45; resize: vertical; }
+.ws ::placeholder { color: var(--muted); opacity: .75; }
+.pg-cef { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: start; }
+.pg-drop { width: 100%; aspect-ratio: 512 / 875; }
+.pg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 140px)); gap: 10px; }
+.pg-pv { margin: -4px 0 14px; } .pg-pv:empty { display: none; }
+.pg-lvs { display: grid; gap: 6px; }
+.pg-lh, .pg-lv { display: grid; grid-template-columns: 62px minmax(90px, 1.1fr) minmax(76px, .8fr) minmax(64px, .7fr) minmax(64px, .7fr) minmax(120px, 2.2fr); gap: 8px; align-items: center; }
+.pg-lh { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ws .pg-lv input { width: 100%; min-width: 0; min-height: 34px; padding: 5px 9px; }
+.ws .pg-lv input[type="number"] { font-family: var(--f-data); appearance: textfield; -moz-appearance: textfield; }
+.pg-lv input::-webkit-inner-spin-button { display: none; }
+.pg-tot { font: 500 13px var(--f-data); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pg-lvs + .linkish { margin-top: 10px; }
+
+/* on their page: the card as it is, tall, with what it does beside it */
+.pg-ce { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 18px; align-items: start; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+.pg-ce > .pg-cet:only-child { grid-column: 1 / -1; }
+.pg-cep { display: block; width: 100%; max-height: 380px; object-fit: contain; object-position: top; border-radius: 8px; }
+.pg-cet { min-width: 0; overflow-wrap: anywhere; }
+.pg-cet h4 { margin: 2px 0 4px; font-family: var(--f-display); font-size: 20px; line-height: 1.15; }
+.pg-ces { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.pg-cel { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); white-space: pre-line; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.sp-bond .sp-new { max-width: 100%; overflow-wrap: anywhere; text-align: center; line-height: 1.25; }
+html[data-skin="paper"] #dossier .pg-ce { background: none; }
+
+@media (max-width: 700px) {
+  .pg-pr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pg-hits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pg-cef { grid-template-columns: minmax(0, 1fr); } .pg-drop { max-width: 150px; }
+  .pg-lh { display: none; }
+  .pg-lv { grid-template-columns: 58px minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, .8fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .pg-lv .pg-tot { display: none; } .pg-lv .pg-t { grid-column: 2 / -1; }
+}
+@media (max-width: 560px) { .pg-ce { grid-template-columns: minmax(0, 1fr); } .pg-cep { max-height: none; max-width: 260px; margin: 0 auto; } }

@@ -54,7 +54,7 @@ with sync_playwright() as p:
     check("and gets its own, target and all", (n["tg"], n["u"][0]["tg"], n["dmg"][0]) == ("Single Target", "AoE", 800) and K(pg)["np"]["tg"] == "AoE")
     step(pg, 4); tap(pg, '[data-ws="fm"][data-i="0"]'); tap(pg, '[data-ws="up"][data-i="0"]')
     tap(pg, '[data-ws="close"]'); pg.reload(); pg.wait_for_timeout(1300); tap(pg, '#view-servants .toolbar [data-action="ws-new"]'); tap(pg, '[data-ws="draft-go"]')
-    check(f"the draft keeps them ({vers(pg)})", vers(pg) == OLD); step(pg, 7)
+    check(f"the draft keeps them ({vers(pg)})", vers(pg) == OLD); step(pg, 8)
     pg.evaluate("void (navigator.clipboard.writeText = () => Promise.reject())"); tap(pg, '[data-ws="share"]'); code = pg.locator(".ws-codeout").input_value()
     tap(pg, '[data-ws="save"]', 1500); s = pg.evaluate(SV)
     check("saved with the upgraded one in effect, whichever was being edited", s["npName"].startswith("Eight") and s["kit"]["np"]["at"] == 1 and "on" not in s["kit"]["np"] and len(s["npTable"]["v"]) == 2)
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     # the Workshop opens at the version on show, and removing the other takes the switch away
     pg.evaluate("document.querySelector('[data-action=\"ws-open\"]').click()"); pg.wait_for_timeout(700); step(pg, 4)
     check(f"the Workshop opens at the version their page shows ({vers(pg)})", vers(pg) == OLD)
-    tap(pg, '[data-ws="up"][data-i="1"]'); tap(pg, '[data-ws="up-on"]'); tap(pg, '[data-ws="up"][data-i="0"]'); tap(pg, '[data-ws="up-del"]'); step(pg, 7); tap(pg, '[data-ws="save"]', 1200); stage(pg, 1); s = pg.evaluate(SV)
+    tap(pg, '[data-ws="up"][data-i="1"]'); tap(pg, '[data-ws="up-on"]'); tap(pg, '[data-ws="up"][data-i="0"]'); tap(pg, '[data-ws="up-del"]'); step(pg, 8); tap(pg, '[data-ws="save"]', 1200); stage(pg, 1); s = pg.evaluate(SV)
     check("removing down to one takes the switch away", "u" not in s["kit"]["np"] and s["npName"].startswith("Eight") and pg.locator(SW).count() == 0 and len(s["kit"]["nps"][0]["np"]["u"]) == 1)
     # ---------- a friend, on a phone, with the code; an NA servant's own ----------
     q = new_page(b, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)

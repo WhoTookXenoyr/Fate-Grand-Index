@@ -263,6 +263,16 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.91.0-beta: Bond Craft Essences of your own (30 Dec 2026)
+
+Noyr (30 Dec 2026), on the new servant page's fields: "We should also add these to the Servant Workshop so we can also make our own custom Bond CE's and bond system".
+
+- **The Workshop** has a **Bond** step before Summon (`WS_STEPS`; Summon is step 8 now): the Bond 10 Craft Essence (picture, name, effects, story, HP, ATK), the highest level (10 to 15), and for each level its points, Saint Quartz, coins and a line of your own. Who they are takes the Japanese name, voice actor, illustrator and cost; Stats the six parameters and the star, NP charge and death rate numbers; Cards the hits. "From a real servant" copies all of it except the Craft Essence.
+- **Stored** in the kit as `pg` (`pgClean` in `86-workshop-page.js` has the shape and the limits). A number left empty is `null` and shows the usual one of their class and rarity (`pgUsual`), so servants made before this have a full page too, and `pg` is left out of the save when nothing is filled in (`pgSlim`). Share codes carry it, without the picture.
+- **The Craft Essence's picture** is `s.art.bce`, one of the servant's pictures but not a stage, so backups, sync, the servant file and clean-up take it along.
+- **On their page**: `spFacts`, `bcTable` and `gsBondCe` read `pgKit(s)` for a servant of your own; the bond buttons, gems and calculator stop at their own highest level (`bondTopOf`), the Grand Graph's bond slot takes their Craft Essence, and the battle uses their star numbers.
+- `tests/test_89_workshop_bond.py`; the step numbers in the older Workshop suites moved by one.
+
 ## 0.90.0-beta: the new servant page (30 Dec 2026)
 
 Noyr (30 Dec 2026), with pictures of a wiki page: the servant page from top to bottom is Servant info and Stats, Skills, Passive Skills, Append Skills, Noble Phantasm, Ascension Materials, Skill Reinforcement Materials, Bond Level, Availability, "all in our own design", in all three looks; Paper also takes the wiki's top, with the picture as big as in the others.

@@ -26,7 +26,7 @@ def made(pg):
     pg.evaluate("localStorage.removeItem('spirit-origin-list:v1:workshop')")
     pg.click('#view-servants .toolbar [data-action="ws-new"]'); pg.wait_for_timeout(400)
     pg.click('[data-ws="dice"]'); pg.wait_for_timeout(500)
-    go(pg, 7); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
+    go(pg, 8); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
     return [x for x in pg.evaluate(LS)["servants"] if x.get("custom")][-1]
 def skill1(pg):
     # skill 1 as in Noyr's screenshot: five lines, one value (Buster+ 10 → 20 %)
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     check("its lines as Write your own effects", [t for t in txts if t] == EFF)
     check("and the unit it doesn't list", "hits" in pg.evaluate("Array.from(document.querySelectorAll('select[data-wk$=\".u\"]')).map((e) => e.value)"))
     go(pg, 1); typ(pg, "#ws-name", c["name"] + " II"); pg.wait_for_timeout(300)
-    go(pg, 7); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
+    go(pg, 8); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
     c3 = get(pg, sid); s1 = c3["skillInfo"][0]
     check(f"a Workshop save keeps skill 1 as typed ({s1['name']}, {rowsOf(s1)})", s1["name"] == "Havoc of Resonance" and s1["rank"] == "EX" and s1["effect"].split("\n") == EFF and rowsOf(s1) == [("Buster+", 10, 20, "%"), ("Hits", 2, 4, "hits")])
     check("and skill 2's name, the NP name and the new name", c3["name"] == c["name"] + " II" and c3["skillInfo"][1]["name"] == "Renamed Skill" and c3["npName"] == "Tide of Embers")
@@ -105,7 +105,7 @@ with sync_playwright() as p:
     check("a draft and what's typed go together", "Picked up your changes here" in pg.inner_text("#toast"))
     go(pg, 5)
     check("skill 1 from the draft, skill 2 from the form", "Havoc of Resonance" in pg.locator('.ws-sktabs [data-i="0"]').inner_text() and "Second Wind" in pg.locator('.ws-sktabs [data-i="1"]').inner_text())
-    go(pg, 7); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
+    go(pg, 8); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
     c6 = get(pg, sid); s1 = c6["skillInfo"][0]
     check(f"Save changes keeps both ({s1['name']} {s1['rank']}, cooldown {s1['cd']}, {rowsOf(s1)})", s1["name"] == "Havoc of Resonance" and s1["rank"] == "EX" and s1["cd"] == 10 and s1["effect"].split("\n") == EFF and rowsOf(s1) == [("Buster+", 10, 20, "%")] and c6["skillInfo"][1]["name"] == "Second Wind")
     check("and the draft is gone", pg.evaluate(WSK) is None)

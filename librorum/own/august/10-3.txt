@@ -1,0 +1,394 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[charaSet E 1098124500 1 "Da Vinci"]
+[charaSet L 990530203 1 "Pretender?"]
+[scene own_book]
+[backEffect bit_talk_own_ledger0]
+[fadein black 2.0]
+[wait fade]
+[wt 1.0]
+＠
+The line is as long as your hand. The paper's a bit rough there, where it was wet.
+[k]
+＠
+They're standing on either side of you. You can feel one cold shoulder, and one warm one.
+[k]
+[wt 0.8]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I'm not looking.
+[k]
+[charaFadeout A 0.1]
+[charaTalk L]
+[charaFace L 3]
+[charaFadein L 0.2 1]
+＠L：Pretender?
+Me neither.
+[k]
+[charaFadeout L 0.2]
+＠
+They're both looking.
+[k]
+[messageOff]
+[wt 1.0]
+？1：Z
+？！
+[se own_scratch 0 3.60]
+[backEffectStop bit_talk_own_ledger0]
+[backEffect bit_talk_own_ledger1]
+[wt 1.4]
+？1：o
+？！
+[se own_scratch 0 3.60]
+[backEffectStop bit_talk_own_ledger1]
+[backEffect bit_talk_own_ledger2]
+[wt 1.2]
+？1：n
+？！
+[se own_scratch 0 3.60]
+[backEffectStop bit_talk_own_ledger2]
+[backEffect bit_talk_own_ledger3]
+[wt 1.4]
+＠
+"Zon". Sun. For a moment, that's all it says.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...That's what she always started with.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.6]
+？1：n
+？！
+[se own_scratch 0 3.60]
+[backEffectStop bit_talk_own_ledger3]
+[backEffect bit_talk_own_ledger4]
+[wt 1.2]
+？1：e
+？！
+[se own_scratch 0 3.60]
+[backEffectStop bit_talk_own_ledger4]
+[backEffect bit_talk_own_ledger5]
+[wt 1.4]
+[charaTalk L]
+[charaFace L 4]
+[charaFadein L 0.2 1]
+＠L：Pretender?
+"Zon... ne..."
+[k]
+[charaFadeout L 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+And then she never got any further. "Zonnebloem" was much too long. So she always made up her own ending.
+[k]
+[se bac22 0 0.79]
+[wt 1.2]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.6]
+？1：k
+？！
+[se own_scratch 0 3.60]
+[backEffectStop bit_talk_own_ledger5]
+[backEffect bit_talk_own_ledger6]
+[wt 1.2]
+？1：e
+？！
+[se own_scratch 0 3.60]
+[backEffectStop bit_talk_own_ledger6]
+[backEffect bit_talk_own_ledger7]
+[wt 2.4]
+＠
+The ink's still wet. It shines.
+[k]
+[wt 1.0]
+＠
+It doesn't run.
+[k]
+[wt 1.4]
+[messageOff]
+[backEffectStop bit_talk_own_ledger7]
+[messageOff]
+[fadeout black 0.8]
+[wait fade]
+[scene own_hall]
+[fadein black 1.2]
+[wait fade]
+[se ade96 0 2.70]
+[wt 1.0]
+＠
+The book turns around on the counter, all by itself. You hear somebody put on a pair of glasses.
+[k]
+[wt 1.0]
+＠Voice
+Is there anyone I haven't called?
+[k]
+[wt 1.6]
+＠
+Two hands go up.
+[k]
+[wt 1.2]
+[se bac22 0 0.79]
+[wt 1.4]
+[se bac22 0 0.79]
+[wt 1.4]
+＠Voice
+Zonneke?
+[k]
+[wt 2.0]
+＠
+It means "little sun". It isn't on any birth certificate. There has only ever been one person who called her that, and she had mustard in her ear.
+[k]
+[wt 1.8]
+[charaFace A 5]
+[charaFace L 4]
+[charaFadein A 0.3 0]
+[charaFadein L 0.3 2]
+[wt 0.3]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+Here.
+[k]
+[charaTalk L]
+[charaFace L 4]
+＠L：Pretender?
+Here.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout L 0.2]
+[charaTalk on]
+[wt 0.3]
+[wt 1.2]
+[fadeout black 1.0]
+[wait fade]
+[wt 0.4]
+[scene own_drowned]
+[fowardEffect bit_talk_own_truename]
+[fadein black 0.1]
+[se own_name 0 0.92]
+[wt 6.8]
+[se ad36 0 1.53]
+[wt 1.0]
+[se ad406 0 1.10]
+[wt 1.5]
+[se ad217 0 1.34]
+[wt 11.0]
+[fadeout black 0.4]
+[wait fade]
+[fowardEffectStop bit_talk_own_truename]
+[wt 1.0]
+[scene own_hall]
+[bgm BGM_EVENT_147 3.0 0.4]
+[fadein black 2.0]
+[wait fade]
+[wt 1.0]
+[se own_drip 0 2.34]
+[wt 1.6]
+＠
+There's a puddle on the floor of the registry. It's quite a big one. The sun's in it.
+[k]
+[wt 1.0]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+...
+[k]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+(I'm not looking. Foreigner, you look.)
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+...
+[k]
+[charaFace B 22]
+＠B：Van Gogh (Foreigner)
+Miner. You can look.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[wt 1.0]
+＠
+She's sitting on the floor. There's one of her. She's got her arms wrapped around her own shoulders, like you'd hold somebody who has fallen asleep on you.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Shh.
+[k]
+[wt 1.0]
+[charaFace A 5]
+＠A：Zonneke
+She's sitting down.
+[k]
+[wt 1.4]
+？1：Is she gone?
+[charaFace A 3]
+＠A：Zonneke
+No. She's only sitting down. She's got a chair, and her shoes are off.
+[k]
+？2：Where is she?
+[charaFace A 3]
+＠A：Zonneke
+Here. She's got a chair, and her shoes are off.
+[k]
+？！
+[charaFace A 3]
+＠A：Zonneke
+She heard it, Master. She heard him say it, and then she looked at me, and she said, "I'm going to close my eyes for a minute."
+[k]
+[wt 0.8]
+[charaFace A 5]
+＠A：Zonneke
+It was a really long shift.
+[k]
+[wt 1.4]
+[messageOff]
+[charaFadeout A 0.2]
+＠Voice
+Present, then.
+[k]
+[se ade96 0 2.70]
+[wt 0.8]
+＠Voice
+"Did not come down." I'll have to change that.
+[k]
+[se own_scratch 0 3.60]
+[wt 0.8]
+＠Voice
+"...Came down later." There. That's everybody.
+[k]
+[wt 1.2]
+[se adm23 0 1.16]
+[wt 1.2]
+＠
+The book closes. This time, you can hear that nobody's going to open it again tonight.
+[k]
+＠
+When you look at the counter, there's only the rubber plant, and a pair of reading glasses. Then only the rubber plant.
+[k]
+[messageOff]
+[wt 0.8]
+[se ad59 0 3.60]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+YOU'RE STILL HERE! YOU'RE STILL HERE! YOU'RE STILL...
+[k]
+[se adm23 0 1.16]
+[shake 0.04 6 4 0.4]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+OW! RIBS!
+[k]
+[se ad31 0 2.16]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 14]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai! The list! The empty line! It's filling in, it says... It says...
+[k]
+[wt 0.8]
+[charaFace D 3]
+＠D：Mash
+Oh.
+[k]
+[wt 0.6]
+[charaFace D 3]
+＠D：Mash
+Oh, that's such a nice name.
+[k]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+...Say it?
+[k]
+[wt 0.6]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+Zonneke.
+[k]
+[wt 0.8]
+[charaFadeout D 0.1]
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.2 1]
+＠E：Da Vinci
+Zonneke. I'm typing it in again. With pleasure.
+[k]
+[charaFadeout E 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+ZONNEKE!
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Zonneke. Ehehe. Finally, Van Gogh can say it.
+[k]
+[wt 0.8]
+[charaFadeout B 0.2]
+＠
+Then it's your turn. They're all looking at you.
+[k]
+？1：Zonneke.
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Yes?
+[k]
+？2：Good morning, Zonneke.
+[charaFace A 3]
+＠A：Zonneke
+Goedemorgen, Master.
+[k]
+？！
+[wt 1.2]
+[charaFace A 2]
+＠A：Zonneke
+...Say it again. I wasn't ready.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 1.4]
+[seLoop own_bells 1.0 0.68]
+[wt 2.0]
+[bgmStop BGM_EVENT_147 3.0]
+[fadeout white 2.4]
+[wait fade]
+[seStop own_bells 2.0]
+[wt 1.0]
+[end]

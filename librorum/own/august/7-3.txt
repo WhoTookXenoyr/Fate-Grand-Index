@@ -4,6 +4,7 @@
 [charaSet B 25006000 1 "Van Gogh"]
 [charaSet C 3056000 1 "Van Gogh"]
 [charaSet D 98001000 1 "Mash"]
+[charaSet L 990530203 1 "Pretender?"]
 [scene own_roofs]
 [effect bit_talk_rain01]
 [seLoop ade307 1.0 2.16]
@@ -205,36 +206,54 @@ I told you that you wouldn't like it.
 She's standing on the other end of the ridge, with both arms stretched out. You see it now. She isn't guarding a door. She never put her arms down.
 [k]
 [bgm BGM_EVENT_81 1.5 0.5]
-＠Pretender?
+[scene own_roofs]
+[cameraHome 0.0]
+＠
+When she takes a step toward you, one of her arms sinks down. She doesn't even notice. The other one stays up. It's shaking.
+[k]
+[charaTalk L]
+[charaFace L 3]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 I'm so tired. Do you know how tired I am? I've been standing here for SEVENTY YEARS.
 [k]
+[charaFadeout L 0.1]
 [charaTalk A]
 [charaFace A 5]
 [charaFadein A 0.2 1]
 ＠A：Pretender
 You can stop now. They're gone.
 [k]
-[charaFadeout A 0.2]
-＠Pretender?
+[charaFadeout A 0.1]
+[charaTalk L]
+[charaFace L 4]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 But if I stop, then nobody's looking! Then they're out there in the dark, and nobody's looking!
 [k]
 [wt 1.0]
-＠Pretender?
+[charaFace L 6]
+＠L：Pretender?
 No. No, I'll close it. I'll put it all back. And you'll go home, and you'll sell fries, and you'll never have to know.
 [k]
+[charaFadeout L 0.1]
 [charaTalk A]
 [charaFace A 4]
 [charaFadein A 0.2 1]
 ＠A：Pretender
 Wait! WAIT! I don't want...
 [k]
-[charaFadeout A 0.2]
-＠Pretender?
+[charaFadeout A 0.1]
+[charaTalk L]
+[charaFace L 5]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 You'll thank me. You always do.
 [k]
 [wt 0.8]
+[charaFadeout L 0.2]
 ＠
-She closes her arms. It's the first time that you see her do it.
+She pulls her arm in, and closes her hand. It's the first time that you see her do it.
 [k]
 [messageOff]
 [wt 0.6]

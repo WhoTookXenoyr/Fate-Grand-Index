@@ -3,6 +3,7 @@
 [charaSet A 990530201 1 "Pretender"]
 [charaSet B 25006000 1 "Van Gogh"]
 [charaSet C 3056000 1 "Van Gogh"]
+[charaSet L 990530203 1 "Pretender?"]
 [scene own_inside]
 [cameraMove 0.0 0,0 1.0]
 [seLoop ade307 1.0 0.72]
@@ -131,10 +132,16 @@ Nobody has an answer to that, either.
 There's somebody at the counter.
 [k]
 [bgm BGM_EVENT_81 1.5 0.5]
-＠Pretender?
+[scene own_inside]
+[cameraHome 0.0]
+[charaTalk L]
+[charaFace L 1]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 We're closed.
 [k]
 [wt 0.8]
+[charaFadeout L 0.2]
 ＠
 It's her voice. It's only a bit hoarse, like after a cold. The water is running down her sleeves, and it doesn't stop.
 [k]
@@ -151,48 +158,65 @@ Seagull!
 ＠B：Van Gogh (Foreigner)
 That isn't a seagull.
 [k]
-[charaFadeout B 0.2]
-＠Pretender?
+[charaFadeout B 0.1]
+[charaTalk L]
+[charaFace L 5]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 You shouldn't touch that. I'd put everything away. I'd put it all away so nicely.
 [k]
 ？1：Who are you?
-＠Pretender?
+[charaFace L 1]
+＠L：Pretender?
 I'm the one who stayed here. Somebody had to.
 [k]
 ？2：You're her.
-＠Pretender?
+[charaFace L 5]
+＠L：Pretender?
 I was here first.
 [k]
 ？！
-＠Pretender?
+[charaFace L 3]
+＠L：Pretender?
 Do you know how much work it is, to forget somebody? You have to do it every day. If you skip one, it all comes back up.
 [k]
-＠Pretender?
+[charaFace L 1]
+＠L：Pretender?
 I did that for her. So that she could sell fries, and be somebody with a nice ear and a yellow house. And then YOU come along, and you ask her for her name.
 [k]
+[charaFadeout L 0.1]
 [charaTalk A]
 [charaFace A 5]
 [charaFadein A 0.2 1]
 ＠A：Pretender
 It was a nice question.
 [k]
-[charaFadeout A 0.2]
-＠Pretender?
+[charaFadeout A 0.1]
+[charaTalk L]
+[charaFace L 6]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 It's never only the name! It's always the name, and then it's everything that's stuck to it!
 [k]
 [se ad951 0 1.98]
 [wt 0.8]
+[charaFadeout L 0.2]
 ＠
 She closes her eyes for a moment. The water runs over her face. When she opens them, she sounds tired, and almost friendly.
 [k]
-＠Pretender?
+[charaTalk L]
+[charaFace L 3]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 There are four doors left in this street. You won't like what's behind them. I've been behind them.
 [k]
-＠Pretender?
+[charaFace L 1]
+＠L：Pretender?
 But it's Saturday. It's still early. Nothing has happened yet, on Saturday.
 [k]
 [se ade96 0 2.70]
 [wt 0.8]
+[charaFadeout L 0.2]
 ＠
 She takes something from under her coat. It's flat, and wrapped in oilcloth, and it's the only dry thing in the whole village.
 [k]
@@ -202,14 +226,19 @@ She takes something from under her coat. It's flat, and wrapped in oilcloth, and
 ＠A：Pretender
 That's my calendar.
 [k]
-[charaFadeout A 0.2]
-＠Pretender?
+[charaFadeout A 0.1]
+[charaTalk L]
+[charaFace L 5]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 It was always the best day. Wasn't it? We sold out by four. There was sun.
 [k]
-＠Pretender?
+[charaFace L 3]
+＠L：Pretender?
 Stay there. Bring your friends. I'll keep the door shut, and I promise you that nobody will ever call you for supper.
 [k]
 [wt 0.8]
+[charaFadeout L 0.1]
 [charaTalk A]
 [charaFace A 4]
 [charaFadein A 0.2 1]
@@ -217,11 +246,15 @@ Stay there. Bring your friends. I'll keep the door shut, and I promise you that 
 Wait. Is she there?
 [k]
 [wt 1.0]
-[charaFadeout A 0.2]
-＠Pretender?
+[charaFadeout A 0.1]
+[charaTalk L]
+[charaFace L 5]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 ...She's under the counter. Where else would she be?
 [k]
 [messageOff]
+[charaFadeout L 0.2]
 [wt 1.2]
 [bgmStop BGM_EVENT_81 1.0]
 [se ad7 0 1.16]

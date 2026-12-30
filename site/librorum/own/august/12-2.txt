@@ -1,0 +1,292 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet F 990530202 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[scene 158100]
+[bgm BGM_EVENT_77 1.0 0.5]
+[fadein black 1.2]
+[wait fade]
+[se ad570 0 3.03]
+[wt 0.4]
+[se ad570 0 3.03]
+[wt 0.5]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+A bit to the left! No, my left! No, YOUR left!
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 16]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Miner, you're the one who's holding it.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Oh!
+[k]
+[charaFadeout C 0.2]
+＠
+It's the next day. There's a ladder in front of the fry stand. There's a sheet on the counter with a very large board under it. Foreigner has paint in her eyebrows.
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+Am I allowed to look yet?
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+No.
+[k]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+Is it straight?
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+It's crooked. That's on purpose. Van Gogh doesn't do straight.
+[k]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+You've been at it since four in the morning. How many colors can a sign need?
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 22]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+One. But that one took a long time.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+Good morning, Zonneke!
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+Morning, Mash! Extra salt?
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 20]
+[charaFadein D 0.2 1]
+＠D：Mash
+Extra salt, please.
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+...
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+What is it?
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+Nothing. You asked for it. Out loud. I'm so proud.
+[k]
+[se ad657 0 2.56]
+[wt 0.6]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+Good morning, Zonneke. I only wanted to say it again. Is that strange?
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+Everybody's doing it. Da Vinci called me on the intercom. She said "Zonneke?", and I said "Yes?", and she said "Nothing!", and then she hung up.
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 26]
+[charaFadein D 0.2 1]
+＠D：Mash
+Hehe.
+[k]
+[wt 0.6]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+That old one was all right, too, you know. The one that I gave you, on the paper. It was a proper name. It had been in a school coat.
+[k]
+[charaFace F 1]
+＠F：Zonneke
+But the water took that one twice. I think it can have it. I've got one now that somebody made for me.
+[k]
+[se ad77 0 1.59]
+[wt 0.6]
+？1：(Show her the paper.)
+[charaFadeout F 0.2]
+＠
+You take the paper out of your pocket. It's dry, and there isn't anything on it anymore. It's only a bit wavy.
+[k]
+？2：Shall I write it down again?
+＠
+You take the paper out of your pocket. It's dry, and there isn't anything on it anymore. It's only a bit wavy.
+[k]
+？！
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+Give me that. I've got a pen.
+[k]
+[se own_scratch 0 3.60]
+[wt 1.0]
+[se ade96 0 2.70]
+[charaFadeout F 0.2]
+＠
+She folds it three times, and gives it back. You don't have to look. But you do, a bit later, when nobody's watching.
+[k]
+＠
+There's no name on it. There's a circle on it, with a leg. It's got seventeen petals on one side, and two on the other.
+[k]
+[messageOff]
+[wt 0.8]
+[se ad59 0 3.60]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It's READY! It's hanging! Everybody come and look!
+[k]
+[bgmStop BGM_EVENT_77 1.5]
+[se ad60 0 2.52]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh would like to say something first.
+[k]
+[wt 0.8]
+[charaFace B 8]
+＠B：Van Gogh (Foreigner)
+...Van Gogh has forgotten it.
+[k]
+[charaFace B 11]
+＠B：Van Gogh (Foreigner)
+Ehehe. Pull the string.
+[k]
+[se ad77 0 1.59]
+[wt 0.6]
+[fadeout white 0.5]
+[wait fade]
+[charaFadeout B 0.0]
+[scene own_sign]
+[bgm BGM_EVENT_147 1.0 0.6]
+[fadein white 1.6]
+[wait fade]
+[wt 2.0]
+＠
+It's yellow.
+[k]
+[wt 1.0]
+＠
+It's so yellow that the people at the back of the line put their hand over their eyes. The letters are as thick as fingers. If you get close to it, you can see that they WERE fingers.
+[k]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I did the dots! I mean, the ones that aren't on it! There were dots! She painted over them!
+[k]
+[wt 1.0]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+...
+[k]
+[wt 0.8]
+[charaFadeout F 0.2]
+＠
+She reads it. She only has to read one word, but it takes her a long time.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+It's got my name on it.
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+A shop should have a name on it. Then people know where they have to go.
+[k]
+[wt 1.0]
+[charaFace B 9]
+＠B：Van Gogh (Foreigner)
+And if somebody comes home late, she can see it from far away.
+[k]
+[wt 1.8]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Zonneke
+...Keep it on your right.
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 22]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+And then keep going.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[wt 1.0]
+[bgmStop BGM_EVENT_147 2.5]
+[fadeout black 1.8]
+[wait fade]
+[wt 0.6]
+[end]

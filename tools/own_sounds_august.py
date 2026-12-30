@@ -1,4 +1,5 @@
-"""The three sounds of "August" (librorum/own/august) that FGO doesn't have: a creaking board, a lick and a key. Made in code.
+"""The four sounds of "August" (librorum/own/august) that FGO doesn't have: a creaking board, a lick, a key and a pen. Made in code.
+The sound under her True Name (name.mp3) is made by tools/own_sounds_name.py.
 
     pip install numpy imageio-ffmpeg && python3 tools/own_sounds_august.py
 """
@@ -22,3 +23,5 @@ out('lick',x)
 n=int(.5*R);x=np.zeros(n)
 for at,g in((.02,.5),(.05,.25),(.21,1),(.235,.4)): i=int(at*R);x[i:i+30]+=g*rng.normal(size=30)*np.exp(-np.linspace(0,5,30))
 out('key',ring(x,((420,.9,75),(1250,.7,90),(2650,.6,110),(4300,.4,140))))
+# a pen on old paper: three short strokes of a dry, thin hiss
+n=int(.75*R);T=np.arange(n)/R;z=np.fft.rfft(rng.normal(size=n));f=np.fft.rfftfreq(n,1/R);x=np.fft.irfft(z*np.exp(-((f-4300)/1900)**2),n);e=sum(g*np.sin(np.pi*np.clip((T-a)/d,0,1))**.6 for a,d,g in((.02,.2,.8),(.25,.13,.6),(.42,.27,1.)));out('scratch',x*e*(.6+.4*np.sin(2*np.pi*np.cumsum(60+50*np.sin(T*17))/R)),.6)

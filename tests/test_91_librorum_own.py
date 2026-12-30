@@ -11,13 +11,14 @@ def check(label, ok):
 spec = importlib.util.spec_from_file_location("librorum_build", os.path.join(ROOT, "librorum", "build.py")); lib = importlib.util.module_from_spec(spec); spec.loader.exec_module(lib)
 with open(f"{sp}/librorum_own.html", "w", encoding="utf-8", newline="") as f: f.write(lib.single())
 # the scripts, on paper
-js = open(os.path.join(ROOT, "librorum", "src", "own.js"), encoding="utf-8").read()
+js, more = (open(os.path.join(ROOT, "librorum", "src", n), encoding="utf-8").read() for n in ("own.js", "own2.js"))  # own2.js: the moments of "August"
 for d in sorted(f"{x}/{f}" for x in os.listdir(OWN) if os.path.isdir(os.path.join(OWN, x)) for f in os.listdir(os.path.join(OWN, x)) if f.endswith(".txt")):
     s = open(os.path.join(OWN, d), encoding="utf-8").read(); sets = set(re.findall(r"^\[charaSet (\w+) ", s, re.M))
     used = set(re.findall(r"^\[chara(?:Talk|Face|Fadein|Fadeout|Put|Move) (\w+)", s, re.M)) | set(re.findall(r"^＠(\w)：", s, re.M))
+    used -= {"on", "off"}  # [charaTalk on] is about everybody, not somebody
     check(f"{d}: everybody on stage was introduced ({sorted(used - sets)})", used and used <= sets)
     own = set(re.findall(r"^\[(?:se\w*|scene) (own_\w+)", s, re.M)); check(f"{d}: its own sounds and places are listed ({sorted(o for o in own if o + ':' not in js)})", all(o + ":" in js for o in own))
-    fx = set(re.findall(r"Effect\w* bit_talk_(own_[a-z]+)", s, re.I)); check(f"{d}: its own moments are drawn ({sorted(fx)})", all(f"/{o}/" in js for o in fx))
+    fx = set(re.findall(r"Effect\w* bit_talk_(own_[a-z]+)", s, re.I)); check(f"{d}: its own moments are drawn ({sorted(fx)})", all(f"/{o}/" in js + more for o in fx))
     marks = set(re.findall(r"^\[label (\w+)\]", s, re.M)); check(f"{d}: every branch has a label", set(re.findall(r"^\[branch (\w+)", s, re.M)) <= marks)
     check(f"{d}: it ends, and has as many questions as closings", s.rstrip().endswith("[end]") and len(re.findall(r"^？1：", s, re.M)) == len(re.findall(r"^？！", s, re.M)))
 LOOK = "(() => { const l = window.__h.look(); return {w: l.waiting || l.typing, c: l.choice, o: l.over, f: l.figs.map((x) => x.id), fx: l.fx.map((x) => x.name), who: l.who}; })()"

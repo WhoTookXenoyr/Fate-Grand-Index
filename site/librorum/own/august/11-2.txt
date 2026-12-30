@@ -1,0 +1,371 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[scene own_day]
+[se ad536 0 2.62]
+[bgm BGM_EVENT_147 2.0 0.45]
+[fadein white 1.8]
+[wait fade]
+＠
+There's nobody in the street. But all the windows are open, and somebody has hung out the bedding.
+[k]
+[se ad60 0 2.52]
+[wt 0.7]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+It doesn't feel empty. It's more like everybody's in church.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+They've been called. They aren't waiting anymore. Van Gogh thinks that a house can tell.
+[k]
+[se ad77 0 1.59]
+[wt 0.6]
+[charaFadeout B 0.2]
+＠
+Foreigner has opened her sketchbook while she's walking. She's working on the drawing with the five cups. She's putting faces in.
+[k]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+That's the smith! He's got to have a bigger nose. No, bigger. BIGGER. That's him!
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Ehehe. That's not a nose, that's a potato.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+WHERE?
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad60 0 2.52]
+[wt 0.8]
+＠
+Miner stops in front of one of the houses. It's got a hole in the roof.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+...I should say sorry again.
+[k]
+[se ad570 0 3.03]
+[wt 1.2]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Go on. It's open.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[fadeout black 0.8]
+[wait fade]
+[scene own_kitchen]
+[fadein black 1.2]
+[wait fade]
+[wt 0.6]
+＠
+It's the same kitchen. The table's still set for five. But the loaf of bread has been cut, and there are crumbs on all the plates.
+[k]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+They had breakfast!
+[k]
+[charaFadeout C 0.2]
+＠
+And in the middle, between the cups, there's an empty saucer with a potato peel on it. It's in one piece, a single long curl. Somebody took their time over it.
+[k]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+They ate it! They liked it! It's a whole CURL!
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+And the pan's gone.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+It was on the stove.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+They brought it back! I TOLD them Monday, and they brought it back! What a street!
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[bgmStop BGM_EVENT_147 2.5]
+[wt 0.8]
+[se ad60 0 2.52]
+[wt 0.8]
+＠
+Then nobody says anything for a while, because all of you are standing at the same door.
+[k]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+We have to show you something. Master and Van Gogh saw it. We didn't dare to say it, the last time.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+You showed me. Down there. In your book.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+That was the drawing. This is the wood.
+[k]
+[wt 0.8]
+[se ad311 0 2.88]
+[wt 1.0]
+[fadeout black 0.8]
+[wait fade]
+[charaFadeout B 0.0]
+[scene own_frame]
+[fadein black 1.4]
+[wait fade]
+[wt 0.6]
+＠
+The door frame. The fish, the boot, the star. And the big sunflower, all the way up, until January 1953.
+[k]
+＠
+She gets down on her knees. She finds it right away. It's low, and it's wobbly, and somebody helped to hold the pencil.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+I held the pencil.
+[k]
+[charaFace A 5]
+＠A：Zonneke
+She couldn't stand still. She kept looking up, to see the line. So the first one's too high. She was never that tall. I wrote it down anyway.
+[k]
+[wt 1.2]
+[charaFace A 3]
+＠A：Zonneke
+Two lines.
+[k]
+[wt 1.0]
+[charaFace A 5]
+＠A：Zonneke
+"Tomorrow three."
+[k]
+[wt 1.6]
+[messageOff]
+[charaFadeout A 0.2]
+[se own_scratch 0 3.60]
+[wt 1.4]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+...Did you hear that?
+[k]
+[bgm BGM_EVENT_123 5.0 0.5]
+[se own_scratch 0 3.60]
+[wt 1.4]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Look at the wood.
+[k]
+[wt 1.0]
+[charaFadeout B 0.2]
+＠
+Above the second line, there's a third.
+[k]
+[wt 1.6]
+＠
+Nobody drew it. It's just there, as if it had been there all along, and you'd only been standing in its light.
+[k]
+[se own_scratch 0 3.60]
+[wt 0.9]
+＠
+A fourth. A fifth. They're in ballpoint, and then in blue ink, and then in something that might be lipstick.
+[k]
+[se own_scratch 0 3.60]
+[wt 0.7]
+[se own_scratch 0 3.60]
+[wt 0.7]
+[fadeout white 0.6]
+[wait fade]
+[scene own_frame_full]
+[fadein white 1.4]
+[wait fade]
+[wt 1.0]
+＠
+They go up and up. Each of them has a number beside it, and a small sun.
+[k]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Six. Seven, look at that jump, that was a summer. Eight. She... Nine...
+[k]
+[charaFace A 4]
+＠A：Zonneke
+There's one with a tooth taped to it!
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+THAT'S SO COOL!
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Ten. Eleven. Twelve. She put stars on twelve.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+It's a very important age.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Fourteen. Fifteen...
+[k]
+[wt 1.0]
+[charaFadeout A 0.2]
+＠
+Her finger slows down. It comes to the last line of the big sunflower, the one from January 1953.
+[k]
+[wt 0.8]
+＠
+And then it goes past it.
+[k]
+[wt 1.6]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+...
+[k]
+[charaFace A 4]
+＠A：Zonneke
+She got taller than me.
+[k]
+[wt 1.4]
+[charaFace A 2]
+[wt 0.6]
+[charaFace A 2]
+＠A：Zonneke
+She got TALLER than me! That little... She's got two whole fingers on me! LOOK at that!
+[k]
+[se ad6 0 2.83]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+WHOOSH!
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[wt 1.0]
+＠
+She laughs with her forehead against the wood. It takes a while before she looks up again.
+[k]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+There's more. There, on the side.
+[k]
+[wt 0.8]
+[charaFadeout B 0.2]
+＠
+Higher up, there aren't any numbers for a long time. There's nothing left to measure once you're done growing.
+[k]
+＠
+Then there's one more line, in shaky ballpoint. It's a bit lower than the highest one.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+"Seventy-three. Shrinking."
+[k]
+[wt 1.6]
+[charaFace A 3]
+＠A：Zonneke
+...Seventy-three.
+[k]
+[charaFace A 3]
+＠A：Zonneke
+She got old, Master.
+[k]
+[wt 1.0]
+[charaFace A 3]
+＠A：Zonneke
+She got to be so OLD.
+[k]
+[wt 2.0]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.8]
+＠
+It's a very big piece of wood, and there isn't an empty spot left on it.
+[k]
+[charaTalk B]
+[charaFace B 22]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+There. Now it's filled in.
+[k]
+[wt 1.4]
+[bgmStop BGM_EVENT_123 3.0]
+[fadeout white 2.0]
+[wait fade]
+[wt 0.8]
+[end]

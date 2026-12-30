@@ -3,6 +3,7 @@
 [charaSet F 990530202 1 "Pretender"]
 [charaSet B 25006000 1 "Van Gogh"]
 [charaSet C 3056000 1 "Van Gogh"]
+[charaSet L 990530203 1 "Pretender?"]
 [charaSet J 1098120700 1 "Father"]
 [scene own_day]
 [bgm BGM_EVENT_147 1.5 0.5]
@@ -161,27 +162,39 @@ He said my name. And I was so busy listening to the last bit that I missed it.
 ＠
 The light doesn't change. It's five o'clock, and it's still four o'clock. The sun is hanging over the roofs as if it was nailed there.
 [k]
-＠Pretender?
+[charaTalk L]
+[charaFace L 1]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 You see? I told you that it was nice.
 [k]
+[charaFadeout L 0.2]
 ＠
 She's leaning against the pump. A puddle is growing around her shoes. People walk around it, and don't see her.
 [k]
-＠Pretender?
+[charaTalk L]
+[charaFace L 1]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 I can keep it like this. It doesn't have to get dark. All you have to do is not turn the page.
 [k]
 [wt 0.8]
+[charaFadeout L 0.1]
 [charaTalk F]
 [charaFace F 2]
 [charaFadein F 0.2 1]
 ＠F：Pretender
 For how long?
 [k]
-[charaFadeout F 0.2]
-＠Pretender?
+[charaFadeout F 0.1]
+[charaTalk L]
+[charaFace L 5]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 How long do you want?
 [k]
 ？1：Pretender...
+[charaFadeout L 0.1]
 [charaTalk F]
 [charaFace F 2]
 [charaFadein F 0.2 1]
@@ -281,20 +294,28 @@ The wind has dropped. The boy who's a horse is hanging in the air, halfway throu
 ＠F：Pretender
 If it's always Saturday, she never gets the third one.
 [k]
-[charaFadeout F 0.2]
-＠Pretender?
+[charaFadeout F 0.1]
+[charaTalk L]
+[charaFace L 6]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 Don't.
 [k]
+[charaFadeout L 0.1]
 [charaTalk F]
 [charaFace F 2]
 [charaFadein F 0.2 1]
 ＠F：Pretender
 She'd be two. She'd be two forever. She'd never go to school. She'd never find out that it isn't called...
 [k]
-[charaFadeout F 0.2]
-＠Pretender?
+[charaFadeout F 0.1]
+[charaTalk L]
+[charaFace L 6]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 Please don't. Do you think I didn't think of that? I've got nothing BUT that!
 [k]
+[charaFadeout L 0.1]
 [charaTalk F]
 [charaFace F 2]
 [charaFadein F 0.2 1]
@@ -307,14 +328,19 @@ Then did she get it?
 The third line. You were there. Did she get it?
 [k]
 [wt 1.4]
-[charaFadeout F 0.2]
-＠Pretender?
+[charaFadeout F 0.1]
+[charaTalk L]
+[charaFace L 5]
+[charaFadein L 0.2 1]
+＠L：Pretender?
 ...I don't know.
 [k]
-＠Pretender?
+[charaFace L 3]
+＠L：Pretender?
 I never found out.
 [k]
 [messageOff]
+[charaFadeout L 0.2]
 [wt 1.4]
 ＠
 She puts her nose in the little one's hair, for a moment. It must smell of milk, and mustard.

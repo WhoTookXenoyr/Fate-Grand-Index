@@ -32,7 +32,7 @@ def make(pg, name):
         pg.click('[data-ws="dice"]'); pg.wait_for_timeout(500)
         if pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}:workshop')).k.np.tg") != "Support": break
     go(pg, 1); typ(pg, "#ws-name", name); pg.wait_for_timeout(300)
-    go(pg, 7); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
+    go(pg, 8); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000); quiet(pg)
     return next(x for x in pg.evaluate(LS)["servants"] if x.get("custom") and x["name"] == name)
 with sync_playwright() as p:
     b = p.chromium.launch()

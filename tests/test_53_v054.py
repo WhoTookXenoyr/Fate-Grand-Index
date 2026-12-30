@@ -77,7 +77,7 @@ with sync_playwright() as p:
     # ================= on a servant's page =================
     pg.click(f'#list [data-id="cu-chulainn-alter"]'); pg.wait_for_timeout(800)
     sec = pg.locator("#dossier .cc-sec")
-    check("the servant's page has Command Codes right under Deck", sec.count() == 1 and pg.evaluate("document.querySelector('#dossier .deck-sec').nextElementSibling.classList.contains('cc-sec')"))
+    check("the servant's page has Command Codes after Availability (0.90.0)", sec.count() == 1 and pg.evaluate("document.querySelector('#dossier .sp-avail').nextElementSibling.classList.contains('cc-sec')"))
     slots = pg.evaluate("Array.from(document.querySelectorAll('#dossier .cc-slot')).map((b) => b.className.match(/\\bc-(quick|arts|buster)\\b/)[1])")
     check(f"five slots, lined up with NA's deck for Cu Chulainn (Alter), {CU['d']} ({slots})", slots == ["quick", "arts", "buster", "buster", "buster"] and CU["d"] == "QABBB")
     pg.locator('#dossier [data-cc-slot="2"]').click(); pg.wait_for_timeout(300)
@@ -149,7 +149,7 @@ with sync_playwright() as p:
     # ================= the bond calculator =================
     tab = ABOND[CU["bg"]]
     bc = pg.locator("#dossier details.bc")
-    check(f"a bond calculator under Progress ({bc.locator('summary').inner_text()})", bc.count() == 1 and pg.evaluate("!!document.querySelector('#dossier .lv-row').closest('.d-sec').querySelector('details.bc')"))
+    check(f"a bond calculator in Bond Level ({bc.locator('summary').inner_text()})", bc.count() == 1 and pg.evaluate("!!document.querySelector('#dossier .sp-bondsec details.bc')"))
     check(f"NA's bond table for the servant ({pg.evaluate('window.__fgiBond.table(\"cu-chulainn-alter\")')[:3]}…)", pg.evaluate("window.__fgiBond.table('cu-chulainn-alter')") == tab)
     bc.locator("summary").click(); pg.wait_for_timeout(300)
     b0 = pg.evaluate(f"Math.floor(Number(JSON.parse(localStorage.getItem('{KEY}')).servants.find((x) => x.id === 'cu-chulainn-alter').bond) || 0)")

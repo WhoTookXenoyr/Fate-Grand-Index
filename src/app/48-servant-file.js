@@ -86,7 +86,7 @@ async function sv1Import(d, snap) {
     if (map[v]) art[k] = map[v];
     else if (typeof v === "string" && /^https:\/\//.test(v)) { art[k] = v; if (!S.urlCache[v]) S.urlCache[v] = v; }
   });
-  o.art = art; if (o.artStage && !art[o.artStage]) o.artStage = Object.keys(art)[0] || null;
+  o.art = art; if (o.artStage && !art[o.artStage]) o.artStage = Object.keys(art).find((k) => /^(?:[1-4]|c\d*)$/.test(k)) || null;
   o.order = replace ? d.clash.order : nextOrder(S.servants);
   if (!(await putDoc("servants", id, bodyOf(o)))) { if (imgs) Object.values(map).forEach((pid) => (S.assets || localAssets).delete(pid).catch(() => {})); return; }
   S.tab = "servants"; S.selected = id; S.lastSel = id; S.editing = null;

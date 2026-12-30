@@ -104,7 +104,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     pg.click('#list .row[data-id="artoria"]'); pg.wait_for_timeout(600)
     L = pg.locator("#dossier .cmp-l"); R = pg.locator("#dossier .cmp-r")
-    check("Compact: the picture on the left, name, deck, progress and stats beside it", L.locator(".scene").count() == 1 and R.locator(".d-head").count() == 1 and R.locator('[data-f="level"]').count() >= 1 and R.locator(".stat-grid").count() == 1 and L.bounding_box()["x"] < R.bounding_box()["x"])
+    check("Compact: the picture on the left, name, info, deck and progress beside it (0.90.0: Stats under it)", L.locator(".scene").count() == 1 and R.locator(".d-head").count() == 1 and R.locator('[data-f="level"]').count() >= 1 and R.locator(".sp-info").count() == 1 and R.locator(".deck-sec").count() == 1 and L.locator(".sp-stats").count() == 1 and L.bounding_box()["x"] < R.bounding_box()["x"])
     check("…remembered, and the switch says so", pg.evaluate("localStorage.getItem('spirit-origin-list:v1:layout')") == "compact" and pg.locator("#layout-tgl").get_attribute("aria-pressed") == "true")
     pg.reload(); pg.wait_for_timeout(1500)
     pg.click('#list .row[data-id="artoria"]'); pg.wait_for_timeout(600)

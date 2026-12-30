@@ -46,20 +46,20 @@ function starClass(s) {
 // levels show the dark gem, as in the game. Pictures from the Fate/Grand Order wiki, built into the page.
 function bondGems(s) {
   // (0.63.0: JP's Bond 16 adds a sixth gem past the rainbow one, in Bond 6's colour)
-  const b = clamp(Math.floor(num(s.bond) || 0), 0, BOND_TOP), gem = (k) => `<i class="bg g${k}"></i>`;
+  const top = bondTopOf(s), b = clamp(Math.floor(num(s.bond) || 0), 0, top), gem = (k) => `<i class="bg g${k}"></i>`;
   const row = b <= 10 ? [...Array(10).keys()].map((i) => gem(i < b ? i + 1 : 0)).join("")
-    : gem("all") + [...Array(BOND_TOP - 10).keys()].map((i) => gem(10 + i < b ? i + 1 : 0)).join("");
-  return `<span class="bond-gems${b > 10 ? " over" : ""}" title="Bond ${b} of ${BOND_TOP}" aria-hidden="true">${row}</span>`;
+    : gem("all") + [...Array(top - 10).keys()].map((i) => gem(10 + i < b ? i + 1 : 0)).join("");
+  return `<span class="bond-gems${b > 10 ? " over" : ""}" title="Bond ${b} of ${top}" aria-hidden="true">${row}</span>`;
 }
 function bondNote(s) {
   const b = num(s.bond) || 0;
-  return b >= BOND_TOP ? `<span class="status grail">Max bond</span>` : b >= 10 ? `<span class="status cap">Bond CE</span>` : `<span class="status">${10 - b} to Bond 10</span>`;
+  return b >= bondTopOf(s) ? `<span class="status grail">Max bond</span>` : b >= 10 ? `<span class="status cap">Bond CE</span>` : `<span class="status">${10 - b} to Bond 10</span>`;
 }
 const bump17 = bump;
 bump = function (f, d) {
   if (f !== "bond") return bump17(f, d);
   const s = S.servants.find((x) => x.id === shownId()); if (!s || S.readOnly) return;
-  s.bond = clamp((num(s.bond) || 0) + d, 0, BOND_TOP);
+  s.bond = clamp((num(s.bond) || 0) + d, 0, bondTopOf(s));
   renderSummary(); renderList(); renderDossier(); renderRanking();
   scheduleWrite("servants", s);
 };
@@ -136,8 +136,14 @@ function compactDossier(d) {
   const head = d.querySelector(":scope > .d-head"), art = sec(".scene"); if (!head || !art) return;
   const top = document.createElement("div"); top.className = "cmp-top";
   const L = document.createElement("div"); L.className = "cmp-l"; const R = document.createElement("div"); R.className = "cmp-r";
-  art.before(top); L.append(art); R.append(head);
-  [sec(".cmd"), sec('[data-action="bump"][data-f="level"]'), sec(".stat-grid")].forEach((x) => { if (x) R.append(x); });
+  const info = d.querySelector(":scope > .sp-info"), stats = d.querySelector(":scope > .sp-stats"), deck = sec(".cmd"), prog = sec('[data-action="bump"][data-f="level"]');
+  art.before(top); L.append(art);
+  // 0.90.0: Paper's is a wiki page: the name across the top, the facts on the left, the picture and the cards on the right
+  if (spPaper()) { top.classList.add("sp-paper"); [info, stats, pageLayout === "compact" ? prog : null].forEach((x) => { if (x) R.append(x); }); if (deck) L.append(deck); top.append(R, L); return; }
+  R.append(head);
+  // (on a phone the picture is small, and only what you press most fits beside it)
+  if (isWide() && stats) L.append(stats);
+  (isWide() ? [info, deck, prog] : [prog]).forEach((x) => { if (x) R.append(x); });
   top.append(L, R);
 }
 const renderDossier17 = renderDossier;
@@ -159,7 +165,7 @@ renderDossier = function (force) {
         const T = npTableOf(s).T, vi = npVi(s, T), ci = npGuess(vs, T.v[vi], s, vi), title = d.querySelector(".np-sec .npt-title");
         if (title && ci >= 0 && !title.querySelector(".upsw")) title.insertAdjacentHTML("beforeend", upSwitchHTML(vs.length, ci, `data-action="npup"`));
       }
-      if (pageLayout === "compact") compactDossier(d);
+      if (pageLayout === "compact" || spPaper()) compactDossier(d);
     }
   }
   return r;

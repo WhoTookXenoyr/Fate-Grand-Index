@@ -7,7 +7,7 @@
    On anything touch (phones and tablets, in either layout): bigger tap targets, no hover-only movement, and a
    sideways swipe on the servant's picture or name goes to the next or previous servant on your list. */
 const FOLD_KEY = "spirit-origin-list:v1:folds";
-const FOLD_DEFAULT = new Set(["deck", "traits &", "best supports", "passive skills", "team", "notes"]);
+const FOLD_DEFAULT = new Set(["deck", "works well", "best supports", "passive skills", "ascension materials", "skill reinforcement", "bond level", "availability", "team", "notes"]);
 let folds = (() => { try { const v = JSON.parse(lsGet(FOLD_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } })();
 const phoneish = () => !isWide();
 const secKey = (sec) => {
@@ -16,9 +16,10 @@ const secKey = (sec) => {
   return t.split(/\s+/).slice(0, 2).join(" ");
 };
 const isFolded = (k) => Object.prototype.hasOwnProperty.call(folds, k) ? !!folds[k] : FOLD_DEFAULT.has(k);
-const JUMPS = [["Progress", (d) => { const b = d.querySelector('[data-action="bump"][data-f="level"]'); return b && b.closest(".d-sec"); }], ["Planner", (d) => d.querySelector(".pl-sec")],
-  ["NP", (d) => d.querySelector(".np-sec")], ["Skills", (d) => { const s = d.querySelector(".skills"); return s && s.closest(".d-sec"); }], ["Appends", (d) => d.querySelector(".ap-sec")],
-  ["Traits", (d) => d.querySelector(".tr-sec")], ["Team", (d) => Array.from(d.querySelectorAll(".d-sec")).find((x) => secKey(x) === "team")]];
+const jumpTo = (q) => (d) => d.querySelector(q);
+const JUMPS = [["Info", jumpTo(".sp-info")], ["Progress", (d) => { const b = d.querySelector('[data-action="bump"][data-f="level"]'); return b && b.closest(".d-sec"); }],
+  ["Skills", (d) => { const s = d.querySelector(".skills"); return s && s.closest(".d-sec"); }], ["Appends", jumpTo(".ap-sec")], ["NP", jumpTo(".np-sec")], ["Materials", jumpTo(".sp-mats")],
+  ["Planner", jumpTo(".pl-sec")], ["Bond", jumpTo(".sp-bondsec")], ["Availability", jumpTo(".sp-avail")], ["Team", jumpTo(".tm-sec")]];
 function phoneDossier(d) {
   if (!phoneish() || !d.classList.contains("open") || d.querySelector("#servant-form")) return;
   if (pageLayout === "compact") {

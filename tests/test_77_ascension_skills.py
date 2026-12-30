@@ -54,7 +54,7 @@ with sync_playwright() as p:
     tap(pg, '[data-ws="close"]'); pg.reload(); pg.wait_for_timeout(1300); tap(pg, '#view-servants .toolbar [data-action="ws-new"]'); tap(pg, '[data-ws="draft-go"]')
     check("the draft keeps the sets", pg.evaluate("document.querySelector('[data-ws=\"fm\"][data-i=\"1\"]') && document.querySelector('[data-ws=\"fm\"][data-i=\"1\"]').getAttribute('aria-pressed')") == "true")
     # a share code
-    tap(pg, ".ws-rail [data-i='7']"); check("Summon lists each set", "(Drowned)" in pg.locator(".ws-checks").inner_text())
+    tap(pg, ".ws-rail [data-i='8']"); check("Summon lists each set", "(Drowned)" in pg.locator(".ws-checks").inner_text())
     pg.evaluate("void (navigator.clipboard.writeText = () => Promise.reject())"); tap(pg, '[data-ws="share"]'); code = pg.locator(".ws-codeout").input_value()
     # ---------- on their page ----------
     tap(pg, '[data-ws="save"]', 1500); s = pg.evaluate(SV)
@@ -83,7 +83,7 @@ with sync_playwright() as p:
     pg.evaluate("(s) => localStorage.setItem('spirit-origin-list:v1:workshop', JSON.stringify({k: Object.assign({}, s.kit, {sets: undefined}), id: s.id, step: 5}))", pg.evaluate(SV))
     pg.evaluate("document.querySelector('[data-action=\"ws-open\"]').click()"); pg.wait_for_timeout(600)
     check("a draft from before keeps the page's sets", len(tabs(pg)) == 2)
-    tap(pg, '[data-ws="fm"][data-i="1"]'); tap(pg, '[data-ws="fm-del"]'); tap(pg, ".ws-rail [data-i='7']"); tap(pg, '[data-ws="save"]', 1200)
+    tap(pg, '[data-ws="fm"][data-i="1"]'); tap(pg, '[data-ws="fm-del"]'); tap(pg, ".ws-rail [data-i='8']"); tap(pg, '[data-ws="save"]', 1200)
     s = pg.evaluate(SV); check("removing the last set in the Workshop takes it off their page", "skillSets" not in s and "sets" not in s["kit"])
     # ---------- a friend, on a phone, with the code ----------
     q = new_page(b, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)

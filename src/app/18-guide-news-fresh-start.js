@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.89.1-beta";
+const APP_VER = "0.91.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,15 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.91.0-beta", d: "30 Dec 2026", t: "Bond Craft Essences of your own", i: [
+    "<b>A Bond step in the Workshop</b>: give a servant of your own a Bond Craft Essence with its picture, what it does and its story, choose how far their bond goes, what each level takes and what it gives, in Saint Quartz, coins or your own words.",
+    "<b>The rest of their page too</b>: Japanese name, voice actor, illustrator, cost, the six parameters, star and NP charge numbers and the hits of every card. What you leave empty is the usual number for their class and rarity, so servants you made before have it all already.",
+  ]},
+  {v: "0.90.0-beta", d: "30 Dec 2026", t: "The new servant page", i: [
+    "<b>The servant page</b> runs from top to bottom like a wiki page, in every look: Servant info and Stats, Skills, Passive Skills, Append Skills, Noble Phantasm, Ascension Materials, Skill Reinforcement Materials, Bond Level and Availability.",
+    "<b>New on it</b>: the hits of Quick, Arts, Buster and Extra, ATK and HP at Lv 100 and 120, voice actor, illustrator, growth curve, the six parameters, every material, what each bond level takes and gives with the Bond 10 Craft Essence, and the summons they were on.",
+    "<b>Paper</b> has the name and stars across the top, the facts on the left and the picture on the right, as big as before.",
+  ]},
   {v: "0.89.1-beta", d: "30 Dec 2026", t: "Terms of use", i: [
     "<b>Terms of Use and a Privacy Policy</b> for Fate/Grand Index and Fate/Grand Librorum: whose work Fate/Grand Order is, what's allowed here, and what an account keeps about you. The link is at the bottom of every page.",
   ]},
@@ -866,7 +875,7 @@ renderDossier = function (force) {
     if (s) {
       const lv = d.querySelector('[data-action="bump"][data-f="level"]'), sec = lv && lv.closest(".d-sec");
       if (sec && !sec.querySelector(".ql")) sec.insertAdjacentHTML("beforeend", quickHTML(s));
-      const x = traitDiff(s), trs = d.querySelector(".tr-sec");
+      const x = traitDiff(s), trs = d.querySelector(".sp-info");
       if (x && trs && !trs.querySelector(".tr-one") && !trKeep().has(x.sig)) {
         const el = document.createElement("div"); el.className = "fill-one tr-one";
         el.innerHTML = `<p>Compared with ${RGN}'s data for <b>${esc(x.a.n)}</b>: ${diffLines(x).map((l) => `<span class="tr-l"><i>${esc(l[0])}</i> ${esc(l[1])}</span>`).join(" ")}</p><button type="button" class="btn sm primary" data-action="tr-one" data-id="${esc(s.id)}">Fix</button><button type="button" class="btn ghost sm" data-action="tr-keep" data-k="${esc(x.sig)}">Keep mine</button>`;

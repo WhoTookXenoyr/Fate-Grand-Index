@@ -89,6 +89,7 @@ with sync_playwright() as p:
     # a name on several lines (balanced by the heading): the light copy breaks where the name breaks
     long_id = pg.evaluate("(() => { const r = Array.from(document.querySelectorAll('#list > .row')).find((x) => /Mysterious Heroine X Alter/.test(x.textContent)); return r && r.dataset.id; })()")
     pg.evaluate(f"localStorage.setItem('{KEY}:favourite', '{long_id}')"); pg.reload(); pg.wait_for_timeout(1500)
+    pg.add_style_tag(content="#dossier .d-head h2 { max-width: 190px; }") # (0.90.0: the name has the row to itself, so it's made to wrap)
     pg.click(f'#list [data-id="{long_id}"]'); pg.wait_for_timeout(700)
     g2 = gleam_fit()
     check(f"on a name of three lines too ({g2})", g2["lines"] >= 2 and g2["worst"] <= 1 and g2["inside"])

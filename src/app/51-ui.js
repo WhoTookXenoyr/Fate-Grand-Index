@@ -254,8 +254,8 @@ document.addEventListener("click", (e) => {
   else if (a === "ui-close") uiClose();
   else if (a === "ui-look") {
     const v = ["classic", "paper"].includes(b.dataset.v) ? b.dataset.v : "beta", was = uiPick(); if (v === was) return;
-    uiPrefs().look = v; uiSave(); uiApply(); renderChrome(); uiSync();
-    toastAction(v === "classic" ? "Classic look: the page as it was before 0.50." : v === "paper" ? "The Paper look is on." : "The new look is on.", "Undo", () => { uiPrefs().look = was; uiSave(); uiApply(); renderChrome(); uiSync(); });
+    uiPrefs().look = v; uiSave(); uiApply(); renderChrome(); uiSync(); if (!S.editing) renderDossier(true);
+    toastAction(v === "classic" ? "Classic look: the page as it was before 0.50." : v === "paper" ? "The Paper look is on." : "The new look is on.", "Undo", () => { uiPrefs().look = was; uiSave(); uiApply(); renderChrome(); uiSync(); if (!S.editing) renderDossier(true); });
   } else if (a === "ui-mini") {
     const v = b.dataset.v != null ? b.dataset.v === "1" : !uiMini(); if (v === uiMini()) return;
     uiPrefs().mini = v; uiSave(); uiApply(); uiSync();

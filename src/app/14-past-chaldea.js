@@ -322,12 +322,6 @@ function baseStatsOf(x) {
     x.dt != null ? {k: "dt", t: "Death Rate", v: pc(x.dt, 10), h: "Base chance for an instant-death effect to land"} : null
   ].filter(Boolean);
 }
-function baseStatsHTML(s) {
-  const a = s && atlasOf(s), L = baseStatsOf(a); if (!L.length) return "";
-  return `<section class="d-sec base-sec"><div class="sec-head"><h3>Base stats <small>${esc(RGN)} data for ${esc(a.n)}</small></h3></div>
-    <dl class="base-stats">${L.map((o) => `<div class="bs-${o.k}" title="${esc(o.h)}"><dt>${esc(o.t)}</dt><dd>${esc(o.v)}</dd></div>`).join("")}</dl>
-  </section>`;
-}
 // 0.76.0: beside Compare, a button to the same servant's page in Past Chaldea
 function pcLinkHTML(s) {
   const a = s && atlasOf(s); if (!a) return "";

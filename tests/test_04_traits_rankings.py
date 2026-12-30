@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg = page(ctx); pg.goto(NEW); pg.wait_for_timeout(1000)
     # ---- traits in the dossier
     pg.click('[data-id="oberon"]'); pg.wait_for_timeout(500)
-    tags = pg.locator(".tr-sec .tr-tag").all_inner_texts()
+    tags = pg.locator(".sp-info .tr-tag").all_inner_texts()
     check(f"Oberon's wiki traits show ({len(tags)}): {tags[:6]}…", "Fae" in tags and "Threat to Humanity" in tags and "Earth" in tags)
     works = pg.locator(".tr-sec .tr-people").first.inner_text()
     check("Oberon works well with Queen Medb (Fae NP charge)", "Queen Medb" in works and "Fae" in works)
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     boosts = pg.locator(".tr-sec").inner_text()
     check("Medb lists the Male servants she boosts", "Queen Medb boosts" in boosts and "in your roster" in boosts and "Oberon" in boosts and "Ivan the Terrible" in boosts)
     # trait filter from a chip
-    pg.click('.tr-sec .tr-tag:text-is("King")'); pg.wait_for_timeout(400)
+    pg.click('.sp-info .tr-tag:text-is("King")'); pg.wait_for_timeout(400)
     n_rows = pg.locator("#list > .row").count()
     check(f"pressing King filters the roster ({n_rows} rows) with a banner", n_rows >= 8 and pg.locator(".tr-banner").count() == 1 and pg.evaluate("document.getElementById('f-trait').value") == "trait:King")
     pg.select_option("#f-trait", "trait:Male"); pg.wait_for_timeout(300)

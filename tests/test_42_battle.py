@@ -168,7 +168,7 @@ with sync_playwright() as p:
     pg.click('[data-ws="dice"]'); pg.wait_for_timeout(500)
     pg.click(".ws-rail [data-i='1']"); pg.wait_for_timeout(250)
     pg.evaluate("(() => { const e = document.querySelector('#ws-name'); e.value = 'Battle Tester'; e.dispatchEvent(new Event('input', {bubbles: true})); })()"); pg.wait_for_timeout(300)
-    pg.click(".ws-rail [data-i='7']"); pg.wait_for_timeout(250); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000)
+    pg.click(".ws-rail [data-i='8']"); pg.wait_for_timeout(250); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1000)
     cid = next(x for x in pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).servants") if x["name"] == "Battle Tester")["id"]
     before = roster(pg)
     pg.click('[data-action="tab"][data-tab="battle"]'); pg.wait_for_timeout(700)

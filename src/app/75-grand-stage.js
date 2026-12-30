@@ -37,7 +37,7 @@ function gsSetCe(g, k, v) {
 // the Craft Essence in slot a or c (one the data still has, of the kind the slot takes)
 function gsCeAt(g, k) { const c = CE_BY_NO.get(num(gsCe(g)[k])); return c && (!GS_ONLY[k] || GS_ONLY[k](c)) ? c : null; }
 // their Bond Craft Essence, and whether it's in the slot: they need Bond 10, and the slot not set to nothing
-function gsBondCe(s) { const a = s && atlasOf(s); if (!a || !a.no) return null; return ATLAS_C.find((c) => c.f === "B" && c.b === a.no) || null; }
+function gsBondCe(s) { if (s && s.custom) return pgCe(s); const a = s && atlasOf(s); if (!a || !a.no) return null; return ATLAS_C.find((c) => c.f === "B" && c.b === a.no) || null; }
 const gsBondMode = (g) => ({fx: "fx", off: "off"})[gsCe(g).b] || "np";
 function gsBondOn(g, s) { const c = gsBondCe(s); return c && (num(s.bond) || 0) >= 10 && gsBondMode(g) !== "off" ? c : null; }
 // the calculators' 50% NP charge at the start of a Grand battle (73-grand-graph.js): the second slot's, as it's set
@@ -93,9 +93,9 @@ function gsCeRowHTML(g, s, x) {
   const ro = S.readOnly;
   if (x.k === "b") {
     const bc = gsBondCe(s), bond = num(s.bond) || 0, mode = gsBondMode(g), has = bc && bond >= 10;
-    const why = !bc ? "The game's data has no Bond Craft Essence for them." : bond < 10 ? `Their Bond Craft Essence comes at Bond 10 (Bond ${bond} now).` : "";
+    const why = !bc ? (s.custom ? "Give them one in the Workshop, on the Bond step." : "The game's data has no Bond Craft Essence for them.") : bond < 10 ? `Their Bond Craft Essence comes at Bond 10 (Bond ${bond} now).` : "";
     return `<div class="gs-cer${has && mode !== "off" ? "" : " none"}"><p class="gs-cek"><b>${x.n}</b><small>${x.hint}</small></p>
-      <p class="gs-cev">${bc ? `<img src="${esc(ceFace(bc))}" alt="" loading="lazy">` : ""}<span><b>${bc ? esc(bc.n) : "None"}</b><small>${why || esc(mode === "off" ? "Not in the slot" : mode === "fx" ? (bc.e || [])[0] || "" : "A 50% NP charge at the start, in place of its effect")}</small></span></p>
+      <p class="gs-cev">${bc && ceFace(bc) ? `<img src="${esc(ceFace(bc))}" alt="" loading="lazy">` : ""}<span><b>${bc ? esc(bc.n) : "None"}</b><small>${why || esc(mode === "off" ? "Not in the slot" : mode === "fx" ? (bc.e || [])[0] || "" : "A 50% NP charge at the start, in place of its effect")}</small></span></p>
       ${has ? `<div class="seg gs-bond" role="group" aria-label="What their Bond Craft Essence gives">${[["np", "50% NP charge"], ["fx", "Its effect"], ["off", "Nothing"]].map(([v, t]) => `<button type="button" data-action="gs-bond" data-g="${g.id}" data-v="${v}" aria-pressed="${mode === v}"${ro ? " disabled" : ""}>${t}</button>`).join("")}</div>` : ""}</div>`;
   }
   const c = gsCeAt(g, x.k);

@@ -33,7 +33,7 @@ with sync_playwright() as p:
     n_modern = pg.evaluate(ON_SCREEN)
     pg.click('#list [data-id="oberon"]'); pg.wait_for_timeout(1000)
     jumps = pg.evaluate("[...document.querySelectorAll('#dossier .ds-jump button')].map(b => b.textContent)")
-    check(f"the servant page has section shortcuts ({jumps})", jumps[:4] == ["Progress", "Planner", "NP", "Skills"] and "Traits" in jumps)
+    check(f"the servant page has section shortcuts ({jumps})", jumps == ["Info", "Progress", "Skills", "Appends", "NP", "Materials", "Planner", "Bond", "Availability", "Team"])
     pg.click('#dossier .ds-jump [data-k="Skills"]'); pg.wait_for_timeout(1200)
     pos = pg.evaluate("(() => { const d = document.getElementById('dossier'), s = d.querySelector('[data-jump=\"Skills\"]'), n = d.querySelector('.ds-jump'); return [s.getBoundingClientRect().top, n.getBoundingClientRect().top, n.getBoundingClientRect().bottom, d.scrollTop]; })()")
     check(f"Skills jumps to the skills, just under the bar, which stays at the top ({pos})", pos[3] > 200 and -2 <= pos[1] <= 2 and pos[2] - 2 <= pos[0] <= pos[2] + 70)

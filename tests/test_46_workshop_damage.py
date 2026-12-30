@@ -110,7 +110,7 @@ with sync_playwright() as p:
     check(f"DEF down on the enemy adds to ATK up ({a10}% + {d10}%: {t['np'][0][1]} is {round(np_(0, a10 + d10))})", near(t["np"][0][1], np_(0, a10 + d10)))
 
     # ---------- a skill level below 10 ----------
-    go(pg, 7)
+    go(pg, 8)
     pg.click('[data-ws="copy"][data-p="np"][data-v="3"]'); pg.wait_for_timeout(200)
     lvsel = pg.evaluate("(() => { const e = document.querySelector('[data-wc=\"skills.0\"]'); if (!e) return false; e.value = '6'; e.dispatchEvent(new Event('input', {bubbles: true})); return true; })()")
     go(pg, 5); pg.click('[data-ws="sk-tab"][data-i="0"]'); pg.wait_for_timeout(350)
@@ -126,7 +126,7 @@ with sync_playwright() as p:
     check(f"NP3 without the skill ({t['np'][0][0]} is {round(want0)})", near(t["np"][0][0], want0))
 
     # ---------- summon them: their page's NP calculator gives the same number ----------
-    go(pg, 7)
+    go(pg, 8)
     pg.click('[data-ws="save"]'); pg.wait_for_timeout(1100)
     y = next((x for x in pg.evaluate(LS)["servants"] if x["name"] == "Orielle of the Last Light"), None)
     check("the servant is summoned", y is not None and y.get("custom") is True)

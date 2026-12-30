@@ -41,22 +41,49 @@ float fold(vec2 w){vec4 n=tl(N,w+vec2(0.,1.3),vec2(3.,.8));vec2 v=w+vec2((n.r-.5
 // two sizes of crags stand between one another
 const vec2 K1=vec2(7.,1.12),K2=vec2(15.,2.4);
 vec2 crag(vec2 w){vec4 a=tl(K,w,K1),b=tl(K,w+vec2(.31,.17),K2);b.g*=.62;return a.g>b.g?vec2(a.g,a.r):vec2(b.g,b.r);}
-float high(vec2 w){float D=w.y;if(night>.5)return 0.;
+float high(vec2 w){float D=w.y;
   if(D>B.z-.06&&D<B.w+.04)return crag(w).x*(1.-shut.y)*smoothstep(-.05,.30,D-B.z)*smoothstep(-.04,.02,B.w-D)*(.10+.15*tl(N,w,vec2(4.,.9)).r);
   if(D>E.x&&D<E.y){vec4 b=tl(M,w,vec2(17.,2.7));return smoothstep(.80,.82,b.b)*sqrt(max(0.,b.g-.30))*.034*inside(D,E.x,E.y)*(1.-shut.z);}
   if(D>E.z-.05&&D<E.w)return fold(w)*.050*inside(D,E.z-.1,E.w+.1)*(1.-shut.w);
   float in0=max(1.-smoothstep(B.x-.16,B.x,D),inside(D,B.y,B.z-.55)*.9);if(in0<.01)return 0.;float c=chain(w)*in0;return c<.01?0.:tl(M,w,vec2(11.,1.75)).g*c*.060;}
 float puff(vec2 w,float k){w.x+=w.y*.35;vec4 a=tl(N,w,vec2(2.,.85)),b=tl(N,w+a.r*.12,vec2(6.,2.1)),c=tl(N,w+b.g*.05,vec2(19.,5.));return smoothstep(.50+k,.92+k*.5,a.b*.66+b.b*.36+(c.r-.5)*.26);}
+// the last map: the same wall, but closed in. A forest full of stars lies in the middle, and bark rises around it on every side
+vec3 last(vec2 q,vec2 u,vec2 O){
+  float s=hit(u,1.);vec2 p=O+u*s;float g=max(dot(p,u),.012);
+  gx=vec2(s/foc,0.);gy=vec2(0.,s/foc/max(g,.05));mip=log2(256.*sqrt(gx.x*gy.y));vec2 w=vec2(atan(p.x,p.y)+roll,cam+s);w.x=mod(w.x+TAU*.5,TAU)-TAU*.5;
+  vec4 n1=tx(N,w,vec2(6.,.96)),n2=tx(N,w,vec2(17.,2.7)),n3=tx(N,w,vec2(43.,6.9)),n4=tx(N,w,vec2(109.,17.));float lace=(n2.r-.5)*.30+(n3.r-.5)*.26+(n4.g-.5)*.22;
+  // ground: deep blue, lighter and violet in places, sown with stars
+  vec3 col=mix(vec3(.050,.075,.54),vec3(.19,.36,.94),smoothstep(.30,.75,n1.r*.6+n2.b*.4));col=mix(col,vec3(.36,.16,.78),smoothstep(.45,.75,n1.g*.7+n2.a*.3)*.75);col*=.82+.36*n3.a;
+  // pools: turquoise, turning pink where the light falls; they branch like rivers
+  float pink=smoothstep(.50,.76,n1.a*.6+n2.g*.25+n3.g*.15),lk=(1.-abs(n1.g*2.-1.))*.46+n1.b*.42+n2.b*.16+lace*.52,pool=smoothstep(.728,.740,lk);vec3 wet=mix(vec3(.16,.55,.74),vec3(.27,.74,.82),n2.a);wet=mix(wet,vec3(.76,.58,.80),pink*.85);wet+=vec3(.16)*(n3.g-.4);col=mix(col,vec3(.50,.36,.72),smoothstep(.703,.728,lk)*.6);col=mix(col,wet,pool);
+  // trees stand in clumps like lace, thickest along the water, with a reddish rim against the light
+  float tr=n1.a*.34+n1.r*.18+n2.a*.46+lace*1.15+.10*smoothstep(.58,.68,lk),free=1.-smoothstep(.728,.775,lk+(n4.a-.5)*.10),wood=smoothstep(.520,.535,tr)*free,rim=smoothstep(.470,.510,tr)*(1.-wood)*(1.-pool);vec4 leaf=tx(T,w,vec2(39.,6.2));
+  vec3 tree=mix(vec3(.040,.048,.24),vec3(.115,.150,.58),smoothstep(.15,.85,leaf.r*.55+n4.r*.45)*(.50+.7*n3.b));tree=mix(tree,vec3(.40,.13,.44),smoothstep(.50,.74,n1.r*.6+n2.g*.4)*.60*(.35+leaf.r));col=mix(col,vec3(.36,.17,.56),rim*.50);col=mix(col,tree,wood*.92);
+  // the valley of crystal: splinters that stand in every direction
+  vec2 v=(w-vec2(0.,1.98))*vec2(1.,.86);float an=atan(v.y,v.x)/TAU,l=length(v),sp=textureLod(N,vec2(an*3.,.2),1.5).r*.55+textureLod(N,vec2(an*11.,.6),0.).g*.55,edge=.36*(.50+.70*sp),cry=smoothstep(edge,edge-.012,l);
+  if(cry>.01){vec4 k1=textureLod(K,vec2(an*3.,l*.9),1.),k2=tx(K,w,vec2(34.,5.4)),k3=textureLod(N,vec2(an*23.,l*1.4),0.);float c=smoothstep(.02,.16,l),hi=mix(k2.r,k1.r*.45+k2.r*.30+k3.g*.30,c)+(n4.r-.5)*.25;vec3 ice=mix(vec3(.06,.36,.56),vec3(.20,.70,.76),smoothstep(.22,.52,hi));ice=mix(ice,vec3(.70,1.,.93),smoothstep(.58,.92,hi));ice=mix(ice,vec3(.16,.80,.52),smoothstep(.46,.72,n1.r*.5+n2.r*.5)*.50*smoothstep(edge,edge*.3,l));col=mix(col,ice*(.78+.35*smoothstep(edge,.0,l)),cry);}
+  vec2 sc=w*vec2(52.,52.),id=floor(sc),f=fract(sc)-.5;float rn=fract(sin(dot(mod(id,vec2(289.)),vec2(12.99,78.23)))*43758.5);f+=vec2(rn-.5,fract(rn*57.)-.5)*.7;col+=vec3(.80,.90,1.)*smoothstep(.13,.02,length(f))*step(.92,rn)*(.35+.65*fract(rn*91.))*smoothstep(4.,1.2,s)*(1.-wood*.6);
+  // a great root lies in front, with a hollow in it
+  float fib=tx(N,vec2(w.x+w.y*.05,w.y),vec2(140.,1.3)).r,rx=w.x+sin(w.y*3.)*.02,rt=smoothstep(1.,.84,abs(rx)/(.125+.05*smoothstep(1.5,.9,w.y))+(fib-.5)*.45)*smoothstep(1.62,1.52,w.y+(fib-.5)*.55+abs(rx)*1.2);vec3 hollow=mix(vec3(.030,.030,.105),vec3(.33,.33,.66),smoothstep(.42,.80,fib)*smoothstep(.035,.12,abs(rx)));col=mix(col,hollow,rt*.97);
+  // the arena: how far a place is from the middle, 1 at the foot of the bark
+  vec2 e=vec2(w.x/.93,max(0.,w.y-1.35)/2.15);float th=atan(e.x,w.y>1.35?e.y:(w.y-1.35)*.62),r=length(e)+(n2.r-.5)*.07+(n4.r-.5)*.06;
+  float T0=th*1.55,rr=length(e),n=textureLod(N,vec2(T0*.3,rr*.16),0.).r,x=T0+(n-.5)*.09,red=0.;const vec3 G[5]=vec3[5](vec3(-.98,.10,.9),vec3(-.52,.055,.7),vec3(-.13,.05,.55),vec3(.33,.07,.8),vec3(.86,.09,1.));for(int k=0;k<5;k++){float d=(th+(n-.5)*.10-G[k].x)/G[k].y;red+=exp(-d*d)*G[k].z;}
+  float a1=1.-abs(textureLod(N,vec2(x*1.9,rr*.09),0.).r*2.-1.),a2=textureLod(N,vec2(x*6.7+rr*.10,rr*.20),0.).g,a3=1.-abs(textureLod(N,vec2(x*19.-rr*.20,rr*.42),0.).r*2.-1.),a4=textureLod(N,vec2(x*41.+rr*.3,rr*.7),0.).a,h=a1*.30+a2*.26+a3*.27+a4*.20;
+  vec3 b=mix(vec3(.040,.040,.140),vec3(.40,.38,.70),smoothstep(.34,.90,h));b*=.42+.75*smoothstep(3.,1.05,rr);b=mix(b,b*.5+vec3(.72,.13,.24)*(.15+1.1*h*h),min(1.,red)*smoothstep(2.9,1.05,rr)*.85);
+  float up=smoothstep(.97,1.02,r);col=mix(col,col*.62+vec3(.55,.12,.24)*(.35+.5*n3.r),min(1.,red)*smoothstep(.40,1.,rr)*(1.-up)*.60);col*=mix(1.,.62,smoothstep(.86,1.,r)*(1.-up));col=mix(col,b*mix(.45,1.,smoothstep(1.,1.16,r)),up);
+  return col;}
 void main(){
-  vec2 q=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-mid,u=q/foc,O=vec2(0.,C);float s=hit(u,1.),S=s;vec2 p=O+u*s;float g=max(dot(p,u),.012);
+  vec2 q=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-mid,u=q/foc,O=vec2(0.,C);
+  if(night>.5){vec3 c=last(q,u,O);c=mix(c,c*c*(3.-2.*c),.35);vec2 e=gl_FragCoord.xy/size-.5;o=vec4(c*(1.-dot(e,e)*.55),1.);return;}
+  float s=hit(u,1.),S=s;vec2 p=O+u*s;float g=max(dot(p,u),.012);
   gx=vec2(s/foc,0.);gy=vec2(0.,s/foc/max(g,.05));mip=log2(256.*sqrt(gx.x*gy.y));vec2 w=vec2(atan(p.x,p.y)+roll,cam+s);
   // walk along the last bit of the look, to see what stands in front of the wall
-  float rise=0.;if(s<8.&&night<.5){bool tall=w.y>B.z-.1&&w.y<B.w+.8;float TOP=tall?.24:.062;int n=tall?30:12;float len=min(TOP/g,1.8),x=s-len,st=len/float(n);
+  float rise=0.;if(s<8.){bool tall=w.y>B.z-.1&&w.y<B.w+.8;float TOP=tall?.24:.062;int n=tall?30:12;float len=min(TOP/g,1.8),x=s-len,st=len/float(n);
     for(int k=0;k<n;k++){x+=st;vec2 P=O+u*x;float up=1.-length(P),h=high(vec2(atan(P.x,P.y)+roll,cam+x));if(h>up){float a=x-st,b=x;for(int j=0;j<5;j++){float m=(a+b)*.5;P=O+u*m;if(high(vec2(atan(P.x,P.y)+roll,cam+m))>1.-length(P))b=m;else a=m;}s=b;break;}}
     p=O+u*s;w=vec2(atan(p.x,p.y)+roll,cam+s);rise=high(w);}
   vec4 n1=tx(N,w,vec2(3.,.50)),n2=tx(N,w,vec2(8.,1.9)),n3=tx(N,w,vec2(34.,6.2));
   // the borders between the layers aren't quite straight
-  float D=w.y+(n1.r-.5)*.07+(n2.g-.5)*.035;int L=night>.5?8:layer(D);float top=L==0||night>.5?9.:D-ends(L-1),end=L==8?9.:ends(L)-D;if(L==4&&rise>.004){L=3;end=.02;}if(L==6&&end<.3&&rise>.0){L=7;top=.02;}
+  float D=w.y+(n1.r-.5)*.07+(n2.g-.5)*.035;int L=layer(D);float top=L==0?9.:D-ends(L-1),end=L==8?9.:ends(L)-D;if(L==4&&rise>.004){L=3;end=.02;}if(L==6&&end<.3&&rise>.0){L=7;top=.02;}
   // a roof of trees; the near ones stand up a little
   vec4 c0=tx(T,w,vec2(14.,2.23)),c1=tx(T,w-vec2(0.,(c0.g-.4)*.016/max(g,.2)),vec2(14.,2.23)),c2=tx(T,w.yx*vec2(TAU*.2,.2)+w*.3,vec2(TAU*4.7,4.7));
   float leaf=mix(c1.r,c2.r,.22),big=n1.r*.6+n2.r*.4;
@@ -68,13 +95,9 @@ void main(){
   vec3 dark=vec3(.040,.135,.090),midc=vec3(.135,.370,.200),hi=vec3(.38,.60,.29),grass=vec3(.47,.60,.29),wet=L==4||L==6?vec3(.25,.58,.74):vec3(.27,.66,.83),stone=vec3(.70,.61,.57),deep=vec3(.20,.155,.18);
     if(L==2){dark=vec3(.055,.150,.075);midc=mix(midc,vec3(.20,.40,.16),.5);}
   if(L==8){dark=vec3(.045,.130,.140);midc=vec3(.095,.255,.245);hi=vec3(.19,.38,.35);grass=midc;wet=vec3(.190,.350,.47);stone=vec3(.20,.30,.32);deep=vec3(.03,.07,.09);plain=0.;}
-  if(night>.5){float neb=n1.r*.55+n2.b*.45,vio=smoothstep(.40,.72,n1.g*.6+n2.r*.4),red=smoothstep(.55,.80,n1.a);
-    vec3 sky0=mix(vec3(.060,.070,.42),vec3(.22,.40,.86),smoothstep(.45,.80,neb));sky0=mix(sky0,vec3(.36,.16,.52),vio*.75);vec2 sc=w*vec2(60.,60.);vec2 id=floor(sc),f=fract(sc)-.5;float rn=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5);f+=vec2(rn-.5,fract(rn*57.)-.5)*.7;
-    sky0+=vec3(.85,.92,1.)*smoothstep(.10,.02,length(f))*step(.955,rn)*smoothstep(5.,1.5,s);dark=vec3(.030,.030,.13);midc=mix(vec3(.075,.075,.30),vec3(.24,.06,.22),red);hi=mix(vec3(.14,.17,.50),vec3(.40,.13,.34),red);grass=sky0;wet=mix(vec3(.24,.62,.68),vec3(.74,.52,.74),smoothstep(.40,.60,n2.g*.6+n1.a*.4));
-    plain=smoothstep(.485,.505,n2.a*.40+n1.r*.35+n3.r*.25);shore=.70;lakes=n1.b+(n2.r-.5)*.34+(n3.r-.5)*.09;lake=smoothstep(shore,shore+.012,lakes);bank=0.;river=0.;}
   vec3 wood=mix(dark,midc,smoothstep(.05,.62,leaf));wood=mix(wood,hi,smoothstep(.55,1.,leaf)*(.45+.5*c1.b));wood*=.72+.62*big;wood=mix(wood,wood*vec3(1.22,1.10,.80),(c1.b-.4)*.5);
   float lime=L==2?smoothstep(.80,.74,end+(n2.r-.5)*.30):0.;grass=mix(grass,vec3(.45,.65,.30),lime);
-  vec3 field=night>.5?grass:grass*(.72+.36*n3.r+.16*n2.g);field=mix(field,wood,smoothstep(.70,.86,c1.g*n3.b+c1.g*.35)*.8*(1.-lime)*(1.-night));if(lime>0.){field=mix(field,grass*(.80+.30*tx(N,w,vec2(80.,13.)).r+.16*n3.g),lime);plain=max(plain,lime*1.13);lake*=1.-lime;bank*=1.-lime;river*=1.-lime;}
+  vec3 field=grass*(.72+.36*n3.r+.16*n2.g);field=mix(field,wood,smoothstep(.70,.86,c1.g*n3.b+c1.g*.35)*.8*(1.-lime));if(lime>0.){field=mix(field,grass*(.80+.30*tx(N,w,vec2(80.,13.)).r+.16*n3.g),lime);plain=max(plain,lime*1.13);lake*=1.-lime;bank*=1.-lime;river*=1.-lime;}
   col=mix(wood,field,plain*.88);
   // rock, lit from the depths where the sun hangs
   vec4 rk=tx(M,w,vec2(11.,1.75));float cr=n3.g*.5+tx(N,w,vec2(90.,15.)).g*.5;vec3 rock=mix(deep,stone,smoothstep(.14,.86,rk.r+(cr-.5)*.62));rock+=vec3(.16)*smoothstep(.72,.95,rk.g+(cr-.5)*.4);rock*=.80+.35*rk.b;
@@ -83,7 +106,7 @@ void main(){
   float rip=n3.a*.6+n2.g*.4;vec3 sea=wet*(.80+.30*rip)+vec3(.55)*smoothstep(.80,.95,n3.g)*.35;col=mix(col,col*.55,bank);col=mix(col,mix(sea,vec3(.80,.96,.98),smoothstep(shore+.022,shore+.004,lakes)*.55),lake);col=mix(col,wet*.80,river*.8);
   float foam=0.,sh=0.;if(L==1||L==3||L==5||L==7){vec3 land=col,flat0;sh=L==1?shut.x:L==3?shut.y:L==5?shut.z:L==7?shut.w:0.;float soft=n1.r*.5+n2.r*.35+n3.r*.15;
     if(L==1){vec4 a=tx(N,w+vec2(0.,(n2.r-.5)*.07),vec2(3.,3.6)),b=tx(N,w+vec2(.4,(n2.a-.5)*.08),vec2(6.,6.));float br=max(smoothstep(.075,.012,abs(a.r-.5)),smoothstep(.055,.008,abs(b.b-.5))*.85);br=max(br,smoothstep(.050,.008,abs(a.b-.46))*.8);br*=smoothstep(.30,.62,n3.r*.6+n2.g*.5);
-      land=mix(vec3(.135,.40,.50),vec3(.34,.70,.80),smoothstep(.3,.75,a.g*.6+n3.r*.3+n2.b*.2));land=mix(land,vec3(.90,1.,1.),clamp(br,0.,1.)*.90);land=mix(land,wood*1.05,smoothstep(.665,.685,b.a*.62+n1.r*.20+n3.g*.22));foam=smoothstep(.060,.018,min(top,end)+(n3.r-.5)*.03);land=mix(land,vec3(.82,.98,1.),foam*.85);flat0=vec3(.42,.105,.095)*(.82+.36*soft);}
+      land=mix(vec3(.135,.40,.50),vec3(.34,.70,.80),smoothstep(.3,.75,a.g*.6+n3.r*.3+n2.b*.2));land=mix(land,vec3(.90,1.,1.),clamp(br,0.,1.)*.90);land=mix(land,wood*1.05,smoothstep(.665,.685,b.a*.62+n1.r*.20+n3.g*.22));foam=smoothstep(.060,.018,min(top,end)+(n3.r-.5)*.03);land=mix(land,vec3(.82,.98,1.),foam*.85);flat0=vec3(.42,.055,.080)*(.82+.36*soft);}
     if(L==3){vec2 k=crag(w);float grit=tx(N,w,vec2(60.,3.)).r*.6+cr*.4,li=k.y+.04+(grit-.5)*.55;land=mix(vec3(.080,.098,.135),vec3(.300,.345,.420),smoothstep(.10,.50,li));land=mix(land,vec3(.74,.79,.85),smoothstep(.52,.92,li));
       land*=.50+.75*smoothstep(.0,.55,k.x);land=mix(land,vec3(.74,.82,.86),smoothstep(.52,.84,n2.b*.6+n1.r*.4)*smoothstep(.42,.06,k.x)*.75);flat0=vec3(.70,.86,.86)*(.80+.34*soft);}
     if(L==5){float du=n2.r*.5+n1.g*.5;land=vec3(.77,.685,.53)*(.84+.18*n1.r+.10*n3.r+.08*cr);land=mix(land,vec3(.60,.525,.40),smoothstep(.50,.66,du)*.42);land*=clamp(1.+(n2.r-tx(N,w+vec2(-.03,.02),vec2(8.,1.9)).r)*.9,.80,1.12);
@@ -95,15 +118,14 @@ void main(){
   // every layer begins under the edge of the one above
   col*=mix(.42+.58*smoothstep(-.004,.075,top),1.,foam*(1.-sh)*.8);col*=1.-.30*smoothstep(.030,.0,end);
   // clouds hang in the air between you and the wall, and lay their shade on it
-  float sky=night>.5?.0:L==0?1.:L==2?.80:L==3?.55:L==4?1.:L==5?.18:L==6?.95:L==7?.30:.08;sky*=smoothstep(.0,.35,s);
+  float sky=L==0?1.:L==2?.80:L==3?.55:L==4?1.:L==5?.18:L==6?.95:L==7?.30:.08;sky*=smoothstep(.0,.35,s);
   if(sky>.01){float v=t*.006;col*=1.-.34*puff(w+vec2(v-.05,.10),.02)*sky*smoothstep(.2,.8,s);
     for(int k=0;k<2;k++){float R=k==0?.92:.82,x=hit(u,R);vec2 P=O+u*x,W=vec2(atan(P.x,P.y)+roll+v*(k==0?1.:1.7)+float(k)*1.9,cam+x+float(k)*2.3);float d=puff(W,k==0?.0:.07)*sky*smoothstep(.15,.6,x);
       float sun=clamp((d-puff(W+vec2(-.03,.06),k==0?.0:.07))*1.6+.5,0.,1.);col=mix(col,mix(vec3(.60,.70,.72),vec3(.97,1.,1.),sun*.6+.4*d),d*(k==0?.86:.70));}}
   // the air gets thicker with the distance
-  float far=1.-exp(-max(0.,S-1.9)*mix(.16,.30,smoothstep(8.5,12.5,cam))),low=smoothstep(8.5,12.,cam+min(S,2.)*.4);vec3 air=mix(vec3(.21,.51,.48),vec3(.075,.235,.240),low);if(night>.5){float v=S*.045+(n1.g-.5)*.02,q=(textureLod(N,vec2(w.x/TAU*3.,v),1.).r-.5)*.05,x=w.x/TAU+q,th=textureLod(N,vec2(x*29.,v*1.3),0.).g*.5+textureLod(N,vec2(x*61.,v*2.),0.).r*.28+textureLod(N,vec2(x*11.,v*.7),0.).a*.32,rd=smoothstep(.42,.70,textureLod(N,vec2(w.x/TAU*3.,.62),3.).b*.8+n2.r*.2)*(.45+th);
-    air=mix(vec3(.075,.070,.21),vec3(.47,.42,.76),smoothstep(.40,.78,th));air=mix(air,vec3(.88,.17,.32)*(.35+1.1*th),clamp(rd*smoothstep(1.9,3.,S)*smoothstep(9.,4.,S)*1.1,0.,.9));air*=mix(1.,.28,smoothstep(3.5,11.,S));far=smoothstep(1.55,2.25,S+(n2.r-.5)*.7+(n3.g-.5)*.4+(th-.5)*.9);}col=mix(col,air,far*.93);
+  float far=1.-exp(-max(0.,S-1.9)*mix(.16,.30,smoothstep(8.5,12.5,cam))),low=smoothstep(8.5,12.,cam+min(S,2.)*.4);vec3 air=mix(vec3(.21,.51,.48),vec3(.075,.235,.240),low);col=mix(col,air,far*.93);
   // below the cliff, light falls in thin rays towards the bottom
-  if(low>.5&&night<.5){float ray=smoothstep(.52,.84,textureLod(N,vec2(w.x/TAU*41.,S*.03),0.).g*.62+textureLod(N,vec2(w.x/TAU*97.,S*.09+.4),0.).a*.42);col+=vec3(.42,.66,.64)*ray*smoothstep(1.7,3.6,S)*smoothstep(22.,6.,S)*(low-.5)*.62;}
+  if(low>.5){float ray=smoothstep(.52,.84,textureLod(N,vec2(w.x/TAU*41.,S*.03),0.).g*.62+textureLod(N,vec2(w.x/TAU*97.,S*.09+.4),0.).a*.42);col+=vec3(.42,.66,.64)*ray*smoothstep(1.7,3.6,S)*smoothstep(22.,6.,S)*(low-.5)*.62;}
   // the sun hangs in the middle of the well, until you're below it
   float sz=max(6.4-cam,2.8),sv=(1.-smoothstep(4.5,5.3,cam))*sun0;vec2 sp=(q-vec2(0.,-C*foc/sz))/foc;float sd=length(sp)*sz;col=mix(col,vec3(1.),smoothstep(.175,.160,sd)*sv);col+=vec3(.80,1.,.96)*(exp(-sd*sd*9.)*.34+exp(-sd*2.2)*.16)*sv;
   col=mix(col,col*col*(3.-2.*col),.32);vec2 e=gl_FragCoord.xy/size-.5;col*=1.-dot(e,e)*.45;o=vec4(col,1.);
@@ -152,10 +174,10 @@ function mount(view, o) {
   const tex = (unit, S, d) => { gl.activeTexture(gl.TEXTURE0 + unit); const X = gl.TEXTURE_2D; gl.bindTexture(X, gl.createTexture()); gl.texImage2D(X, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.texParameteri(X, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(X); const x = gl.getExtension("EXT_texture_filter_anisotropic"); if (x && !window.FGL_SOFT) gl.texParameterf(X, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
   paint = paint || [noise(), trees(512), peaks(512), crags(512)]; tex(0, 256, paint[0]); tex(1, 512, paint[1]); tex(2, 512, paint[2]); tex(3, 512, paint[3]);
   view.prepend(cv); const over = document.createElement("canvas"); over.className = "wl way"; cv.after(over); const pen = over.getContext("2d");
-  const still = matchMedia("(prefers-reduced-motion:reduce)").matches, BASE = o.end + .6;
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches, BASE = o.end + (o.night ? .1 : .6);
   let W = 0, H = 0, z = 0, roll = 0, shut = o.shut, fly = 0, beat = 0, moved = 0, shown = true, last = 0, gone = false, sharp = window.FGL_SOFT || 1, slow = 0, tick = 0;
   // the middle of the well on the screen, and how far the camera stays from a place so that it stands well above the bar
-  const lens = () => ({x: W / 2, y: H * .17, f: Math.min(H * .86, W * 1.05)}), NEAR = () => { const l = lens(); return l.f * (1 - LOW) / ((H - o.pad()) * .72 - l.y); };
+  const lens = () => ({x: W / 2, y: H * (o.night ? -.05 : .17), f: Math.min(H * .86, W * 1.05)}), NEAR = () => { const l = lens(); return l.f * (1 - LOW) / ((H - o.pad()) * .72 - l.y); };
   const spot = (a, d, l) => { const x = d - z; if (x < .12) return null; const b = a - roll; return [l.x + Math.sin(b) * l.f / x, l.y + (Math.cos(b) - LOW) * l.f / x, x]; };
   function put() {
     if (!W || gone) return; const l = lens(), k = cv.width / W, s = (n, ...v) => gl["uniform" + v.length + "f"](u[n], ...v);

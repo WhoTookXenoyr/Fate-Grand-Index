@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.89.0-beta";
+const APP_VER = "0.89.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,9 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.89.1-beta", d: "30 Dec 2026", t: "Terms of use", i: [
+    "<b>Terms of use and privacy</b> for Fate/Grand Index and Fate/Grand Librorum, in plain words: whose work Fate/Grand Order is, what's allowed here, and what an account keeps about you. The link is at the bottom of every page.",
+  ]},
   {v: "0.89.0-beta", d: "30 Dec 2026", t: "The game's three grails", i: [
     "<b>A small Holy Grail beside the stars</b> of every servant you've grailed, like in the game: a plain one past their own max level, one with a <b>star</b> from Lv 100, and one with a <b>ring around the star</b> at Lv 120.",
     "It follows their level by itself, in your list, on servant pages, on Home, in Versus, in formations and in party pictures.",

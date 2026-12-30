@@ -262,6 +262,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.89.1-beta: terms of use (30 Dec 2026)
+
+- **Noyr (30 Dec 2026)**: "I'm never taking credit for what's theirs [...] we should make our own terms of use". One page for both sites, `src/site/terms.html`, served at `/terms` (and privacy at `/terms#privacy`), without scripts and with a Content-Security-Policy of its own. The service worker leaves it alone, so it's never the app's page or an old copy.
+- Linked from F/GI's footer, the account window (making an account means agreeing to them) and Librorum's footer.
+- **Keep it true**: it says what the server stores, who sees it, how long, and which other companies a visitor's browser talks to. A change to `server/schema.js`, to who sees what, or to where the page loads things from needs a look at it, and a new date at its top.
+- `tests/api/test_hosted_terms.py`.
+
 ## 0.89.0-beta: the game's three grails (30 Dec 2026)
 
 - **Noyr (29 Dec 2026)** found out from the wiki that the game has three small Holy Grails beside a servant's stars: plain once grailed, with a small star at Lv 100, with a ring around that star at Lv 120. The card frames had the big ones since 0.58.0 (`cfStarsOf`); the text stars had none.

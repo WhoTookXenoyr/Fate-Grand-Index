@@ -5,7 +5,7 @@
    never stops a scene. */
 (() => {
 "use strict";
-const G = window.FGL_STAGE, ST = G.ST, num = G.num, API = "https://api.atlasacademy.io";
+const G = window.FGL_STAGE, num = G.num, API = "https://api.atlasacademy.io";
 // what the reader can change while reading, and what it starts with
 const START = {sound: true, vol: 55, bgm: 100, se: 100, vo: 100, speed: 48, size: 100, lead: 100, glass: 100, calm: false, zoom: 100, small: 75, fx: "more", help: true, ways: {}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -109,7 +109,7 @@ function html(ps, marks) {
     if (p.cmd) return marks ? `<i data-c="${n}"></i>` : "";
     if (p.br) return "<br>";
     const st = (p.c ? "color:" + p.c + ";" : "") + (SIZES[p.s] ? "font-size:" + SIZES[p.s] : "");
-    if (p.pic) return `<img class="word" src="${ST}Marks/${esc(p.pic)}.png" alt="(words nobody can read)">`;
+    if (p.pic) return `<img class="word" src="${G.ST}Marks/${esc(p.pic)}.png" alt="(words nobody can read)">`;
     if (p.dash) return `<span class="line" data-n="${p.dash}" style="width:${Math.min(16, p.dash * 1.1)}em;${st}"></span>`;
     const t = p.ruby ? `<ruby>${esc(p.t)}<rt>${esc(p.ruby)}</rt></ruby>` : esc(p.t);
     return st ? `<span style="${st}">${t}</span>` : t;
@@ -132,7 +132,7 @@ function mixer(O, tune) {
   const more = () => { while (ready.size < 16 && queue.length) { const u = queue.shift(), a = new Audio(); a.preload = "auto"; a.src = u; ready.set(u, a); } };
   const primed = (u) => { const a = ready.get(u); if (!a) return new Audio(); ready.delete(u); more(); return a.error ? new Audio() : a; };
   const drop = () => { ready.forEach((a) => { a.removeAttribute("src"); a.load(); }); ready = new Map(); queue = []; };
-  const at = (a) => /^se(Loop)?$/.test(a[0]) && a[1] ? `${ST}Audio/${folder(a[1])}/${a[1]}.mp3` : /^(cueSe|tVoice)$/.test(a[0]) && a[2] ? `${ST}Audio/${a[1]}/${a[2]}.mp3` : a[0] === "tVoiceUser" ? at(mine(a)) : "";
+  const at = (a) => /^se(Loop|Continue)?$/.test(a[0]) && a[1] ? `${G.ST}Audio/${folder(a[1])}/${a[1]}.mp3` : /^(cueSe(Continue)?|tVoice)$/.test(a[0]) && a[2] ? `${G.ST}Audio/${a[1]}/${a[2]}.mp3` : a[0] === "tVoiceUser" ? at(mine(a)) : "";
   const mine = (a) => ["tVoice", ...a.slice(O.female ? 3 : 1).slice(0, 2)]; // a line that names the Master exists twice
   // all = the sound commands of a scene in their order; the first n are worth waiting for
   function prime(all, n) {
@@ -150,19 +150,21 @@ function mixer(O, tune) {
     const now = performance.now(), one = [...on].filter((s) => s !== music && !s.a.loop);
     if (byId(id).some((s) => loop || now - s.at < 90)) return; // the same sound twice at once is only louder
     if (one.length > 7) ramp(one[0], 0, .15, true);
-    play(id, `${ST}Audio/${dir}/${id}.mp3`, .6, loop, v, sec).at = now;
+    play(id, `${G.ST}Audio/${dir}/${id}.mp3`, .6, loop, v, sec).at = now;
   }
   const said = (id) => { const m = /^(\d+)_(\d+)_(\w+)$/.exec(id); return /^NP_/.test(id) ? `NoblePhantasm_${id.split("_")[1]}/${id}` : m ? `${/^B/.test(m[3]) ? "Servants" : "ChrVoice"}_${m[1]}/${m[2]}_${m[3]}` : ""; };
-  const speak = (path) => { [...on].filter((s) => s.id === "voice").forEach((s) => ramp(s, 0, .1, true)); if (path && level()) play("voice", `${ST}Audio/${path}.mp3`, .9, false, 1, 0); };
+  const speak = (path) => { [...on].filter((s) => s.id === "voice").forEach((s) => ramp(s, 0, .1, true)); if (path && level()) play("voice", `${G.ST}Audio/${path}.mp3`, .9, false, 1, 0); };
   /* the script's sound commands. Says true when it was one. */
   function run(a) {
     switch (a[0]) {
-      case "bgm": case "jingle": if (!a[1]) return true; if (music && music.id === a[1]) { ramp(music, num(a[3], 1), num(a[2], 0)); return true; } { const m = music; if (m) { music = null; ramp(m, 0, .5, true); } } song(play(a[1], `${ST}Audio/Bgm/${a[1]}/${a[1]}.mp3`, .5, a[0] === "bgm", num(a[3], 1), Math.max(.15, num(a[2], 0)), true)); return true;
+      case "bgm": case "jingle": if (!a[1]) return true; if (music && music.id === a[1]) { ramp(music, num(a[3], 1), num(a[2], 0)); return true; } { const m = music; if (m) { music = null; ramp(m, 0, .5, true); } } song(play(a[1], `${G.ST}Audio/Bgm/${a[1]}/${a[1]}.mp3`, .5, a[0] === "bgm", num(a[3], 1), Math.max(.15, num(a[2], 0)), true)); return true;
       case "bgmStop": case "bgmStopEnd": if (music) { const m = music; song(null); ramp(m, 0, Math.max(.08, num(a[2], .3)), true); } return true;
       case "se": case "seLoop": effect(a[1], folder(a[1] || ""), a[0] === "seLoop", num(a[3], 1), num(a[2], 0)); return true;
       case "cueSe": if (a[2]) effect(a[2], a[1], false, num(a[4] != null ? a[4] : a[3], 1), a[4] != null ? num(a[3], 0) : 0); return true;
       case "seStop": case "cueSeStop": { const id = byId(a[1]).length ? a[1] : a[2], t = id === a[1] ? a[2] : a[3]; byId(id).forEach((s) => ramp(s, 0, Math.max(.05, num(t, .1)), true)); return true; }
       case "seVolume": case "cueSeVolume": byId(a[1]).forEach((s) => ramp(s, num(a[3], 1), num(a[2], 0))); return true;
+      /* sounds that go on while you read: the same as the others, but the last word is the number of their own channel */
+      case "seContinue": case "seContinueStop": case "seContinueVolume": case "cueSeContinue": case "cueSeContinueStop": case "cueSeContinueVolume": { const cue = a[0][0] === "c", l = a.slice(1), dir = cue ? l.shift() : "", id = l.shift() || ""; l.pop(); if (/Stop$/.test(a[0])) byId(id).forEach((s) => ramp(s, 0, Math.max(.05, num(l[0], .1)), true)); else if (/Volume$/.test(a[0])) byId(id).forEach((s) => ramp(s, num(l[1], 1), num(l[0], 0))); else if (id) effect(id, dir || folder(id), false, num(l[1], 1), num(l[0], 0)); return true; }
       case "voice": speak(said(a[1] || "")); return true;
       case "tVoice": speak(`${a[1]}/${a[2]}`); return true;
       case "tVoiceUser": return run(mine(a));
@@ -189,8 +191,8 @@ function mixer(O, tune) {
   return {run: run, voice: () => [...on].some((s) => s.id === "voice" && !s.ramp), hush: hush, click: click, chord: chord, prime: prime, drop: drop, reel: reel, turn: () => { on.forEach(turn); if (film) turn({a: film, base: 1, v: 1}); }, ended: (id, ms) => { const l = id === "voice" ? [...on].filter((s) => s.id === "voice") : byId(id); return Promise.race([Promise.all(l.map((s) => s.end)), new Promise((r) => setTimeout(r, l.length ? ms : 0))]); }, now: () => [...on].map((s) => [s.id, s.a.volume, s.a.muted]).concat(ringing ? [["card " + ringing, 1, false]] : [])};
 }
 
-let songs = null; // the titles of the game's songs, fetched once, when somebody opens the sound settings
-const title = async (id) => { if (!songs) songs = fetch(API + "/export/NA/nice_bgm.json").then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
+let songs = null, songsOf = false; // the titles of the game's songs, fetched once, when somebody opens the sound settings
+const title = async (id) => { const jp = /\/JP\/$/.test(G.ST); if (!songs || songsOf !== jp) songsOf = jp, songs = fetch(API + (jp ? "/export/JP/nice_bgm_lang_en.json" : "/export/NA/nice_bgm.json")).then((r) => r.json()).then((l) => new Map(l.map((b) => [b.fileName, String(b.name || "").replace(/\s*\n\s*/g, " ")]))).catch(() => { songs = null; return new Map(); }); return (await songs).get(id) || ""; };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {star: svg('<path d="M12 4.500l2.300 4.800 5.200.700-3.800 3.600.900 5.200L12 16.300l-4.600 2.500.900-5.200L4.500 10l5.200-.700z"/>'), fx: svg('<path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3v4M16.500 5h4M18.500 16v4M16.500 18h4"/>'), prev: svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), ahead: svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), full: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), wide: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14"/>'), small: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'), set: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'), disc: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12"/>'), on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
 
@@ -202,10 +204,12 @@ const ICON = {star: svg('<path d="M12 4.500l2.300 4.800 5.200.700-3.800 3.600.90
    A spot is a place in the section: scene s, its line n, and the answers c given on the way there; of is how many lines there are. */
 function open(R) {
   R = {onSpot() {}, onScene() {}, words: () => [], word: () => "", kept: () => false, keep: null, ...R};
+  G.region(R.jp ? "JP" : "NA");
   const root = document.getElementById("reader"), before = document.activeElement, O = {...START, ...R.opts};
   root.innerHTML = `<div class="screen"><div class="stage" aria-hidden="true"></div>
     <div class="dlg gone"><button type="button" class="nm"><span></span></button><div class="tx" aria-live="polite"><div class="ln"><span class="ink"></span></div></div></div><button type="button" class="grip" tabindex="-1" aria-hidden="true" title="Drag to change the size" hidden></button></div>
     <div class="rbar"><b>${esc((R.names || [])[R.from ? R.from.s : 0] || R.title)}</b><div class="ctl step"><button type="button" data-r="prev" title="Previous text (left arrow)" disabled>${ICON.prev}Prev</button><button type="button" data-r="ahead" title="Next text (right arrow)">Next${ICON.ahead}</button></div><div class="ctl"><button type="button" data-r="auto" aria-pressed="false">Auto</button><button type="button" data-r="log">Log</button><button type="button" data-r="text">Read as text</button><button type="button" data-r="hide">Hide text</button></div><div class="ctl vol"><button type="button" class="ic" data-r="sound"></button><input type="range" data-o="vol" min="0" max="100" step="1" aria-label="Volume"></div><div class="ctl"><button type="button" class="ic" data-r="set" aria-label="Sound and text settings" title="Sound and text settings">${ICON.set}</button><button type="button" class="ic" data-r="fx"></button><button type="button" class="ic" data-r="wide"></button><button type="button" class="ic" data-r="full"${document.fullscreenEnabled ? "" : " hidden"}></button></div><div class="ctl"><button type="button" data-r="skip">Skip scene</button><button type="button" data-r="close">Close</button></div><div class="said" role="status"></div></div>`;
+  root.lang = R.jp ? "ja" : ""; if (R.jp) root.querySelector(".rbar").lang = "en"; else root.removeAttribute("lang");
   root.hidden = false; root.className = ""; document.body.classList.add("reading"); root.tabIndex = -1; root.focus({preventScroll: true});
   const $ = (s) => root.querySelector(s), box = $(".stage"), dlg = $(".dlg"), nm = $(".nm"), nmt = $(".nm span"), bx = $(".tx"), tx = $(".ink"), spk = $('[data-r="sound"]'), big = $('[data-r="full"]'), scr = $(".screen"), grip = $(".grip"), wide = $('[data-r="wide"]');
   let song = ""; const stage = G.make(box, O), snd = mixer(O, (id) => { song = id; playing(); }); O.onFilm = (v) => snd.reel(v);
@@ -332,7 +336,7 @@ function open(R) {
     if (rush) land();
     if (dead || skip) return; R.onSpot({s: now, n: said, c: picked.slice(), of: of});
     log.push(line); who = s.who; atLine = true; steps1();
-    nmt.textContent = s.who; nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
+    nmt.textContent = s.who; { const en = R.alias && s.who ? R.alias(s.who) : ""; if (en) { const x = document.createElement("small"); x.lang = "en"; x.textContent = en; nmt.append(x); } } nm.classList.toggle("no", !s.who); const has = !!(s.who && R.lore(s.who)); nm.classList.toggle("has", has); nm.tabIndex = has ? 0 : -1; if (has) nm.setAttribute("aria-label", s.who + ", open lore"); else nm.removeAttribute("aria-label");
     stage.speaker(s.slot, s.who);
     bx.classList.remove("done"); tx.innerHTML = html(s.ps, true); gone(false);
     // the whole text is laid out at once and uncovered letter by letter, so words never jump to the next line
@@ -445,7 +449,7 @@ function open(R) {
   async function preload(steps) {
     const list = [], seen = new Set(), fx = new Set(); each(steps, (a) => { if (/^(chara(Back)?|foward|back)?Effect$/i.test(a[0])) fx.add(a[/^chara/.test(a[0]) ? 2 : 1]); const n = G.needs(real(a), O); if (n && !seen.has(n[0][0])) { seen.add(n[0][0]); list.push(n); } });
     if (window.FGL_FX) window.FGL_FX.warm(fx); let k = 0, got = 0; const first = Math.min(14, list.length); let ok; const enough = new Promise((r) => { ok = r; }); if (!first) ok();
-    const talk = steps.findIndex((x) => x.k !== "cmd"), noisy = [], early = []; each(steps, (a) => { if (/^(se|seLoop|cueSe|tVoice|tVoiceUser)$/.test(a[0])) noisy.push(a); }); each(talk < 0 ? steps : steps.slice(0, talk), (a) => { if (/^(se|seLoop|cueSe|tVoice|tVoiceUser)$/.test(a[0])) early.push(a); });
+    const talk = steps.findIndex((x) => x.k !== "cmd"), noisy = [], early = []; each(steps, (a) => { if (/^(se|seLoop|seContinue|cueSe|cueSeContinue|tVoice|tVoiceUser)$/.test(a[0])) noisy.push(a); }); each(talk < 0 ? steps : steps.slice(0, talk), (a) => { if (/^(se|seLoop|seContinue|cueSe|cueSeContinue|tVoice|tVoiceUser)$/.test(a[0])) early.push(a); });
     const heard = Promise.race([snd.prime(noisy, Math.min(8, early.length)), new Promise((r) => setTimeout(r, 5000))]);
     const next = async () => { while (k < list.length && !dead) { const n = list[k++]; await G.pic(n[0], n[1]); if (++got === first) ok(); if (got < first) tx.textContent = `Fetching the scene\u2026 ${Math.round(got / first * 100)}%`; } };
     for (let i = 0; i < 6; i++) next();

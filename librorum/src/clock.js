@@ -156,7 +156,7 @@ const KINDS = {
 };
 /* the long one: four steps in a row, each with a picture of the land dimly behind the dial */
 const LAND = [77400, 75000, 75200, 74901], held = new Map();
-const land = (id) => { if (!held.has(id)) { const v = new Image(); v.decoding = "async"; v.src = `https://static.atlasacademy.io/NA/Back/back${id}_1344_626.png`; held.set(id, v); } return held.get(id); };
+const land = (id) => { if (!held.has(id)) { const v = new Image(); v.decoding = "async"; v.src = `${window.FGL_STAGE.ST}Back/back${id}_1344_626.png`; held.set(id, v); } return held.get(id); };
 KINDS[13] = (g, t) => {
   let m = 36, h = 18; g.save(); g.globalCompositeOperation = "source-over";
   LAND.forEach((id, i) => { const at = 3 * i, a = .72 * ramp(t, 2 + at, 3.3 + at) * (1 - ramp(t, 4.2 + at, 5.1 + at)), v = land(id); if (i) m += 36 * ease(ramp(t, 1.6 + at, 2.2 + at)); h += 36 * ease(ramp(t, 2.2 + at, 4.55 + at)); if (a > 0 && v.naturalWidth) { const z = 1 + .07 * ramp(t, 2.1 + at, 5.1 + at); g.globalAlpha = a; g.drawImage(v, -672 * z, -313 * z, 1344 * z, 626 * z); } });

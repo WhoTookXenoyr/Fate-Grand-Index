@@ -68,12 +68,17 @@ def data():
         if no in sealed: d["x"] = 1
         out.append(d)
     out.sort(key=lambda d: d["n"])
-    chapters = [{"id": int(r[0]) if r[0].isdigit() else r[0], "slug": r[1], "part": r[2], "label": r[3], "nm": r[4], "where": r[5], "pre": r[6], "re": r[7], "cast": nums(r[8])} for r in rows("chapters.txt", 9)]
+    chapters = [{"id": int(r[0].lstrip("J")), **({"jp": 1} if r[0][0] == "J" else {}), "slug": r[1], "part": r[2], "label": r[3], "nm": r[4], "where": r[5], "pre": r[6], "re": r[7], "cast": nums(r[8])} for r in rows("chapters.txt", 9)]
     ids = {str(c["id"]) for c in chapters}
     for n, (l, _) in locks.items():
         if l != "other" and l not in ids: raise SystemExit("notes/locks.txt: no chapter %s (servant %d)" % (l, n))
-    return {"servants": out, "chapters": chapters, "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
+    return {"servants": out, "chapters": chapters, "names": jpnames(), "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
             "skills": dict(rows("skills.txt", 2)), "words": words(ids), "ces": essences({s["id"]: s["collectionNo"] for s in raw if s["collectionNo"]})}
+
+def jpnames():
+    """Who is speaking, in English, for the chapters that are only in Japanese: every servant's full name, and the short ones in notes/names.txt."""
+    with gzip.open(os.path.join(ROOT, "data", "atlas", "jp", "servants.json.gz")) as f: raw = json.load(f)
+    return {**{s["originalName"]: s["name"] for s in raw if s["collectionNo"] and s["originalName"] != s["name"]}, **dict(rows("names.txt", 2))}
 
 KINDS = {"svtEquipFriendShip": "b", "svtEquipChocolate": "v", "svtEquipEvent": "e", "svtEquipEventReward": "e", "svtEquipCampaign": "c"}
 def essences(svt):
@@ -103,7 +108,7 @@ def world(servants, chapters, places):
                 if n in when: raise SystemExit("notes/world.txt line %d: servant %d has a year already" % (i, n))
                 when[n] = [None if r[1] == "myth" else int(r[1]), r[2] == "t"]
         else: raise SystemExit("notes/world.txt line %d can't be read" % i)
-    told = {str(c["id"]) for c in chapters if isinstance(c["id"], int)}
+    told = {str(c["id"]) for c in chapters }
     if set(story) != told: raise SystemExit("notes/world.txt: chapters without a line, or lines without a chapter: %s" % sorted(set(story) ^ told))
     if places - set(where): raise SystemExit("notes/world.txt: no spot for %s" % sorted(places - set(where)))
     for d in servants:

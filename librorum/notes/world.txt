@@ -40,6 +40,11 @@ story|402|No year||@1800,1012|Inside a machine.
 story|403|No year||@1905,930|A city that's on no map.
 story|9171|2030|2030|25.2,55.3|A real city, a few years from now.
 story|404|3019|3019|@1905,195|A thousand years from now, and not on Earth.
+story|405|No year||@1838,330|A court that belongs to no country.
+story|406|No year||@1905,465|On the way to the last battle.
+story|407|No year||@1838,600|Farther than any map goes.
+story|500|No year||@1905,735|After the end.
+story|501|No year||@95,480|Back to places you've already been.
 place|Britain|53,-1.5
 place|Ireland|53.3,-7.8
 place|Faerie Britain|55.5,-4.5

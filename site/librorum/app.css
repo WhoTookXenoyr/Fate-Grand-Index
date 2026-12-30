@@ -416,6 +416,9 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
 @media (max-width:760px){.eday{grid-template-columns:72px minmax(0,1fr);gap:16px}.eday img{width:72px;height:104px}}
 @media (min-width:761px) and (max-width:1080px){.tab svg{display:none}.top nav{gap:0}.tab{padding-inline:11px}}
 @media (min-width:761px) and (max-width:860px){.tab{padding-inline:7px}}
+/* chapters that are only in Japanese: letters every device has, and who's speaking in English beside the name */
+#reader:lang(ja) :is(.dlg,.nm,.leaf,.pick button,.back){font-family:Marmelad,"Hiragino Maru Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP","Noto Sans JP",sans-serif}
+.nm small{margin-left:.7em;font-size:max(12px,.62em);opacity:.85;-webkit-text-stroke:0}
 
 /* ---------- the paper look: Librorum's first design, picked in Settings (html[data-look=paper]) ----------
    As quiet as Wikipedia (Noyr's wish): white paper with black letters, or black with white ones, thin grey lines and no bright colours of

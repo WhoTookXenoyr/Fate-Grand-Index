@@ -73,7 +73,7 @@ function mist(cv, m, way, fresh) {
 const LEFT = svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), RIGHT = svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>'), SHUT = svg('<path d="M7 7l10 10M17 7L7 17"/>');
 let was = {id: 0, shown: 0}; // what the map showed the last time: anything new since then appears while you watch
 function mount(el, P) {
-  const w = P.w, {ms, o: spots, key} = plan(w), seen = w.q.map((q, i) => i).filter((i) => P.open || i <= P.shown), placed = (i) => { const o = spots[key(i)]; return o && ms.some((m) => m.id === o.m) ? o : null; };
+  const w = P.w, {ms, o: spots, key} = plan(w), seen = w.q.map((q, i) => i).filter((i) => P.open || i <= P.shown), placed = (i) => { const o = i === undefined ? null : spots[key(i)]; return o && ms.some((m) => m.id === o.m) ? o : null; };
   const near = seen.filter(placed), had = was.id === P.id && !P.open ? was.shown : 1e9, news = (i) => i > had, fresh = near.some(news); was = {id: P.id, shown: P.shown};
   let cur = seen.includes(P.at) ? P.at : seen[seen.length - 1] || 0, mid = 0, eye = null, well = null, view = null, late = 0;
   const open = ms.filter((m) => near.some((i) => placed(i).m === m.id)); if (!open.length) open.push(ms[0]); const last = (i) => placed(i) || placed(near.filter((k) => k <= i).pop() ?? near[0]); mid = (last(cur) || {m: open[0].id}).m;

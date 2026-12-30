@@ -5,7 +5,7 @@
    friends, as is their picture; activity only when feed is on. */
 import {fail, json, now, body, clean, cleanName, okName, nameKey, randomToken} from "./util.js";
 import {needUser, sessionUser, me, throttle, reader, reading, readRows} from "./auth.js";
-import {putFace, dropFace, ownFace} from "./sync.js";
+import {dropFace, ownFace} from "./sync.js";
 import {getCfg, botsOn, botTag} from "./gacha.js";
 
 const pair = (x, y) => (x < y ? [x, y] : [y, x]);
@@ -64,12 +64,6 @@ export async function saveAccount(ctx) {
   if (b.face != null) await dropFace(env, u);
   const nu = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(u.id).first();
   return json({user: await me(ctx, nu)});
-}
-
-// 0.95.0: a profile picture of your own (sync.js putFace keeps it)
-export async function saveFace(ctx) {
-  const id = await putFace(ctx);
-  return json({user: await me(ctx, await ctx.env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first())});
 }
 
 // 0.26.1: where someone is in the story ({w, q, ph}), from the page's remembered story progress (extras/story)

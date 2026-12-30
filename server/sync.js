@@ -7,7 +7,7 @@
    Pictures people upload go to R2 when a bucket is bound (PICS), else into the database itself (pics.data, the free
    D1-only setup, so up to 1.9 MB a picture). */
 import {fail, json, now, body, clean, randomId} from "./util.js";
-import {needUser, throttle, reading, readRows} from "./auth.js";
+import {needUser, me, throttle, reading, readRows} from "./auth.js";
 import {room, noteSize} from "./space.js";
 
 // (0.63.0: and the JP Chaldea's, apart from the NA one's; friends' views and the activity feed read only the NA ones)
@@ -176,7 +176,7 @@ export async function putFace(ctx) {
   noteSize(await env.DB.batch([env.DB.prepare("INSERT INTO pics (user_id, id, type, size, created, data) VALUES (?, ?, ?, ?, ?, ?)").bind(u.id, id, type, size, now(), env.PICS ? null : buf),
     env.DB.prepare("UPDATE users SET bytes = bytes + ?, face = ? WHERE id = ?").bind(size, id, u.id)]));
   await dropFace(env, u);
-  return u.id;
+  return json({user: await me(ctx, await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(u.id).first())});
 }
 // the picture of their own someone had until now (u: the account as it was)
 export const ownFace = (f) => /^img_pfp[a-z0-9]+$/.test(f || "");

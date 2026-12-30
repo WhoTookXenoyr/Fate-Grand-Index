@@ -419,3 +419,5 @@ div.fx{position:absolute;left:-672px;top:-314px;width:1344px;height:628px;pointe
 /* chapters that are only in Japanese: letters every device has, and who's speaking in English beside the name */
 #reader:lang(ja) :is(.dlg,.nm,.leaf,.pick button,.back){font-family:Marmelad,"Hiragino Maru Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP","Noto Sans JP",sans-serif}
 .nm small{margin-left:.7em;font-size:max(12px,.62em);opacity:.85;-webkit-text-stroke:0}
+/* what was reset, and the way back */
+#undo{position:fixed;z-index:21;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 24px);padding:10px 12px 10px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 10px 34px #0005}#undo[hidden],.reading #undo{display:none}#undo .btn{flex:none}.tuned #undo{bottom:84px}

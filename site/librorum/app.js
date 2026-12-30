@@ -298,7 +298,7 @@ function bar(c) {
 }
 function pageStory() {
   const nx = nextUp(), lc = S.last && CHB.get(String(S.last.war));
-  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p><p class="acts"><a class="btn" href="#/world">The map and the line of time</a><a class="btn" href="#/collection">Your music and pictures</a></p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
+  main.innerHTML = `<div class="lead"><h1>The story</h1><p>Read it in order, scene by scene, like in the game. Recaps, casts and lore notes unlock as you finish each chapter, so nothing gets spoiled.</p><p class="acts"><a class="btn" href="#/world">The map and the line of time</a><a class="btn" href="#/collection">Your music and pictures</a>${begun() ? '<button type="button" class="btn" data-over="all">Reset my progress</button>' : ""}</p></div>` + (lc ? `<div class="left">${bar(lc)}<div><span class="lab">Where you left off</span><b data-last>${esc(S.last.title)}</b><span>${esc(lc.nm)}${S.spot[S.last.q] && far(S.spot[S.last.q]) ? `, ${far(S.spot[S.last.q])}% in` : ""}</span></div><button type="button" class="btn go" data-resume>Continue reading</button></div>` : "") + PARTS.map(([p, t]) => `<h2 class="part">${t}</h2><ol class="chs">${CH.filter((c) => c.part === p).map((c) => {
     const d = isDone(c.id), now = nx && nx.id === c.id, got = (S.read[c.id] || []).length, show = d || now || got || S.all || c.jp;
     return `<li class="${now ? "now" : show ? "" : "shut"}"><a class="pic" href="#/story/${c.slug}" tabindex="-1" aria-hidden="true">${bar(c)}</a><div class="${show ? "" : "shut"}"><span class="lb">${esc(c.label)}${show ? `, ${esc(c.where)}` : ""}</span><h3><a href="#/story/${c.slug}">${esc(c.nm)}</a></h3>${show ? `<p>${esc(c.pre)}</p>` : ""}</div><span class="st${d ? " ok" : ""}">${d ? "Read" : got ? got + " read" : now ? "Up next" : c.jp ? "In Japanese" : "Not yet"}</span></li>`;
   }).join("")}</ol>`).join("");
@@ -335,7 +335,7 @@ function sections(c, w) {
   // names show up to the furthest section you've been in
   const seen = Math.max(k, ...w.q.map((q, i) => got.has(q.id) || S.spot[q.id] || S.parts[q.id] ? i : 0)), ph0 = q0.p[sp.s], redo = far(sp) || q0.p.indexOf(ph0) < sp.s;
   const maps = S.show !== "list" && window.FGL_MAP.has(w), go = all && !sp.n && !sp.s ? "Read it again" : any || k ? "Continue with " + esc(short(q0, ph0)) + (far(sp) ? `, ${far(sp)}% in` : "") : "Start reading";
-  at.innerHTML = `<div class="hd two"><div class="acts"><button type="button" class="btn go" data-read="${k}">${go}</button>${redo ? `<button type="button" class="btn" data-read="${k}" data-part="${ph0}">Start ${esc(short(q0, ph0))} over</button>` : ""}</div><h2>${esc(tally(w))}</h2>${window.FGL_MAP.has(w) ? `<div class="seg" role="group" aria-label="How to show the sections">${[["map", "Map"], ["list", "List"]].map(([v, t]) => `<button type="button" data-view="${v}" aria-pressed="${maps === (v === "map")}">${t}</button>`).join("")}</div>` : ""}</div><div id="sv"></div>`;
+  at.innerHTML = `<div class="hd two"><div class="acts"><button type="button" class="btn go" data-read="${k}">${go}</button>${redo ? `<button type="button" class="btn" data-read="${k}" data-part="${ph0}">Start ${esc(short(q0, ph0))} over</button>` : ""}${any || k || isDone(c.id) ? `<button type="button" class="btn" data-over="${c.id}">Reset this chapter</button>` : ""}</div><h2>${esc(tally(w))}</h2>${window.FGL_MAP.has(w) ? `<div class="seg" role="group" aria-label="How to show the sections">${[["map", "Map"], ["list", "List"]].map(([v, t]) => `<button type="button" data-view="${v}" aria-pressed="${maps === (v === "map")}">${t}</button>`).join("")}</div>` : ""}</div><div id="sv"></div>`;
   // a section, for its row in the list and its bar on the map. arrows(always): its parts, on the map also when there's only one
   const sec = (i) => {
     const q = w.q[i], ps = partsOf(q), dn = doneParts(c, q), s1 = S.spot[q.id], hp = s1 && s1.s < q.u.length ? q.p[s1.s] : 0, ok = got.has(q.id), one = ps.length < 2, nm = ok || i <= seen || S.all ? named(q) : q.s ? "Section " + q.s : q.t || (i ? "Interlude" : "Opening");
@@ -543,6 +543,25 @@ function clickColl(t) {
   else { lookL = pics().sort((a, b) => NA.indexOf(a.c) - NA.indexOf(b.c)); lookAt = +d.shot; drawLook(); look.showModal(); }
 }
 
+/* ---------- starting over: one chapter, or the whole story. Lines you kept, Valentine scenes and settings stay ---------- */
+let undo = null, undoT = 0;
+const REST = ["read", "done", "parts", "spot", "ways", "open", "met", "last", "when", "seen"], begun = () => !!S.last || ["read", "done", "parts", "ways", "open"].some((k) => Object.keys(S[k] || {}).length > 0) || Object.keys(S.spot).some((k) => !/^ce/.test(k));
+function startOver(id) {
+  undo = JSON.stringify(Object.fromEntries(REST.map((k) => [k, S[k]])));
+  if (id === "all") { const ce = Object.entries(S.spot).filter(([k]) => /^ce/.test(k)); Object.assign(S, {read: {}, done: {}, parts: {}, spot: Object.fromEntries(ce), ways: {}, open: {}, met: {}, last: null, when: 0, seen: []}); }
+  else {
+    const c = CHB.get(String(id)), w = wars[id]; delete S.done[id]; delete S.read[id]; if (S.last && S.last.war === c.id) S.last = null;
+    // your answers go too, or a later scene would still know them: they're kept by the first eight digits of a scene's number
+    if (w) { S.ways = {...S.ways}; w.q.forEach((q) => { delete S.parts[q.id]; delete S.spot[q.id]; q.u.forEach((u) => { const m = /(\d{8})\d*\.txt/.exec(u); if (m) delete S.ways[String(+m[1])]; }); }); }
+  }
+  save(); show(true); say(id === "all" ? "The whole story starts from the beginning again." : `${CHB.get(String(id)).nm} starts from the beginning again.`);
+}
+function say(text) {
+  let n = document.getElementById("undo"); if (!n) { n = document.createElement("div"); n.id = "undo"; n.setAttribute("role", "status"); document.body.append(n); }
+  n.innerHTML = `<span>${esc(text)}</span><button type="button" class="btn" data-undo>Undo</button>`; n.hidden = false; clearTimeout(undoT); undoT = setTimeout(() => { n.hidden = true; undo = null; }, 20000);
+}
+function takeBack() { if (undo) { REST.forEach((k) => { delete S[k]; }); Object.assign(S, JSON.parse(undo)); save(); } undo = null; clearTimeout(undoT); document.getElementById("undo").hidden = true; show(true); main.focus({preventScroll: true}); }
+
 /* ---------- settings ---------- */
 function openOpts() {
   opts.innerHTML = `<form method="dialog"><h2 id="opts-h">Settings</h2>
@@ -554,6 +573,7 @@ function openOpts() {
     <label>Volume in the story<input type="range" id="o-v" min="0" max="100" value="${S.sound ? S.vol : 0}" style="--v:${S.sound ? S.vol : 0}%"></label>
     <label><input type="checkbox" id="o-t"${S.text ? " checked" : ""}>Open scenes as plain text</label>
     <label><input type="checkbox" id="o-a"${S.all ? " checked" : ""}>Show all spoilers<small>Opens every note, recap and sealed page at once.</small></label>
+    ${begun() ? '<button type="button" class="btn" data-over="all">Reset my story progress</button>' : ""}
     <button class="btn go" value="ok">Done</button></form>`;
   opts.showModal();
 }
@@ -571,7 +591,7 @@ const keep = {}; let was = location.hash;
 addEventListener("scroll", () => { if (location.hash === was) keep[was] = scrollY; }, {passive: true});
 addEventListener("hashchange", (e) => { const go = keep[location.hash]; if (/#\/(servant|essence|story)\//.test(location.hash)) keep[location.hash] = 0; else keep[location.hash] = go || 0; show(); was = location.hash; main.focus({preventScroll: true}); });
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-drop],[data-goline],[data-layer],[data-kind],[data-scene],[data-luck],[data-rest],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
+  const t = e.target.closest("[data-by],[data-open],[data-stage],[data-read],[data-resume],[data-mark],[data-unmark],[data-retry],[data-view],[data-class],[data-place],[data-ctab],[data-song],[data-shot],[data-more],[data-drop],[data-goline],[data-layer],[data-kind],[data-scene],[data-luck],[data-rest],[data-over],[data-undo],#opt-btn,#theme-btn"); if (!t) return; const d = t.dataset, r = route();
   if (d.ctab || d.song || d.shot || d.more || d.drop || d.goline) clickColl(t);
   else if (d.layer) { globe.layer(d.layer); document.querySelectorAll("[data-layer]").forEach((b) => b.setAttribute("aria-pressed", b === t)); }
   else if (d.kind !== undefined) { kind = d.kind; rest = 240; pageEssences(); document.querySelector(`[data-kind="${kind}"]`).focus({preventScroll: true}); }
@@ -591,7 +611,9 @@ document.addEventListener("click", (e) => {
   }
   else if ("resume" in d) resume();
   else if (d.mark) { S.done[d.mark] = 1; save(); show(true); }
-  else if (d.unmark) { delete S.done[d.unmark]; delete S.read[d.unmark]; if (wars[d.unmark]) wars[d.unmark].q.forEach((q) => { delete S.parts[q.id]; delete S.spot[q.id]; }); save(); show(true); }
+  else if (d.over) { if (opts.open) opts.close(); startOver(d.over); }
+  else if ("undo" in d) takeBack();
+  else if (d.unmark) startOver(d.unmark);
   else if (d.class) { query = d.class; S.by = "class"; keep["#/servants"] = 0; }
   else if (d.place) { query = d.place; S.by = "place"; keep["#/servants"] = 0; }
   else if ("retry" in d) show(true);

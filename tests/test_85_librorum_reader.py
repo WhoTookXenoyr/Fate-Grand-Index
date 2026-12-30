@@ -405,6 +405,7 @@ with sync_playwright() as p:
     # a button for every layer you've come to, the deepest on top; and the game's roads, never further than you are
     if deep:
         pg.evaluate("document.querySelector('#wt').id = 'sv'"); pg.evaluate(WELL, [.25, [31105, 31112, 31126]]); names = pg.evaluate("[...document.querySelectorAll('#wt .mf button')].map((b) => b.textContent)"); here = pg.evaluate("document.querySelector('#wt .mf [aria-current=true]')?.dataset.floor"); pg.click('#wt [data-floor="0"]'); until("document.querySelector('#wt [data-floor=\"0\"]').getAttribute('aria-current') === 'true'")
+        until("document.querySelector('#wt .wl.on')"); check("the well's drawing appears once it's ready", pg.evaluate("getComputedStyle(document.querySelector('#wt .wl:not(.way)')).transitionProperty") == "opacity")
         check(f"a button for every stratum you've reached takes you there ({names}, {here})", len(names) == 4 and names[0].startswith("4") and here == "3")
     roads = pg.evaluate("[FGL_WELL.roads(['31105', '31112']), FGL_WELL.roads(['31112', '31118']), FGL_WELL.roads(['31112', '31116', '31118']), FGL_WELL.roads(['1'])]"); far = [max([max(l) for l in x]) for x in roads[:2]]
     check(f"the roads are the game's, up to where you are ({far})", far == [31112, 31118] and [31112, 31117] in roads[1] and [31116, 31117] in roads[2] and [31112, 31117] not in roads[2] and roads[3] is None)

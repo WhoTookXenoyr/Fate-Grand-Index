@@ -6,7 +6,7 @@
    mount(view, {stops: [{k, a: where on the wall, from below, d: how deep}], end: how deep it goes, shut: [how far each of the
    four underworlds is still sealed, 1 to 0], night: the last map, over: the story is
    finished and the sun gone, at(layer): the one you're looking at, pad(): how much is covered at the bottom, seen(list): where every stop is now})
-   -> the same handles as a flat map (map.js, pane), or null where the browser can't draw it. */
+   -> the same handles as a flat map (map.js, pane), or null where the browser can't draw it (lost(): it turns out so later). */
 "use strict";
 (() => {
 const VS = `#version 300 es
@@ -25,7 +25,7 @@ function roads(ids) {
   return [...out.values()];
 }
 const FS = `#version 300 es
-precision highp float;precision highp sampler2D;uniform vec2 size,mid;uniform float foc,cam,roll,t,night,sun0;uniform vec4 shut,B,E;uniform sampler2D N,T,M,K;out vec4 o;
+precision highp float;precision highp sampler2D;uniform vec2 size,mid;uniform float foc,cam,roll,t,sun0;uniform vec4 shut,B,E;uniform sampler2D N,T,M,K;out vec4 o;
 const float TAU=6.2831853,C=${LOW};
 vec2 gx,gy; // how much wall one point of the screen covers, so the pictures stay calm far away
 vec4 tx(sampler2D s,vec2 w,vec2 k){k.x/=TAU;return textureGrad(s,w*k,gx*k,gy*k);}
@@ -47,6 +47,7 @@ float high(vec2 w){float D=w.y;
   if(D>E.z-.05&&D<E.w)return fold(w)*.050*inside(D,E.z-.1,E.w+.1)*(1.-shut.w);
   float in0=max(1.-smoothstep(B.x-.16,B.x,D),inside(D,B.y,B.z-.55)*.9);if(in0<.01)return 0.;float c=chain(w)*in0;return c<.01?0.:tl(M,w,vec2(11.,1.75)).g*c*.060;}
 float puff(vec2 w,float k){w.x+=w.y*.35;vec4 a=tl(N,w,vec2(2.,.85)),b=tl(N,w+a.r*.12,vec2(6.,2.1)),c=tl(N,w+b.g*.05,vec2(19.,5.));return smoothstep(.50+k,.92+k*.5,a.b*.66+b.b*.36+(c.r-.5)*.26);}
+#ifdef NIGHT
 // the last map: the same wall, but closed in. A forest full of stars lies in the middle, and bark rises around it on every side
 vec3 last(vec2 q,vec2 u,vec2 O){
   float s=hit(u,1.);vec2 p=O+u*s;float g=max(dot(p,u),.012);
@@ -73,8 +74,10 @@ vec3 last(vec2 q,vec2 u,vec2 O){
   float up=smoothstep(.97,1.02,r);col=mix(col,col*.62+vec3(.55,.12,.24)*(.35+.5*n3.r),min(1.,red)*smoothstep(.40,1.,rr)*(1.-up)*.60);col*=mix(1.,.62,smoothstep(.86,1.,r)*(1.-up));col=mix(col,b*mix(.45,1.,smoothstep(1.,1.16,r)),up);
   return col;}
 void main(){
+  vec2 q=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-mid;vec3 c=last(q,q/foc,vec2(0.,C));c=mix(c,c*c*(3.-2.*c),.35);vec2 e=gl_FragCoord.xy/size-.5;o=vec4(c*(1.-dot(e,e)*.55),1.);}
+#else
+void main(){
   vec2 q=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-mid,u=q/foc,O=vec2(0.,C);
-  if(night>.5){vec3 c=last(q,u,O);c=mix(c,c*c*(3.-2.*c),.35);vec2 e=gl_FragCoord.xy/size-.5;o=vec4(c*(1.-dot(e,e)*.55),1.);return;}
   float s=hit(u,1.),S=s;vec2 p=O+u*s;float g=max(dot(p,u),.012);
   gx=vec2(s/foc,0.);gy=vec2(0.,s/foc/max(g,.05));mip=log2(256.*sqrt(gx.x*gy.y));vec2 w=vec2(atan(p.x,p.y)+roll,cam+s);
   // walk along the last bit of the look, to see what stands in front of the wall
@@ -129,7 +132,8 @@ void main(){
   // the sun hangs in the middle of the well, until you're below it
   float sz=max(6.4-cam,2.8),sv=(1.-smoothstep(4.5,5.3,cam))*sun0;vec2 sp=(q-vec2(0.,-C*foc/sz))/foc;float sd=length(sp)*sz;col=mix(col,vec3(1.),smoothstep(.175,.160,sd)*sv);col+=vec3(.80,1.,.96)*(exp(-sd*sd*9.)*.34+exp(-sd*2.2)*.16)*sv;
   col=mix(col,col*col*(3.-2.*col),.32);vec2 e=gl_FragCoord.xy/size-.5;col*=1.-dot(e,e)*.45;o=vec4(col,1.);
-}`;
+}
+#endif`;
 /* two small pictures that fit onto themselves on every side: a roof of trees from above, and mountains. Red is how much light
    falls on it, green how high it is, blue a number of its own for every tree or mountain. */
 const dice = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -152,7 +156,9 @@ const trees = (S) => lit(tile(S, 34, (x, y, q) => { if (x * x + y * y > .87) ret
 const peaks = (S) => { const g = noise(), n = (x, y) => g[(((y * 41 + 900 | 0) & 255) * 256 + ((x * 41 + 900 | 0) & 255)) * 4 + 1] / 255;
   return lit(tile(S, 8, (x, y, q) => { if (x * x + y * y > 1.31) return 0; const a = Math.atan2(y, x), l = Math.hypot(x, y), e = n(x + q[0] * 6, y + q[1] * 6), r = (.52 + q[2] * .36) * (1 + .20 * Math.sin(a * 3 + q[3] * 9 + l * 2) + .10 * Math.sin(a * 5 + q[0] * 9 - l * 4)), k = 1 - l / r; return k > 0 ? Math.pow(k, .9) * (.60 + q[3] * .40) * (.80 + .36 * e) : 0; }), S / 8 * .62, .20, (v) => .34 + v * .30); };
 // crags: every one a few flat faces that meet in a point
-const crags = (S) => lit(tile(S, 7, (x, y, q) => { let m = 0; for (let f = 0; f < 5; f++) { const a = q[3] * 6.28 + f * 1.257 + Math.sin(q[0] * 40 + f * 9) * .35, v = (x * Math.cos(a) + y * Math.sin(a)) / (.52 + .24 * Math.sin(q[1] * 50 + f * 7)); if (v > m) m = v; } return m < 1 ? (1 - m) * (.45 + q[2] * .55) : 0; }), S / 7 * .60, .10, () => .44);
+const crags = (S) => lit(tile(S, 7, (x, y, q) => {
+  const F = q.f || (q.f = [0, 1, 2, 3, 4].map((f) => { const a = q[3] * 6.28 + f * 1.257 + Math.sin(q[0] * 40 + f * 9) * .35, r = .52 + .24 * Math.sin(q[1] * 50 + f * 7); return [Math.cos(a) / r, Math.sin(a) / r]; }));
+  let m = 0; for (let f = 0; f < 5; f++) { const v = x * F[f][0] + y * F[f][1]; if (v > m) m = v; } return m < 1 ? (1 - m) * (.45 + q[2] * .55) : 0; }), S / 7 * .60, .10, () => .44);
 // clouds of noise in the four colours of one picture that fits onto itself on every side
 let grain = null;
 function noise(S = 256) {
@@ -164,15 +170,24 @@ function noise(S = 256) {
   [lay(4, 6), lay(8, 5), lay(4, 6), lay(3, 4)].forEach((v, k) => { for (let i = 0; i < v.length; i++) d[i * 4 + k] = v[i] * 255; }); return d;
 }
 
-let paint = null;
+// the four small pictures, made one at a time so that the page can breathe in between
+const paint = [], MAKE = [noise, () => trees(512), () => peaks(512), () => crags(512)];
 function mount(view, o) {
   const cv = document.createElement("canvas"); cv.className = "wl"; let gl = null; try { gl = cv.getContext("webgl2", {antialias: false, alpha: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: !window.FGL_SOFT}); } catch (e) { /* none */ } if (!gl) return null;
-  const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); return x; }, pr = gl.createProgram(); sh(gl.VERTEX_SHADER, VS); const fs = sh(gl.FRAGMENT_SHADER, FS); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getShaderInfoLog(fs)); return null; }
-  gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-  const U = (n) => gl.getUniformLocation(pr, n), u = Object.fromEntries(["size", "mid", "foc", "cam", "roll", "t", "night", "sun0", "B", "E", "shut", "N", "T", "M", "K"].map((n) => [n, U(n)]));
+  const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); return x; }, pr = gl.createProgram(); sh(gl.VERTEX_SHADER, VS); const quick = gl.getExtension("KHR_parallel_shader_compile"), fs = sh(gl.FRAGMENT_SHADER, o.night ? FS.replace("\n", "\n#define NIGHT\n") : FS); gl.linkProgram(pr);
+  // the drawing gets ready while the page goes on: u stays empty until then
+  let u = null;
   const tex = (unit, S, d) => { gl.activeTexture(gl.TEXTURE0 + unit); const X = gl.TEXTURE_2D; gl.bindTexture(X, gl.createTexture()); gl.texImage2D(X, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.texParameteri(X, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(X); const x = gl.getExtension("EXT_texture_filter_anisotropic"); if (x && !window.FGL_SOFT) gl.texParameterf(X, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
-  paint = paint || [noise(), trees(512), peaks(512), crags(512)]; tex(0, 256, paint[0]); tex(1, 512, paint[1]); tex(2, 512, paint[2]); tex(3, 512, paint[3]);
+  const begin = () => {
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getShaderInfoLog(fs)); return false; }
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+    paint.forEach((d, i) => tex(i, i ? 512 : 256, d)); u = Object.fromEntries(["size", "mid", "foc", "cam", "roll", "t", "sun0", "B", "E", "shut", "N", "T", "M", "K"].map((n) => [n, gl.getUniformLocation(pr, n)])); return true;
+  };
+  const wait = () => {
+    if (gone) return; if (paint.length < MAKE.length) { paint.push(MAKE[paint.length]()); setTimeout(wait); return; }
+    if (quick && !gl.getProgramParameter(pr, quick.COMPLETION_STATUS_KHR)) { setTimeout(wait, 16); return; }
+    if (begin()) { put(); cv.classList.add("on"); } else { end(); if (o.lost) o.lost(); }
+  };
   view.prepend(cv); const over = document.createElement("canvas"); over.className = "wl way"; cv.after(over); const pen = over.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches, BASE = o.end + (o.night ? .1 : .6);
   let W = 0, H = 0, z = 0, roll = 0, shut = o.shut, fly = 0, beat = 0, moved = 0, shown = true, last = 0, gone = false, sharp = window.FGL_SOFT || 1, slow = 0, tick = 0;
@@ -181,7 +196,7 @@ function mount(view, o) {
   const spot = (a, d, l) => { const x = d - z; if (x < .12) return null; const b = a - roll; return [l.x + Math.sin(b) * l.f / x, l.y + (Math.cos(b) - LOW) * l.f / x, x]; };
   function put() {
     if (!W || gone) return; const l = lens(), k = cv.width / W, s = (n, ...v) => gl["uniform" + v.length + "f"](u[n], ...v);
-    s("size", cv.width, cv.height); s("mid", l.x * k, l.y * k); s("foc", l.f * k); s("cam", z); s("roll", roll); s("night", o.night ? 1 : 0); s("sun0", o.over || o.night ? 0 : 1); s("t", still ? 0 : performance.now() / 1000); s("shut", ...shut); s("B", ...ENDS.slice(0, 4)); s("E", ...ENDS.slice(4)); gl.uniform1i(u.N, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.M, 2); gl.uniform1i(u.K, 3); gl.viewport(0, 0, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (u) { s("size", cv.width, cv.height); s("mid", l.x * k, l.y * k); s("foc", l.f * k); s("cam", z); s("roll", roll); s("sun0", o.over || o.night ? 0 : 1); s("t", still ? 0 : performance.now() / 1000); s("shut", ...shut); s("B", ...ENDS.slice(0, 4)); s("E", ...ENDS.slice(4)); gl.uniform1i(u.N, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.M, 2); gl.uniform1i(u.K, 3); gl.viewport(0, 0, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     // the way from stop to stop: a white line along the wall that gets thinner with the distance
     const g = over.width / W; pen.setTransform(g, 0, 0, g, 0, 0); pen.clearRect(0, 0, W, H); pen.lineCap = "round";
     for (const [c, m] of [["#10151d", 1.7], ["#fff", 1]]) for (const [p, q] of o.way) {
@@ -213,15 +228,15 @@ function mount(view, o) {
   view.onscroll = () => { view.scrollLeft = view.scrollTop = 0; };
   // the clouds keep drifting, about twenty times a second, only while you can see them
   const loop = (n) => {
-    if (!view.isConnected || !cv.isConnected) return end(); beat = requestAnimationFrame(loop); if (!shown || document.hidden) { last = tick = 0; return; }
+    if (!view.isConnected || !cv.isConnected) return end(); beat = requestAnimationFrame(loop); if (!shown || document.hidden || !u) { last = tick = 0; return; }
     // a machine that can't keep up gets a softer picture
     slow = tick && n - tick > 45 ? slow + 1 : Math.max(0, slow - .15); tick = n; if (slow > 9 && sharp > .3) { sharp *= .72; slow = 0; return fit(); } if (n - last >= 48) { last = n; put(); }
   };
   const eyes = new IntersectionObserver((l) => { shown = l[l.length - 1].isIntersecting; }); eyes.observe(view); const wide = new ResizeObserver(() => { if (view.isConnected) fit(); }); wide.observe(view);
   function end() { if (gone) return; gone = true; cancelAnimationFrame(beat); cancelAnimationFrame(fly); eyes.disconnect(); wide.disconnect(); cv.remove(); over.remove(); const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!gone) { end(); if (o.lost) o.lost(); } });
-  fit(); if (!still) beat = requestAnimationFrame(loop);
-  return {fit: fit, go: go, glide: glide, zoom: zoom, all: () => glide(0, Math.min(1.5, ...o.stops.map((p) => p.d)) - .1, 1500), dragged: () => moved > 6, end: end, look: () => ({z: z, roll: roll, shut: shut})};
+  fit(); wait(); if (!still) beat = requestAnimationFrame(loop);
+  return {fit: fit, go: go, glide: glide, zoom: zoom, all: () => glide(0, Math.min(1.5, ...o.stops.map((p) => p.d)) - .1, 1500), dragged: () => moved > 6, end: end, ready: () => !!u, look: () => ({z: z, roll: roll, shut: shut})};
 }
 window.FGL_WELL = {mount: mount, noise: noise, deep: DEEP, seals: SEALS, roads: roads, night: NIGHT, names: NAMES, floor: floor, from: (i) => i ? ENDS[i - 1] : 0, to: (i) => ENDS[i]};
 })();

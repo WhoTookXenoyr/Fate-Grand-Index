@@ -1,0 +1,241 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[scene own_inside]
+[cameraMove 0.0 0,0 1.0]
+[seLoop ade307 1.0 0.72]
+[fadein black 1.4]
+[wait fade]
+＠
+Two coats are hanging on a hook.
+[k]
+[se ad311 0 2.88]
+[wt 1.2]
+＠
+She takes the big one first. It's blue, and heavy with water. She doesn't put it on. She only turns the collar to the light.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Somebody sewed a name in it. You had to, for school. Everybody's coat was blue.
+[k]
+[wt 0.6]
+[charaFadeout A 0.2]
+＠
+There's a strip of white ribbon, with little red stitches. In the middle, the stitches have come loose, and there's only a row of tiny holes.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Of course. Of course it did.
+[k]
+[se own_drip 0 2.34]
+[wt 1.0]
+[charaFadeout A 0.2]
+＠
+Then there's only the small one left.
+[k]
+[wt 1.0]
+＠
+It's red. It has four buttons, and one of them is from a different coat. The sleeves have been let out once already. There's still some room in the seam, for later.
+[k]
+[wt 1.4]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I made this. From the kitchen curtain. She wanted it to be yellow, and there wasn't any yellow.
+[k]
+[charaFace A 3]
+＠A：Pretender
+So I said, "Red is what yellow wears when it's cold."
+[k]
+[wt 0.8]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 22]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+That's correct. Any painter would tell you the same.
+[k]
+[se ad77 0 1.59]
+[wt 0.8]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Is there something in the pocket?
+[k]
+[charaFadeout C 0.2]
+＠
+There is. It's a fry. It's as hard as a stone. It has been saved for something very important.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...
+[k]
+[charaFace A 3]
+＠A：Pretender
+You little idiot.
+[k]
+[wt 1.4]
+[charaFadeout A 0.2]
+＠
+She holds the coat against her, and puts her chin on the collar, at the height where somebody's head would've been. She stands like that for a while. Nobody says anything. Miner has taken her helmet off again.
+[k]
+[wt 1.0]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Her coat's still here.
+[k]
+[wt 0.6]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Yes.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It was January. It was the middle of the night, and her coat's still here.
+[k]
+[wt 1.2]
+[charaFadeout A 0.2]
+＠
+Nobody has an answer to that, either.
+[k]
+[messageOff]
+[bgmStop]
+[wt 1.0]
+[se adm23 0 1.16]
+[shake 0.05 8 4 0.4]
+[wt 1.4]
+[scene own_drowned]
+[cameraMove 0.0 0,0 1.3]
+[fadein black 0.4]
+[wt 1.4]
+＠
+There's somebody at the counter.
+[k]
+[bgm BGM_EVENT_81 1.5 0.5]
+＠Pretender?
+We're closed.
+[k]
+[wt 0.8]
+＠
+It's her voice. It's only a bit hoarse, like after a cold. The water is running down her sleeves, and it doesn't stop.
+[k]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Seagull!
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 16]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+That isn't a seagull.
+[k]
+[charaFadeout B 0.2]
+＠Pretender?
+You shouldn't touch that. I'd put everything away. I'd put it all away so nicely.
+[k]
+？1：Who are you?
+＠Pretender?
+I'm the one who stayed here. Somebody had to.
+[k]
+？2：You're her.
+＠Pretender?
+I was here first.
+[k]
+？！
+＠Pretender?
+Do you know how much work it is, to forget somebody? You have to do it every day. If you skip one, it all comes back up.
+[k]
+＠Pretender?
+I did that for her. So that she could sell fries, and be somebody with a nice ear and a yellow house. And then YOU come along, and you ask her for her name.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It was a nice question.
+[k]
+[charaFadeout A 0.2]
+＠Pretender?
+It's never only the name! It's always the name, and then it's everything that's stuck to it!
+[k]
+[se ad951 0 1.98]
+[wt 0.8]
+＠
+She closes her eyes for a moment. The water runs over her face. When she opens them, she sounds tired, and almost friendly.
+[k]
+＠Pretender?
+There are four doors left in this street. You won't like what's behind them. I've been behind them.
+[k]
+＠Pretender?
+But it's Saturday. It's still early. Nothing has happened yet, on Saturday.
+[k]
+[se ade96 0 2.70]
+[wt 0.8]
+＠
+She takes something from under her coat. It's flat, and wrapped in oilcloth, and it's the only dry thing in the whole village.
+[k]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That's my calendar.
+[k]
+[charaFadeout A 0.2]
+＠Pretender?
+It was always the best day. Wasn't it? We sold out by four. There was sun.
+[k]
+＠Pretender?
+Stay there. Bring your friends. I'll keep the door shut, and I promise you that nobody will ever call you for supper.
+[k]
+[wt 0.8]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Wait. Is she there?
+[k]
+[wt 1.0]
+[charaFadeout A 0.2]
+＠Pretender?
+...She's under the counter. Where else would she be?
+[k]
+[messageOff]
+[wt 1.2]
+[bgmStop BGM_EVENT_81 1.0]
+[se ad7 0 1.16]
+[wt 1.0]
+＠
+She hangs the calendar on its nail.
+[k]
+[wt 0.8]
+[fadeout white 1.6]
+[wait fade]
+[wt 0.6]
+[seLoop own_bells 1.0 0.51]
+[wt 2.4]
+[seStop own_bells 2.0]
+[wt 0.8]
+[cameraHome 0.0]
+[end]

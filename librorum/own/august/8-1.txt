@@ -1,0 +1,265 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[wt 1.0]
+[se ad217 0 1.34]
+[wt 1.8]
+[scene own_deep]
+[fadein black 3.0]
+[wait fade]
+[wt 0.8]
+＠
+It's quiet.
+[k]
+[wt 1.0]
+＠
+It isn't cold. That's the strange thing. It's only very blue, and very slow.
+[k]
+[bgm BGM_EVENT_123 4.0 0.35]
+＠
+You're lying on your back in the street. High above you, there's a bit of light. A tablecloth is drifting past, with red squares on it, like a big, calm fish.
+[k]
+[se ad217 0 1.34]
+[wt 0.8]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Master? Are you awake? Don't try to breathe. Just talk. I don't know why it works either.
+[k]
+？1：Where are we?
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+At the bottom.
+[k]
+？2：Is everybody okay?
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+I'm okay. Foreigner's okay. She's sitting on the pump.
+[k]
+？！
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+I looked everywhere. I looked behind all the doors. There's nobody here. There's not even anybody made of water.
+[k]
+[wt 0.8]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+And I can't find her.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad31 0 2.16]
+[wt 0.7]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+...pai... I've got three... only three of you...
+[k]
+[charaFace D 15]
+＠D：Mash
+I don't have a Pretender. I don't have two of them, either. There's nothing. It says... it says "zero".
+[k]
+[se ad31 0 2.16]
+[wt 1.0]
+[charaFadeout D 0.2]
+＠
+You're holding something. It's a sleeve. A bit of blue cloth, with a strip of white ribbon. The stitches are gone.
+[k]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+We've been here for a while. Van Gogh has been counting the tablecloths. There were five.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 5]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I'm going to dig! She's got to be somewhere! If I go down by the church, and then left...
+[k]
+[se adm23 0 1.16]
+[wt 0.5]
+[se adm23 0 1.16]
+[wt 0.5]
+[se adm23 0 1.16]
+[wt 0.8]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+...The hole fills up. It fills up as fast as I dig it.
+[k]
+[wt 0.8]
+[charaFadeout C 0.2]
+＠
+She lets the pickaxe go. It hangs there in the water in front of her, turning slowly.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I'm supposed to be the one who's good at this. Finding people under stuff.
+[k]
+[wt 1.0]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+I'm scared, Master.
+[k]
+？1：Me too.
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+...Okay. That helps, a bit.
+[k]
+？2：(Hold her hand.)
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+...Your hand's all wrinkly. Mine too. Look.
+[k]
+？！
+[wt 0.8]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+I've still got the potatoes. They float. Isn't that weird? I had to tie them to my belt.
+[k]
+[charaFace C 4]
+＠C：Van Gogh (Miner)
+I counted. There's still eight.
+[k]
+[wt 1.0]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+I don't know who they're for, if there's nobody here.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad217 0 1.34]
+[wt 1.4]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+It's further down.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+What is?
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Where she is.
+[k]
+[wt 0.6]
+[charaFadeout B 0.2]
+＠
+Foreigner has been looking at the fry stand for a long time. There's light behind the shutters, green and dim. It's brighter than it should be. And underneath it, there's a place where the street just stops.
+[k]
+[wt 0.8]
+＠
+It isn't a hole. It's more like the spot on a painting where somebody hasn't put any paint yet.
+[k]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh knows it. It's where you go when you don't want to be somebody anymore. There's no floor. You just get less, and less, and it doesn't hurt at all.
+[k]
+[wt 0.8]
+[charaFace B 9]
+＠B：Van Gogh (Foreigner)
+That's what's so nasty about it. It doesn't hurt.
+[k]
+？1：How do you know that?
+[charaFace B 22]
+＠B：Van Gogh (Foreigner)
+Van Gogh lived there for a while. Before there was a Van Gogh.
+[k]
+？2：You've been there.
+[charaFace B 22]
+＠B：Van Gogh (Foreigner)
+Yes. Before Van Gogh was Van Gogh.
+[k]
+？！
+[se ad77 0 1.59]
+[wt 0.8]
+[charaFadeout B 0.2]
+＠
+She gets up from the pump. She takes the sketchbook out from under her clothes. The pages are waving around like seaweed. She closes it, and holds it tight.
+[k]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Master can't go in there. Master has a name, and it would fall off.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 5]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Then I'LL go!
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+No. Miner's too bright. It would be like shouting in a library. You'd scare her.
+[k]
+[wt 0.6]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+You have to be a little bit dark yourself. Ehehe. Finally, it's good for something.
+[k]
+[wt 1.2]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+You'll come back, right?
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh hasn't finished the drawing yet.
+[k]
+[se ad311 0 2.88]
+[wt 1.2]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Wait! Take this!
+[k]
+[charaFadeout C 0.2]
+＠
+Miner unties something from her belt, and pushes it into her hands. It pulls upward a little, like a balloon.
+[k]
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Seven. So you'll know which way is up.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad217 0 1.34]
+[wt 1.4]
+[bgmStop BGM_EVENT_123 2.0]
+[fadeout black 2.0]
+[wait fade]
+[wt 0.8]
+[end]

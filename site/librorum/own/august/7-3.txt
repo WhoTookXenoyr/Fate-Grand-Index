@@ -1,0 +1,290 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[scene own_roofs]
+[effect bit_talk_rain01]
+[seLoop ade307 1.0 2.16]
+[seLoop own_sea 1.0 1.46]
+[se ad951 0 1.98]
+[fadein black 1.8]
+[wait fade]
+[wt 0.8]
+＠
+The roof of the town hall is the highest one. You don't know how you got up there. She's still got your hand.
+[k]
+[se ad951 0 1.98]
+[wt 0.6]
+＠
+There's a light on the water, far away. It's going up and down. It's very small.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+They can't see where they're going. The church is behind the rain. If they go left, they'll go straight through the hole, and out to sea.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Then how do they know which way to go?
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+They need something to look at.
+[k]
+[se ad60 0 2.52]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+She lets go of your hand, and walks up to the ridge. She takes off her straw hat, and puts it back on, a bit straighter.
+[k]
+＠
+Then she stretches out both her arms.
+[k]
+[bgm BGM_EVENT_123 3.0 0.5]
+[wt 1.2]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Oh.
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+So that they could see her.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+"Keep me on your right!" That's what I yelled. "Keep me on your right, and then keep going!"
+[k]
+[se ad951 0 1.98]
+[charaFace A 5]
+＠A：Pretender
+I had Dad's lamp on my arm. It went out after a while, but by then it was a bit lighter. I thought, if I stay big, they can still see me.
+[k]
+[wt 0.8]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Like a scarecrow.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Yeah. But for people.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[se ad951 0 1.98]
+[wt 1.2]
+＠
+You stand there with her. You don't know how long. Nobody counts.
+[k]
+＠
+The little light goes up and down. It gets smaller. It keeps her on its right.
+[k]
+[wt 1.0]
+＠
+There's something yellow in it. It might only be the lamp. But it's being held up very high.
+[k]
+[wt 1.6]
+＠
+Then it's gone.
+[k]
+[wt 1.4]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...I didn't see it arrive.
+[k]
+[charaFace A 5]
+＠A：Pretender
+I saw it go around the corner, by the mill. And then I couldn't see it anymore. I kept looking. I looked until...
+[k]
+[wt 1.0]
+[charaFace A 3]
+＠A：Pretender
+I looked for a really long time.
+[k]
+？1：Did they make it?
+[charaFace A 3]
+＠A：Pretender
+I don't know, Master. That's the thing. I don't KNOW.
+[k]
+？2：(Stand closer to her.)
+[charaFadeout A 0.2]
+＠
+You step up beside her on the ridge. She leans against you a little. She's shaking.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I don't know if they made it. That's the thing. I never found out.
+[k]
+？！
+[wt 1.0]
+[charaFace A 5]
+＠A：Pretender
+That's what I put away. It wasn't the water.
+[k]
+[wt 0.8]
+[charaFace A 5]
+＠A：Pretender
+I could've lived with the water. But every single day I thought, what if it tipped over? What if she was cold? What if she thinks that I didn't want to come?
+[k]
+[charaFace A 3]
+＠A：Pretender
+And if there was never any girl, then there was never any boat.
+[k]
+[wt 1.4]
+[charaFace A 3]
+＠A：Pretender
+So I went and I was somebody else.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 1.0]
+[se ad31 0 2.16]
+[wt 0.6]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+...npai... Senpai, please... answer me...
+[k]
+[charaFace D 15]
+＠D：Mash
+The water... it's coming back... It isn't going down anymore, it's... all of it, all at once...
+[k]
+[se ad31 0 2.16]
+[wt 0.8]
+[bgmStop BGM_EVENT_123 1.5]
+[charaFadeout D 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Look behind you.
+[k]
+[wt 0.8]
+[fadeout black 0.3]
+[wait fade]
+[charaFadeout B 0.0]
+[scene own_drowned]
+[cameraMove 0.0 0,0 1.3]
+[se ad14 0 1.22]
+[fadein black 0.4]
+[wt 1.0]
+＠Pretender?
+I told you that you wouldn't like it.
+[k]
+[wt 0.8]
+＠
+She's standing on the other end of the ridge, with both arms stretched out. You see it now. She isn't guarding a door. She never put her arms down.
+[k]
+[bgm BGM_EVENT_81 1.5 0.5]
+＠Pretender?
+I'm so tired. Do you know how tired I am? I've been standing here for SEVENTY YEARS.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You can stop now. They're gone.
+[k]
+[charaFadeout A 0.2]
+＠Pretender?
+But if I stop, then nobody's looking! Then they're out there in the dark, and nobody's looking!
+[k]
+[wt 1.0]
+＠Pretender?
+No. No, I'll close it. I'll put it all back. And you'll go home, and you'll sell fries, and you'll never have to know.
+[k]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Wait! WAIT! I don't want...
+[k]
+[charaFadeout A 0.2]
+＠Pretender?
+You'll thank me. You always do.
+[k]
+[wt 0.8]
+＠
+She closes her arms. It's the first time that you see her do it.
+[k]
+[messageOff]
+[wt 0.6]
+[se ad57 0 0.90]
+[shake 0.07 30 6 2.0]
+[fadeout black 0.3]
+[wait fade]
+[scene own_roofs]
+[fadein black 0.2]
+[fowardEffect bit_talk_own_water3]
+[seVolume own_sea 0.6 3.21]
+[se ad36 0 1.53]
+[wt 1.0]
+[charaTalk C]
+[charaFace C 5]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+HOLD ON! EVERYBODY HOLD ON TO SOMEBODY!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+MASTER!
+[k]
+？1：PRETENDER!
+？2：(Hold on to her hand!)
+？！
+[charaFadeout A 0.2]
+＠
+For a second you've got her hand. It's cold, and wet, and it closes around yours.
+[k]
+[se ad406 0 1.10]
+[wt 1.0]
+＠
+Then you've only got the sleeve.
+[k]
+[se ad217 0 1.34]
+[wt 1.4]
+[messageOff]
+[fadeout black 0.8]
+[wait fade]
+[fowardEffectStop bit_talk_own_water3]
+[effectStop bit_talk_rain01]
+[bgmStop BGM_EVENT_81 0.8]
+[cameraHome 0.0]
+[seStop ade307 0.4]
+[seStop own_sea 0.6]
+[wt 1.0]
+[se ad217 0 1.34]
+[wt 2.4]
+[end]

@@ -13,7 +13,7 @@ nothing of the game's. What loops is a wav, because an mp3 has a little silence 
 ## august
 
 The interlude after Zero Percent, in sections, each with a place on a map and three parts, the arrows (`1-1.txt`, `1-2.txt`...). `parts` and `waters` in `src/own.js`
-say where the places are and which `map-N.webp` shows after N of them; progress is kept per section. `sprite.webp` is the
+say where the places are and which `map-N.webp` shows after N of them (8 of the 12 are there); progress is kept per section. `sprite.webp` is the
 Pretender in her fry stand outfit (1 happy, 2 sad, 3 shocked, 4 seen the water). The map and the places with water in them are painted
 in code. The village isn't a real one, and nobody in it has the name of somebody who was in the flood of 1953.
 The volumes in its scripts are measured: each sound effect is asked for as loud as it needs to be, because half of FGO's are recorded

@@ -1,0 +1,371 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet F 990530202 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet J 1098120700 1 "Father"]
+[scene own_day]
+[bgm BGM_EVENT_147 1.5 0.5]
+[fadein white 1.4]
+[wait fade]
+[se ad951 0 1.98]
+[wt 0.7]
+＠
+It's four o'clock. They've sold out. She's wiping the counter with three wipes. Left, right, and once around the register.
+[k]
+[se adm23 0 1.16]
+[wt 0.5]
+＠
+A red ball rolls by. A little shoe is lying in the gutter. Nobody has noticed it yet.
+[k]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+Is there anything left for the working man?
+[k]
+[charaFadeout J 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Dad! Of course there is, I hid some!
+[k]
+[wt 0.8]
+[charaFadeout F 0.2]
+＠
+It takes her a second to hear what she just said.
+[k]
+[charaFace F 3]
+[wt 0.8]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Pretender
+...Dad.
+[k]
+[charaFadeout F 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+That's me, last time I checked. Have you got something in your eye?
+[k]
+[charaFadeout J 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+It's the onions.
+[k]
+[charaFadeout F 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+You don't have onions.
+[k]
+[se ade161 0 2.88]
+[wt 0.7]
+[charaFace J 0]
+＠J：Father
+Hm. A hundred and seventy-five?
+[k]
+[charaFadeout J 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Exactly a hundred and seventy-five.
+[k]
+[charaFadeout F 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+Good. Don't let it go to your head.
+[k]
+[wt 0.8]
+[charaFadeout J 0.1]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+(Master. He's EMIYA.)
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+(Hehhehhe. He's completely Emiya.)
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[se ad951 0 1.98]
+[wt 0.9]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+The wind's turning northwest. I'm going up to have a look at the dike after supper.
+[k]
+[charaFadeout J 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+On a Saturday?
+[k]
+[charaFadeout F 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+The sea doesn't know that. It's only a spring tide. I'll be back before you're asleep. Keep the little one inside, will you? She's lost her shoe again.
+[k]
+[se ad77 0 1.59]
+[wt 0.6]
+[charaFadeout J 0.2]
+＠
+He puts his hand on her head for a moment, the way he must have done a thousand times, on his way to somewhere else.
+[k]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+It's a good stand, [line 4]. I should've said that sooner.
+[k]
+[se ad951 0 1.98]
+[wt 1.0]
+[se ad60 0 2.52]
+[wt 1.0]
+[charaFadeout J 0.2]
+＠
+He walks off, up the street, with his collar turned up. She looks after him for a long time.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+He said my name. And I was so busy listening to the last bit that I missed it.
+[k]
+[messageOff]
+[charaFadeout F 0.2]
+[bgmStop BGM_EVENT_147 2.0]
+[wt 0.8]
+[se own_drip 0 2.34]
+[wt 1.2]
+＠
+The light doesn't change. It's five o'clock, and it's still four o'clock. The sun is hanging over the roofs as if it was nailed there.
+[k]
+＠Pretender?
+You see? I told you that it was nice.
+[k]
+＠
+She's leaning against the pump. A puddle is growing around her shoes. People walk around it, and don't see her.
+[k]
+＠Pretender?
+I can keep it like this. It doesn't have to get dark. All you have to do is not turn the page.
+[k]
+[wt 0.8]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+For how long?
+[k]
+[charaFadeout F 0.2]
+＠Pretender?
+How long do you want?
+[k]
+？1：Pretender...
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I know, Master. I know what you're going to say.
+[k]
+？2：(Say nothing.)
+[charaFace F 2]
+＠F：Pretender
+You're not even going to stop me, are you? That's so unfair.
+[k]
+？！
+[bgm BGM_EVENT_123 3.0 0.45]
+[charaFace F 2]
+＠F：Pretender
+I could stay. Couldn't I? I'd sell fries. He'd come by at four. She'd steal the mustard. I'd never find out who said "bong".
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It was her. It was her who said "bong".
+[k]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I know, Miner.
+[k]
+[wt 1.0]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I'd come and visit. I'd dig a tunnel.
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh wouldn't be angry. Van Gogh knows what it's like, to want to live in a painting.
+[k]
+[wt 1.0]
+[se ad77 0 1.59]
+[wt 0.6]
+[charaFadeout B 0.2]
+＠Little One
+Up!
+[k]
+＠
+Something red is pulling at her apron. She picks her up without looking, the way you pick up your own bag. You can only see a braid over her shoulder.
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Oof! You're getting heavy!
+[k]
+[charaFadeout F 0.2]
+＠Little One
+I'm big.
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+You're huge. You've got two whole lines on the door already.
+[k]
+[charaFadeout F 0.2]
+＠Little One
+Tomorrow three!
+[k]
+[wt 1.4]
+[charaFace F 2]
+[wt 1.0]
+＠
+She stops swaying.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+...Tomorrow three.
+[k]
+[wt 1.2]
+[charaFadeout F 0.2]
+＠
+The wind has dropped. The boy who's a horse is hanging in the air, halfway through his jump.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+If it's always Saturday, she never gets the third one.
+[k]
+[charaFadeout F 0.2]
+＠Pretender?
+Don't.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+She'd be two. She'd be two forever. She'd never go to school. She'd never find out that it isn't called...
+[k]
+[charaFadeout F 0.2]
+＠Pretender?
+Please don't. Do you think I didn't think of that? I've got nothing BUT that!
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Then did she get it?
+[k]
+[wt 0.8]
+[charaFace F 2]
+＠F：Pretender
+The third line. You were there. Did she get it?
+[k]
+[wt 1.4]
+[charaFadeout F 0.2]
+＠Pretender?
+...I don't know.
+[k]
+＠Pretender?
+I never found out.
+[k]
+[messageOff]
+[wt 1.4]
+＠
+She puts her nose in the little one's hair, for a moment. It must smell of milk, and mustard.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I have to go and look for something, okay? You stay here with Dad. There are six fries under the counter. The short ones.
+[k]
+[charaFadeout F 0.2]
+＠Little One
+Come back?
+[k]
+[wt 1.0]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+On Monday.
+[k]
+[wt 0.8]
+[charaFadeout F 0.2]
+＠Little One
+Monday!
+[k]
+[se ad60 0 2.52]
+[wt 1.0]
+[se own_key 0 3.60]
+[wt 0.8]
+[messageOff]
+[fadeout black 1.0]
+[wait fade]
+[scene own_inside-day]
+[fadein black 1.0]
+[wait fade]
+＠
+She stands in front of the calendar. She has never done this before, not once, and people used to get so mad about it.
+[k]
+[se ade96 0 2.70]
+[wt 1.2]
+＠
+She takes hold of the corner of August, and turns the page.
+[k]
+[bgmStop BGM_EVENT_123 1.0]
+[messageOff]
+[wt 0.6]
+[se ad951 0 1.98]
+[fadeout black 0.3]
+[wait fade]
+[wt 1.2]
+[se ad14 0 1.22]
+[wt 1.6]
+[end]

@@ -397,10 +397,20 @@ function tally(w) {
 const optsNow = () => ({female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, vo: S.vo, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, fx: S.fx, help: S.help, ways: S.ways});
 // the star in the log: is this line kept, and keep it or let it go. q is the section, or the number of a card
 const keeper = (warId, q) => { const at = (s, n) => S.marks.findIndex((m) => m.q === q && m.war === warId && m.s === s && m.n === n); return {kept: (s, n) => at(s, n) >= 0, keep: (l) => { const k = at(l.s, l.n); if (k < 0) S.marks.push({...l, war: warId, q: q, at: Date.now()}); else S.marks.splice(k, 1); save(); return k < 0; }}; };
-function readSection(c, w, i, at, look) {
+async function readSection(c, w, i, at, look) {
   const q = w.q[i], from = at || {s: 0, n: 0, c: []}, away = Date.now() - (S.when || Infinity), was = S.last && S.last.title, u = from.s > 0 ? q.u[from.s - 1] : i > 0 ? w.q[i - 1].u.at(-1) : "", last = (n) => { if (!look) S.last = {war: c.id, q: q.id, title: place(q, q.p[n])}; }; last(from.s); save();
   const whole = () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); delete S.parts[q.id]; delete S.spot[q.id]; if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; };
-  if (!tune.a.paused) tune.a.pause();
+  if (!tune.a.paused) tune.a.pause(); const scriptUrls = c.jp
+    ? await Promise.all(q.u.map(async (u) => {
+        const local = "tl/" + u.split("/").pop();
+        try {
+          const r = await fetch(local, {method: "HEAD"});
+          return r.ok ? local : u;
+        } catch {
+          return u;
+        }
+      }))
+    : scriptUrls;
   window.FGL_READER.open({
     title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), card: {part: c.part, era: c.label, war: c.nm, label: q.s ? `Section ${q.s}` : q.t || "", name: q.n}, scripts: q.u, jp: !!c.jp, alias: (n) => D.names[n] || "", from: from, opts: optsNow(),
     lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); }, words: hardWords, word: wordCard,

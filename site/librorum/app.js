@@ -351,7 +351,7 @@ function pageChapter(slug) {
   const nx = nextUp(), ahead = !d && nx && nx.id !== c.id && !(S.read[c.id] || []).length && !S.all, lean = !ahead && S.show !== "list";
   main.innerHTML = `<nav class="crumb" aria-label="Where you are"><a href="#/story">All chapters</a></nav><article class="sheet"><div class="top-c${lean ? " lean" : ""}">${bar(c)}<div><h1>${esc(c.nm)}</h1><p class="sub">${esc(c.label)}${ahead ? "" : ". " + esc(c.where)}</p>${lean ? `<p class="say">${esc(c.pre)}</p>` : ""}</div></div>
     ${ahead ? `<div class="seal"><p>You’re up to ${esc(nx.nm)}. Starting here would spoil what comes before it.</p><a class="btn" href="#/story/${nx.slug}">Go to ${esc(nx.nm)}</a></div>` : lean ? "" : `<p class="say first">${esc(c.pre)}</p>`}
-    ${c.jp ? `<p class="src">This one plays in Japanese, because NA doesn’t have it yet. It turns into English when NA gets it.</p>` : ""}
+    ${c.jp ? `<p class="src" id="jpnote">This one plays in Japanese, because NA doesn’t have it yet. It turns into English when NA gets it.</p>` : ""}
     <div id="secs"><p>Loading the sections from Atlas Academy…</p></div>
     <div id="recap">${recap(c)}</div>
     <p style="margin-top:30px">${c.jp ? "Rather have it in English? Fate Café’s FGO Reader has a fan translation: " : "Prefer another reader? "}<a href="${fc(c)}" target="_blank" rel="noopener">${esc(c.nm)} on Fate Café’s FGO Reader</a>.</p></article>`;
@@ -372,6 +372,8 @@ function songsOf(c, w, m, at) {
   return [...new Set(l.filter((x, i) => from[i] <= at).map(([n]) => "BGM_MAP_" + n).reverse())];
 }
 function sections(c, w) {
+  const note = c.jp && document.getElementById("jpnote");
+  if (note) { const us = w.q.flatMap((q) => q.u), n = us.filter(tlFile).length; if (n) note.textContent = n === us.length ? "Translated into English with Gemini, because NA doesn’t have it yet. It switches to the official English when NA gets it." : `${n} of ${us.length} scenes are translated into English with Gemini; the rest still play in Japanese until NA gets it.`; }
   const got = new Set(S.read[c.id] || []), at = document.getElementById("secs"), all = w.q.every((q) => got.has(q.id)), k = hereIn(c, w), q0 = w.q[k], sp = spotIn(c, q0), any = got.size || sp.n || sp.s || S.spot[q0.id];
   // names show up to the furthest section you've been in
   const seen = Math.max(k, ...w.q.map((q, i) => got.has(q.id) || S.spot[q.id] || S.parts[q.id] ? i : 0)), ph0 = q0.p[sp.s], redo = far(sp) || q0.p.indexOf(ph0) < sp.s;
@@ -397,12 +399,13 @@ function tally(w) {
 const optsNow = () => ({female: S.female, name: S.name || "Fujimaru", text: S.text, speed: S.speed, sound: S.sound, vol: S.vol, bgm: S.bgm, se: S.se, vo: S.vo, size: S.size, lead: S.lead, glass: S.glass, calm: S.calm, zoom: S.zoom, small: S.small, fx: S.fx, help: S.help, ways: S.ways});
 // the star in the log: is this line kept, and keep it or let it go. q is the section, or the number of a card
 const keeper = (warId, q) => { const at = (s, n) => S.marks.findIndex((m) => m.q === q && m.war === warId && m.s === s && m.n === n); return {kept: (s, n) => at(s, n) >= 0, keep: (l) => { const k = at(l.s, l.n); if (k < 0) S.marks.push({...l, war: warId, q: q, at: Date.now()}); else S.marks.splice(k, 1); save(); return k < 0; }}; };
+const TL = new Set(D.tl || []), tlFile = (u) => { const m = /^https:\/\/static\.atlasacademy\.io\/.*\/([^/?#]+\.txt)$/.exec(u || ""); return m && TL.has(m[1]) ? "tl/" + m[1] : ""; };
 function readSection(c, w, i, at, look) {
   const q = w.q[i], from = at || {s: 0, n: 0, c: []}, away = Date.now() - (S.when || Infinity), was = S.last && S.last.title, u = from.s > 0 ? q.u[from.s - 1] : i > 0 ? w.q[i - 1].u.at(-1) : "", last = (n) => { if (!look) S.last = {war: c.id, q: q.id, title: place(q, q.p[n])}; }; last(from.s); save();
   const whole = () => { const l = S.read[c.id] = S.read[c.id] || []; if (!l.includes(q.id)) l.push(q.id); delete S.parts[q.id]; delete S.spot[q.id]; if (w.q.every((x) => l.includes(x.id))) S.done[c.id] = 1; };
   if (!tune.a.paused) tune.a.pause();
   window.FGL_READER.open({
-    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), card: {part: c.part, era: c.label, war: c.nm, label: q.s ? `Section ${q.s}` : q.t || "", name: q.n}, scripts: q.u, jp: !!c.jp, alias: (n) => D.names[n] || "", from: from, opts: optsNow(),
+    title: `${c.nm}, ${q.s ? `Section ${q.s}: ` : ""}${named(q)}`, names: q.p.map((ph) => `${c.nm}, ${place(q, ph)}`), card: {part: c.part, era: c.label, war: c.nm, label: q.s ? `Section ${q.s}` : q.t || "", name: q.n}, scripts: q.u, jp: !!c.jp, tl: c.jp ? tlFile : null, alias: (n) => D.names[n] || "", from: from, opts: optsNow(),
     lore: (name) => loreCard(name, c), onOpt: (k, v) => { S[k] = v; save(); }, words: hardWords, word: wordCard,
     away: !look && away > 6 * 36e5 && away < Infinity ? {ms: away, was: was, url: u} : null,
     ...keeper(c.id, q.id),

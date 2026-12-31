@@ -376,9 +376,14 @@ function open(R) {
   /* back after hours or days: the last lines you read, before you go on */
   const ago = (ms) => { const h = ms / 36e5, d = Math.round(h / 24); return h < 14 ? "Earlier today" : d < 2 ? "Yesterday" : d < 14 ? `${d} days ago` : d < 60 ? `${Math.round(d / 7)} weeks ago` : `${Math.round(d / 30)} months ago`; };
   const told = (steps) => steps.flatMap((s) => s.k === "say" ? [{who: s.who, h: html(s.ps)}] : s.k === "pick" ? told(s.picks[0].then) : []);
+  const getScript = async (u) => {
+    const t = R.tl && R.tl(u);
+    if (t) { try { const r = await fetch(t); if (r.ok) return [await r.text(), true]; } catch (e) { /* fall back to JP */ } }
+    const r = await fetch(u); if (!r.ok) throw new Error(r.status); return [await r.text(), false];
+  };
   async function again1() {
     const a = R.away; R.away = null; let l = log.slice(0, -1).slice(-5);
-    if (!l.length && a.url) try { const r = await fetch(a.url); if (r.ok) l = told(parse(await r.text(), O)).slice(-5); } catch (e) { /* then without */ }
+    if (!l.length && a.url) try { const [t] = await getScript(a.url); l = told(parse(t, O)).slice(-5); } catch (e) { /* then without */ }
     if (!l.length || dead || skip || panel || inChoice) return; let was = null;
     side("tip last", `<h2>Where were we?</h2><p class="src">${esc(ago(a.ms))}${a.was ? ", in " + esc(a.was) : ""}</p><dl>${l.map((x) => { const n = x.who && x.who !== was ? `<dt>${esc(x.who)}</dt>` : ""; was = x.who; return `${n}<dd>${x.h}</dd>`; }).join("")}</dl><button type="button" class="btn go" data-r="shut">Go on</button>`);
   }
@@ -465,7 +470,8 @@ function open(R) {
   async function start() {
     nm.classList.add("no"); tx.textContent = "Fetching the scene\u2026"; gone(false);
     try {
-      const texts = await Promise.all(R.scripts.map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.text(); }));
+      const got = await Promise.all(R.scripts.map(getScript)), texts = got.map((x) => x[0]);
+      if (R.jp && got.every((x) => x[1])) { root.lang = "en"; }
       all = texts.map((t) => parse(t, O)); titled = texts.some((t) => /bit_(quest|chapter)start/.test(t));
     } catch (e) { if (dead) return; gone(true); end("The scene didn't load", "Atlas Academy didn't answer. Check your connection and try again.", true); return; }
     if (dead) return;

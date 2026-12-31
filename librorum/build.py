@@ -72,8 +72,14 @@ def data():
     ids = {str(c["id"]) for c in chapters}
     for n, (l, _) in locks.items():
         if l != "other" and l not in ids: raise SystemExit("notes/locks.txt: no chapter %s (servant %d)" % (l, n))
-    return {"servants": out, "chapters": chapters, "names": jpnames(), "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
+    return {"servants": out, "chapters": chapters, "names": jpnames(), "tl": tl_names(), "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
             "skills": dict(rows("skills.txt", 2)), "words": words(ids), "ces": essences({s["id"]: s["collectionNo"] for s in raw if s["collectionNo"]})}
+
+def tl_names():
+    """Translated JP script filenames in librorum/tl/ (written by tools/translate_jp.py)."""
+    d = os.path.join(HERE, "tl")
+    if not os.path.isdir(d): return []
+    return sorted(n for n in os.listdir(d) if n.endswith(".txt") and os.path.isfile(os.path.join(d, n)))
 
 def jpnames():
     """Who is speaking, in English, for the chapters that are only in Japanese: every servant's full name, and the short ones in notes/names.txt."""
@@ -146,6 +152,10 @@ def files():
             with open(os.path.join(HERE, "own", d, n), "rb") as f: out["own/%s/%s" % (d, n)] = f.read()
     told = set(re.findall(r'"(own/[\w./-]+)"', text("src", "own.js"))); there = {n for n in out if n.startswith("own/")}
     if told != there: raise SystemExit("src/own.js and own/ don't agree about: " + ", ".join(sorted(told ^ there)))
+    # translated JP scripts (written by tools/translate_jp.py), served behind /librorum/'s sign-in gate
+    tl_dir = os.path.join(HERE, "tl")
+    for n in tl_names():
+        with open(os.path.join(tl_dir, n), "rb") as f: out["tl/" + n] = f.read()
     return out
 
 MIME = {"webp": "image/webp", "mp3": "audio/mpeg", "wav": "audio/wav", "txt": "text/plain;charset=utf-8"}

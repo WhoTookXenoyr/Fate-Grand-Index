@@ -1,0 +1,319 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[seLoop own_sea 1.0 0.51]
+[se ad311 0 2.88]
+[wt 1.6]
+[se ad311 0 2.88]
+[wt 1.6]
+[scene 41500]
+[bgm BGM_EVENT_123 2.0 0.45]
+[fadein black 1.6]
+[wait fade]
+＠
+A staircase goes down from the bells, round and round. The light gets bluer with every turn.
+[k]
+[se ad60 0 2.52]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Skip the fourth step, it's loose.
+[k]
+[se own_creak 0 0.89]
+[wt 0.5]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+She's right! It is loose!
+[k]
+[wt 0.6]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...How do I know that?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+You've never been here.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I've never been here.
+[k]
+[se own_drip 0 2.34]
+[wt 0.8]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Uh, guys? There's people.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[backEffect bit_talk_own_water1]
+[se ade150 0 1.98]
+[wt 1.8]
+＠
+They're sitting in the pews, shoulder to shoulder, in their Sunday coats. You can see the wood right through them.
+[k]
+＠
+They're made of water.
+[k]
+[wt 0.6]
+＠
+Nobody looks afraid. They look like people in a waiting room. A man is winding his watch. Two girls are sharing one pair of mittens.
+[k]
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+H-Hello! We're Van Gogh! All of us except that one!
+[k]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+An old man in the last row lifts his hat to her.
+[k]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+He's nice!
+[k]
+[se ade150 0 1.98]
+[wt 0.6]
+[charaFace C 1]
+＠C：Van Gogh (Miner)
+Here, sir. It's a potato. I've got twelve.
+[k]
+[charaFadeout C 0.2]
+＠
+He takes it in both hands. He doesn't seem to know what to do with it, but he holds it very carefully.
+[k]
+＠
+The man beside him leans over to look. They nod at each other. It's a good potato.
+[k]
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Eleven.
+[k]
+[wt 0.5]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+They aren't Servants. They aren't ghosts, either. Van Gogh knows ghosts, they're much more talkative.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+They're waiting. Look at their hands. Everybody's got their gloves on already.
+[k]
+？1：Waiting for what?
+[charaFace A 5]
+＠A：Pretender
+I don't know. But I know that you have to be quiet for it.
+[k]
+？2：(Sit down with them.)
+[charaFadeout A 0.2]
+＠
+You sit down at the end of a pew. The woman next to you moves her handbag to her lap. It's cold there, but not unfriendly.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That's right. Just wait with them.
+[k]
+？！
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+(I'm being quiet.)
+[k]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+(I'm being so quiet, Master.)
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[wt 1.0]
+[se own_drip 0 2.34]
+[wt 1.4]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Shh. It's starting.
+[k]
+[bgmStop BGM_EVENT_123 2.0]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 1.6]
+[se ade96 0 2.70]
+[wt 1.2]
+＠Voice
+...
+[k]
+＠
+From somewhere high up in the dark, a voice reads out a name.
+[k]
+＠
+You can hear that it's a name. You can't hear which one. It isn't yours to know.
+[k]
+[wt 0.6]
+＠
+By the door, a woman stands up. She smooths her skirt. She looks around once, like you do when you're about to leave a train.
+[k]
+[se own_drip 0 2.34]
+[wt 1.0]
+＠
+Then she's only water, and the water runs out under the door, quietly, as if it's going home.
+[k]
+[wt 1.2]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+...They're waiting to be called.
+[k]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+If somebody says your name, you can go.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+That's all they need? Just somebody saying it?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That's all anybody needs.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[se ade96 0 2.70]
+[wt 1.0]
+＠Voice
+...
+[k]
+＠
+Another name. A man and a boy stand up together. The man has to tap the boy on the shoulder, because he'd fallen asleep.
+[k]
+[se own_drip 0 2.34]
+[wt 1.0]
+[se ade96 0 2.70]
+[wt 0.8]
+＠
+Another.
+[k]
+[se own_drip 0 2.34]
+[wt 0.8]
+[se ade96 0 2.70]
+[wt 0.8]
+＠
+Another. It's the girls with the mittens. They go hand in hand, so that they'll both stay warm.
+[k]
+[se own_drip 0 2.34]
+[wt 1.2]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Where do they go?
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh thinks that they go where the voice is. Somewhere where a person is standing with a list, and a glass of water, and reads them all, every year.
+[k]
+[charaFace B 9]
+＠B：Van Gogh (Foreigner)
+And there are people listening. And then for one second, everybody's here again.
+[k]
+[wt 0.8]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Every year?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+If they're lucky.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[se ade96 0 2.70]
+[wt 1.0]
+＠Voice
+...
+[k]
+＠
+The old man looks up. That's him.
+[k]
+＠
+He gets to his feet, one knee at a time. He looks at the potato. He puts it in his coat pocket, and pats the pocket twice.
+[k]
+＠
+Then he lifts his hat one more time.
+[k]
+[se own_drip 0 2.34]
+[wt 1.4]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+He took it with him...
+[k]
+[wt 0.6]
+[charaFace C 10]
+＠C：Van Gogh (Miner)
+He took it with him!!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Of course he did. You don't leave a good potato.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.8]
+[fadeout black 1.2]
+[wait fade]
+[wt 0.6]
+[end]

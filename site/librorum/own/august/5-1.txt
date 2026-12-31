@@ -1,0 +1,368 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[scene own_coats]
+[effect bit_talk_rain01]
+[seLoop ade307 1.0 1.80]
+[bgm BGM_EVENT_123 2.0 0.45]
+[fadein black 1.6]
+[wait fade]
+＠
+Nobody has moved. The rain is dripping from the awning, yellow, white, yellow, white.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It's smaller than I remember.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Everything's smaller when you come back. My first mine was tiny. I had to crawl.
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You always have to crawl. It's a mine.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+That's why I like you. You get it.
+[k]
+[se ad951 0 1.98]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+She's standing ten steps away from the counter. She's been standing there for a while. She keeps looking at the shutters, and never at the hook.
+[k]
+？1：We can do it tomorrow.
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+There isn't a tomorrow here. It's always Saturday. Somebody has to go first.
+[k]
+？2：Do you want us to go in first?
+[charaFace A 3]
+＠A：Pretender
+No. It's my stand. I have to open up myself. That's how it works.
+[k]
+？！
+[se ad60 0 2.52]
+[wt 0.9]
+[se ad60 0 2.52]
+[wt 0.9]
+[charaFace A 5]
+＠A：Pretender
+...I can't remember which key it is.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+The shutters are open.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+There's a door on the side. For staff.
+[k]
+[charaFadeout A 0.2]
+＠
+She goes through her pockets. A cough drop. A bottle cap. The sock that she'd taken from the washing line, and hadn't told anybody about.
+[k]
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+You took a SOCK?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It looked lonely!
+[k]
+[se ad657 0 2.56]
+[wt 0.7]
+[charaFadeout A 0.2]
+＠
+Then there's a key in her hand. It's old, and it has a bit of yellow wool tied to it.
+[k]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Where did that come from?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh thinks that it was there all along.
+[k]
+[se own_key 0 3.60]
+[wt 0.9]
+[se own_creak 0 0.89]
+[wt 0.9]
+[messageOff]
+[charaFadeout B 0.2]
+[effectStop bit_talk_rain01]
+[seVolume ade307 1.0 0.72]
+[fadeout black 0.9]
+[wait fade]
+[wt 0.6]
+[scene own_inside]
+[fadein black 1.6]
+[wait fade]
+[wt 0.8]
+＠
+It's dark, and it smells of wood, and old oil, and salt.
+[k]
+＠
+There's only just enough room for five people, if all five of them like each other.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Ow. That's my foot.
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+That's Van Gogh's foot. Ehehe. They're very close.
+[k]
+[se own_drip 0 2.34]
+[wt 0.8]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+The fryer's on the left. Then the shelf. Then the...
+[k]
+[wt 0.7]
+[charaFace A 5]
+＠A：Pretender
+Then the calendar.
+[k]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+There's a nail in the wall. Below it, the wood is a different color, in the shape of a page. Everything around it has been in the sun for years, and that one piece never was.
+[k]
+[wt 0.6]
+＠
+The calendar isn't there.
+[k]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I went back for it. I told you that, didn't I? I was already outside, and I turned around, and I went back for it.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+You told Van Gogh. It was the first true thing you ever told her.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Who does that? Who goes back for a calendar?
+[k]
+[wt 1.0]
+[charaFadeout A 0.2]
+＠
+Foreigner lays her hand on the clean patch of wood. It fits exactly between her thumb and her little finger, twice.
+[k]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh would. But Van Gogh is a very special case.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[se ad60 0 2.52]
+[wt 0.7]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I found the mustard!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Top shelf?
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Behind a brick!
+[k]
+[se ad657 0 2.56]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+Miner puts the jar on the counter. It's as empty as a jar can be. Somebody has even been around the rim.
+[k]
+[charaTalk C]
+[charaFace C 26]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Look at that! That's professional work! Not one drop!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I put it on the TOP SHELF. How did she... There isn't a ladder in here!
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+There's a stool. On the stool there's a crate. On the crate there's a cooking pot, upside down.
+[k]
+[wt 0.7]
+[charaFadeout B 0.2]
+＠
+They all look at it. It's an extremely dangerous piece of engineering. The top is covered in very small footprints. All of them are of a right foot in a sock, and a left foot in a shoe.
+[k]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...No. It was the left one that she always lost.
+[k]
+[charaFadeout A 0.2]
+＠
+Everybody looks again.
+[k]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+She climbed up backwards?!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+She climbed up BACKWARDS!
+[k]
+[se ad6 0 2.83]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+HAHAHAHA! I want to hire her!
+[k]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+She laughs until she has to hold on to the counter. Then she's still holding on to it, and she isn't laughing.
+[k]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I must've been so mad at her.
+[k]
+[wt 0.8]
+[charaFace A 3]
+＠A：Pretender
+I hope I was only pretending to be.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[se ad31 0 2.16]
+[wt 0.5]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai? It's quiet on your side. Is everything okay?
+[k]
+？1：We're inside the stand.
+[charaFace D 15]
+＠D：Mash
+Oh...
+[k]
+？2：We've found the thief.
+[charaFace D 16]
+＠D：Mash
+The thief? Which thief?
+[k]
+？！
+[charaFace D 6]
+＠D：Mash
+We're all right over here. I've sold eleven portions. Emiya's peeling. He says he isn't helping, he says his hands were cold.
+[k]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Tell him to cut them thicker. One finger wide.
+[k]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+I'll tell him. Um... Pretender?
+[k]
+[charaFace D 24]
+＠D：Mash
+If you find something in there, and it's heavy... You don't have to carry it by yourself. That's all I wanted to say.
+[k]
+[se ad31 0 2.16]
+[wt 0.8]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+She's going to be so good at that counter.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[bgmStop BGM_EVENT_123 2.0]
+[fadeout black 1.4]
+[wait fade]
+[wt 0.6]
+[end]

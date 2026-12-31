@@ -1,0 +1,295 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[charaSet E 1098124500 1 "Da Vinci"]
+[charaSet G 2001001 1 "Emiya"]
+[fadeout black 0.0]
+[wt 0.8]
+[se ad406 0 1.10]
+[wt 1.2]
+[se adm23 0 1.16]
+[shake 0.04 6 4 0.4]
+[wt 0.6]
+[scene 158100]
+[fadein black 1.2]
+[wait fade]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+WE'RE BACK!
+[k]
+[charaFadeout C 0.1]
+[charaTalk D]
+[charaFace D 14]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai! Everybody! You're... You're covered in sunflowers!
+[k]
+[charaFadeout D 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Ehehe. Van Gogh took a few. A few hundred. They're in the hat.
+[k]
+[se ad31 0 2.16]
+[charaFadeout B 0.1]
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.2 1]
+＠E：Da Vinci
+Four went in, and four came out. I do love it when the numbers are right. Could you please stop dripping?
+[k]
+[charaFadeout E 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+We aren't dripping!
+[k]
+[charaFadeout C 0.1]
+[charaTalk E]
+[charaFace E 3]
+[charaFadein E 0.2 1]
+＠E：Da Vinci
+...No. You aren't. Well, look at that.
+[k]
+[charaFadeout E 0.2]
+＠
+It's true. The floor's dry. You put your hand in your pocket. That's dry, too.
+[k]
+[messageOff]
+[bgm BGM_EVENT_2 1.0 0.65]
+[seLoop own_sizzle 1.0 1.08]
+[se ad60 0 2.52]
+[wt 0.6]
+＠
+And then she sees the fry stand. The shutters are up. There's a line.
+[k]
+＠
+Behind the counter stands a man in a red coat, with a yellow apron over it. It's a little too small for him.
+[k]
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.2 1]
+＠G：Emiya
+NEXT!
+[k]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+...
+[k]
+[charaFace A 4]
+＠A：Zonneke
+Is that MY APRON?
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+It was this, or the one with the frills.
+[k]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+That IS the one with the frills!
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 5]
+[charaFadein G 0.2 1]
+＠G：Emiya
+Then somebody should have LABELED them!
+[k]
+[se ad657 0 2.56]
+[charaFadeout G 0.1]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+We sold out twice! I peeled two hundred potatoes, and I've only got four bandages!
+[k]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Mash... You did all that?
+[k]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 24]
+[charaFadein D 0.2 1]
+＠D：Mash
+I put my ear next to it, like you said. From two meters away. They do sing!
+[k]
+[charaFace D 17]
+＠D：Mash
+I added it to the manual. It's chapter nine.
+[k]
+[messageOff]
+[charaFadeout D 0.2]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+Here. Your apron.
+[k]
+[charaFadeout G 0.2]
+＠
+He takes it off, and folds it in half, and then in half again. He holds it out to her. But he doesn't let go of it yet.
+[k]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+I read the list this morning. They put it up on every screen in the building.
+[k]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Oh. Yeah. That.
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+...
+[k]
+[charaFace G 4]
+＠G：Emiya
+So I can't call you "you again" anymore.
+[k]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+You can! I liked that one! It's got tradition!
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 6]
+[charaFadein G 0.2 1]
+＠G：Emiya
+Hm.
+[k]
+[wt 0.8]
+[charaFace G 1]
+＠G：Emiya
+Welcome back, Zonneke.
+[k]
+[wt 1.4]
+[charaFace A 4]
+[wt 0.6]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+...
+[k]
+[charaFace A 3]
+＠A：Zonneke
+Now I've got something in my eye.
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+It's the onions.
+[k]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+I DON'T HAVE ONIONS!
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 3]
+[charaFadein G 0.2 1]
+＠G：Emiya
+You do now. There's a sack in the back. You can thank me later.
+[k]
+[messageOff]
+[charaFadeout G 0.2]
+[se ad77 0 1.59]
+[wt 0.6]
+＠
+She digs through her coat, and puts something on the counter. It's a jar. There's a brick-shaped bit of dust on the lid.
+[k]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+That's yours. I still owed you one.
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+Mustard. It's empty.
+[k]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+I know. But look at the rim. That's professional work.
+[k]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+Emiya looks at the jar. He turns it toward the light. All the way around the rim, there are little marks. They're about as wide as a very small finger.
+[k]
+[wt 0.8]
+＠
+He could say a lot of things now. You can see him think of at least three of them.
+[k]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+...I'll put it on the top shelf.
+[k]
+[charaFadeout G 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+That won't help.
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.2 1]
+＠G：Emiya
+No. I don't suppose that it will.
+[k]
+[messageOff]
+[charaFadeout G 0.2]
+[bgmStop BGM_EVENT_2 2.0]
+[seStop own_sizzle 1.5]
+[fadeout black 1.4]
+[wait fade]
+[wt 0.6]
+[end]

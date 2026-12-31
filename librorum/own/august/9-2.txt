@@ -1,0 +1,362 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet L 990530203 1 "Pretender?"]
+[scene own_landing]
+[seLoop own_sea 1.0 0.29]
+[bgm BGM_EVENT_81 1.0 0.4]
+[fadein black 1.2]
+[wait fade]
+＠
+Nobody has moved. There's one fry stand girl at the top of the stairs, and one in front of the door, and about four steps in between.
+[k]
+[charaFace A 1]
+[charaFace L 1]
+[charaFadein A 0.3 0]
+[charaFadein L 0.3 2]
+[wt 0.3]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+So.
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+So.
+[k]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+You look terrible.
+[k]
+[charaTalk L]
+[charaFace L 5]
+＠L：Pretender?
+I've been wet for seventy years.
+[k]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+No, I mean the hat. What did you do to my hat?
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+It got dark.
+[k]
+[wt 0.6]
+＠
+It's strange to listen to. It's one voice, and it keeps interrupting itself.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout L 0.2]
+[charaTalk on]
+[wt 0.3]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Hello! I'm Miner! I brought you something! It's a pota...
+[k]
+[wt 0.5]
+[charaFadeout C 0.1]
+[charaTalk L]
+[charaFace L 6]
+[charaFadein L 0.2 1]
+＠L：Pretender?
+Don't come any closer!
+[k]
+[se ad36 0 1.53]
+[shake 0.04 8 4 0.5]
+[wt 0.8]
+[charaFadeout L 0.2]
+＠
+The water on the stairs jumps up to your knees, and drops again.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+...I'll put it on the bench.
+[k]
+[se adm23 0 1.16]
+[charaFace C 4]
+＠C：Van Gogh (Miner)
+(Seven.)
+[k]
+[charaFadeout C 0.2]
+＠
+Miner puts it down, very slowly, with its best side in front. She walks back on her toes.
+[k]
+[messageOff]
+[charaFace A 5]
+[charaFace L 1]
+[charaFadein A 0.3 0]
+[charaFadein L 0.3 2]
+[wt 0.3]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+I want to go in.
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+I know.
+[k]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+Have you ever looked?
+[k]
+[charaTalk L]
+[charaFace L 5]
+＠L：Pretender?
+...
+[k]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+You've been standing in front of it all this time. You've got the key. It's in your pocket, it's got a bit of yellow wool on it. Didn't you ever, once...
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+I don't have to look. I know what's in there.
+[k]
+[charaTalk A]
+[charaFace A 4]
+＠A：Pretender
+You DO?
+[k]
+[wt 0.8]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+It's a book. And in the book there's a page, and on that page there's a list. And she's on the list, or she isn't.
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+And as long as I don't open it, it's neither.
+[k]
+[wt 1.4]
+＠
+Then she smiles. It's a sweet smile. It's exactly the one from behind the counter.
+[k]
+[charaTalk L]
+[charaFace L 2]
+＠L：Pretender?
+As long as I don't open it, she's still in the boat.
+[k]
+[wt 1.2]
+[charaTalk L]
+[charaFace L 2]
+＠L：Pretender?
+She's holding up the sun. She's dry, and she's got my coat on, and somebody's rowing. Every night. She's always just about to get there.
+[k]
+[wt 1.6]
+[charaFace A 3]
+[charaTalk A]
+[charaFace A 3]
+＠A：Pretender
+...
+[k]
+[charaTalk A]
+[charaFace A 3]
+＠A：Pretender
+Oh, you poor idiot.
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+It's a good boat. It never tips over. I make sure of it.
+[k]
+[messageOff]
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout L 0.2]
+[charaTalk on]
+[wt 0.3]
+[wt 0.8]
+[bgmStop BGM_EVENT_81 2.0]
+＠
+Nobody says a word. Miner has got both hands over her mouth.
+[k]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh would have painted that. Every night, the same boat. She would never have finished it.
+[k]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+It's a very beautiful way to stay sad.
+[k]
+[wt 0.8]
+？1：You must be so tired.
+[charaFadeout B 0.1]
+[charaTalk L]
+[charaFace L 3]
+[charaFadein L 0.2 1]
+＠L：Pretender?
+...
+[k]
+[charaFace L 3]
+＠L：Pretender?
+You're the one who asks things.
+[k]
+？2：(Hold out your hand.)
+[charaFace L 5]
+＠L：Pretender?
+Don't. You'll get wet.
+[k]
+？！
+[charaFace L 3]
+＠L：Pretender?
+If I put my arm down, it's going to open. It's an old door. The wood's warped. It only stays shut because I'm leaning on it.
+[k]
+[charaFace L 3]
+＠L：Pretender?
+I can't feel my fingers. I think that it's been a while since I could.
+[k]
+[wt 1.0]
+[bgm BGM_EVENT_123 3.0 0.45]
+[se ad311 0 2.88]
+[wt 1.0]
+[se ad311 0 2.88]
+[wt 1.0]
+[charaFadeout L 0.2]
+＠
+The fry stand girl walks up to her. It's four steps, and she takes them one at a time. The water climbs up her legs. She doesn't seem to mind it.
+[k]
+[charaFace A 5]
+[charaFace L 6]
+[charaFadein A 0.3 0]
+[charaFadein L 0.3 2]
+[wt 0.3]
+[charaTalk L]
+[charaFace L 6]
+＠L：Pretender?
+What are you doing? Go away. I'm WORKING.
+[k]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+I know. It's five to six. I'm here for the next shift.
+[k]
+[charaTalk L]
+[charaFace L 6]
+＠L：Pretender?
+There isn't any next shift.
+[k]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+There is now. That's how it works. You do nights, I do days. You should've had a schedule. That's my fault, I'm awful with paper.
+[k]
+[charaTalk L]
+[charaFace L 5]
+＠L：Pretender?
+If I stop looking...
+[k]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+Then I'll look. I've got the same eyes. Come on. You stood there so that THEY could see somebody. Who's been standing there for you?
+[k]
+[wt 1.4]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+...
+[k]
+[messageOff]
+[wt 0.8]
+＠
+There's a hand, stretched out in front of a door. It's black, and it's dripping. In seventy years, a lot of people must have thought that it meant "stop".
+[k]
+[wt 0.8]
+＠
+She takes it.
+[k]
+[se own_drip 0 2.34]
+[wt 1.6]
+＠
+That's all. She just takes it, the way you'd take the hand of somebody who has to cross a road.
+[k]
+[charaFace L 6]
+[wt 1.0]
+[charaTalk L]
+[charaFace L 6]
+＠L：Pretender?
+You're warm.
+[k]
+[charaTalk A]
+[charaFace A 3]
+＠A：Pretender
+You're freezing.
+[k]
+[charaTalk L]
+[charaFace L 6]
+＠L：Pretender?
+You're... That isn't fair. You can't just be warm...
+[k]
+[wt 0.8]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+It's my turn now. Put it down.
+[k]
+[charaTalk L]
+[charaFace L 4]
+＠L：Pretender?
+I can't. I don't know how.
+[k]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+I'll do it with you. It's only an arm. Look. Down... and down... There.
+[k]
+[wt 1.6]
+[charaTalk L]
+[charaFace L 4]
+＠L：Pretender?
+...
+[k]
+[charaTalk L]
+[charaFace L 4]
+＠L：Pretender?
+It hurts.
+[k]
+[charaTalk A]
+[charaFace A 3]
+＠A：Pretender
+Yeah. That's because you've stopped.
+[k]
+[wt 1.2]
+[messageOff]
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout L 0.2]
+[charaTalk on]
+[wt 0.3]
+[se own_creak 0 0.89]
+[wt 1.4]
+＠
+Behind her, very slowly, and all by itself, the door opens a crack.
+[k]
+[wt 0.8]
+＠
+There's light in there.
+[k]
+[wt 1.0]
+[bgmStop BGM_EVENT_123 2.5]
+[fadeout black 1.6]
+[wait fade]
+[wt 0.6]
+[end]

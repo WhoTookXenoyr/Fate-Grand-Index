@@ -10,11 +10,47 @@
 window.FGL_OWN = {
   stories: [{slug: "zero-percent", nm: "Zero Percent", sub: "The third Van Gogh", cover: "own/zero-percent/cover.webp", pic: "own/zero-percent/stand.webp", script: "own/zero-percent/story.txt",
     pre: "A new fry stand opens in Chaldea. The girl behind the counter says she’s Van Gogh. There are already two of those.",
-    by: "Van Gogh (Pretender) is Noyr’s own servant: her design, her pictures and where she comes from. The story was written with Claude.", end: "The fry stand is open every day, except when it isn’t."}],
+    by: "Van Gogh (Pretender) is Noyr’s own servant: her design, her pictures and where she comes from. The story was written with Claude.", end: "The fry stand is open every day, except when it isn’t."},
+  // a story with a map: `parts` are its sections and where they are, each with its own parts (`s`, the arrows), `waters` is the map after none, one, two... of them
+  {slug: "august", nm: "August", sub: "An interlude of Zero Percent", cover: "own/august/cover.webp",
+    pre: "The paper with her name on it is wet, and nobody can remember what it said. The way back to it goes through a calendar, to a village that lies under the sea.",
+    by: "Read “Zero Percent” first. Van Gogh (Pretender) is Noyr’s own servant, the story was written with Claude, and the village and everybody in it are made up.",
+    size: [1920, 1080], waters: ["own/august/map-0.webp", "own/august/map-1.webp", "own/august/map-2.webp", "own/august/map-3.webp", "own/august/map-4.webp", "own/august/map-5.webp", "own/august/map-6.webp", "own/august/map-7.webp", "own/august/map-8.webp", "own/august/map-9.webp", "own/august/map-10.webp", "own/august/map-11.webp", "own/august/map-12.webp"],
+    parts: [{nm: "Wet paper", at: [128, 950], place: "A page of the calendar", end: "The page is wet all the way through. You step into it anyway.",
+        s: [{nm: "The ink has run", script: "own/august/1-1.txt"}, {nm: "It’s salty", script: "own/august/1-2.txt"}, {nm: "Back on Monday", script: "own/august/1-3.txt"}]},
+      {nm: "Is there anyone I haven’t called?", at: [962, 392], place: "The church tower", end: "The sea sinks by the height of a house.",
+        s: [{nm: "A boat to bring back", script: "own/august/2-1.txt"}, {nm: "The people in the pews", script: "own/august/2-2.txt"}, {nm: "The last name", script: "own/august/2-3.txt"}]},
+      {nm: "Bring it back on Monday", at: [640, 330], place: "The rooftops", end: "Five cups, with the handles all pointing the same way.",
+        s: [{nm: "Mind the chimneys", script: "own/august/3-1.txt"}, {nm: "Five cups", script: "own/august/3-2.txt"}, {nm: "The pan with the dent", script: "own/august/3-3.txt"}]},
+      {nm: "What you want to be", at: [1240, 640], place: "The school", end: "A fry stand with two coats on a hook.",
+        s: [{nm: "One small shoe", script: "own/august/4-1.txt"}, {nm: "Homework", script: "own/august/4-2.txt"}, {nm: "The best sunflower", script: "own/august/4-3.txt"}]},
+      {nm: "Two coats", at: [800, 700], place: "The old fry stand", end: "The sun is out. It’s Saturday, and nothing has happened yet.",
+        s: [{nm: "The empty nail", script: "own/august/5-1.txt"}, {nm: "Order up", script: "own/august/5-2.txt"}, {nm: "The other coat", script: "own/august/5-3.txt"}]},
+      {nm: "Saturday", at: [640, 560], place: "The village", end: "She turned the page.",
+        s: [{nm: "Everybody has a name", script: "own/august/6-1.txt"}, {nm: "The mustard thief", script: "own/august/6-2.txt"}, {nm: "Tomorrow three", script: "own/august/6-3.txt"}]},
+      {nm: "One place left", at: [180, 600], place: "The dike", end: "You’ve still got her sleeve.",
+        s: [{nm: "Sandbags", script: "own/august/7-1.txt"}, {nm: "The sun in the boat", script: "own/august/7-2.txt"}, {nm: "The scarecrow", script: "own/august/7-3.txt"}]},
+      {nm: "Empty isn’t nothing", at: [470, 800], place: "Under the water", end: "It’s Sunday. We’re open.",
+        s: [{nm: "The bottom", script: "own/august/8-1.txt"}, {nm: "Nobody home", script: "own/august/8-2.txt"}, {nm: "The second best knot", script: "own/august/8-3.txt"}]},
+      {nm: "Take a number", at: [1290, 500], place: "The town hall", end: "I said: on Monday.",
+        s: [{nm: "Second floor", script: "own/august/9-1.txt"}, {nm: "The next shift", script: "own/august/9-2.txt"}, {nm: "All eight", script: "own/august/9-3.txt"}]},
+      {nm: "The empty line", at: [1440, 560], place: "The last page", end: "Present.",
+        s: [{nm: "She pressed hard", script: "own/august/10-1.txt"}, {nm: "Two hands", script: "own/august/10-2.txt"}, {nm: "The pen", script: "own/august/10-3.txt"}]},
+      {nm: "August", at: [1560, 850], place: "The fields", end: "It’s Monday. She brought it back.",
+        s: [{nm: "Seven potatoes", script: "own/august/11-1.txt"}, {nm: "The third line", script: "own/august/11-2.txt"}, {nm: "What it looked like", script: "own/august/11-3.txt"}]},
+      {nm: "Coming right up", at: [330, 1000], place: "The fry stand in Chaldea", end: "The fry stand is open every day, except on Mondays. Then it’s open too.",
+        s: [{nm: "Twelve meters", script: "own/august/12-1.txt"}, {nm: "The sign", script: "own/august/12-2.txt"}, {nm: "One large with mayo", script: "own/august/12-3.txt"}]}]}],
   // figures: the sheet, and where the face goes on it (as Atlas writes it down for the game's)
-  fig: {990530201: "own/zero-percent/sprite.webp"}, meta: {990530201: {id: 990530201, faceX: 384, faceY: 149, offsetX: 0, offsetY: 100, scale: 1, extendData: {}}},
-  back: {own_stand: "own/zero-percent/stand.webp"},
-  snd: {own_theme: "own/zero-percent/theme.mp3", own_dawn: "own/zero-percent/dawn.mp3", own_drip: "own/zero-percent/drip.mp3", own_scan: "own/zero-percent/scan.mp3", own_sea: "own/zero-percent/sea.wav", own_sizzle: "own/zero-percent/sizzle.wav", own_bells: "own/zero-percent/bells.wav"}
+  fig: {990530201: "own/zero-percent/sprite.webp", 990530202: "own/august/sprite.webp", 990530203: "own/august/sprite-black.webp"},
+  meta: Object.fromEntries([990530201, 990530202, 990530203].map((id) => [id, {id: id, faceX: 384, faceY: 149, offsetX: 0, offsetY: 100, scale: 1, extendData: {}}])),
+  back: {own_stand: "own/zero-percent/stand.webp", own_drowned: "own/august/drowned.webp",
+    own_flood: "own/august/flood.webp", own_roofs: "own/august/roofs.webp", own_roofs_her: "own/august/roofs-her.webp", own_kitchen: "own/august/kitchen.webp", own_street: "own/august/street.webp", own_coats: "own/august/coats.webp",
+    own_inside: "own/august/inside.webp", "own_inside-day": "own/august/inside-day.webp", own_day: "own/august/day.webp", own_dike: "own/august/dike.webp", own_deep: "own/august/deep.webp",
+    own_landing: "own/august/landing.webp", own_hall: "own/august/hall.webp", own_book: "own/august/book.webp", own_field: "own/august/field.webp", own_frame: "own/august/frame.webp", own_frame_full: "own/august/frame-full.webp", own_sign: "own/august/sign.webp"},
+  // what her True Name is made of (own2.js); the first card is the game's
+  pics: {first: "https://static.atlasacademy.io/NA/CharaGraph/2500600/2500600a@1.png", under: "own/august/true-under.webp", drowned: "own/august/drowned.webp", herCard: "own/august/true-card.webp", empty: "own/august/true-water.webp", herself: "own/august/true-happy.webp"},
+  snd: {own_theme: "own/zero-percent/theme.mp3", own_dawn: "own/zero-percent/dawn.mp3", own_drip: "own/zero-percent/drip.mp3", own_scan: "own/zero-percent/scan.mp3", own_sea: "own/zero-percent/sea.wav", own_sizzle: "own/zero-percent/sizzle.wav", own_bells: "own/zero-percent/bells.wav",
+    own_creak: "own/august/creak.mp3", own_lick: "own/august/lick.mp3", own_key: "own/august/key.mp3", own_scratch: "own/august/scratch.mp3", own_name: "own/august/name.mp3"}
 };
 const {ramp, out, into, soft, hump, mix, over, add, fill, keep, paint, noise, SERIF, FONT, TAU} = window.FGL_MOMENTS.tools;
 const {dot, css, rand, lim} = window.FGL_FX.tools, W = 1344, H = 640, Q = 1.5, LINE = 96, FX = -250, FY = -44;

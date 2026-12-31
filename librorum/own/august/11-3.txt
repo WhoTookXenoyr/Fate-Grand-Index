@@ -1,0 +1,313 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet E 1098124500 1 "Da Vinci"]
+[scene own_inside-day]
+[se ad536 0 2.62]
+[fadein white 1.8]
+[wait fade]
+[wt 0.6]
+＠
+The fry stand is the last house on the street. The pan's back on its shelf. Somebody has washed it. The dent's still in it.
+[k]
+[se own_creak 0 0.89]
+[wt 0.6]
+＠
+And on the wall, on its nail, there's the calendar.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+I turned the page. You saw me do it. It was January.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+It's back on August.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Of course it is. "Not in here it isn't."
+[k]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+She takes it down, carefully, with two hands. It's older than you remember. The corners have been taped, and then the tape has been taped.
+[k]
+[se ade96 0 2.70]
+[wt 0.8]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+Hey. There's something on the back.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.8]
+[bgm BGM_EVENT_123 5.0 0.4]
+＠
+It's full of writing. It isn't only the back of August. It's all of them. Twelve months, from edge to edge, in all sorts of ink. It starts with letters as big as cherries, and ends with ones that shake.
+[k]
+[se ade96 0 2.70]
+[wt 1.0]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+"January. I'm seven. I can write now. I was on a train. It goes TUDUM TUDUM. There was a cow."
+[k]
+[wt 0.8]
+[charaFace A 5]
+＠A：Zonneke
+"February. I'm eleven. I saw a mountain. It's like a dike, but nobody made it. I yelled 'next!' at it, and it yelled back."
+[k]
+[charaFace A 4]
+＠A：Zonneke
+...
+[k]
+[se ade96 0 2.70]
+[wt 0.8]
+[charaFace A 5]
+＠A：Zonneke
+"March. Nineteen. This is Paris. It smells of rain and warm bread, and everybody's in a bad mood. You'd sell out by two."
+[k]
+[wt 1.0]
+[charaFace A 3]
+＠A：Zonneke
+I had a pin in Paris.
+[k]
+[se ade96 0 2.70]
+[wt 0.8]
+[charaFace A 5]
+＠A：Zonneke
+"April. I'm twenty-six, and this is a ship. It hasn't got a cannon. I asked."
+[k]
+[wt 1.2]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+What is it? What's she doing?
+[k]
+[wt 1.0]
+[charaFadeout B 0.2]
+＠
+She doesn't answer. She has put her hand over her mouth. You can see the pins, one by one, on a map above a bed.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+It's my homework.
+[k]
+[wt 1.6]
+[charaFace A 3]
+＠A：Zonneke
+"I want to see all the places on the map. And then I'll come home again, and tell her what it looked like."
+[k]
+[wt 1.6]
+[charaFace A 3]
+＠A：Zonneke
+She went. She went to ALL of them.
+[k]
+[wt 1.0]
+[charaFace A 3]
+＠A：Zonneke
+She's telling ME what it looked like.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 1.6]
+[se ade96 0 2.70]
+[wt 1.0]
+＠
+You take turns reading, because after a while she can't do it by herself. Miner does the elephants. Foreigner does Arles.
+[k]
+[charaTalk B]
+[charaFace B 22]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+"July. I'm fifty-one. I went to see where he painted them. They're nice. They were bigger in your stand."
+[k]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+...That's fair.
+[k]
+[se ade96 0 2.70]
+[wt 1.2]
+[charaFadeout B 0.2]
+＠
+The last one's August. That's the shakiest of all. She wants to read that one herself.
+[k]
+[wt 1.0]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+"August. It's Monday."
+[k]
+[wt 1.6]
+[charaFace A 5]
+＠A：Zonneke
+"I'm sorry I'm so late. There was always something."
+[k]
+[wt 1.0]
+[charaFace A 5]
+＠A：Zonneke
+"They've made a little museum of the town hall, and there's a nail by the door. I'm hanging it there, where you can find it. The young man wants to turn the page. I told him: not in here."
+[k]
+[wt 1.0]
+[charaFace A 3]
+[charaFace A 3]
+＠A：Zonneke
+(sniff) Good girl.
+[k]
+[wt 1.0]
+[charaFace A 5]
+＠A：Zonneke
+"I had them put your name in the book. The man asked me if it was your official name. I said it was the only one I ever used. He wanted to see some proof. I'm seventy-three, I don't have proof, I have a stick."
+[k]
+[charaFace A 2]
+＠A：Zonneke
+HA!
+[k]
+[wt 0.8]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I LOVE HER!
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+"I don't remember your face. I'm sorry about that, too. I was so small. I remember that you were warm, and that you smelled of fries. I remember an arm, straight up, with the sun in it."
+[k]
+[wt 2.0]
+[charaFace A 3]
+＠A：Zonneke
+...
+[k]
+[wt 1.0]
+[charaFace A 5]
+＠A：Zonneke
+"I had a good life. It was long, and it was loud. I had a husband with big ears, and three children who wouldn't stand still. The oldest is called after you. She can't stand it."
+[k]
+[wt 1.4]
+[charaFace A 5]
+＠A：Zonneke
+"You said that you'd come and get it. I've thought about that a lot. I hope that you were busy."
+[k]
+[wt 1.6]
+[charaFace A 5]
+＠A：Zonneke
+"I hope you've got a line all the way to the pump."
+[k]
+[wt 2.4]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 1.0]
+＠
+It's quiet in the fry stand. Outside, a million sunflowers are turning their heads, all at the same time.
+[k]
+[se ad951 0 1.98]
+[wt 1.4]
+＠
+There's something in the bottom corner. It's so small that you have to hold it up to the window.
+[k]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+"P.S."
+[k]
+[wt 1.0]
+[charaFace A 4]
+＠A：Zonneke
+"It was me who finished the mustard."
+[k]
+[wt 1.8]
+[charaFace A 2]
+[wt 0.8]
+[charaFace A 2]
+＠A：Zonneke
+I KNEW IT!
+[k]
+[wt 0.6]
+[charaFace A 2]
+＠A：Zonneke
+I KNEW it! Ha! Hahaha! I put a BRICK in front of it, you little...
+[k]
+[charaFace A 3]
+[wt 1.2]
+[charaFace A 3]
+＠A：Zonneke
+You little...
+[k]
+[wt 1.8]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 1.4]
+＠
+Nobody's in a hurry. The light comes in through the window, and for once, it really does get later.
+[k]
+[wt 0.8]
+[charaTalk E]
+[charaFace E 15]
+[charaFadein E 0.2 1]
+＠E：Da Vinci
+Zonneke? It's Da Vinci. I'm sorry. It's going to close soon. It's done what it was for.
+[k]
+[wt 0.8]
+[charaFadeout E 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+I know. I can feel it. It's like when the last customer has gone.
+[k]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+She hangs the red coat straight. She wipes the counter with three wipes. Left, right, and once around the register.
+[k]
+＠
+Then she rolls up the calendar, and puts it under her arm.
+[k]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+You're taking it with you?
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Zonneke
+It's Monday. She brought it back.
+[k]
+[wt 1.2]
+[se own_key 0 3.60]
+[wt 1.0]
+[messageOff]
+[charaFadeout A 0.2]
+[bgmStop BGM_EVENT_123 4.0]
+[fadeout white 3.0]
+[wait fade]
+[wt 1.2]
+[end]

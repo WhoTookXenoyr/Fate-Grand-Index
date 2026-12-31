@@ -1,0 +1,438 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet F 990530202 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[charaSet G 2001001 1 "Emiya"]
+[scene 104200]
+[bgm BGM_EVENT_147 0.5 0.8]
+[fadein black 1.0]
+[wait fade]
+＠
+Morning in Chaldea. The lights in the corridor come on one by one, the way they do when nobody has walked here yet.
+[k]
+＠
+There's a piece of paper in the pocket of your uniform. You've carried it since the day the fry stand opened.
+[k]
+＠
+It has one word on it. A name.
+[k]
+＠
+She wrote it down for you herself, with the pen she uses for orders. Then she folded it three times, and told you not to lose it.
+[k]
+＠
+You haven't lost it. You check every morning.
+[k]
+[messageOff]
+[se ade96 0 2.70]
+[wt 0.8]
+[se own_drip 0 2.34]
+[wt 1.0]
+＠
+This morning, your pocket is wet.
+[k]
+[se ad173 0 2.52]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai? Good morning! You've been standing there for a while.
+[k]
+[charaFace D 8]
+＠D：Mash
+Is it your shoulder again? I told you, Miner's hugs should be reported to the infirmary.
+[k]
+？1：Look at this.
+[charaFace D 6]
+＠D：Mash
+A piece of paper?
+[k]
+？2：It's not my shoulder this time.
+[charaFace D 6]
+＠D：Mash
+Then what is it?
+[k]
+？！
+[se ade96 0 2.70]
+[charaFadeout D 0.2]
+＠
+You unfold it carefully. It sticks together at the corners.
+[k]
+＠
+The ink has run. Where the word was, there's a blue cloud. It's still spreading, very slowly.
+[k]
+[charaTalk D]
+[charaFace D 14]
+[charaFadein D 0.2 1]
+＠D：Mash
+Oh no... Is that the paper? The one with her name on it?
+[k]
+[charaFace D 6]
+＠D：Mash
+Did you spill something? We could dry it. I know a good method, with two books and a hair dryer.
+[k]
+？1：I didn't spill anything.
+[charaFace D 15]
+＠D：Mash
+Then where did the water come from?
+[k]
+？2：It was dry last night.
+[charaFace D 15]
+＠D：Mash
+And your pocket is only wet on the inside...
+[k]
+？！
+[charaFadeout D 0.2]
+＠
+You smell your fingers. It isn't tea. It isn't soap, either.
+[k]
+[charaTalk D]
+[charaFace D 24]
+[charaFadein D 0.2 1]
+＠D：Mash
+Well, it's all right! It's only the paper. We both know what it said.
+[k]
+？1：Mash, what's her name?
+[charaFace D 16]
+＠D：Mash
+Of course! It's...
+[k]
+？2：Say it for me?
+[charaFace D 16]
+＠D：Mash
+Of course! It's...
+[k]
+？！
+[bgmStop BGM_EVENT_147 1.0]
+[wt 0.9]
+[charaFace D 6]
+＠D：Mash
+It's...
+[k]
+[wt 0.7]
+[charaFace D 15]
+＠D：Mash
+That's strange. I know that I knew it. I said it yesterday. I said "Good night," and then I said...
+[k]
+[charaFace D 11]
+＠D：Mash
+...
+[k]
+[charaFace D 15]
+＠D：Mash
+It's as if I'm looking at a shelf, and there's a clean spot in the dust where something always stood.
+[k]
+？1：I don't have it, either.
+[charaFace D 3]
+＠D：Mash
+You too, Senpai...?
+[k]
+？2：It's gone.
+[charaFace D 3]
+＠D：Mash
+It can't just be gone. It's a name.
+[k]
+？！
+[charaFace D 24]
+＠D：Mash
+Let's ask her. She'll know. It's her own name, after all.
+[k]
+[charaFace D 26]
+＠D：Mash
+And she's up already. I can smell the fries from here!
+[k]
+[messageOff]
+[charaFadeout D 0.2]
+[fadeout black 0.6]
+[wait fade]
+[scene 158100]
+[seLoop own_sizzle 1.0 1.44]
+[bgm BGM_EVENT_2 0.5 0.8]
+[fadein black 0.6]
+[wait fade]
+＠
+The cafeteria at half past seven. There's a line in front of the fry stand, as there is every morning. Nobody has ever explained why people want fries at half past seven.
+[k]
+[se ad657 0 2.56]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Goedemorgen! One large with mayo, one small for Mash, extra salt because she's too polite to ask for it!
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+H-How did you know?
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+You look at the salt. Every day. Like it's a puppy.
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 20]
+[charaFadein D 0.2 1]
+＠D：Mash
+I-I didn't think anybody saw that...
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I'm a professional. I see everything between here and the ketchup.
+[k]
+[se ad59 0 3.60]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Two kilos for me! And one for the road!
+[k]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+What road? You live upstairs.
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It's a long corridor!
+[k]
+[se ade161 0 2.88]
+[charaFace C 26]
+＠C：Van Gogh (Miner)
+Mmf! They're even better than yesterday! What did you do?
+[k]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Nothing. You were hungrier.
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+That's so wise...
+[k]
+[se ad173 0 2.52]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Good morning. Van Gogh would like a single fry. The smallest one.
+[k]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+For here, or to go?
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+To paint. Van Gogh has to be quick, before it gets cold. A cold fry has a completely different personality.
+[k]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+See, this is why I love this job. Nobody here is normal.
+[k]
+[messageOff]
+[charaFadeout F 0.2]
+[se ad60 0 2.52]
+[wt 0.7]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+You again.
+[k]
+[charaFadeout G 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Me again! Morning, Emiya! The usual?
+[k]
+[charaFadeout F 0.1]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+I don't have a usual. I have a kitchen, twelve meters from here, where there used to be a line in the morning.
+[k]
+[charaFadeout G 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+So that's one medium with mustard.
+[k]
+[charaFadeout F 0.1]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+...
+[k]
+[charaFace G 1]
+＠G：Emiya
+The oil was at a hundred and seventy-five this time. I could tell from the door.
+[k]
+[charaFadeout G 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Is that a compliment?
+[k]
+[charaFadeout F 0.1]
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.2 1]
+＠G：Emiya
+It's a temperature.
+[k]
+[se ad657 0 2.56]
+[charaFace G 3]
+＠G：Emiya
+The crust is good. Don't let it go to your head.
+[k]
+[se ad60 0 2.52]
+[charaFadeout G 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+He's going to say "delicious" one day, and I'm going to have it framed.
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 26]
+[charaFadein D 0.2 1]
+＠D：Mash
+Hehe. He already asked me which potatoes you use.
+[k]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Pretender
+He WHAT?
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+Oh. I don't think I was supposed to say that.
+[k]
+[messageOff]
+[charaFadeout D 0.2]
+[wt 0.5]
+＠
+She laughs, and shakes the basket, and wipes the counter with the same three wipes as always. Left, right, and once around the register.
+[k]
+＠
+It's a good morning. You could leave it at that. You could ask her tomorrow.
+[k]
+？1：What's your name?
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Straight to business, huh? No "good morning"? It's...
+[k]
+？2：Your paper got wet.
+[charaFace F 1]
+＠F：Pretender
+What paper? Oh. THAT paper. No problem, I've got a pen, I'll just write it down again. It's...
+[k]
+？！
+[seStop own_sizzle 0.5]
+[bgmStop BGM_EVENT_2 0.8]
+[wt 0.8]
+[charaFace F 3]
+[wt 0.9]
+[charaFace F 3]
+＠F：Pretender
+...
+[k]
+[messageOff]
+[charaFadeout F 0.2]
+[se own_drip 0 2.34]
+[wt 1.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Huh.
+[k]
+[wt 0.6]
+[charaFace F 2]
+＠F：Pretender
+It's right there. I can feel where it goes. It's like when you stick your tongue in the place where a tooth was.
+[k]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+You forgot your name?
+[k]
+[charaFadeout C 0.1]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I didn't forget it. I had it a second ago. I had it when I got up. I sang it, in the shower. I've got a shower song, it's got my name in it. It goes...
+[k]
+[wt 0.8]
+[charaFace F 2]
+＠F：Pretender
+It goes "la la la".
+[k]
+[wt 0.8]
+[charaFace F 3]
+＠F：Pretender
+That's not how it goes.
+[k]
+[charaFadeout F 0.1]
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.2 1]
+＠D：Mash
+Um... Excuse me. I don't want to interrupt, but...
+[k]
+[charaFace D 15]
+＠D：Mash
+The calendar.
+[k]
+[messageOff]
+[charaFadeout D 0.2]
+[fadeout black 0.8]
+[wait fade]
+[wt 0.5]
+[end]

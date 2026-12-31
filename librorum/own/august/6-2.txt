@@ -1,0 +1,363 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet F 990530202 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[scene own_inside-day]
+[seLoop own_sizzle 1.0 0.90]
+[bgm BGM_EVENT_77 1.0 0.5]
+[fadein white 1.4]
+[wait fade]
+＠
+A quarter to twelve. The line has gone, for now. It'll be back when school's out.
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Phew! Sit down, sit down! Not on the crate. That crate's structural.
+[k]
+[se ad657 0 2.56]
+[wt 0.5]
+[charaFace F 1]
+＠F：Pretender
+I'd forgotten how nice this is. When your feet hurt, and there's still a whole afternoon left.
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+The calendar is back.
+[k]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Yeah. Look at it! You'd almost need to wear a hat.
+[k]
+[charaFadeout F 0.2]
+＠
+It hangs in the middle of the wall, in the middle of January, and it says August. The whole stand is a bit warmer on that side.
+[k]
+[wt 0.8]
+[se ad7 0 1.16]
+[wt 0.7]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Pretender
+...
+[k]
+[se ad7 0 1.16]
+[wt 0.7]
+[se ad657 0 2.56]
+[wt 0.7]
+[charaFadeout F 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+(The mustard's moving.)
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+(Van Gogh sees it.)
+[k]
+[charaFadeout B 0.2]
+＠
+Very, very slowly, the mustard jar slides across the counter. There are four fingers around it. They're yellow up to the wrist.
+[k]
+[wt 0.7]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Gosh. I wonder who keeps finishing the mustard.
+[k]
+[messageOff]
+[charaFadeout F 0.2]
+[wt 0.7]
+＠???
+Hihi.
+[k]
+[wt 1.2]
+[bgmStop BGM_EVENT_77 1.5]
+[charaFace F 2]
+[wt 0.6]
+＠
+She was going to say something else. You could see her take a breath for it. It doesn't come.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I'd... I'd better look under the counter, then. Shouldn't I?
+[k]
+[se ad77 0 1.59]
+[wt 0.8]
+[charaFadeout F 0.2]
+＠???
+NO!
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+No?
+[k]
+[charaFadeout F 0.2]
+＠???
+Nobody home!
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+(Oh no. Oh no, she's so SMALL.)
+[k]
+[bgm BGM_EVENT_147 2.0 0.5]
+[charaFadeout C 0.2]
+＠
+She kneels down. She moves the flour bag to one side with one finger.
+[k]
+＠
+From where you're sitting, you can only see a red sleeve, and a piece of a braid, and one foot. There's a shoe on it. The other foot is out of sight, and you've got a good idea why.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Hi.
+[k]
+[wt 0.6]
+[charaFadeout F 0.2]
+＠Little One
+Hi.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+...You've got mustard in your ear.
+[k]
+[charaFadeout F 0.2]
+＠Little One
+It's for later.
+[k]
+[wt 1.0]
+＠
+She makes a sound that's half a laugh. She puts her hand over her mouth, and keeps it there for a moment.
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+That's smart. That's really smart. I never thought of that.
+[k]
+[messageOff]
+[charaFadeout F 0.2]
+[se ad77 0 1.59]
+[wt 0.6]
+＠Little One
+Who's that?
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+That's Master. And that's Van Gogh, and that's Van Gogh, too.
+[k]
+[charaFadeout F 0.2]
+＠Little One
+Why?
+[k]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh has often wondered.
+[k]
+[charaFadeout B 0.2]
+＠Little One
+Hat!
+[k]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+It's a sunhat. There's a real sunflower on it. Would you like to hold it?
+[k]
+[wt 0.8]
+[charaFadeout B 0.2]
+＠
+A yellow hand comes out from behind the flour bag, and takes hold of a petal. It's very careful with it. It doesn't pull.
+[k]
+＠Little One
+Sun!
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Almost! It's a SUN-FLOW-ER.
+[k]
+[wt 0.6]
+[charaFadeout F 0.2]
+＠
+She says it in Dutch, one piece at a time, the way you'd hand somebody a stack of plates. Zon. Ne. Bloem.
+[k]
+＠Little One
+Zon...
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+Yes?
+[k]
+[charaFadeout F 0.2]
+＠Little One
+Zon... ne...
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+You can do it!
+[k]
+[seLoop own_bells 1.0 1.03]
+[wt 1.4]
+[charaFadeout F 0.2]
+＠
+The church strikes twelve, and everything else is gone for a while.
+[k]
+＠
+You see a very small mouth make a very serious word. It isn't the right one. She gets halfway, and then she makes up her own ending.
+[k]
+＠
+Then she points. She doesn't point at the hat. She doesn't point at the calendar, either.
+[k]
+＠
+She's pointing at her big sister.
+[k]
+[wt 1.0]
+[seStop own_bells 2.0]
+[wt 1.4]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+...What did she say?
+[k]
+？1：I couldn't hear it.
+[charaFace F 2]
+＠F：Pretender
+No. Me neither.
+[k]
+？2：I think that's what she calls you.
+[charaFace F 2]
+＠F：Pretender
+That's not my name, though. I know that much. My name's something normal.
+[k]
+？！
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Ehehe. Van Gogh heard it.
+[k]
+[charaFadeout B 0.1]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Pretender
+You DID?
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 22]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh was sitting next to her. But it isn't Van Gogh's to tell.
+[k]
+[messageOff]
+[charaFadeout B 0.2]
+[se ad59 0 3.60]
+[wt 0.7]
+＠Children
+SCHOOL'S OUT!
+[k]
+[se ad59 0 3.60]
+＠Little One
+School! I go too!
+[k]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.2 1]
+＠F：Pretender
+No, sweetheart, they're coming back FROM it. School's done.
+[k]
+[charaFadeout F 0.2]
+＠Little One
+I made a thing!
+[k]
+＠
+The flour bag moves. A yellow finger comes out, and points through the window, all the way up the street.
+[k]
+[wt 0.8]
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.2 1]
+＠F：Pretender
+...You went to the school? All by yourself?
+[k]
+[charaFadeout F 0.2]
+＠Little One
+By your hook. Where your coat goes.
+[k]
+[wt 1.4]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+So that I'd see it when I went home.
+[k]
+[charaFadeout F 0.2]
+＠Little One
+You weren't there. I waited and waited.
+[k]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.2 1]
+＠F：Pretender
+I know. I skipped school, to open early. I'm sorry. It took me so long to go and look.
+[k]
+[wt 1.0]
+[charaFace F 1]
+＠F：Pretender
+But I found it. I promise you. It's the best one in the whole village. Van Gogh said so.
+[k]
+[charaFadeout F 0.1]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh was very jealous.
+[k]
+[charaFadeout B 0.2]
+＠Little One
+...Hihi.
+[k]
+[seStop own_sizzle 1.0]
+[messageOff]
+[bgmStop BGM_EVENT_147 2.0]
+[fadeout white 1.4]
+[wait fade]
+[wt 0.6]
+[end]

@@ -1,0 +1,431 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet D 98001000 1 "Mash"]
+[charaSet G 2001001 1 "Emiya"]
+[scene own_kitchen]
+[seLoop own_sea 1.0 0.44]
+[bgm BGM_EVENT_123 2.0 0.45]
+[fadein black 1.2]
+[wait fade]
+[se ad93 0 1.89]
+[wt 0.7]
+[se ad657 0 2.56]
+[wt 0.7]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Hey. HEY! That's MY pan!
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+What pan?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+On the stove! The big one, with the dent! I made that dent! Look, I even wrote on it!
+[k]
+[se ad657 0 2.56]
+[wt 0.6]
+[charaFadeout A 0.2]
+＠
+She holds it up with both arms. It's a very large pan. There's a paper label on the handle, and it has stayed dry somehow.
+[k]
+[se ade96 0 2.70]
+＠
+"BELONGS TO THE FRY STAND. BRING IT BACK ON MONDAY OR I'LL COME AND GET IT!"
+[k]
+[wt 0.8]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+You sound just like Nemo!
+[k]
+[se ad77 0 1.59]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 16]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+It's your handwriting.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+That could be anybody's handwriting.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh knows it from the menu. The G looks like a fish.
+[k]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It does look like a fish!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It's my handwriting...
+[k]
+[wt 1.0]
+[charaFadeout A 0.2]
+＠
+She turns the pan around and around. She puts her thumb in the dent, and it fits.
+[k]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I dropped it on the step. The first day! The very first day, I'd saved up for it for a year, I carried it all the way from the ferry, and I tripped over my own doorstep. BONG! The whole street came out to look!
+[k]
+[se ad6 0 2.83]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Hahaha! BONG!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+And the smith said, "Congratulations, it's a bell!"
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+HAHAHA!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+And I was so mad, and I was going to cry, and then there was somebody who went "bong". Really small. "Bong." And then she wouldn't stop. The whole week. "Bong, bong, bong..."
+[k]
+[wt 0.8]
+[charaFace A 4]
+[wt 0.8]
+[charaFace A 4]
+＠A：Pretender
+...
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Who said "bong"?
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I don't know. It was just there, on the end of the other thing.
+[k]
+[se own_drip 0 2.34]
+[wt 1.0]
+[charaFace A 3]
+＠A：Pretender
+I lent them a pan.
+[k]
+[charaFace A 3]
+＠A：Pretender
+They had people over, and theirs was too small, so I lent them mine. I was cross about it the whole weekend. I thought, "I'm never getting that back."
+[k]
+[wt 0.8]
+[charaFace A 3]
+＠A：Pretender
+I was a person who lent somebody a pan.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.6]
+＠
+She sits down on the edge of the wood box, with the pan on her lap. Foreigner moves over a little.
+[k]
+[wt 0.6]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+The scan said zero percent.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Yeah, thanks. I was there.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh has been thinking about that. Zero percent Vincent van Gogh.
+[k]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+Van Gogh is not a hundred percent, either. She has looked it up. There's a lot of somebody else in there. It's crowded.
+[k]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+But yours is zero. There's nobody else in there at all.
+[k]
+[charaFace B 12]
+＠B：Van Gogh (Foreigner)
+So all of it is you. That's a hundred percent of somebody.
+[k]
+[wt 1.2]
+[charaFace A 3]
+[wt 0.8]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...You waited this whole time to say that, didn't you?
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Since Tuesday. Ehehe.
+[k]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You could've said it on Tuesday.
+[k]
+[charaFadeout A 0.1]
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+You were selling fries on Tuesday. There was a line.
+[k]
+[wt 0.8]
+[charaFadeout B 0.2]
+＠
+She laughs, but it comes out a bit wet. She wipes her nose on her sleeve. Foreigner looks at the clock with the little boat, and kindly doesn't notice.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+What am I a percent of?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You're a hundred and ten.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I KNEW IT!
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I'm leaving a potato. For the hole.
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+One potato for a whole roof?
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+It's a really big potato!
+[k]
+[se adm23 0 1.16]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+Miner puts it in the middle of the table, between the five plates. She turns it until its best side is in front.
+[k]
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Ten.
+[k]
+[wt 0.6]
+[charaFace C 1]
+＠C：Van Gogh (Miner)
+I'm turning it the same way as the cups.
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[wt 0.5]
+[se ad77 0 1.59]
+[wt 0.7]
+＠
+The fry stand girl straightens the cloth over the bread. Then she gets up, and puts the pan back on the stove.
+[k]
+[se ad657 0 2.56]
+[wt 0.6]
+？1：You're not taking it with you?
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It says Monday.
+[k]
+？2：Isn't that yours?
+[charaFace A 1]
+＠A：Pretender
+They've still got until Monday.
+[k]
+？！
+[wt 1.0]
+[charaFace A 5]
+＠A：Pretender
+I'm not going to come and get it. I want them to know that. I only wrote that because it was funny.
+[k]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+She says it to the chairs.
+[k]
+[messageOff]
+[bgmStop BGM_EVENT_123 2.5]
+[wt 0.8]
+[se own_drip 0 2.34]
+[wt 1.0]
+[se ad57 0 0.90]
+[shake 0.05 14 5 1.2]
+[wt 1.6]
+[se ad217 0 1.34]
+[wt 1.4]
+＠
+Under the floor, something lets go. You can hear the water leave the house, step by step, like a guest who has stayed too long and knows it.
+[k]
+[se ad31 0 2.16]
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.2 1]
+＠D：Mash
+Senpai! The water's going down again! You should be able to reach the street soon!
+[k]
+[charaFace D 24]
+＠D：Mash
+Also, um. How long do the fries go in for? The second time?
+[k]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Until they sing!
+[k]
+[charaFadeout A 0.1]
+[charaTalk D]
+[charaFace D 14]
+[charaFadein D 0.2 1]
+＠D：Mash
+Until they WHAT?
+[k]
+[charaFadeout D 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Until they SING, Mash! They get higher! Put your ear next to it!
+[k]
+[charaFadeout A 0.1]
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.2 1]
+＠G：Emiya
+Do NOT put your ear next to it!
+[k]
+[se ad31 0 2.16]
+[wt 0.6]
+[charaFadeout G 0.1]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Was that Emiya?
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Twelve meters away, my foot.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[se ad60 0 2.52]
+[wt 0.6]
+[se ad93 0 1.89]
+[wt 0.9]
+＠
+Foreigner is the last to leave. She looks back once at the five cups.
+[k]
+[charaTalk B]
+[charaFace B 22]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh would've liked to have breakfast here.
+[k]
+[se own_creak 0 0.89]
+[wt 0.5]
+[charaFadeout B 0.2]
+＠
+She closes the door behind her, so that it won't get cold inside.
+[k]
+[se ad93 0 1.89]
+[wt 0.8]
+[messageOff]
+[fadeout black 1.4]
+[wait fade]
+[seStop own_sea 1.0]
+[wt 0.8]
+[end]

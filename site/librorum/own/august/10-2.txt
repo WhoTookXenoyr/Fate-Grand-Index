@@ -1,0 +1,414 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet L 990530203 1 "Pretender?"]
+[scene own_hall]
+[fadein black 1.4]
+[wait fade]
+[se ad311 0 2.88]
+[wt 0.8]
+＠Voice
+You may use my pen.
+[k]
+[se ad657 0 2.56]
+[wt 0.8]
+＠
+There's a pen lying on the counter. It's a good one, black, with a gold nib. You could swear that it wasn't there a moment ago.
+[k]
+＠Voice
+When the line is filled in, I'll read it out. Then the book can be closed.
+[k]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+YES! Do it, Master! Do it, do it, do i...
+[k]
+[wt 0.8]
+[charaFace C 6]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+...
+[k]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+Wait.
+[k]
+[wt 0.8]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+No. Wait. Don't write it.
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+What? Why not?
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[bgm BGM_EVENT_81 3.0 0.35]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+In the church. When he read out a name, they stood up.
+[k]
+[wt 0.6]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+And then they went out under the door.
+[k]
+[wt 1.6]
+[charaFadeout C 0.2]
+＠
+It's very quiet in the office. Even the clock seems to be ticking more softly.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+"If somebody says your name, you can go." That's what Foreigner said. That's what they were all waiting for.
+[k]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+So if you write it down, and he says it...
+[k]
+[wt 1.0]
+[charaFace C 10]
+＠C：Van Gogh (Miner)
+Then she'll GO! She'll turn into water, and she'll be GONE! And I'm the one who said DO IT!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Miner...
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I don't want you to go! I only just got you back! I've still got to show you the tunnel!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+What tunnel?
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+The one under the fry stand...
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+There's a tunnel under my FRY STAND?!
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[wt 0.8]
+？1：Is it true?
+＠Voice
+I only read. I read the name, and then they know that they're allowed to go home. That's all I do.
+[k]
+？2：Will she disappear?
+＠Voice
+I only read. I read the name, and then they know that they're allowed to go home. That's all I do.
+[k]
+？！
+＠Voice
+I don't decide where that is.
+[k]
+[wt 1.4]
+[charaFace A 5]
+[charaFace L 3]
+[charaFadein A 0.3 0]
+[charaFadein L 0.3 2]
+[wt 0.3]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+I want him to read it.
+[k]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+...
+[k]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+I'm so tired. I've been waiting at the end of that list for seventy years. I heard him call everybody. The baker, and the one with the dog. I heard him call Gran. And every time I thought, now. Now it's me.
+[k]
+[charaTalk L]
+[charaFace L 4]
+＠L：Pretender?
+I want somebody to call me home for supper.
+[k]
+[wt 1.2]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+I know.
+[k]
+[charaTalk A]
+[charaFace A 3]
+＠A：Pretender
+And I want to open up tomorrow. I've got a hundred kilos of potatoes coming in at six.
+[k]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+...
+[k]
+[charaTalk A]
+[charaFace A 3]
+＠A：Pretender
+I've got a customer who only wants one fry. I've got one who takes a temperature instead of a bite. There's a girl who reads the manual out loud to the fryer.
+[k]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+I love it there. I didn't think that I was allowed to.
+[k]
+[wt 1.0]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+So one of us wants to go home. And the other one wants to go to work.
+[k]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+...Yeah.
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+That's going to be a problem. There's only one line.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout L 0.2]
+[charaTalk on]
+[wt 0.3]
+[messageOff]
+[wt 1.0]
+[bgmStop BGM_EVENT_81 2.0]
+[se own_creak 0 0.89]
+[wt 0.6]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+When Van Gogh is called, two people look up.
+[k]
+[wt 0.6]
+[charaFadeout B 0.2]
+＠
+Foreigner has climbed onto the counter. She's sitting beside the rubber plant with her legs dangling.
+[k]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+One of them is a girl who looked at the sun for too long. The other one's a painter with a bandage. There's only one name, and it isn't even hers.
+[k]
+[charaFace B 14]
+＠B：Van Gogh (Foreigner)
+It's a bit crowded. But when Miner yells that there are pancakes, they both come.
+[k]
+[wt 0.8]
+[bgm BGM_EVENT_123 3.0 0.4]
+[charaFace B 9]
+＠B：Van Gogh (Foreigner)
+You don't have to pick who it's for. You can both look up.
+[k]
+[wt 1.2]
+[charaFadeout B 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...
+[k]
+[charaFadeout A 0.1]
+[charaTalk L]
+[charaFace L 3]
+[charaFadein L 0.2 1]
+＠L：Pretender?
+...
+[k]
+[messageOff]
+[charaFadeout L 0.2]
+[charaFace A 5]
+[charaFace L 3]
+[charaFadein A 0.3 0]
+[charaFadein L 0.3 2]
+[wt 0.3]
+[wt 0.6]
+[charaTalk A]
+[charaFace A 5]
+＠A：Pretender
+What do you do at school, when they call your name?
+[k]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+You say "here".
+[k]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+And if you don't want to go to the blackboard?
+[k]
+[charaTalk L]
+[charaFace L 1]
+＠L：Pretender?
+You still say "here". You just say it from your seat.
+[k]
+[wt 1.0]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+So.
+[k]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+...So?
+[k]
+[charaTalk A]
+[charaFace A 2]
+＠A：Pretender
+So he calls us. And we say "here". And then we find out where that is.
+[k]
+[wt 1.0]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+That's not a plan.
+[k]
+[charaTalk A]
+[charaFace A 2]
+＠A：Pretender
+It's a fry stand plan! They're always like that! You just turn on the gas and you start peeling!
+[k]
+[wt 0.8]
+[charaTalk L]
+[charaFace L 5]
+＠L：Pretender?
+...I'd forgotten that we were like this.
+[k]
+[charaTalk A]
+[charaFace A 1]
+＠A：Pretender
+It gets worse. We've got a song.
+[k]
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout L 0.2]
+[charaTalk on]
+[wt 0.3]
+[messageOff]
+[wt 0.8]
+＠
+Miner is still standing in the middle of the room, with her helmet in her hands.
+[k]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+And what if "here" isn't here?
+[k]
+[wt 0.8]
+[se ad60 0 2.52]
+[wt 0.6]
+[charaFadeout C 0.2]
+＠
+The fry stand girl goes over to her, takes the helmet, and puts it back on her head. She knocks on it, twice.
+[k]
+[se ad570 0 3.03]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+Then you come and get me. You're good at finding people under stuff.
+[k]
+[wt 1.0]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+...I'm the best at it.
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You're a hundred and ten percent.
+[k]
+[charaFadeout A 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+(sniff) That's more than there is...
+[k]
+[messageOff]
+[charaFadeout C 0.2]
+[wt 1.0]
+[se ad311 0 2.88]
+[wt 0.8]
+＠
+Then they both turn around to you.
+[k]
+[charaFace A 3]
+[charaFace L 3]
+[charaFadein A 0.3 0]
+[charaFadein L 0.3 2]
+[wt 0.3]
+[charaTalk A]
+[charaFace A 3]
+＠A：Pretender
+Master. Will you do it? You were the first one who ever asked.
+[k]
+[charaTalk L]
+[charaFace L 3]
+＠L：Pretender?
+And write neatly. He's strict.
+[k]
+[wt 0.8]
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout L 0.2]
+[charaTalk on]
+[wt 0.3]
+？1：(Take the pen.)
+？2：(Take a deep breath, and then the pen.)
+？！
+[se ad657 0 2.56]
+[wt 1.2]
+＠
+It's heavier than it looks.
+[k]
+[bgmStop BGM_EVENT_123 3.0]
+[fadeout black 1.8]
+[wait fade]
+[wt 0.8]
+[end]

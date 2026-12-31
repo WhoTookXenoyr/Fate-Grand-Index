@@ -424,6 +424,9 @@ main:has(.map.qm){max-width:1840px}.sheet:has(.map.qm){padding-inline:clamp(12px
 .bar-c.own img{border-radius:9px;object-fit:cover}.part+.src{margin:-6px 0 14px}.ownp figure{margin:0 0 26px}.ownp figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;object-position:50% 30%;border-radius:12px}.ownp .acts{margin:20px 0 26px}
 /* what was reset, and the way back */
 #undo{position:fixed;z-index:21;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 24px);padding:10px 12px 10px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 10px 34px #0005}#undo[hidden],.reading #undo{display:none}#undo .btn{flex:none}.tuned #undo{bottom:84px}
+/* a story of our own with a map: the water of before fades while the new one is already there */
+.mi.gone{animation:seaout 2.6s .5s ease-in-out forwards}@keyframes seaout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mi.gone{display:none}}
 
 /* ---------- the paper look: Librorum's first design, picked in Settings (html[data-look=paper]) ----------
    As quiet as Wikipedia (Noyr's wish): white paper with black letters, or black with white ones, thin grey lines and no bright colours of

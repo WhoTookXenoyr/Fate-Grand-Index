@@ -1,0 +1,340 @@
+[soundStopAll]
+[enableFullScreen]
+[charaSet A 990530201 1 "Pretender"]
+[charaSet B 25006000 1 "Van Gogh"]
+[charaSet C 3056000 1 "Van Gogh"]
+[charaSet J 1098120700 1 "Father"]
+[scene own_dike]
+[effect bit_talk_rain01]
+[seLoop ade307 1.0 2.88]
+[se ad951 0 1.98]
+[seLoop own_sea 1.0 1.75]
+[fadein black 2.0]
+[wait fade]
+[wt 1.0]
+＠
+Night. The wind hits you so hard that for a moment you can't breathe.
+[k]
+[se ad36 0 1.53]
+[wt 0.6]
+＠
+You're standing on top of the dike. On the right, far below you, there's the village, with its lights on. On the left, there's the sea.
+[k]
+[wt 0.8]
+＠
+It shouldn't be possible to look at both of them without moving your head.
+[k]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Master! The water's HIGHER than the houses!
+[k]
+[charaFadeout C 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+It's always higher. That's what the dike is for.
+[k]
+[se ad36 0 1.53]
+[shake 0.03 6 4 0.5]
+[wt 0.7]
+[charaFace A 5]
+＠A：Pretender
+But not this much.
+[k]
+[charaFadeout A 0.2]
+＠
+She's wearing her own clothes again, and over them the blue coat. It's still wet from the hook.
+[k]
+[messageOff]
+[se ad59 0 3.60]
+[wt 0.6]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+You there! Can you carry something?
+[k]
+[charaFadeout J 0.1]
+[charaTalk C]
+[charaFace C 5]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+YES!
+[k]
+[charaFadeout C 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+Then take that end! We need them up here, two high, all the way to the bend!
+[k]
+[se adm23 0 1.16]
+[wt 0.5]
+[charaFadeout J 0.2]
+＠
+There are eleven men on the dike, and a wagon with sandbags. There ought to be a hundred.
+[k]
+[se adm23 0 1.16]
+[wt 0.5]
+＠
+So you carry. There isn't any time to talk. The bags are heavier than they look, and the rope cuts into your hands, and as soon as you've put one down there has to be another one.
+[k]
+[se ad36 0 1.53]
+[se adm23 0 1.16]
+[wt 0.8]
+＠
+Miner doesn't make a single joke. She takes two at a time, and then three. She puts them down like bricks, every one half over the one below it, and stamps on them with her heel.
+[k]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+You've done this before!
+[k]
+[charaFadeout J 0.1]
+[charaTalk C]
+[charaFace C 5]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Only upside down! In a mine you keep the ground OUT!
+[k]
+[se ad951 0 1.98]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Van Gogh can't lift them. But Van Gogh can hold the lamp.
+[k]
+[charaFadeout B 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+Then hold it high, miss. That's half the work.
+[k]
+[wt 0.8]
+[charaFadeout J 0.2]
+＠
+Foreigner climbs on the wagon, and holds the lamp up with both hands. The wind is pulling at her hat. She'd need a hand to hold it, and she hasn't got one left.
+[k]
+[messageOff]
+[se ad36 0 1.53]
+[shake 0.04 8 5 0.6]
+[wt 0.9]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+Sir? There's water coming through down there. On the wrong side.
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+Where?
+[k]
+[charaFadeout J 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+By the third post. It's only a little. It's making a sort of song.
+[k]
+[wt 1.0]
+[charaFadeout C 0.2]
+＠
+He goes down on one knee, and lays his hand on the grass. He keeps it there for longer than you'd need to.
+[k]
+＠
+You see him decide something.
+[k]
+[se ad951 0 1.98]
+[wt 0.6]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+What time is it?
+[k]
+？1：Ten to three.
+[charaFace J 0]
+＠J：Father
+Right.
+[k]
+？2：(Look at the church.)
+[charaFadeout J 0.2]
+＠
+Down in the village, the clock on the tower has a light behind it. It's ten to three.
+[k]
+？！
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+Everybody's asleep. The radio stops at midnight. There's nobody left who could've told them.
+[k]
+[wt 0.8]
+[charaFadeout J 0.2]
+＠
+He gets up, and looks around, and then he sees her.
+[k]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+[line 4]? What are you doing up here? In this weather?
+[k]
+[charaFadeout J 0.1]
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.2 1]
+＠A：Pretender
+I came to look for you.
+[k]
+[charaFadeout A 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+You ought to be in bed. ...No. No, it's good. You've got the best voice in the whole village. Nobody can yell "next" like you do.
+[k]
+[wt 0.8]
+[charaFace J 0]
+＠J：Father
+Go down. Go past every door, and yell. Tell them to go to the church, it stands higher. Then get the little one.
+[k]
+[charaFadeout J 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.2 1]
+＠A：Pretender
+And you?
+[k]
+[charaFadeout A 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+I'll be right behind you.
+[k]
+[wt 1.2]
+[charaFadeout J 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+You won't.
+[k]
+[wt 0.8]
+[charaFadeout A 0.2]
+＠
+He looks at her for a moment. He's soaked to the skin, and he's smiling a little, like someone who's been caught.
+[k]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+If I stay here, it'll take a while longer. That's all. It's only about the while.
+[k]
+[se ad36 0 1.53]
+[wt 0.8]
+[charaFadeout J 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+I can stay! I'm a Servant, I'm really strong, I can hold it for...
+[k]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.2 1]
+＠B：Van Gogh (Foreigner)
+Miner.
+[k]
+[charaFace B 9]
+＠B：Van Gogh (Foreigner)
+It's already happened.
+[k]
+[wt 1.2]
+[charaFadeout B 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+...
+[k]
+[charaFace C 6]
+＠C：Van Gogh (Miner)
+Then I'll do this one bag. It's still crooked.
+[k]
+[se adm23 0 1.16]
+[wt 1.0]
+[messageOff]
+[charaFadeout C 0.2]
+＠
+Miner takes a potato out of her pocket. She doesn't say anything. She just puts it in his coat, on top, where he can reach it.
+[k]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+What's that for?
+[k]
+[charaFadeout J 0.1]
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.2 1]
+＠C：Van Gogh (Miner)
+For when you get hungry. It's a long night.
+[k]
+[charaFace C 4]
+＠C：Van Gogh (Miner)
+(Eight.)
+[k]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+[line 4]!
+[k]
+[se ad951 0 1.98]
+[wt 0.6]
+[charaFace J 0]
+＠J：Father
+A hundred and seventy-five. Exactly. It was the best I ever had.
+[k]
+[wt 1.0]
+[charaFadeout J 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.2 1]
+＠A：Pretender
+...You could've said so on the Saturday, Dad.
+[k]
+[charaFadeout A 0.1]
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.2 1]
+＠J：Father
+It's still a bit of Saturday. Go on. RUN!
+[k]
+[se ad59 0 3.60]
+[wt 1.0]
+[messageOff]
+[charaFadeout J 0.2]
+[se ad57 0 0.90]
+[shake 0.06 20 6 1.6]
+[fadeout black 0.8]
+[wait fade]
+[seVolume own_sea 0.5 2.33]
+[wt 1.6]
+[end]

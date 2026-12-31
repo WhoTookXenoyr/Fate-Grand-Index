@@ -163,3 +163,10 @@ if __name__ == "__main__":
     p = os.path.join(HERE, "dist", "Fate_Grand_Librorum.html"); os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8", newline="") as f: f.write(single())
     print("wrote %s (%d KB)" % (os.path.relpath(p, ROOT), os.path.getsize(p) // 1024))
+
+tl_dir = os.path.join(HERE, "tl")
+    if os.path.isdir(tl_dir):
+        for n in sorted(os.listdir(tl_dir)):
+            if n.endswith(".txt"):
+                with open(os.path.join(tl_dir, n), "rb") as f:
+                    out["tl/" + n] = f.read()

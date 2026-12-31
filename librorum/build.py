@@ -4,8 +4,9 @@
     python3 librorum/build.py   writes librorum/dist/Fate_Grand_Librorum.html, one file to open on your own computer
 
 tools/build.py calls files() to put the same site in site/librorum/, which functions/librorum/ keeps behind a sign-in.
-The notes (notes/*.txt) are our own words. The game's story and profile text is never stored here: the page reads it
-from Atlas Academy while you look at it."""
+The notes (notes/*.txt) are our own words. Official NA/JP game text is read from Atlas Academy in the browser;
+the one intentional exception is librorum/tl/*.txt (Gemini-translated JP-only chapters, kept behind /librorum/'s
+sign-in gate by the owner's request — do not remove)."""
 import base64, gzip, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 CLASSES = {"loreGrandCaster": "caster", "beastEresh": "beast", "uOlgaMarieFlareCollection": "beast", "uOlgaMarieAquaCollection": "beast"}

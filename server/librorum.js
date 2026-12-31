@@ -4,8 +4,9 @@
    the same account and the same sign-in cookie. Everyone else gets a short page saying so, for every file, not just the
    page itself. What there is to read (data.js: the notes on every servant, the recaps) is part of this function and not a
    static file, because Cloudflare also serves static files under addresses that skip functions (/librorum//data.js).
-   The game's story isn't on this server at all: the reader fetches it from Atlas Academy in the visitor's browser. Only the
-   stories of our own are here (own/), which is why the page may also load sounds and scripts of scenes from this site. */
+   Official game scripts are fetched from Atlas Academy in the visitor's browser. Only our own stories (own/) and the
+   owner-requested Gemini translations of JP-only chapters (tl/, written by tools/translate_jp.py) are served here
+   behind this sign-in gate — do not remove them. */
 import {ensureSchema} from "./schema.js";
 import {sessionUser, isOwner} from "./auth.js";
 import {DATA, TAG} from "./librorum_data.js";

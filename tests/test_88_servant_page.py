@@ -50,6 +50,27 @@ with sync_playwright() as p:
             n = pg.evaluate("""(() => { const d = document.getElementById('dossier'); return [d.querySelector('h2').textContent, d.querySelectorAll('.sp-info').length, d.querySelectorAll('.mt-asc, .sp-avail, .sp-stats').length, /undefined|NaN/.test(d.textContent)]; })()""")
             check(f"a servant of your own: the usual numbers, and no materials or summons ({n})", n[0].startswith("Nobody Anyone Knows") and n[1] == 1 and n[2] == 0 and not n[3])
         pg.context.close()
+    # 0.96.0: what you have of each material, under what a step takes
+    for w in (1280, 390):
+        pg = page(b, w=w, h=844)
+        for i in range(40):
+            pg.evaluate("(i) => document.querySelectorAll('#list .row[data-id]')[i].click()", i); pg.wait_for_timeout(250)
+            if pg.evaluate("document.querySelectorAll('#dossier .mt-asc [data-sp-k]').length") > 5: break
+        HV = """() => { const d = document.getElementById('dossier'), l = [...d.querySelectorAll('.mt-asc [data-sp-k]')];
+          return {n: l.length, hv: d.querySelectorAll('.sp-item.hv').length, done: d.querySelectorAll('li.done [data-sp-k]').length, k: l[0].dataset.spK, need: +l[0].dataset.spN, qp: +l.find((x) => x.dataset.spK === 'qp').dataset.spN,
+            t: l[0].querySelector('b').textContent, ok: l[0].classList.contains('ok'), tip: l[0].title, q: l.find((x) => x.dataset.spK === 'qp').querySelector('b').textContent, over: d.scrollWidth - d.clientWidth,
+            pl: [...d.querySelectorAll('.pl-sec input[data-ev-have="qp"]')].map((x) => x.value)}; }"""
+        r = pg.evaluate(HV); check(f"{w}px: with nothing filled in, only the cost ({r})", r["n"] > 5 and r["hv"] == 0 and r["done"] == 0 and "/" not in r["t"])
+        def typed(k, v):
+            pg.evaluate("location.hash = '#materials'"); pg.wait_for_timeout(500); x = pg.locator(f'#materials input[data-mat="{k}"]').first; x.focus(); x.fill(str(v)); pg.wait_for_timeout(150)
+            pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(500)
+            if w < 900: pg.evaluate("(i) => document.querySelectorAll('#list .row[data-id]')[i].click()", i); pg.wait_for_timeout(300)  # (a phone goes back to the list; wide, the servant stays open)
+            return pg.evaluate(HV)
+        r = typed(r["k"], r["need"] - 1); check(f"{w}px: one short, typed on the Materials page ({r['t']}, {r['tip']})", r["t"] == f"{r['need'] - 1}/{r['need']}" and not r["ok"] and "1 short" in r["tip"] and r["hv"] > 5)
+        r = typed(r["k"], r["need"]); check(f"{w}px: enough gets its tick ({r['t']})", r["t"] == f"{r['need']}/{r['need']} enough" and r["ok"])
+        r = typed("qp", r["qp"] - 1); check(f"{w}px: QP one short isn't rounded up to enough ({r['q']})", "enough" not in r["q"] and r["q"].split("/")[0] != r["q"].split("/")[1])
+        r = typed("qp", 2123456789); check(f"{w}px: plenty of QP, in short, and nothing wider than the page ({r['q']}, {r['over']}, {r['pl']})", r["q"].startswith("2.12B/") and r["over"] <= 0 and all(x == "2123456789" for x in r["pl"]))
+        pg.evaluate("document.querySelector('#dossier .mt-asc').scrollIntoView()"); pg.wait_for_timeout(300); pg.screenshot(path=f"{sp}/have_{w}.png"); pg.context.close()
     check(f"Paper's picture is at least as big as the others' ({art})", art["paper", "modern", 1280] >= art["beta", "modern", 1280] and art["paper", "compact", 1280] >= art["beta", "compact", 1280])
     b.close()
 check(f"no page errors ({errs[:3]})", not errs)

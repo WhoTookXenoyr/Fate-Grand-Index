@@ -1,0 +1,2006 @@
+＄04-00-05-01-1-0
+[charaSet V 98115000 1 エフェクト用ダミー]
+[sceneSet W 10000 1]
+
+[subCameraOn 3]
+[charaLayer A sub #A]
+[charaLayer L sub #A]
+[charaLayer B sub #B]
+[charaLayer M sub #B]
+[charaLayer V sub #C]
+[charaLayer W sub #C]
+[subCameraFilter #A maskEdge cut359_mask05 3 0,0,0,255 0]
+[subCameraFilter #B maskEdge cut359_mask05 3 0,0,0,255 0]
+[subCameraFilter #C normal]
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[subRenderDepth #C 3]
+
+[charaTalk depthOff]
+[charaDepth L 1]
+[charaDepth A 2]
+[charaScale L 1.2]
+[charaScale A 1.3]
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0 -90,270]
+[charaFadein L 0 250,50]
+[charaDepth M 1]
+[charaDepth B 2]
+[charaScale M 1.2]
+[charaScale B 1.3]
+[charaFace B 3]
+[charaFadein B 0 0,270]
+[charaFadein M 0 -250,50]
+[scene 245000]
+[cameraMove 0.1 0,0 1.01]
+[wipeout leftToRight 0.1 1]
+[wait wipe]
+[se ad1022 0]
+[seVolume ad1022 1.5 0.1]
+[fadein black 1.5]
+[wait fade]
+
+？1：……！
+？！
+
+[messageOff]
+[effect bit_talk_43h_fs 0,0 V]
+[shake 0.06 1 1 0]
+[seVolume ad1022 2.0 0.3]
+[wipein openEye 1.0 1]
+[wait wipe]
+
+[wt 1.0]
+[bgm BGM_EVENT_80 0.1]
+
+[subRenderFadein #A 0.3 350,-200]
+[subRenderMoveEase #A 350,-250 0.3 easeOutQuint]
+[wt 0.3]
+
+＠マシュ
+Master, are you all right!?[r]We're currently in freefall!
+[k]
+
+[messageOff]
+[charaTalk B]
+[subRenderFadein #B 0.3 -350,-200]
+[subRenderMoveEase #B -350,-250 0.3 easeOutQuint]
+[wt 0.3]
+
+＠カドック
+No, that's not it, Mash! This isn't a fall![r]We're being pulled down!
+[k]
+
+＠カドック
+Right down toward that building below us...!
+[k]
+
+
+[messageOff]
+[wipeout rectangleStripDownToUp 0.4 1.0]
+[seVolume ad1022 0.4 0.1]
+[bgm BGM_EVENT_80 0.4 0.5]
+[wait wipe]
+
+[effectDestroy bit_talk_43h_fs]
+[subRenderFadeout #A 0.1]
+[subRenderFadeout #B 0.1]
+
+[charaScale N 1.1]
+[charaFadein N 0.1 0,-200]
+[effect bit_talk_41_r_remake]
+[wt 0.5]
+
+[wipein rectangleStripUpToDown 0.4 1.0]
+[seVolume ad1022 0.4 0.3]
+[bgm BGM_EVENT_80 0.4 1.0]
+[wait wipe]
+[wt 1.5]
+？1：これは止められない……！
+？！
+
+[charaTalk B]
+[charaFace B 2]
+[subRenderFadein #B 0.2 -350,-250]
+[wt 0.2]
+
+
+＠カドック
+Damn it all...![r]Never mind about me, focus on Mash!
+[k]
+
+[messageOff]
+[charaTalk A]
+[charaFace A 2]
+[subRenderFadein #A 0.2 350,-250]
+[wt 0.2]
+
+＠マシュ
+Impact in moments![r]Landing posture, ready!
+[k]
+
+＠マシュ
+Master, please hold onto me!
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.3]
+[subRenderFadeout #B 0.3]
+[wt 0.4]
+[bgmStop BGM_EVENT_80 2.0]
+[seStop ad1022 2.0]
+[shake 0.04 3 3 0]
+[se ade338]
+[cameraMoveEase 0,0 2.0 easeOutCubic 1.2]
+[blur motion 1.5 4 10000 0.5 0.7 0.05 100]
+[wt 1.0]
+
+[wipeout downToUp 0.3 1.0]
+[seStop ade338 0.5]
+[wait wipe]
+
+[effectDestroy bit_talk_41_r_remake]
+
+[charaFadeout N 0.1]
+[charaFadeout A 0.1]
+[charaFadeout L 0.1]
+[charaFadeout B 0.1]
+[charaFadeout M 0.1]
+[charaLayer A normal]
+[charaLayer L normal]
+[charaLayer B normal]
+[charaLayer M normal]
+[charaScale A 1.0]
+[charaScale B 1.0]
+
+[cameraMoveEase 0,0 0.1 easeInOutCubic 1.0]
+[charaDepth W 1]
+[charaDepth V 2]
+[charaFadein W 0 0,-200]
+[subRenderFadein #C 0 0,0]
+[blurOff motion 0.1]
+
+[scene 245200]
+[wt 0.3]
+
+[wipein upToDown 0.1 1.0]
+[wait wipe]
+
+[se ad914]
+[se ad815]
+[se ad882]
+[se ad789]
+[se ade344]
+[se ade315]
+[se ad687]
+
+[shake 0.04 5 5 1.0]
+[charaEffect V bit_talk_dust_cloud]
+[wt 1.5]
+[charaEffectStop V bit_talk_dust_cloud]
+[wt 4.0]
+[subRenderFadeout #C 1.0]
+[wt 1.0]
+[charaFadeout W 0.1]
+[wt 0.5]
+[charaPut V 2500,2500]
+[charaLayer V normal]
+[charaLayer W normal]
+[subCameraOff]
+
+[bgm BGM_EVENT_175 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.4 0,-50]
+[charaMoveEase A 0,0 0.4 easeOutSine]
+[charaShake A 0.05 2 2 0.2]
+[se ad667 0.7]
+[seStop ad667 0.5]
+
+＠マシュ
+Ngh...[r]Are you unhurt, Master, Kadoc?
+[k]
+
+？1：こっちは大丈夫！
+？！
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.4 0,-20]
+[charaMove B 0,0 0.4]
+[se ad77]
+[seStop ad77 0.5]
+[wt 0.4]
+
+＠カドック
+Yeah. I'm fine over here.[r]No damage from the landing.
+[k]
+
+[charaFace B 3]
+
+＠カドック
+Are you alright, [%1]?
+[k]
+
+[messageOff]
+[cameraMove 0.25 0,10 1.0]
+[wt 0.25]
+[cameraMove 0.25 0,0 1.0]
+[wt 0.75]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Even though we were slammed down that hard……?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+…….[r]It's not like Mash did something, right?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 8]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No. I was barely able to shield my Master,[r]and couldn't completely absorb the impact of the landing.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaDepth B 3]
+[charaDepth W 2]
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+[charaFadeTime W 0.2 0.5]
+
+＠カドック
+(The ground isn't... soil, is it? Stone?[r] There's not a single scratch. Isn't that a bit too weird?)
+[k]
+
+[charaFadeout B 0.2]
+[charaFadeout W 0.2]
+[wt 0.2]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+……Habetrot?r]Habetrot, are you there!?
+[k]
+
+？1：Habetrot—!
+？2：(Did we fall somewhere else……!?)
+？！
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+[se ad31]
+
+＠カドック
+Communication with Chaldea is……[wt 1.0][seStop ad31 0.4]no good.[r]I figured as much, though.
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+
+[cueSe SE_25 25_ad1488 0.5 0.3]
+[cueSe SE_25 25_ad1489 0.5 0.3]
+[wt 2.5]
+
+？1：What is that sound……?
+？！
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+What could it be? It sounds like metal...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[bgmStop BGM_EVENT_175 1.0]
+
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+Mash, to your side!
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+[wt 0.5]
+[charaFace A 20]
+[wt 0.5]
+
+[wipeout rectangleStripLeftToRight 0.4 1]
+[wait wipe]
+
+[charaFadeout A 0.1]
+[charaDepth O 1]
+[charaDepth H 3]
+[charaDepth G 4]
+[charaDepth F 2]
+[charaScale G 0.8]
+[charaScale H 0.8]
+[charaScale O 1.2]
+[charaFadein O 0 0,-250]
+[wt 0.1]
+
+[subCameraOn 2]
+[charaLayer P sub #A]
+[charaLayer B sub #A]
+[charaLayer A sub #A]
+[subCameraFilter #A maskEdge cut359_mask06 5 0,0,0,255 0]
+
+[charaDepth P 1]
+[charaDepth A 2]
+[charaDepth B 3]
+[charaScale P 1.2]
+[charaScale B 1.15]
+[charaScale A 1.2]
+[charaFadein P 0.1 1]
+[charaFace B 3]
+[charaFadein B 0.1 -250,250]
+[charaFace A 20]
+[charaFadein A 0.1 250,250]
+[wt 0.2]
+
+[cueSeVolume 21_ad1119 0.5 0.5]
+[wipein rectangleStripRightToLeft 0.4 1]
+[wait wipe]
+
+[charaTalk off]
+[charaFace G 0]
+[charaFadeinFSL G 0.4 -380,-80]
+[wt 0.6]
+[charaFace H 0]
+[charaFadeinFSR H 0.4 380,-80]
+[wt 0.7]
+[cueSeStop 25_ad1489 0.5]
+[charaFace F 0]
+[charaFadein F 0.4 0,0]
+[wt 0.5]
+[cueSeStop 25_ad1488 0.5]
+[wt 1.0]
+
+[bgm BGM_MAP_116 0.1]
+
+[charaTalk on]
+[charaTalk B]
+[subRenderFadein #A 0.3 0,-320]
+[wt 0.3]
+
+＠カドック
+Are these guys... enemies...?
+[k]
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+Master, please stay behind me!
+[k]
+
+[messageOff]
+[se ad7]
+[cueSe SE_24 24_ade988 0.6]
+[seStop 24_ade988 0.7]
+[wipeout rectangleStripRightToLeft 0.4 1]
+[wait wipe]
+
+[subRenderFadeout #A 0.1]
+[charaFadeout F 0.1]
+[charaFadeout G 0.1]
+[charaFadeout H 0.1]
+[charaFadein O 0 0,-250]
+[wt 0.3]
+
+[wipein rectangleStripLeftToRight 0.4 1]
+[wait wipe]
+
+[cueSe SE_25 25_ad1488 0 0.5]
+[charaTalk off]
+[charaFace H 0]
+[charaFadeinFSL H 0.4 -380,-80]
+[wt 0.3]
+
+[charaFace G 0]
+[charaFadeinFSR G 0.4 380,-80]
+[wt 0.3]
+
+[cueSeStop 25_ad1488 0.4]
+[cueSe SE_25 25_ad1489 0 0.5]
+[charaFace F 0]
+[charaFadein F 0.4 0,0]
+[wt 0.4]
+[cueSeStop 25_ad1489 0.4]
+[wt 0.6]
+
+？1：No... there are more behind us, too!
+？2：We're surrounded!
+？！
+
+[charaTalk on]
+[charaTalk A]
+[charaFace A 13]
+[subRenderFadein #A 0.3 0,-320]
+[wt 0.3]
+
+＠マシュ
+...Gh!
+[k]
+
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+[charaTalk F]
+
+＠F：？？？
+[line 3].[r][line 3].
+[k]
+
+[messageOff]
+[charaTalk off]
+[cueSe SE_25 25_ad1488 0 0.3]
+[cueSe SE_25 25_ad1489 0 0.3]
+[charaMoveFSR G 380,-70 2.0]
+[charaMove F 0,10 2.0]
+[charaMoveFSL H -380,-70 2.0]
+[charaMoveScale F 1.03 2.0]
+[charaMoveScale G 0.824 2.0]
+[charaMoveScale H 0.824 2.0]
+[wt 2.0]
+[bgmStop BGM_MAP_116 1.5]
+[cueSeStop 25_ad1488 0.5]
+[cueSeStop 25_ad1489 0.5]
+[wt 2.0]
+
+？1: (They're... not attacking?)
+？！
+
+[charaTalk on]
+[charaTalk F]
+
+＠F：？？？
+[line 3].[r][line 3].
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1489 0 0.3]
+[cueSeStop 25_ad1489 1.5]
+[charaMoveScale F 0.98 1.2]
+[charaMove F 0,0 1.2]
+[charaFadeout F 1.2]
+[wt 1.7]
+
+[charaTalk A]
+[charaFace A 6]
+[subRenderFadein #A 0.3 0,-320]
+[wt 0.3]
+＠マシュ
+これは……ついてこい、ということでしょうか？
+[k]
+
+[charaTalk B]
+[charaFace B 9]
+
+＠カドック
+そうらしいな……。[r]ハベトロットを捜したいところだが……
+[k]
+
+？1：……今はついて行くしかない
+？！
+
+[messageOff]
+[charaTalk B,A]
+[charaFace B 0]
+[wt 0.2]
+[charaMoveReturn A 250,246 0.5]
+[wt 0.1]
+[charaMoveReturn B -250,246 0.5]
+[wt 1.0]
+
+[cameraMove 3.5 0,20 1.2]
+[subRenderFadeout #A 0.3]
+[se ad95]
+[wt 0.15]
+[se ad666]
+[wt 1.0]
+
+[fadeout black 1.5]
+[seStop ad666 1.5]
+[seStop ad95 1.5]
+[wait fade]
+
+[cameraMove 0.1 0,0 1.0]
+
+[charaFadeout F 0.1]
+[charaFadeout G 0.1]
+[charaFadeout H 0.1]
+[charaFadeout O 0.1]
+[charaFadeout P 0.1]
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+[wt 0.5]
+[charaLayer P normal]
+[charaLayer B normal]
+[charaLayer A normal]
+[charaScale B 1.0]
+[charaScale A 1.0]
+[subCameraOff]
+
+[sceneSet L 245300 1]
+[sceneSet M 245400 1]
+[sceneSet N 245400 1]
+[sceneSet O 245400 1]
+[sceneSet P 245400 1]
+
+[scene 245300]
+[wt 1.0]
+
+[cueSe SE_25 25_ad1489 1.5 0.2]
+[se ad666]
+[seVolume ad666 0 0]
+[seVolume ad666 1.5 0.2]
+[se ad95]
+[seVolume ad95 0 0]
+[seVolume ad95 1.5 0.3]
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_EVENT_131 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+こいつら、機械的だな……。[r]自動人形のようでもあるが……。
+[k]
+
+＠カドック
+カルデアのライブラリにあったものには、[r]まったく該当しないな……。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+それにしても、この建物……。[r]広大ですね……。
+[k]
+
+＠マシュ
+カルデアで閲覧した資料では、[r]イタリアのフィレンツェにこんな建物は……。
+[k]
+
+？1：あの生物？　は……何なのかな？
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+……通常の怪異、魔獣の類いじゃないのは確かだ。[r]かといって、ロボットのような近代兵器って訳でもない。
+[k]
+
+＠カドック
+ああ、でも……何か……記憶にあるような……。
+[k]
+
+[messageOff]
+[cueSeStop 25_ad1489 0.5]
+[seStop ad95 0.5]
+[seStop ad666 0.5]
+[charaDepth B 0]
+[charaDepth A 0]
+[charaDepth L 1]
+[charaDepth F 2]
+[charaScale L 1.2]
+[charaFadein L 0.4 50,-220]
+[wt 1.4]
+
+[cueSe SE_25 25_ad1489 0 0.3]
+[cueSeStop 25_ad1489 0.5]
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.4 -320,0]
+[charaMove F -300,0 0.4]
+[wt 0.7]
+[charaFadeout B 0.1]
+[charaFace A 0]
+[charaFadein A 0 1]
+＠？？？
+[line 3]。[r][line 3]。
+[k]
+
+[messageOff]
+[charaTalk F,A]
+[charaFadeout F 0.4]
+[charaFadeout L 0.4]
+[wt 0.4]
+
+＠マシュ
+It seems we are meant to pass through this door...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+
+＠カドック
+Looks like it.[r]...Guess we have no choice.
+[k]
+
+[messageOff]
+[cameraMove 0.4 0,10 1.0]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.0]
+[wt 0.9]
+[charaFadeout B 0.2]
+[wt 0.4]
+
+[bgmStop BGM_EVENT_131 1.0]
+
+[se ad95]
+[wt 0.15]
+[se ad666]
+[cameraMove 1.5 0,7 1.05]
+[wt 0.5]
+[fadeout black 1.0]
+[seStop ad666 1.5]
+[seStop ad95 1.5]
+[wait fade]
+
+[sceneSet L 245400 1]
+
+[subCameraOn 4]
+[charaLayer P sub #A]
+[charaLayer C sub #A]
+[subCameraFilter #A maskEdge cut359_mask07 5 0,0,0,255 0]
+[subRenderScale #A 1.1]
+
+[charaDepth P 1]
+[charaDepth C 2]
+[charaScale P 1.3]
+[charaFilter C silhouette 00000080]
+[charaFadein P 0 0,-60]
+[charaFadein C 0 0,250]
+
+[cameraMove 0.1 0,0 1.0]
+[scene 10000]
+[wt 0.4]
+
+[fadein black 0.1]
+[wait fade]
+
+[effect bit_talk_door_open_fs]
+[wt 0.4]
+[se ade436]
+[wt 1.5]
+[fadeout white 1.0]
+[wait fade]
+
+[effectDestroy bit_talk_door_open_fs]
+[charaDepth M 1]
+[charaDepth N 4]
+[charaScale M 1.2]
+[charaScale N 1.4]
+[charaFadein M 0.1 -25,-150]
+
+[scene 245400]
+[wt 1.5]
+
+[charaMove M 25,-150 12.0]
+[fadein white 1.5]
+
+[bgm BGM_WHITE_1 0.5]
+[wait fade]
+
+[wt 2.5]
+[charaFadein N 0.6 0,-350]
+[charaMove N 0,-400 7.0]
+[wt 1.0]
+[charaFadeout M 0.1]
+[wt 3.0]
+[charaFadeout N 1.0]
+[wt 2.0]
+
+？1：This scenery looks strangely familiar...
+？！
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.4 1]
+[wt 0.4]
+
+＠カドック
+This is... a courtroom?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+It would appear so.[r]However, there is no one here[line 3]
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[subRenderFadein #A 0.4 0,-230]
+[subRenderMoveEase #A 0,-280 0.7 easeOutCubic]
+
+[bgmStop BGM_WHITE_1 1.0]
+[wt 0.8]
+
+[cueSe SE_25 25_ad1493]
+[wt 1.5]
+
+＠？？？
+[line 3]It seems both the defendant and the plaintiff have arrived.
+[k]
+[messageOff]
+[subRenderFadeout #A 0.4]
+[wt 0.4]
+[charaFilter C normal 00000080]
+
+[charaDepth A 2]
+[charaDepth B 3]
+[charaFace B 3]
+[charaFace A 2]
+[charaFadein B 0.2 -256,0]
+[charaFadein A 0.2 256,0]
+[wt 0.2]
+
+＠マシュ＆カドック
+！？
+[k]
+
+？1：上……！
+？！
+
+[messageOff]
+[wipeout rectangleStripUpToDown 0.5 1]
+[wait wipe]
+
+[sceneSet M 245401 1]
+[sceneSet N 245401 1]
+[sceneSet O 245401 1]
+
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+[charaDepth A 0]
+[charaDepth M 1]
+[charaDepth N 3]
+[charaDepth O 5]
+[charaDepth I 2]
+[charaDepth J 4]
+[charaDepth K 6]
+[charaScale M 1.4]
+[charaScale I 2.2]
+[charaScale N 1.4]
+[charaScale J 2.2]
+[charaScale O 1.8]
+[charaScale K 2.3]
+[charaFadein M 0.1 -250,-350]
+[charaFadein I 0.1 -150,550]
+[wt 1.0]
+
+[charaMove M -200,-350 5.0]
+[charaMove I -100,550 5.0]
+[wipein rectangleStripDownToUp 0.5 1]
+[wait wipe]
+
+[bgm BGM_EVENT_79 0.1]
+
+[wt 3.0]
+[charaFadein N 0.6 250,-420]
+[charaFadein J 0.6 150,0]
+[charaMove N 200,-420 5.0]
+[charaMove J 100,0 5.0]
+[wt 3.5]
+[charaFadein O 0.6 0,-80]
+[charaFadein K 0.6 0,360]
+
+[charaMoveEase O 0,-580 3.0 easeOutCubic]
+[charaMoveEase K 0,-360 3.0 easeOutCubic]
+[wt 3.5]
+
+[charaMoveScale O 1.7 10.0]
+[charaMove O 0,-545 10.0]
+[charaMoveScale K 2.2 10.0]
+[charaMove K 0,-342 10.0]
+[charaFadeout M 0.1]
+[charaFadeout I 0.1]
+[charaFadeout N 0.1]
+[charaFadeout J 0.1]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠？？？
+Defendants, Chaldea.
+[k]
+
+＠？？？
+Represented by Kadoc Zemlupus and[r]Mash Kyrielight.
+[k]
+
+＠？？？
+And, %1.
+[k]
+
+＠？？？
+The three of you. No objections, I presume.
+[k]
+
+[messageOff]
+[charaFadeout O 0.5]
+[charaFadeout K 0.5]
+[wt 0.5]
+
+[sceneSet M 245400 1]
+[sceneSet N 245400 1]
+[sceneSet O 245400 1]
+
+[charaTalk on]
+[charaTalk A]
+
+＠マシュ
+That is... Jeanne-san...!?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaDepth W 2]
+[charaDepth B 3]
+[charaDepth M 4]
+[charaDepth A 5]
+[charaPut W 0,-200]
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+[charaFadeTime W 0.2 0.5]
+
+＠カドック
+(She looks identical to the Jeanne d'Arc in our records, but...)
+[k]
+
+[charaFace B 4]
+＠カドック
+(The atmosphere around her is completely different...)
+[k]
+
+[messageOff]
+[charaScale M 1.2]
+[charaScale A 1.2]
+[charaTalk B,A]
+[charaFace A 20]
+[charaFadein A 0.3 50,0]
+[charaFadein M 0.3 -120,-270]
+[wt 0.3]
+[charaFadeout B 0.1]
+[charaFadeout W 0.1]
+＠マシュ
+（……！）
+[k]
+
+？1：（マシュ？）
+？！
+
+[charaFace A 13]
+[charaDepth B 6]
+[charaScale B 1.15]
+[charaPut B -450,0]
+[charaFace B 7]
+[charaFadeTime B 0 0]
+＠マシュ
+（Communication is disabled so I cannot say for certain, but……）
+[k]
+
+＠マシュ
+（her Spiritron value is likely[r]　comparable to that Tiamat……！）
+[k]
+
+[messageOff]
+[charaMoveEase M 80,-270 0.8 easeOutQuad]
+[charaMoveEase A 250,0 0.8 easeOutQuad]
+[charaMoveEase B -250,0 0.8 easeOutQuad]
+[wt 0.4]
+
+[charaTalk B]
+[charaFadeTime B 0.4 1.0]
+[wt 0.6]
+
+＠カドック
+（Comparable to Tiamat……!?）
+[k]
+
+？1：（Could she be…………a Divine Spirit?）
+
+？！
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+（Yes, this presence is indeed similar to the Divine Spirits[r]　we have encountered thus far.）
+[k]
+
+[charaTalk B]
+[charaFace B 4]
+
+
+
+
+
+
+
+
+
+
+
+[charaFace C 11]
+[charaFadein C 0 0,250]
+
+＠カドック
+（Then who on earth is she,[r]　possessing the face of Jeanne d'Arc……?）
+[k]
+
+[messageOff]
+[charaTalk C,B]
+[charaFadeout B 0.3]
+[charaFadeout A 0.3]
+[charaFadeout M 0.3]
+[subRenderFadein #A 0.3 0,-280]
+[wt 0.3]
+[charaScale A 1.0]
+[charaScale B 1.0]
+
+＠？？？
+This trial is unprecedented in every respect. There is a human who bears sin. That is certain.
+[k]
+
+＠？？？
+However, there is no longer a nation to impeach that sin,[r]　nor is there a human institution to execute judgment.
+[k]
+
+＠？？？
+This trial is neither civil nor criminal,[r]　but shall be held under the Lord[line 3]
+[k]
+
+＠？？？
+It is the Trial of Humanity.
+[k]
+
+＠？？？
+Deeming[& you:you] to be the defendants,[r]　we have prepared a prosecutor to act as the plaintiff's representative.
+[k]
+
+＠？？？
+Prosecutor for the plaintiff, Kirei Kotomine.[r]　Are you ready?
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.3]
+[charaTalk off]
+[charaDepth A 2]
+[charaDepth B 3]
+[charaFace B 3]
+[charaFace A 2]
+[charaFadein B 0.2 -256,0]
+[charaFadein A 0.2 256,0]
+[wt 0.3]
+
+＠全員
+……What?
+[k]
+
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+＠？？？
+Naturally, Chief Judge.
+[k]
+
+[messageOff]
+[se ad311]
+[charaDepth N 4]
+[charaDepth D 5]
+[charaScale N 1.4]
+[charaScale D 1.25]
+[charaFadein N 0.4 210,-140]
+[charaMove N 260,-140 1.0]
+[wt 1.2]
+
+[charaFace D 0]
+[charaFadein D 0.4 -150,200]
+[seStop ad311 0.5]
+[wt 1.0]
+
+[charaMoveEase N 260,-340 1.4 easeOutSine]
+[charaMoveEase D -150,0 1.4 easeOutSine]
+[wt 2.0]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+＠言峰綺礼
+It has not been long enough to call this a reunion.[r]Friends, it is good to see you again.
+[k]
+
+[messageOff]
+[charaFadeout D 0.4]
+[charaFadeout N 0.4]
+[wt 0.6]
+[charaTalk on]
+[charaTalk B]
+
+＠カドック
+Rasputin... No, Kirei Kotomine!
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaScale D 1.0]
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+[wt 0.5]
+
+？1：（An apostle of the Alien God...！）
+？！
+
+[charaFace D 10]
+
+＠言峰綺礼
+You may call me whichever you prefer.[r]Though Kirei Kotomine seems the more fitting choice today.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+I haven't the slightest idea what you're playing at, Kirei Kotomine.[r]What exactly are you after?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠言峰綺礼
+In this singularity, I am merely a familiar, Kadoc Zemlupus.
+[k]
+
+＠言峰綺礼
+Our objectives have nothing to do with our presence here.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カdkック
+So I should assume you're an enemy, then?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠言峰綺礼
+Think as you like. Now, let us begin the proceedings.[r]If you would be so kind, Chief Judge.
+[k]
+
+[charaFadeout D 0.1]
+
+[charaTalk C]
+[charaFace C 11]
+[subRenderFadein #A 0.2 0,-280]
+[wt 0.2]
+
+＠Chief Judge
+[line 3]Please proceed.
+[k]
+
+[subRenderFadeout #A 0.2]
+[wt 0.2]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠言峰綺礼
+Thank you, Chief Judge.[r]Then, allow me to explain the situation to you all.
+[k]
+
+[charaFace D 0]
+＠言峰綺礼
+You and I will be doing battle in this courtroom.[r]Exchange your words, present your evidence, and scrutinize the testimonies.
+[k]
+
+＠言峰綺礼
+I am the plaintiff's representative—that is, the one bringing the suit.[r]And the plaintiff, one might say, is [#this very planet].
+[k]
+
+？1：The planet itself...?
+？！
+
+[charaFace D 8]
+
+＠言峰綺礼
+Precisely. And the defendants are all of you.[r]That is to say, [#Chaldea], and [#all of you].
+[k]
+
+＠言峰綺礼
+Kadoc Zemlupus,[r][%1].
+[k]
+
+＠言峰綺礼
+And Mash Kyrielight.
+[k]
+
+＠言峰綺礼
+Each of you bears a burden of guilt, and your actions are on [#trial:blame].
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+＠カドック
+罪とは一体、何のことだ？
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+＠言峰綺礼
+それをこれから説明しよう。
+[k]
+
+[messageOff]
+[charaLayer E sub #B]
+[charaLayer O sub #B]
+[charaLayer B sub #C]
+[charaLayer A sub #C]
+[charaLayer M sub #C]
+
+[subCameraFilter #B maskEdge cut359_mask15 5 0,0,0,255 0]
+[subCameraFilter #C maskEdge cut359_mask16 5 0,0,0,255 0]
+
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[subRenderDepth #C 3]
+
+[charaDepth O 1]
+[charaDepth E 2]
+[charaDepth M 1]
+[charaDepth B 3]
+[charaDepth A 2]
+
+[charaScale O 1.3]
+[charaScale E 1.2]
+[charaScale M 1.3]
+[charaScale B 1.2]
+[charaScale A 1.2]
+[charaFace E 10]
+[charaFace B 0]
+[charaFace A 0]
+[charaFadeinFSL E 0 -30,280]
+[charaFadein O 0 400,140]
+[charaFadein B 0 0,290]
+[charaFadeinFSR A 0 180,290]
+[charaFadein M 0 -300,140]
+[wt 0.1]
+
+[charaTalk off]
+[subRenderFadein #B 0.4 -193,-230]
+[subRenderMoveEase #B -213,-280 0.7 easeOutCubic]
+[subRenderFadein #C 0.4 93,-330]
+[subRenderMoveEase #C 113,-280 0.7 easeOutCubic]
+[wt 0.9]
+[charaFadeout D 0.1]
+[subRenderFadein #A 0.1 0,-280]
+[charaTalk on]
+[charaTalk E]
+[charaFace E 0]
+
+＠E：言峰綺礼
+Chaldea's crime is [#crimes against humanity].[r]Namely, mass murder with the intent to eradicate the [#Lostbelts].
+[k]
+
+[messageOff]
+[charaTalk B,A]
+[charaFace B 3]
+[charaFace A 5]
+[wt 1.4]
+[charaTalk E]
+
+＠E：言峰綺礼
+Kadoc Zemlupus shares that same crime.[r]Complicity in mass murder.
+[k]
+
+
+[charaTalk B]
+[charaFace B 3]
+
+＠カドック
+……！
+[k]
+
+[charaTalk E]
+
+＠E：言峰綺礼
+[%1] is guilty of the same crime as Chaldea.[r]A crime against humanity within the [#Lostbelts].
+[k]
+
+[charaFace E 6]
+
+＠E：言峰綺礼
+And Mash Kyrielight.[r]Your crime is[line 3]
+[k]
+
+[charaTalk A]
+[charaFace A 4]
+
+＠マシュ
+……。[r]……。
+[k]
+
+[charaTalk E]
+[charaFace E 4]
+
+＠E：言峰綺礼
+Your crime will not be revealed here.
+[k]
+
+[charaTalk A]
+[charaFace A 20]
+
+＠マシュ
+Eh……?
+[k]
+
+[charaTalk E]
+[charaFace E 0]
+
+＠E：言峰綺礼
+Only when you recognize your crime as a crime,[r]can we begin the trial.
+[k]
+
+＠E：言峰綺礼
+For now, it is set aside.[r]You may face your trial in peace for the time being.
+[k]
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+My crime……
+[k]
+
+
+[charaTalk E]
+[charaFace E 8]
+＠E：言峰綺礼
+Then let us begin.[r]If you have any objections, feel free to voice them.
+[k]
+
+[charaFace E 7]
+
+＠E：言峰綺礼
+Though whether the Chief Judge[r]will accept them is a different matter entirely.
+[k]
+
+[messageOff]
+[charaTalk E,C]
+[charaFace C 11]
+[subRenderFadeout #B 0.4]
+[subRenderFadeout #C 0.4]
+[wt 0.7]
+
+＠裁判長
+Then, Kirei Kotomine as counsel for the prosecution,[r]and Chaldea as the defense.
+[k]
+
+＠裁判長
+The trial shall now commence.
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1493]
+[wt 1.5]
+
+
+[bgmStop BGM_EVENT_79 1.5]
+[fadeout black 1.5]
+[wait fade]
+
+[subRenderFadeout #A 0.1]
+
+[sceneSet J 51800 1]
+[charaSet K 9019002 1 裁判長_演出用]
+
+[subRenderDepth #D 4]
+[charaLayer Q sub #D]
+[charaLayer R sub #D]
+[charaLayer S sub #D]
+[charaLayer T sub #D]
+[charaLayer U sub #D]
+[charaLayer X sub #D]
+[charaLayer Y sub #D]
+[charaLayer L sub #D]
+[charaLayer K sub #D]
+[charaLayer J sub #D]
+
+[subCameraFilter #A maskEdge cut359_mask20 5 0,0,0,255 0]
+[subCameraFilter #D gray]
+[subRenderScale #D 1.01]
+
+[sceneSet Z 62500 1]
+[charaLayer Z sub #D]
+
+[charaDepth Q 1]
+[charaDepth R 2]
+[charaDepth Z 3]
+[charaDepth S 4]
+[charaDepth T 5]
+[charaDepth U 6]
+[charaDepth X 7]
+[charaDepth Y 8]
+[charaDepth J 11]
+
+
+[charaFadein Q 0 0,-200]
+[subRenderFadein #B 0.4 -213,-280]
+[subRenderFadein #C 0.4 113,-280]
+[subRenderFadein #D 0 0,0]
+
+[scene 245400]
+[wt 1.0]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_MAP_129 0.1]
+
+＠言峰綺礼
+First, regarding Chaldea's crimes against humanity.
+[k]
+
+[charaPut R 0,-200]
+[charaFadeTime R 1.0 1.0]
+
+＠言峰綺礼
+This is abundantly clear from the fate of the Lostbelts.[wt 1.8][charaPut Z 0,-200][charaFadeTime Z 1.0 1.0][r]A Lostbelt is, by definition, a historical "what if" that should never have been[line 3].
+[k]
+
+[charaPut S 0,-200]
+[charaFadeTime S 1.0 1.0]
+
+＠言峰綺礼
+Yet the people who lived there, and the history they made,[r]were by no means virtual existences.
+[k]
+
+[charaPut T 0,-200]
+[charaFadeTime T 1.0 1.0]
+
+＠言峰綺礼
+That being the case, they deserved the right to live,[r]and Chaldea bears guilt for stripping that away from them.
+[k]
+
+[charaPut U 0,-200]
+[charaFadeTime U 1.0 1.0]
+
+＠言峰綺礼
+Even if their world was destined to vanish a day later,[r]that fact remains unchanged.
+[k]
+
+[charaPut X 0,-200]
+[charaFadeTime X 1.0 1.0]
+
+＠言峰綺礼
+Considering the annihilation of the Lostbelts,[r]from the first to the seventh, that makes seven times.
+[k]
+
+[charaPut Y 0,-200]
+[charaFadeTime Y 1.0 1.0]
+
+＠言峰綺礼
+Chaldea has destroyed the world seven times over.[r]It is nothing less than a crime against humanity.
+[k]
+
+[messageOff]
+[charaTalk E]
+[charaFace E 6]
+[charaFace B 0]
+[subRenderFadeout #D 0.6]
+[wt 0.8]
+
+＠E：言峰綺礼
+Furthermore, we hold the perpetrator of these acts,[r]the Chaldean Master [%1], equally culpable.
+[k]
+
+＠E：言峰綺礼
+[&He:She] shall be held accountable as well.
+[k]
+[charaFadein J 0.1 0,-220]
+
+？1：……
+？！
+
+
+＠E：Kirei Kotomine
+And Kadoc Zemlupus.[r]The charge of complicity with Chaldea.
+[k]
+
+
+
+[messageOff]
+[subRenderFadein #D 0.6 0,0]
+[wt 0.8]
+＠Kirei Kotomine
+Kadoc in particular, though he once parted ways with Chaldea,[r]ultimately took part in Chaldea's mass slaughter.
+[k]
+
+
+＠Kirei Kotomine
+Doesn't that make his crime all the heavier?
+[k]
+
+
+
+[charaTalk A]
+[charaFace A 2]
+[subRenderFadeout #D 0.3]
+[wt 0.3]
+[charaFadeout Q 0.1]
+[charaFadeout R 0.1]
+[charaFadeout S 0.1]
+[charaFadeout T 0.1]
+[charaFadeout U 0.1]
+[charaFadeout X 0.1]
+[charaFadeout Y 0.1]
+[charaFadeout Z 0.1]
+[charaFadeout J 0.1]
+
+＠Mash
+Wait, that is[line 3]
+[k]
+
+[messageOff]
+[charaTalk C]
+[charaFace C 2]
+[subRenderDepth #A 4]
+[subRenderFadein #A 0.3 0,-230]
+[subRenderMoveEase #A 0,-280 0.3 easeOutSine]
+[wt 0.3]
+[charaLayer Q normal]
+[charaLayer R normal]
+[charaLayer S normal]
+[charaLayer T normal]
+[charaLayer U normal]
+[charaLayer X normal]
+[charaLayer Y normal]
+[charaLayer J normal]
+
+[cueSe SE_25 25_ad1494]
+[wt 2.2]
+
+＠Chief Judge
+Order. Your objection has not been recognized.[r]Silence yourself.
+[k]
+
+[subRenderFadeout #A 0.3]
+[subRenderMoveEase #A 0,-330 0.3 easeOutSine]
+[wt 0.3]
+[charaTalk A]
+[charaFace A 12]
+
+＠Mash
+……！
+[k]
+
+[charaTalk B]
+[charaFace B 2]
+
+＠Kadoc
+Stop, Mash.[r]It's the truth... I'll let you object later.
+[k]
+
+[subRenderDepth #A 1]
+[subCameraFilter #A maskEdge cut359_mask07 5 0,0,0,255 0]
+[subRenderFadein #A 0.1 0,-280]
+
+[charaTalk E]
+[charaFace E 1]
+
+＠Kirei Kotomine
+How cooperative.[r]This will keep the trial moving smoothly.
+[k]
+
+[charaFace E 0]
+
+＠Kirei Kotomine
+As I stated earlier, Mash Kyrielight's indictment[r]will be brought to trial once she has regained her awareness.
+[k]
+
+＠Kirei Kotomine
+First, the organization known as Chaldea, and these two individuals.[r]That concludes the prosecution's case—no, the case from this planet, Chief Judge.
+[k]
+
+[bgmStop BGM_MAP_129 1.5]
+
+[messageOff]
+[charaTalk E,C]
+[charaFace C 11]
+[subRenderFadeout #B 0.4]
+[subRenderFadeout #C 0.4]
+[wt 0.4]
+[charaFadeout M 0.1]
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+[charaScale B 1.0]
+[charaScale A 1.0]
+
+＠Chief Judge
+Understood.[r]There are no issues with the indictment.
+[k]
+
+[charaLayer B normal]
+[charaLayer A normal]
+[charaLayer M normal]
+
+＠Chief Judge
+[line 3]Now then, [#I shall deliver the verdict].
+[k]
+
+[subRenderFadeout #A 0.2]
+[wt 0.2]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+[bgm BGM_EVENT_122 0.1]
+＠カドック
+What......?
+[k]
+
+[subCameraFilter #D normal]
+[charaDepth L 2]
+[charaDepth K 3]
+[charaScale L 1.3]
+[charaScale K 1.08]
+[charaFace K 0]
+[charaFadein K 0.1 0,-10]
+[charaFadein L 0.1 0,-350]
+
+？1：What!?
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Please wait, Your Honor![r]Our testimony isn't finished yet[line 3]
+[k]
+
+[charaFadeout A 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[subRenderFadein #A 0.2 0,-280]
+[wt 0.2]
+
+＠裁判長
+No, that will not be necessary.[r]The prosecution's case has been heard.
+[k]
+
+＠裁判長
+Given that the organization called Chaldea has destroyed the world,[r]prompt action is required.
+[k]
+
+＠裁判長
+Therefore, all counterarguments and resistance from the defense[r]shall be dismissed.
+[k]
+
+[subRenderFadeout #A 0.2]
+[wt 0.2]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+This is... insane...!
+[k]
+
+[messageOff]
+[charaTalk off]
+[subRenderFadein #D 0.6 0,0]
+[subCameraMove #D 60.0 0,20 1.2]
+[wt 1.0]
+[charaFadeout B 0.1]
+
+＠裁判長
+Now, I will pass down the sentences.
+[k]
+
+[charaFaceFade K 11 0.2]
+
+＠裁判長
+The defendant Chaldea is hereby sentenced to death.
+[k]
+
+＠裁判長
+Seven counts of mass slaughter constitutes[r]the worst crime in recorded history.
+[k]
+
+[charaFaceFade K 7 0.2]
+
+＠裁判長
+As there are no longer any institutions on the surface[r]capable of indicting these crimes or executing judgment[line 3]
+[k]
+
+＠裁判長
+this court must assume responsibility[r]and carry out the sentence.
+[k]
+
+[charaFaceFade K 11 0.2]
+
+＠裁判長
+Furthermore, regarding Chaldea's Master and the principal perpetrator,[r]namely [%1].
+[k]
+
+＠裁判長
+The defendant is sentenced to exile.
+[k]
+
+＠裁判長
+Though [&he:she] is the one who committed the crime,[r]considering the possibility of brainwashing or coercion by Chaldea[line 3]
+[k]
+
+＠裁判長
+it has been judged that the death penalty is not warranted.
+[k]
+
+[charaFaceFade K 9 0.2]
+
+＠裁判長
+Additionally, Mash Kyrielight, who [#is unaware of her guilt],<br>shall also be sentenced to exile.
+[k]
+
+[charaFaceFade K 11 0.2]
+
+＠裁判長
+Kadoc Zemlupus.[r]The defendant is sentenced to exile.
+[k]
+
+＠裁判長
+Although the defendant did not directly commit murder,[r]his [#complicity:assistance] is undeniable.
+[k]
+
+[charaFaceFade K 7 0.2]
+
+＠裁判長
+This concludes the trial.
+[k]
+
+[charaFaceFade K 11 0.2]
+
+＠裁判長
+The sentence of exile will be carried out immediately,[r]so the three of you will step down accordingly.
+[k]
+
+[messageOff]
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+[cueSe SE_25 25_ad1493]
+[charaSet F 1098322601 1 天使_第六階梯_臨戦態勢]
+[charaSet G 1098322801 1 天使_第八階梯_臨戦態勢]
+[charaSet H 1098322901 1 天使_第九階梯_臨戦態勢]
+
+[subCameraFilter #C normal]
+[charaLayer F sub #C]
+[charaLayer G sub #C]
+[charaLayer H sub #C]
+[charaLayer M sub #C]
+
+[charaFadein M 0 0,-250]
+[wt 1.5]
+
+[subRenderFadeout #D 0.5]
+[wt 0.7]
+
+[charaTalk on]
+[charaTalk D]
+
+＠言峰綺礼
+Hmm. Is that the end of it? How anticlimactic.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+W-Wait, wait, wait![r]You didn't even let me explain myself!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 8]
+[charaFadein D 0.1 1]
+
+＠言峰綺礼
+That is simply how trials work here, Kadoc.
+[k]
+
+＠言峰綺礼
+If you wish to make your case, you must possess the strength to back it up.
+[k]
+
+＠言峰綺礼
+Though I suppose it is rather unfortunate that you were sent here immediately upon rayshifting.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+……You mean the power of a Servant?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.1 1]
+
+＠言峰綺礼
+Regrettably, we do not have the luxury to idle in small talk.[r]All three of you heard what was said just now, did you not?
+[k]
+
+＠言峰綺礼
+[#Banished][line 3]I would advise leaving this place swiftly.[r]Otherwise, the executioner will be along shortly.
+[k]
+
+[bgmStop BGM_EVENT_122 1.8]
+
+[messageOff]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[cueSe SE_25 25_ad1488 0 0.5]
+[charaMoveEase M 190,-250 1.0 easeOutQuad]
+[subRenderFadein #C 0.4 0,0]
+[wt 1.0]
+[charaDepth H 3]
+[charaDepth G 4]
+[charaDepth F 2]
+[charaScale G 0.8]
+[charaScale H 0.8]
+[charaFace F 0]
+[charaFace G 0]
+[charaFace H 0]
+[charaFadeinFSL G 0.4 -380,-80]
+[wt 0.2]
+[charaFadeinFSR H 0.4 380,-80]
+[wt 0.3]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+[seStop 25_ad1488 0.4]
+[cueSe SE_25 25_ad1489 0 0.5]
+[charaFadein F 0.4 0,0]
+[wt 0.3]
+[seStop 25_ad1489 0.6]
+[wt 1.2]
+
+[bgm BGM_EVENT_24 0.1]
+
+[subRenderFadeout #C 0.3]
+[wt 0.3]
+
+[charaTalk on]
+[charaTalk A]
+
+＠マシュ
+We've been surrounded……![r]Master, get behind me!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+Looks like we don't have a choice……!
+[k]
+
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 8]
+[charaFadein D 0.1 1]
+＠言峰綺礼
+それから忠告しておこう、カルデア。[r]この特異点では重ねてきた罪が牙を[#剥:む]く。
+[k]
+
+＠言峰綺礼
+君たちは最早無垢ではなく、[r]地獄に落ちるべき存在なのだと。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[charaDepth B 2]
+[charaDepth A 1]
+[charaFace B 7]
+[charaFadein B 0.1 0]
+[charaFace A 5]
+[charaFadein A 0.1 2]
+
+＠二人
+……！
+[k]
+
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+＠言峰綺礼
+では諸君、さようなら。[r]運が良ければ、また会おう。
+[k]
+
+[messageOff]
+[subRenderFadein #C 0.4 0,0]
+[wt 0.6]
+
+[charaFadeout D 0.1]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+[cueSe SE_25 25_ad1488]
+[seStop 25_ad1488 1.0]
+[se ad859]
+[seVolume ad859 0 0.8]
+[charaMoveScale H 1.2 0.3]
+[charaMoveFSR H 280,0 0.3]
+[charaFadeout H 0.3]
+[wt 0.2]
+[charaMoveScale G 1.2 0.3]
+[charaMoveFSL G -280,0 0.3]
+[charaFadeout G 0.3]
+[wt 0.2]
+[cueSe SE_25 25_ad1489 0 0.5]
+[seStop 25_ad1489 1.0]
+[charaMoveScale F 1.5 0.3]
+[charaMove F 0,70 0.3]
+[charaFadeout F 0.3]
+[wt 0.15]
+[subRenderFadeout #C 0.2]
+[wt 0.5]
+
+[charaTalk on]
+[charaTalk A]
+[se ad658]
+[charaCrossFade A 1098257900 13 0.3]
+[wt 0.3]
+
+＠マシュ
+……戦闘行動、開始します！
+[k]
+
+？1：（何とかここを脱出しないと……！）
+？！
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_EVENT_24 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

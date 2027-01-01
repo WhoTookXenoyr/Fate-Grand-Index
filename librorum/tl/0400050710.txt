@@ -1,0 +1,1204 @@
+＠マシュ=spot[A]
+おはようございます、先輩！[r]今日もいい一日になるといいですね！
+[k]
+
+[branch lblmst]
+
+[label lblmst]
+
+[charaFadeout D 0.2]
+[charaFadeout O 0.2]
+[charaFadeout A 0.2]
+[wt 0.3]
+
+[bgmVolume 0.2 1.0]
+[sceneSet N 246800 1]
+[charaScale N 1.2]
+[masterScene 246802 246800 0.1]
+[wt 1.0]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.5 1]
+
+＠アイリーン
+おはよう、ふたりとも。[r]よく眠れたかい？
+[k]
+
+[charaFace B 1]
+
+＠アイリーン
+今日の巡礼は、いよいよ『七つ目の階梯』だ。[r]準備はいいかい？
+[k]
+
+[charaFace B 6]
+
+＠アイリーン
+……ふふ。[r]表情を見れば聞くまでもなかったね。
+[k]
+
+＠アイリーン
+さあ、行こうか。[r]地上へ至る、最後の階段へ――！
+[k]
+
+[fadeout black 1.5]
+[bgmFadeout 1.5]
+[wait fade]
+[scene 246400]
+[end]
+[charaFadeout O 0.7]
+[charaFadeout N 0.7]
+[wt 0.7]
+
+
+＠マシュ
+W-Whoa, you startled me.[r]Good morning, Senpai.
+[k]
+
+[charaFace A 0]
+
+＠マシュ
+Eh? My complexion looks a bit pale, you say?
+[k]
+
+[charaFace A 4]
+
+＠マシュ
+Well... I had a bit on my mind yesterday,[r]and then I had a rather strange dream...
+[k]
+
+[charaFace A 1]
+
+＠マシュ
+No, it's nothing to worry about.[r]Now then, let's give it our all today as well!
+[k]
+
+[label lblmst]
+
+[messageOff]
+[fadeout black 1.0]
+[bgm BGM_EVENT_194 1.0 0.5]
+[wait fade]
+
+[charaFadeout D 0.1]
+[charaFadeout A 0.1]
+
+[charaSet A 1098257800 1 マシュ]
+
+[scene 246400]
+
+[subCameraOn 1]
+[charaLayer J sub #A]
+[charaLayer I sub #A]
+[subCameraFilter #A maskEdge cut359_mask05 3 255,255,255,255]
+
+[charaDepth J 1]
+[charaDepth I 2]
+[charaScale J 1.2]
+[charaScale I 1.2]
+[charaFace I 6]
+[charaFadein I 0.1 0,250]
+[charaFadein J 0.1 -350,0]
+
+[charaFadein K 0.1 50,-250]
+[wt 1.5]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_194 1.0 1.0]
+[wait fade]
+
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Morning, everyone!
+[k]
+
+[messageOff]
+[charaTalk I]
+[subRenderFadeinFSR #A 0.3 370,-200]
+[subRenderMoveEaseFSR #A 370,-250 1.0 easeOutQuint]
+[wt 1.8]
+[subRenderMoveEaseFSR #A 370,-300 1.0 easeOutQuint]
+[subRenderFadeout #A 0.5]
+[wt 0.7]
+
+[charaFadeout B 0.2]
+[wt 0.4]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠カドック
+Morning.
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+[wt 0.5]
+
+？1：おはよう、アイリーン
+？！
+
+＠アイリーン
+Oh, [%1] is looking bright[r]and chipper. Can't say the same for the other two, though.
+[k]
+
+[messageOff]
+[charaMoveEase K -50,-250 1.0 easeOutQuad]
+[charaMoveEase B -300,0 1.0 easeOutQuad]
+[wt 1.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.3 250,0]
+[wt 0.5]
+
+＠カドック
+My apologies.
+[k]
+
+[charaFace B 2]
+＠アイリーン
+Ahaha, just kidding, just kidding.[r]What, did you guys have bad dreams or something?
+[k]
+
+[charaFace D 9]
+＠カドック
+...Something like that.
+[k]
+
+
+[charaFace B 9]
+＠アイリーン
+Huh? What about those two... Where's Moridan?
+[k]
+
+？1：帰ってきてないみたい
+？！
+
+[charaFace B 0]
+＠アイリーン
+んー……地獄にでも行ったのかな。
+[k]
+
+[charaFace D 0]
+＠カドック
+帰ってこられないほど、地獄は遠いのか？
+[k]
+
+[charaFace B 0]
+＠アイリーン
+地獄を巡るならそれなりにね？[r]あと、弁護士は引く手数多だし。
+[k]
+
+[messageOff]
+[cueSe SE_24 24_ad1418]
+[charaFadeout D 0.5]
+[charaFadeout B 0.5]
+[charaFadeout K 0.5]
+[wt 1.0]
+
+[cueSeStop 24_ad1418 0.5]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.4 1]
+[wt 0.6]
+
+＠アショカ王
+この特異点では[line 3]
+[k]
+
+＠アショカ王
+[#煉獄:Purgatory]において、罪が浄化されるのだという。[r]だが……
+[k]
+
+
+[charaFace C 2]
+
+＠アショカ王
+地獄において、罪が許されることはない。[r]ただ[#永劫:eternal]の苦しみだけがある。
+[k]
+
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+＠アイリーン
+永遠に地獄で暮らすなら、永遠に苦しむことを[r]考えなければいけないのよねー。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠アショカ王
+……うむ。
+[k]
+
+[charaFace C 1]
+
+＠アショカ王
+たとえ地獄と呼ばれようと、[r]所詮は特異点。命ある以上は生きねばならん。
+[k]
+
+＠アショカ王
+生きる限りは、互いに相争うこともある。
+[k]
+
+＠アショカ王
+故にここでは、争いに際して、[r]調停者を立てることが許されている。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+……それで弁護士……か？
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+弁護士による、時に物理行使を伴う調停！[r]地獄の管理者も、弁護士の有用性は認めてるからねー。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+地獄の管理者とは……[r]どのような方々なのでしょう？
+[k]
+
+[messageOff]
+[charaDepth A 0]
+[charaDepth B 0]
+[charaDepth C 5]
+[charaDepth K 2]
+[charaScale C 1.2]
+[charaScale K 1.2]
+[charaTalk A,C,B]
+[charaFace C 2]
+[charaFadein C 0.4 -10,0]
+[charaFadein K 0.4 60,-270]
+[charaMove C 10,0 4.0]
+[charaMove K 80,-270 4.0]
+[wt 1.4]
+
+[charaFadeout A 0.1]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+[wt 1.0]
+
+[charaFadeout C 0.4]
+[charaFadeout K 0.4]
+[wt 0.4]
+[charaDepth A 7]
+[charaDepth B 4]
+[charaScale C 1.0]
+[charaMove C -10,0 0.1]
+[charaMove K -80,-270 0.1]
+＠アイリーン
+You've got to look that up yourself.[r]No cheating allowed, nope.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 7]
+[charaFadein A 0.1 1]
+
+＠マシュ
+That is unfortunate…….
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Well, I'll give you one tip. They each manage their own piece of hell independently, see.
+[k]
+
+＠アイリーン
+And the one running the whole show is, naturally, the Chief Judge, Metatron Jeanne.
+[k]
+
+[charaFace B 0]
+
+＠アイリーン
+Whether they actively come after you is anyone's guess, but one thing's for sure—they're definitely not on your side.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+I see…….
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Hey now, Kadoc.
+[k]
+
+＠アイリーン
+At least the Hell Wardens are more reasonable than the Chief Judge, I'd say.
+[k]
+
+＠アイリーン
+Either way, though, they aren't Servants you should go out of your way to meet without a good reason.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+Servants…… you say?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Well, duh, how else could anyone manage hell?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アショカ王
+……Regardless, we will need a guide.
+[k]
+
+＠アショカ王
+Wait for Dante Alighieri.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+That's right.[r]You got your hands on the Grail Dagger, didn't you?
+[k]
+
+＠アイリーン
+Your Ruler authority should be transferred over now, so operating shouldn't be an issue.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠カドック
+That is…… true, but.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Aren't you a detective? Then act like one and handle whatever comes your way.[wt 1.2][charaFace B 1][r]Oh, right.
+[k]
+＠アイリーン
+フレンチトースト作るけど手伝ってくれない、探偵さん？
+[k]
+
+？1：喜んでー！
+？！
+
+[charaFace B 2]
+
+＠アイリーン
+返事の勢いが凄いね！
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_194 1.0]
+[wait fade]
+
+[charaFadeout B 0.1]
+
+[charaDepth B 1]
+[wt 1.5]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_167 0.1]
+
+
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.1 1]
+
+
+＠アイリーン
+おーい、名探偵[%1]。[r]ちょっと頼みたいことがあるんだけどー。
+[k]
+
+？1：何ー？
+
+[charaFace B 15]
+
+＠アイリーン
+名探偵と言われて躊躇なく返事したなコイツ……。
+[k]
+
+？2：名探偵って……
+
+[charaFace B 1]
+
+＠アイリーン
+探偵事務所なんだから、なっちゃいなよ名探偵にー。
+[k]
+
+？！
+
+[charaFace B 0]
+
+＠アイリーン
+ま、それはともかく。[r]アテシから探偵諸君に依頼があるのだよ。
+[k]
+
+？1：依頼！
+？！
+
+[charaFace B 1]
+
+＠アイリーン
+天使たちってさ、たまに『聖杯の雫』[r]持ってるの知ってる？
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+それは知りませんでした。[r]あの天使たちが生み出したものなのですか？
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+違う違う。煉獄の罪人が生み出したものを、[r]奪い取っていくんだよ。
+[k]
+
+＠アイリーン
+まあ、魔力リソースの塊みたいなものだから、[r]強奪したくなる気持ちはよくわかるけどね。
+[k]
+
+[charaFace B 0]
+
+＠アイリーン
+で、天使たちはそれを各々の強化に使っている。[r]裁判長的には特に止める必要もないし無視してるのね。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 9]
+[charaFadein D 0.1 1]
+
+＠カドック
+ああ……なるほど。[r]天国には永遠に至れないんだから、当然か。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+そ。『聖杯の雫』が散らばってると、[r]悪いコト考えちゃうヤツが出てくるかもでしょ？
+[k]
+
+＠アイリーン
+それこそ、アンタたちみたいに。
+[k]
+
+？1：悪いコトなんて考えてもないよ
+
+[charaFace B 8]
+
+＠アイリーン
+さらっと断言したなぁ！[r]しかも感情全く動いてない棒読みで！
+[k]
+
+？2：（困った感じで笑う）
+
+[charaFace B 15]
+
+＠アイリーン
+おうおう、悪いコト考えてるヤツの[r]笑い方だぞ、それはー。
+[k]
+
+？！
+[charaFace B 14]
+
+＠アイリーン
+Well, I suppose I'm one one to talk, asking a bad guy like that for a favor.
+[k]
+
+[charaFace B 1]
+
+＠アイリーン
+So, how about you snatch the "Holy Grail's Tears" the angels are collecting before they can use 'em?
+[k]
+
+＠アイリーン
+And then, hand 'em over to me.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠カドック
+……That's fine and all, but what are you going to use them for?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+I want to expand my authority, you see. Though if I said that, you definitely wouldn't give 'em to me.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+…….[r]…….
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 15]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Look, Kireliegh's making a face that says "I am never handing them over."
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠マシュ
+……Eh!?[r]W-Was I making a face like that?
+[k]
+
+？1：Not at all.
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 15]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Hey, don't spoil it.
+[k]
+
+[charaFace B 14]
+
+＠アイリーン
+Still, wanting to get stronger is the honest truth.
+[k]
+
+＠アイリーン
+Right now, my Spiritron values are only on par with a Fifth-tier angel at best.
+[k]
+
+[charaFace B 0]
+
+＠アイリーン
+Well, I am a Berserker class, after all.
+[k]
+
+？1：Could you explain a bit more about these tiers?
+？！
+
+＠アイリーン
+Like a standard for how strong an angel is?
+[k]
+
+[charaFace B 1]
+
+＠アイリーン
+They go from ninth to first, with the first being the absolute strongest.
+[k]
+
+＠アイリーン
+Though ones like the first hang around the court and rarely ever come down to [#Purgatory:this side].
+[k]
+
+[charaFace B 0]
+
+＠アイリーン
+So if I were to run into one of those, even I would die pretty easily.
+[k]
+
+[charaFace B 12]
+
+＠アイリーン
+I just want to prevent that much, you know? That's all.[r]So, is that acceptable?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+……Understood. We'll take your request.
+[k]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Thanks.
+[k]
+
+？1：アイリーンは来る？
+？！
+
+[charaFace B 0]
+
+＠アイリーン
+Hmm... Not like it'd do me any good to tag along...
+[k]
+
+[charaFace B 1]
+
+＠アイリーン
+I'll pay you properly in high-grade materials, so cut me some slack, yeah?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Understood. Then, Irene-san, please wait for us at "Granat".
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Oh, you catch on quick.[r]Alright, I'll be waiting here with high expectations!
+[k]
+
+[messageOff]
+[wt 0.5]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_167 1.5]
+[wait fade]
+
+[charaFadeout B 0.1]
+
+[charaSet A 1098257910 1 マシュ]
+[charaSet D 1098239320 1 カドック]
+
+[charaDepth M 1]
+[charaDepth D 2]
+
+[scene 245800]
+[wt 1.5]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_SENGOKU_1 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+An angel holding a "Drop of the Holy Grail"...?
+[k]
+
+＠カドック
+Lower-tier angels stealing crystals from the residents of Purgatory to empower themselves.
+[k]
+
+
+＠カドック
+Our job is to ambush them and snatch the crystals back before they can absorb them.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠マシュ
+In other words... stakeout duty.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+
+＠カドック
+Y-Yeah.[r]...You look awfully excited...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Not at all. Emotional fluctuations are unnecessary for a stakeout.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+[charaPut M 0,-200]
+[charaFadeTime M 0.2 0.5]
+
+＠カドック
+(That's not what I meant)
+[k]
+
+[messageOff]
+[charaFadeout M 0.2]
+[wt 0.5]
+
+？1：あんぱんと牛乳が欲しいよね
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Indeed, leave it to you, Master.[r]The absolute essentials for a Japanese stakeout.
+[k]
+
+？2：どこで張り込もう？
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠マシュ
+In the shadow of a building, perhaps?[r]If we had a car, waiting inside would be ideal, but...
+[k]
+
+？！
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠カドック
+Ah... before that, aren't there much quicker ways to do this?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+You mean?
+[k]
+
+[messageOff]
+[wt 0.5]
+[fadeout black 1.0]
+[bgm BGM_SENGOKU_1 1.0 0.5]
+[wait fade]
+
+[charaFadeout A 0.1]
+[wt 1.0]
+
+[fadein black 1.0]
+[bgm BGM_SENGOKU_1 1.0 1.0]
+[wait fade]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠罪人
+Ah... the "Prayer Crystals"? I handed those over just a little while ago.
+[k]
+
+＠罪人
+They're produced every time we cleanse our sins, but... there's no real use for things like that.
+[k]
+
+＠罪人
+If the Angels are going to collect them, well, I figured that's fine by me.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+[charaPut M 0,-200]
+[charaFadeTime M 0.2 0.5]
+
+＠カドック
+(Even if they're just droplets, that's a chunk of magical energy resources.)
+[k]
+
+＠カドック
+(To them, this purgatory is just a place to atone for their sins over and over.[r] They probably don't have any use for them, but...)
+[k]
+
+[charaFace D 0]
+
+＠カドック
+(Is that inhumane, or should I call it human?)
+[k]
+
+[charaFace D 0]
+[charaFadeout M 0.2]
+
+＠カドック
+...I appreciate it. Thanks.
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+[wt 0.3]
+[charaMoveReturn E 0,-4 0.4]
+[wt 0.6]
+
+[se ad60]
+[charaFadeout E 0.4]
+[wt 0.5]
+[seStop ad60 1.5]
+[wt 2.0]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+So, looks like we don't need to stake the place out.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 8]
+[charaFadein D 0.1 1]
+
+＠カドック
+Don't look so disappointed.[r] I'm sure we'll get to stake out somewhere soon enough.
+[k]
+
+[charaFace D 2]
+
+＠カドック
+...Wait, what am I even talking about?
+[k]
+
+？1：It's rough when Kadoc tries to play the straight man.
+？！
+
+[charaFace D 4]
+
+＠カドック
+I wouldn't want to play either role...!
+[k]
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_SENGOKU_1 1.0]
+[wait fade]
+
+[charaFadeout D 0.1]
+
+[charaFadein L 0.1 0,-250]
+[wt 1.5]
+
+[fadein black 1.0]
+[wait fade]
+
+[charaMove L 50,-250 1.2]
+[wt 1.3]
+[charaMove L -50,-250 1.7]
+[wt 2.2]
+[charaMove L 100,-280 1.5]
+[charaMoveScale L 1.2 1.5]
+[wt 2.0]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.4 1]
+
+[charaFace A 6]
+[charaFadein A 0.1 1]
+[wt 0.5]
+
+[bgm BGM_EVENT_81 0.1]
+[wt 1.2]
+
+[charaTalk A,F]
+[charaFadeout L 0.7]
+[charaFadeout F 0.7]
+[wt 1.0]
+
+＠マシュ
+[line 3]Found you.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+So it hasn't absorbed the stolen "Grail Drop" yet.
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+[wt 0.5]
+
+？1：Excuse meeeeeee!!
+？！
+
+
+[bgmStop BGM_EVENT_81 1.0]
+
+＠天使
+……！
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1492]
+[wt 2.0]
+[seStop 25_ad1492 0.6]
+[cueSe SE_25 25_ad1484]
+[charaCrossFade F 1098322701 0 0.3]
+[wt 1.5]
+
+[bgm BGM_BATTLE_137 0.1]
+
+[cueSe SE_25 25_ad1488 0 0.5]
+[charaTalk off]
+[charaFace G 0]
+[charaFadeinFSR G 0.4 360,0]
+[charaMoveEase G 330,0 0.5 easeOutQuad]
+[wt 0.2]
+
+[charaFace H 0]
+[charaFadeinFSL H 0.4 -360,0]
+[charaMoveEase H -330,0 0.5 easeOutQuad]
+[wt 0.2]
+[seStop 25_ad1488 0.3]
+[wt 1.3]
+
+[charaFadeout F 0.1]
+[charaFadeout H 0.1]
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠カドック
+That's the quickest way to stop it from absorbing it.[r]Not that it's going to go down without a fight, of course...
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+[wt 0.2]
+[charaCrossFade A 1098257900 6 0.3]
+[se ad658]
+[wait charaCrossFade A]
+[wt 0.2]
+
+＠マシュ
+Understood. Let's intercept it here!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 7]
+[charaFadein D 0.1 1]
+
+＠カドック
+I'll keep watch for reinforcements.[r]I'll signal if any show up. Take it down by then!
+[k]
+
+？1：Got it!
+？！
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_137 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

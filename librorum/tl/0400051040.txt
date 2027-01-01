@@ -1,0 +1,1232 @@
+＄04-00-05-10-4-0
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098257910 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 28010001 1 ダンテ]
+[charaSet D 1098322000 1 セリエナ]
+[charaSet E 1098321900 1 スタルジオ]
+[charaSet F 1098323000 1 罪人_男性]
+[charaSet G 1098323010 1 罪人_男性2]
+[charaSet H 1098323100 1 罪人_女性]
+[charaSet I 1098323110 1 罪人_女性2]
+[charaSet J 98014000 1 門番]
+[charaSet K 6008000 1 クレオパトラ]
+
+[sceneSet L 250700 1]
+[sceneSet M 250700 1]
+[sceneSet N 250700 1]
+
+[charaSet O 98115000 1 エフェクト用]
+[charaSet P 98115000 1 エフェクト用]
+
+[charaSet Q 28010001 1 ダンテ_演出用]
+[charaSet R 98014000 1 門番_演出用]
+
+[sceneSet U 10000 1]
+[charaScale U 1.1]
+
+[scene 250700]
+
+[charaTalk depthOff]
+[charaDepth M 2]
+[charaDepth L 1]
+
+[charaScale L 1.3]
+[charaScale M 1.3]
+
+[charaFadein M 0.1 190,-180]
+[charaMove M 90,-180 7.0]
+
+[charaFadein L 0.1 -120,-260]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_221 0.1]
+[wt 2.0]
+
+[charaMove L -120,-360 7.0]
+[charaFadeout M 0.8]
+[wt 2.8]
+
+[charaFadeout L 0.8]
+[wt 1.0]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.2 1]
+
+＠ダンテ
+Heh... This place is... The Second Circle, otherwise known as the Circle of Lust...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+It's surprisingly peaceful.[r]Given that it's the Circle of Lust, I honestly expected[line 3]
+[k]
+
+＠カドック
+To find people driven entirely by their libido, or something like that.
+[k]
+
+[charaFace B 5]
+
+＠カドック
+Ah, but Purgatory was the exact opposite, so...
+[k]
+
+？1：Ah, but...
+？2：Aren't there a lot of sparkly people?
+？！
+
+[messageOff]
+[wipeout rectangleStripLeftToRight 0.7 1.0]
+[bgm BGM_EVENT_221 0.7 0.4]
+[wait wipe]
+
+[charaFadeout B 0.1]
+
+[subCameraOn 2]
+[subCameraFilter #A normal]
+[subRenderScale #A 1.01]
+[charaLayer F sub #A]
+[charaLayer H sub #A]
+[charaLayer L sub #A]
+[charaScale L 1.2]
+[charaScale F 1.1]
+[charaScale H 0.9]
+[charaDepth H 3]
+[charaDepth F 2]
+[charaDepth L 1]
+[charaFace F 1]
+[charaFadein F 0.1 -150,10]
+[charaEffect F bit_talk_small_brilliant]
+[charaFadein L 0.1 110,-220]
+
+[charaDepth I 3]
+[charaDepth G 2]
+[charaDepth M 1]
+[charaScale M 1.4]
+[charaScale G 1.1]
+[charaScale I 1.1]
+
+[charaFace G 1]
+[charaFadein G 0.1 256,-20]
+[charaFace I 1]
+[charaFadein I 0.1 -256,-20]
+[charaFadein M 0.1 0,-300]
+[charaEffect G bit_talk_small_brilliant]
+[charaEffect I bit_talk_small_brilliant]
+
+[subRenderFadein #A 0.1 0,0]
+＠ダンテ
+Heh, sharp...[k]
+
+＠ダンテ
+The Lust Zone deftly converts those emotions into the pursuit of [#beauty:aesthetics]...[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+The pursuit of beauty... you say?[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Mhm... Precisely because you find something beautiful...[r]libido is born from within it...[k]
+
+＠ダンテ
+Therefore... to pursue that...[r]suits the residents of this Lust Zone exceptionally well...[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+I see.
+[k]
+
+＠カドック
+So desire hasn't been lost;[r]it's merely been redirected...[k]
+
+[charaFace B 5]
+
+＠カドック
+Still, I have a bit of a question.
+[k]
+
+[charaFace B 1]
+
+＠カドック
+Surely what people find beautiful in this world varies from person to person.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Hmph... True enough, it differs for everyone, but...[k]
+
+[charaFace C 18]
+
+＠ダンテ
+Here... whatever the administrator favors is what is called "beauty"...[k]
+＠ダンテ
+Anything else... I cannot accept...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+
+＠カドック
+That's a bit unreasonable.[r]Beauty is a vague standard to begin with.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh... You're right to think so...[r]But as an administrator, she doesn't have that luxury...
+[k]
+
+＠ダンテ
+Order and control...[r]can only exist with unified standards...
+[k]
+
+＠ダンテ
+She is desperately managing the Second Circle...
+[k]
+
+
+[charaFace C 1]
+
+＠ダンテ
+You might even know her...[r]...As a universally known symbol of beauty...
+[k]
+
+[charaFace C 0]
+
+＠ダンテ
+Let's go meet her...[r]We need the administrator's permission to pass through the gates to the Third Circle...
+[k]
+
+[messageOff]
+[wt 0.2]
+[cueSe SE_21 21_ad1065]
+[wipeout leftToRight 1.0 1.0]
+[bgmStop BGM_EVENT_221 1.0]
+[wait wipe]
+
+[charaFadeout C 0.1]
+
+[sceneSet L 247100 1]
+[sceneSet M 247100 1]
+[sceneSet N 247100 1]
+
+[scene 247100]
+
+[charaTalk depthOff]
+[charaDepth Q 7]
+[charaDepth R 6]
+[charaDepth L 5]
+[charaDepth J 4]
+[charaDepth C 3]
+[charaDepth B 2]
+[charaDepth U 1]
+
+[charaScale Q 1.15]
+[charaScale R 1.15]
+[charaScale L 1.2]
+[wt 1.0]
+
+[seStop 21_ad1065 1.0]
+[wipein rightToLeft 1.0 1.0]
+[wait wipe]
+[wt 1.0]
+
+？1：So this is the administrator's castle...
+？！
+
+[charaTalk C]
+[charaFace C 17]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+I can't rule out the possibility of a fight with the administrator...[r]Still... talking is our first option...
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[se ad984]
+[charaTalk J]
+[charaFace J 2]
+[charaFadein J 0.4 1]
+[wt 0.4]
+
+[bgm BGM_EVENT_5 0.1]
+
+＠門番
+[line 3]Halt. State your business, travelers!
+[k]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+We've come to request a permit to pass into the Third Circle.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.1 1]
+
+＠門番
+Hm. Wait here a moment.[r]Though, you people...
+[k]
+
+[messageOff]
+[charaTalk J,Q]
+[charaFace Q 1]
+[charaFadeinFSR Q 0.5 280,10]
+[charaFace R 0]
+[charaFadeinFSL R 0.5 -280,10]
+[charaFadein L 0.5 0,-250]
+[wt 0.5]
+[charaFadeout J 0.1]
+＠Q：ダンテ
+What is it?[k]
+
+[bgmStop BGM_EVENT_5 1.0]
+[charaFace R 4]
+[charaMoveReturnFSL R -280,15 0.3]
+
+＠R：門番
+How [#utterly unbeautiful]![r]This is why people from other realms are such a pain.
+[k]
+
+[charaFace Q 16]
+
+＠Q：ダンテ
+Ah, well... yes...[k]
+
+[bgm BGM_HALLOWEEN_2021_1 0.1]
+[charaFace R 0]
+
+＠R：門番
+Listen here, true beauty is neither too thin nor too fat.[r]
+[k]
+
+
+＠R：門番
+Well, not that saying such things to people from other realms does any good.[r]Just understand that the lot of you are hideous.
+[k]
+
+[charaTalk Q]
+[charaFace Q 5]
+
+[charaFace B 4]
+[charaFadein B 0.1 1]
+[se ade52]
+[seVolume ade52 0 0.6]
+[seStop ade52 1.0]
+[charaTalk Q]
+＠Q：ダンテ
+How impressive... I had no idea... Simply amazing...[r]Clap, clap, clap...
+[k]
+
+[messageOff]
+[charaTalk Q,B]
+[charaFadeout Q 0.5]
+[charaFadeout R 0.5]
+[charaFadeout L 0.5]
+[wt 0.5]
+
+[charaPut U 1]
+[charaFadeTime U 0.2 0.5]
+
+＠カドック
+(That's a half-hearted response...)
+[k]
+
+[charaFadeout B 0.1]
+[charaFadeout U 0.2]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.1 1]
+
+＠門番
+Now then, about time. You may enter.
+[k]
+
+[charaFace J 1]
+
+＠門番
+And be captivated by our administrator's beauty,[r]fall to your knees, and worship!
+[k]
+
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_HALLOWEEN_2021_1 1.0]
+[wait fade]
+
+[charaFadeout J 0.1]
+[charaTalk depthOn]
+
+[wt 1.5]
+
+[sceneSet L 247200 1]
+[sceneSet M 247200 1]
+[sceneSet N 247200 1]
+[charaSet Q 6008000 1 クレオパトラ_シルエット]
+[charaFilter Q silhouette 00000080]
+
+[scene 247200]
+
+[charaDepth Q 4]
+[charaDepth K 3]
+[charaDepth L 2]
+[charaDepth A 1]
+
+[charaTalk depthOff]
+[charaTalk off]
+
+[se ade422]
+[seVolume ade422 0 0]
+[seVolume ade422 1.5 0.8]
+[wt 0.2]
+[se ad311]
+[seVolume ad311 0 0]
+[seVolume ad311 1.5 1.0]
+[wt 0.1]
+[se ad666]
+[seVolume ad666 0 0]
+[seVolume ad666 1.5 0.6]
+[wt 1.5]
+
+[fadein black 1.0]
+[wait fade]
+[seStop ad666 1.0]
+[seStop ad311 1.0]
+[seStop ade422 1.0]
+[wt 1.0]
+
+？1：（さて、誰なんだろう……）
+？！
+
+[cueSe SE_24 24_ade1078]
+[cueSeVolume 24_ade1078 0 0.2]
+[cueSeVolume 24_ade1078 1.0 1.0]
+[wt 1.5]
+[cueSeStop 24_ade1078 0.4]
+
+[charaTalk Q]
+[charaFace Q 0]
+[charaFadein Q 0.4 1]
+[wt 0.4]
+[charaFace K 2]
+[charaFadein K 0.2 1]
+
+[bgm BGM_MAP_85 0.1]
+
+＠K：？？？
+Welcome, travelers, to the peaceful Second Circle.[r]I understand you are headed for the Third Circle.
+[k]
+＠K：？？？
+Hmph. Ordinarily, ignoring my beauty would be[r]a crime most unforgivable, but[line 3]
+[k]
+
+＠K：？？？
+If you are merely passing through, I shall allow it.[charaFadeout Q 0.7][r]As I am Cleopatra, Arbiter of Beauty!
+[k]
+
+？1：Cleopatra...!?
+？！
+
+[charaFace K 0]
+
+＠クレオパトラ
+Yes, Cleopatra herself.
+[k]
+
+＠クレオパトラ
+As a Ruler-class servant, I oversee this Sphere of Lust.
+[k]
+
+＠クレオパトラ
+Now then... who might be the leader of this party?
+[k]
+
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 15]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+......[r]......
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+...Well, I suppose [%1] is.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Our Master is the leader of this party.[r]There is no room for debate on that matter.
+[k]
+
+[charaScale L 1.1]
+[charaScale K 1.1]
+
+？1：You think so!?
+？！
+
+[messageOff]
+[charaTalk A,K]
+[charaFace K 0]
+[charaFadein K 0.6 0,10]
+[charaFadein L 0.6 0,-230]
+[wt 0.6]
+[charaFadeout A 0.1]
+
+＠クレオパトラ
+...Hmph, very well. Come closer.
+[k]
+
+[messageOff]
+[se ade423]
+[cameraMove 0.7 0,-10 1.05]
+[wait camera]
+[seStop ade423 0.2]
+[wt 0.4]
+
+[charaFaceFade K 4 0.2]
+
+＠クレオパトラ
+You have such a dull look, you.[r]Still, I shall forgive you. From the second sphere to the third.
+[k]
+
+[charaFaceFade K 1 0.2]
+
+＠クレオパトラ
+You are merely passing through, correct?[r]If that is all, then I suppose I can allow it.
+[k]
+
+[bgmStop BGM_MAP_85 0.4]
+[charaFaceFade K 0 0.2]
+
+＠クレオパトラ
+[line 3]So long as you are merely passing through.
+[k]
+
+[messageOff]
+[wt 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout K 0.1]
+[charaFadeout L 0.1]
+
+[charaTalk depthOn]
+[charaTalk on]
+
+[cameraHome 0.1]
+[wait camera]
+
+[scene 247100]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_70 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Phew.[r]Heh... That was chilling enough to catch a cold...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+＠マシュ
+Yes. It felt like the mood suddenly soured at the end,[r] and the air grew quite tense...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Well, our position is rather delicate, after all...
+[k]
+
+
+[messageOff]
+[cueSe SE_21 21_ad1065]
+[fadeout black 1.0]
+[bgm BGM_EVENT_70 1.0 0.4]
+[wait fade]
+
+[charaFadeout C 0.1]
+
+[scene 250700]
+
+[sceneSet L 250700 1]
+[sceneSet M 250700 1]
+[sceneSet N 250700 1]
+
+[subCameraOn 2]
+[subCameraFilter #A maskEdge cut359_mask06 3 0,0,0,0]
+[subCameraFilter #B maskEdge cut359_mask06 3 0,0,0,0]
+[subRenderScale #A 1.1]
+[subRenderScale #B 1.1]
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[charaLayer F sub #A]
+[charaLayer I sub #A]
+[charaLayer L sub #A]
+[charaLayer G sub #B]
+[charaLayer H sub #B]
+[charaLayer M sub #B]
+[charaScale L 1.1]
+[charaScale F 0.9]
+[charaScale I 0.9]
+[charaDepth I 3]
+[charaDepth F 2]
+[charaDepth L 1]
+[charaFace F 1]
+[charaFadein F 0.1 -280,200]
+[charaEffect F bit_talk_small_brilliant]
+[charaFace I 1]
+[charaFadein I 0.1 0,200]
+[charaEffect I bit_talk_small_brilliant]
+[charaFadein L 0.1 0,0]
+[charaScale M 1.1]
+[charaScale G 0.9]
+[charaScale H 0.9]
+[charaDepth H 3]
+[charaDepth G 2]
+[charaDepth M 1]
+[charaFace G 1]
+[charaFadein G 0.1 260,200]
+[charaEffect G bit_talk_small_brilliant]
+[charaFace H 1]
+[charaFadein H 0.1 -50,200]
+[charaEffect H bit_talk_small_brilliant]
+[charaFadein M 0.1 0,0]
+
+[charaTalk off]
+[charaTalk depthOff]
+
+[charaDepth N 2]
+[charaDepth B 1]
+
+[charaScale N 1.25]
+[cueSe SE_21 21_ade588]
+[cueSeVolume 21_ade588 0 0]
+[wt 1.0]
+[seStop 21_ad1065 0.6]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_70 1.0 1.0]
+[wait fade]
+[wt 1.0]
+
+[cueSeVolume 21_ade588 0.6 1.0]
+[charaFadein N 0.6 0,-250]
+[subRenderFadein #A 0.6 40,-290]
+[subRenderMove #A -40,-290 6.0]
+[wt 2.0]
+
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+[subRenderFadeout #A 1.0]
+[subRenderFadein #B 0.6 -40,-520]
+[subRenderMove #B 40,-520 6.0]
+[wt 2.0]
+
+[cueSeStop 21_ade588 1.0]
+[subRenderFadeout #B 1.0]
+[charaFadeout N 1.0]
+[wt 1.0]
+
+＠カドック
+Still... as expected of the Sphere of Lust.
+[k]
+
+＠カドック
+People of all genders have been putting on these annoying, seductive displays since a while ago...!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Are the two of you alright?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 3]
+[charaFadein E 0.1 0]
+[charaFace D 4]
+[charaFadein D 0.1 2]
+
+＠スタルジオ
+Y-Yes.[r] I think... we're fine.
+[k]
+
+[charaFace E 0]
+＠スタルジオ
+この誘惑には耐えられます、ええ。
+[k]
+
+[charaFace D 3]
+
+＠セリエナ
+私はその……大丈夫ではないかもしれません。
+[k]
+
+＠セリエナ
+この第二圏への抵抗が[r]どんどんなくなっていくのを感じます……。
+[k]
+
+[charaFace E 0]
+
+＠スタルジオ
+君は残りたいのかい？
+[k]
+
+＠セリエナ
+……。[wt 0.6][charaFace D 1][r]……いえ、そのまま進みましょう。
+[k]
+
+＠セリエナ
+第四圏の方が……[r]魅力的なのかもしれませんし……。
+[k]
+
+[charaFace E 1]
+
+＠スタルジオ
+……そうか。
+[k]
+
+＠スタルジオ
+では皆様、どうかこのまま[r]一緒に進ませてください。
+[k]
+
+[charaFadeout E 0.1]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+元からそういう依頼だしな。[r]問題ないぞ。
+[k]
+
+＠カドック
+それよりダンテ。[r]第三圏……恐らく暴食圏だと思うんだが……。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+ウム……暴食圏は……可能な限り……早く離れたい……。
+[k]
+
+＠ダンテ
+我が著書に書いた通り、あそこには[r][#三つ首の魔犬:ケ　  ル　  ベ　  ロ　  ス]がいるし……。
+[k]
+
+[charaFace C 18]
+
+＠ダンテ
+何より……住人たちが……最悪だ……。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+最悪……ですか？
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 0]
+[charaFace D 3]
+[charaFadein D 0.1 2]
+
+＠スタルジオ
+なんと恐ろしい……。
+[k]
+
+＠セリエナ
+ですが、噂では暴食圏は地獄の中でも[r]争いの少ない場所であると聞きました。
+[k]
+
+[charaFadeout E 0.1]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+……争いが少ないのは確かです。[r]ですが……。
+[k]
+
+[charaFace C 0]
+
+＠ダンテ
+争いが少ないからといって、[r]危険でないとは限らないのですよ……。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace E 2]
+[charaFadein E 0.1 0]
+[charaFace D 4]
+[charaFadein D 0.1 2]
+
+＠セリエナ
+……？
+[k]
+
+[charaFadeout E 0.1]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 18]
+[charaFadein C 0.1 1]
+＠ダンテ
+Then... let us step forth into the third circle.[k]
+
+[charaFace C 0]
+＠ダンテ
+[%1], as our leader, I leave the[r]directions to you...[k]
+
+？1：[&Alright:Got it], let's go!
+？！
+
+[messageOff]
+[wt 1.0]
+[cueSe SE_21 21_ad1065]
+[wipeout leftToRight 1.0 1.0]
+[bgmStop BGM_EVENT_70 1.0]
+[wait wipe]
+
+[charaFadeout C 0.1]
+
+[charaEffectDestroy F bit_talk_small_brilliant]
+[charaEffectDestroy G bit_talk_small_brilliant]
+[charaEffectDestroy H bit_talk_small_brilliant]
+[charaEffectDestroy I bit_talk_small_brilliant]
+
+[charaLayer F normal]
+[charaLayer I normal]
+[charaLayer L normal]
+[charaLayer G normal]
+[charaLayer H normal]
+[charaLayer M normal]
+[charaFadeout F 0.1]
+[charaFadeout G 0.1]
+[charaFadeout H 0.1]
+[charaFadeout I 0.1]
+[charaFadeout L 0.1]
+[charaFadeout M 0.1]
+[subCameraOff]
+
+[scene 247000]
+[wt 1.0]
+
+[wipein rightToLeft 1.0 1.0]
+[wait wipe]
+
+[cueSeStop 21_ad1065 1.0]
+[wt 1.5]
+
+[se ad578]
+[scene 247001 1.5]
+[wt 1.5]
+[seStop ad578 1.0]
+[wt 1.5]
+
+[fadeout black 1.0]
+[wait fade]
+
+[sceneSet L 245900 1]
+[sceneSet M 245901 1]
+[sceneSet N 245901 1]
+[charaSet Q 98115000 1 エフェクト用]
+[charaSet R 98115000 1 エフェクト用]
+
+[scene 245901]
+
+[charaTalk depthOff]
+[charaDepth P 10]
+[charaDepth O 9]
+[charaDepth L 8]
+[charaDepth M 7]
+[charaDepth B 1]
+
+[charaScale L 1.01]
+[charaScale M 1.01]
+[charaFadein L 0.1 0,-200]
+[charaFadein M 0.1 0,-200]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+[wt 0.6]
+
+[se ad769]
+[charaPut O 0,0]
+[charaEffect O bit_talk_41_fs]
+[shake 0.01 1 3 4.0]
+
+[charaMove L 0,-280 4.0]
+[charaMove M 0,-280 4.0]
+[charaMoveScale L 1.25 4.0]
+[charaMoveScale M 1.25 4.0]
+[wt 1.5]
+
+[charaPut P 0,0]
+[charaEffect P bit_talk_rain_gr]
+[se ade307]
+[seVolume ade307 0 0]
+[seVolume ade307 0.5 1.0]
+[wt 1.5]
+
+[bgm BGM_EVENT_81 0.1]
+
+[seStop ad769 0.6]
+[charaFadeout L 0.6]
+[charaEffectStop O bit_talk_41_fs]
+[wt 1.8]
+
+[wipeout rectangleStripRightToLeft 0.4 1.0]
+[bgm BGM_EVENT_81 0.4 0.4]
+[seVolume ade307 0.4 0.4]
+[wait wipe]
+
+[charaFadeout M 0.1]
+[charaPut O 2000,2000]
+[charaEffectDestroy O bit_talk_41_fs]
+[wt 0.1]
+
+[sceneSet L 245901 1]
+[charaSet F 1098324700 1 天使_第六階梯]
+[charaSet G 1098324700 1 天使_第六階梯]
+[charaSet H 1098324600 1 天使_第五階梯]
+[charaSet I 1098324600 1 天使_第五階梯]
+[charaRollAxis H y 180 0 0]
+[charaRollAxis I y 180 0 0]
+
+[subCameraOn 2]
+[subCameraFilter #A maskEdge cut359_mask13 3 0,0,0,0]
+[subCameraFilter #B maskEdge cut359_mask02 3 0,0,0,0]
+[subRenderScale #A 1.01]
+[subRenderScale #B 1.01]
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[charaLayer Q sub #A]
+[charaLayer F sub #A]
+[charaLayer G sub #A]
+[charaLayer L sub #A]
+[charaLayer R sub #B]
+[charaLayer H sub #B]
+[charaLayer I sub #B]
+[charaLayer M sub #B]
+[charaScale F 1.0]
+[charaScale G 1.0]
+[charaScale L 1.1]
+[charaDepth Q 4]
+[charaDepth F 3]
+[charaDepth G 2]
+[charaDepth L 1]
+[charaFadein L 0.1 70,0]
+[charaPut Q 0,270]
+[charaEffect Q bit_talk_rain_gr]
+＄
+＃
+[charaScale H 1.0]
+[charaScale I 1.0]
+[charaScale M 1.1]
+[charaDepth R 3]
+[charaDepth H 3]
+[charaDepth I 2]
+[charaDepth M 1]
+[charaFadein M 0.1 -70,0]
+[charaPut R 0,270]
+[charaEffect R bit_talk_rain_gr]
+
+[charaTalk depthOff]
+[charaDepth C 3]
+[charaDepth N 2]
+[charaDepth B 1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+[wt 0.1]
+
+[wipein rectangleStripLeftToRight 0.4 1.0]
+[bgm BGM_EVENT_81 0.4 1.0]
+[seVolume ade307 0.4 0.7]
+[wait wipe]
+
+＠カドック
+Talk about bad luck, it's raining...!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+...No, this rain is not a matter of fortune...[r]In this Third Circle, it falls for all eternity...
+[k]
+
+＠ダンテ
+...I advise you not to stand in it for long...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Stalio-san, Seliena-san,[r]we are pressed for time, please take my hand!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D,E]
+[charaFace E 4]
+[charaFadein E 0.1 0]
+[charaFace D 4]
+[charaFadein D 0.1 2]
+
+＠二人=spot[D,E]
+Y-Yes!
+[k]
+
+[charaFadeout E 0.1]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+The Third Circle's "eternal rain of heavy, black pestilence," huh...
+[k]
+
+？1：What do you mean?
+？！
+
+[charaFace B 1]
+
+＠カドック
+It's a line from the *Inferno*.
+[k]
+
+＠カドック
+In the Third Circle, where those burdened with the sin of gluttony reside,[r]a harmful black rain falls endlessly.
+[k]
+
+[bgmStop BGM_EVENT_81 1.0]
+
+＠カドック
+If we can, we need to find somewhere to get out of the rain, but[line 3]
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFadeout B 0.2]
+[wt 0.5]
+
+[bgm BGM_EVENT_80 0.1]
+
+[cueSe SE_25 25_ad1489]
+[cueSeStop 25_ad1489 0.8]
+[charaFace F 2]
+[charaFadein F 0.4 -550,270]
+[charaMoveEase F -350,270 0.4 easeOutQuad]
+[charaFace G 2]
+[charaFadein G 0.4 -20,270]
+[charaMoveEase G 180,270 0.4 easeOutQuad]
+[charaMoveEase L 0,0 0.4 easeOutQuad]
+[subRenderFadein #A 0.4 0,-230]
+[wt 0.8]
+[cueSe SE_25 25_ad1484]
+[charaFace F 1]
+[charaFace G 1]
+[wt 1.0]
+
+[cueSe SE_25 25_ad1489]
+[cueSeStop 25_ad1489 0.8]
+[charaFace H 2]
+[charaFadein H 0.4 550,270]
+[charaMoveEase H 350,270 0.4 easeOutQuad]
+[charaFace I 2]
+[charaFadein I 0.4 10,270]
+[charaMoveEase I -190,270 0.4 easeOutQuad]
+[charaMove M 0,0 0.4 easeOutQuad]
+[subRenderFadein #B 0.4 0,-480]
+[wt 0.8]
+
+[cueSe SE_25 25_ad1484]
+[charaFace H 1]
+[charaFace I 1]
+[wt 1.0]
+[subRenderFadeout #A 0.3]
+[subRenderFadeout #B 0.3]
+[wt 0.4]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.2 1]
+
+＠カドック
+...Damn, what terrible timing.[r]We'll have to finish this immediately.
+[k]
+
+？1：了解！
+？！
+
+[messageOff]
+[charaScale C 1.25]
+[charaScale N 1.2]
+
+[charaTalk C]
+[charaFace C 7]
+[charaFadein C 0.4 200,10]
+[charaFadein N 0.4 100,-250]
+[charaMoveEase C 100,10 0.6 easeOutSine]
+[charaMoveEase N 0,-250 0.6 easeOutSine]
+[wt 0.6]
+[charaFadeout B 0.1]
+
+＠ダンテ
+Hmm... Very well. I shall join the fray as well.[r]Savor my strange gifts, my power, to your heart's content...
+[k]
+
+[charaFaceFade C 10 0.2]
+＠ダンテ
+Heh... I really am cool...
+[k]
+
+[messageOff]
+[fadeout black 0.5]
+[seStop ade307 0.4]
+[bgmStopEnd BGM_EVENT_80 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

@@ -1,0 +1,514 @@
+＄04-00-05-10-3-0
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098257900 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098322000 1 セリエナ]
+[charaSet D 1098321900 1 スタルジオ]
+[charaSet E 4008002 1 黒髭]
+[charaSet F 4008002 1 黒髭_演出用]
+[sceneSet G 247400 1]
+[sceneSet H 247400 1]
+[sceneSet I 247300 1]
+[sceneSet J 10000 1]
+
+[charaScale J 1.1]
+[charaScale E 1.2]
+
+[charaTalk depthOff]
+[charaDepth J 9]
+[charaDepth E 1]
+
+[charaFadein J 0.1 0,-200]
+
+[scene 247300]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_80 0.1]
+
+[cueSe SE_23 23_ade930]
+[fowardEffect bit_talk_guard_eighthit]
+[wt 1.6]
+
+[se ad686]
+[se ad687]
+[fowardEffect bit_talk_blow02]
+[charaFadeout J 0.2]
+[wt 0.1]
+
+[cueSe SE_21 21_ade607]
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.3 0,20]
+
+[charaMove E 0,0 0.2]
+[charaMoveScale E 1.0 0.2]
+[charaShake E 0.02 3 3 1.0]
+[wt 0.4]
+[cueSeStop 21_ade607 0.4]
+
+＠黒髭
+Gyaaaaaaah!?[r]Guh, ugh...!
+[k]
+
+[messageOff]
+[charaMove E 0,-40 0.4]
+[charaFadeout E 0.4]
+[wt 0.2]
+[se ad144]
+[wt 0.8]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+[wt 0.3]
+[se ad658]
+[charaCrossFade A 1098257910 2 0.3]
+[wait charaCrossFade A]
+
+＠マシュ
+Enemy, Blackbeard Charon. Incapable of combat!
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.3]
+
+？1：Surrendering?
+？！
+
+[bgmStop BGM_EVENT_80 1.0]
+
+[se ad7]
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.3 0,-50]
+[charaMove E 0,0 0.3]
+[wt 0.3]
+
+＠黒髭
+I do, I super do.[r]Also, you can forget about the ferry fare entirely.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+[bgm BGM_HALLOWEEN_2021_1 0.1]
+
+＠マシュ
+No, let's pay everyone their exact due.[r]Otherwise, he might use this against us later.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth E 4]
+[charaDepth D 3]
+[charaDepth I 2]
+[charaDepth B 1]
+
+[charaScale E 1.1]
+[charaScale D 1.05]
+[charaScale I 1.2]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+True.[r]He could cause a scene with his allies on the other side.
+[k]
+
+＠カドック
+Let's just pay him properly.
+[k]
+＠Stalizio
+Understood. Then, right this way.
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaMove D 240,10 0.7]
+[cueSe SE_24 24_ade997]
+[cueSeVolume 24_ade997 0 0]
+[wt 1.1]
+
+[cueSeVolume 24_ade997 0.3 1.0]
+[charaMoveReturn D 240,5 0.6]
+[wait charaMove D]
+[cueSeStop 24_ade997 0.3]
+[wt 0.2]
+
+[charaTalk on]
+[charaTalk E]
+[charaFace E 3]
+
+＠黒髭
+Ew, seriously? How'd you see right through my plans?[r] Could it be... love?
+[k]
+
+？1：慣れ
+？！
+
+＠黒髭
+Habit, huh...
+[k]
+
+[charaFace E 5]
+
+＠黒髭
+Tch, fine. If that's how it is, I suppose I'll let you on my ship!
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_HALLOWEEN_2021_1 1.0]
+[wait fade]
+
+[charaTalk depthOn]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[charaScale E 1.0]
+[charaScale D 1.0]
+
+[charaTalk depthOff]
+[charaDepth G 2]
+[charaDepth B 1]
+
+[charaScale G 1.3]
+[charaFadein G 0.1 70,-240]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+[scene 247400]
+[se ad986]
+[seVolume ad986 0 0]
+[wt 1.0]
+
+[charaMove G 70,-300 6.0]
+[fadein black 1.0]
+[seVolume ad986 1.0 1.0]
+[wait fade]
+
+[se ad921]
+[seVolume ad921 0 0.7]
+[se ad796]
+[seVolume ad796 0 0.6]
+[seStop ad796 1.4]
+[wt 2.5]
+
+[seStop ad986 2.0]
+[charaTalk B]
+[charaFadeout G 1.0]
+[wt 1.2]
+
+[bgm BGM_EVENT_62 0.1]
+
+＠カドック
+It's huge! And we're just crossing a river!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk depthOn]
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠黒髭
+Huh? What're you blabbing about?[r] The Acheron is the biggest river in the world, you know.
+[k]
+
+[charaFace E 2]
+
+＠黒髭
+You couldn't possibly cross a monster like this[r] without a ship like ours!
+[k]
+
+＠黒髭
+Now then, lads, set sail!
+[k]
+
+[messageOff]
+[se ad1001]
+[charaMove E -200,0 0.6]
+[charaFadeout E 0.4]
+[wt 0.7]
+
+[wipeout rectangleStripLeftToRight 0.6 1.0]
+[seStop ad1001 1.0]
+[wait wipe]
+
+[wt 0.5]
+
+[wipein rectangleStripRightToLeft 0.6 1.0]
+[wait wipe]
+[se ad1001]
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.4 -150,0]
+[charaMove E 0,0 0.5]
+[wt 0.5]
+[seStop ad1001 0.2]
+[charaMoveReturn E 0,5 0.3]
+[wait charaMove E]
+
+＠黒髭
+Hey-!
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+……What are you doing all by yourself?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 4]
+[charaFadein E 0.1 1]
+
+＠黒髭
+I have no subordinates, so I'm doing a one-man show.
+[k]
+
+？1：How sad
+？！
+
+＠黒髭
+So sad.[r]Well, time to set sail. Yo-ho-heave-ho.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+Show a little more enthusiasm.
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_62 1.0]
+[wait fade]
+
+[charaFadeout B 0.1]
+
+[se ad37]
+[seVolume ad37 0 0]
+[wt 1.0]
+
+[fadein black 1.0]
+[seVolume ad37 1.0 1.0]
+[wait fade]
+[wt 1.0]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.2 1]
+
+＠黒髭
+By the way, you guys,[r]how come you're in hell?
+[k]
+
+[seStop ad37 2.0]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_11 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠スタルジオ
+Because we lost confidence in our ability[r]to keep praying in [#Purgatory:the Purgatory].
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠黒髭
+Hmm.[r]Even if you have to lie, I'd say it's better to stay in Purgatory, personally.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+＠カドック
+Is hell really that dangerous?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 1]
+
+＠黒髭
+Imagine a comic book city with no heroes and only villains.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+That's the worst!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+＠黒髭
+Sorry, I lied, I totally exaggerated! [r]Still, it's not a quiet place like Purgatory, you know?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth F 4]
+[charaDepth G 3]
+[charaDepth E 2]
+[charaDepth D 1]
+
+[charaScale F 1.2]
+[charaScale G 1.2]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠スタルジオ
+That is... something I am fully prepared for.
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFace F 0]
+[charaFadein F 0.6 -80,10]
+[charaFadein G 0.6 -50,-240]
+[charaMove F -30,10 10.0]
+[charaMove G 0,-240 10.0]
+[wt 0.6]
+[charaFadeout D 0.1]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠黒髭
+Well, anyone falling from Purgatory straight into Hell [r]usually turns out fine.
+[k]
+
+[charaFaceFade F 0 0.2]
+
+＠黒髭
+Either they pray to vanish from the unbearable pain, [r]or they break and get dyed in its colors.
+[k]
+
+[charaFaceFade F 1 0.2]
+
+＠黒髭
+Whichever way it goes, Hell doesn't change!
+[k]
+
+[bgmStop BGM_EVENT_11 1.0]
+
+[messageOff]
+[charaFadeout F 0.6]
+[charaFadeout G 0.6]
+[wt 0.8]
+
+[charaFace E 0]
+
+＠黒髭
+...And having said that cool line, [r]we've got company, ladies and gents.
+[k]
+
+[bgm BGM_BATTLE_62 0.1]
+[charaTalk on]
+
+＠黒髭
+A local specialty of Hell: the lovely fish of the Acheron.
+[k]
+
+[charaFace E 3]
+
+＠黒髭
+Despite appearances, they have a playful, cute side—[r]like wanting to burrow into human bodies with razor-sharp teeth...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠Kadoc
+That is not cute at all!![r]Combat postures!
+[k]
+
+？1：Roger that!
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 1]
+
+＠黒髭
+And their favorite hobby is devouring human kidneys and livers while they're still alive...
+[k]
+
+？1：Alright, quiet down a second!
+？！
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_62 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

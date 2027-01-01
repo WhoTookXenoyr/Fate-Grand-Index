@@ -1,0 +1,311 @@
+＄04-00-05-11-1-1
+[enableFullScreen]
+[soundStopAll]
+[charaSet A 1098257900 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 28010001 1 ダンテ]
+[charaSet D 1098321000 1 メタトロン・ジャンヌ]
+[charaSet E 98014000 1 門番]
+[sceneSet F 245901 1]
+[charaScale F 1.4]
+[charaSet G 1098321000 1 メタトロン・ジャンヌ_拡大用]
+[charaScale G 1.4]
+[charaSet H 98115000 1 エフェクト用]
+[charaSet I 98115000 1 エフェクト用2]
+[masterSet J 1098259460 1098259470 1]
+[charaScale J 1.8]
+[sceneSet K 247101 1]
+[charaScale K 1.2]
+[charaSet L 1098323200 1 強化グール]
+[scene 245901]
+[charaTalk depthOff]
+[charaDepth H 1]
+[charaPut H 1]
+[charaEffect H bit_talk_rain_gr]
+[charaDepth A 10]
+[charaDepth B 11]
+[charaDepth C 12]
+[charaDepth D 13]
+[subCameraOn 1]
+[charaLayer G sub #A]
+[charaLayer F sub #A]
+[charaLayer J sub #A]
+[charaLayer I sub #A]
+[charaDepth F 2]
+[charaDepth I 3]
+[charaDepth G 4]
+[charaDepth J 5]
+[charaPut I 1]
+[charaEffect I bit_talk_rain_gr]
+[charaFadein F 0.1 -500,-280]
+[charaFadein G 0.1 0,150]
+[charaFadein J 0.1 -100,-260]
+[subCameraFilter #A maskEdge cut359_mask16 5 255,255,255,255 0]
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+[wt 0.1]
+[se ade307]
+[seVolume ade307 0 0]
+[seVolume ade307 0.5 0.1]
+[fadein black 0.5]
+[se ad1016]
+[charaMoveEase A 0,-5 1.2 easeOutSine]
+[wait fade]
+[wt 1.0]
+[se ad658]
+[charaCrossFade A 1098257910 5 0.3]
+[charaMove A 0,0 0.3]
+[wt 0.4]
+[bgm BGM_EVENT_112 0.1]
+＠マシュ=spot[A]
+B-Battle, concluded.[k]
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+＠カドック=spot[B]
+You scattered them to the four winds...[k]
+[charaFadeout B 0.1]
+[wt 0.1]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+＠ダンテ=spot[C]
+Hmph... There was nothing for me to do.[r]Dante is lonely.
+[k]
+[charaFadeout C 0.1]
+[wt 0.1]
+[charaTalk D]
+[charaFace D 14]
+[charaFadein D 0.1 1]
+＠メタトロン・ジャンヌ=spot[D]
+And that's about the size of it—[wt 1.2][charaFace D 13][r]...Though I'm beat, so carry me on your shoulders again.
+[k]
+？1：Alright, alright.
+？！
+[messageOff]
+[charaFace D 15]
+[se ad173]
+[charaMove D 0,30 0.6]
+[charaMoveScale D 1.2 0.6]
+[wt 0.6]
+[seStop ad173 0.2]
+[wt 0.6]
+[cueSe SE_25 25_ad1470]
+[charaMoveReturn D 0,40 0.6]
+[charaFadeout D 0.6]
+[wt 1.2]
+[charaTalk G]
+[charaFace G 1]
+[subRenderFadeinFSSideR #A 0.2 340,-140]
+[subRenderMoveEaseFSSideR #A 300,-140 0.4 easeOutSine]
+[wt 0.4]
+＠G：メタトロン・ジャンヌ
+Well then, let's go meet the administrator of the Third Circle.[k]
+
+[charaTalk C]
+[charaFace C 15]
+[charaFadein C 0.1 -220,0]
+
+＠ダンテ
+Hmm... She is rather strict, but if we are just passing through, it should be fine... Probably.[k]
+
+
+[messageOff]
+[wt 0.5]
+[seVolume ade307 1.0 0]
+[bgmStop BGM_EVENT_112 1.0]
+[cueSe SE_21 21_ad1065]
+[cueSe SE_25 25_ad1469]
+[fadeout black 1.0]
+[wait fade]
+
+[subRenderFadeout #A 0]
+[charaFadeout C 0.1]
+[scene 247101]
+
+[subCameraFilter #A normal]
+[charaLayer K sub #A]
+[subRenderFadein #A 0 0,0]
+
+[charaTalk off]
+[charaDepth I 25]
+[charaDepth K 24]
+[charaFadein K 0.1 -50,-250]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+[wt 1.0]
+[seStop 25_ad1469 1.0]
+[seStop 21_ad1065 1.0]
+[wt 1.0]
+
+[fadein black 1.0]
+[charaMove K 50,-250 5.0]
+[seVolume ade307 1.0 0.1]
+[wait fade]
+
+[bgm BGM_EVENT_92 0.1]
+[wt 4.0]
+[subRenderFadeout #A 0.6]
+[wt 0.3]
+[se ad666]
+[seStop ad666 0.5]
+[wt 0.6]
+
+＠マシュ
+There is the building, and it looks like there is a guard.[k]
+
+？1：This must be the administrator's castle.
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠門番
+Halt! Who goes ther[line 3]
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+We have come to request permission to pass through to the administrator of the Third Circle...[wt 1.5][charaFace C 1][r]...Is something the matter?[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[bgmStop BGM_EVENT_92 1.0]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 1]
+
+＠門番
+Nn...[r]Gh, ah, ugh...!
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 7]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+...!r]...Please, calm down...[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_126 0.1]
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+[charaShake E 0.05 2 2 0]
+
+＠門番
+S-Stay back! Everyone, get aw[r]ay from me!![wt 1.0][charaFace E 5][r]Ugh, guh, gha, AAAAAAAAAAAAAAA![k]
+
+[messageOff]
+[charaTalk off]
+[se ad448]
+[charaEffect E bit_talk_bubble_atomization]
+
+[wt 1.5]
+[charaShakeStop E]
+[se ad177]
+[se ad137]
+[cueSe SE_23 23_ade909]
+[charaEffectStop E bit_talk_bubble_atomization]
+[wt 1.5]
+[charaCrossFade E 1098323200 0 0.5]
+
+[seStop 23_ade909 1.0]
+[wt 1.8]
+
+[se ade66]
+[se ad137]
+[se ad67]
+[cueSe SE_24 24_ade1109]
+[se ad486]
+
+[seStop 21_ad1084 1.0]
+[seStop 22_ad1169 1.0]
+[wt 0.1]
+[se ad513]
+[wt 0.4]
+
+[wt 0.5]
+[wt 1.0]
+
+＠門番
+Eat[messageShake 0.05 2 2 0.5], eat, I want to eat!![wt 1.0][messageShake 0.05 3 3 1.0][r]Feed me, feed me, feed meeeeee!!
+[k]
+
+[messageShakeStop]
+[charaTalk on]
+
+＠A：？？？
+[line 3]Pope Cutter.
+[k]
+
+[messageOff]
+[charaTalk E]
+[bgmStop BGM_EVENT_126 1.0]
+
+[se ad473]
+[effect bit_talk_mgn_light]
+[wt 2.5]
+
+[effect bit_talk_atomization -200,0]
+[effect bit_talk_atomization 200,0]
+[se ad42]
+[wt 0.7]
+[seStop ad42 1.5]
+[charaFadeout E 1.5]
+[wt 2.0]
+
+？1：……！
+？！
+
+[bgm BGM_EVENT_70 0.1]
+
+＠？？？
+[line 3]Get inside the castle.[r]Pay no mind to that thing.
+[k]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+...Understood.[r]Everyone, let's go...
+[k]
+
+[charaFace C 18]
+
+＠ダンテ
+...As for the gatekeeper, I'm sure the administrator will explain it to us...
+[k]
+
+
+[messageOff]
+[wt 1.0]
+[seStop ade307 2.0]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_70 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

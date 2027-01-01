@@ -1,0 +1,528 @@
+＠バスの運転手
+There aren't any passengers. Oh, but thanks for saving me.
+[k]
+＠モリアーティ
+......Is that so? [r]Oh, if you happen to need a lawyer, do let me know.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠バスの運転手
+Gotcha.[r]So, you heading to the Gluttony Zone? Getting on or what?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+Getting on!
+[k]
+
+[messageOff]
+[cueSe SE_21 21_ad1066]
+[wt 0.15]
+[charaFadeout C 0.4]
+[seStop 21_ad1066 1.0]
+[wt 0.5]
+[se ad800]
+[fadeout black 1.0]
+[bgm BGM_EVENT_194 1.0 0.5]
+[seStop ad800 1.0]
+[wait fade]
+
+[charaFadein I 0.1 0,-390]
+[wt 1.0]
+
+＠バスの運転手
+Doors closing.
+[k]
+
+[messageOff]
+[cueSe SE_24 24_ade1070]
+[wt 1.0]
+
+[subCameraOn 3]
+[subCameraFilter #A maskEdge cut359_mask05 3 255,255,255,255]
+[subCameraFilter #B maskEdge cut359_mask05 3 255,255,255,255]
+[subCameraFilter #C maskEdge cut359_mask05 3 255,255,255,255]
+
+[charaLayer A sub #A]
+[charaLayer K sub #A]
+[charaLayer L sub #A]
+
+[charaLayer C sub #B]
+[charaLayer M sub #B]
+[charaLayer N sub #B]
+
+[charaLayer D sub #C]
+[charaLayer O sub #C]
+[charaLayer P sub #C]
+
+[charaScale B 1.3]
+[charaTalk B]
+[charaFadein B 0.1 200,0]
+
+[charaScale J 1.4]
+[charaFadein J 0.1 -260,-300]
+
+[charaScale A 1.2]
+[charaScale K 1.2]
+[charaScale L 1.4]
+[charaFace A 0]
+[charaFadein A 0.1 0,140]
+[charaFadein K 0.1 -300,-100]
+[charaFadein L 0.1 -300,-100]
+
+[charaScale C 1.2]
+[charaScale M 1.2]
+[charaScale N 1.4]
+[charaFace C 0]
+[charaFadein C 0.1 0,140]
+[charaFadein M 0.1 -300,-100]
+[charaFadein N 0.1 -300,-100]
+
+[charaScale D 1.2]
+[charaScale O 1.2]
+[charaScale P 1.4]
+[charaFace D 0]
+[charaFadein D 0.1 0,140]
+[charaFadein O 0.1 -300,-100]
+[charaFadein P 0.1 -300,-100]
+[wt 0.1]
+
+[cueSe SE_24 24_ade1067]
+[wt 3.5]
+[cueSeStop 24_ade1067 2.0]
+[wt 1.5]
+
+[charaMove J 260,-300 120.0]
+[charaMove L 220,-100 120.0]
+[charaMove N 220,-100 120.0]
+[charaMove P 220,-100 120.0]
+
+[se ade326]
+[seVolume ade326 0 0]
+[seVolume ade326 1.0 0.2]
+[fadein black 1.0]
+[bgm BGM_EVENT_194 1.0 1.0]
+[wait fade]
+
+
+[charaTalk A,B]
+[charaFace A 2]
+[subRenderFadein #A 0.3 -300,-150]
+[wt 0.4]
+
+＠カドック
+I want to pick up where we left off. About the Gluttony Zone.
+[k]
+
+[charaFace A 1]
+
+＠カドック
+The Gluttony Zone is a place where eating is forbidden...[r]Is that right?
+[k]
+
+[messageOff]
+[charaTalk D]
+[charaFace D 17]
+[subRenderFadein #C 0.3 0,-150]
+[wt 0.4]
+＠ダンテ
+Heh…… A miss……。[r][#Meals were cut off from the start].
+[k]
+
+[charaFace A 0]
+
+＠カドック
+……Come to think of it, yeah……。
+[k]
+
+[charaFace D 16]
+
+＠ダンテ
+That is why, [#the aforementioned] Chief Judge [r][#permits meals] only for the sinners of gluttony.
+[k]
+
+？1：……Eh?
+？！
+
+[messageOff]
+[charaFace B 5]
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+
+[charaTalk C]
+[charaFace C 0]
+[subRenderFadein #B 0.3 -300,-150]
+[wt 0.3]
+
+＠モリアーティ
+Meaning this.
+[k]
+
+＠モリアーティ
+An order for abstinence when no desire exists [r]is completely meaningless, you see.
+[k]
+
+＠モリアーティ
+No one desires a pebble lying on the ground, right?[r]Forbidden or not, it's just a shrug of the shoulders.
+[k]
+
+＠モリアーティ
+But wouldn't you want a Holy Grail?[r]If that were forbidden, wouldn't you be in quite a bind?
+[k]
+
+＠モリアーティ
+Purification of sin comes [#only from enduring what you desire], [r]that's all there is to it.
+[k]
+
+[charaFace B 0]
+
+＠マシュ
+I see……。
+[k]
+
+[charaTalk D]
+[charaFace D 0]
+
+＠ダンテ
+Hrm…… Meals are not forbidden in the Gluttony District.[r]Naturally, the number of starving people increases……。
+[k]
+
+＠ダンテ
+Therefore, they are asking for appropriate food rations [r]merely [#to stave off their hunger]……。
+[k]
+
+[charaFace D 15]
+
+＠ダンテ
+Yet, the Gluttony District is overflowing with abundant resources,[r]far beyond merely satisfying one's hunger.
+[k]
+
+＠ダンテ
+The moment they step outside to gather or hunt, it is over.[r]Their stomachs will be far too filled.
+[k]
+
+[charaFace D 1]
+
+＠ダンテ
+[#At that very moment, it becomes a sin].
+[k]
+
+[charaFace B 6]
+
+＠マシュ
+So our precise request is to distribute appropriate amounts of food [r]to the people of the Gluttony District, correct?
+[k]
+
+[charaFace D 1]
+
+＠ダンテ
+As for requests, you should check the community boards [r]scattered around the district.
+[k]
+
+＠ダンテ
+There should be others who consider 'accumulating good deeds' [r]a virtue, and they are likely taking on those requests.
+[k]
+
+？1：There are others?
+？！
+
+[messageOff]
+[subRenderFadeout #B 0.2]
+[wt 0.2]
+
+[charaTalk A]
+[charaFace A 0]
+[subRenderFadein #A 0.2 -300,-150]
+[wt 0.2]
+
+＠カドック
+When you think about it, that makes sense.[r]Where there is demand, supply follows.
+[k]
+
+＠カドック
+So we aren't the only ones [r]helping people in trouble.
+[k]
+
+[charaFace D 0]
+
+＠ダンテ
+[line 3]Someday their sins will be cleansed, and someday they will be forgiven and go to heaven.[r]To cherish others for that sake, and to act for the sake of others……。
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.2]
+[wt 0.2]
+
+[charaTalk C]
+[charaFace C 11]
+[subRenderFadein #B 0.2 -300,-150]
+[wt 0.2]
+
+＠モリアーティ
+This Purgatory is something like a condensation of the [#real world:human world].[r]With the premise of no malice, only goodwill, of course.
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[seStop ade326 1.0]
+[bgmStop BGM_EVENT_194 1.0]
+[wait fade]
+＠バスの運転手
+Gluttony District, Gluttony District Central Square.[r]Doors opening.
+[k]
+
+[messageOff]
+[cueSe SE_24 24_ade1069]
+[wt 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[scene 246902]
+
+[charaFadein Q 0.1 250,-400]
+[wt 0.5]
+
+[charaMove Q 250,-300 8.0]
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_SENGOKU_1 0.1]
+
+[wt 2.0]
+[charaFadein R 1.0 -150,-200]
+[charaMove R -250,-200 8.0]
+[wt 2.0]
+[charaFadeout Q 0.1]
+[wt 1.5]
+[charaFadeout R 0.8]
+[wt 1.5]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠カドック
+So this is the Gluttony District...[r]Nothing particularly out of the ordinary about it.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+Heh... extravagant architecture doesn't exist in this Singularity.[r]Because they have no desire for such things...
+[k]
+
+[charaFace D 17]
+
+＠ダンテ
+Ah, the courtroom being an exception, of course...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠カドック
+I see.[r]...Though it is still a bit distorted.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+Or you could say real humans are the ones who are distorted, no?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠カドック
+Well... I suppose you're right.
+[k]
+
+[messageOff]
+[charaTalk off]
+[se ad60]
+[charaScale C 1.2]
+[charaScale R 1.3]
+[charaFace C 11]
+[charaFadein C 0.4 100,0]
+[charaFadein R 0.4 -100,-300]
+[charaMove C 80,0 0.5]
+[charaMove R -120,-300 0.5]
+[wt 0.3]
+[seStop ad60 0.3]
+[wt 0.3]
+[charaFadeout A 0.1]
+[wt 0.1]
+＠モリアーティ
+Right then, let's go find a request.[r]It should be on this board here—[line 3][wt 1.2]Ah, found it.
+[k]
+
+[se ade95 0.5]
+
+＠モリアーティ
+"Demonic boar meat, 200kg. Client: Stringer."[r]And tear the request right off the board.
+[k]
+
+[charaFace C 0]
+
+＠モリアーティ
+Now then, follow along with us.[r]I'll guide you to where the demonic beasts appear.
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgm BGM_SENGOKU_1 1.0 0.5]
+[wait fade]
+
+
+[charaFadeout R 0.1]
+[charaFadeout C 0.1]
+
+[scene 107802]
+[wt 1.5]
+
+[cueSe SE_21 21_ad1066 1.0 1.0]
+[fadein black 1.0]
+[wait fade]
+[wt 1.5]
+
+[bgm BGM_SENGOKU_1 1.0 1.0]
+
+[seStop 21_ad1066 1.0]
+[charaScale S 1.3]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.4 100,0]
+[charaFadein S 0.4 -100,-300]
+[charaMove C 80,0 0.5]
+[charaMove S -120,-300 0.5]
+[wt 0.6]
+
+＠モリアーティ
+Come to think of it, that Jeanne d'Arc in human form—[r]I believe you've actually met her before, haven't you?
+[k]
+
+[messageOff]
+[cameraMove 0.4 0,10 1.0]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.0]
+[wt 0.9]
+[charaFace C 11]
+
+＠モリアーティ
+Well, I was just wondering what kind of person she was.[r]Got a bit curious, you see.
+[k]
+
+[charaFace C 0]
+
+＠モリアーティ
+How would you describe her, if you had to compare her to something?
+[k]
+
+[bgmStop BGM_SENGOKU_1 2.0]
+
+[messageOff]
+[charaMove C 200,0 1.0]
+[charaMove S 0,-300 1.0]
+[wt 0.5]
+
+[se ade255 0.5]
+[cueSe SE_23 23_ad1314]
+[charaFadein T 0.7 -300,0]
+[charaMove T -220,0 0.5]
+[wt 1.5]
+
+？1：If I had to compare her...
+？2：Like this demonic boar right in front of us, personified?
+？！
+
+[bgm BGM_BATTLE_113 0.1]
+
+[charaFace C 7]
+[charaMoveEase C 400,0 0.7 easeOutCubic]
+[charaMoveEase T -20,0 0.7 easeOutCubic]
+[charaMoveEase S 180,-300 0.7 easeOutCubic]
+[charaFadeout C 0.7]
+[wt 0.8]
+
+[se ad772]
+[charaEffect T bit_talk_voice02]
+[wt 0.15]
+[shake 0.03 3 3 2.5]
+[wt 2.5]
+
+[charaTalk on]
+[charaScale H 1.2]
+[charaPut H 1]
+[charaTalk H]
+[charaFace H 2]
+[charaFadeTime H 0.2 0.7]
+
+＠仮想ジャンヌ
+How rude, Master!
+[k]
+
+[messageOff]
+[charaFadeout H 0.3]
+[charaFadeout S 0.3]
+[charaFadeout T 0.3]
+[wt 0.4]
+
+[charaTalk D]
+[charaFace D 5]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+Heh... What a thing to say...
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.1 1]
+[wt 0.1]
+[se ad658]
+[charaCrossFade B 1098257900 12 0.3]
+[wt 0.3]
+
+＠マシュ
+Master, please step back for a moment![r]Commencing subjugation of the demonic boar!
+[k]
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_113 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

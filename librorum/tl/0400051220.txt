@@ -1,0 +1,945 @@
+＄04-00-05-12-2-0
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 2050002 1 図書館管理者]
+[charaSet B 1098321400 1 モリアーティ]
+[charaSet C 9011001 1 カレン]
+[charaSet D 1098239320 1 カドック]
+[charaSet E 28010001 1 ダンテ]
+[charaSet F 1098321000 1 メタトロン・ジャンヌ]
+[charaSet G 1098257910 1 マシュ]
+[charaSet H 98014000 1 罪兵士]
+[charaSet I 1013001 1 ？？？]
+
+[charaSet J 98115000 1 エフェクト用]
+[sceneSet K 10000 1]
+
+[charaSet L 9011001 1 カレン_シルエット]
+[charaFilter L silhouette 00000080]
+[charaRollAxis L y 180 0 0]
+[charaSet M 9011001 1 カレン_サブレイヤー]
+[sceneSet N 247200 1]
+
+[charaSet O 1013001 1 カエサル_シルエット]
+[charaFilter O silhouette 00000080]
+
+[sceneSet P 246900 1]
+[charaScale P 1.5]
+
+[subCameraOn 2]
+[charaLayer L sub #A]
+[subCameraFilter #A through]
+[charaFadein L 0.1 0,0]
+
+[charaFace M 15]
+[charaLayer M sub #B]
+[charaLayer N sub #B]
+
+[charaFadein N 0.1 0,150]
+[charaFadein M 0.1 0,150]
+
+[charaDepth N 1]
+[charaDepth M 2]
+[charaScale M 1.4]
+
+[subCameraFilter #B maskEdge cut359_mask26 3 255,255,255,255 0]
+
+[subRenderScale #B 0.4]
+
+[scene 193200]
+
+[pictureFrameTop cut063_cinema]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 0,-50]
+[wt 0.1]
+
+[fadein black 0.5]
+[wait fade]
+
+[bgm BGM_EVENT_7 0.1]
+
+＠図書館管理者
+Digitizing books is tantamount to theft!!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.1 0,-50]
+
+＠モリアーティ
+Kyu.
+[k]
+
+[messageOff]
+[charaFadeout B 0.4]
+[charaMove B 0,-100 0.4]
+[wt 0.4]
+[se ad144]
+[wt 1.0]
+
+[effect bit_sepia01_fade_fs]
+[wt 2.5]
+
+
+[bgm BGM_EVENT_7 1.0 0.4]
+[fadeout black 1.0]
+[wait fade]
+
+[effectStop bit_sepia01_fade_fs]
+
+[scene 247200]
+[pictureFrame]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+[wt 1.5]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_7 1.0 1.0]
+[wait fade]
+
+＠カレン
+...And so Moriarty was apprehended and brought here.
+[k]
+
+＠カレン
+Normally, we would prepare a different hell for him, but this place will do just fine.
+[k]
+
+[charaFace C 15]
+
+＠カレン
+I welcomed him because he seemed amusing.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth D 2]
+[charaDepth K 1]
+[charaPut K 0,-200]
+[charaFadeTime K 0.2 0.5]
+
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+＠カドック
+（He really called this interesting, didn't he, this Servant?）
+[k]
+
+[charaFadeout K 0.2]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠カレン
+Then, if you please.
+[k]
+
+？1：Pay what?
+？！
+
+[charaFace C 15]
+
+＠カレン
+The fine.[r]A mere 10 billion QP, that is all.
+[k]
+
+＠カレン
+If you cannot pay,[r]Moriarty will perform unpaid community service.
+[k]
+
+＠カレン
+His sentence is scheduled to end in about 100 million years, though...
+[k]
+
+？1：......Farewell, Moriarty.
+？2：I will never forget you.
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Wait! At least promise to pay it!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 26]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ
+Well, I mean, there doesn't seem to be any benefit in saving you.[r]And earning 10 billion QP is way too much of a pain...
+[k]
+
+[bgmStop BGM_EVENT_7 1.0]
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Hmph. Then, how about this?
+[k]
+
+[bgm BGM_MIZUGI_2024_1 0.1]
+[charaFace B 10]
+
+＠モリアーティ
+I have examined and memorized portions of the library's legal texts. Allow me to state this with absolute certainty.
+[k]
+
+
+
+[charaFace B 1]
+
+＠モリアーティ
+[line 3][There is a path to victory in the trial against Metatron].
+[k]
+
+
+？1：......!
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 5]
+[charaFadein G 0.1 1]
+
+＠マシュ
+R-Really?!
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Really truly! So please, help meee!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 18]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+Hmm... He appears to be telling the truth...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Yes! I've found a way to win![wt 1.2][charaFace B 11][r]...Though I can't guarantee... we'll actually win...
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+＠ダンテ
+……Even so, it is better than zero...[r]Master of Chaldea.
+[k]
+
+[charaFace E 1]
+
+＠ダンテ
+Let me ask this of you as well.[r]Please, save Moriarty.
+[k]
+
+？1：Consider it done!
+？！
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠カレン
+[line 3]My, how amusing. Very well.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Did you just say "amusing"?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠カレン
+Your current situation is quite fascinating, yes.[r]Now then, everyone, please line up side by side.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+Side by side?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠カレン
+Yes, side by side.
+[k]
+
+＠カレン
+Moriarty is still bound, of course, but[r]stand in a row for the time being.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 2]
+[charaFadein H 0.1 1]
+
+＠罪兵士
+Hah, Lady Caren.[r]Surely you don't mean... [#that]?!
+[k]
+
+＠罪兵士
+Please, stop! That is not something you should do yourself!
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠カレン
+I am the administrator of greed.[r]When I say I will do something, I give it everything without hesitation.
+[k]
+
+[charaFace H 0]
+
+＠カレン
+Good, you are all lined up.[r]Now then[line 3][bgmStop BGM_MIZUGI_2024_1 1.5]
+[k]
+
+[messageOff]
+[wipeout rectangleStripRightToLeft 0.5 1]
+[wait wipe]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[charaDepth G 1]
+[charaDepth D 5]
+[charaDepth E 2]
+[charaDepth B 3]
+[charaDepth F 4]
+
+[charaFace D 0]
+[charaFadeinFSR D 0.1 200,0]
+
+[charaFace F 7]
+[charaFadein F 0.1 0,0]
+
+[charaFace G 5]
+[charaFadeinFSSideR G 0.1 330,0]
+
+[charaFace E 0]
+[charaFadeinFSL E 0.1 -420,0]
+
+[charaFace B 0]
+[charaFadeinFSL B 0.1 -200,0]
+[wt 0.5]
+
+[wipein rectangleStripLeftToRight 0.5 1]
+[wait wipe]
+
+[charaFace E 19]
+[charaShake E 0.05 2 2 0.3]
+[cueSe SE_21 21_ad1111]
+[wt 0.4]
+[subRenderMove #A -500,-30 0.4]
+[wt 0.4]
+[charaFace B 7]
+[charaShake B 0.05 2 2 0.3]
+[cueSe SE_21 21_ad1111]
+[wt 0.4]
+[subRenderMove #A -250,-30 0.4]
+[wt 0.4]
+[charaFace F 5]
+[charaShake F 0.05 2 2 0.3]
+[cueSe SE_21 21_ad1111]
+[wt 0.4]
+[subRenderMove #A 0,-30 0.4]
+[wt 0.4]
+[charaFace D 3]
+[charaShake D 0.05 2 2 0.3]
+[cueSe SE_21 21_ad1111]
+[wt 0.4]
+[subRenderMove #A 250,-30 0.4]
+[wt 0.4]
+[charaFace G 28]
+[charaShake G 0.05 2 2 0.3]
+[cueSe SE_21 21_ad1111]
+[wt 0.8]
+[shake 0.05 2 2 0.4]
+[cueSe SE_21 21_ad1111]
+[wt 0.8]
+[subRenderFadeout #A 0.5]
+[wt 1.2]
+[wipeout rectangleStripLeftToRight 0.7 1]
+[wait wipe]
+
+[charaFadeout D 0.1]
+[charaFadeout G 0.1]
+[charaFadeout E 0.1]
+[charaFadeout B 0.1]
+[charaFadeout F 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+[wt 0.5]
+
+[wipein rectangleStripRightToLeft 0.7 1]
+[wait wipe]
+
+
+[wt 0.5]
+
+？1：……何してんの？
+？！
+
+[bgm BGM_EVENT_94 0.1]
+[charaFace C 16]
+
+＠カレン=spot[C]
+Were you unaware of the exquisite thrill of striking someone's cheek with a thick stack of banknotes?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+
+＠カドック=spot[D]
+Of course I wasn't!!
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 19]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ=spot[F]
+She managed to slap my cheek in all the confusion too.[r]Not even the Lord has ever struck me.
+[k]
+
+[charaFace F 1]
+
+＠メタトロン・ジャンヌ=spot[F]
+Though I suppose I can respect the dedication of using actual cash to do it.
+[k]
+
+？1：評価したらダメなやつ
+？！
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠カドック=spot[D]
+So, what on earth is the point of this?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠カレン=spot[C]
+Point? It fills me with an overwhelming sense of happiness. And my subordinates as well.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 4]
+[charaFadein H 0.1 1]
+
+＠罪兵士=spot[H]
+Damn it... I want my cheeks slapped with cash too... Or to slap someone else with it...
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 10]
+[charaFadein E 0.1 1]
+
+＠ダンテ=spot[E]
+...I see. Greed, truly...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 15]
+[charaFadein C 0.1 1]
+
+＠カレン=spot[C]
+Now then, I have an order for you.[r]Moriarty shall serve as your payment upon completion.
+[k]
+
+＠カレン=spot[C]
+Prepare something worthy of a 10 billion QP valuation.[r]We shall make an exchange.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[bgmStop BGM_EVENT_94 1.0]
+
+[charaTalk off]
+[charaFace D 3]
+[charaFadeinFSR D 0.1 200,0]
+
+[charaFace F 25]
+[charaFadein F 0.1 0,0]
+
+[charaFace G 12]
+[charaFadeinFSSideR G 0.1 330,0]
+
+[charaFace E 14]
+[charaFadeinFSL E 0.1 -420,0]
+
+[charaFace B 7]
+[charaFadeinFSL B 0.1 -200,0]
+＠全員
+[f large]Eh?[k]
+
+[messageOff]
+[wt 1.5]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout D 0.1]
+[charaFadeout G 0.1]
+[charaFadeout E 0.1]
+[charaFadeout B 0.1]
+[charaFadeout F 0.1]
+[scene 246900]
+[wt 1.5]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_MAP_91 0.1]
+
+[charaTalk on]
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+We're finally free, but...[r]My heart is so heavy...[k]
+
+[charaFace B 8]
+
+＠モリアーティ
+Which means it's been a while, Moriarty's hereー.[r]...Even my greeting lacks its usual edge...[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 10]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+...Indeed...[r]Of all places, we've been dragged into the worst circle of all...[k]
+
+[charaFace E 18]
+
+＠ダンテ
+No... there is still room for negotiation,[r]so hope remains, but...[k]
+
+[charaFace E 14]
+
+＠ダンテ
+An item worth 10 billion QP, eh...[k]
+
+？1：Do you think something like that even exists in this world...
+？！
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+
+
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠カドック
+If this were a normal Singularity, you'd at least expect heroes[r]to have some kind of plan in mind, but[line 3][k]
+
+[charaFace D 4]
+
+＠カドック
+Unfortunately, this is hell.[r]There's every chance that administrator isn't thinking at all and is just driven by pure greed.[k]
+
+
+＠カドック
+Actually, that's the most likely scenario.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+...Now, here comes the serious problem.
+[k]
+
+＠モリアーティ
+It's not that we need to procure 10 billion QP.[r]We have to bring back something [#equivalent to:of equal value to] 10 billion QP.
+[k]
+
+＠モリアーティ
+Mash-kun, do you understand the difference?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 5]
+[charaFadein G 0.1 1]
+
+＠マシュ
+Eh? Um...[k]
+
+[charaFace G 6]
+
+＠マシュ
+Since values differ from person to person,[r]what counts as 10 billion QP changes depending on who you ask.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Precisely. Suppose you go through hell and back[r]to hand over something you consider worth 10 billion QP, right?
+[k]
+
+[messageOff]
+[charaTalk M]
+[subRenderFadein #B 0.4 -230,90]
+[subRenderMove #B -240,100 0.4]
+[wt 0.4]
+＠M：カレン
+Ah, personally I'd value this at around 1 billion QP.[r]Do come again.
+[k]
+
+[subRenderFadeout #B 0.2]
+[charaTalk B]
+[charaFace B 10]
+
+＠モリアーティ
+If she says that, you're done for right there.[r]And based on our brief chat just now...
+[k]
+
+[charaFace B 3]
+
+＠モリアーティ
+She's the type to definitely mean it!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 18]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+...Hmm, no room for argument there...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 9]
+[charaFadein D 0.1 1]
+
+＠カドック
+That said, earning 10 billion QP[r]is an impossible feat...
+[k]
+
+[messageOff]
+[charaFace D 5]
+[wt 1.2]
+[charaFace D 4]
+
+＠カドック
+This is bad... We're hitting a dead end right here...!
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 26]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ
+Why don't we ditch Moriarty?
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+That's the conclusion we arrive at, huh!
+[k]
+
+？1：No, we can't do that.
+？！
+
+[charaFace B 0]
+
+＠モリアーティ
+...Mm, I certainly appreciate the sentiment...[r]To a degree where I can find no words other than thanks...
+[k]
+
+[charaFace B 9]
+
+＠モリアーティ
+...What on earth are we going to do!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgmStop BGM_MAP_91 1.0]
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠マシュ
+Um... for now, why don't we try[r]talking to some of the people in this circle?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[bgm BGM_REQUIEM 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+That's fine, but be careful, Mash-kun.[r]After all, this is the circle of Greed.
+[k]
+
+＠モリアーティ
+The more we speak to people,[r]the higher the chance of running into trouble.
+[k]
+
+[charaFace B 11]
+
+＠モリアーティ
+...Still, nothing will start[r]unless we speak with them...
+[k]
+
+[charaFace B 5]
+
+＠モリアーティ
+Right, let's have the two least objectionable people—myself and the Chaldea Master—do the talking.
+[k]
+
+？1：Me too!?
+？！
+
+[charaFace B 6]
+
+＠モリアーティ
+Yes, you and I will strike up[r]an innocuous conversation.
+[k]
+
+[charaFace B 0]
+
+＠モリアーティ
+After all, this is the hell of greed.[r]Being ungreedy will only make us look suspicious.
+[k]
+＠モリアーティ
+そういう意味で、マシュ君、[r]ダンテ、あと大天使は望ましくない。
+[k]
+
+[charaFace B 11]
+
+＠モリアーティ
+カドックは三人目として待機。[r]三人だと圧迫してしまいそうだからね。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠カドック
+なるほど、了解。
+[k]
+
+？1：よし、話しかけよう
+？！
+
+[messageOff]
+[charaDepth D 1]
+[charaDepth B 3]
+[charaDepth P 2]
+[charaDepth O 5]
+[charaDepth I 4]
+[charaTalk B]
+[charaFace B 5]
+[charaFadein P 0.4 -100,-250]
+[charaFadein B 0.4 1]
+[wt 0.6]
+[charaFadeout D 0.1]
+
+＠モリアーティ
+よーし。では早速やるか。[r]もしもし、そこの方！
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaMoveEase B 200,0 1.2 easeOutSine]
+[charaMoveEase P 100,-250 1.2 easeOutSine]
+[wt 1.2]
+[bgmStop BGM_REQUIEM 1.2]
+[charaFace O 0]
+[charaFadein O 0.4 -300,0]
+[wt 1.0]
+[se ad173]
+[charaMove B -30,0 1.5]
+[wt 1.5]
+[seStop ad173 0.2]
+[wt 0.4]
+[charaMoveReturn B -30,-5 0.4]
+[wt 0.2]
+[charaFace I 0]
+[charaFadein I 0.1 -300,0]
+[se ad236]
+[seVolume ad236 0 0.3]
+[seStop ad236 0.2]
+[se ad775]
+[seVolume ad775 0 0.3]
+[wt 1.2]
+
+＠P：？？？
+[line 3]ほう、私かね？
+[k]
+
+[messageOff]
+[charaTalk O,I]
+[charaFadeout O 1.0]
+
+[wt 1.0]
+[charaFace B 7]
+[bgm BGM_BATTLE_113 0.1]
+
+[wt 1.0]
+
+？1：いきなりラスボスが来たな……
+？！
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_113 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

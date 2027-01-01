@@ -1,0 +1,718 @@
+＄04-00-05-05-3-0
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098257910 1 マシュ]
+[charaSet B 1098321400 1 モリアーティ]
+[charaSet C 28010001 1 ダンテ]
+[charaSet D 1098239320 1 カドック]
+[charaSet E 1098321500 1 天草四郎]
+[charaSet F 1098321500 1 天草四郎（演出用）]
+
+[imageSet H cut472_grail 1]
+[imageSet I cut472_grail 1]
+[charaFilter I silhouette FFFFFF80]
+
+[imageSet J cut677_sword 1]
+
+
+[sceneSet O 10000 1]
+[charaScale O 1.1]
+
+[sceneSet P 246902 1]
+[charaScale P 1.2]
+[sceneSet Q 246600 1]
+[charaScale Q 1.2]
+
+[charaSet S 98115000 1 エフェクト用1]
+[charaSet T 98115000 1 エフェクト用2]
+
+[sceneSet U 245400 1]
+[charaSet V 9019002 1 裁判長]
+[charaScale U 1.2]
+[charaScale V 1.2]
+
+
+[scene 246902]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_221 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+...In short, you've completed deliveries to[r]all five areas...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+And you've received the "Grail Droplets" as a reward.[r]Four in total.
+[k]
+
+＠モリアーティ
+One of them gave you something different, but oh well.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes, this means we can go ask Amakusa-san for more details.[r]Thank you both so much for your cooperation!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth B 2]
+[charaDepth C 3]
+
+[charaScale C 1.05]
+[charaTalk C]
+[charaFace C 18]
+[charaFace B 0]
+[charaFadeinFSR B 0.1 240,0]
+[charaFadeinFSL C 0.1 -250,5]
+
+＠ダンテ
+Ah...
+[k]
+
+[charaFace C 0]
+
+＠ダンテ
+Through what you obtained from Amakusa Shirou,[r]and by understanding the deeper truth...
+[k]
+
+[charaFace C 1]
+＠ダンテ
+...Prepare to learn the true anomaly of this Singularity...
+[k]
+
+[charaTalk B]
+[charaFace B 0]
+＠モリアーティ
+Indeed.[r]We'll need to make our own moves soon enough, too.
+[k]
+
+[charaFace B 10]
+＠モリアーティ
+If you come to understand this world through and through,[r]and still refuse to give up[line 3]
+[k]
+
+[charaFace B 1]
+
+＠モリアーティ
+We'll lend you our strength.
+[k]
+
+[charaTalk C]
+[charaFace C 9]
+
+＠ダンテ
+...Until then, farewell...[r]For now.
+[k]
+
+[charaFadeout C 0.1]
+[charaFadeout B 0.1]
+[wt 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+You two?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFace C 0]
+[charaFadeinFSR B 0.1 240,0]
+[charaFadeinFSL C 0.1 -256,5]
+
+＠モリアーティ
+Oh, I'm just taking a little trip. To hell, that is.[r]Farewell!
+[k]
+
+[messageOff]
+[charaTalk off]
+[wt 0.2]
+[se ad95]
+[wt 0.15]
+[se ade422]
+[charaFadeout B 0.4]
+[charaFadeout C 0.4]
+[seStop ad95 1.2]
+[seStop ade422 1.2]
+[wt 1.9]
+
+[charaTalk on]
+[charaTalk D]
+[charaFace D 9]
+[charaFadein D 0.1 1]
+
+＠カドック
+A business trip to hell...
+[k]
+
+＠カドック
+This Singularity is supposed to be composed of[r]three worlds: Heaven, Purgatory, and Hell.
+[k]
+
+＠カドック
+That must mean Hell is... well,[r]just like how Dante described it in the *Divine Comedy*.
+[k]
+
+？1：Isn't it different from Purgatory?
+
+[charaFace D 0]
+
+＠カドック
+Purgatory is where sins are cleansed... meaning,[r]it's a place to repent and set off for Heaven.
+[k]
+
+＠カドック
+Hell, on the other hand, is a place to punish sins.[r]Sins demand retribution, and that lasts for eternity.
+[k]
+
+？2：Wasn't betrayal considered the heaviest sin?
+
+[charaFace D 8]
+
+＠カドック
+Oh, you've been doing your homework. That's right.
+[k]
+
+＠カドック
+It included apostles who betrayed the Savior,[r]and Roman magistrates who betrayed dictators.
+[k]
+
+＠カドック
+Even the author, Dante Alighieri, was exiled from[r]Florence over political faction infighting, so...
+[k]
+
+＠カドック
+Maybe he had a really rough time thanks to someone's betrayal.
+[k]
+
+？！
+
+[charaFace D 13]
+
+＠カドック
+Regardless...
+[k]
+
+＠カドック
+In the modern day, hell and the underworld are just relics of the past,[r]but that isn't the case in this Singularity.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+It's a fascinating subject in many ways, but...
+[k]
+
+[charaFace A 1]
+
+＠マシュ
+For now, let's hand over this "Grail Droplet"[r]to Amakusa Shirou!
+[k]
+
+[messageOff]
+[wt 0.5]
+
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_221 1.0]
+[wait fade]
+
+[charaFadeout A 0.1]
+[wt 0.5]
+
+[charaSet A 1098257800 1 マシュ]
+
+[charaSet D 1098320700 1 カドック]
+
+[scene 246100]
+[wt 0.5]
+
+[fadein black 1.0]
+[wait fade]
+[wt 1.0]
+
+[scene 246300 1.0]
+[wt 1.5]
+
+[se ad570]
+[wt 1.6]
+
+＠天草四郎
+Here you go.
+[k]
+[messageOff]
+[se ad93]
+[wipeout leftToRight 1.0 1.0]
+[wait wipe]
+
+[scene 246600]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+[wt 1.0]
+
+[wipein rightToLeft 1.0 1.0]
+[wait wipe]
+[wt 0.4]
+
+[bgm BGM_MAP_95 0.1]
+
+？1：We've collected enough "Holy Grail Tears" to make a Holy Grail.
+？！
+
+[charaFace E 1]
+＠天草四郎
+Congratulations.
+[k]
+
+[charaFace E 0]
+
+＠天草四郎
+Have you managed to grasp the structure of Purgatory in this Singularity to some extent?
+[k]
+
+[charaFace E 11]
+＠天草四郎
+Purgatory sets itself apart from the real world in the single aspect that it purifies sins, but...
+[k]
+
+＠天草四郎
+In a sense, the people's lives are still functioning.
+[k]
+
+[charaFace E 12]
+＠天草四郎
+Eventually, their sins are purified, and they earn the right to head to heaven.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠カドック
+So until then, it's no different from reality. Is that it?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 11]
+[charaFadein E 0.1 1]
+
+＠天草四郎
+Yes, except... there is one single, [#decisive, fatal, and irremediable fact].
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+That is...?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 11]
+[charaFadein E 0.1 1]
+
+＠天草四郎
+Ever since I was summoned, not a single person has ever reached that heaven.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[charaFace D 4]
+[charaFace A 14]
+[charaFadeinFSL D 0.1 0]
+[charaFadeinFSR A 0.1 2]
+
+＠全員
+……！
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk E]
+[charaFace E 9]
+[charaFadein E 0.1 1]
+
+＠天草四郎
+That is the reason why she and I are at odds.[r]She is far too noble, rendering Purgatory pointless.
+[k]
+
+[charaFace E 0]
+
+＠天草四郎
+……Now, I will explain this in more detail later.[r]First, please hand over the "Holy Grail Tears," the crystals of prayer.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes, here they are.
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.15]
+
+[charaDepth O 3]
+[charaDepth H 4]
+[se ad661]
+[wt 0.1]
+
+[charaScale H 0.65]
+[charaPut O 1]
+[charaFadeTime O 0.4 0.7]
+[charaFadein H 0.4 0,-120]
+[wt 0.4]
+[seStop ad661 0.6]
+[wt 1.8]
+
+[charaFadeout O 0.4]
+[charaFadeout H 0.4]
+[wt 0.6]
+
+[charaPut H 2000,2500]
+[charaEffectEdgeBlur H ffffff ffffff 6 5]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠天草四郎
+Thank you very much.
+[k]
+
+[charaFace E 0]
+
+＠天草四郎
+That makes seven. Ordinarily, more than enough to reach the Holy Grail, but...
+[k]
+
+＠天草四郎
+Right now, we should use it for something more important.
+[k]
+
+[charaFace E 11]
+＠天草四郎
+As you know, a Holy Grail is a solidified magic power resource.
+[k]
+
+＠天草四郎
+Which means, by using this[line 3]we can also grant a wish within this singularity.
+[k]
+
+[charaFace E 13]
+
+＠天草四郎
+Of course, this Grail is far too weak to grant a wish as grand as correcting the singularity itself.
+[k]
+
+[bgmStop BGM_MAP_95 1.5]
+
+[messageOff]
+[charaTalk off]
+[charaFaceFade E 12 0.4]
+[wt 0.6]
+[se ad474]
+[charaEffectEdgeBlur E ffffff ffffff 3 3]
+[wt 1.9]
+
+
+[subCameraOn 1]
+[charaLayer J sub #A]
+[charaLayer I sub #A]
+[charaLayer H sub #A]
+[charaLayer O sub #A]
+[charaLayer Q sub #A]
+
+[subCameraFilter #A normal]
+
+[subRenderScale #A 1.01]
+
+[subRenderDepth #A 1]
+
+[charaDepth Q 2]
+[charaDepth O 3]
+[charaDepth H 4]
+[charaDepth I 5]
+[charaDepth J 6]
+
+[charaPut O 1]
+[charaFadeTime O 0 0.7]
+
+[charaScale I 0.65]
+[charaPut I 2000,2500]
+
+[charaScale Q 1.2]
+[charaFadein H 0 0,-120]
+[charaFadein Q 0 0,-260]
+
+[subRenderFadein #A 0.8 0,0]
+[wt 1.4]
+
+[seStop ad474 1.0]
+[se ade456]
+[seVolume ade456 0 0.6]
+[charaEffectEdgeBlur I ffffff ffffff 6 5]
+[wt 0.1]
+[charaFadein I 0.3 0,-120]
+[wt 0.8]
+
+[fadeout white 0.4]
+[wait fade]
+
+[charaFadeout E 0.1]
+[charaPut E 2000,2500]
+[charaEffectEdgeBlurDestroy E]
+
+[charaFadeout H 0.1]
+[charaFadeout I 0.1]
+[charaPut H 2000,2500]
+[charaEffectEdgeBlurDestroy H]
+[charaEffectEdgeBlurDestroy I]
+
+[seStop ade456 1.5]
+[wt 0.5]
+
+[charaFadein J 0.1 0,-200]
+[wt 0.9]
+
+[fadein white 1.2]
+[wait fade]
+
+[charaFace A 5]
+[charaFadein A 0.1 1]
+[wt 1.0]
+
+[bgm BGM_GOGH_1 0.1]
+
+？1：A dagger...?
+？！
+
+[messageOff]
+[subRenderFadeout #A 0.6]
+[wt 0.6]
+
+[charaFadeout O 0]
+[charaFadeout J 0]
+[charaFadeout Q 0]
+[wt 0.15]
+[subCameraOff]
+[charaLayer J normal]
+[charaLayer I normal]
+[charaLayer H normal]
+[charaLayer O normal]
+[charaLayer Q normal]
+[charaScale J 1.0]
+[charaScale I 1.0]
+[charaScale H 1.0]
+[charaScale O 1.0]
+[charaScale Q 1.0]
+[wt 0.05]
+[charaTalk on]
+[charaTalk A]
+＠マシュ
+It looks somewhat similar to the sword Dante has...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠カドック
+His is an angel's sword—a blade without a point.[r]Looks like this one is the same.
+[k]
+
+＠カドック
+Not just the point, it doesn't even have an edge.[r]A ritual dagger, maybe?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠天草四郎
+I have imparted the Ruler-class authority I possessed[r]onto this Grail dagger.
+[k]
+
+＠天草四郎
+With this, even without a Ruler class present,[r]we can at least avoid being prohibited from combat.
+[k]
+
+[charaFace E 0]
+
+＠天草四郎
+However, the sentence of exile has already been executed,[r]so the angels will not stop pursuing us.
+[k]
+
+＠天草四郎
+Please keep that in mind.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 14]
+[charaFadein A 0.1 1]
+
+＠マシュ
+W-Wait a minute. You said you imparted your authority, but...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 6]
+[charaFadein E 0.1 1]
+
+＠天草四郎
+My, how sharp. Yes, to be precise, I transferred it.
+[k]
+
+[charaFace E 0]
+＠天草四郎
+Lacking any combat capability, holding onto Ruler-class[r]authority would be wasted on me anyway.
+[k]
+
+？1：Is that... going to be okay[& for you: for you]?
+？！
+
+[charaFace E 1]
+＠天草四郎
+I am now a Servant in name only.[r]Yet, as a loser, I have been granted a better result than I could have hoped for.
+[k]
+
+＠天草四郎
+I leave this in your hands.[r]Restore this singularity. And secure victory against her.
+[k]
+
+？1：Thank you...!
+？！
+
+[charaFace E 7]
+
+＠天草四郎
+Not at all.
+[k]
+
+[charaFace E 11]
+
+＠天草四郎
+However, even with the power of the Grail, erasing the singularity is impossible.[r]Her power surpasses that of the Grail.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 11]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Amakusa-san. Please, tell us about her... the Chief Judge.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 12]
+[charaFadein E 0.1 1]
+
+＠天草四郎
+Yes. Her pseudo-True Name is[line 3]
+[k]
+
+
+
+[messageOff]
+[wt 1.0]
+[charaTalk off]
+[charaDepth E 2]
+[charaDepth U 3]
+[charaDepth V 4]
+
+
+[charaFadein V 0.5 -20,0]
+[charaFadein U 0.5 -20,-260]
+[charaMove U 20,-260 6.0]
+[charaMove V 20,0 6.0]
+[bgmStop BGM_GOGH_1 1.5]
+[wt 1.5]
+＠天草四郎
+Metatron.
+[k]
+＠天草四郎
+Though she bears the outer shell of Jeanne d'Arc, [r]she is one of the Angels tasked with passing judgment upon humanity.
+[k]
+
+[messageOff]
+[wt 1.0]
+[fadeout black 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

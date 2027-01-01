@@ -1,0 +1,2494 @@
+＠？？？
+[line 3]Hello there.[r]Can you hear me, Mash?
+[k]
+
+＠
+When I suddenly opened my eyes, I found myself [#inside:within] the cosmos.
+[k]
+
+[messageOff]
+[charaFadeout L 1.5]
+[wt 2.5]
+
+＠マシュ
+Who are you...?
+[k]
+
+＠？？？
+There is no need to ask my name,[r]nor to remember it.
+[k]
+
+＠？？？
+This dream will be forgotten the moment you wake.[r]It is merely a murmur, seeing you off on your journey.
+[k]
+
+＠マシュ
+Could it be[line 3]
+[k]
+
+＠？？？
+Oh, how sharp. It seems I shouldn't outstay my welcome.[r]I'll say my piece and be on my way.
+[k]
+
+[messageOff]
+[charaFadein M 1.0 0,-220]
+[charaMove M 0,-240 15.0]
+[wt 1.0]
+
+＠？？？
+In the next Ordeal Call,[r]you will undoubtedly be chosen.
+[k]
+
+＠？？？
+Yet you must not Rayshift.[r]After all, there are plenty of things in this world worth avoiding.
+[k]
+
+＠マシュ
+And why is that?
+[k]
+
+＠？？？
+The fourth Ordeal Call is both a testament to Chaldea's sin, and at the same time—
+[k]
+＠？？？
+An arrow loosed into your heart.[r]Ever since that day you first held the shield.
+[k]
+
+＠？？？
+From the perspective of human history, "at long last."[r]From mine, "against my better judgment."
+[k]
+
+＠マシュ
+Ever since the day I held the shield[line 3]
+[k]
+
+＠？？？
+That arrow was suspended right before your chest.[r]But on the next call, that time will begin to move.
+[k]
+
+＠？？？
+An inescapable hit, an inescapable reckoning.[r]This is what you people call "existential death."
+[k]
+
+＠？？？
+That singularity is nothing less than the destination of your life.[r]You will lose your [#destiny:life] not to the span of years, but to that choice.
+[k]
+
+＠？？？
+Yet it is not an absolutely necessary process for Chaldea.[r]Leaving things to the flow of human history is enough for art's infant.
+[k]
+
+＠？？？
+Your destination should be a more human place.
+[k]
+
+＠マシュ
+A destination......
+[k]
+
+＠マシュ
+......[r]......
+[k]
+
+[messageOff]
+[charaFadein N 1.0 0,-240]
+[wt 1.5]
+[charaFadeout L 0]
+[charaFadeout M 0]
+
+＠マシュ
+I am sorry, but I cannot do that.
+[k]
+
+＠マシュ
+I am Chaldea's Demi-Servant.[r]Guarding and supporting my Master is the reason for my existence.
+[k]
+
+＠？？？
+If we are talking about roles, are there not other[r]Servants with a high aptitude besides you?
+[k]
+
+＠マシュ
+Of course there are.[r]There are many heroic spirits far more suited than I am.
+[k]
+
+＠マシュ
+But.........[r]I cannot articulate it well, I cannot put it into words, but...
+[k]
+
+＠マシュ
+I...[r]want to see this mission through to the very end.
+[k]
+
+＠？？？
+I see. Even though that mission is of the utmost importance,[r]and you acknowledge that others are more suited,
+[k]
+
+＠？？？
+you say this while turning your back on reason.[wait touch][r]What a lonely,[wt 0.6] contradiction-filled thing to say.
+[k]
+
+＠？？？
+I merely came to give a warning.[r]And you chose not to accept it.
+[k]
+
+＠？？？
+That is all there is to it. Neither of us bears responsibility.[r]Well then, have a good awakening.
+[k]
+
+[messageOff]
+[charaFadeout N 1.0]
+[wt 1.0]
+
+＠マシュ
+! Um, please wait!
+[k]
+
+＠？？？
+[FFFFFF]?[/]
+[k]
+
+＠マシュ
+[line 3]Thank you very much.[r]I am glad to have your warning, but, well, how should I put it?
+[k]
+
+＠？？？
+Yes?
+[k]
+
+＠マシュ
+You spoke of a destination,[r]but I cannot afford to reach it just yet.
+[k]
+
+＠マシュ
+Therefore—well, even a small bonus will do—[r]is there any advice you might give me on how not to die?
+[k]
+
+[messageOff]
+[wt 1.0]
+
+＠？？？
+[line 3]I see. No wonder[r]your words were becoming harder to make out.
+[k]
+
+＠？？？
+I cannot tell you what awaits you at your Rayshift destination.[r]I can only wish you luck.
+[k]
+
+＠？？？
+Still, I will tell you this much.
+[k]
+
+[messageOff]
+[charaFadein T 1.0 20,-250]
+[charaMove T -20,-250 6.0]
+[wt 2.0]
+[charaScale N 1.2]
+[charaFadein N 0.1 -20,-240]
+[wt 3.0]
+[charaMove N 20,-240 30.0]
+[charaFadeout T 1.0]
+[wt 1.0]
+＠？？？
+If you wish to remain a Shielder,[r]you will lose something dear to you.
+[k]
+
+＠？？？
+Surely, it will be the thing you cherished above all else.
+[k]
+
+＠？？？
+If you stop being a Shielder,[r]you will lose something dear to you.
+[k]
+
+＠？？？
+Surely, it will be the thing you took the greatest pride in.
+[k]
+
+＠？？？
+Farewell, Mash Kyrielight.[r]Farewell, third-rate star born in the old Chaldea.
+[k]
+
+＠？？？
+When you awaken from that trial[line 3]
+[k]
+
+＠？？？
+I hope you are able to say well[r]what you could not say before.
+[k]
+
+[messageOff]
+[wt 1.0]
+
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_156 2.0]
+[wait fade]
+
+[charaFadeout N 0.1]
+[wipeout openEye 0.1 1]
+[wait wipe]
+[fadein black 0.1]
+[wait fade]
+
+[scene 178900]
+[blur lens 0.1 4 1]
+[wt 1.8]
+
+[wipein openEye 0.35 1]
+[wait wipe]
+[wipeout openEye 0.35 1]
+[wait wipe]
+[wt 0.05]
+[wipein openEye 0.35 1]
+[wait wipe]
+[wipeout openEye 0.35 1]
+[wait wipe]
+[wt 0.7]
+[wipein openEye 1.0 1]
+[wait wipe]
+[wt 1.5]
+
+＠マシュ
+Ah...
+[k]
+
+[bgm BGM_SHINYAMA_1 0.1]
+
+[blurOff lens 2.0]
+
+＠
+[line 3]As I suddenly opened my eyes, a tear spilled over.[r]It seems I was having a sad dream.
+[k]
+
+[messageOff]
+[wipeout rectangleStripRightToLeft 0.7 1.0]
+[bgm BGM_SHINYAMA_1 0.7 0.5]
+[wait wipe]
+
+[charaFadein O 0.1 50,-250]
+[wt 0.7]
+
+[charaMove O -50,-250 50.0]
+[cueSe SE_25 25_ad1458]
+[seVolume 25_ad1458 0 0]
+[seVolume 25_ad1458 0.7 1.0]
+[wipein rectangleStripLeftToRight 0.7 1.0]
+[bgm BGM_SHINYAMA_1 0.7 1.0]
+[wait wipe]
+
+＠
+Yet I cannot remember what I saw.
+[k]
+
+＠
+Like pieces missing from a jigsaw puzzle,[r]not unpleasant, but leaving a vague sense of unease.
+[k]
+
+＠
+It is not yet time to wake,[r]and the room is dark and quiet.
+[k]
+
+
+
+
+
+
+＠
+The rain falling outside[r]felt like pebbles cast at me.
+[k]
+
+[messageOff]
+[seStop 25_ad1458 1.0]
+[wipeout rectangleStripLeftToRight 1.0 1.0]
+[bgmStop BGM_SHINYAMA_1 2.0]
+[wait wipe]
+
+[pictureFrame]
+[charaFadeout O 0.1]
+
+[overlayFadein R 0.1 0,757]
+[overlayFadein S 0.1 0,-757]
+[wt 1.5]
+
+[wipein rectangleStripRightToLeft 1.0 1.0]
+[wait wipe]
+[wt 0.7]
+[charaMove R 0,850 1.0]
+[charaMove S 0,-850 1.0]
+[wt 1.7]
+[se ade302]
+[scene 157900 0.4]
+[wt 1.0]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.3 1]
+[charaMoveReturn B 0,20 0.6]
+[se adm21]
+
+＠フォウ
+Fou!
+[k]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Ah, good morning, Fou-san.[r]Well, or perhaps it is still too early.
+[k]
+
+[charaFace A 9]
+
+＠マシュ
+I don't think I'll be able to sleep, so[r]I thought I'd head to the control room.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠フォウ
+Fou!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes. Please wait a moment.
+[k]
+
+
+
+[messageOff]
+[fadeout black 1.5]
+[wait fade]
+
+[charaFadeout A 0.1]
+[charaSet A 1098257800 1 マシュ]
+
+[scene 132904]
+[wt 1.5]
+
+[se ad8]
+[fadein black 1.5]
+[wait fade]
+[wt 0.7]
+
+[bgm BGM_EVENT_77 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Good morning.
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 24]
+[charaFadein C 0.4 1]
+[wt 0.4]
+
+＠ダ・ヴィンチ
+Mash? It's still a bit early for the briefing.[r]Is something wrong?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No, nothing in particular.[r]I just woke up rather early.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 31]
+[charaFadein C 0.1 1]
+
+＠ダ・ヴィンチ
+My, aren't you the hard worker.[wt 1.0][charaFace C 2][r]Well then, would you mind helping me sort some data?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 1]
+
+＠ダ・ヴィンチ
+Ordeal Call has reached its climax.
+[k]
+
+
+＠ダ・ヴィンチ
+Before we knew it, the values on the Human Order Foundation plate have gone up another notch,[r]and they've finally recovered to B-rank.
+[k]
+
+
+＠ダ・ヴィンチ
+Effectively, this will be our final Rayshift[r]for Ordeal Call.
+[k]
+
+＠ダ・ヴィンチ
+Whoever or whatever the enemy may be,[r]it's bound to be a battle worthy of a final trial.
+[k]
+
+[charaFace C 17]
+＠ダ・ヴィンチ
+よろしくお願いね、マシュ。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+はい。[r]お任せください、ダ・ヴィンチちゃん！
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 5]
+[charaFadein C 0.1 1]
+[wt 1.5]
+
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_77 2.0]
+[wait fade]
+
+[charaFadeout C 0.1]
+[scene 10000]
+[effect bit_talk_blood_splatter02]
+[pictureFrameTop cut063_cinema]
+[cameraMove 0.1 50,0 1.1]
+[wt 2.0]
+
+[cameraMove 30.0 -50,0 1.1]
+[fadein black 2.0]
+[wait fade]
+
+[bgm BGM_MAP_129 0.1]
+
+＠
+――最近、血塗れになった夢を見る。
+[k]
+
+＠
+魔術師は夢に囚われてはならない。
+[k]
+
+＠
+夢魔の類いを出す必要もなく、[r]夢とは無防備な精神が露わになる場。
+[k]
+
+＠
+それ故に、夢には用心せねばならない。[wt 1.5][r]だけど、僕は知っている。
+[k]
+
+＠
+これは単に、僕の罪悪感が表出しただけの夢。[r]つまりは過去の整理に他ならない。
+[k]
+
+＠
+だから気に病む必要はない。[r]僕は起きて夢を忘れればいいだけだ。
+[k]
+
+＠
+――薬もある。科学的なものから魔術的なものまで。[r]悪夢など見ないに越したことはない。
+[k]
+
+＠
+それを飲めば、悪夢は最初から見る必要のないものだ。[wt 2.0][r]第三者の悪意ある介入があれば別として。
+[k]
+
+＠
+だけど、僕は悪夢を見る。
+[k]
+
+＠
+それによって体力や精神力に負担が掛かったとしても。[r]僕は、その悪夢を受け入れなければならない。
+[k]
+
+＠
+――それは、僕の責務である。[r]――それは、僕の贖罪である。
+[k]
+
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_MAP_129 1.5]
+[wait fade]
+
+[wipeout openEye 0.1 1]
+[wait wipe]
+[fadein black 0.1]
+[wait fade]
+
+[effectDestroy bit_talk_blood_splatter02]
+[cameraMove 0.1 -50,20 1.1]
+
+[scene 244900]
+[wt 1.5]
+
+[cueSe SE_24 24_ad1401 1.0 0.4]
+[wipein openEye 1.0 1]
+[wait wipe]
+[wt 2.5]
+
+[seVolume 24_ad1401 1.0 0.2]
+
+＠カドック
+……ふぅ。
+[k]
+
+＠
+いつものことではあるのだが。
+[k]
+
+＠
+起きた時の、どうにもならない嫌な感覚は、[r]人を陰鬱にさせる。
+[k]
+
+＠
+そしてそれは、否応なく僕が魔術師としては[r]三流であることを思い知らせるのだ。
+[k]
+
+＠
+――罪に怯えて、魔術の深奥に[r]到達できると思うのか。
+[k]
+
+＠
+先祖にそんなことを言われそうだ。[r]100パーセント正論。反論する余地がない。
+[k]
+
+＠
+はぁ、と嫌な感覚を含めた全てを[r]呼気と共に吐き出した。
+[k]
+
+[messageOff]
+[cameraMoveEase -50,0 0.7 easeOutSine 1.1]
+[cueSe SE_24 24_ade1008]
+[cueSeStop 24_ade1008 1.0]
+[wt 0.7]
+＠カドック
+[line 3]Let's go.
+[k]
+
+[messageOff]
+[cameraMove 3.0 50,0 1.1]
+[se ad95]
+[seStop 24_ad1401 0.4]
+[wt 0.5]
+[seStop ad95 1.5]
+[wt 0.5]
+
+[se ad8]
+[wipeout leftToRight 1.0 1]
+[wait wipe]
+
+[cameraMove 0.1 0,0 1.0]
+
+[subCameraOn 1]
+[charaLayer K sub #A]
+[charaLayer P sub #A]
+[subCameraFilter #A maskEdge cut359_mask20 3 255,255,255,255 0]
+[subRenderScale #A 1.2]
+[charaDepth P 1]
+[charaDepth K 2]
+
+[charaScale P 1.2]
+[charaScale K 1.1]
+[charaTalk K]
+[charaFace K 8]
+[charaFadein K 0 0,270]
+[charaFadein P 0 250,50]
+
+[scene 203800]
+[wt 1.5]
+
+[se ad95]
+[seVolume ad95 0 0]
+[seVolume ad95 1.0 1.0]
+[cameraMove 2.5 35,-10 1.1]
+[wipein rightToLeft 1.0 1]
+[wait wipe]
+[wt 1.5]
+
+[blur lens 0.5 2 20]
+[seStop ad95 0.4]
+[subRenderFadein #A 0.4 -250,-220]
+[subRenderMove #A -250,-250 0.4]
+[wt 0.4]
+
+[bgm BGM_EVENT_194 0.1]
+
+＠？？？
+Morning, Kadoc!
+[k]
+
+[charaTalk E]
+
+＠カドック
+Yeah.[r]……Sleep well?
+[k]
+
+[charaTalk K]
+
+＠？？？
+Sure did!
+[k]
+
+[charaTalk E]
+
+＠カドック
+I see……
+[k]
+
+[messageOff]
+[blurOff lens 0.5]
+[subRenderFadeout #A 0.5]
+[wt 0.7]
+
+＠
+She's tougher than she has any right to be, though.
+[k]
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_194 1.5]
+[wait fade]
+
+[cameraHome 0.1]
+[charaFadeout K 0.1]
+[charaFadeout P 0.1]
+[charaLayer K normal]
+[charaLayer P normal]
+[subCameraOff]
+[pictureFrame]
+
+[scene 132900]
+[wt 0.5]
+
+[sceneSet L 132900 1]
+[sceneSet M 132900 1]
+[sceneSet N 190800 1]
+[sceneSet O 10000 1]
+[charaScale O 1.1]
+[wt 0.5]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_EVENT_147 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダ・ヴィンチ
+Kadoc, [%1], [r]good morning.
+[k]
+
+[charaFace C 19]
+
+＠ダ・ヴィンチ
+At last, Ordeal Call's……[r]final Singularity has been identified.
+[k]
+
+[charaFace C 17]
+
+＠ダ・ヴィンチ
+Let's start with a briefing.
+[k]
+
+＠ダ・ヴィンチ
+Director Goredolf prepared black tea and muffins for us, so we can eat while we talk.
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.4 1]
+[wt 0.4]
+＠ゴルドルフ
+紅茶のおかわりは各自でね！
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_147 1.0]
+[wait fade]
+
+[charaFadeout G 0.1]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[se ade3 0.5]
+[wt 1.0]
+[seStop ade3 1.0]
+[wt 1.5]
+[cueSe SE_22 22_ade812]
+[wt 0.5]
+[cueSeStop 22_ade812 0.1]
+[wt 0.5]
+
+？1：おいしい……
+？！
+
+[bgm BGM_GOGH_1 0.1]
+
+[charaDepth L 1]
+[charaDepth I 2]
+[charaDepth C 3]
+
+[charaScale L 1.2]
+[charaScale C 1.2]
+[charaScale M 1.2]
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.6 60,0]
+[charaFadein L 0.6 -90,-270]
+[charaMove C 30,0 20.0]
+[charaMove L -120,-270 20.0]
+[charaFace I 10]
+[charaPut I -210,-25]
+[charaFadeTime I 0 0]
+[charaMove I -240,-25 20.0]
+[wt 0.8]
+
+＠ダ・ヴィンチ
+さて、オーディール・コールにおける[r]ラストポイントは、幸いにも場所が明瞭だ。
+[k]
+
+＠ダ・ヴィンチ
+[#第一の試練:アルターエゴ]、ペーパームーン。[r][#第二の試練:アヴェンジャー]、疑似東京。
+[k]
+
+
+
+
+＠ダ・ヴィンチ
+我々カルデアが認識できている試練はこの二つ。[r]どちらも無事に乗り越えることができた。
+[k]
+
+？1：そうなの？
+？！
+
+[messageOff]
+[charaTalk I]
+[charaFadeTime I 0.4 1.0]
+[wt 1.5]
+[charaTalk C]
+
+＠ダ・ヴィンチ
+うん。
+[k]
+
+[charaFadeout I 0.4]
+
+＠ダ・ヴィンチ
+エクストラクラスのアルターエゴ、そしてアヴェンジャー[r]は人理定礎値に影響を与えなくなった。
+[k]
+
+＠ダ・ヴィンチ
+第三の試練……清算を行う場所は、[r]イタリアのフィレンツェ。
+[k]
+
+[charaFace C 34]
+
+＠ダ・ヴィンチ
+ただ、レイシフト先の年代は不明なんだよね。[r]場所だけ確定していて、どこまで遡るのか……。
+[k]
+
+[charaFace C 22]
+
+＠ダ・ヴィンチ
+ともあれ、トラオムほどではないけど、[r]はぐれサーヴァントの召喚痕跡も多数確認されている。
+[k]
+
+[charaScale I 1.2]
+[charaDepth M 4]
+[charaDepth I 5]
+
+＠ダ・ヴィンチ
+敵になるか味方になるか……。[r]注意して、相手を観察して欲しい。
+[k]
+
+[messageOff]
+[charaTalk C,I]
+[charaFace I 0]
+[charaFadein I 0.4 -90,0]
+[charaFadein M 0.4 120,-270]
+[wt 0.4]
+[charaFadeout C 0.1]
+[charaFadeout L 0.1]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠シオン
+レイシフト適性のあったマスターは……。
+[k]
+
+＠シオン
+[%1]、[r]並びにカドック・ゼムルプス。
+[k]
+
+
+＠シオン
+この二名にはもちろん、[#問答無用:もんどうむよう]で[r]レイシフトしていただきます。オーケー？
+[k]
+
+？1：はい！
+？！
+
+[messageOff]
+[charaTalk I,E]
+[charaFadeout I 0.5]
+[charaFadeout M 0.5]
+[wt 0.7]
+[charaScale I 1.0]
+[charaSet C 1098257300 1 ダ・ヴィンチ]
+＠カドック
+当然だ。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 0]
+[charaFadein I 0.1 1]
+
+＠シオン
+レイシフト可能なサーヴァントは基本的に一騎が限界。[r]適合サーヴァントもそれほど多くはありません。
+[k]
+
+＠シオン
+マシュさんもレイシフト可能な[r]サーヴァントに該当していますが……。
+[k]
+
+＠シオン
+他サーヴァントにレイシフトを任せるのも、[r]今回は可能なようですよ？
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+[charaSet I 1098257410 1 シオン]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+いえ、マスター・[%1]の[r]ファーストサーヴァントとして[line 3]
+[k]
+
+＠マシュ
+ここは、譲る訳にはいきません。[r]適性があるなら、わたしに行かせてください。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 11]
+[charaFadein I 0.1 1]
+
+＠シオン
+でしょうね。計算通りです。
+[k]
+
+[charaCrossFade I 1098257400 0 0.2]
+
+＠シオン
+候補にあがったサーヴァントの皆さんにも[r]事前に質問しておきましたが、
+[k]
+
+[charaFace I 1]
+
+＠シオン
+皆さん、マシュ・キリエライトならば文句はない、[r]というお墨付きです。
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+[charaSet I 1098257410 1 シオン]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+……ありがとうございます！
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠カドック
+ま、戦力的にも経験的にも全く問題ないだろう。[r]後は……うん？
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 11]
+[charaFadein I 0.1 1]
+
+＠シオン
+すみません。[r]その前に一つ、大切な追加説明があります。
+[k]
+
+＠シオン
+マシュさんがレイシフトする場合、[r]一騎だけ例外的な追加が認められます。
+[k]
+
+[bgmStop BGM_GOGH_1 1.5]
+
+[messageOff]
+[charaFadeout I 0.1]
+[wt 0.1]
+[charaSet I 1098257400 1 シオン]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+[wt 1.2]
+[charaFace A 1]
+
+＠マシュ
+それはもしかして[line 3]
+[k]
+
+[messageOff]
+[charaDepth A 0]
+[charaDepth L 1]
+[charaDepth H 2]
+[charaScale L 1.4]
+[charaScale H 1.1]
+[charaTalk A,H]
+[charaFace H 9]
+[charaFadein L 0.4 150,-200]
+[charaMoveEase L 200,-200 0.7 easeOutSine]
+[wt 0.8]
+[charaFadein H 0.7 0,50]
+[wt 0.7]
+
+[bgm BGM_BATTLE_215 0.1]
+
+＠ハベトロット
+もちろんボクさ、マシュ！
+[k]
+
+[messageOff]
+[charaTalk H,A]
+[charaFace A 30]
+[charaFadeout H 0.4]
+[charaFadeout L 0.4]
+[wt 0.4]
+[charaScale H 1.0]
+＠マシュ
+Habetrot!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 7]
+[charaFadein H 0.1 1]
+
+＠ハベトロット
+If it's a singularity with high difficulty and a mandatory clear, that means it's Black Barrel's time to shine, right?
+[k]
+
+[charaFace H 9]
+
+＠ハベトロット
+Which means I've gotta come along too! Count on me, [%1], Mash, Kadoc!
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 7]
+[charaFadein I 0.1 1]
+
+＠シオン
+Compatibility with spirits and fairies seems poor, but Habetrot-san is able to accompany you.
+[k]
+
+＠シオン
+Likely because her standing is that of Mash-san's guardian fairy.
+[k]
+
+[charaFace I 0]
+
+＠シオン
+That said, according to CHALDEAS, unforeseen circumstances could still arise.
+[k]
+
+＠シオン
+Please exercise the utmost caution.
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 7]
+[charaFadein H 0.1 1]
+
+＠ハベトロット
+Honestly, you worry too much, Sion. Isn't that true for pretty much every singularity anyway?
+[k]
+
+[charaFace H 0]
+
+＠ハベトロット
+I know why I was chosen. I'll look after the three of you properly.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes. Having Habetrot-san come with us is a huge reassurance for me as well!
+[k]
+
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 8]
+[charaFadein E 0.1 1]
+
+＠カドック
+And otherwise, we ask for assistance from forces we can summon locally, or from Servants who have already been summoned.
+[k]
+
+＠カドック
+Those are our two options.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 0]
+[charaFadein I 0.1 1]
+
+＠シオン
+Yes. Since this is a singularity, your course of action remains unchanged.
+[k]
+
+＠シオン
+Find the Holy Grail causing the singularity, and if the enemy possesses it, defeat them, or...
+[k]
+
+[charaCrossFade I 1098257410 16 0.2]
+
+＠シオン
+Resolve it through discussion!
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+[charaSet I 1098257400 1 シオン]
+
+[charaTalk G]
+[charaFace G 8]
+[charaFadein G 0.1 1]
+
+＠ゴルドルフ
+Have we ever actually resolved anything through discussion before?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 12]
+[charaFadein I 0.1 1]
+
+＠シオン
+Just because we haven't yet doesn't mean we can't start now!
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[bgmStop BGM_BATTLE_215 2.0]
+
+[charaTalk G]
+[charaFace G 9]
+[charaFadein G 0.1 1]
+＠ゴルドルフ
+希望を持つのはいいことだね、うん。
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 22]
+[charaFadein C 0.1 1]
+
+＠ダ・ヴィンチ
+それから最後に。
+[k]
+
+[bgm BGM_MAP_100 0.1]
+
+[charaFace C 23]
+
+＠ダ・ヴィンチ
+今回、[#歪:ゆが]みが清算されるエクストラクラスは、[r]推定だけどルーラーだと我々は考えている。
+[k]
+
+
+＠ダ・ヴィンチ
+アルターエゴ、そしてアヴェンジャーの清算はなされた。[r]そして一応ムーンキャンサーも。
+[k]
+
+
+＠ダ・ヴィンチ
+となると、後はフォーリナーかルーラー。[r]このどちらかだと思っていたんだけど……。
+[k]
+
+[charaFace C 22]
+
+＠ダ・ヴィンチ
+今回、ルーラークラスのサーヴァントは、[r]軒並みレイシフト適性がないことが判明した。
+[k]
+
+＠ダ・ヴィンチ
+戦闘行動は可能だけど、一緒についていくのは[r]難しいみたいだね。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠カドック
+なるほどな。
+[k]
+
+＠カドック
+[#歪:ゆが]みを清算しにいくのに、[r][#歪:ゆが]みそのものを持ち込める訳はない。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 0]
+[charaFadein I 0.1 1]
+
+＠シオン
+その奇妙な厳密さから考慮すると、[r]ルーラークラスの可能性が非常に高いです。
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 1]
+
+＠ダ・ヴィンチ
+本来のルーラークラスは[r]聖杯戦争の裁定者として召喚される。
+[k]
+
+＠ダ・ヴィンチ
+あるいは[#間違った聖杯戦争]を、[r]正すためにね。
+[k]
+
+[charaFace C 22]
+
+＠ダ・ヴィンチ
+それだけに、クラス適性のある英霊は、[r]そのほとんどが聖人かそれに近い精神を持つ。
+[k]
+
+＠ダ・ヴィンチ
+そんな彼ら彼女らを濫用していた私たちは、[r]さぞや罪深い存在に見えるのかもしれない。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 1]
+
+＠カドック
+まあ、それには深い事情があったんだ。
+[k]
+
+[charaFace E 0]
+
+＠カドック
+罪深く見えようとも、[r]確固たる理由があるなら仕方ないだろう。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 1]
+
+＠ダ・ヴィンチ
+うん。それは正しい。
+[k]
+
+＠ダ・ヴィンチ
+濫用したのも真実であれば、[r]その必要があったのも真実だからね。
+[k]
+
+[charaFace C 34]
+
+＠ダ・ヴィンチ
+……それを、受け入れてくれるかどうかは別の話だけど。
+[k]
+
+[charaFace C 0]
+
+＠ダ・ヴィンチ
+ともあれ、オーディール・コールの[r]ラストポイントへレイシフトだ。
+[k]
+
+[charaFace C 1]
+＠ダ・ヴィンチ
+早速、準備を開始して欲しい。[r]再集合は13:00。よろしくね！
+[k]
+
+[messageOff]
+[wt 0.7]
+[fadeout black 1.5]
+[bgmStop BGM_MAP_100 1.5]
+[wait fade]
+
+[charaFadeout C 0.1]
+[pictureFrame cut063_cinema]
+
+[charaDepth I 3]
+[charaDepth H 2]
+[charaDepth L 1]
+
+[charaScale L 1.2]
+[charaFadein L 0.1 100,-240]
+[charaTalk I]
+[charaFace I 13]
+[charaFadein I 0.1 -256,-50]
+[charaFace H 0]
+[charaFadein H 0.1 256,-20]
+[wt 1.5]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_EVENT_141 0.1 0.8]
+
+＠シオン
+……さてハベにゃん。[r]話がまとまったところで再確認ですが……
+[k]
+
+[charaTalk H]
+[charaFaceFade H 17 0.2]
+
+＠ハベトロット
+みなまで言うなシオン。[r]例のアレなら問題なく収納してる。
+[k]
+
+＠ハベトロット
+この数ヶ月の特訓の成果だ。[r]システムの切り替えも誤作動なしで行える。
+[k]
+
+[charaFaceFade H 1 0.2]
+
+＠ハベトロット
+まあ、ボクは物覚え悪いからさ。
+[k]
+
+＠ハベトロット
+ふたりにはいつもの二倍、[r]仕事を増やしちゃったけど。
+[k]
+
+[charaTalk I]
+[charaFace I 0]
+
+＠シオン
+ダ・ヴィンチさんとプロフェッサーの[r]ダブル鬼教官体制でしたものね。お疲れさまです。
+[k]
+
+[charaFace I 9]
+
+＠シオン
+ですがこの件については[r]まだ口外は避けてください。
+[k]
+
+＠シオン
+過度な要素は作戦の失敗に繋がる、と[r]トリスメギストスⅡが進言していますので。
+[k]
+
+[charaTalk H]
+[charaFaceFade H 18 0.2]
+
+＠ハベトロット
+うん、納得してる。[r]でも一つ訊いていい？
+[k]
+
+＠ハベトロット
+『過度な要素』がかかっているのはどっち？[r]マスター？　それともマシュ？
+[k]
+
+[charaTalk I]
+[charaFace I 11]
+
+＠シオン
+もちろん両方にです。[r]残酷な事ですが。
+[k]
+
+[charaTalk H]
+[charaFaceFade H 1 0.2]
+
+＠ハベトロット
+……オッケー、了解。[r]たしかに気負いすぎるのはよくないもんな。
+[k]
+
+[charaFace H 0]
+
+＠ハベトロット
+でもずっと隠しているつもりはないぜ。[r]手が届くかどうかはボクの方で判断させて。
+[k]
+
+[charaTalk I]
+[charaFace I 0]
+
+＠シオン
+もちろんです。貴女は現カルデアメンバーに[r]おいて、もっともその扱いに適した者。
+[k]
+
+＠シオン
+妖精である貴女の判断であれば、[r]気難しい奇跡も手を掴んでくれるはずです。
+[k]
+
+[messageOff]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_141 2.0]
+[wait fade]
+
+[charaFadeout L 0.1]
+[charaFadeout I 0.1]
+[charaFadeout H 0.1]
+
+[scene 190800]
+[wt 2.0]
+
+[fadein black 2.0]
+[wait fade]
+
+[bgm BGM_MAP_57 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+さてと。カドック、準備中すまないね。
+[k]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+No, my preparations are simple enough.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.1 0,-50]
+
+＠ゴルドルフ
+I still don't understand why I was called here, though...
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+Now, now, Director, I'd like you to brew us some tea.
+[k]
+
+[messageOff]
+[charaFace C 23]
+[wt 1.0]
+
+＠ダ・ヴィンチ
+[line 3]I want to talk about the [#Grand Command Spell:Sirius Light].
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+...Right.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.1 0,-50]
+
+＠ゴルドルフ
+The [#Grand Command Spell:Sirius Light]? That Command Spell Kadoc has?
+[k]
+
+＠ゴルドルフ
+We just shouldn't use it, right?[r] It's not like he has any plans to.
+[k]
+
+[charaFace G 15]
+
+＠ゴルドルフ
+...Right?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+I have no intention of using it.[r] Only...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+Indeed. There is one critical flaw with the [#Grand Command Spell:Sirius Light].[r]
+[k]
+
+＠ダ・ヴィンチ
+And that is the fact that it was provided by Marisbury.
+[k]
+
+[charaFace C 34]
+
+＠ダ・ヴィンチ
+Its purpose and usage rights are likely tied to Chaldeas, the Earth model Marisbury created.
+[k]
+
+＠ダ・ヴィンチ
+The [#Grand Command Spell:Sirius Light] is a power strong enough to work miracles, but[line 3]
+[k]
+
+[charaFace C 22]
+
+＠ダ・ヴィンチ
+If I were Marisbury, there is one function I would definitely build in.
+[k]
+
+＠ダ・ヴィンチ
+What do you think it is, Kadoc?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 9]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+...Remote activation.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 22]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+Exactly. If you're going to grant power like this, you'd certainly account for the ability to trigger it yourself.
+[k]
+＠ダ・ヴィンチ
+今まで発動していない理由は不明だけど。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 0,-50]
+
+＠ゴルドルフ
+捨て置かれているんじゃないかね？
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+かもしれない。[r]ただ、それはそれとしてもう一つ問題がある。
+[k]
+
+＠ダ・ヴィンチ
+これはネモ・ナースとシオンと三人で、[r]キミの体を調べて判明したことだけど[line 3]
+[k]
+
+[bgmStop BGM_MAP_57 1.8]
+
+[messageOff]
+[charaFaceFade C 34 0.3]
+[wt 1.5]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+……続けてくれ。
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaDepth E 1]
+[charaDepth G 2]
+[charaDepth N 3]
+[charaDepth D 4]
+[charaDepth F 5]
+
+[charaScale D 1.15]
+[charaScale F 1.7]
+[charaScale N 1.3]
+[charaFace D 34]
+[charaFace F 0]
+[charaFadein D 0.6 180,-75]
+[charaFadein F 0.6 -180,-30]
+[charaFadein N 0.6 -190,-350]
+[charaMoveEase N -170,-350 0.8 easeOutSine]
+[charaMoveEase D 200,-75 0.8 easeOutSine]
+[charaMoveEase F -200,-30 0.8 easeOutSine]
+[wt 1.3]
+[charaFadeout E 0.1]
+[charaFace G 4]
+[charaFadein G 0.1 0,-50]
+[charaFaceFade D 22 0.2]
+
+＠ダ・ヴィンチ
+カドック。キミの寿命はもうすぐ尽きる。
+[k]
+
+[messageOff]
+[charaFadeout N 0.5]
+[charaFadeout D 0.5]
+[charaFadeout F 0.5]
+[wt 0.7]
+
+[bgm BGM_EVENT_142 0.1]
+
+[charaTalk on]
+[charaTalk G]
+
+＠ゴルドルフ
+[line 3]。[r][line 3]。
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 9]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+……そうか。そうだろうなぁ。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 5]
+[charaFadein G 0.1 0,-50]
+
+＠ゴルドルフ
+待ちなさい、技術顧問。[r]もう、マジで待って。
+[k]
+
+[charaFace G 8]
+
+＠ゴルドルフ
+……それは、どうにかならないのかね？
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+どうにかしようとしたよ。[r]したんだけど[line 3]
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFace D 9]
+[charaFace F 0]
+[charaFadein D 0.5 200,-75]
+[charaFadein F 0.5 -200,-30]
+[charaFadein N 0.5 -170,-350]
+[wt 0.7]
+[charaFadeout C 0.1]
+[charaFace G 8]
+[charaFadein G 0.1 0,-50]
+＠ダ・ヴィンチ
+The [#Grand Command Spell:Sirius Light] is entwined with your entire set of magic circuits[r]and has fused to them.
+[k]
+
+＠ダ・ヴィンチ
+Removing it while you are still alive is impossible.[r]Not unless you were a True Ancestor, capable of reconstruction even after death.
+[k]
+
+＠ダ・ヴィンチ
+Furthermore, the energy required to maintain Kadoc Zemlupus[r]is diminishing day by day.
+[k]
+
+＠ダ・ヴィンチ
+It is as though the Sirius Light[r]is feeding on your life force.
+[k]
+
+＠ダ・ヴィンチ
+And when the energy sustaining you runs out,[r]all that will remain is the glowing Sirius Light.
+[k]
+
+＠ダ・ヴィンチ
+That... strikes me as a terribly dangerous state of affairs.
+[k]
+
+[messageOff]
+[charaFadeout N 0.5]
+[charaFadeout D 0.5]
+[charaFadeout F 0.5]
+[wt 0.7]
+
+[charaTalk on]
+[charaTalk G]
+
+＠ゴルドルフ
+.......[r].......
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+So you don't know how much time I have left?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 34]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+I can't give you an exact timeframe.[r]Only that[line 3]I doubt you'd make it to the final battle.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+Understood. Then I'm fine until then, right?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+Yes. It's not like an illness.
+[k]
+
+＠ダ・ヴィンチ
+It's only a projection, but[r]once the Sirius Light consumes all your vitality[line 3]
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+...My life will come to an end, you mean.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+.......[r].......
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 8]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+No, I understand.[r]...As long as it doesn't interfere with this operation, I suppose it's fine.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 0,-50]
+
+＠ゴルドルフ
+Kadoc Zemlupus.[r]...Are you truly alright with that?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+Alright or not.
+[k]
+＠カドック
+[line 3]I came back to life prepared for that kind of an ending, after all.
+[k]
+
+[charaFace E 1]
+
+＠カドック
+More importantly, I have a favor to ask.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+Yeah.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+Please don't mention this to [%1] and Mash.
+[k]
+
+＠カドック
+We're about to head out and tackle a Singularity.
+[k]
+
+＠カドック
+I want to eliminate any information that might dampen their motivation or break their concentration.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 23]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+……Understood.[r]Thank you, Kadoc.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 0,-50]
+
+＠カドック
+Well then, I'll head on ahead to the control room.
+[k]
+
+[messageOff]
+[se ad95]
+[charaFadeout E 0.4]
+[wt 0.5]
+[seStop ad95 1.0]
+[wt 1.0]
+[se ad8]
+[wt 2.2]
+
+[charaTalk C]
+[charaFace C 34]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+He stayed calm right to the very end…….[r]I wouldn't have blamed him if he'd gotten angry at us.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 16]
+[charaFadein G 0.1 0,-50]
+
+＠ゴルドルフ
+Directing his anger at the technical advisor would accomplish nothing.
+[k]
+
+＠ゴルドルフ
+The one he ought to be angry at is Marisbury, for building those Grand Orders into A-Team. We mustn't lose sight of that.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+I suppose so, but…… Kadoc is still just a kid.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaSet F 1098239320 1 カドック2]
+
+[charaScale F 1.4]
+[charaDepth F 5]
+[charaDepth O 4]
+[charaDepth G 3]
+[charaDepth Q 2]
+[charaTalk G]
+[charaFace G 8]
+[charaFadein G 0.1 0,-50]
+[charaFadeTime Q 0.2 0.5]
+
+＠ゴルドルフ
+(And aren't you as well, Da Vinci……?[r] Your sleeping hours have been awfully long lately……)
+[k]
+
+[charaFadeout G 0.2]
+[charaFadeout Q 0.2]
+[wt 0.2]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+He's hardly any different in age from [%1] or Mash.
+[k]
+
+[charaFace C 10]
+
+＠ダ・ヴィンチ
+I suppose being a magus means he's just that much more resolved, though……
+[k]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 13]
+[charaFadein G 0.1 0,-50]
+
+＠ゴルドルフ
+[line 3]No, that's not it.[r]That wasn't the nature of it.
+[k]
+
+[charaFace G 8]
+
+＠ゴルドルフ
+...Though how exactly it differed, I couldn't quite say.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 34]
+[charaFadein C 0.1 0,-50]
+
+＠ダ・ヴィンチ
+I see.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaDepth G 3]
+[charaDepth Q 2]
+[charaTalk G]
+[charaFace G 8]
+[charaFadein G 0.1 0,-50]
+[charaFadeTime Q 0.2 0.5]
+
+＠ゴルドルフ
+(Mhm, rather than resolve, it looked more like[line 3])
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFace F 9]
+[charaFadein O 0.8 0,-200]
+[charaFadein F 0.8 -150,-50]
+[charaMove F -200,-50 15.0]
+[wt 1.0]
+
+＠
+The look of a prisoner facing judgment.
+[k]
+
+[messageOff]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_142 2.0]
+[wait fade]
+
+[charaFadeout G 0.1]
+[charaFadeout Q 0.1]
+[charaFadeout O 0.1]
+[charaFadeout F 0.1]
+[pictureFrame]
+
+[scene 157900]
+[wt 2.0]
+
+[fadein black 2.0]
+[wait fade]
+
+[cueSe SE_24 24_ade988 0.6]
+[wt 1.0]
+[seStop 24_ade988 0.7]
+[wt 1.0]
+
+[bgm BGM_EVENT_2 0.1]
+
+[charaTalk on]
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠フォウ
+Fou.
+[k]
+
+？1：What are you doing this time, Fou-kun?
+？！
+
+＠フォウ
+Fou!
+[k]
+
+[messageOff]
+[charaMove B -60,20 0.2]
+[se adm21]
+[wt 0.2]
+[charaMove B -180,-80 0.6]
+[charaFadeout B 0.4]
+[wt 1.0]
+[cueSe SE_21 21_ade621]
+[seStop 21_ade621 1.2]
+[charaFadeout B 0.4]
+[wt 1.7]
+
+？1：（Staying behind, huh...）
+？！
+
+[se ad870]
+[wt 1.2]
+
+＠マシュ
+Master, it's Mash.[r]Is Fou-san with you?
+[k]
+
+？1：Yeah, come on in.
+？！
+
+[messageOff]
+[se ad8]
+[wt 1.2]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.4 1]
+[wt 0.4]
+
+＠マシュ
+Fou-san.[r]It's almost time for Rayshifting.
+[k]
+
+＠マシュ
+You'll be holding down the fort today, so please behave.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠フォウ
+Fou!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes. Then, I'll be going!
+[k]
+
+[messageOff]
+[se ade422]
+[charaFadeout A 0.4]
+[wt 0.5]
+[seStop ade422 1.0]
+[wt 1.0]
+[se ad8]
+[wt 2.0]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠フォウ
+...[r]...
+[k]
+
+？1：（Staring intently after Mash as she leaves...）
+？！
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_2 1.5]
+[wait fade]
+
+[charaFadeout B 0.1]
+
+[charaSet A 1098257910 1 マシュ]
+
+[scene 132900]
+[wt 1.5]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_MAP_23 0.1]
+
+[charaTalk H]
+[charaFace H 17]
+[charaFadein H 0.1 1]
+
+＠ハベトロット
+Hm? Mash isn't here yet?
+[k]
+
+？1：She'll be here in a second.
+？！
+
+[messageOff]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[se ad8]
+[wt 1.8]
+
+[se ad666]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.4 1]
+[wt 0.4]
+[seStop ad666 0.2]
+
+＠マシュ
+Sorry to keep you waiting.
+[k]
+
+＠マシュ
+Habetrot-san, Master,[r] thank you for your help again this time.
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[se ad8]
+[wt 1.8]
+
+[se ad95]
+[seStop ad95 0.5]
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.4 1]
+[wt 0.4]
+
+＠カドック
+My bad, am I late?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No, you're right on time.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 11]
+[charaFadein E 0.1 1]
+
+＠カドック
+Good, good. Then let's go save the world.
+[k]
+
+？1：...?
+？！
+
+[charaFace E 1]
+
+＠カドック
+What is it?
+[k]
+
+？1：Sorry, it's nothing.
+
+？2：Did something happen?
+
+[charaFace E 8]
+
+＠カドック
+Nothing's wrong, don't worry about it.[r] You shouldn't be fretting over me when you're the junior here.
+[k]
+
+？！
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダ・ヴィンチ
+Alright, is everyone ready?[r]Then, Director Goredolf?
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 16]
+[charaFadein G 0.1 1]
+[wt 0.3]
+[charaMoveReturn G 0,-4 0.6]
+[wt 1.2]
+
+[charaFace G 13]
+
+＠ゴルドルフ
+Mash Kyrielight and Kadoc Zemlupus.[r]And Habetrot.
+[k]
+
+＠ゴルドルフ
+And lastly, [%1].
+[k]
+
+[charaFace G 14]
+
+＠ゴルドルフ
+Operation Order Call:[r]Proceed to Rayshift to the final point, the Settlement Singularity!
+[k]
+
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_MAP_23 1.5]
+[wait fade]
+
+[charaFadeout G 0.1]
+[scene 10000]
+[wt 0.5]
+
+[fadein black 0.5]
+[wait fade]
+
+[se ad12]
+[effect bit_talk_07_fs]
+[wt 4.0]
+
+[fadeout white 1.0]
+[wait fade]
+
+[effectDestroy bit_talk_07_fs]
+
+[pictureFrame cut063_cinema]
+[sceneSet L 245001 1]
+[charaScale L 1.2]
+[wt 1.0]
+
+[fadein white 1.0]
+[wait fade]
+[wt 2.0]
+[charaFadein L 1.0 30,-270]
+[charaMove L -30,-270 30.0]
+[wt 1.0]
+
+[bgm BGM_EVENT_79 0.1]
+[wt 0.5]
+
+＠
+Arise, judgment. Arise, judgment. Arise, judgment.
+[k]
+
+＠
+Let sins be met with punishment. That belongs to the gods.[r]And that very terror, it belongs to man.
+[k]
+
+＠
+Humanity bears sin,[r]and humanity has been dealt its punishment.
+[k]
+
+＠
+With the bleaching of Pan-Human History,[r]we have finally been forced to make a decision.
+[k]
+
+＠
+Time and time again,[r]the question that has plagued mankind.
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_79 3.0]
+[charaFadeout L 1.5]
+[wt 2.5]
+
+＠？？？
+[line 3]We will now begin the defendant's entry into the court.
+[k]
+
+[messageOff]
+[wt 0.5]
+[cueSe SE_25 25_ad1493]
+[wt 1.5]
+
+[fadeout black 2.0]
+[wait fade]
+
+[pictureFrame]
+[scene 10000]
+[wt 1.0]
+
+[fadein black 0.1]
+[wait fade]
+
+[skip false]
+[wt 1.0]
+
+[input selectBranch]
+[messageOff]
+[skip false]
+[soundStopAllFade 0.4]
+[blurOff]
+
+[charaSet A 98115000 1 初期化用ダミー]
+[charaSet B 98115000 1 初期化用ダミー]
+[charaSet C 98115000 1 初期化用ダミー]
+[charaSet D 98115000 1 初期化用ダミー]
+[charaSet E 98115000 1 初期化用ダミー]
+[charaSet F 98115000 1 初期化用ダミー]
+[charaSet G 98115000 1 初期化用ダミー]
+[charaSet H 98115000 1 初期化用ダミー]
+[charaSet I 98115000 1 初期化用ダミー]
+[charaSet J 98115000 1 初期化用ダミー]
+[charaSet K 98115000 1 初期化用ダミー]
+[charaSet L 98115000 1 初期化用ダミー]
+[charaSet M 98115000 1 初期化用ダミー]
+[charaSet N 98115000 1 初期化用ダミー]
+[charaSet O 98115000 1 初期化用ダミー]
+[charaSet P 98115000 1 初期化用ダミー]
+[charaSet Q 98115000 1 初期化用ダミー]
+[charaSet R 98115000 1 初期化用ダミー]
+[charaSet S 98115000 1 初期化用ダミー]
+[charaSet T 98115000 1 初期化用ダミー]
+[charaSet U 98115000 1 初期化用ダミー]
+[charaSet V 98115000 1 初期化用ダミー]
+[charaSet W 98115000 1 初期化用ダミー]
+[charaSet X 98115000 1 初期化用ダミー]
+[charaSet Y 98115000 1 初期化用ダミー]
+[charaSet Z 98115000 1 初期化用ダミー]
+[scene 10000]
+[cameraHome 0.1]
+[pictureFrame]
+[wt 0.4]
+
+[maskin black 1.0]
+[wait mask]
+[label selectBranch]
+[wt 0.5]
+
+[branchMaterial lblMaterial2]
+
+[charaSet A 98115000 1 初期化用ダミー]
+[sceneSet Z 10001 1]
+[charaScale Z 1.05]
+
+[charaEffect A bit_chapterstart404]
+[wt 11.5]
+[overlayFadein Z 0.2 0,-200]
+[wait charaEffect]
+
+[branch lblBranchMaterialEnd2]
+[label lblMaterial2]
+[fowardEffect bit_chapterstart404]
+[wait fowardEffect]
+
+[fadeout black 0.1]
+[wait fade]
+
+[label lblBranchMaterialEnd2]
+
+[wt 0.5]
+[soundStopAll]
+[end]

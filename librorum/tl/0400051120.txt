@@ -1,0 +1,682 @@
+＄04-00-05-11-2-0
+
+[enableFullScreen]
+[soundStopAll]
+
+
+[charaSet A 1098234900 1 ヨハンナ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 28010001 1 ダンテ]
+[charaSet D 1098321000 1 メタトロン・ジャンヌ]
+[sceneSet E 247200 1]
+[charaScale E 1.2]
+[sceneSet F 10000 1]
+[charaScale F 1.5]
+
+[charaSet G 98115000 1 エフェクト用]
+[charaSet H 98115000 1 エフェクト用]
+
+[charaSet I 1098323000 1 罪人_男性]
+[charaSet J 1098323100 1 罪人_女性]
+[charaSet K 1098228200 1 ケルベロス]
+[charaSet L 1098234900 1 ヨハンナ_拡大用]
+[charaScale L 1.2]
+
+[scene 247200]
+
+[charaTalk depthOff]
+[charaDepth A 1]
+[charaDepth E 2]
+[charaDepth F 3]
+[charaDepth B 4]
+
+[charaTalk off]
+[charaFadein E 0.1 0,-200]
+[charaFace A 14]
+[charaFadein A 0.1 1]
+
+[charaMove E 0,-250 5.0]
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_MAP_91 0.1]
+
+[wt 3.0]
+[charaFadeout E 0.8]
+[wt 1.0]
+
+
+[branchQuestNotClear lblNotClear01 3001222]
+＠ヨハンナ
+Dante Alighieri, was it?[r]What brings you to the Circle of Gluttony?
+[k]
+
+？1：（It really was Johanna...）
+？！
+
+[branch lblConf01]
+[label lblNotClear01]
+
+＠A：？？？
+Dante Alighieri, was it?[r]What brings you to the Circle of Gluttony?
+[k]
+
+[label lblConf01]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Lady Johanna.[r]...I would ask your permission to pass to the Fourth Circle...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaPut F 1]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+[charaFadeTime F 0.2 0.5]
+
+＠カドック
+(The phantom Pope Johanna...!)
+[k]
+
+[branchQuestNotClear lblNotClear02 3001222]
+
+[charaFace B 2]
+
+＠カドック
+(The oppressive presence is on a completely different level from Traum...[r] That was Johanna strictly as a human being.)
+[k]
+
+[charaFace B 13]
+
+＠カドック
+(This here is Johanna as the warden of Hell.[r] Her mental structure must be... fundamentally different.)
+[k]
+
+[charaFace B 2]
+
+＠カドック
+(...It's probably best to view her as someone else entirely,[r] wearing Johanna's skin.)
+[k]
+
+
+[branch lblConf02]
+[label lblNotClear02]
+[label lblConf02]
+
+[charaFadeout F 0.2]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠ヨハンナ
+Permission to pass...[r]Are you planning to reenact the *Divine Comedy*?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+＠ダンテ
+……No…… that’s not what I meant……。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 8]
+[charaFadein A 0.1 1]
+
+＠ヨハンナ
+I will grant you permission. But that is all I am giving you.[r]Understood?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaFadeTime F 0.2 0.5]
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+（……There’s definitely a hidden meaning to that……）
+[k]
+
+[charaFadeout F 0.2]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+……That is……。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 14]
+[charaFadein A 0.1 1]
+
+＠ヨハンナ
+It is fine.[r]It is a wall you must cross either way, is it not?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 18]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+……Yes, I understand.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 14]
+[charaFadein A 0.1 1]
+
+＠ヨハンナ
+[line 3]Let me confirm one thing.[r]You are heading from the Third Circle to the Fourth Circle.
+[k]
+
+＠ヨハンナ
+That is all, correct?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Yes, absolutely.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠ヨハンナ
+I see. Then take this as advice.
+[k]
+
+＠ヨハンナ
+Hold your breath as much as possible,[r]and run through the residential area with all you have.
+[k]
+
+[charaFace A 8]
+
+＠ヨハンナ
+Regarding the gatekeeper from earlier,[r]that transformation was your responsibility.
+[k]
+
+？1：……Eh?
+？！
+
+[messageOff]
+[charaTalk off]
+[charaDepth A 1]
+[charaDepth C 2]
+[charaDepth E 3]
+[charaDepth L 4]
+
+[charaFace L 13]
+[charaFadein L 0.6 -60,0]
+[charaFadein E 0.6 -60,-240]
+[charaMove L -10,0 15.0]
+[charaMove E -10,-240 15.0]
+[wt 1.0]
+[charaFadeout A 0.1]
+
+＠ヨハンナ
+He was able to perceive[r]that you eat regular meals on a daily basis.
+[k]
+
+＠ヨハンナ
+It is not that people in the Circle of Gluttony cannot eat.[r]It is that they cannot indulge in gluttony.
+[k]
+
+[charaFace L 8]
+
+＠ヨハンナ
+In other words, it means they have been completely stripped[r]of the sensation of filling their bellies.
+[k]
+[charaFace L 13]
+
+＠ヨハンナ
+Here, your very existence is a sin.[r]Leave this zone at once.
+[k]
+
+＠ヨハンナ
+Otherwise, a storm of slaughter shall consume this Sphere of Gluttony.[r]And[line 3]
+[k]
+
+[messageOff]
+[charaFace L 8]
+[wt 1.2]
+[charaFaceFade L 14 0.2]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+
+＠ヨハンナ
+You would end up consuming that which no human was ever meant to eat.
+[k]
+
+[messageOff]
+[charaFadeout E 0.6]
+[charaFadeout L 0.6]
+[wt 0.8]
+
+＠ダンテ
+……Let us hurry and leave this zone, quickly……
+[k]
+
+[messageOff]
+[wt 0.5]
+[bgmStop BGM_MAP_91 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout C 0.1]
+[scene 247101]
+[sceneSet E 247101 1]
+[charaScale E 1.2]
+
+[charaPut H 2000,2000]
+[charaEffect H bit_talk_rain_gr]
+
+[charaDepth G 1]
+[charaDepth C 10]
+[charaDepth D 11]
+[charaDepth B 12]
+[charaPut G 1]
+[charaEffect G bit_talk_rain_gr]
+[wt 1.0]
+
+[se ade307]
+[seVolume ade307 0 0]
+[seVolume ade307 1.0 0.1]
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_70 0.1]
+
+[charaTalk on]
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh…… So, seeing as it's terrifying, let's get moving right away……
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+That would probably be best.[r]Here, take a look around.
+[k]
+
+[messageOff]
+[subCameraOn 1]
+[charaLayer E sub #A]
+[charaLayer I sub #A]
+[charaLayer J sub #A]
+[charaLayer H sub #A]
+[subCameraFilter #A normal]
+
+[charaPut H 0,0]
+
+[charaDepth E 3]
+[charaDepth I 4]
+[charaDepth J 5]
+[charaDepth H 6]
+
+[charaScale I 0.8]
+[charaScale J 0.8]
+[charaTalk off]
+[charaFace I 6]
+[charaFace J 6]
+[charaFadein E 0 50,-200]
+
+[subRenderFadein #A 0.4 0,0]
+[charaMoveEase E 100,-200 1.2 easeOutSine]
+[wt 1.2]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+[charaFadeout D 0.1]
+
+[charaFadein I 0.4 -250,-70]
+[charaFadeinFSL J 0.4 -450,-70]
+[wt 2.6]
+
+[subRenderFadeout #A 0.5]
+[wt 0.5]
+[charaEffectDestroy H bit_talk_rain_gr]
+[charaFadeout E 0.1]
+[charaFadeout I 0.1]
+[charaFadeout J 0.1]
+[wt 0.3]
+[subCameraOff]
+[charaLayer E normal]
+[charaLayer I normal]
+[charaLayer J normal]
+[charaLayer H normal]
+
+＠カドック
+……Everyone, use these.
+[k]
+
+[messageOff]
+[se ade385]
+[charaMove B 0,10 0.4]
+[charaMoveScale B 1.05 0.4]
+[wt 0.4]
+[seStop ade385 0.4]
+[charaMove B 0,0 0.4]
+[charaMoveScale B 1.0 0.4]
+[wt 1.0]
+？1：Medicine……？
+？！
+
+[charaFace B 1]
+
+＠カドック
+It's a scent mask.[r]It's meant for demonic beasts, so no telling how well it'll actually work, but……
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 15]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+Oh, it'll be plenty useful.[r]Good work. I'll praise you for that.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠カドック
+Well, I'll take the compliment.[r]Once everyone's taken it, shall we head out?
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_70 1.0]
+[wipeout leftToRight 1.0 1]
+[seVolume ade307 1.0 0]
+[wait wipe]
+[wt 0.5]
+
+[cueSe SE_25 25_ad1469]
+[seVolume 25_ad1469 1.0 0.5]
+[cueSe SE_21 21_ad1065]
+[seVolume 21_ad1065 1.0 0.5]
+
+[scene 245901]
+[charaFadeout B 0.1]
+[wt 1.0]
+
+[seVolume 25_ad1469 1.0 1.0]
+[seVolume 21_ad1065 1.0 1.0]
+[seVolume ade307 1.0 0.1]
+[wipein rightToLeft 1.0 1]
+[wait wipe]
+
+[wt 1.0]
+[seStop 25_ad1469 1.0]
+[seStop 21_ad1065 1.0]
+[wt 1.0]
+
+[bgm BGM_EVENT_141 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+＠カドック
+Still…… we really aren't getting wet at all.[r]And there's not even a hint of toxicity touching us.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 20]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+Don't underestimate my blessing.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+No, I'm not underestimating it.
+[k]
+
+＠カドック
+It's just…… genuinely terrifying.[r]That's what you call the authority of an archangel.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+Ah, looks like the gate to the Fourth Circle is just ahead.[r]Will it be ogres, or serpents? Or perhaps……
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 17]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh…… needless to say,[r]what awaits us is none other than…… the hound of hell.
+[k]
+
+[charaFace C 10]
+
+＠ダンテ
+……Calling it a hound is already absurd enough,[r]a three-headed demonic beast……
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_141 1.0]
+[seVolume ade307 0.5 0]
+[wipeout rectangleStripLeftToRight 0.5 1]
+[wait wipe]
+
+[charaFadeout C 0.1]
+[wt 0.5]
+
+[wipein rectangleStripRightToLeft 0.5 1]
+[seVolume ade307 0.5 0.1]
+[wait wipe]
+[wt 0.5]
+
+[se ad252]
+[wt 1.0]
+[charaDepth K 1]
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.4 1]
+[wt 1.0]
+[se ad526]
+[wt 2.6]
+
+[seVolume ade307 0.5 0]
+[wipeout rectangleStripRightToLeft 0.5 1]
+[wait wipe]
+
+[charaFadeout K 0.1]
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+[wt 0.5]
+
+[seVolume ade307 0.5 0.1]
+[wipein rectangleStripLeftToRight 0.5 1]
+[wait wipe]
+
+[bgm BGM_BATTLE_195 0.1]
+
+＠カドック
+Cerberus...?!
+[k]
+
+＠カドック
+I see, the Inferno in the *Divine Comedy* did have records of it being there!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh... sorry for writing such a masterpiece...
+[k]
+
+？1：（You're not sorry at all...）
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+This thing differs at its very source from the Cerberus you've fought before.
+[k]
+
+[charaFace D 9]
+
+＠メタトロン・ジャンヌ
+It's not a monster from Greek mythology, but a fairytale monster that arrived out of nowhere one day.
+[k]
+
+[charaFace D 2]
+
+＠メタトロン・ジャンヌ
+The Cerberus of the *Divine Comedy* is the very symbol of gluttony. Meaning, to put it simply—
+[k]
+
+＠メタトロン・ジャンヌ
+Because Dante imagined it to be immensely powerful, the Cerberus in this Singularity got super strong, too.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh... I truly am sorry...[r]Since I'm so sorry... I will fight Cerberus myself...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 7]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+...It originates from Greek mythology, so our matchup is a bit bad. It might take a while... Pass!
+[k]
+
+？1：Could you maybe provide some backup?
+？！
+
+[charaFace D 28]
+
+＠メタトロン・ジャンヌ
+Backup?
+[k]
+
+[charaFace D 22]
+
+＠メタトロン・ジャンヌ
+Oh, very well, I suppose...[r]Since I have no choice, I'll help you fight!
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaDepth F 1]
+[charaDepth B 2]
+
+[charaFadeTime F 0.2 0.5]
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+(She looks completely unserious...)
+[k]
+
+
+[messageOff]
+[seStop ade307 0.5]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_195 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

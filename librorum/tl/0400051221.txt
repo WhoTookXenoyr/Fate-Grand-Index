@@ -1,0 +1,846 @@
+＄04-00-05-12-2-1
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 1098321400 1 モリアーティ]
+[charaSet B 1013001 1 カエサル]
+[charaSet C 3016000 1 ヘクトール]
+[charaSet D 1098239320 1 カドック]
+[charaSet E 28010001 1 ダンテ]
+[charaSet F 1098321000 1 メタトロン・ジャンヌ]
+[charaSet G 1098257910 1 マシュ]
+[charaSet H 1098323000 1 罪人]
+[charaSet I 98014000 1 罪兵士]
+[charaSet J 1098323100 1 罪人2]
+
+[charaSet L 98115000 1 エフェクト用]
+
+[sceneSet M 246900 1]
+[charaScale M 1.4]
+[sceneSet N 246900 1]
+[charaScale N 1.4]
+[sceneSet O 246900 1]
+[charaScale O 1.4]
+[sceneSet P 247600 1]
+[charaScale P 1.3]
+[sceneSet Q 10000 1]
+[charaScale Q 1.5]
+
+[scene 246900]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+[wt 0.1]
+
+[fadein black 0.5]
+[wait fade]
+
+[bgm BGM_EVENT_146 0.1]
+
+＠モリアーティ
+Hah[charaMoveReturn A 0,-3 0.3]—[wt 0.6]hah[charaMoveReturn A 0,-3 0.3]—[wt 0.6]hah[charaMoveReturn A 0,-3 0.3]...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カエサル
+And so, despite being right here in the Fourth Circle, I know absolutely nothing about the matter.
+[k]
+
+＠カエサル
+Wahahaha, farewell!
+[k]
+
+[messageOff]
+[se ad173]
+[charaMove B -50,0 0.4]
+[charaFadeout B 0.4]
+[wt 0.4]
+[seStop ad173 1.0]
+[wt 1.0]
+
+？1：You didn't help at allー!
+？！
+
+[charaTalk A]
+[charaFace A 11]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+That just now... I suppose we can chalk it up to picking the wrong person to ask.
+[k]
+
+[charaFace A 8]
+
+＠モリアーティ
+I mean, really—tapping someone on the shoulder and asking them to hear you out, only for it to turn out to be Caesar? Who expects that?!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠カドック
+Moriarty, you might want to go get yourself purified or something.
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_146 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout D 0.1]
+
+[charaTalk depthOff]
+[charaDepth M 1]
+[charaDepth H 2]
+[charaDepth N 3]
+[charaDepth J 4]
+[charaDepth O 5]
+[charaDepth I 6]
+
+[charaFadein M 0.1 50,-200]
+[wt 1.0]
+
+[charaMoveEase M 150,-200 1.5 easeOutSine]
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_104 0.1]
+[wt 0.3]
+
+[charaTalk H]
+[charaFace H 2]
+[charaFadein H 0.4 -150,0]
+[wt 0.5]
+
+＠罪人
+Ten billion QP!? I want it!![r]Hand it over!
+[k]
+
+[messageOff]
+[charaFadein N 0.5 -50,-200]
+[charaMoveEase N -150,-200 1.2 easeOutSine]
+[wt 1.2]
+[charaTalk J]
+[charaFace J 6]
+[charaFadein J 0.4 150,0]
+[wt 0.4]
+
+＠J：罪人
+An item worth 10 billion QP?[r]No, nothing like that actually exists!
+[k]
+
+[charaFace J 4]
+
+＠J：罪人
+Even if it did, why would I tell you, you idiot!!
+[k]
+
+[messageOff]
+[charaFadein O 0.5 50,-200]
+[charaMoveEase O 150,-200 1.2 easeOutSine]
+[wt 1.2]
+
+[charaTalk I]
+[charaFace I 3]
+[charaFadein I 0.4 -150,0]
+[wt 0.4]
+
+＠罪兵士
+Do you people even understand[r]just how much 10 billion QP is?
+[k]
+
+＠罪兵士
+It's five times 2 billion QP. Five times!
+[k]
+
+[charaFace I 4]
+
+＠罪兵士
+Do you have any idea how many days of back-breaking labor[r]it would take to earn that much...?
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_104 1.0]
+[fadeout black 1.0]
+[wait fade]
+[charaFadeout H 0.1]
+[charaFadeout I 0.1]
+[charaFadeout J 0.1]
+[charaFadeout M 0.1]
+[charaFadeout N 0.1]
+[charaFadeout O 0.1]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_221 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+Hmph... Getting lectured with cold logic by that last soldier[r]actually got me a little down...
+[k]
+
+？1：[&自分:I] think so too...
+？！
+
+[charaFace A 8]
+
+＠モリアーティ
+And our results are practically zero![r]We haven't even found a single clue!
+[k]
+
+[charaFace A 9]
+
+＠モリアーティ
+Ah, this is a real bind.[r]What on earth should we do...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+＠？？？
+What's all this?
+[k]
+
+＠？？？
+I heard all the commotion and came to check—[r]what are you lot up to?
+[k]
+
+[messageOff]
+[se ad173]
+[wt 1.0]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.4 1]
+[wt 0.4]
+[seStop ad173 0.4]
+[wt 1.2]
+
+？1：...Hektor!?
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 19]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+Hektor of the gleaming helm, the great hero of Troy...?[r]I want his autograph...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+I'm pretty sure Hektor was supposed to be[r]in the First Circle, Limbo...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 10]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+According to the *Divine Comedy*... yes...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+＠ヘクトール
+That's where I was summoned, you see...[k]
+
+＠ヘクトール
+Unfortunately, I had too much time on my hands, so I'm doing a bit of side work, as they say.[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 5]
+[charaFadein G 0.1 1]
+
+＠マシュ
+Side work...?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ヘクトール
+Hell isn't just a world of pure torment anymore.[r] Especially the fourth circle of Greed.
+[k]
+
+[charaFace C 1]
+
+＠ヘクトール
+Nowadays, I'm just a cheap security guard.
+[k]
+
+[charaFace C 0]
+
+＠ヘクトール
+...And what about you lot?
+[k]
+
+＠ヘクトール
+You don't look like ordinary sinners at all.[r] Yet here you are, making a fuss about wanting 10 billion QP.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+（I'll leave it to you whether to tell him or not.）
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+[wt 1.0]
+
+？1：Well, actually[line 3]
+？！
+
+[bgm BGM_EVENT_221 1.0 0.4]
+[wipeout rollRight 1.0 1.0]
+[wait wipe]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+[wt 0.5]
+
+[bgm BGM_EVENT_221 1.0 1.0]
+[wipein rollLeft 1.0 1.0]
+[wait wipe]
+
+＠ヘクトール
+Hahaha! Well, that's quite the misfortune!
+[k]
+
+[charaFace C 0]
+
+＠ヘクトール
+Well, as for Caren, the administrator of this hell,[r] she's known among the Seven Ladies for having a particularly [#good] personality.
+[k]
+
+＠ヘクトール
+Looks like you might just have to resign yourselves to earning that 10 billion.
+[k]
+
+？1：It'll take way too long...
+？！
+
+[charaFace C 4]
+
+＠ヘクトール
+Still, 10 billion, huh...
+[k]
+
+＠ヘクトール
+To be completely honest with you, that's impossible.
+[k]
+
+[charaFace C 5]
+
+＠ヘクトール
+There are no items worth 10 billion anywhere in this hell.
+[k]
+
+＠ヘクトール
+Back in the 2000s, for instance... let's see,[r] buying an aircraft carrier might cost over 10 billion QP, perhaps?
+[k]
+
+＠ヘクトール
+Even then, that's something a nation buys,[r] not something an individual owns or purchases.
+[k]
+
+＠ヘクトール
+Which means you'd either have to gather multiple items[r] to reach 10 billion QP...
+[k]
+
+＠ヘクトール
+Or have a [#human being worth 10 billion] stand right before you,[r] I suppose.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠カドック
+No... there's no way a human being is worth 10 billion.
+[k]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+
+＠ヘクトール
+Well, that's true enough.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+Heh... considering Lord Hektor, wouldn't ten billion be fair?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+
+＠ヘクトール
+I'm not worth all that much.[r]When it all comes down to it, this old man is just the general of a fallen nation.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 7]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+...No, I don't think so at all...!
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+Now, now, Dante, calm down.
+[k]
+
+＠モリアーティ
+What matters isn't your personal scale of values,[r]it's the scale used by the administrator of this domain.
+[k]
+
+[charaFace A 11]
+
+＠モリアーティ
+...This is a tricky one.
+[k]
+
+＠モリアーティ
+That administrator, Caren,[r]doesn't seem like the type to idolize heroes.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 8]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+...Ngh... that's... undoubtedly true...
+[k]
+
+[messageOff]
+[charaFadeout E 0.1]
+[wt 0.5]
+
+？1：What about Metatron?
+
+[branch select01]
+
+？2：How about Mash Kyrielight?
+
+[branch select02]
+
+？！
+
+[label select01]
+
+[charaTalk F]
+[charaFace F 25]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ
+Eh, me?[r]Ten billion for me...
+[k]
+
+[charaFace F 9]
+
+＠メタトロン・ジャンヌ
+...Probably not, unfortunately.[r]You know why, right?
+[k]
+
+[charaFace F 14]
+
+＠メタトロン・ジャンヌ
+Still, I'm glad you think I'm worth ten billion.[r]Praise accepted.
+[k]
+
+？1：In that case... Mash?
+？！
+
+
+[charaFadeout F 0.1]
+[wt 0.1]
+[branch select_end]
+
+[label select02]
+
+[branch select_end]
+
+[label select_end]
+[charaTalk G]
+[charaFace G 5]
+[charaFadein G 0.1 1]
+
+＠マシュ
+...Eh? M-Me?[wt 1.2][charaFace G 21][r]No[messageShake 0.05 2 2 0.3] way! I don't think that's possible at all!
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ
+Really? I think she'll do surprisingly well.[r]I mean, she's Mash, after all.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 4]
+[charaFadein G 0.1 1]
+
+＠マシュ
+Y-You really think so...?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+Hmm. Indeed, she possesses a distinct singularity[r]—a rarity—even among Servants.
+[k]
+
+[charaFace A 11]
+
+＠モリアーティ
+If we spin it right with a bit of [#silver-tongued:smooth] salesmanship,[r]could we actually reach 10 billion...?
+[k]
+
+？1：Silver-tongued...?
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 12]
+[charaFadein G 0.1 1]
+
+＠マシュ
+I am not particularly skilled at giving sales pitches...
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+Then why doesn't Moriarty pitch her?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+I would love to, but I'm afraid my salesmanship is a lost cause.
+[k]
+
+[charaFace A 8]
+
+＠モリアーティ
+After all, my own neck is on the line right now.
+[k]
+
+[charaFace A 10]
+
+＠モリアーティ
+The moment they realize I'm 'lying to make 10 billion,'[r]the whole thing falls apart.
+[k]
+
+＠モリアーティ
+That administrator would never trust[r]a pitch coming from me.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+Hmm... Then what do we do?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+[bgmStop BGM_EVENT_221 1.0]
+
+＠モリアーティ
+Oh, if that's the issue, we have just the person for the job.[r]Didn't we cross paths with him only moments ago?
+[k]
+
+？1：Caesar...!
+？！
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+
+[se ad173]
+[wt 1.0]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.4 1]
+[wt 0.4]
+[seStop ad173 0.2]
+[bgm BGM_SEIHAI_1 0.1]
+
+＠カエサル
+Hm? From earlier?[r]Hahaha, what is this about?
+[k]
+
+？1：Care to try pitching a 10 billion QP sale?
+？！
+
+[charaFace B 1]
+
+＠カエサル
+[line 3]Ho.[r]Let's hear the details.
+[k]
+＠カエサル
+何か飲むかね？
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠カドック
+……Are there really taverns in Hell, Dante?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 10]
+[charaFadein E 0.1 1]
+
+＠ダンテ
+Hmph... Well, you see... As the author, I'd rather they repent and accept their punishment, but...
+[k]
+
+[charaFace E 9]
+
+＠ダンテ
+...Then again, this isn't entirely *my* Hell anymore, so... Um...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カエサル
+If this were the Third Circle of the Gluttonous, overindulgence would simply be another sin.
+[k]
+
+＠カエサル
+However, this is the Fourth Circle: [r]the realm of Avarice, for those who hoarded wealth and possessions.
+[k]
+
+[charaFace B 1]
+
+＠カエサル
+Therefore, sharing a drink or two should be leniently overlooked by our esteemed Chief Judge!
+[k]
+
+＠カエサル
+...Or so goes the flimsy excuse[r]under which this place is operated.
+[k]
+
+＠カエサル
+Hahaha, a bit of a stretch, even for me.[r]Would you agree with this interpretation, Lady Metatron?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 13]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ（怠惰）
+Ugh... Well... I suppose it's fine...
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カエサル
+...Hahaha, let's call that a yes for now.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+Then, will you take the job?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カエサル
+Of course![r]And naturally, no reward is necessary!
+[k]
+
+？1：No way?!
+？！
+
+[charaFace B 0]
+
+＠カエサル
+Hahaha. Don't be shy.[r]We go back a ways, you and I.
+[k]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaDepth D 2]
+[charaDepth Q 1]
+
+[charaPut Q 0,-200]
+[charaFadeTime Q 0.2 0.5]
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+
+＠カドック
+（Ugh, how shady...！）
+[k]
+
+[charaFadeout Q 0.2]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カエサル
+Now then, you are Mash Kyrielight, correct?[k]
+
+＠カエサル
+To help raise your value, I suppose I should hear what you have to say.[k]
+
+
+[messageOff]
+[wt 1.0]
+[fadeout black 2.0]
+[bgmStop BGM_SEIHAI_1 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

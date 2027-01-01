@@ -1,0 +1,2287 @@
+＠モリアーティ
+That covers it. That is one example of accumulating good deeds.
+[k]
+
+[charaFace A 0]
+
+＠モリアーティ
+Basically, as penance, you gather things that correspond to your specific sin.
+[k]
+
+＠モリアーティ
+For the Gluttony District, you procure the necessary ingredients. For the Greed District, you hand over whatever is desired, and so on.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+And what about the Lust District?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh, you're better off not knowing.
+[k]
+
+[charaFace C 10]
+
+＠ダンテ
+...Because in the Lust District, what needs to be gathered tends to involve human bodies...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+Definitely best to leave that alone!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Hmph... Though, most residents of the Lust District spend their time in prayer.
+[k]
+
+＠ダンテ
+They refuse to even leave their homes, claiming there are too many temptations outside... yes.
+[k]
+[charaFace C 1]
+
+＠ダンテ=spot[C]
+Therefore... it is basically the safest place of all.[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠モリアーティ=spot[A]
+Well then, shall we be heading back, everyone?[r]Night is almost upon us—the time of the angels.[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック=spot[B]
+Night? ...The sky's completely flat, but it doesn't look dark.[r]If anything, isn't it too bright?[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ=spot[C]
+Heehee... It will be 6 PM shortly...[r]When it turns 6, night begins...[k]
+
+＠ダンテ=spot[C]
+When night falls, the angels open their glowing eyes[r]and fly all about... So scary...[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+＠カドック=spot[B]
+You mean angels are going to be flying all over the place?[r]...Let's hurry![k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠マシュ=spot[D]
+Understood. Everyone, let's make haste to the bus![k]
+
+[messageOff]
+[bgmStop BGM_EVENT_5 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaSet D 1098257800 1 マシュ]
+[scene 245800]
+
+
+
+[cueSe SE_23 23_ade948]
+[wt 2.0]
+[cueSe SE_24 24_ade1070]
+
+
+[charaDepth I 2]
+[charaDepth J 1]
+
+[charaFadein I 0.1 0,-385]
+[charaFadein J 0.1 -50,-220]
+[wt 1.5]
+
+[fadein black 1.0]
+[charaMove J 50,-220 6.0]
+[cueSe SE_24 24_ade1067]
+[wait fade]
+
+[wt 4.0]
+
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout J 0.1]
+[charaFadeout I 0.1]
+[scene 246100]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_194 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠モリアーティ=spot[A]
+Phew. And so we return once more to our dear 'Granat'.[k]
+
+＠モリアーティ=spot[A]
+Well then, you should go pay a visit to Amakusa Shirou.[r]And when you do, show him that certain something, alright?[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠ダンテ=spot[C]
+Arrivederci, until we meet again...[r]...At dinnertime.[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+＠カドック
+意外に早い再会な気がする。
+[k]
+
+[messageOff]
+[bgm BGM_EVENT_194 1.0 0.4]
+[fadeout black 1.0]
+[wait fade]
+
+
+[scene 246300]
+[cameraMove 0.1 0,0 1.01]
+[charaFadeout B 0.1]
+[wt 1.0]
+
+[cueSe SE_24 24_ade1071]
+[bgm BGM_EVENT_194 1.0 1.0]
+[fadein black 1.0]
+[wait fade]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠マシュ
+ただいま戻りました！　２２１Ｂ探偵事務所です！
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠アショカ王
+戻ったな。
+[k]
+
+[charaFace E 1]
+
+＠アショカ王
+ほう。『聖杯の雫』を手に入れたか。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠マシュ
+はい、お陰様で問題なく。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaDepth K 1]
+[charaDepth B 5]
+[charaPut K 1]
+[charaFadeTime K 0.2 0.5]
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+（一応中立派というか、敵でもあるというか……。[r]　ま、秘密にしてもバレるか）
+[k]
+
+[charaFadeout K 0.2]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 7]
+[charaFadein E 0.1 1]
+
+＠アショカ王
+それは、[#煉獄:Purgatorial]巡りの助けになるだろう。[r]だが心せよ。
+[k]
+
+[charaFace E 0]
+
+＠アショカ王
+天使は常に、貴方たちの傍らに在る。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.1 1]
+
+＠マシュ
+はい！
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠アショカ王
+[line 3]dinner is stir-fried vegetables.[r][#夕餉:Dinner] is stir-fried vegetables.
+[k]
+
+？1：The [#転輪:Wheel-Turning] [#聖王:Holy King] is...
+？2：Preparing dinner...
+？！
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 12]
+[charaFadein D 0.1 1]
+
+＠マシュ
+美味しそうですね、楽しみにしています！
+[k]
+
+＠マシュ
+さて、マスター。[r]天草さんに、こちらを見せに行きましょう。
+[k]
+
+[messageOff]
+[cameraMove 0.4 0,10 1.01]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.01]
+[wt 1.2]
+[fadeout black 1.0]
+[bgm BGM_EVENT_194 1.0 0.4]
+[wait fade]
+
+[se ad570]
+[scene 246600]
+[charaFadeout D 0.1]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+[wt 1.2]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_194 1.0 1.0]
+[se ad93]
+[wait fade]
+
+＠天草四郎
+Hello, everyone. Welcome back.[r]By the look of things, it seems you've successfully collected your reward.
+[k]
+
+[messageOff]
+[subRenderFadeinFSSideR #A 0.4 300,-150]
+[subRenderMoveEaseFSSideR #A 300,-200 0.6 easeOutSine]
+[wt 0.8]
+
+？1：これだね？
+？！
+
+＠天草四郎
+Indeed, this is the defining feature of this Singularity.[r]Or rather, "Drops of the Holy Grail" just lying around everywhere.
+[k]
+
+[charaFace F 0]
+
+＠天草四郎
+Now then, you need six more.[r]Please save someone else and bring another one back to us.
+[k]
+
+[subRenderFadeout #A 0.4]
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Six more?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+Yes. If you bring me six more, I'll have a fine gift[r]prepared for [&you:you].
+[k]
+
+？1：わかった
+？！
+
+[charaFace F 7]
+
+＠天草四郎
+I'll be looking forward to it.[r]I'm counting on you, then.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠マシュ
+Dinner will be served soon. What will you be doing, Amakusa-san?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+Ah, don't worry about me. I don't require meals.[r]Please let Irene know I won't be eating.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+That reminds me.[r]I wanted to talk to you about something later. Would you have a moment?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+Yes, of course.
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_194 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[scene 246400]
+[charaFadeout F 0.1]
+[wt 1.0]
+[charaSet B 1098320700 1 カドック]
+
+[charaDepth B 5]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_77 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠カドック
+Now then, for dinner... King Ashoka mentioned[r]it's going to be stir-fried vegetables.
+[k]
+
+？1：あとはアイリーンが肉を……
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaDepth D 4]
+[charaDepth G 2]
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠マシュ
+I wonder what kind of meat it is.
+[k]
+
+[messageOff]
+
+[charaScale G 0.85]
+[cueSe SE_24 24_ad1354]
+[seStop 24_ad1354 0.4]
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.2 -240,-50]
+[charaMove G -260,-50 0.2]
+[wt 0.3]
+
+＠アイリーン
+Are you guys up for some weird meat?
+[k]
+
+[se ad7 0.5]
+[charaFace D 5]
+[charaMoveEase D 60,0 0.2 easeOutSine]
+
+＠マシュ
+……！[wt 0.8][r]Oh—you startled me. It's just you, Irene.
+[k]
+
+[charaFace G 11]
+
+＠アイリーン
+What's this? Feeling guilty because you were talking behind my back?
+[k]
+
+？1：マシュはそんなことしません
+？！
+
+[charaFace G 13]
+
+＠アイリーン
+You're quicker to defend her than she is...[r]I'm just kidding, just kidding.
+[k]
+
+[charaFace G 1]
+
+＠アイリーン
+Anyway, about the meat. I brought some phantasm beast meat.[r]Being Japanese, ginger pork is the way to go, right?
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout G 0.1]
+[wt 0.1]
+[charaScale G 1.0]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+Hold on, you're not even Japanese.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+These days, you shouldn't assume someone's nationality just by their looks.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+……Well, that's true, but…… yeah, I suppose……
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Well, except I'm actually not Japanese.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaFadeTime K 0.2 0.5]
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+
+＠カドック
+(Little brat.)
+[k]
+
+[messageOff]
+[charaFadeout K 0.2]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+[wt 0.5]
+
+？1：生姜焼きいいね……
+？！
+
+[charaFace G 1]
+
+＠アイリーン
+Then, will both of you help me with the cooking?
+[k]
+
+＠アイリーン
+Oh, you don't have to, Kirelieight,[r]you must be exhausted after everything that happened, right?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 5]
+[charaFadein D 0.1 1]
+＠マシュ
+え？　いえ、疲れはそれほど……。[r]わたしもお手伝いします。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+まあまあ、キリエライトはでーんと[r]座ってなさいな。
+[k]
+
+＠アイリーン
+よし、やるぞキミたちー！
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[wait fade]
+[cueSe SE_23 23_ade829]
+[wt 1.5]
+[seStop 23_ade829]
+[cueSe SE_24 24_ade1108]
+[wt 1.5]
+[seStop 24_ade1108 0.2]
+[cueSe SE_21 21_ade597]
+[wt 2.0]
+
+[seStop 21_ade597 1.0]
+[fadein black 1.0]
+[wait fade]
+
+＠アイリーン
+でっきあがりー！
+[k]
+
+？1：タマネギの切りすぎで目が痛い……
+
+[messageOff]
+[branch select01]
+
+？2：……味見誰かしたっけ？
+[branch select02]
+
+？！
+
+[label select01]
+[wipeout openEye 0.4 1]
+[wait wipe]
+
+[blur lens 0.1 4 1]
+[wt 0.1]
+
+[wipein openEye 0.4 1]
+[wait wipe]
+
+[wipeout openEye 0.4 1]
+[wait wipe]
+
+[wipein openEye 0.4 1]
+[wait wipe]
+
+[charaFace G 9]
+
+＠アイリーン
+あ、ごめん。目を洗いに行ってきなー。[r]共用の洗面所が１０１号室の隣にあるから。
+[k]
+
+
+[messageOff]
+[se ade247]
+[wipeout leftToRight 0.7 1]
+[wait wipe]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+[scene 10000]
+
+[wipein leftToRight 0.7 1]
+[wait wipe]
+
+[fadeout black 0.1]
+[wait fade]
+
+[wipeFilter openEye 0.6 1.0]
+[wt 0.1]
+
+[scene 246300]
+[charaDepth U 1]
+[charaDepth L 2]
+[charaFadein U 0.1 0,-200]
+[charaFadeout G 0.1]
+
+[wt 1.0]
+
+
+
+[seStop ade247 0.7]
+[fadein black 1.0]
+[wait fade]
+[wt 1.0]
+
+[cueSe SE_24 24_ad1354]
+[seStop 24_ad1354 0.4]
+[charaTalk L]
+[charaFace L 21]
+[charaFadein L 0.4 1]
+[wt 0.4]
+
+＠？？？
+……ふぁぁ……だる……。
+[k]
+
+？1：誰かいる？
+？！
+
+[charaFace L 24]
+
+＠？？？
+いないよー。[r]何、洗面所？　はいはい、ついてきな。
+[k]
+
+[messageOff]
+[charaFace L 0]
+[cueSe SE_24 24_ad1354]
+[seStop 24_ad1354 0.4]
+[charaMoveScale L 1.1 0.4]
+[charaMove L 0,15 0.4]
+[wt 0.4]
+[cueSe SE_21 21_ad1070]
+[seVolume 21_ad1070 0 0.4]
+[wt 0.6]
+
+[cueSe SE_24 24_ad1354]
+[se ade247]
+[charaMove U 0,-240 2.0]
+[charaMoveScale U 1.2 2.0]
+[wt 1.8]
+[seStop ade247 0.2]
+[seStop 24_ad1354 0.2]
+[charaFace L 9]
+＠？？？
+Right here.[r]Go wash your face already.
+[k]
+
+？1：Thanks!
+？！
+
+[charaFadeIn L 14]
+
+＠？？？
+Don't mention it.
+[k]
+
+
+[messageOff]
+[fadeout black 1.0]
+[wt 0.5]
+[cueSe SE_24 24_ade1072]
+[wait fade]
+[wipeOff]
+[wt 0.5]
+
+[cueSe SE_25 25_ad1480]
+
+[blurOff]
+[charaFadeout U 0.1]
+[charaFadeout L 0.1]
+[wt 3.4]
+[seStop 25_ad1480 0.6]
+
+[fadein black 1.0]
+[wait fade]
+
+[wt 1.2]
+
+？1：Was that the caretaker just now...?
+？！
+
+[wt 0.5]
+[se ade247]
+[wipeout rightToLeft 0.7 1]
+[wait wipe]
+[scene 246400]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.1 1]
+[wt 0.5]
+[seStop ade247 1.0]
+
+[wipein leftToRight 0.7 1]
+[wait wipe]
+
+＠アイリーン
+Ah, they're back, they're back.[r]Let's eat, then. Come on, let's eat.
+[k]
+
+[branch select_end]
+
+
+[label select02]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+What, you didn't?[r]What about you, Irene?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 10]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+As if I wouldn't.[r]The ginger pork sauce is flawless!
+[k]
+
+[charaFace G 2]
+
+＠アイリーン
+And how it pairs with the meat... well, it's not bad, I'd say![r]Probably!
+[k]
+
+[charaFace G 1]
+
+＠アイリーン
+Oh, and all three of you wash your hands before eating.
+[k]
+
+？1：[&Fair enough.:You're right about that.]
+？！
+
+＠アイリーン
+The shared washroom is down the hall past room 101.
+[k]
+
+
+[messageOff]
+[cueSe SE_24 24_ad1354]
+[se ade247]
+[bgm BGM_EVENT_77 0.7 0.4]
+[wipeout leftToRight 0.7 1]
+[wait wipe]
+
+[seStop 24_ad1354 1.0]
+[seStop ade247 1.0]
+[charaFadeout G 0.1]
+[wt 1.0]
+[scene 246300]
+
+[wipein rightToLeft 0.7 1]
+[bgm BGM_EVENT_77 0.7 0]
+[wait wipe]
+
+[charaTalk L]
+[charaFace L 25]
+[charaFadein L 0.4 1]
+[wt 0.4]
+
+＠？？？
+Ah.
+[k]
+
+？1：Huh?
+？！
+
+[charaFadeout L 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[charaFace B 4]
+[charaFace D 5]
+[charaFadeinFSR D 0.1 2]
+[charaFadeinFSL B 0.1 0]
+＠二人
+……。[r]……。
+[k]
+
+[charaFadeout B 0.1]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk on]
+
+[charaTalk L]
+[charaFace L 24]
+[charaFadein L 0.1 1]
+
+＠？？？
+……Scuttling away.
+[k]
+
+[messageOff]
+[cueSe SE_24 24_ad1354]
+[charaMove L -50,0 0.4]
+[charaFadeout L 0.4]
+[wt 0.6]
+[seStop 24_ad1354 0.4]
+[cueSe SE_24 24_ade1072]
+[wt 1.5]
+
+[bgm BGM_EVENT_77 1.0 1.0]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFace D 5]
+[charaFadeinFSR D 0.1 2]
+[charaFadeinFSL B 0.1 0]
+
+＠カドック
+...I could swear someone... was just here.
+[k]
+
+[charaFace D 13]
+
+＠マシュ
+They were... Um...
+[k]
+
+？1：Someone who looked like Jeanne...
+？！
+
+
+[messageOff]
+[se ade247]
+[cueSe SE_24 24_ad1354]
+[bgm BGM_EVENT_77 0.7 0.4]
+[wipeout rightToLeft 0.7 1]
+[wait wipe]
+
+[scene 246400]
+[charaFadeout B 0.1]
+[charaFadeout D 0.1]
+
+[wt 1.0]
+[seStop 24_ad1354 1.0]
+[seStop ade247 1.0]
+
+[bgm BGM_EVENT_77 0.7 1.0]
+[wipein leftToRight 0.7 1]
+[wait wipe]
+
+[charaTalk G]
+[charaFace G 9]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Huh? A Servant who looked like Jeanne?[wt 1.2][charaFace G 12][r]Ah—... Just your imagination!
+[k]
+
+[charaFace G 2]
+
+＠アイリーン
+Let's just pretend you saw nothing!
+[k]
+
+[branch select_end]
+
+[label select_end]
+[messageOff]
+[wt 1.0]
+[bgmStop BGM_EVENT_77 1.0]
+[fadeout black 1.0]
+[wait fade]
+[charaFadeout G 0.1]
+
+[charaDepth K 1]
+[charaDepth O 2]
+
+[charaPut K 1]
+[charaFadeTime K 0.1 0.5]
+[charaFadein O 0.1 0,-200]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[se ad139]
+[wt 3.0]
+[charaFadeout K 0.2]
+[charaFadeout O 0.2]
+[wt 0.2]
+
+[bgm BGM_EVENT_92 0.1]
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Oh, went off without a hitch.[r]How was it, [%1]?
+[k]
+
+＠アイリーン
+...Well, looking at your face, I suppose words aren't necessary. Heh-heh-heh.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+
+＠カドック
+No way I'm using chopsticks. Lend me a fork.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 12]
+[charaFadein D 0.1 1]
+＠マシュ
+はい、こちらをどうぞ。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠カドック
+マシュは器用に箸を使うな……。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 12]
+[charaFadein D 0.1 1]
+
+＠マシュ
+ふふふ。
+[k]
+
+？1：野菜炒めも美味しい！
+？！
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠カドック
+確かにこれ絶品だな……。[r]野菜の味が濃い。
+[k]
+
+[messageOff]
+[charaTalk E,B,D]
+[charaDepth D 0]
+[charaDepth B 0]
+[charaDepth P 1]
+[charaDepth E 2]
+[charaScale E 1.2]
+[charaFace E 7]
+[charaFadein E 0.6 25,0]
+[charaFadein P 0.6 200,-250]
+[charaMove E -25,0 20.0]
+[charaMove P 150,-250 20.0]
+[wt 1.0]
+[charaFadeout B 0.1]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+[wt 1.8]
+[charaFadeout E 0.6]
+[charaFadeout P 0.6]
+[wt 0.6]
+[charaMove E -25,0 0.1]
+[charaMove P 150,-250 0.1]
+[charaScale E 1.0]
+
+＠マシュ
+大勢で食卓を囲むのは、楽しいですね！
+[k]
+
+[charaFace D 12]
+
+＠マシュ
+それはそうと……[r]モリアーティさんとダンテさんはどちらに？
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaDepth E 1]
+[charaDepth B 2]
+[charaDepth P 3]
+[charaDepth C 4]
+[charaDepth A 5]
+[charaFadein P 0.4 0,-280]
+[charaMoveEase P -80,-280 1.0 easeOutSine]
+[wt 1.2]
+[cueSe SE_24 24_ad1354]
+[seStop 24_ad1354 0.4]
+[charaFace A 11]
+[charaFadeinFSSideR A 0.2 250,0]
+[charaMoveFSSideR A 220,0 0.4]
+[se ade247]
+[seStop ade247 0.4]
+[charaFace C 9]
+[charaFadeinFSSideR C 0.2 50,0]
+[charaMoveFSSideR C 20,0 0.4]
+[charaFadeout D 0.1]
+
+[wt 0.8]
+
+[charaTalk on]
+[charaTalk A]
+
+＠モリアーティ
+いや、すまない！　書類整理に思ったよりも[r]時間が掛かってしまった。
+[k]
+
+[charaFace C 9]
+
+＠ダンテ
+……申し訳ない。[r]料理は……もうできているか。
+[k]
+
+[charaFace A 5]
+
+＠モリアーティ
+今日は和食か。うん、和食はいいな。[r]ダンテ、君は箸を使えたっけか？
+[k]
+
+[charaFace C 10]
+
+＠ダンテ
+フフ……残念ながら、[r]フォークの方が性に合う……。
+[k]
+
+[charaFace A 11]
+
+＠モリアーティ
+白飯が食べにくいと思うぞ。
+[k]
+
+[charaFace C 10]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠ダンテ
+パンを食べるから問題ない……。
+[k]
+
+[messageOff]
+[charaTalk C,B]
+[charaFadeout P 0.4]
+[charaFadeout C 0.4]
+[charaFadeout A 0.4]
+[wt 0.6]
+＠カドック
+っていうか、モリアーティよく食べられるな。[r]白飯は割と苦手な人間も多いらしいが。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+僕は平気だよ。[r]英国人はどんな世界の料理でも食べられるからネ。
+[k]
+
+＠B：全員
+……。[r]……。
+[k]
+
+[charaFace A 11]
+
+＠モリアーティ
+おいおい、ここは
+[k]
+
+[charaFace A 6]
+
+＠モリアーティ
+『地元の料理が一番苦手なんじゃないかＨＡＨＡＨＡ』
+[k]
+
+[charaFace A 8]
+
+＠モリアーティ
+って返すところだぞ。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+……そういう自虐ギャグは好まず……。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+倫理的にアウト。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.1 1]
+
+＠マシュ
+カドックさんに一票です。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 7]
+[charaFadein E 0.1 1]
+
+＠アショカ王
+…………。[r]（微笑み）
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 14]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+無理してボケるのはどうかと思うよアテシ。
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+優しさが鋭い刃のよう。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+そういやキミたち、暴食区に行ったんだっけ？[r]どだった？
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠マシュ
+依頼にあった通り、魔猪肉をお渡ししました。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[bgmStop BGM_EVENT_92 1.5]
+
+[charaTalk G]
+[charaFace G 16]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+えー、キリエライトひっどーい。[r]わざわざ苦しませるために、お肉を渡すなんてー。
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+
+＠マシュ
+Th-That is certainly true, but...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_81 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+We were asked to do it, so it can't be helped.
+[k]
+
+＠カドック
+They wanted that meat, and once we handed it over, our responsibility ended.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 15]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Isn't that kind of like handing a drink to an alcoholic?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠カドック
+Not at all.
+[k]
+
+[charaFace B 0]
+
+＠カドック
+An addiction is a state where the brain can't resist the stimulus, regardless of willpower.
+[k]
+
+＠カドック
+Trying to purge one's sins by eating while curbing gluttony is structurally completely different.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 14]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+...I actually learned something. Mages really have their heads screwed on right, huh?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+[bgmStop BGM_EVENT_81 2.0]
+
+＠カドック
+It's just common knowledge.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+Hm, I was thinking of cutting in if the tides turned, but I suppose that wasn't necessary.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh... Shutting down her motor mouth... Impressive...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[bgm BGM_MAP_127 0.1]
+[charaTalk G]
+[charaFace G 3]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Shut it, you two dunces.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[charaFace A 8]
+[charaFace C 10]
+[charaFadein A 0.1 2]
+[charaFadein C 0.1 0]
+
+＠二人
+We are not dunces.
+[k]
+
+[charaFadeout A 0.1]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+
+[charaTalk on]
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+More importantly, Amakusa isn't showing up. Oh well, guess I'll go take it to him.
+[k]
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+
+＠マシュ
+Apparently... she said she doesn't need any.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 5]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+...Hmph.[r]I suppose I'll bring it to her anyway.
+[k]
+
+[messageOff]
+[se ad1005]
+[seStop ad1005 0.4]
+[charaMoveReturn G 0,-2 0.4]
+[wt 0.8]
+[charaMove G -40,0 0.4]
+[cueSe SE_24 24_ad1354]
+[charaFadeout G 0.4]
+[wt 0.4]
+[seStop 24_ad1354 0.6]
+[wt 1.5]
+
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠マシュ
+Do you think she'll be alright...?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+...Heh... For all her bluster, Irene knows when to back down...
+[k]
+
+＠ダンテ
+If Amakusa Shirou refuses the meal,[r]she'll just bring it back...
+[k]
+
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[cueSe SE_24 24_ad1354]
+[wt 0.6]
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.4 -40,0]
+[charaMove G 0,0 0.4]
+[wt 0.4]
+[seStop 24_ad1354 0.2]
+
+＠アイリーン
+She said she can't eat much, but she'd gratefully accept it.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Heh... That's a relief...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠マシュ
+I hope she feels better soon, Senpai.
+[k]
+
+[messageOff]
+[cameraMove 0.4 0,10 1.01]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.01]
+[wt 1.2]
+
+[bgm BGM_MAP_127 1.0 0.5]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout D 0.1]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[cueSe SE_24 24_ade1016]
+[wt 1.0]
+
+？1：ご馳走様でした！
+？！
+
+[bgm BGM_MAP_127 1.0 1.0]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Now then, what's left...
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠アショカ王
+Wash the dishes, wrap up a portion, and put it in the fridge. That about covers it.
+[k]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Just like that.
+[k]
+
+？1：Wrap it in plastic?
+？！
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+……You don't mean the manager of Room 101, do you?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Spot on. Before you know it, it's gone.
+[k]
+
+[charaFace G 5]
+
+＠アイリーン
+If you don't leave something behind, weird things start happening, like the lights in the Granat going out.
+[k]
+
+？1：A vengeful god.
+？！
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠アショカ王
+…….[r]……。
+[k]
+
+[charaFace E 0]
+
+＠アショカ王
+……If the Buddha wills it, I suppose crossing paths with her is inevitable.[r]Indeed.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.1 1]
+
+＠アイリーン
+Well, time for everyone to head back to their rooms and sleep.[r]Kirelie-kun, no illicit relations[&with the opposite sex: with the same sex]!
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠マシュ
+I wouldn't dream of it……
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Right then, let's go talk to Amakusa Shirou.[r]We need to figure out our next steps.
+[k]
+
+[messageOff]
+[wt 0.5]
+[bgmStop BGM_MAP_127 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[scene 246600]
+[charaFadeout B 0.1]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_116 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠マシュ
+Good evening.[r]Amakusa-san, I apologize for disturbing you so late.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+Not at all, it's quite alright. What brings you here?
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+We're planning to make our move starting tomorrow.[r]I wanted to get your opinion on how we should go about it.
+[k]
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+[wt 0.5]
+
+？1：よろしくお願いします！
+？！
+
+[charaFace F 1]
+
+＠天草四郎
+If that's the case, I'd be glad to.
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_116 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+
+[charaFadeout F 0.1]
+[wt 0.5]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_REQUIEM 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+First, let's go over our current situation.
+[k]
+
+＠カドック
+- Servant summoning is possible.[r]- Formed a provisional contract with Moriarty, a stray Servant.
+[k]
+
+＠カドック
+- Secured a base of operations.[r]- The sentence of exile remains in effect, and we are being pursued by the angels.
+[k]
+
+＠カドック
+- Obtained the "Grail Droplet".[r]- Learned that this place is Purgatory and grasped its layout to a degree.
+[k]
+
+＠カドック
+- Haven't found a way to make the Chief Judge lift our exile.[r]- We plan to team up with Moriarty and storm the courtroom.
+[k]
+
+[charaFace B 0]
+
+＠カドック
+……I think that about covers it.
+[k]
+
+？1：That's right.
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 8]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+Well, well. You've certainly accomplished a lot in just one day.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Well, we managed to gather a mountain of information.[r]Now, what we want to discuss is what comes next.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 12]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+Indeed…… Basically, you should prepare yourselves for a long haul.
+[k]
+
+＠天草四郎
+For the time being, I recommend using "Granat" as your base[r]for daily life.
+[k]
+
+[charaFace F 3]
+
+＠天草四郎
+In fact, you don't really have any other choice.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.1 1]
+
+＠マシュ
+That's true.[r]After all, we are being hunted by the angels……
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 12]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+Therefore, you'd do well to mind your relationships—[r]both human and Servant alike.
+[k]
+
+＠天草四郎
+And don't forget to pay rent to the landlord.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+＠カドック
+Right, exactly.
+[k]
+
+？1：We've got to sort your end out too, though—
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+＠天草四郎
+Well, if you'd like, I'm happy to listen. Any time.[r]That is my role, after all—to counsel the troubled.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠カドック
+I'll try to keep the trouble to a minimum, then.
+[k]
+
+？1：I don't want to worry anyone unnecessarily.
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠天草四郎
+That's a shame. It'll put me out of a job.
+[k]
+
+[messageOff]
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[charaFace B 8]
+[charaFace D 12]
+[charaFadein B 0.1 -256,0]
+[charaFadein D 0.1 256,0]
+
+[wt 1.5]
+[cueSe SE_24 24_ad1354]
+[bgmStop BGM_REQUIEM 1.5]
+[charaFadeout B 0.4]
+[charaFadeout D 0.4]
+[wt 0.5]
+[seStop 24_ad1354 1.0]
+[wt 0.5]
+[se ade247]
+[cueSe SE_24 24_ad1354]
+[wipeout rightToLeft 0.7 1]
+[wait wipe]
+[seStop ade247 0.6]
+[seStop 24_ad1354 0.6]
+[scene 10000]
+[wt 0.5]
+
+[wipein leftToRight 0.1 1]
+[wait wipe]
+
+[fadeout black 0.1]
+[wait fade]
+[pictureFrame cut063_cinema]
+[charaFadein Q 0.1 0,-250]
+
+[charaTalk on]
+[charaDepth Q 1]
+[charaDepth F 2]
+[charaDepth L 3]
+[charaDepth R 4]
+[charaDepth S 5]
+[charaDepth T 6]
+
+[scene 246600]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+[wt 1.5]
+[se ad570]
+[wt 2.0]
+
+[charaTalk F]
+[charaFace F 8]
+[charaFadein F 0.2 -50,-50]
+
+＠天草四郎
+Come in?
+[k]
+
+[messageOff]
+[charaMoveEase Q -200,-250 1.0 easeOutSine]
+[charaMoveEase F -250,-50 1.0 easeOutSine]
+[wt 1.2]
+
+[cueSe SE_24 24_ade1071]
+[charaTalk L]
+[charaFace L 0]
+[charaFadein L 0.4 250,-50]
+[wt 0.4]
+
+
+＠？？？
+You still kicking?
+[k]
+
+[bgm BGM_MAP_41 0.1 0.8]
+[charaFace F 0]
+
+＠天草四郎
+Yes. I'm still alive and well.
+[k]
+
+[charaFace L 26]
+
+＠？？？
+Good. Because I really didn't want to hold a funeral.[r]What a hassle that'd be.
+[k]
+
+[charaFace F 13]
+
+＠天草四郎
+I should hope not. It's not often you hear of people throwing[r]funerals for Servants anyway.
+[k]
+
+[charaFace L 21]
+
+＠？？？
+Thank goodness...
+[k]
+[charaFace F 0]
+
+＠天草四郎
+More importantly, I must ask you to look after the people of Chaldea in my stead.
+[k]
+
+[charaFace L 3]
+
+＠？？？
+Huh.
+[k]
+
+[charaFace F 0]
+
+＠天草四郎
+"Huh" is not an acceptable response.
+[k]
+
+[charaFace L 26]
+
+＠？？？
+What a pain...[r]I mean, that's just impossible.
+[k]
+
+＠？？？
+There's no way to win, no matter how you look at it.[r]We're beaten logically, physically, and magically.
+[k]
+
+[charaFace F 13]
+
+＠天草四郎
+Just do what you can. Please?
+[k]
+
+[charaFace L 21]
+
+＠？？？
+I think I'd rather spend my time in [【怠惰】:Sloth], personally.
+[k]
+
+[charaFace L 0]
+
+＠？？？
+Besides, it wouldn't change a thing[r]even if I joined in.
+[k]
+
+＠？？？
+I can't beat her.[r]She's just choosing to let me off the hook.
+[k]
+
+[charaFace L 11]
+
+＠？？？
+Get this through your head: I can't beat her.
+[k]
+
+＠？？？
+If she gets serious,[r]she won't hesitate to crush me[line 3]
+[k]
+
+＠？？？
+And there's zero downside for her in doing so.
+[k]
+
+[charaFace F 0]
+
+＠天草四郎
+Then it would seem wise to focus on[r]gaining power for a while.
+[k]
+
+[charaFace L 26]
+
+＠？？？
+Gain power, you say...[r]Ah... You mean transferring authority?
+[k]
+
+[charaFace F 0]
+
+＠天草四郎
+Yes. It serves no further purpose for me.
+[k]
+
+[charaFace L 3]
+
+＠？？？
+Doesn't that hurt?
+[k]
+
+[charaFace F 13]
+
+＠天草四郎
+My life has been mostly hardships anyway.
+[k]
+
+[charaFace L 2]
+
+＠？？？
+...That's a pretty heavy line to drop out of nowhere.
+[k]
+
+[charaFace F 7]
+
+＠天草四郎
+Ah, I jest.
+[k]
+
+＠？？？
+That wasn't a joke, you know.
+[k]
+
+[messageOff]
+[charaTalk L]
+[wt 1.2]
+
+[charaFace L 21]
+
+＠？？？
+...I'm sleepy, I'm going to bed.[r]Goodnight, Amakusa Shirou.
+[k]
+
+[charaFace F 1]
+
+＠天草四郎
+Goodnight, Administrator.
+[k]
+
+[messageOff]
+[charaTalk F,S]
+[charaFace S 26]
+[charaFadeinFSR R 0.4 -100,-320]
+[charaFadeinFSR S 0.4 240,-50]
+[charaMoveEaseFSR R -140,-320 1.0 easeOutSine]
+[charaMoveEaseFSR S 200,-50 1.0 easeOutSine]
+[wt 1.0]
+
+＠S：？？？
+Ugh... How tedious.
+[k]
+[charaFace S 0]
+
+＠S：？？？
+Ah, yes, that's right.
+[k]
+
+＠S：？？？
+If you manage to collect enough "Droplets of the Grail" in Purgatory to equal a single Grail[line 3]
+[k]
+
+[charaFace S 1]
+[charaFace L 1]
+
+＠S：？？？
+You may speak her True Name.
+[k]
+
+[messageOff]
+[charaTalk S,F]
+[charaFadeout S 0.4]
+[charaFadeout R 0.4]
+[wt 0.6]
+
+＠天草四郎
+Yes, I will.
+[k]
+
+[charaFace L 2]
+
+＠？？？
+Won't they just fall into despair?
+[k]
+
+[messageOff]
+[charaTalk T,L]
+[charaFace T 1]
+[charaFadeinFSL R 0.4 100,-320]
+[charaFadeinFSL T 0.4 -240,-50]
+[charaMoveEaseFSL R 140,-320 1.0 easeOutSine]
+[charaMoveEaseFSL T -200,-50 1.0 easeOutSine]
+[wt 1.0]
+
+＠T：天草四郎
+[&He:She] has the power to overcome such absurd despair.
+[k]
+
+＠T：天草四郎
+I am an optimist, so I like to believe[line 3]
+[k]
+
+[messageOff]
+[bgmStop BGM_MAP_41 1.0]
+[charaTalk B]
+[cueSe SE_24 24_ade1072]
+[wt 1.5]
+[charaFace T 3]
+
+＠T：天草四郎
+……Was I talking for too long?
+[k]
+
+[messageOff]
+[wt 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout R 0.1]
+[charaFadeout T 0.1]
+[charaFadeout F 0.1]
+[charaFadeout L 0.1]
+[charaFadeout Q 0.1]
+
+[pictureFrame]
+[scene 246102]
+
+[wt 1.5]
+[fadein black 1.0]
+[wait fade]
+[wt 1.5]
+[scene 246100 2.0]
+[wt 4.0]
+
+[scene 246300 1.5]
+[wt 2.0]
+
+[bgm BGM_MAP_61 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+Good morning to you, my friends.
+[k]
+
+？1：Morning!
+？！
+
+[charaFace A 0]
+
+
+＠モリアーティ
+Now then, as for today[line 3] naturally, we plan to head out toward the various districts.
+[k]
+
+[charaFace A 4]
+
+＠モリアーティ
+However, it seems the residents have a favor to ask of us first. Or rather, of the 221B Detective Agency.
+[k]
+
+？1：Of us?
+？！
+
+
+[messageOff]
+[wt 1.0]
+[fadeout black 2.0]
+[bgmStop BGM_MAP_61 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

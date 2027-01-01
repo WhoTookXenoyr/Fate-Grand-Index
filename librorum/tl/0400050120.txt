@@ -1,0 +1,1628 @@
+＄04-00-05-01-2-0
+[enableFullScreen]
+[soundStopAll]
+[charaSet A 1098257900 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098323500 1 ハベトロット]
+[charaSet D 1098323000 1 ？？？]
+[charaSet E 1098323000 1 ？？？_演出用]
+[charaSet F 1098322601 1 天使_第六階梯_臨戦態勢]
+[charaSet G 1098322801 1 天使_第八階梯_臨戦態勢]
+[charaSet H 1098322901 1 天使_第九階梯_臨戦態勢]
+[imageSet I back10000 1 1]
+[charaScale I 1.05]
+[imageSet J back10000 1 1]
+[charaScale J 1.05]
+[sceneSet K 10000 1]
+[charaScale K 1.1]
+[sceneSet L 245400 1]
+[sceneSet M 245300 1]
+[sceneSet N 245600 1]
+[sceneSet O 245700 1]
+[sceneSet P 245700 1]
+[sceneSet Q 245700 1]
+[sceneSet R 245800 1]
+[sceneSet S 245800 1]
+[charaSet T 98115000 1 エフェクト用ダミー1]
+[charaSet U 98115000 1 エフェクト用ダミー2]
+[sceneSet V 249100 1]
+[charaScale V 1.2]
+[charaTalk depthOff]
+[scene 245400]
+[cameraMove 0.1 0,0 1.01]
+[wt 0.1]
+[bgm BGM_BATTLE_95 0.1]
+[fadein black 0.5]
+[wait fade]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+＠マシュ
+Ngh[line 3] haaaaaah!
+[k]
+[messageOff]
+[se ad73]
+[se ad1006]
+[seVolume ad1006 0 0.7]
+[charaPut T 1]
+[charaEffect T bit_talk_42 0,0 H]
+[charaMove A -200,0 0.2]
+[charaFadeout A 0.2]
+[wt 0.5]
+[charaPut T 2000,2000]
+[charaEffectStop T bit_talk_42]
+[charaTalk off]
+[charaDepth G 2]
+[charaDepth H 1]
+[charaFace G 0]
+[charaFadein G 0.1 250,0]
+[charaFace H 0]
+[charaFadein H 0.1 -250,0]
+[effect bit_talk_h_slash01_fs]
+[se ad171]
+[wt 0.4]
+[se ad686]
+[charaEffect G bit_talk_14]
+[charaEffect H bit_talk_14]
+[wt 0.2]
+[charaFadeout G 0.3]
+[charaMoveScale G 0.8 0.4]
+[charaMove G 250,-80 0.3]
+[wt 0.1]
+[charaFadeout H 0.3]
+[charaMoveScale H 0.8 0.4]
+[charaMove H -250,-80 0.3]
+[wt 1.0]
+[charaSet G 1098322901 1 天使_第九階梯_臨戦態勢]
+[cueSe SE_25 25_ad1488 0 0.5]
+[wt 0.3]
+[charaScale G 1.0]
+[charaScale H 1.0]
+[charaFace G 0]
+[charaFadein G 0.4 270,0]
+[charaMove G 250,0 0.4]
+[wt 0.15]
+[seStop 25_ad1488 0.4]
+[charaFace H 0]
+[charaFadein H 0.4 -270,0]
+[charaMove H -250,0 0.4]
+[wt 1.0]
+？1：This is bad, there's no end to them!
+？！
+[charaFadeout G 0.1]
+[charaFadeout H 0.1]
+[charaTalk on]
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+＠マシュ
+Yes! There are far too many, we should retreat for now!
+[k]
+[charaDepth A 3]
+[charaDepth K 2]
+[charaFadeTime K 0.2 0.5]
+＠マシュ
+(Though even if we say retreat[line 3])
+[k]
+[charaFadeout K 0.2]
+[wt 0.2]
+＠ハベトロット
+……Ma—, Mash! Can you hear me!?
+[k]
+
+[charaFace A 5]
+
+＠マシュ
+Eh, Habetrot-san!?[r]Where on earth[line 3]
+[k]
+
+＠ハベトロット
+Never mind that now![r]Focus on getting out of here!
+[k]
+
+＠ハベトロット
+Your back-left is clear. You should be able to break through if you push that way!
+[k]
+
+[charaFace A 6]
+
+＠マシュ
+……Understood!
+[k]
+
+[charaFace A 24]
+
+＠マシュ
+Hyah!
+[k]
+
+[messageOff]
+[charaTalk off]
+[se ad237]
+[fowardEffect bit_talk_gram_slash_04_fs]
+[wt 0.15]
+[se ad237]
+[se ad1006]
+[seVolume ad1006 0 0.8]
+[charaPut T 1]
+[charaEffect T bit_talk_41_fs]
+[charaMoveScale A 1.5 0.3]
+[charaMove A 0,80 0.3]
+[blur motion 0.3 4 200 0.5 0.6 0.02 200]
+[charaFadeout A 0.3]
+[wt 0.4]
+[seStop ad237 0.1]
+[charaPut T 2500,2500]
+[charaEffectStop T bit_talk_41_fs]
+[charaScale A 1.0]
+[blurOff motion 0.1]
+[wt 0.2]
+
+[charaDepth U 1]
+[charaDepth B 2]
+[charaDepth L 3]
+[charaDepth A 4]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+[wt 0.1]
+
+[se ad686]
+[effect bit_talk_14]
+[wt 0.1]
+[charaShake F 0.03 5 5 0.4]
+[charaMoveScaleEase F 0.8 0.4 easeOutQuart]
+[charaMoveEase F 0,-90 0.4 easeOutQuart]
+[charaFadeout F 0.3]
+[wt 0.3]
+[charaScale U 0.5]
+[charaPut U 0,-800]
+[charaEffect U bit_talk_dust_cloud]
+[charaEffectStop U bit_talk_dust_cloud]
+[wt 0.3]
+[se ad882]
+[shake 0.03 2 2 1.5]
+[wt 2.0]
+
+[charaScale L 1.4]
+[charaScale A 1.2]
+[charaFadein L 0.5 -210,-200]
+[charaMoveEase L -260,-200 0.5 easeOutQuad]
+[wt 0.5]
+
+[charaFace B 7]
+[charaFadein B 0.1 1]
+[se ad667]
+[seStop ad667 0.5]
+[charaFace A 2]
+[charaFadein A 0.4 200,0]
+[charaMove A 250,0 0.4]
+[wt 0.4]
+
+＠マシュ
+This way, everyone!
+[k]
+
+[messageOff]
+[charaFadeout L 0.4]
+[charaFadeout A 0.4]
+[wt 0.6]
+[charaScale A 1.0]
+
+＠カドック
+Right, let's move!
+[k]
+
+[messageOff]
+[se ad667]
+[seVolume ad667 0 0.5]
+[cueSe SE_23 23_ad1292]
+[charaFadeout B 0.4]
+[wt 1.0]
+[wipeout rightToLeft 0.5 1]
+[bgm BGM_BATTLE_95 0.5 0.5]
+[seStop ad667 0.5]
+[cueSeStop 23_ad1292 0.5]
+[wait wipe]
+
+[subCameraOn 1]
+[subCameraFilter #A maskEdge cut359_mask08 5 0,0,0,255 0]
+[charaLayer M sub #A]
+[charaLayer G sub #A]
+[charaLayer H sub #A]
+[subRenderScale #A 1.1]
+
+[scene 245300]
+[charaDepth G 3]
+[charaDepth H 2]
+[charaDepth M 1]
+
+[charaScale M 1.3]
+[charaScale G 0.7]
+[charaScale H 0.7]
+[charaFadein M 0 0,50]
+[wt 1.0]
+
+[wipein leftToRight 0.5 1]
+[bgm BGM_BATTLE_95 0.5 1.0]
+[wait wipe]
+＠マシュ
+Hostile lifeform, in pursuit.[r]Its speed doesn't seem all that high, but...!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Anyway, let's get out of this building.
+[k]
+
+[charaFace B 2]
+
+＠カドック
+We'll secure a safe zone first,[r]and then try contacting the Storm Border again!
+[k]
+
+？1：Okay!
+？！
+
+[messageOff]
+[se ad667]
+[seVolume ad667 0 0.7]
+[se ad59]
+[charaFadeout B 0.4]
+[wt 0.5]
+[seStop ad667 1.5]
+[seStop ad59 1.5]
+[wt 0.5]
+[wipeout rightToLeft 0.7 1]
+[bgmStop BGM_BATTLE_95 1.5]
+[wait wipe]
+
+[charaFadeout F 0.1]
+[charaFadeout G 0.1]
+[charaFadeout H 0.1]
+[charaFadeout M 0.1]
+[charaLayer G normal]
+[charaLayer H normal]
+[charaLayer M normal]
+[subCameraOff]
+[shakeStop]
+
+[scene 245600]
+[wt 1.5]
+
+[se ad667]
+[seVolume ad667 0 0]
+[seVolume ad667 0.7 0.3]
+[se ad59]
+[seVolume ad59 0 0]
+[seVolume ad59 0.7 0.3]
+[wipein leftToRight 0.7 1]
+[wait wipe]
+[wt 1.0]
+[seStop ad667 0.5]
+[seStop ad59 0.5]
+[wt 0.5]
+
+？1：We somehow made it out...!
+？！
+
+[bgm BGM_MAP_57 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Good grief.[r]Just what kind of Singularity is this, anyway[line 3]
+[k]
+
+[charaFace B 2]
+
+＠カドック
+……。[r]……。
+[k]
+
+[charaFace B 4]
+
+＠カドック
+What is this?
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[cameraMoveEase -100,0 1.5 easeOutSine 1.2]
+[wt 2.0]
+[cameraMove 2.0 100,0 1.2]
+[wt 3.0]
+[cameraMoveEase 0,0 1.5 easeOutSine 1.0]
+[wt 2.0]
+
+？1：Some kind of... strange building?
+？！
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Could it be some sort of monument?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+No, never mind. Let's just keep moving!
+[k]
+
+[messageOff]
+[cueSe SE_23 23_ad1292]
+[se ad667]
+[seVolume ad667 0 0.5]
+[charaFadeout B 0.4]
+[wt 0.5]
+[seStop ad667 2.0]
+[seStop 23_ad1292 2.0]
+[wt 0.5]
+
+[fadeout black 1.5]
+[bgmStop BGM_MAP_57 1.5]
+[wait fade]
+
+[scene 245700]
+[wt 2.0]
+
+[fadein black 1.5]
+[wait fade]
+[wt 0.5]
+
+[bgm BGM_EVENT_81 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+[wt 0.2]
+
+[se ad658]
+[charaCrossFade A 1098257910 4 0.3]
+[wait charaCrossFade A]
+[wt 0.2]
+
+＠マシュ
+Let's take a quick break.[r]Master, are you alright?
+[k]
+
+？1：I can't run anymore...
+
+[charaFace A 9]
+
+＠マシュ
+Here is some water.[r]Please, try to catch your breath.
+[k]
+
+？2：I'm managing somehow.
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠カドック
+Been doing some cardio training?[r]You lasted a surprisingly long time.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Here is some water.[r]You should stay hydrated.
+[k]
+
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Doesn't look like they're coming after us...[r]I suppose banishing us was enough for them.
+[k]
+
+＠カドック
+Still, better than being locked up somewhere.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Habetrot, Habetrot,[r]are you out there?!
+[k]
+
+？1：Mash...?
+？！
+
+[charaFace A 0]
+
+＠マシュ
+When we escaped the courtroom just now,[r]Habetrot gave us some advice.
+[k]
+
+＠マシュ
+I couldn't see her, but[r]that voice was definitely Habetrot's!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+...I don't see anyone.[r]And it doesn't look like she's spiritualized, either.
+[k]
+
+＠カドック
+[%1],[r] can you sense anything?
+[k]
+
+[messageOff]
+[cueSe Battle bac41 0 0.4]
+[wt 1.6]
+
+？1：Nn—... Not really...
+？！
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 8]
+[charaFadein A 0.1 1]
+
+＠マシュ
+I see......
+[k]
+
+＠ハベトロット
+Mash, can you hear me?
+[k]
+
+[messageOff]
+[charaDepth A 3]
+[charaDepth C 2]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.7 350,0]
+[wt 1.2]
+
+[charaTalk A]
+[charaFace A 1]
+
+＠マシュ
+Habetrot![r]Oh, thank goodness you're safe...!
+[k]
+
+？1：Mash?
+？！
+
+[charaFadeout A 0.1]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Habetrot, where are you?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 350,0]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠ハベトロット
+...Ah, I thought so.[r]It seems the others can't hear my voice at all.
+[k]
+
+[charaTalk A]
+[charaFace A 8]
+
+＠マシュ
+They can't...?
+[k]
+
+[charaTalk C]
+
+＠ハベトロット
+During the Rayshift, I felt like I was[r]being rejected by the Singularity.
+[k]
+
+＠ハベトロット
+Any normal Servant's Spiritual Core would have[r]shattered, forcing them into a state of departure, but...
+[k]
+
+[charaFace C 1]
+
+＠ハベトロット
+I'm the Guardian Fairy of this shield![r]So I managed to hang on by the skin of my teeth.
+[k]
+
+[charaFace C 0]
+
+＠ハベトロット
+Only, as you can see, I can only send my voice.
+[k]
+
+＠ハベトロット
+And even that isn't very reliable.[r]Like... a cell phone with a single bar of signal?
+[k]
+
+[charaFace C 12]
+
+＠ハベトロット
+It's frustrating, but I can't materialize.[r]I'm sorry I can't fight alongside you.
+[k]
+
+[charaTalk A]
+[charaFace A 1]
+
+＠マシュ
+Not at all!
+[k]
+
+＠マシュ
+Having Habetrot-san watch over us[r]is a tremendous comfort!
+[k]
+
+[messageOff]
+[charaTalk C]
+[charaFace C 8]
+[wt 1.2]
+[charaFace C 9]
+
+＠ハベトロット
+Really? Then I guess I should stay positive too![r]Smooth sailing ahead, as they say!
+[k]
+
+[charaFadeout A 0.1]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+...Hey, Mash, I'd appreciate an explanation here.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+My apologies.[r]About Habetrot-san...
+[k]
+＠マシュ
+……という状態のようです。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠カドック
+そうか……。
+[k]
+
+[charaFace B 8]
+
+＠カドック
+まあ、コミュニケーションが取れるだけでも[r]よしとしよう。
+[k]
+
+＠カドック
+この特異点が未知すぎるしな。[r]何とかして情報を仕入れたいところだが[line 3]
+[k]
+
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+マスター、カドックさん。[r]あちらに……どなたか、いらっしゃいます！
+[k]
+
+？1：え……？
+？！
+
+[messageOff]
+[wipeout rectangleStripLeftToRight 0.5 1]
+[bgm BGM_EVENT_70 0.5 0.5]
+[wait wipe]
+
+[charaFadeout A 0.1]
+
+[overlayFadein I 0 0,757]
+[overlayFadein J 0 0,-757]
+
+[charaTalk off]
+[charaDepth B 1]
+[charaDepth O 2]
+[charaDepth A 3]
+[charaDepth D 4]
+[charaDepth P 5]
+[charaDepth E 6]
+
+[charaScale O 1.2]
+[charaFadein O 0.1 0,-290]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+[wt 0.5]
+
+[wipein rectangleStripRightToLeft 0.5 1]
+[bgm BGM_EVENT_70 0.5 1.0]
+[wait wipe]
+
+[charaFace D 0]
+[charaFadein D 0.4 -100,-50]
+[wt 2.4]
+[charaFadeout D 0.4]
+[charaFadeout O 0.4]
+[charaFadeout I 0.4]
+[charaFadeout J 0.4]
+[wt 0.6]
+
+＠カドック
+この特異点の住人……場所から考えるとイタリア人か？[r]マシュ、話を聞いてみてくれないか。
+[k]
+
+[messageOff]
+[charaTalk on]
+[charaTalk A]
+[charaFadein O 0.4 0,-240]
+[charaFace D 0]
+[charaFadein D 0.4 -250,0]
+[wt 0.5]
+[charaFadeout B 0.1]
+
+[charaFace A 0]
+[charaFadein A 0.4 300,0]
+[wt 0.4]
+
+＠マシュ
+はい。[se ad666][seStop ad666 0.5][charaMove A 250,0 0.4][wt 0.4][r]すみません、少々よろしいでしょうか？
+[k]
+
+＠？？？
+……。[r]……。
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_70 1.0]
+
+[charaScale P 1.44]
+[charaScale E 1.2]
+[charaTalk D,E]
+[charaFadein P 0.3 260,-280]
+[charaFace E 4]
+[charaFadein E 0.3 1]
+[wt 0.3]
+[charaFace D 4]
+
+＠E：？？？
+Transgressors! Transgressors![r]An [#Angel:angel] is coming! Pray! Beg for redemption!
+[k]
+
+[messageOff]
+[charaTalk E,A]
+[charaFace A 5]
+[charaFadeout E 0.4]
+[charaFadeout P 0.4]
+[wt 0.4]
+
+[bgm BGM_EVENT_71 0.1]
+＠マシュ
+Ah, um, if I could ask you to[line 3]
+[k]
+
+[messageOff]
+[charaMoveEase D -250,-50 0.4 easeOutQuart]
+[charaFadeout D 0.3]
+[se ad7]
+[subCameraOn 1]
+[charaLayer B sub #A]
+[charaLayer K sub #A]
+[charaLayer Q sub #A]
+[subCameraFilter #A maskEdge cut359_mask05 5 0,0,0,255 0]
+
+[charaDepth V 1]
+[charaDepth Q 1]
+[charaDepth K 2]
+[charaDepth B 3]
+
+[charaFace B 3]
+[charaFadein B 0 0,250]
+[charaFadein Q 0 -400,50]
+[wt 1.2]
+
+[charaTalk B]
+[subRenderFadein #A 0.3 -350,-250]
+[wt 0.3]
+
+＠カドック
+Wh[line 3]What the hell?
+[k]
+
+？1：（That's not... a dogeza prayer.）
+？！
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+Are they... praying?
+[k]
+
+[scene 249100]
+[charaFadein V 0.1 50,-200]
+
+[charaTalk B]
+[charaFace B 9]
+[charaPut K 0,250]
+[charaFadeTime K 0.2 0.5]
+
+＠カドック
+(How did they know we're [#咎人:sinners]?[r]　No, more importantly, did they just say "angels"?)
+[k]
+
+[messageOff]
+[charaMove V -50,-200 10.0]
+
+[charaFadeout O 0.6]
+[charaFadeout A 0.6]
+[subRenderFadeout #A 0.6]
+[wt 2.0]
+
+＠カドック
+(Magically speaking, an angel should[r]　just be a vessel for power...)
+[k]
+
+[bgmStop BGM_EVENT_71 2.0]
+
+[messageOff]
+[charaFadeout V 1.0]
+[wt 2.0]
+[scene 249101 1.0]
+[wt 0.5]
+[cueSe SE_24 24_ade1139]
+[wt 1.5]
+[charaFadeout K 0.1]
+[wt 0.1]
+[charaFace B 3]
+
+＠カドック
+[line 3]!
+[k]
+
+[messageOff]
+[charaTalk off]
+[cueSeStop 23_ad1285 0.4]
+[subRenderFadeout #A 0.3]
+[charaDepth O 1]
+[charaDepth G 3]
+[charaDepth H 4]
+[charaDepth F 2]
+[charaDepth B 6]
+[charaDepth A 5]
+[charaDepth P 8]
+
+[charaScale F 1.0]
+[charaScale O 1.01]
+[charaFace F 0]
+[charaFadein O 0.3 0,-200]
+[charaFadein F 0.3 -30,0]
+[wt 0.3]
+[charaFadeout B 0.1]
+[charaFadeout Q 0.1]
+
+[effect bit_talk_angel_beam_strong01 0,50]
+[cueSe SE_25 25_ad1508]
+[wt 3.0]
+
+[charaLayer Q normal]
+[charaLayer K normal]
+[charaLayer B normal]
+[se ad1051]
+[wt 0.3]
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaFace B 2]
+[charaFadein B 0.1 1]
+[wt 0.15]
+[charaShake B 0.04 3 3 0.4]
+[fowardEffect bit_talk_35]
+[se ad46]
+
+＠カドック
+Tch...!
+[k]
+
+[bgm BGM_EVENT_122 0.1]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+[fowardEffectDestroy bit_talk_35]
+
+
+[cueSe SE_25 25_ad1492]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+[wt 1.5]
+[seStop 25_ad1492 1.0]
+？1：Kadoc!
+？！
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+It's just a graze. Don't make a fuss!
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[cueSe SE_25 25_ad1488 0 0.5]
+[charaScale G 0.8]
+[charaScale H 0.8]
+[charaFace G 0]
+[charaFadeinFSL G 0.4 -380,-80]
+[wt 0.4]
+[charaFace H 0]
+[charaFadeinFSR H 0.4 380,-80]
+[wt 0.4]
+[cueSeStop 25_ad1488 0.4]
+[cueSe SE_25 25_ad1489]
+[charaFace F 0]
+[charaFadein F 0.4 -90,0]
+[wt 0.4]
+[seStop 25_ad1489 0.4]
+[wt 1.0]
+
+[scene 245700]
+
+？1：……We need to run!
+？！
+
+[charaFadeout F 0.1]
+[charaFadeout G 0.1]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Understood. Master, Kadoc, I will act as [#rear:guard]!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+
+＠カドック
+I'm counting on you!
+[k]
+
+[messageOff]
+[charaScale P 1.2]
+[charaFadein P 0.4 120,-240]
+[wt 0.4]
+[charaFadeout B 0.1]
+
+[effect bit_talk_kengekiall02_fs]
+[se ad1032]
+[wt 0.3]
+[se ad687]
+[wt 0.1]
+[se ad1031]
+[wt 0.2]
+
+[charaScale O 1.4]
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 -300,-80]
+[charaPut O 200,-140]
+
+[effect bit_talk_14]
+[flashin once 0.1 0.1 FFFFFF80 FFFFFF80]
+[se ad170]
+[wt 0.8]
+
+[charaFadeout P 0.4]
+[charaMoveEase O 250,-140 0.5 easeOutQuad]
+[charaMoveEase D -250,-80 0.5 easeOutQuad]
+[wt 0.4]
+
+＠祈る男
+Ah, sinners indeed! [#The banished who wander for eternity]!
+[k]
+
+[charaFace D 4]
+
+＠祈る男
+Blessings upon your crimes, blessings upon them, blessings upon them!
+[k]
+
+[messageOff]
+[charaFadeout O 0.4]
+[charaFadeout D 0.4]
+[wt 1.0]
+
+？1：More running[&, then:...]...![r]
+？！
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+We're in agreement there, I'm sick of it too.[r]That said, run like your life depends on it!
+[k]
+
+[messageOff]
+[charaFadeout B 0.4]
+[cueSe SE_23 23_ad1292]
+[se ad667]
+[seVolume ad667 0 0.5]
+[wt 0.5]
+[fadeout black 1.5]
+[seStop 23_ad1292 2.0]
+[seStop ad667 2.0]
+[bgmStop BGM_EVENT_122 1.5]
+[wait fade]
+
+[subCameraOff]
+
+[cameraMove 0.1 0,-10 1.0]
+[scene 245800]
+[wt 1.5]
+
+[fadein black 1.5]
+[wait fade]
+？1：I-I can't take anymore...
+？！
+
+[cameraMove 0.4 0,0 1.0]
+[wt 0.4]
+[se ad775]
+[wt 1.5]
+
+[bgm BGM_MAP_91 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Master, please pull yourself together![r]It's alright, there are no more hostile lifeforms in sight!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Communication with the Storm Border is still offline, huh.[r]Not that I didn't expect it...
+[k]
+
+[charaDepth B 3]
+[charaDepth K 2]
+[charaFace B 2]
+[charaFadeTime K 0.2 0.5]
+
+＠カドック
+（There's too much to process, but my thoughts won't come together.[r]　The enemy's true identity, the mystery of the Singularity—there are too many unknowns.）
+[k]
+
+[charaFace B 5]
+
+＠カドック
+（Even so...[r]　there is one urgent issue we face.）
+[k]
+
+[messageOff]
+[cueSe SE_22 22_ad1177]
+[fadeout white 0.7]
+[bgm BGM_MAP_91 0.7 0.5]
+[wait fade]
+
+[charaFadeout B 0.1]
+[charaFadeout K 0.1]
+
+[charaDepth P 1]
+[charaDepth E 2]
+[charaScale P 1.44]
+[charaScale E 1.2]
+[charaTalk E]
+[charaFadein P 0.1 260,-280]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+[cameraFilter gray]
+[wt 0.1]
+
+[fadein white 0.7]
+[wait fade]
+
+[wt 2.0]
+
+[fadeout white 0.7]
+[wait fade]
+
+[charaFadeout P 0.1]
+[charaFadeout E 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0 1]
+[charaFadeTime K 0 0.5]
+[cameraFilter normal]
+[wt 0.1]
+
+[fadein white 0.7]
+[bgm BGM_MAP_91 0.7 1.0]
+[wait fade]
+
+＠カドック
+（No people or presence around us. This is a wasteland.[r]　If anyone else were here, I'd spot them immediately.）
+[k]
+
+＠カドック
+（And yet...）
+[k]
+
+[charaFadeout B 0.2]
+[charaFadeout K 0.2]
+[wt 0.2]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Are you alright, Kadoc?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠カドック
+I might not look it, but I'm a magus.[r]Did you forget?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No, I haven't forgotten, but!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠カドック
+I'm just masking it with self-reinforcement. Don't worry.
+[k]
+
+[charaFace B 6]
+＠カドック
+Look after [%1].[r]We need to let them rest, even if just a little.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes! Now, Master.[r]Take a little res[line 3]
+[k]
+
+[bgmStop BGM_MAP_91 1.0]
+
+[charaDepth B 1]
+[charaDepth C 2]
+[charaDepth A 3]
+[charaDepth R 4]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.1 350,0]
+
+＠ハベトロット
+Hold on, Mash![r]Those guys from earlier are coming!
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1492]
+[seVolume 25_ad1492 0 0]
+[seVolume 25_ad1492 0.6 0.5]
+[charaScale R 1.2]
+[charaFadein R 0.6 120,-300]
+[charaMove R 190,-300 15.0]
+[wt 1.0]
+[charaFadeout A 0.1]
+[charaFadeout C 0.1]
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+[wt 2.0]
+[seStop 25_ad1492 1.0]
+[charaFadeout R 0.5]
+[wt 0.5]
+
+[bgm BGM_MAP_92 0.1]
+
+＠カドック
+...Damn it, just as I thought.
+[k]
+
+[charaFace B 7]
+
+＠カドック
+Mash.[r]Carry them and run.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Kadoc?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Mash, did you hear what that man who looked like a resident shouted just now?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Y-Yes. If I recall[line 3]
+[k]
+
+[charaFace A 6]
+
+＠マシュ
+"Ah, truly the transgressors![r]　Exiles doomed to wander forever!
+[k]
+
+＠マシュ
+　Blessings upon your sins, blessings, blessings!"[r]Was that it?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+...Exiled and wandering forever...[r]Meaning this is...
+[k]
+
+[bgmStop BGM_MAP_92 1.5]
+
+[messageOff]
+[charaTalk F]
+
+[cueSe SE_25 25_ad1488 0.5 0.3]
+[sceneSet R 245800 1]
+[wt 2.0]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No way...!?
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[seVolume 25_ad1488 0.3 0.5]
+[seStop 25_ad1488 0.5]
+[charaTalk off]
+[charaScale G 1.0]
+[charaFace G 0]
+[charaFadein G 0.4 -50,0]
+[charaMoveEase G 0,0 0.4 easeOutQuad]
+[wt 1.2]
+[bgm BGM_BATTLE_137 0.1]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+We're going to have to keep wandering forever.[r]Which means we can't even afford to stop!
+[k]
+
+？1：You've got to be kidding...!?
+？！
+
+[charaFace B 2]
+
+＠カドック
+I don't want to believe it either,[r]but given their tenacity, that's the only conclusion!
+[k]
+
+[charaFace B 7]
+
+＠カドック
+Move!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+...Master, please hold onto me for a moment!
+[k]
+
+[messageOff]
+[cameraMove 0.3 0,10 1.0]
+[wt 0.3]
+[cameraMove 0.3 0,0 1.0]
+[wt 0.6]
+
+[cameraMoveEase 0,-15 0.6 easeOutSine 1.1]
+[wt 0.4]
+[se ad977 0.7]
+[wt 0.6]
+
+[se ad668]
+[se ad769]
+[charaFadeout A 0.4]
+[charaMove A 50,0 0.5]
+[shake 0.08 0 1 0]
+[cameraMove 1.5 -50,-15 1.1]
+[wt 0.5]
+[seStop ad668 1.0]
+[seStop ad769 1.0]
+[wt 0.5]
+
+[wipeout rightToLeft 0.5 1]
+[bgm BGM_BATTLE_137 0.5 0.5]
+[wait wipe]
+
+[subCameraOn 2]
+[charaLayer A sub #A]
+[charaLayer R sub #A]
+[charaLayer B sub #B]
+[charaLayer S sub #B]
+[subCameraFilter #A maskEdge cut359_mask05 4 0,0,0,255 0]
+[subCameraFilter #B maskEdge cut359_mask05 4 0,0,0,255 0]
+[charaDepth R 1]
+[charaDepth A 2]
+[charaScale R 1.2]
+[charaScale A 1.3]
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0 -90,260]
+[charaFadein R 0 250,50]
+
+[charaDepth S 1]
+[charaDepth B 2]
+[charaScale S 1.2]
+[charaScale B 1.3]
+[charaFace B 10]
+[charaFadein B 0 0,260]
+[charaFadein S 0 -250,50]
+[cameraMove 0.1 0,-15 1.01]
+[effect bit_talk_41_r_remake]
+[wt 1.0]
+
+[se ad668]
+[seVolume ad668 0 0]
+[seVolume ad668 0.5 0.2]
+[se ad769]
+[seVolume ad769 0 0]
+[seVolume ad769 0.5 0.3]
+[wipein leftToRight 0.5 1]
+[bgm BGM_BATTLE_137 0.5 1.0]
+[wait wipe]
+[wt 0.5]
+
+[subRenderFadein #A 0.4 300,-250]
+[wt 0.3]
+
+＠マシュ
+Our speed is superior, but...
+[k]
+
+[charaTalk B]
+[subRenderFadein #B 0.3 -300,-250]
+[wt 0.3]
+
+＠カドック
+It doesn't mean much.[r]It seems our location is being tracked regardless.
+[k]
+
+＠カドック
+Which means we have no choice but to keep running.
+[k]
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+Kadoc-san, can you use any of your magecraft to conceal our presence?
+[k]
+
+[charaTalk B]
+[charaFace B 2]
+
+＠カドック
+I tried, but no dice.[r]It might work against ordinary beasts, but not against *them*!
+[k]
+
+？1：You mean we're going to be chased like this forever...!?
+？！
+[charaFace B 7]
+
+＠カドック
+Yeah, so if we don't take action fast,[r] we'll be dead in no time!
+[k]
+
+[charaTalk A]
+[charaFace A 2]
+
+＠マシュ
+What about climbing a tall building?
+[k]
+
+[charaTalk B]
+[charaFace B 7]
+
+＠カドック
+We've been running ever since we left that courtroom thing,[r] and there aren't any buildings that tall around!
+[k]
+
+？1：What if we barricade ourselves somewhere?
+
+[charaFace B 9]
+
+＠カドック
+Not a bad idea, but where? From the looks of how they fight, stone walls would shatter like nothing.
+[k]
+
+？2：We have no choice but to intercept them!
+
+[charaFace B 2]
+
+＠カドック
+That's a last resort.[r] Above all, there are just too many of them...!
+[k]
+
+？！
+
+[messageOff]
+[shakeStop]
+[effectStop bit_talk_41_r_remake]
+[seStop ad668 0.5]
+[seStop ad769 0.5]
+[se ad671]
+[seStop ad671 0.8]
+[subRenderFadeout #A 0.4]
+[subRenderFadeout #B 0.4]
+[shake 0.03 3 3 0.7]
+[wt 0.4]
+[charaFadeout A 0.1]
+[charaFadeout R 0.1]
+[charaFadeout B 0.1]
+[charaFadeout S 0.1]
+[wt 0.2]
+[charaLayer A normal]
+[charaLayer R normal]
+[charaLayer B normal]
+[charaLayer S normal]
+[charaScale B 1.0]
+[charaScale A 1.0]
+[wt 0.2]
+
+[charaTalk A]
+[charaFace A 20]
+[charaFadein A 0.3 1]
+[wt 0.3]
+
+＠マシュ
+……！　I-In front of us...!
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaDepth F 3]
+[charaDepth R 2]
+[charaDepth A 1]
+
+[charaScale R 1.2]
+[charaFadein R 0.4 0,-280]
+[wt 0.5]
+[charaFace F 0]
+[charaFadein F 0.4 0,70]
+[charaMoveEase F 0,0 2.0 easeOutSine]
+[cueSe SE_23 23_ad1335 0.5]
+[seStop 23_ad1335 2.0]
+[cueSe SE_24 24_ade1140 0.4]
+[seStop 24_ade1140 2.0]
+[wt 2.5]
+
+[charaFadeout F 0.4]
+[charaFadeout R 0.4]
+[wt 1.0]
+
+？1：Let's get down, Mash.
+？！
+
+[cueSe SE_24 24_ade981]
+[cueSe SE_24 24_ade1034]
+[seStop 24_ade1034 0.7]
+[cameraMoveEase 0,5 0.6 easeOutBack 1.01]
+[wt 0.8]
+[cameraMoveEase 0,0 0.6 easeOutSine 1.0]
+[wt 0.8]
+
+[charaTalk on]
+[charaTalk A]
+[charaFace A 6]
+[wt 0.2]
+
+[se ad658]
+[charaCrossFade A 1098257900 6 0.3]
+[wait charaCrossFade A]
+[wt 0.2]
+
+＠マシュ
+Understood. Preparing for combat.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+＠カドック
+……Bad timing to bring this up, I know.[r] But I think I finally get it.
+[k]
+
+＠カドック
+These things are what you'd call [#angels:Angels].[r] Well, presumably... anyway.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Angels...?[r] Huh? But, if I recall, angels are[line 3]
+[k]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+Mash, [%1], [r]get ready... They're coming!
+[k]
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_137 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

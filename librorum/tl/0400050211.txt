@@ -1,0 +1,1674 @@
+＠アイリーン
+そういうことにしておいてあげる。
+[k]
+
+[charaTalk B]
+[charaFace B 3]
+
+＠アイリーン
+ま、敵は片付いたわけだし、さっさと[#星の錨:ほしのいかり]を[r]回収して帰ろ。
+[k]
+
+[scene 246100]
+[charaFadein Q 0.1 190,-160]
+
+[charaTalk depthOff]
+[charaDepth Q 1]
+[charaDepth D 2]
+[charaDepth C 3]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 0,-30]
+[charaFace C 0]
+[charaPut C -480,-30]
+[charaFadeTime C 0 0]
+[wt 0.1]
+
+[charaMoveEase Q -40,-160 1.5 easeOutSine]
+[charaMoveEase D 200,-30 1.5 easeOutSine]
+[charaMoveEase C -200,-30 1.5 easeOutSine]
+[wt 0.5]
+[charaTalk C]
+[charaFadeTime C 0.4 1.0]
+[wt 1.0]
+
+＠カドック
+…………アイリーンとマシュのほうが、[r]先に到着してたか。
+[k]
+
+[charaTalk D]
+[charaFace D 4]
+
+＠天草四郎
+どうやら我々が少し遅れをとってしまったようですね。[r]しかし、無事に合流できて何よりです。
+[k]
+
+[charaTalk D]
+[charaFace D 0]
+
+＠天草四郎
+おや？
+[k]
+
+[messageOff]
+[charaMove Q 0,-160 0.4]
+[charaMove D 0,-30 0.4]
+[charaMove C -480,-30 0.4]
+[charaFadeTime C 0.3 0]
+[wt 0.4]
+
+[charaTalk A]
+[charaFace A 0]
+[charaPut A 480,0]
+[charaFadeTime A 0 0]
+[charaTalk B]
+[charaFace B 0]
+[charaPut B 200,0]
+[charaFadeTime B 0 0]
+[wt 0.1]
+
+[charaMoveEase Q 0,-160 1.2 easeOutSine]
+[charaMoveEase D -300,-30 1.2 easeOutSine]
+[charaMoveEase A 300,0 1.2 easeOutSine]
+[charaMoveEase B 80,0 1.2 easeOutSine]
+[wt 0.4]
+[charaTalk A]
+[charaFadeTime A 0.4 1.0]
+[charaTalk B]
+[charaFadeTime B 0.4 1.0]
+[wt 0.8]
+
+＠マシュ
+カドックさん、天草さん。
+[k]
+
+[charaTalk B]
+[charaFace B 1]
+
+＠アイリーン
+お待たせー。
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+[charaPut C -480,-30]
+[charaFadeTime C 0.4 1.0]
+[wt 0.4]
+
+＠カドック
+ああ。……こっちはさっき、[r][#彷徨海:ほうこうかい]の連中と接触してな。
+[k]
+
+[charaTalk D]
+[charaFace D 1]
+
+＠天草四郎
+はい。敵対する意思はないようでしたが、[r]少し注意したほうがいいかもしれません。
+[k]
+
+[charaTalk C]
+[charaFace C 5]
+
+＠カドック
+それと……[#星の錨:ほしのいかり]の回収だが。
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+
+＠カドック
+どうやら、ただ拾えば終わりってわけじゃなさそうだ。[r]見たところ、セキュリティが面倒なことになってる。
+[k]
+
+[charaTalk A]
+[charaFace A 5]
+
+＠マシュ
+セキュリティ、ですか？
+[k]
+
+[charaTalk C]
+[charaFace C 3]
+
+＠カドック
+あぁ。文字通り、手を触れることすら拒絶するような[r]魔力障壁が張られてる。
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+
+＠カドック
+力任せに破ろうとすれば、錨そのものが自壊しかねない。[r]……厄介な代物だ。
+[k]
+
+[charaTalk D]
+[charaFace D 0]
+
+＠天草四郎
+しかし、開錠の手立てがないわけではありません。[r]私たちが得た情報によれば……。
+[k]
+
+[fadeout black 1.0]
+[wait fade]
+[charaFadeTime A 0 0]
+[charaFadeTime B 0 0]
+[charaFadeTime C 0 0]
+[charaFadeTime D 0 0]
+[charaFadeTime Q 0 0]
+
+[scene 246802]
+[charaFadein S 0.1 0,0]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 0,0]
+[wt 0.1]
+
+[fadein black 1.0]
+[wait fade]
+
+＠ハベトロット
+ふんふん、なるほどねえ！[r]要するに、鍵穴が特殊ってわけだ！
+[k]
+
+[charaTalk E]
+[charaFace E 1]
+
+＠ハベトロット
+だったら私の出番じゃない！[r]ちょちょいのちょいで、はいおしまいってね！
+[k]
+
+[charaTalk H]
+[charaFace H 0]
+[charaPut H 300,0]
+[charaFadeTime H 0.4 1.0]
+[wt 0.4]
+
+＠ドゥムジ
+ほほう、自信満々だな小柄な職人よ。[r]だが、慢心は足元を掬われる元だぞ？
+[k]
+
+[charaTalk E]
+[charaFace E 7]
+
+＠ハベトロット
+誰が小柄だって！？[r]あたしはこれでも一人前の――！
+[k]
+
+[charaTalk C]
+[charaFace C 5]
+[charaPut C -300,-30]
+[charaFadeTime C 0.4 1.0]
+[wt 0.4]
+
+＠カドック
+おい、そこまでだ。[r]言い合いしてる暇はない。
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+
+＠カドック
+ハベトロット、頼めるか？
+[k]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadeTime H 0 0]
+[wt 0.1]
+
+＠ハベトロット
+任せとって！[r]あたしの針仕事を見せてあげるんだから！
+[k]
+
+[fadeout black 1.0]
+[wait fade]
+[charaFadeTime E 0 0]
+[charaFadeTime H 0 0]
+[charaFadeTime C 0 0]
+[charaFadeTime S 0 0]
+
+[scene 246805]
+[charaFadein T 0.1 0,0]
+[wt 0.1]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_15 0.1]
+
+＠ハベトロット
+えい、っと……！
+[k]
+
+[charaTalk A]
+[charaFace A 0]
+[charaPut A -300,0]
+[charaFadeTime A 0.4 1.0]
+[wt 0.4]
+
+＠マシュ
+魔力障壁の波長が……同調していきます。[r]さすがハベトロットさんです！
+[k]
+
+[charaTalk B]
+[charaFace B 1]
+[charaPut B 300,0]
+[charaFadeTime B 0.4 1.0]
+[wt 0.4]
+
+＠アイリーン
+やるじゃん、チビ助。
+[k]
+
+[charaTalk E]
+[charaFace E 3]
+[charaPut E 0,0]
+[charaFadeTime E 0.4 1.0]
+[wt 0.4]
+
+＠ハベトロット
+誰がチビ助だっての！[r]もう、あと一息なんだから集中させてよね！
+[k]
+
+[charaTalk D]
+[charaFace D 0]
+[charaPut D -350,-30]
+[charaFadeTime D 0.4 1.0]
+[wt 0.4]
+
+＠天草四郎
+周囲の魔力反応、高まりを見せています。[r]皆さん、警戒を怠らないように。
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+[charaPut C 350,-30]
+[charaFadeTime C 0.4 1.0]
+[wt 0.4]
+
+＠カドック
+分かってる。[r]最後まで油断せずに行こう。
+[k]
+
+[scene 246100]
+[charaFadein R 0.1 0,0]
+
+[charaTalk depthOff]
+[charaDepth R 1]
+[charaDepth E 2]
+[charaDepth A 3]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 -200,0]
+[charaFace A 0]
+[charaPut A 200,0]
+[charaFadeTime A 0 0]
+[wt 0.1]
+
+[fadein black 0.5]
+[wait fade]
+
+＠ハベトロット
+ふぅー……よしっ、解錠完了！[r][#星の錨:ほしのいかり]、いただきっ！
+[k]
+
+[messageOff]
+[se ad299]
+[charaFadeout E 0.4]
+[charaFadeout A 0.4]
+[wt 0.5]
+
+[charaTalk C]
+[charaFace C 1]
+[charaPut C 0,-30]
+[charaFadeTime C 0.4 1.0]
+[wt 0.4]
+
+＠カドック
+よし……これで回収は成功だな。
+[k]
+
+[charaTalk D]
+[charaFace D 1]
+[charaPut D 0,-30]
+[charaFadeTime D 0.4 1.0]
+[wt 0.4]
+
+＠天草四郎
+ええ。お疲れ様でした、皆さん。[r]これで次の段階へ進むことができます。
+[k]
+
+[fadeout black 1.5]
+[soundStopAll 1.5]
+[wait fade]
+[end]
+＠アイリーン
+Right, right. Princess Mash, Princess Mash.[r]......And with that, we've arrived.
+[k]
+
+[messageOff]
+[wipeout rectangleStripLeftToRight 0.7 1.0]
+[bgm BGM_EVENT_147 0.7 0.5]
+[wait wipe]
+
+[charaFadeout P 0.1]
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+
+
+[scene 246100]
+
+[charaDepth A 1]
+[charaDepth B 2]
+[charaDepth D 3]
+[charaDepth C 4]
+[charaDepth Q 5]
+[charaDepth R 6]
+[charaDepth G 7]
+[charaDepth F 8]
+[charaFadein Q 0.1 200,-300]
+[charaFadein R 0.1 -200,-150]
+[wt 1.0]
+
+[charaMove Q 160,-300 8.0]
+[charaMove R -160,-150 8.0]
+[wipein rectangleStripRightToLeft 0.7 1.0]
+[bgm BGM_EVENT_147 0.7 1.0]
+[wait wipe]
+
+[wt 2.0]
+[charaFadeout R 0.6]
+[wt 3.1]
+[charaFadeout Q 0.8]
+[wt 1.6]
+
+[charaTalk C]
+[charaFace C 3]
+[charaFace A 5]
+[charaFadeinFSL C 0.2 -250,0]
+[charaFadeinFSR A 0.2 250,0]
+[wt 0.2]
+
+＠カドック
+......Well, now...
+[k]
+
+[charaTalk A]
+
+＠マシュ
+Calling it "normal"... feels a bit off, but[r]compared to everything else, it's a normal building indeed.
+[k]
+
+[charaTalk C]
+[charaFace C 1]
+
+＠カドック
+I know what you mean.[r]It's genuinely normal.
+[k]
+
+[charaFadeout C 0.2]
+[charaFadeout A 0.2]
+[wt 0.2]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Hey there, manager. Anyone homeー!?
+[k]
+
+[bgmStop BGM_EVENT_147 1.5]
+
+[messageOff]
+[charaTalk off]
+[charaScale Q 1.25]
+[charaScale F 1.25]
+[charaFadein Q 0.6 -20,-300]
+[charaMove Q 0,-300 1.0]
+[se ad452]
+[seVolume ad452 0 0.4]
+[wt 0.4]
+[seStop ad452 0.1]
+[wt 0.6]
+[charaFace F 0]
+[charaFadein F 0.4 1]
+[se ad452]
+[seVolume ad452 0 0.7]
+[wt 0.4]
+[seStop ad452 0.1]
+
+＠？？？
+Even if they were, they wouldn't come out.
+[k]
+
+[messageOff]
+[charaFace G 0]
+[charaFadein G 0 1]
+[charaFadeout F 0.6]
+[wt 1.1]
+
+[bgm BGM_MAP_95 0.1]
+[subCameraOn 1]
+[subCameraFilter #A maskEdge cut359_mask16 5 255,255,255,255 0]
+[charaLayer R sub #A]
+[charaLayer A sub #A]
+[charaDepth R 1]
+[charaDepth A 2]
+[charaFadein R 0.1 -440,50]
+[charaFace A 5]
+[charaFadein A 0.1 -100,300]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk A]
+[subRenderFadeinFSSideR #A 0.3 400,-350]
+[wt 0.3]
+
+＠マシュ
+You are[line 3]
+[k]
+
+[messageOff]
+[charaTalk G]
+[wt 0.5]
+
+[branchQuestClear lblClear01b 02000316]
+
+[label lblClear01a]
+
+？1：Um, Amakusa Shirou...?
+？！
+
+[charaFace A 20]
+＠マシュ
+Mash
+天草さん……！？
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+[charaFadeout R 0.1]
+[charaFadeout A 0.1]
+
+[charaTalk G]
+[charaFace G 1]
+
+＠G：天草四郎
+Amakusa Shirou
+おや、ご存知でしたか。でも一応自己紹介を。[r]このアパートに住まわせてもらっているサーヴァント……。
+[k]
+
+[charaLayer R normal]
+[charaLayer A normal]
+[subCameraOff]
+
+[charaFadeout B 0.1]
+
+[charaFace G 0]
+
+＠G：天草四郎
+Amakusa Shirou
+天草四郎時貞と申します。
+[k]
+
+[messageOff]
+[charaTalk D,G]
+[charaFadeout Q 0.6]
+[charaFadeout G 0.6]
+[wt 0.8]
+
+
+
+
+
+
+
+
+
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+
+[branch lblConf01]
+
+[label lblClear01b]
+
+
+？1：あれ、天草四郎……？
+
+[charaFace A 20]
+
+＠マシュ
+Mash
+天草さん……！？
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+[charaFadeout R 0.1]
+[charaFadeout A 0.1]
+
+[charaTalk G]
+[charaFace G 1]
+
+＠G：天草四郎
+Amakusa Shirou
+おや、ご存知でしたか。でも一応自己紹介を。[r]このアパートに住まわせてもらっているサーヴァント……。
+[k]
+
+[charaLayer R normal]
+[charaLayer A normal]
+[subCameraOff]
+
+[charaFadeout B 0.1]
+
+[charaFace G 0]
+
+＠G：天草四郎
+Amakusa Shirou
+天草四郎時貞と申します。
+[k]
+
+[messageOff]
+[charaTalk D,G]
+[charaFadeout Q 0.6]
+[charaFadeout G 0.6]
+[wt 0.8]
+
+
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+
+
+
+？！
+
+
+[label lblConf01]
+
+＠アイリーン
+Irene
+じゃ、お姫様ごっこはそろそろおしまい。[r]バイバーイ。
+[k]
+
+？1：ありがとう、アイリーン！
+？！
+
+[charaFace B 1]
+
+[messageOff]
+[charaMoveScale B 0.8 2.5]
+[charaMove B 0,-20 0.8]
+[charaFadeout B 0.7]
+[se ad60]
+[seVolume ad60 0 0.6]
+[wt 0.5]
+[seStop ad60 1.2]
+[wt 2.0]
+[charaScale B 1.0]
+
+[charaTalk D]
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+＠天草四郎
+Amakusa Shirou
+アイリーン……。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+＠マシュ
+はい。あの方が名乗った名前です。[r]アイリーン・アドラーだと。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠カドック
+偽名だと思うけどな。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 12]
+[charaFadein D 0.1 1]
+
+＠天草四郎
+ふむ、なるほど。
+[k]
+
+[charaFace D 7]
+
+＠天草四郎
+何か意図があって真名を明かさなかったなら、[r]私からも言及するのは回避すべきでしょうね。
+[k]
+
+[charaFace D 3]
+
+＠天草四郎
+敵に回すのは少し怖いですし、あの人。
+[k]
+
+？1：やっぱり偽名なんだ……
+？！
+
+[charaFace D 6]
+
+＠天草四郎
+ははは、ノーコメントです。[r]さて……。
+[k]
+
+[charaFace D 0]
+
+＠天草四郎
+[&男性二人、女性一人:Two women and one man].r]二部屋を使うということでよろしいでしょうか？
+[k]
+
+？1：お願いします、ただ……
+？！
+
+[charaFace D 11]
+
+＠天草四郎
+ただ？
+[k]
+
+[charaFace D 8]
+
+＠天草四郎
+……ああ、追放刑ですか。[r]それは問題ありませんよ。
+[k]
+
+[charaFace D 9]
+＠天草四郎
+このアパートの敷地内にいる限り、基本的には安全かと。[r]まあ……管理人の機嫌を損ねたりしない限り、ですが。
+[k]
+
+[charaFace D 0]
+
+＠天草四郎
+先もお伝えしたように、管理人は少々アレでして。[r]私が代わりに、そこらへんの折衝を務めましょう。
+[k]
+
+＠天草四郎
+こちらの『グラナート』は、[r]基本的にサーヴァントたちの賃貸物件です。
+[k]
+
+＠天草四郎
+賃貸である以上、家賃が求められます。
+[k]
+
+＠天草四郎
+具体的にはQPなどですが、[r]別のアプローチもあるので大丈夫でしょう。
+[k]
+
+[charaFace D 6]
+
+＠天草四郎
+いずれにせよ、最初の一ヶ月は割引サービスです。[r]この特異点に慣れた方がいいでしょうからね。
+[k]
+
+？1：（色々と聞きたいことはあるけど）
+？2：（今はとりあえず足を休めたい……）
+？！
+
+[charaFace D 1]
+
+＠天草四郎
+それではようこそ、『グラナート』へ。
+[k]
+
+[bgmStop BGM_MAP_95 2.0]
+
+[messageOff]
+[charaFadeout D 0.4]
+[cameraMove 4.0 -50,20 1.2]
+[se ad60]
+[seVolume ad60 0 0.6]
+[se ad452]
+[seVolume ad60 0 0.6]
+[wt 0.15]
+[se ad666]
+[seVolume ad666 0 0.6]
+[wt 1.2]
+
+[fadeout black 1.0]
+[seStop ad60 1.0]
+[seStop ad452 1.0]
+[seStop ad666 1.0]
+[wait fade]
+
+[cameraMove 0.1 0,0 1.0]
+
+[scene 246300]
+[wt 0.5]
+
+[cueSe SE_24 24_ade1071]
+[wt 1.8]
+[cueSe SE_24 24_ade1072]
+[wt 0.8]
+[fadein black 0.7]
+[wait fade]
+[wt 0.3]
+[bgm BGM_EVENT_194 0.1]
+
+[charaTalk D]
+[charaFace D 8]
+[charaFadein D 0.1 1]
+
+＠天草四郎
+The available ones are... Room 203 and Room 204.[r]Both are identical, so please feel free to divide yourselves however you like.
+[k]
+
+[charaFace D 0]
+
+＠天草四郎
+Get some rest today, and we can talk things over tomorrow.[r]I imagine you'll have quite a few questions, after all.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Thank you very much, Amakusa-san.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 7]
+[charaFadein D 0.1 1]
+
+＠天草四郎
+Not at all. Do get some rest.
+[k]
+
+[messageOff]
+[charaFadeout D 0.4]
+[cueSe SE_24 24_ad1354]
+[seStop 24_ad1354 2.0]
+[wt 2.5]
+
+[se ade247]
+[seVolume ade247 0 0.7]
+[wt 0.1]
+[cueSe SE_24 24_ad1418]
+[wipeout rightToLeft 1.0 1.0]
+[cueSeStop 24_ad1418 1.0]
+[bgm BGM_EVENT_194 1.0 0.5]
+[wait wipe]
+[seStop ade247 1.0]
+[charaFadeout D 0.1]
+
+[scene 246802]
+[wt 1.0]
+
+[se ad93]
+[wt 0.7]
+[wipein leftToRight 1.0 1.0]
+[bgm BGM_EVENT_194 1.0 1.0]
+[wait wipe]
+
+
+[wt 1.5]
+[wipeout leftToRight 1.0 1.0]
+[bgm BGM_EVENT_194 1.0 0.5]
+[wait wipe]
+[se ad94]
+
+[scene 246800]
+[wt 1.0]
+[se ad93]
+[wt 0.7]
+[wipein leftToRight 1.0 1.0]
+[bgm BGM_EVENT_194 1.0 1.0]
+[wait wipe]
+[wt 1.0]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠カドック
+They really are identical inside.[r]...Anyway, does it work if the guys take Room 203 and the girls take Room 204?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+I have no objections.
+[k]
+
+[masterBranch lblmst01a lblmst01b]
+[label lblmst01a]
+
+？1：Then Kadoc and I will share.
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.1 1]
+
+＠カドック
+Right, looks like I'm with you.[r]It's not very big, but... well, it's plenty for two people.
+[k]
+
+[charaFace C 1]
+
+[branch lblmst01]
+[label lblmst01b]
+
+？1：Then Mash and I will share.
+？！
+
+[charaTalk A]
+[charaFace A 1]
+
+＠マシュ
+Understood, Master. Let's make ourselves at home.[r]It's more than spacious enough for the two of us.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+[label lblmst01]
+＠カドック
+Then let's all gather in Room 203.[r]There are several things we need to discuss.
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_194 1.0]
+[wait fade]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+[charaSet A 1098257800 1 マシュ]
+[charaSet C 1098320700 1 カドック]
+
+[scene 246802]
+[wt 1.4]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_70 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFace A 0]
+[charaFadeinFSL C 0.1 -250,0]
+[charaFadeinFSR A 0.1 250,0]
+
+＠カドック
+Right.[r]First, what we need to discuss most urgently is...
+[k]
+
+？1：About the Storm Border, right?
+？！
+
+[charaFace C 1]
+
+＠カドック
+Yeah.
+[k]
+
+[charaFace C 2]
+
+＠カドック
+Though to be honest, there's nothing we[r]can do about it right now.
+[k]
+
+＠カドック
+All communication with Chaldea is completely cut off.[r]And it doesn't look like it's coming back online.
+[k]
+
+[charaFace C 13]
+
+＠カドック
+That's why... we have to fix this Singularity no matter what.[r]That goes without saying.
+[k]
+
+[charaTalk A]
+
+＠マシュ
+Yes.
+[k]
+
+？1：True.
+？！
+
+[charaTalk C]
+[charaFace C 2]
+
+＠カドック
+Still, this Singularity is full of unknowns.
+[k]
+
+＠カドック
+For one, this is supposed to be Florence, Italy,[r]yet there isn't a single building in sight that resembles it.
+[k]
+
+[charaFace C 1]
+
+＠カドック
+All we saw was a gigantic courtroom and some bizarre architecture.
+[k]
+
+？1：And the people who were praying.
+？！
+
+[charaFace C 0]
+
+＠カドック
+Yeah.
+[k]
+
+＠カドック
+The fact that there are inhabitants in a Singularity[r]isn't strange in itself, but...
+[k]
+
+＠カドック
+...If Irene's words are to be believed, they don't need food, water, or sleep—they just keep praying.
+[k]
+
+＠カドック
+And apparently, that's one of the rules of this Singularity.
+[k]
+
+[charaTalk A]
+[charaFace A 4]
+＠マシュ
+When that Angel... that hostile entity, forced its rules upon us,[r]attacking truly became impossible.
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+
+＠カドック
+If they can impose rules like that,[r]even fighting back becomes impossible.
+[k]
+
+[charaFace C 2]
+
+＠カドック
+...Considering they can dictate food, water, and sleep,[r]wouldn't they probably be able to forbid breathing, too?
+[k]
+
+？1：...Then we can't win!
+？！
+
+[charaFace C 13]
+
+＠カドック
+Yeah, but the Angels only prohibited combat actions at the time.
+[k]
+
+[messageOff]
+[charaTalk C,K]
+[charaDepth A 1]
+[charaDepth C 2]
+[charaDepth S 3]
+[charaDepth K 4]
+[charaFace K 13]
+[charaFadein S 0.6 190,-300]
+[charaFadein K 0.6 -250,40]
+[charaMove S 190,-350 25.0]
+[charaMove K -250,-10 25.0]
+[wt 0.8]
+[charaFaceFade K 0 0.2]
+＠K：カドック
+According to Irene, if I recall correctly,ruler types also have varying degrees of strength...[k]
+
+＠K：カドック
+Those angels are some kind of hostile entity born from this Singularity.[k]
+
+＠K：カドック
+Frankly speaking, they aren't all that different from magical beasts lured in by the Singularity's magical energy.[k]
+
+＠K：カドック
+If that's the case, it might...[r]perhaps be difficult to force a lethal rule upon them.[k]
+
+[messageOff]
+[charaTalk A,K]
+[charaFace A 13]
+[charaFace C 0]
+[charaFadeout S 0.5]
+[charaFadeout K 0.5]
+[wt 0.7]
+
+＠マシュ
+Still, being forbidden to attack is quite fatal in itself...[k]
+
+[charaTalk C]
+
+＠カドック
+Yeah. So in order to fight from now on, we need to make it possible to "force rules" ourselves.[k]
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+Like Irene-san?[k]
+
+[charaTalk C]
+
+＠カドック
+Yeah. Obtaining the ability to impose rules.[k]
+
+＠K：カドック
+That's our primary objective.[r]...What do you think?[k]
+
+？1：I think that sounds fine.
+？！
+
+[charaTalk A]
+[charaFace A 1]
+
+＠マシュ
+I agree with Kadoc-san's assessment.[k]
+
+[charaTalk C]
+[charaFace C 8]
+
+＠カドック
+Alright, let's call it a day for now.[r]Tomorrow, we'll talk to the residents of "Granat."[k]
+
+[charaTalk A]
+[charaFace A 12]
+
+＠マシュ
+Understood. Then [&we:I] will be heading to room 204.[k]
+
+[masterBranch lblmst02a lblmst02b]
+[label lblmst02a]
+
+？1：Good night, Mash.
+？！
+
+[charaFace A 12]
+
+＠マシュ
+Yes, good night, Senpai.[k]
+
+[branch lblmst02]
+[label lblmst02b]
+
+
+？1：Good night, Kadoc.
+？！
+
+
+＠K：カドック
+Yeah.[r]We've got an early start tomorrow, so get a good night's rest.[k]
+
+[label lblmst02]
+
+
+[masterBranch lblmst03a lblmst03b]
+
+[label lblmst03a]
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_70 1.5]
+[wait fade]
+
+[charaFadeout C 0.1]
+[charaFadeout A 0.1]
+
+[scene 246807]
+
+[charaSet A 1098320600 1 マシュ]
+
+[sceneSet T 246807 1]
+[charaScale T 1.1]
+
+[subCameraOn 1]
+[subCameraFilter #A maskEdge cut359_mask06 3 0,0,0,255 0]
+[charaLayer T sub #A]
+[charaLayer O sub #A]
+[charaLayer C sub #A]
+[charaDepth T 1]
+[charaDepth O 2]
+[charaDepth C 3]
+[charaFadein T 0.1 0,300]
+[charaFace C 0]
+[charaFadein C 0.1 0,220]
+[wt 1.5]
+
+[fadein black 1.5]
+[wait fade]
+
+[cueSe SE_24 24_ade1008]
+[wt 1.0]
+[cueSeStop 24_ade1008 0.6]
+[blur lens 0.6 2 20]
+[charaTalk C]
+[subRenderFadein #A 0.6 0,-370]
+[wt 0.6]
+＠カドック
+……もう寝たか？
+[k]
+
+？1：いや……
+？！
+
+[charaFace C 5]
+
+＠カドック
+……今回は長期戦になりそうだ。[r]休める時には休んでおいた方がいいぞ。
+[k]
+
+[bgm BGM_SHINYAMA_1 0.1]
+
+[charaPut O 0,0]
+[charaFadeTime O 0.2 0.5]
+
+＠カドック
+（まあ、そんなことを言いつつ眠れないのは、[r]　僕も同じだが……）
+[k]
+
+＠カドック
+（妙に眠りたくない。そんな感じがする）
+[k]
+
+＠カドック
+（薬は持ってきているが、今使うべきじゃない）
+[k]
+
+[charaFace C 0]
+
+＠カドック
+（……大量虐殺、か）
+[k]
+
+[charaFace C 2]
+
+＠カドック
+（なるほど、あの裁判長の言っていたことは正しい。[r]　僕は間違いなく、言い訳しようもなく罪人だ）
+[k]
+
+[charaFaceFade C 0 0.2]
+
+＠カドック
+（あの裁判長が言っていたのとは、[r]　別の意味でだけどな……）
+[k]
+
+
+[charaFaceFade C 9 0.2]
+
+＠カドック
+（クリプター……Ａチーム、世界を救うはずだった、[r]　最高位の人材たち）
+[k]
+
+＠カドック
+（生き残ったのは、魔術師らしからぬマシュと、[r]　魔術師としては三流の僕だけ）
+[k]
+
+[charaFaceFade C 2 0.2]
+
+＠カドック
+（皮肉なもんだ……）
+[k]
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_SHINYAMA_1 1.5]
+[wait fade]
+
+[blurOff]
+[subRenderFadeout #A 0.1]
+[charaFadeout C 0.1]
+
+[pictureFrame cut063_cinema]
+
+[scene 246808]
+[wt 1.0]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_EVENT_92 0.1]
+
+[charaTalk A]
+[charaFace E 0]
+[charaFadein E 0.1 0,-50]
+
+＠A：マシュ
+それではハベトロットさん、お休みなさい。
+[k]
+
+[charaTalk E]
+[charaFaceFade E 17 0.2]
+
+＠ハベトロット
+マシュ、ちょっといい？
+[k]
+
+[charaTalk A]
+
+＠A：マシュ
+はい、何でしょう。
+[k]
+
+[charaTalk E]
+[charaFaceFade E 6 0.2]
+
+＠ハベトロット
+あのアイリーンってサーヴァントだけど[line 3]
+[k]
+
+[charaTalk A]
+
+＠A：マシュ
+……。[r]……。
+[k]
+
+[charaTalk E]
+[charaFaceFade E 17 0.2]
+
+＠ハベトロット
+うん。[r]やっぱり何かヘンだよね、アイツ。
+[k]
+
+[charaTalk A]
+
+＠A：マシュ
+そうでしょうか？
+[k]
+
+[charaTalk E]
+[charaFace E 18]
+
+＠ハベトロット
+そういう性格だから、って感じもするけど、[r]それとは別にマシュにアタリがキツくない？
+[k]
+
+[charaTalk A]
+＠A：マシュ
+It didn't really bother me, though...
+[k]
+
+[charaTalk E]
+[charaFaceFade E 6 0.2]
+
+＠ハベトロット
+Mash is just too broad-minded when it comes to other people's malice...[r]Well, if Mash is fine with it, then...
+[k]
+
+
+[charaFace E 5]
+
+＠ハベトロット
+No, actually, you can't just let something like this slide! [r]If she says anything else to you, give her a stern warning!
+[k]
+
+[charaTalk A]
+
+＠A：マシュ
+I really didn't mind it, but...
+[k]
+
+[messageOff]
+[charaFadeout E 0.2]
+[wt 1.2]
+
+[bgmStop BGM_EVENT_92 2.0]
+
+[se ade302]
+[scene 246809 0.3]
+[wt 1.0]
+[cameraMove 1.0 0,10 1.0]
+[cueSe SE_24 24_ade1008]
+[wt 1.0]
+[cueSeStop 24_ade1008 0.6]
+[wt 1.0]
+
+[wipeout openEye 1.0 1.0]
+[wait wipe]
+
+[fadeout black 0.1]
+[wait fade]
+
+[wipein openEye 0.1 1.0]
+[wait wipe]
+[wt 1.5]
+
+[fadein black 1.0]
+[wait fade]
+[wt 0.5]
+
+[bgm BGM_MAP_41 0.1]
+
+＠
+She said that, yes.
+[k]
+
+＠
+But the thick, murky malice that Servant had shown could not be overlooked.
+[k]
+
+＠
+Watching Mash sleep, I hardened my resolve.
+[k]
+
+＠
+About all I can do right now is talk, but...
+[k]
+
+＠
+I can keep a constant eye on the woman who appeared before Mash.
+[k]
+
+＠
+I don't know what Irene (provisional) is planning, but if she wants to try something, bring it on!
+[k]
+
+[messageOff]
+[wt 1.0]
+[bgmStop BGM_MAP_41 2.0]
+
+[branch lblmst03]
+
+[label lblmst03b]
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_70 1.5]
+[wait fade]
+
+[charaFadeout C 0.1]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaSet A 1098320600 1 マシュ]
+
+[scene 246805]
+[wt 1.5]
+
+[fadein black 1.5]
+[wait fade]
+[wt 0.5]
+
+[bgm BGM_TOU_1 0.1]
+
+
+？1：（Can't sleep, guess I'll count sheep...）
+
+[branch select01a]
+
+？2：（One Tserko, two Tserkos, three Dumuzis）
+
+[branch select01b]
+
+？！
+
+[label select01a]
+[branch select01]
+
+[label select01b]
+
+
+[charaTalk off]
+[charaDepth H 1]
+[charaDepth I 2]
+[charaDepth J 3]
+[charaFace H 0]
+[charaFace I 0]
+[charaFace J 0]
+[charaPutFSL H -330,-10]
+[charaFadeTime H 0.4 0.5]
+[cueSe SE_23 23_ade872]
+[charaMoveReturnEaseFSL H -330,0 1.0 easeInSine easeOutSine]
+[wt 1.2]
+[charaPut I 0,-10]
+[charaFadeTime I 0.4 0.5]
+[charaMoveReturnEase I 0,0 1.0 easeInSine easeOutSine]
+[wt 1.2]
+[charaPutFSR J 330,-10]
+[charaFadeTime J 0.4 0.5]
+[charaMoveReturnEaseFSR J 330,0 1.0 easeInSine easeOutSine]
+[wt 1.2]
+[cueSeStop 23_ade872 0.1]
+＠ドゥムジ
+Excellent. If there were multiple of me,[r] the world would instantly become golden and fluffy.[k]
+
+[messageOff]
+[wt 0.8]
+
+
+？1：（I can't sleep……）
+？！
+
+
+？！
+
+[charaFadeout H 0.4]
+[charaFadeout I 0.4]
+[charaFadeout J 0.4]
+[wt 0.8]
+
+
+[label select01]
+
+[subCameraOn 1]
+[subCameraFilter #B maskEdge cut359_mask06 3 0,0,0,255 0]
+[charaLayer T sub #B]
+[charaLayer A sub #B]
+[charaDepth T 1]
+[charaDepth A 2]
+[charaFadein T 0.1 0,300]
+[charaFace A 8]
+[charaFadein A 0.1 0,230]
+[cueSe SE_24 24_ade1008]
+[wt 1.0]
+[cueSeStop 24_ade1008 0.6]
+
+[blur lens 0.6 2 20]
+[charaTalk A]
+[subRenderFadein #B 0.6 0,-370]
+[wt 0.6]
+
+＠マシュ
+（Um…… Senpai, are you awake?）
+[k]
+
+？1：Wide awake!
+？！
+
+[messageOff]
+[blurOff lens 0.5]
+[subRenderFadeout #B 0.3]
+[wt 0.3]
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaLayer A normal]
+[charaFace A 8]
+[charaFadein A 0.4 0,-10]
+[charaMove A 1 0.4]
+[se ad77]
+[seVolume ad77 0 0.6]
+[seStop ad77 0.6]
+[wt 0.8]
+[charaFace A 6]
+[wt 0.6]
+
+＠マシュ
+I am so sorry.[r] Do you have a moment to talk?
+[k]
+
+？1：Of course.
+？！
+
+[charaFace A 0]
+
+＠マシュ
+……Um, it's about someone named Irene.
+[k]
+
+？1：Did something happen with Irene?
+？！
+
+[charaFace A 12]
+
+＠マシュ
+Yes. I can't quite put it into words, but…….[r] Didn't she seem just a little... off?
+[k]
+
+？1：……What do you mean?
+？！
+
+[charaFace A 28]
+
+＠マシュ
+I'm sorry.[r] It's difficult to articulate, but……
+[k]
+
+＠マシュ
+There was something, well, unnatural about her.[r] Well, aside from her name, of course.
+[k]
+
+？1：I didn't notice anything.
+
+[branch select02a]
+
+？2：I suppose something felt a bit off.
+
+[branch select02b]
+
+？！
+
+[label select02a]
+
+[charaFace A 0]
+
+＠マシュ
+I see…….[r] If that's the case, then perhaps it was just my imagination.
+[k]
+
+[branch select02]
+
+
+[label select02b]
+
+[charaFace A 5]
+
+＠マシュ
+I-I see.[r] Um…… in what way?
+[k]
+
+＠マシュ
+I had a strange feeling about her too, but[r] I just can't explain it properly……
+[k]
+
+[messageOff]
+[cueSe SE_22 22_ad1177]
+[fadeout white 0.7]
+[bgm BGM_TOU_1 0.7 0.5]
+[wait fade]
+
+[charaFadeout A 0.1]
+[charaDepth B 1]
+[charaDepth U 2]
+[pictureFrame cut063_cinema]
+[charaPut U 1]
+[charaEffect U bit_sepia01_depth_fs]
+[scene 245800]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.1 0,-50]
+[wt 0.1]
+[fadein white 0.7]
+[wait fade]
+
+[wt 1.5]
+
+[fadeout white 0.7]
+[wait fade]
+
+[charaFadeout B 0.1]
+[pictureFrame]
+[charaEffectDestroy U]
+[scene 246805]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+[wt 0.1]
+
+[fadein white 0.7]
+[bgm BGM_TOU_1 0.7 1.0]
+[wait fade]
+[wt 0.5]
+
+
+？1：I guess I can't explain it very well either...
+？！
+
+[charaFace A 11]
+
+＠マシュ
+I see...[r]I'm sorry, that was a strange thing to ask.
+[k]
+
+＠マシュ
+Tomorrow is another early day, let's get some rest.
+[k]
+
+？！
+
+
+
+[label select02]
+
+[messageOff]
+[wt 0.5]
+[bgmStop BGM_TOU_1 2.0]
+
+[label lblmst03]
+
+[fadeout black 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

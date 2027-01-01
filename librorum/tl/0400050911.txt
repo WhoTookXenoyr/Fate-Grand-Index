@@ -1,0 +1,972 @@
+＄04-00-05-09-1-1
+
+[bgm 134 1.0]
+[scene 245800]
+[charaFadein C 0.0]
+[charaFadein D 0.0]
+[charaFadein E 0.0]
+[charaFadein A 0.0]
+[charaFadein B 0.0]
+＠リリス=spot[C]
+Ahaha, magnificent! How refreshing![k]
+The wind here is so clean it’s almost lonely,[r]
+and the views go on forever![k]
+＠セリエナ=spot[D]
+Hey, don't stand so close to the ledge![k]
+Even with wind-walking magic, a stray gust could knock you right off![k]
+＠スタルジオ=spot[E]
+Really, Lilith. Have some situational awareness.[r]
+We are presently within a hostile zone, infiltrating enemy territory.[k]
+＠リリス=spot[C]
+Oh, relax, Starlio, Seriena.[r]
+Look at them. They're handling security.[k]
+[charaFace C 1]
+＠リリス=spot[C]
+Right, Master? Mash? Kadoc?[k]
+[charaFace A 0]
+＠マシュ=spot[A]
+Yes. The surrounding ether is calm, but we have confirmed multiple magical signatures up ahead.[k]
+＠マシュ=spot[A]
+They are stationary, likely maintaining a barrier.[k]
+[charaFace B 3]
+＠カドック=spot[B]
+Which means we're right on schedule.[k]
+[charaFace B 0]
+＠カドック=spot[B]
+We bypass this observation point, slip past the inner ring, and head straight for the core.[k]
+＠カドック=spot[B]
+Lilith, you're the scout. Can you pinpoint the anchor controlling this sector's barrier?[k]
+[charaFace C 1]
+＠リリス=spot[C]
+Leave it to me! I can smell magical energy from miles away.[k]
+[charaFace C 2]
+＠リリス=spot[C]
+...Though, honestly?[r]
+It feels less like a machine and more like a massive, sleeping animal.[k]
+[charaFace D 5]
+＠セリエナ=spot[D]
+A sleeping animal? In a place like this?[k]
+＠スタルジオ=spot[E]
+An artificially constructed ecosystem, perhaps? Or...[k]
+[charaFace A 1]
+＠マシュ=spot[A]
+Either way, we must proceed with caution.[r]
+Senpai, please give the order.[k]
+[messageOff]
+[fadeout 0.5]
+[soundStopAll]
+[end]
+[subCameraOn 4]
+
+[charaLayer R sub #A]
+[charaLayer C sub #A]
+
+[subCameraFilter #A maskEdge cut359_mask04 5 0,0,0,255 10]
+
+[charaDepth R 1]
+[charaDepth C 2]
+
+[charaScale C 1.6]
+
+[charaFace C 1]
+[charaFadein R 0.1 0,0]
+[charaFadein C 0.1 0,420]
+
+
+
+[scene 245800]
+
+[charaFadein P 0.1 200,-300]
+[charaTalk off]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_BATTLE_2 0.1]
+
+[charaTalk N]
+[charaFace N 6]
+[charaFadein N 0.4 0,0]
+[charaMoveEase N 100,0 0.6 easeOutQuad]
+
+[se ad671]
+[wt 0.4]
+[seStop ad671 0.8]
+[wt 0.5]
+
+
+[charaFace N 2]
+
+＠N：マシュ
+[line 3]Hrrg, haaaaaah!
+[k]
+
+[messageOff]
+[cameraMoveEase -100,-50 0.7 easeOutCubic 1.2]
+[se ad85]
+
+[wt 0.3]
+
+[fadeout white 0.3]
+[wait fade]
+[cameraHome 0.1]
+[charaFadeout P 0.1]
+
+[charaFadeout N 0.1]
+[charaTalk off]
+[charaFace F 0]
+[charaFadeinFSL F 0.1 1]
+[wt 0.2]
+
+[fadein white 0.2]
+[effect bit_talk_impactlanding]
+[effect bit_talk_14]
+[flashin once 0.1 0.1 FFFFFFFF FFFFFF00]
+[se ad473]
+[shake 0.05 4 5 1.5]
+[wait fade]
+[wt 1.5]
+[cueSe Battle ba6]
+[charaSpecialEffect F erasure 0,0 1.3]
+
+[wt 1.0]
+
+[bgmStop BGM_BATTLE_2 2.0]
+
+[wt 2.6]
+
+[se bac170]
+[charaTalk N]
+[charaFace N 6]
+[charaFadein N 0.1 1]
+[wt 1.0]
+[se ad658]
+[charaCrossFade N 1098257910 6 0.3]
+[wt 0.8]
+[charaFace N 1]
+[bgm BGM_EVENT_77 0.1]
+＠N：マシュ
+Hostile entity... eliminated.
+[k]
+
+？1：Phew...!
+？！
+
+[charaFadeout N 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠カドック
+Looks like you're both okay.[r]You're managing to hold your own through the sixth and fifth tiers, at least.
+[k]
+
+？1：That was still quite a fierce battle, though!
+？！
+
+[charaFace B 2]
+
+＠カドック
+I could tell just by watching.
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgmStop BGM_EVENT_77 1.5]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+[wt 1.5]
+[charaFace A 6]
+
+＠マシュ
+Master, Kadoc.[r]Do you have a moment?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠二人
+[FFFFFF]？[-]
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgm BGM_SEIHAI_5 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+
+＠マシュ
+I was wondering... have I grown stronger than before?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+
+＠カドック
+Stronger... you say?
+[k]
+
+？1：I think you've gotten stronger.
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 10]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Thank you very much!
+[k]
+
+？2：I've always thought you were strong.
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 8]
+[charaFadein A 0.1 1]
+
+＠マシュ
+I-Is that so?
+[k]
+
+？！
+
+[charaFace A 11]
+
+＠マシュ
+It's just... I've always worried that, as a combat asset,[r]I might not be quite enough.
+[k]
+
+＠マシュ
+I couldn't help but think that...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+
+＠カドック
+No way that's true, Mash.
+[k]
+
+[charaFace B 11]
+
+＠カドック
+Your class is Shielder.[r]Your greatest selling point is your reliability.
+[k]
+
+＠カドック
+As long as you're not facing a massive numerical disadvantage or a rank like a Lostbelt ruler, you can trade blows with pretty much any Servant or magical beast.
+[k]
+
+？1：Mash's way of fighting puts me at ease.
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+At ease, you say?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Yeah, I know that feeling firsthand...
+[k]
+
+＠カドック
+I suppose it's thanks to that shield, but when you're fighting, there's rarely any sense of impending death.
+[k]
+
+＠カドック
+Like "that attack would have killed me," or "I was a second away from being done for."
+[k]
+
+＠カドック
+I hardly ever get that feeling.
+[k]
+
+？1：That's why[&I:we] can fight with peace of mind too.
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠マシュ
+...Thank you very much.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[bgmStop BGM_SEIHAI_5 2.0]
+
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+All right, then let's get on the bus.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes!
+[k]
+
+[messageOff]
+[cueSe SE_24 24_ade1069]
+[charaFace L 0]
+[charaFace K 0]
+[charaFace J 0]
+[overlayFadein V 0.7 0,-738]
+[overlayFadein W 0.7 0,738]
+[charaFadein P 0.7 200,-300]
+[charaFadein J 0.7 300,-20]
+[charaFadein L 0.7 -350,-70]
+[charaFadein K 0.7 -100,-70]
+[wt 2.5]
+
+[se ade295]
+[charaMoveEase L -400,-70 1.0 easeOutSine]
+[charaFadeout L 0.4]
+[wt 0.5]
+[seStop ade295]
+[wt 0.5]
+
+[se ade295]
+[charaMoveEase K -150,-70 1.0 easeOutSine]
+[charaFadeout K 0.4]
+[wt 0.5]
+[seStop ade295]
+[wt 0.5]
+
+[charaFace J 5]
+
+[wt 1.0]
+
+[charaMoveEase P -100,-300 2.0 easeOutSine]
+[charaMoveEase J 0,-20 2.0 easeOutSine]
+
+[wt 2.0]
+
+＠
+[line 3]A voice came from behind.
+[k]
+
+[messageOff]
+[bgm BGM_MAP_35 0.1]
+[charaTalk C]
+[subRenderFadein #A 0.6 0,-340]
+[wt 0.6]
+[charaTalk on]
+
+＠リリス
+Good for you, Kyrielight.[r][#Your strength has been acknowledged by everyone].
+[k]
+
+＠リリス
+Your strength is understood[r]by the people closest to you.
+[k]
+
+[charaFace C 11]
+
+＠リリス
+……Yet, even so, because of that.
+[k]
+
+[charaFace C 1]
+
+＠リリス
+[#The idea of throwing away that shield],[r][#is simply out of the question, isn't it]?
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+[charaTalk J]
+[charaFace J 13]
+[charaFace A 13]
+
+＠J：マシュ
+……ッ。
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFadeout P 0.7]
+[charaFadeout J 0.7]
+[charaFadeout V 0.7]
+[charaFadeout W 0.7]
+[wt 1.5]
+
+
+？1：Mash?
+？！
+
+[charaFace A 5]
+
+＠マシュ
+……A-Apologies.[r]I'm coming now!
+[k]
+
+[messageOff]
+[se ad666]
+[charaFadeout A 0.4]
+[wt 1.5]
+[seStop ad666 0.5]
+[wt 0.5]
+[cueSe SE_24 24_ade1070]
+[fadeout black 1.0]
+[bgm BGM_MAP_35 1.0 0.5]
+[wait fade]
+
+
+[wt 2.0]
+[cueSe SE_24 24_ade1067]
+[overlayFadein V 0.7 0,-738]
+[overlayFadein W 0.7 0,738]
+[charaFadein Q 0.7 50,-150]
+[wt 2.0]
+[charaMove Q 50,-300 25.0]
+
+[fadein black 1.0]
+[bgm BGM_MAP_35 1.0 1.0]
+[wait fade]
+
+[wt 1.0]
+
+＠
+[line 3]I cannot cast it aside.[r]Two lives hang upon this shield.
+[k]
+
+＠
+I always thought I was the one[r]being protected by my Master.
+[k]
+
+＠
+I still believe that, even now.
+[k]
+
+＠
+Still, precisely because of that.[r]I must risk my life to protect them.
+[k]
+
+＠
+Kadoc and my Master. Both of their lives.
+[k]
+
+
+＠
+Until the day that the shield entrusted to me[r]fades away into nothingness.
+[k]
+
+＠
+And that day[r]is certainly not[#today:now].
+[k]
+
+[messageOff]
+[wt 1.0]
+
+[fadeout black 1.5]
+[bgmStop BGM_MAP_35 1.5]
+[wait fade]
+
+[charaTalk on]
+
+[charaFadeout Q 0.1]
+[charaFadeout V 0.1]
+[charaFadeout W 0.1]
+[wt 1.5]
+
+[scene 246902]
+
+[fadein black 1.5]
+[wait fade]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+According to what King Ashoka told us,[r]they should be reaching out to us from over there, but[line 3]
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[se ad987]
+[wt 1.0]
+
+[seStop ad987 0.5]
+[wt 0.5]
+[charaTalk off]
+[charaFace D 0]
+[charaFadein D 0.4 2]
+[charaFadein E 0.4 0]
+[wt 1.0]
+[charaTalk on]
+[charaTalk D]
+
+[bgm BGM_EVENT_70 0.1]
+
+＠D：？？？
+Um, are you perhaps everyone from the 221B Detective Agency?
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes! I am Mash Kyrielight, [r]staff member at the 221B Detective Agency!
+[k]
+
+＠マシュ
+Are you the clients referred to us by King Ashoka?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 2]
+[charaFadein E 0.1 0]
+
+＠D：？？？
+Yes, exactly. [r]Thank you for coming.
+[k]
+
+＠D：？？？
+My name is Celiena, [r]and his name is Stugio.
+[k]
+
+＠セリエナ
+Please, protect us on our journey to hell.
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Understood. [r]Though, none of us know the way to hell.
+[k]
+
+＠カドック
+Were you aware of that?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 4]
+[charaFadein D 0.1 2]
+[charaFadein E 0.1 0]
+
+＠スタルジオ
+No, we are setting out ourselves now, [r]so we do not know the path either.
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+Huh.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein D 0.1 2]
+[charaFadein E 0.1 0]
+
+＠スタルジオ
+However, once we reach hell, we are told we can rendezvous with someone who can guide us...
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+I see... Then we just need to adapt to that as we go.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 2]
+[charaFadein E 0.1 0]
+
+＠セリエナ
+We are in your care.
+[k]
+
+？1：Likewise, we're glad to help
+？！
+
+[messageOff]
+[charaTalk off]
+[wt 1.0]
+[bgmStop BGM_EVENT_70 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[scene 245800]
+
+[charaFadein P 0.1 -50,-200]
+[wt 1.0]
+[charaMove P 50,-200 7.5]
+[fadein black 1.0]
+[wait fade]
+[bgm BGM_MAP_41 0.1]
+
+
+[cueSe SE_21 21_ad1065]
+[wt 4.5]
+[cueSeStop 21_ad1065 1.0]
+[charaFadeout P 0.7]
+[wt 1.5]
+[charaTalk on]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Pardon me, but if you don't mind me asking,[r]what is your relationship to each other?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein D 0.1 2]
+[charaFadein E 0.1 0]
+
+＠スタルジオ
+Ah, we're friends.
+[k]
+
+[charaTalk D]
+[charaFace D 1]
+
+
+＠セリエナ
+Yes. Ever since we arrived in Purgatory,[r]we've gotten along strangely well...
+[k]
+
+[messageOff]
+[charaTalk D,L]
+[charaFace L 0]
+[charaScale L 1.2]
+[charaFadein P 0.4 -100,-250]
+[charaFadein L 0.4 -180,0]
+[charaMove P -50,-250 0.6]
+[charaMove L -130,0 0.6]
+[wt 0.8]
+
+
+[charaPut X 1]
+[charaFadeTime X 0.2 0.5]
+
+＠L：カドック
+(...Well. So far, the conversation has[r] stayed safely on pleasantries...)
+[k]
+
+＠L：カドック
+(Shouldn't I at least ask what[r] drove them to descend to Hell...?)
+[k]
+
+＠L：カドック
+(Judging by their greetings and small talk,[r] they both seem like ordinary, deeply pious people.)
+[k]
+
+[charaFadeout X 0.2]
+[wt 0.2]
+
+[charaFace L 1]
+
+＠L：カドック
+I have a question for the two of you...
+[k]
+
+[messageOff]
+[charaTalk D,L]
+[charaFadeout L 0.4]
+[charaFadeout P 0.4]
+[wt 0.5]
+
+＠セリエナ
+Yes, what is it?
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠カドック
+Why did you decide to head for Hell?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 6]
+[charaFadein D 0.1 1]
+
+＠セリエナ
+Ah, you're curious after all...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠カドック
+Yeah. Though I suppose you might have reasons[r] you'd rather not share, so feel free to ignore it if it bothers you.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠セリエナ
+No, it's quite all right. Well, to put it simply[line 3]
+[k]
+
+＠セリエナ
+We are tired.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Are you... exhausted?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠セリエナ
+Yes. I have grown entirely exhausted from continuing to pray.[r]Once that happens, I no longer have the qualifications to remain in Purgatory.
+[k]
+
+＠セリエナ
+Falling to Hell is nothing less than my bounden duty.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+...This might sound a bit insensitive of me, but.[r]Isn't it easier to just stay put in Purgatory?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠セリエナ
+Indeed it is. To fall into Hell means to have your life ruined,[r]and everything you are denied.
+[k]
+
+＠セリエナ
+It is a place where the salvation of God cannot reach.[r]Even so[line 3]even so, I...
+[k]
+
+[charaFace D 1]
+
+＠セリエナ
+I do not wish to live a lie.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠スタルジオ
+I am the same as Seliena.[r]Though... in my case, it is out of fear.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Fear?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠スタルジオ
+Despite having lost the right to dwell in Purgatory,[r]I am terrified of falling to Hell, and shrinking away from it...
+[k]
+
+＠スタルジオ
+If I were to simply turn a blind eye[#頬:ho]t[#被:kamu]ri and carry on,[r]the [text_ruby class="天使" value="angels"] will surely discover the truth about me.
+[k]
+
+＠スタルジオ
+Should that happen, my very body will be erased.[r]And above all else[line 3]
+[k]
+
+[charaFace E 7]
+
+＠スタルジオ
+It would be a betrayal of the Lord.[r]If it comes to that, I would rather fall to Hell.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠セリエナ
+You may not understand our reasons, but[r]to us, betrayal is far more frightening than falling to Hell.
+[k]
+
+[messageOff]
+[charaTalk D,J]
+[charaFace J 6]
+[charaFadein P 0.4 50,-250]
+[charaFadein J 0.4 100,0]
+[charaMove P 0,-250 0.6]
+[charaMove J 50,0 0.6]
+[wt 0.6]
+[charaTalk off]
+
+＠マシュ
+...If that is your resolve,[r]then we wish to respect it.
+[k]
+
+[charaFace J 4]
+
+＠マシュ
+Besides[line 3][r]I can understand why betrayal is the more terrifying path.
+[k]
+
+？1：……マシュ？
+？！
+
+[charaFace J 3]
+
+＠マシュ
+Pardon me, it is nothing.[r]Everyone, let us press on!
+[k]
+[messageOff]
+[wt 1.0]
+[fadeout black 2.0]
+[bgmStop BGM_MAP_41 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

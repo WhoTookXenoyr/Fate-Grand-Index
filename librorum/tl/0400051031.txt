@@ -1,0 +1,1175 @@
+＄04-00-05-10-3-1
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098257910 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098322000 1 セリエナ]
+[charaSet D 1098321900 1 スタルジオ]
+[charaSet E 4008002 1 黒髭]
+[charaSet F 28010001 1 ダンテ]
+[charaSet G 1098321400 1 モリアーティ]
+
+[sceneSet H 247400 1]
+[sceneSet I 245900 1]
+[sceneSet J 247400 1]
+[sceneSet K 10000 1]
+[charaScale K 1.1]
+
+[charaSet L 4008002 1 黒髭_演出用]
+[charaSet M 28010001 1 ダンテ_演出用]
+[charaSet N 1098239320 1 カドック_演出用]
+[charaSet O 1098257910 1 マシュ_演出用]
+[charaSet P 1098321400 1 モリアーティ_演出用]
+
+[imageSet Q back10000 1]
+[imageSet R back10000 1]
+
+[scene 247400]
+
+[charaTalk depthOff]
+[charaTalk off]
+
+[charaDepth L 8]
+[charaDepth J 7]
+[charaDepth E 6]
+[charaDepth C 5]
+[charaDepth D 4]
+[charaDepth H 3]
+[charaDepth A 2]
+[charaDepth B 1]
+
+[charaScale E 1.0]
+[charaScale D 0.9]
+[charaScale C 0.9]
+[charaScale H 1.2]
+
+[charaFace E 1]
+[charaFadein E 0.1 0,-20]
+[charaFadein H 0.1 130,-240]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_141 0.1]
+
+＠黒髭
+Good work, good work. We bagged it, so want some?[r]It tastes like people, you know?
+[k]
+
+[messageOff]
+[charaMoveEase E -260,-20 1.0 easeOutSine]
+[charaMoveEase H -130,-240 1.0 easeOutSine]
+[wt 1.0]
+
+[charaFace D 5]
+[charaFadein D 0.4 180,-20]
+[charaFace C 6]
+[charaFadein C 0.4 380,-20]
+[wt 0.4]
+
+[charaTalk on]
+[charaTalk C,D]
+[charaMove D 200,-20 2.0]
+[charaMove C 400,-20 2.0]
+
+＠スタルジオ＆セリエナ=spot[C,D]
+Eeeeeek......!
+[k]
+
+[messageOff]
+[charaTalk C,D,A]
+[charaFadeout E 0.6]
+[charaFadeout D 0.6]
+[charaFadeout C 0.6]
+[charaFadeout H 0.6]
+[wt 0.6]
+
+＠マシュ
+I-It's alright.[r]Let's return what belongs to the river back to the river!
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgm BGM_EVENT_141 1.0 0.4]
+[wait fade]
+
+[charaFadeout A 0.1]
+[cameraMove 0.1 0,0 1.02]
+
+[se adm11]
+[seVolume adm11 0 0]
+[wt 1.0]
+[seVolume adm11 1.0 1.0]
+[charaFadein H 0.1 -70,-240]
+[wt 2.0]
+
+[charaMove H 0,-240 6.0]
+[fadein black 1.0]
+[bgm BGM_EVENT_141 1.0 1.0]
+[seStop adm11 2.0]
+[wait fade]
+
+[se ad520]
+[wt 2.0]
+[seStop ad520 1.5]
+[charaFadeout H 1.0]
+[wt 2.0]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠黒髭
+And we've arrived at the opposite shore!
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+Good grief...
+[k]
+
+[messageOff]
+[charaTalk B,D]
+[charaFace E 1]
+[charaFadein E 0.4 -280,-20]
+[charaFace D 7]
+[charaFadein D 0.4 190,-20]
+[charaFace C 3]
+[charaFadein C 0.4 400,-20]
+[charaFadein H 0.4 0,-240]
+[wt 0.4]
+[charaFadeout B 0.1]
+
+＠スタルジオ
+Phew, I suppose we can breathe a sigh of relief...
+[k]
+
+[charaFace E 0]
+
+＠黒髭
+What're you talking about?[r]You've still got a long way to go before the Fourth Ring you're headed to.
+[k]
+
+＠セリエナ
+Even so.
+[k]
+
+[charaFace C 1]
+
+＠セリエナ
+We've been freed from that...[r]suffocating breath of lies we lived with in Purgatory.
+[k]
+
+[charaFace E 1]
+
+＠黒髭
+Such honesty! You won't live to a ripe old age, you know!
+[k]
+
+[charaFace D 1]
+
+＠スタルジオ
+Thank you very much, Captain.
+[k]
+
+[charaFace E 5]
+
+＠黒髭
+I-It's not like I like you or anything! I'm just doing this to get paid, got it?!
+[k]
+
+＠二人=spot[C,D]
+[FFFFFF]？[-]
+[k]
+
+？1：That's fair.
+？！
+
+[charaFace E 3]
+
+＠黒髭
+Yep.[r]Still, Blackbeard is glad to find someone who gets it.
+[k]
+
+[messageOff]
+[charaTalk E,L]
+[charaScale L 1.2]
+[charaScale J 1.2]
+[charaFace L 3]
+[charaFadein L 0.6 -100,10]
+[charaFadein J 0.6 -50,-250]
+[charaMoveEase L -50,10 1.0 easeOutSine]
+[charaMoveEase J 0,-250 1.0 easeOutSine]
+[wt 1.0]
+[charaFadeout E 0.1]
+[charaFadeout D 0.1]
+[charaFadeout C 0.1]
+[charaFadeout H 0.1]
+
+＠L：黒髭
+...Wanna join up and spend a lifetime wasting away with garbage banter?
+[k]
+
+[messageOff]
+[cameraMove 0.3 10,0 1.02]
+[wt 0.3]
+[cameraMove 0.3 0,0 1.02]
+[wt 0.3]
+[cameraMove 0.3 -10,0 1.02]
+[wt 0.3]
+[cameraMove 0.3 0,0 1.02]
+[wt 0.7]
+
+[charaFace L 4]
+
+＠L：黒髭
+Sob.[r]Then farewell, until we meet again.
+[k]
+
+[messageOff]
+[wt 0.5]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_141 1.5]
+[wait fade]
+
+[charaTalk depthOn]
+[charaFadeout L 0.1]
+[charaFadeout J 0.1]
+[cameraHome 0.1]
+
+[scene 245900]
+
+[charaTalk depthOff]
+[charaDepth F 7]
+[charaDepth C 6]
+[charaDepth D 5]
+[charaDepth I 4]
+[charaDepth B 3]
+[charaDepth A 2]
+[charaDepth M 1]
+
+[charaScale D 1.0]
+[charaScale C 1.0]
+[charaScale F 1.2]
+[charaScale I 1.2]
+[wt 1.0]
+
+[cueSe SE_21 21_ad1065]
+[cueSeVolume 21_ad1065 0 0]
+[cueSeVolume 21_ad1065 1.0 1.0]
+[fadein black 1.0]
+[wait fade]
+[wt 1.0]
+[cueSeStop 21_ad1065 0.6]
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.2 1]
+
+＠カドック
+Now then... We've crossed the river, but beyond here—[r]
+[k]
+
+[charaTalk F]
+
+＠F：？？？
+...Heh. Leave the rest to me...
+[k]
+
+？1：Th-That voice...!
+？！
+
+[messageOff]
+[se ad173]
+[seVolume ad173 0 0.4]
+[seVolume ad173 1.0 1.0]
+[charaFadein I 0.6 -70,-260]
+[charaMoveEase I 0,-260 1.0 easeOutQuad]
+[wt 1.4]
+[charaFace B 2]
+
+[seStop ad173 0.4]
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.4 -120,10]
+[wt 0.6]
+
+[bgm BGM_EVENT_92 0.1]
+
+＠ダンテ
+Heh... Dante Alighieri...[r]Reporting for duty...
+[k]
+
+＠ダンテ
+It's been a while, hasn't it...?
+[k]
+
+[charaFaceFade F 9 0.2]
+
+＠ダンテ
+I mean, surely not—well, I *say* surely not, but...[r]...You haven't forgotten me, have you...?
+[k]
+
+？1：Of course not!
+？！
+
+[messageOff]
+[charaTalk F,B]
+[charaFadeout F 0.6]
+[charaFadeout I 0.6]
+[wt 0.6]
+
+＠カドック
+Right. We never forgot.[r]Aside from when we were loafing around under Sloth, that is.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes. Um... when we were afflicted by Sloth,[r]that was certainly...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk M]
+[charaFace M 10]
+[charaFadein M 0.1 1]
+
+＠M：ダンテ
+Well... that couldn't really be helped...[r]The Sloth Beam's destructive power is no joke, after all...
+[k]
+
+[charaFadeout M 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠スタルジオ
+[FFFFFF]?[-] ? ?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk M]
+[charaFace M 1]
+[charaFadein M 0.1 1]
+
+＠M：ダンテ
+Ah, my apologies...
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFace D 3]
+[charaFadein D 0.4 190,0]
+[charaFace C 4]
+[charaFadein C 0.4 400,0]
+[charaFadein I 0.4 0,-240]
+[wt 1.0]
+[charaFadeout M 0.1]
+
+[se ad173]
+[seStop ad173 0.4]
+[charaScale F 1.1]
+[charaFace F 2]
+[charaFadein F 0.4 -310,10]
+[charaMove F -280,10 0.4]
+[wt 0.5]
+
+[charaTalk on]
+[charaTalk F]
+
+＠ダンテ
+I shall guide [#both:the two of you] down to the fourth circle of Hell.[r]I am Dante Alighieri.
+[k]
+
+[charaFace D 1]
+[charaFace C 1]
+
+＠セリエナ
+Y-Yes, please take care of us.[r]I'm Seriena, and this is Stagio.
+[k]
+
+[charaFace F 17]
+
+＠ダンテ
+Indeed...[r]Then, toward the fourth circle...
+[k]
+[charaFace F 3]
+
+＠ダンテ
+It will be a slightly long journey...
+[k]
+
+[messageOff]
+[wt 0.5]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_92 1.5]
+[wait fade]
+
+[charaTalk depthOn]
+[charaFadeout F 0.1]
+[charaFadeout D 0.1]
+[charaFadeout C 0.1]
+[charaFadeout I 0.1]
+[charaScale F 1.0]
+[wt 0.1]
+
+[sceneSet H 245900 1]
+[sceneSet I 245900 1]
+[sceneSet J 245900 1]
+[sceneSet K 10000 1]
+[sceneSet L 10000 1]
+
+[scene 245900]
+
+[subCameraOn 1]
+[subCameraFilter #A maskEdge cut359_mask05 3 255,255,255,255]
+[charaLayer M sub #A]
+[charaLayer N sub #A]
+[charaLayer L sub #A]
+[charaLayer I sub #A]
+[charaScale N 1.1]
+[charaScale M 1.1]
+[charaScale L 1.1]
+[charaScale I 1.1]
+[charaDepth N 4]
+[charaDepth M 3]
+[charaDepth L 2]
+[charaDepth I 1]
+[charaFace N 1]
+[charaFadein N 0.1 0,180]
+[charaFadein I 0.1 0,0]
+
+[charaTalk off]
+[charaTalk depthOff]
+
+[charaDepth K 2]
+[charaDepth H 1]
+
+[charaScale H 1.4]
+[charaScale K 1.1]
+
+[charaFadein H 0.1 0,-340]
+
+[cueSe SE_21 21_ad1065]
+[cueSeVolume 21_ad1065 0 0]
+[cueSeVolume 21_ad1065 1.0 1.0]
+[wt 2.0]
+
+[charaMove H 100,-340 25.0]
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_70 0.1]
+
+[wt 2.0]
+[cueSeStop 21_ad1065 1.0]
+
+？1：So this is Hell, the First Circle...
+？！
+
+[charaTalk N]
+[subRenderFadeinFSR #A 0.4 300,-150]
+[subRenderMoveFSR #A 300,-180 0.4]
+[wt 0.4]
+
+＠カドック
+At a glance, it doesn't look all that different from Purgatory...
+[k]
+
+＠カドック
+Just that the sky is a bit darker?
+[k]
+
+[charaFadeout N 0.1]
+[wt 0.1]
+
+[charaTalk M]
+[charaFace M 3]
+[charaFadein M 0.1 0,180]
+
+＠ダンテ
+Heh... This place... ought to be where great figures from before the Common Era reside, but...
+[k]
+
+[charaFace M 18]
+
+＠ダンテ
+...By Metatron Jeanne's standards, it seems they were judged not to belong in Hell.
+[k]
+
+[charaFace M 0]
+
+＠ダンテ
+Therefore, it is deserted... Let's try to avoid any patrolling angels as much as possible...
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgm BGM_EVENT_70 1.0 0.4]
+[wait fade]
+
+[charaTalk on]
+[charaTalk depthOn]
+
+[charaFadeout H 0.1]
+[charaFadeout K 0.1]
+
+[charaLayer M normal]
+[charaLayer N normal]
+[charaLayer L normal]
+[charaLayer I normal]
+[charaFadeout M 0.1]
+[charaFadeout N 0.1]
+[charaFadeout L 0.1]
+[charaFadeout I 0.1]
+[subCameraOff]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth C 6]
+[charaDepth D 5]
+[charaDepth F 4]
+[charaDepth B 3]
+[charaDepth H 2]
+[charaDepth K 1]
+[wt 1.0]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_70 1.0 1.0]
+[wait fade]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+Now then, let's get moving to the Second Circle.
+[k]
+
+＠カドック
+We'll generally evade any demonic beasts and [<span style="color:#FFD700">Angel</span>s] along the way, and only fight if it looks too difficult.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Hmph... of course...
+[k]
+
+[charaFace F 10]
+
+＠ダンテ
+Especially the [<span style="color:#FFD700">Angel</span>s]... if you mess up, they'll just keep reinforcing endlessly... there's no end to it...
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Right. Demonic beasts won't call for reinforcements, but if we cause a fuss, [<span style="color:#FFD700">Angel</span>s] might come sniffing around.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 7]
+[charaFadein D 0.1 0]
+[charaFace C 3]
+[charaFadein C 0.1 2]
+
+＠スタルジオ
+I'm truly glad we asked you all for help. There's no way we could have made it this far on our own...
+[k]
+
+[charaFace C 1]
+
+＠セリエナ
+Please guide us safely to the Fourth Circle.
+[k]
+
+？1：Leave it to the 221B Detective Agency!
+？！
+
+[charaFadeout D 0.1]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 4]
+[charaFadein F 0.1 1]
+＠ダンテ
+...Leave it to... M&D Law Firm...[r](Gotta get that plug in...)
+[k]
+
+[messageOff]
+[fadeout black 1.5]
+[bgm BGM_EVENT_70 1.5 0.4]
+[wait fade]
+
+[charaFadeout F 0.1]
+[charaFadeout K 0.1]
+
+[subCameraOn 3]
+[subCameraFilter #A through]
+[subCameraFilter #B through]
+[subCameraFilter #C maskEdge cut359_mask05 3 255,255,255,255]
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[subRenderDepth #C 3]
+[charaLayer C sub #A]
+[charaLayer D sub #A]
+[charaLayer M sub #B]
+[charaLayer Q sub #B]
+[charaLayer R sub #B]
+[charaLayer N sub #C]
+[charaLayer O sub #C]
+[charaLayer L sub #C]
+[charaLayer I sub #C]
+[charaDepth C 4]
+[charaDepth D 3]
+[charaScale C 1.0]
+[charaScale D 1.0]
+[charaFace C 0]
+[charaFadein C 0.1 100,-50]
+[charaFace D 0]
+[charaFadein D 0.1 -240,-50]
+[charaScale Q 1.01]
+[charaScale R 1.01]
+[charaScale M 1.25]
+[charaDepth Q 3]
+[charaDepth R 2]
+[charaDepth M 1]
+[charaFadein Q 0.1 0,-730]
+[charaFadein R 0.1 0,730]
+[charaScale N 1.1]
+[charaScale O 1.1]
+[charaScale L 1.1]
+[charaScale I 1.1]
+[charaDepth N 4]
+[charaDepth O 3]
+[charaDepth L 2]
+[charaDepth I 1]
+[charaFace N 13]
+[charaFadein N 0.1 0,180]
+[charaFadein I 0.1 0,0]
+
+[cueSe SE_21 21_ad1065]
+[cueSeVolume 21_ad1065 0 0]
+[cueSeVolume 21_ad1065 1.0 1.0]
+
+[wt 2.0]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_70 1.0 1.0]
+[wait fade]
+[wt 1.0]
+[cueSeStop 21_ad1065 0.6]
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Now that we've calmed down, if I may ask...[r]what has Dante-san been up to this past month?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+In this hell... practicing law...[r]and diligently gathering documents...
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Documents?
+[k]
+
+[messageOff]
+[wipeout rectangleStripLeftToRight 0.6 1.0]
+[bgm BGM_EVENT_70 0.6 0.4]
+[wait wipe]
+
+[charaFadeout B 0.1]
+
+[charaTalk off]
+[charaTalk depthOff]
+
+[charaDepth K 2]
+[charaDepth H 1]
+
+[charaScale H 1.5]
+[charaFadein H 0.1 140,-310]
+[subRenderFadein #A 0.1 0,0]
+[subRenderFadein #B 0.1 0,0]
+[wt 0.3]
+
+[cueSe SE_21 21_ad1065]
+[cueSeVolume 21_ad1065 0 0.7]
+[wipein rectangleStripRightToLeft 0.6 1.0]
+[wait wipe]
+[wt 1.0]
+
+[cueSeVolume 21_ad1065 1.8 0.2]
+[charaMoveEase C -70,-140 1.8 easeOutQuad]
+[charaMoveEase D -310,-140 1.8 easeOutQuad]
+[charaMoveEase H 0,-310 1.8 easeOutQuad]
+[charaMoveScaleEase C 0.7 1.8 easeOutQuad]
+[charaMoveScaleEase D 0.7 1.8 easeOutQuad]
+[charaMoveScaleEase H 1.2 1.8 easeOutQuad]
+[charaMove Q 0,-830 1.8]
+[charaMove R 0,830 1.8]
+[wt 1.8]
+[charaFadeout Q 0.2]
+[charaFadeout R 0.2]
+
+[cueSeStop 21_ad1065 1.0]
+
+[charaTalk on]
+[charaTalk M]
+[charaFace M 1]
+[charaFadein M 0.4 250,20]
+[charaMove M 220,20 0.4]
+[subBlur #A lens 0.4 3 5 1.0 subBlur]
+[wt 0.4]
+
+＠M：ダンテ
+...It is not a tale...[r]for Stalzio and Seriena's ears.
+[k]
+
+
+[charaFaceFade M 2 0.2]
+
+＠M：ダンテ
+Heh... Still, I can share a little...
+[k]
+
+[messageOff]
+[bgm BGM_EVENT_70 0.6 1.0]
+[charaMoveEase H -120,-310 0.8 easeOutSine]
+[charaMoveEase M 100,20 0.8 easeOutSine]
+[subRenderMoveEase #A -120,0 0.8 easeOutSine]
+[charaFadeout C 0.6]
+[charaFadeout D 0.6]
+[wt 1.0]
+
+[charaFaceFade M 0 0.2]
+
+＠M：ダンテ
+You of Chaldea...[r]do you wish to defeat Metatron Jeanne...?
+[k]
+
+[bgmStop BGM_EVENT_70 1.0]
+
+？1：Well, yeah...
+？！
+
+[charaFaceFade M 9 0.2]
+
+＠M：ダンテ
+Yet... you cannot...[r]Physically speaking... however...
+[k]
+
+[bgm BGM_SEIHAI_5 0.1]
+
+[charaFaceFade M 1 0.2]
+
+＠M：ダンテ
+[#There are ways to defeat her that are not physical]...
+[k]
+
+[messageOff]
+[charaTalk N]
+[charaFace N 13]
+[subRenderFadeinFSL #C 0.4 -250,-180]
+[wt 0.4]
+
+＠N：カドック
+...!
+[k]
+
+[charaTalk M,N]
+[subRenderFadeout #C 0.3]
+
+＠M：ダンテ
+...That is what the documents are for...[r]And why Moriarty is absent as well...
+[k]
+[charaFadeout N 0.1]
+[charaFace O 6]
+[charaFadein O 0.1 -70,180]
+
+？1：Are you gathering materials too, Moriarty?
+？！
+
+[charaTalk M]
+[charaFaceFade M 18 0.2]
+
+＠M：ダンテ
+Ah... gathering materials, yes, but...[r]...I suspect he is in the most perilous state of all right now...
+[k]
+
+[messageOff]
+[charaTalk O]
+[subRenderFadeinFSL #C 0.4 -250,-180]
+[wt 0.4]
+
+＠O：Mash
+Perilous... you say?
+[k]
+
+[charaTalk M]
+[charaFaceFade M 3 0.2]
+
+＠M：ダンテ
+...Indeed.[r]For all that he is my partner... what a remarkable man he is...
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_SEIHAI_5 1.0]
+[wait fade]
+
+[charaTalk depthOn]
+[charaFadeout F 0.1]
+[charaFadeout K 0.1]
+[charaFadeout H 0.1]
+
+[charaLayer C normal]
+[charaLayer D normal]
+[charaLayer M normal]
+[charaLayer N normal]
+[charaLayer O normal]
+[charaLayer L normal]
+[charaLayer I normal]
+[charaLayer Q normal]
+[charaLayer R normal]
+[charaFadeout C 0.1]
+[charaFadeout D 0.1]
+[charaFadeout M 0.1]
+[charaFadeout N 0.1]
+[charaFadeout O 0.1]
+[charaFadeout L 0.1]
+[charaFadeout I 0.1]
+[charaFadeout Q 0.1]
+[charaFadeout R 0.1]
+[subCameraOff]
+[wt 0.1]
+
+[sceneSet H 248000 1]
+[sceneSet I 248000 1]
+[sceneSet J 248000 1]
+[charaSet N 1098322102 1 天使_第一階梯1]
+[charaSet O 1098322102 1 天使_第一階梯2]
+
+[scene 248000]
+
+[pictureFrame cut063_cinema]
+
+[subCameraOn 1]
+[subCameraFilter #A maskEdge cut359_mask16 4 0,0,0,0]
+[charaLayer G sub #A]
+[charaLayer J sub #A]
+[charaScale G 1.1]
+[charaScale J 1.1]
+[charaDepth G 2]
+[charaDepth J 1]
+[charaFace G 11]
+[charaFadein G 0.1 -60,130]
+[charaFadein J 0.1 0,0]
+
+[charaTalk off]
+[charaTalk depthOff]
+
+[charaDepth P 6]
+[charaDepth I 5]
+[charaDepth O 4]
+[charaDepth N 3]
+[charaDepth H 2]
+
+[charaScale N 0.8]
+[charaScale O 1.0]
+[charaScale H 1.2]
+[charaScale I 1.3]
+
+[charaFadein H 0.1 0,-240]
+[charaFadein I 0.1 -50,-300]
+[wt 1.0]
+
+[charaMove I 80,-300 15.0]
+[fadein black 1.0]
+[wait fade]
+[wt 0.5]
+
+[bgm BGM_EVENT_175 0.1]
+
+＠
+[line 3]The Eighth Circle.
+[k]
+
+[messageOff]
+[charaFadeout I 0.8]
+[wt 0.8]
+
+[cueSe SE_25 25_ad1491]
+[cueSe SE_25 25_ad1488]
+[charaFace N 0]
+[charaFadein N 0.6 -100,-20]
+[wt 1.0]
+[se ade282]
+[charaEffect N bit_talk_quickmove]
+[charaSpecialEffect N erasureReverse 1 0.3]
+[wt 0.8]
+[charaFadein N 0.6 100,-50]
+[wt 1.5]
+[se ade282]
+[charaEffect N bit_talk_quickmove]
+[charaSpecialEffect N erasureReverse 1 0.3]
+[wt 0.5]
+[charaFadein N 0.6 -200,-20]
+[wt 0.6]
+[se ade282]
+[charaEffect N bit_talk_quickmove]
+[charaSpecialEffect N erasureReverse 1 0.3]
+
+[wt 1.2]
+
+[charaFace O 0]
+[charaFadein O 0.6 240,50]
+[charaMoveEase O 240,0 1.5 easeOutBack]
+[wt 2.5]
+[seStop 25_ad1491 1.0]
+[cueSeStop 25_ad1488 1.0]
+[wipeout rectangleStripRightToLeft 0.6 1.0]
+[wait wipe]
+
+[charaFadeout N 0.1]
+[charaFadeout O 0.1]
+[charaFadeout H 0.1]
+[wt 0.4]
+
+[wipein rectangleStripLeftToRight 0.6 1.0]
+[wait wipe]
+[wt 0.4]
+
+[se ad173]
+[seStop ad173 0.4]
+[subRenderFadeinFSSideR #A 0.4 370,-150]
+[subRenderMoveFSSideR #A 350,-180 0.4]
+[wt 0.4]
+
+＠モリアーティ
+By the eighth circle, you've got top-ranking[r]angels crawling all over the place...
+[k]
+
+[charaFace G 0]
+
+＠モリアーティ
+Still, if there's no sign of them by the eighth,[r]that leaves only the ninth circle...
+[k]
+
+[charaFace G 10]
+
+＠モリアーティ
+And doing this [#alone:solo] would be a bit much, even for me.[r]What to do, what to do...
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.6]
+[charaFadein I 0.6 0,-200]
+[charaMove I 0,-300 40.0]
+[wt 0.6]
+
+＠
+[line 3]That said, my legal mind is thrilled.[r]Though my day jobs are mathematician and criminal.
+[k]
+
+＠
+...Which means my criminal mind is thrilled.[r]Can't really blame it, though.
+[k]
+
+＠
+The [#Great Library of Alexandria]. [r]The repository of knowledge in this hell.
+[k]
+
+＠
+Well, according to [#that idiot:Da n t e]'s "Inferno",[r]Iskandar... Alexander the Great is in the seventh circle.
+[k]
+
+
+＠
+And the library bearing his great name[r]has been dragged down and set up right alongside him...
+[k]
+
+＠
+Or so I heard from a sinner in the depths of hell.
+[k]
+
+＠
+To come all this way on nothing more[r]than a vague rumor... I suppose I'm quite the fool myself.
+[k]
+
+＠
+Well, the logic holds up... in theory.
+[k]
+
+＠
+Even if Metatron has become an angel bent on destroying humanity,[r]I'd expect him to realize that accumulated wisdom is still necessary.
+[k]
+
+
+
+[messageOff]
+[subRenderFadeinFSR #A 0.6 350,-180]
+[charaFadeout I 0.6]
+[wt 1.0]
+
+[charaFace G 0]
+
+＠モリアーティ
+No help for it. I'll just have to find a way in...!
+[k]
+
+[messageOff]
+[charaTalk on]
+[charaTalk O]
+[charaFace O 0]
+
+[cueSe SE_25 25_ad1488]
+[charaFadein O 0.6 -230,50]
+[charaMoveEase O -230,0 1.5 easeOutBack]
+[wt 1.4]
+[seStop 25_ad1488 0.4]
+[wt 0.6]
+[cueSe SE_25 25_ad1492]
+[wt 2.0]
+[seStop 25_ad1492 0.6]
+[cueSe SE_25 25_ad1484]
+[charaCrossFade O 1098322101 0 0.3]
+[wait charaCrossFade O]
+[wt 1.0]
+[charaFace G 7]
+
+＠モリアーティ
+Whoops, bad news. Time to run!
+[k]
+
+[charaFace G 1]
+＠モリアーティ
+Fuhahaha,[wt 0.6][charaFace G 3] though I did tell Dante I'd gather[r]the materials myself, didn't I?!
+[k]
+
+＠モリアーティ
+Oh well, I'll just have to fudge it somehow!
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_175 1.0]
+[wait fade]
+
+[charaFadeout O 0.1]
+[charaFadeout I 0.1]
+
+[charaLayer G normal]
+[charaLayer J normal]
+[charaFadeout G 0.1]
+[charaFadeout J 0.1]
+[subCameraOff]
+
+[scene 245900]
+[pictureFrame]
+
+[charaTalk depthOff]
+[charaDepth F 3]
+[charaDepth D 2]
+[charaDepth K 1]
+
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_147 0.1]
+
+[charaTalk F]
+[charaFace F 5]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Heh heh... We can discuss the details later...[k]
+
+[messageOff]
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[se ad173]
+[seVolume ad173 0 0.2]
+[seVolume ad173 1.0 1.0]
+[wt 1.0]
+[seStop ad173 0.4]
+
+[charaScale D 1.0]
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.4 0,0]
+[wt 0.4]
+
+＠スタルジオ
+Everyone, it seems we are about to reach the gate to the Second Circle![k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Now then, let's go...[k]
+
+[messageOff]
+[wt 0.5]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_147 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

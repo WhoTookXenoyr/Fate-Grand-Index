@@ -1,0 +1,1257 @@
+＠マシュ
+あの気配、先ほどまでの「天使」とは[r]規模が違います……！
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+[cameraMove 1.0 0,0 1.1]
+[wt 1.0]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.4 1]
+
+＠スタルジオ
+——見つけたぞ、異端の者共。[r]貴様らの命、ここで断絶する。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 10]
+[charaFadein A 0.1 1]
+
+＠カドック
+また新たな上位階梯の天使かよ……！[r]マシュ、逃げ道は——！
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.4 1]
+
+＠セリエナ
+逃がさないわ。周囲はすでに制圧済みよ。[r]一歩も動くなし。
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 14]
+[charaFadein A 0.1 1]
+
+＠カドック
+挟み撃ち、だと……！？
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+
+＠マシュ
+宝具、展開……！[r]ですが、この人数、圧倒的すぎます……！
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+[cameraMove 0.5 0,0 1.0]
+[wt 0.6]
+
+[se ade113]
+[cueSe SE_25 25_ad1490]
+[seVolume 25_ad1490 0 0.8]
+[wt 2.0]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠スタルジオ
+諦めが悪いな。だが、それもここまでだ。[r]——我が槍に貫かれよ。
+[k]
+
+[messageOff]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[cueSe SE_25 25_ad1491]
+[seVolume 25_ad1491 0 0.8]
+[wt 1.0]
+
+[charaTalk A]
+[charaFace A 10]
+[charaFadein A 0.1 1]
+
+＠カドック
+クソッ……！[r]ここまでか……ッ！
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[cueSe SE_25 25_ad1492]
+[seVolume 25_ad1492 0 1.0]
+[wt 1.5]
+[seStop ade307 1.0]
+[fadeout white 0.5]
+[bgmVolume 0.5 0.5]
+[wait fade]
+
+[charaFadeout J 0.1]
+[scene 246104]
+[cameraMove 0 0,0 1.0]
+[wt 1.0]
+
+[fadein white 0.5]
+[wait fade]
+
+＠カドック
+……っ！？
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+そこまでだ、天界の尖兵ども。[r]これ以上の無粋な振る舞いは許さん。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠スタルジオ
+貴様は……！？
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+我が名はダンテ。[r]貴様らの独裁に異を唱える者だ。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠セリエナ
+一人で我らを相手どる気か？[r]無謀なことだな。
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+一人ではないさ。[r]——来い、同志よ！
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[cueSe SE_25 25_ad1493]
+[seVolume 25_ad1493 0 0.8]
+[wt 1.5]
+
+[bgmVolume 1.0 0.5]
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.4 1]
+
+＠アショカ王
+我が名はアショカ。[r]この理不尽な世界を正すため、刃を振るう。
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠スタルジオ
+アショカ王……だと！？[r]なぜ反逆者がここにいる！
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠アショカ王
+おしゃべりはここまでだ。[r]——突撃するぞ！
+[k]
+
+[messageOff]
+[charaFadeout G 0.1]
+[wt 0.1]
+[fadeout black 0.5]
+[bgm 0 0.5]
+[wait fade]
+
+[sceneSet U 245901 1]
+[charaFadein J 0.1]
+[cameraMove 0 0,0 1.01]
+[wt 0.5]
+
+[fadein black 0.5]
+[bgm BGM_EVENT_13 0.5]
+[wait fade]
+
+＠カドック
+助かった……のか？
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+油断するな、カドック。[r]敵の増援はまだ来るぞ。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+
+＠マシュ
+はい、警戒を怠らずにいきましょう！[r]わたしたちも続きます！
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+[fadeout black 1.0]
+[bgm 0 1.0]
+[wait fade]
+[end]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 0]
+[charaFace F 6]
+[charaFadein F 0.1 2]
+
+＠スタルジオ
+Ugh……!
+[k]
+
+＠セリエナ
+Cough, cough……!
+[k]
+
+[charaFadeout E 0.1]
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠マシュ
+The two of them are having a really hard time, too.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠カドック
+Do we have any choice but to run?
+[k]
+
+＠カドック
+Dante, take Stalgio, Seliena, and [%1]!
+[k]
+
+[charaFace A 7]
+
+＠カドック
+Mash and I will act as the rear guard.[r]Go!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 7]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+……B-But then—!
+[k]
+
+？1：Wait, there's a dagger!
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠カドック
+I *did* say to use it if you felt like taking a permanent vacation in hell, but……
+[k]
+
+？1：Alright, I'm using it!
+？！
+
+[charaFace A 4]
+
+＠カドック
+Hey, at least think it over—[line 3][r]Well, being quick on the draw isn't a bad thing, though!
+[k]
+
+[messageOff]
+[bgm BGM_EVENT_24 1.0 0.4]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[se ad7]
+[seVolume ad7 0 0.5]
+[charaPut L 1]
+[charaFadeTime L 0.2 0.5]
+[charaFadein K 0.2 0,-200]
+[wt 0.8]
+
+[charaEffectEdgeBlur K ffffff ffffff 4 5]
+[wt 0.5]
+[cueSe SE_24 24_ade1060]
+[wt 1.0]
+[se adm20]
+[wt 2.5]
+[seStop 24_ade1060 0.6]
+[charaFadein P 0.5 50,-200]
+[charaMoveEase P 150,-200 1.0 easeOutSine]
+[wt 0.5]
+[charaDepth J 10]
+
+[charaFadeout L 0.1]
+[charaFadeout K 0.1]
+[charaEffectEdgeBlurDestroy K]
+[wt 0.8]
+
+
+[charaTalk off]
+[charaDepth M 4]
+[charaDepth N 5]
+[charaDepth O 3]
+[charaDepth P 2]
+[charaDepth B 1]
+
+[cueSe SE_25 25_ad1489]
+[seVolume 25_ad1489 0 0.6]
+[cueSe SE_25 25_ad1488]
+[charaFace M 0]
+[charaFadeinFSR M 0.4 -100,0]
+[charaMoveEaseFSR M 300,0 1.0 easeOutSine]
+[wt 0.1]
+[charaFace N 1]
+[charaFadeinFSL N 0.4 -700,0]
+[charaMoveEaseFSL N -300,0 1.0 easeOutSine]
+[wt 1.5]
+[seStop 25_ad1488 1.0]
+[seStop 25_ad1489 1.0]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+[wt 1.5]
+[charaFadeout P 0.6]
+[charaFadeout M 0.6]
+[charaFadeout N 0.6]
+[charaFadeout O 0.6]
+[wt 1.0]
+＠マシュ
+Angel reinforcements, coming...![k]
+[messageOff]
+[bgmStop BGM_EVENT_24 1.0]
+[charaFadeout B 0.1]
+[wt 0.5]
+[se ad241]
+[shake 0.05 1 3 2.5]
+[wt 3.0]
+[seStop ad241 1.0]
+？1：...An earthquake?
+？！
+[se ad542]
+[se ad789]
+[se ad477]
+[se ad322]
+[se ad295]
+[se ad640]
+[se ad214]
+[fowardEffect bit_talk_impactlanding 0,-100]
+[wt 0.1]
+[shake 0.05 1 4 1.0]
+[effect bit_talk_dust_cloud]
+[wt 3.0]
+[seStop ad295 2.5]
+[seStop ad640 2.5]
+[seStop ad477 1.0]
+[wt 2.0]
+[charaTalk on]
+[charaTalk Q]
+[charaFace Q 4]
+[subRenderFadeinFSSideR #A 0.2 -20,-280]
+[subRenderMoveEaseFSSideR #A 0,-300 0.4 easeOutSine]
+＠Q：カドック
+...What?[k]
+[charaFadeout Q 0.1]
+[wt 0.1]
+[charaTalk R]
+[charaFace R 20]
+[charaFadein R 0.1 360,330]
+＠R：マシュ
+Eh?[k]
+[charaFadeout R 0.1]
+[wt 0.1]
+[charaTalk S]
+[charaFace S 14]
+[charaFadein S 0.1 420,330]
+＠S：ダンテ
+...What kind of... logic is this...?[k]
+？1：Why is[line 3]
+？！
+[messageOff]
+[scene 246104 1.0]
+[charaFadein V 1.0 0,-220]
+[subRenderMoveEaseFSSideR #A 20,-320 0.4 easeOutSine]
+[subRenderFadeout #A 0.4]
+[effectStop bit_talk_dust_cloud]
+[wt 3.0]
+[seStop ad214 2.0]
+[charaFadeout S 0.1]
+[charaMoveScaleEase V 1.0 3.5 easeOutSine]
+[wt 4.5]
+[charaDepth V 1]
+[charaDepth B 2]
+[charaDepth A 3]
+[charaTalk B]
+[charaFace B 6]
+[charaFadeinFSR B 0.1 250,0]
+[wt 0.5]
+[se ad658]
+[charaCrossFade B 1098257910 6 0.3]
+[wait charaCrossFade B]
+＠マシュ
+"Granat" is here...?[k]
+[charaFadeout B 0.1]
+[wt 0.1]
+[charaTalk A]
+[charaFace A 2]
+[charaFadeinFSL A 0.1 -250,0]
+＠カドック
+A-Anyway, get inside![r]This isn't an illusion, right...![k]
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.5]
+[se ad667]
+[seVolume ad667 0 0.3]
+[cueSe SE_23 23_ade873]
+[charaMoveScale V 1.2 2.0]
+[wt 1.5]
+[seStop ad667 0.5]
+[seStop 23_ade873 0.5]
+[seStop ade307 0.5]
+[fadeout black 0.5]
+[wait fade]
+[scene 246300]
+[charaPut J 3000,3000]
+[charaEffectStop J bit_talk_rain_gr]
+[charaPut T 3000,3000]
+[charaEffectStop T bit_talk_rain_gr]
+[sceneSet P 245800 1]
+[charaScale P 1.2]
+[sceneSet U 246300 1]
+[charaScale U 1.4]
+[charaLayer U sub #A]
+[sceneSet V 246300 1]
+[charaScale V 1.0]
+[cueSe SE_24 24_ade1071]
+[charaFadeout V 0.1]
+
+[charaDepth V 1]
+[charaDepth B 2]
+[charaDepth A 3]
+[charaDepth D 4]
+[charaDepth H 5]
+[charaDepth E 6]
+[charaDepth F 7]
+[charaDepth C 8]
+[charaDepth J 9]
+
+[charaFadein V 0.1 0,-200]
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+[wt 1.5]
+
+[cueSe SE_24 24_ade1072]
+[fadein black 0.6]
+[wait fade]
+
+[bgm BGM_EVENT_194 0.1]
+
+＠メタトロン・ジャンヌ
+Oh, welcome backー.
+[k]
+
+？1：I'm... home...?
+？！
+
+[charaFace D 14]
+
+＠メタトロン・ジャンヌ
+Yep! I honestly wasn't sure if I could pull it off, but[r]even if I do say so myself, it's pretty much a miracle!
+[k]
+
+[charaFace D 18]
+
+＠メタトロン・ジャンヌ
+...Was that arrogant?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Very.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+I repent.[r]I grew arrogant.
+[k]
+
+？1：What on earth is going on here...?
+？！
+
+[charaFace D 28]
+
+＠メタトロン・ジャンヌ
+Eh? You don't get it, Master?[r]You're a bit slow today.
+[k]
+
+＠メタトロン・ジャンヌ
+As the Master sworn to save Pan-Human History,[r]you should value a little intuition, you know!
+[k]
+
+？1：I can hardly believe it, but...
+？2：Did you bring the whole house along?
+？！
+
+[charaFace D 15]
+
+＠メタトロン・ジャンヌ
+Well, look at you, you figured it out.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠カドック
+...That is completely absurd...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 15]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+But this way, we can tag along on the journey without leaving home...
+[k]
+
+[charaFace D 14]
+
+＠メタトロン・ジャンヌ
+Besides, isn't the worst part of traveling[r]not being able to sleep in your own room?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠マシュ
+...A-Anyway.[r]Let's rest here for today.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Stalgio, Seliena.[r]You should... rest in my office...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+[charaTalk E]
+[charaFace E 1]
+[charaFace F 1]
+[charaFadein E 0.1 0]
+[charaFadein F 0.1 2]
+
+＠スタルジオ
+Thank you very much.[r]I'm in your care...
+[k]
+
+
+[messageOff]
+[charaTalk off]
+[wt 0.5]
+[cueSe SE_24 24_ad1354]
+[se ade247]
+[seVolume ade247 0 0.7]
+[charaMove E -306,0 0.4]
+[charaMove F 206,0 0.4]
+[charaFadeout E 0.4]
+[charaFadeout F 0.4]
+[wt 0.6]
+[seStop 24_ad1354 1.4]
+[seStop ade247 1.4]
+[wt 1.6]
+
+[charaTalk on]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠カドック
+We should probably get some rest too, for now.
+[k]
+
+＠カドック
+...Anyway, I was just thinking. Metatron, what about the rest of them... King Ashoka and Lilith?
+[k]
+
+？1：Amakusa Shirou too...
+？！
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[cueSe SE_24 24_ad1354]
+[wt 1.0]
+[charaTalk H]
+[charaFace H 9]
+[charaFadein H 0.4 1]
+[wt 0.4]
+[seStop 24_ad1354 0.2]
+
+＠天草四郎
+...Phew. I had a terrible dream...
+[k]
+
+＠天草四郎
+A dream where the Granat flew through the sky[r]and landed in the Third Circle of Hell...
+[k]
+
+[charaFace H 3]
+
+＠天草四郎
+...Well, it probably wasn't just a dream, though...
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+Oh, it wasn't a dream.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 6]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+You really did it, you bastard.
+[k]
+
+[messageOff]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaRollAxis J y 180 0 0]
+[charaPut J -465,-200]
+[charaEffect J bit_talk_comic_noisily]
+[se ad330]
+[wt 3.0]
+
+[charaTalk D]
+[charaFace D 25]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+Hmm? It's a call.[r]Master, get that.
+[k]
+
+？1：Why do[&I:I] have to...
+？！
+
+[messageOff]
+[charaMoveScale J 1.2 1.0]
+[charaMove J -460,-160 1.0]
+[charaMove V 100,-220 1.0]
+[charaMoveScale V 1.2 1.0]
+[se ade247]
+[charaFadeout D 0.4]
+[charaMoveScale D 1.06 0.4]
+[charaMove D 50,25 0.4]
+[wt 1.0]
+[charaEffectStop J bit_talk_comic_noisily]
+[seStop ade247 0.2]
+[wt 0.5]
+[seStop ad330]
+[se ad331]
+[charaTalk Q]
+[charaFace Q 2]
+[charaFadein Q 0.1 -60,100]
+[charaFadein U 0.1 -150,-100]
+[wt 1.0]
+
+[charaScale D 1.0]
+
+[subCameraFilter #A maskEdge cut359_mask16 5 255,255,255,255 0]
+[subRenderFadeinFSSideR #A 0.4 440,-150]
+[subRenderMoveEaseFSSideR #A 400,-150 0.4 easeOutSine]
+[wt 0.4]
+
+＠Q：カドック
+And yet you just go ahead and answer it anyway, [%1]... typical.
+[k]
+[messageOff]
+[subRenderMoveEaseFSSideR #A 440,-150 0.4 easeOutSine]
+[subRenderFadeout #A 0.4]
+[wt 0.6]
+
+[charaLayer G sub #A]
+[charaLayer I sub #A]
+[charaLayer P sub #A]
+[charaDepth P 1]
+[charaDepth I 2]
+[charaDepth G 3]
+[charaDepth Y 9]
+[charaScale Y 1.32]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.1 -420,180]
+[charaFadein P 0.1 0,0]
+[subCameraFilter #A mask cut359_mask36]
+
+？1：はいもしもし、『グラナート』です
+？！
+
+
+[charaFadeinFSSideL Y 0.2 168,-206]
+[subRenderFadeinFSSideL #A 0.2 160,-200]
+
+＠King Ashoka
+Is that you, [%1]?
+[k]
+
+[charaFace G 4]
+
+＠King Ashoka
+I can't seem to find the Granat...[r]Where on earth did it go?
+[k]
+
+？1：We're in the Third Circle of Hell.
+？！
+
+[charaFace G 2]
+
+＠King Ashoka
+The Circle of Gluttony? [r]Well, that explains it[line 3]
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1471]
+[charaFadeout Y 0.2]
+[subRenderFadeout #A 0.2]
+[wt 0.5]
+[charaFadeout G 0.1]
+[charaFadein P 0.1 0,50]
+[charaFadein I 0.1 -490,180]
+
+
+[se ad332]
+[wt 1.4]
+[seStop ad332 0.5]
+[wt 1.0]
+
+[charaEffect J bit_talk_comic_noisily]
+[se ad330]
+[wt 2.0]
+[seStop ad330]
+[se ad331]
+[charaPut J 3000,3000]
+
+[wt 0.5]
+？1：ウチは出前やってませんよー
+？！
+
+
+[charaTalk I]
+[charaFace I 8]
+[charaFadeinFSSideL Y 0.2 168,-206]
+[subRenderFadeinFSSideL #A 0.2 160,-200]
+＠Lilith
+Nobody's ordering delivery here, you idiot!
+[k]
+
+[charaFace I 3]
+
+＠Lilith
+That aside,[r]where'd our Granat go?!
+[k]
+
+？1：It's currently in the Third Circle of Hell...
+？！
+
+[charaFace I 13]
+
+＠Lilith
+Ah, that place where it's pouring crap.[r]Meaning you're the one who called it over, huh.
+[k]
+
+[charaFace I 5]
+＠Lilith
+Some kind of emergency evacuation?[r]If so, I guess it can't be helped... ugh.
+[k]
+
+＠Lilith
+Man.[r]What should I do now... Camping out sounds alright, but...
+[k]
+
+[charaFace I 18]
+
+＠Lilith
+Don't you think it's dangerous for a beautiful girl like me to sleep outside?
+[k]
+
+？1：I do.
+[branch select01]
+
+？2：Nah, not at all, you'll be fine.
+[branch select02]
+
+？！
+[label select01]
+
+[charaFace I 9]
+
+＠Lilith
+Oh—oh. You answered way more straightforwardly than I expected, and now I'm kind of confused.
+[k]
+
+[charaFace I 6]
+
+＠Lilith
+...It's a little embarrassing, but[r]I'm heading over there anyway.
+[k]
+
+[branch select_end]
+
+[label select02]
+
+[charaFace I 8]
+
+＠Lilith
+The hell did you just say, you little—
+[k]
+[charaFace I 18]
+＠リリス
+True, if I really get serious, I can [r]butcher Angels (barring the higher-ups) and demonic beasts in a flash.
+[k]
+
+[charaFace I 3]
+
+＠リリス
+That aside, [r]I want to keep up the pure-and-innocent act, so I'm not sleeping outdoors!
+[k]
+
+？1：You want to keep it up...
+？！
+
+
+
+[charaFace I 2]
+
+＠リリス
+Which means I'm heading your way now.[r]Wait for me-.
+[k]
+
+[branch select_end]
+[label select_end]
+
+[charaFace I 1]
+
+＠リリス
+Oh, right. Forgot something important.[r]Tell everyone I'll eat dinner out, so they don't need to make any for me-.
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1471]
+[charaFadeout Y 0.2]
+[subRenderFadeout #A 0.2]
+[wt 0.5]
+[charaDepth V 2]
+[charaDepth H 1]
+[charaTalk off]
+[charaFace H 12]
+[charaFadein H 0.1 1]
+[se ad332]
+[wt 1.5]
+[seStop ad332 1.0]
+[wt 1.0]
+[charaFadeout V 0.6]
+[wt 1.0]
+
+＠天草四郎
+...That has all the quiet melancholy of a teenage girl announcing she'll be skipping dinner.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 26]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+What are you even saying?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 10]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+Pardon me. A foolish remark on my part.
+[k]
+
+[charaFace H 0]
+
+＠天草四郎
+Be that as it may... if we are heading into the Third Circle of Hell, [r]might I suggest bringing an umbrella next time?
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠カドック
+True. If we had an umbrella...[wt 1.0][charaFace A 2][r]Where is it?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 9]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+...We don't have one, it seems...
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 26]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+Of course we don't.[r]It's never rained in Purgatory before.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 9]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+Though to be fair, makeshift materials wouldn't be enough to repel the [r]cursed poison mixed into the rain.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠カドック
+I've taken precautions, Mash is a Servant, [r]and [%1] has resistance, too.
+[k]
+
+[charaFace A 1]
+[bgmStop BGM_EVENT_194 1.0]
+
+＠カドック
+...Even so, getting caught out in that rain [r]is going to be a major headache.
+[k]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_94 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+Now, time for a quiz.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠マシュ
+Amakusa-san?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 6]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+A Divine Spirit-class entity who ought to reside somewhere like the heavenly realm...
+[k]
+
+＠天草四郎
+A super-dreadnought Servant with aliases like agent of God or scribe of the angels.
+[k]
+
+＠天草四郎
+Who might that be?
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 7]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+......[r].......
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 7]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+Of course, due to various circumstances her power has decreased [#somewhat], [r]but who is this girl who still ranks among A-class Servants?
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 24]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+......[r].......
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 6]
+[charaFadein H 0.1 1]
+
+＠天草四郎
+And who is it that can brush aside curses and venom as if they were nothing, simply by humming a tune...
+[k]
+
+？1：I wonder who?
+？！
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 18]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+I'd really prefer to just be Slothful, though...
+[k]
+
+？1：Please help us
+？！
+
+[charaFace D 19]
+
+＠メタトロン・ジャンヌ
+...Fine, I suppose.
+[k]
+
+[charaFace D 22]
+
+＠メタトロン・ジャンヌ
+If it's just until we clear the Third Circle, [r]I suppose I can help.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠マシュ
+Thank you very much!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 19]
+[charaFadein D 0.1 1]
+
+＠メタトロン・ジャンヌ
+I really just want to be Slothful, though...[r]Can I fire a Sloth Beam?
+[k]
+
+？1：After this request is finished, okay?
+？！
+＠メタトロン・ジャンヌ
+……ふぅん。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠カドック
+Let's wash the rain off at the communal bath first,[r] and then we can get something to eat.
+[k]
+
+＠カドック
+It's a reckless way to do things, but……
+[k]
+
+
+＠カドック
+Being able to return right back here[r] is a real lifesaver.
+[k]
+
+＠カドック
+Let's get to bed early tonight and prep for tomorrow.
+[k]
+
+[messageOff]
+[wt 0.2]
+[cameraMove 0.5 0,5 1.01]
+[wt 0.5]
+[cameraMove 0.5 0,0 1.01]
+[wt 1.5]
+
+
+
+
+[messageOff]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_94 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

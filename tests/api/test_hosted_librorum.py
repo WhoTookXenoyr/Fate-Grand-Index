@@ -18,6 +18,10 @@ PW = "correct horse battery"
 WHO = {"Noyr": "owner@example.test", "Friend": "friend@example.test", "Asked": "asked@example.test", "Stranger": "stranger@example.test", "Second": "second@example.test"}
 FILES = ["/librorum/", "/librorum/data.js", "/librorum/app.js", "/librorum/reader.js", "/librorum/stage.js", "/librorum/effects.js", "/librorum/clock.js", "/librorum/moments.js", "/librorum/cards.js", "/librorum/rare.js", "/librorum/chimes.js", "/librorum/enhance.js", "/librorum/own.js", "/librorum/own/zero-percent/story.txt", "/librorum/own/zero-percent/sprite.webp", "/librorum/app.css", "/librorum/logo.webp", "/librorum/fonts/LICENSES.txt"]
 # other spellings of the same address, which must not walk around the check
+# (1 Jan 2027: and the scripts of our own stories, which are read through the check like data.js)
+STORY = "/librorum/own/zero-percent/story.txt"
+ODD_STORY = ["/librorum//own/zero-percent/story.txt", "//librorum/own/zero-percent/story.txt", "/librorum/own//zero-percent/story.txt", "/librorum%2Fown/zero-percent/story.txt",
+  "/%6cibrorum/own/zero-percent/story.txt", "/Librorum/own/zero-percent/story.txt", "/librorum/own/zero-percent/story.txt?x=1"]
 ODD = ["/librorum/index.html", "/librorum/index", "/librorum//data.js", "/%6cibrorum/data.js", "/librorum%2Fdata.js", "//librorum/data.js", "/x/../librorum/data.js", "/Librorum/data.js", "/librorum/data.js?x=/api/me"]
 
 def ident(c): return c.get("/api/me")[1]["user"]["id"]
@@ -41,11 +45,15 @@ def run(base):
         check(f"{n}: every file is shut ({[g[0] for g in got]})", all(g[0] == want and b"FGL_DATA" not in g[1] and "no-store" in g[2]["cache-control"] for g in got))
         odd = [cl.get(f) for f in ODD]
         check(f"{n}: other spellings don't get in ({[g[0] for g in odd]})", not any(b"FGL_DATA=" in (g[1] if isinstance(g[1], bytes) else b"") for g in odd))
+        st = [cl.get(f) for f in [STORY] + ODD_STORY]
+        check(f"{n}: a story's script stays shut, however its address is spelled ({[g[0] for g in st]})", not any(b"[charaSet" in (g[1] if isinstance(g[1], bytes) else b"") for g in st))
     for n in ("Noyr", "Friend"):
         got = [c[n].get(f) for f in FILES]
         check(f"{n}: every file opens ({[g[0] for g in got]})", all(g[0] == 200 for g in got) and b"FGL_DATA=" in got[1][1])
         check(f"{n}: nothing on the way may keep it, and search engines stay out", all("private" in g[2]["cache-control"] and "noindex" in g[2]["x-robots-tag"] for g in got))
         check(f"{n}: a missing file is just missing", c[n].get("/librorum/nope.js")[0] == 404)
+        s, b, h = c[n].get(STORY); check(f"{n}: a story's script opens, as text ({s})", s == 200 and b"[charaSet" in b and h["content-type"].startswith("text/plain"))
+        check(f"{n}: a script that isn't there is just missing", c[n].get("/librorum/own/zero-percent/nope.txt")[0] == 404)
     s, _, h = c["Noyr"].call("GET", "/librorum", follow=False); check(f"/librorum goes to /librorum/ ({s})", s in (301, 302, 307, 308) and h["location"].endswith("/librorum/"))
     check("only reading is allowed", c["Noyr"].post("/librorum/", {})[0] == 405)
     # out of the friends list, out of the library

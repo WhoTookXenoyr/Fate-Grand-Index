@@ -183,10 +183,17 @@ def librorum_files():
 
 def librorum_data():
     import hashlib
-    js = librorum_files()["data.js"].decode()
-    return ("// Made by tools/build.py from librorum/notes and data/atlas: Fate/Grand Librorum's data.js, which server/librorum.js\n"
-            "// gives to the owner's friends only. Don't edit by hand.\n"
-            "export const TAG = %s;\nexport const DATA = %s;\n" % (json.dumps(hashlib.sha256(js.encode()).hexdigest()[:16]), json.dumps(js, ensure_ascii=False)))
+    f = librorum_files(); js = f["data.js"].decode()
+    texts = {p: f[p].decode() for p in sorted(f) if p != "data.js" and librorum_text(p)}
+    return ("// Made by tools/build.py from librorum/notes, librorum/own, librorum/tl and data/atlas: Fate/Grand Librorum's data.js\n"
+            "// and the scripts of its stories (TEXTS), which server/librorum.js gives to the owner's friends only. Don't edit by hand.\n"
+            "export const TAG = %s;\nexport const DATA = %s;\nexport const TEXTS = %s;\n" % (json.dumps(hashlib.sha256(js.encode()).hexdigest()[:16]), json.dumps(js, ensure_ascii=False), json.dumps(texts, ensure_ascii=False, indent=0)))
+
+
+# 1 Jan 2027: the scripts of our own stories (own/) and the translated JP chapters (tl/) are read like data.js, through the
+# sign-in check only. As static files under site/librorum/ they could be read without it, by another spelling of their address.
+# (Their pictures and sounds stay static files.)
+librorum_text = lambda p: p == "data.js" or (p.startswith(("own/", "tl/")) and p.endswith(".txt"))
 
 
 def site_files(html):
@@ -220,11 +227,11 @@ def site_files(html):
     out["_headers"] = headers.encode()
     for name in sorted(os.listdir(os.path.join(SRC, "site", "icons"))):
         with open(os.path.join(SRC, "site", "icons", name), "rb") as f: out["icons/" + name] = f.read()
-    # Fate/Grand Librorum, the sister site (librorum/build.py): its look and scripts. What there is to read (data.js) isn't
-    # here but in server/librorum_data.js: Cloudflare serves a static file under other spellings of its address too
+    # Fate/Grand Librorum, the sister site (librorum/build.py): its look and scripts. What there is to read (data.js and the
+    # stories' scripts, librorum_text) isn't here but in server/librorum_data.js: Cloudflare serves a static file under other spellings of its address too
     # (/librorum//data.js), which go around functions/librorum/ and its sign-in check
     for path, data in librorum_files().items():
-        if path != "data.js": out["librorum/" + path] = data
+        if not librorum_text(path): out["librorum/" + path] = data
     return out
 
 

@@ -68,6 +68,14 @@ with sync_playwright() as p:
             return pg.evaluate(HV)
         r = typed(r["k"], r["need"] - 1); check(f"{w}px: one short, typed on the Materials page ({r['t']}, {r['tip']})", r["t"] == f"{r['need'] - 1}/{r['need']}" and not r["ok"] and "1 short" in r["tip"] and r["hv"] > 5)
         r = typed(r["k"], r["need"]); check(f"{w}px: enough gets its tick ({r['t']})", r["t"] == f"{r['need']}/{r['need']} enough" and r["ok"])
+        # 0.97.0: the skill materials for all three skills: once for every skill that isn't past the step, and kept after a reload
+        SK = """() => { const d = document.getElementById('dossier'); return {li: [...d.querySelectorAll('.mt-skill > .sp-ml-list > li')].map((l) => ({n: [...l.querySelectorAll('.sp-item')].map((x) => +x.title.replace(/^.*: (you have .* of )?([\\d,]+).*$/, '$2').replace(/,/g, '')), done: l.classList.contains('done'), t: l.querySelector('small').textContent})),
+          on: d.querySelector('.sp-all3 [aria-pressed="true"]').textContent, h: d.querySelector('.mt-skill h3 small').textContent, over: d.scrollWidth - d.clientWidth, y: d.querySelector('.mt-skill').getBoundingClientRect().top}; }"""
+        pg.evaluate("document.querySelector('#dossier .mt-skill').scrollIntoView()"); pg.wait_for_timeout(300)
+        one = pg.evaluate(SK); pg.click('#dossier [data-action="sp-all3"][data-v="1"]'); pg.wait_for_timeout(400); all3 = pg.evaluate(SK); times = [3 if x["done"] else 3 - int((x["t"] or "0")[0]) for x in one["li"]]
+        check(f"{w}px: the skill materials for all three, less the skills already past a step ({times}, {all3['li'][:2]}, {all3['h']})", one["on"] == "One skill" and all3["on"] == "All 3 skills" and len(times) == 9 and any(not x["done"] for x in one["li"]) and all(b["n"] == [v * t for v in a["n"]] for a, b, t in zip(one["li"], all3["li"], times)))
+        check(f"{w}px: the page stays where it was, and nothing is wider ({one['y']}, {all3['y']}, {all3['over']})", abs(one["y"] - all3["y"]) < 40 and all3["over"] <= 0)
+        pg.screenshot(path=f"{sp}/all3_{w}.png")
         r = typed("qp", r["qp"] - 1); check(f"{w}px: QP one short isn't rounded up to enough ({r['q']})", "enough" not in r["q"] and r["q"].split("/")[0] != r["q"].split("/")[1])
         r = typed("qp", 2123456789); check(f"{w}px: plenty of QP, in short, and nothing wider than the page ({r['q']}, {r['over']}, {r['pl']})", r["q"].startswith("2.12B/") and r["over"] <= 0 and all(x == "2123456789" for x in r["pl"]))
         pg.evaluate("document.querySelector('#dossier .mt-asc').scrollIntoView()"); pg.wait_for_timeout(300); pg.screenshot(path=f"{sp}/have_{w}.png"); pg.context.close()

@@ -110,17 +110,31 @@ function spAscHTML(s) {
     <ol class="sp-ml-list">${a.ma.map((r, i) => spMatRow(["1st", "2nd", "3rd", "4th"][i] || i + 1, `At Lv ${caps[i]}`, r, (a.qa || [])[i], i < n)).join("")}</ol></section>`;
 }
 let spApOpen = false;
+/* (0.97.0) Noyr (1 Jan 2027): "where we can see how many of those we need for all 3 skills". The switch on the heading; what it
+   says stays for every servant. With all three, a step takes its materials once for each skill that isn't past it yet, and a
+   step all three have passed shows what it took. */
+const SP_ALL3_KEY = "spirit-origin-list:v1:skmats3";
+let spAll3 = lsGet(SP_ALL3_KEY) === "1";
 function spSkillMatHTML(s) {
   const a = atlasOf(s); if (!a || !(a.ms || []).some((r) => r && r.length)) return "";
   const sk = skLevels(s), ap = apLevels(s), low = Math.min(...sk);
-  const rows = (m, q, past) => `<ol class="sp-ml-list two">${m.map((r, i) => spMatRow(`Lv ${i + 1} → ${i + 2}`, past(i + 2), r, (q || [])[i], past(i + 2) === true)).join("")}</ol>`;
+  const rows = (m, q, past, times = () => 1) => `<ol class="sp-ml-list two">${m.map((r, i) => { const x = times(i + 2); return spMatRow(`Lv ${i + 1} → ${i + 2}`, past(i + 2), (r || []).map((v, j) => j % 2 ? v * x : v), ((q || [])[i] || 0) * x, past(i + 2) === true); }).join("")}</ol>`;
+  const left = (to) => sk.filter((v) => v < to).length, qpLeft = (a.qs || []).reduce((n, q, i) => n + (q || 0) * left(i + 2), 0), full = spSum(a.qs) * 3;
+  const say = !spAll3 ? `for one skill; ${qpShort(full)} QP for all three` : !qpLeft ? `all three are at Lv 10; they took ${qpShort(full)} QP` : qpLeft < full ? `still to go for all three; ${qpShort(qpLeft)} QP` : `for all three; ${qpShort(full)} QP`;
   // (how many of yours are past a step; all of them: done)
   const by = (lv, total) => (to) => { const k = lv.filter((v) => v >= to).length; return k >= total ? true : k ? `${k} of ${total} done` : ""; };
-  return `<section class="d-sec sp-mats mt-skill"><h3>Skill Reinforcement Materials <small>for one skill; ${qpShort(spSum(a.qs) * 3)} QP for all three</small></h3>
-    ${rows(a.ms, a.qs, by(sk, 3))}
-    ${(a.mp || []).some((r) => r && r.length) ? `<details class="sp-ap"${spApOpen ? " open" : ""}><summary>Append skill materials</summary>${rows(a.mp, a.qp, by(ap, 5))}</details>` : ""}</section>`;
+  return `<section class="d-sec sp-mats mt-skill"><div class="sec-head"><h3>Skill Reinforcement Materials <small>${say}</small></h3>
+      <div class="seg sp-all3" role="group" aria-label="Materials for">${[["One skill", false], ["All 3 skills", true]].map(([t, v]) => `<button type="button" data-action="sp-all3" data-v="${v ? 1 : 0}" aria-pressed="${spAll3 === v}">${t}</button>`).join("")}</div></div>
+    ${rows(a.ms, a.qs, by(sk, 3), spAll3 ? (to) => left(to) || 3 : undefined)}
+    ${(a.mp || []).some((r) => r && r.length) ? `<details class="sp-ap"${spApOpen ? " open" : ""}><summary>Append skill materials <small>for one skill</small></summary>${rows(a.mp, a.qp, by(ap, 5))}</details>` : ""}</section>`;
 }
 document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("#dossier .sp-ap")) spApOpen = e.target.open; }, true);
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest('#dossier [data-action="sp-all3"]'); if (!b || (b.dataset.v === "1") === spAll3) return;
+  spAll3 = b.dataset.v === "1"; lsSet(SP_ALL3_KEY, spAll3 ? "1" : "0"); renderDossier(true);
+  const n = document.querySelector('#dossier .sp-all3 [aria-pressed="true"]'); if (n) n.focus({preventScroll: true});
+});
 
 /* ---------- Bond Level ---------- */
 // the same for everyone in the game's data, except Mash ("bc"); the quartz isn't in Atlas's list, it's from the F/GO wiki

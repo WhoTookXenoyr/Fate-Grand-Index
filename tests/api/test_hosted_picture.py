@@ -28,6 +28,13 @@ def new(b, base, name, faces=True, **kw):
     g.goto(base + "/"); g.wait_for_selector("#acct-btn", state="attached")
     g.evaluate("([n, k]) => fetch('/api/auth/login', {method: 'POST', headers: {'x-fgi': '1', 'content-type': 'application/json'}, body: JSON.stringify({email: n, key: k})})", [name + "@example.test", key_of(name + "@example.test", "correct horse battery")])
     g.reload(); g.wait_for_selector("#acct-btn.in", state="attached"); g.wait_for_timeout(1500); return g
+# (the site's CSP has no 'unsafe-eval', so Playwright's wait_for_function can't poll a string there: it only passes when the
+# picture has already loaded. Polled from here instead, as test_hosted_packs does)
+def till(pg, js, ms=10000):
+    for _ in range(ms // 100):
+        if pg.evaluate(js): return True
+        pg.wait_for_timeout(100)
+    return False
 pic = lambda g, sel: g.evaluate("s => { const i = document.querySelector(s + ' .acct-av img, ' + s + ' .fp-now img'); return i ? i.dataset.face : ''; }", sel)
 # (the button is inside the sliding menu on a phone, so it's pressed from the page; the first sync may ask first)
 def home(g): g.evaluate("document.getElementById('acct-btn').click()"); g.wait_for_selector(".acct-me", timeout=8000)
@@ -79,10 +86,10 @@ def run(base):
         check("the arrow keys, the slider and the wheel work", px(a, ".fpc-c") != "blue-blue" and float(a.input_value("[data-fpc-z]")) > 2)
         a.screenshot(path=os.path.join(SHOTS, "picture-own.png"))
         a.click('[data-action="fpc-save"]'); a.wait_for_selector(".acct-me"); f = pic(a, ".acct-me")
-        a.wait_for_function("document.querySelector('#acct-btn .acct-av img').naturalWidth === 256")
-        check(f"saved as a small square, in the menu too ({f[:12]})", f.startswith("img_pfp") and pic(a, "#acct-btn") == f)
+        sq = till(a, "(document.querySelector('#acct-btn .acct-av img') || {}).naturalWidth === 256")
+        check(f"saved as a small square, in the menu too ({f[:12]})", sq and f.startswith("img_pfp") and pic(a, "#acct-btn") == f)
         a.click(".acct [data-acct-close].cep-x"); g.reload(); g.wait_for_selector("#friends .fr-card .acct-av img")
-        g.wait_for_function("document.querySelector('#friends .fr-card .acct-av img').naturalWidth === 256"); check("a friend sees it", pic(g, "#friends .fr-card") == f)
+        check("a friend sees it", till(g, "(document.querySelector('#friends .fr-card .acct-av img') || {}).naturalWidth === 256") and pic(g, "#friends .fr-card") == f)
         # a Workshop servant's art, which is on another address
         a.evaluate("""() => { const k = 'spirit-origin-list:v1', v = JSON.parse(localStorage[k] || '{}'); v.servants = (v.servants || []).concat([{id: 'gogh', name: 'Zonnebloem', cls: 'Foreigner', rarity: 5, custom: true, order: 1, art: {1: 'https://static.atlasacademy.io/NA/CharaGraph/2500400/2500400a@1.png'}}]); localStorage[k] = JSON.stringify(v); }""")
         a.reload(); a.wait_for_selector("#acct-btn.in", state="attached"); a.wait_for_timeout(1500); home(a); a.click(".acct-pic"); a.wait_for_selector(".fp-up")

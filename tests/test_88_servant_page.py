@@ -30,6 +30,11 @@ with sync_playwright() as p:
         if (look, layout, w) == ("beta", "modern", 1280):
             f = facts(pg)
             check(f"Servant info has the game's numbers ({f})", f.get("ID") == "353" and f.get("ATK") == "1,786/11,556" and f.get("Lv 100 Grail ATK") == "12,650" and f.get("Lv 120 Grail HP") == "17,796" and f.get("Voice actor") == "Ayako Kawasumi" and f.get("Growth curve") == "Semi S" and "Humanoid" in f.get("Basic traits", ""))
+            # hovering ATK or HP, the Grail rows too, fades in what it is with Fou
+            fou = "[...document.querySelectorAll('#dossier .has-fou')].map((x) => [x.querySelector('dt').textContent, [...x.querySelectorAll('.sp-fou > *')].map((y) => y.textContent).join(' ')])"
+            shown = "[...document.querySelectorAll('#dossier .sp-fou')].map((x) => getComputedStyle(x).visibility === 'visible')"
+            r1 = pg.evaluate(fou); pg.mouse.move(2, 2); pg.wait_for_timeout(300); off = pg.evaluate(shown); pg.locator("#dossier .has-fou").nth(2).hover(); pg.wait_for_timeout(400); on = pg.evaluate(shown)
+            check(f"ATK and HP with 1,000 and 2,000 Fou, one row at a time on hover ({r1}, {on})", len(r1) == 6 and r1[0] == ["ATK", "Lv 90 with Fou +1,00012,556 +2,00013,556"] and r1[2] == ["Lv 100 Grail ATK", "Lv 100 with Fou +1,00013,650 +2,00014,650"] and not any(off) and on == [False, False, True, False, False, False])
             check(f"the hits of every card ({r['sh']})", [x[-1] for x in r["sh"]] == list("4345"))
             st = pg.evaluate("[...document.querySelectorAll('.sp-params > div')].map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent, x.querySelectorAll('.on').length])")
             check(f"Stats: a bar for each rank ({st})", st[0] == ["Strength", "E", 1] and st[2] == ["Agility", "C", 3] and st[3] == ["Mana", "A++", 5] and len(st) == 6)

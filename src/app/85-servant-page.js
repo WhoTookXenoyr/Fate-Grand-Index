@@ -27,16 +27,21 @@ function spFacts(s) {
   }
   return {no: a.no, ja: a.ja || a.jn || "", cost: a.co, cv: a.cv || "", il: a.il || "", curve: a.gc ? spCurve(a.gc) : "", hp: a.hp, atk: a.atk, lv: a.lv, base: baseStatsOf(a), pr: a.pr || null, hits: a.hc || null, npHits: a.np && a.np.h && a.np.tg !== "Support" ? a.np.h : 0};
 }
+/* Noyr (1 Jan 2027): hovering ATK or HP, the Grail rows too, fades in what it is with Fou: +1,000 (★3) and +2,000 (★4), and on
+   JP +3,000 (★5), which NA doesn't have yet (FOU_CAP). A tap or the Tab key shows it too. */
+function spFouHTML(v, lv) {
+  return v == null ? "" : `<span class="sp-fou"><b>Lv ${lv} with Fou</b>${[1000, 2000, 3000].filter((n) => n <= FOU_CAP).map((n) => `<span class="sp-fou-${n / 1000}"><i>+${fmt(n)}</i>${fmt(v + n)}</span>`).join("")}</span>`;
+}
 function spInfoHTML(s) {
   const f = spFacts(s), info = traitInfo(s), none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => tagChip(t)).join("") : none;
-  const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd></div>`; };
+  const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}${o.fou ? " has-fou" : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}${o.fou ? ` tabindex="0"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd>${o.fou || ""}</div>`; };
   const pair = (l) => `${fmt(l[0])}<i class="sp-sl">/</i>${fmt(l[1])}`, sex = info.traits.filter((t) => t === "Male" || t === "Female"), R = [];
   if (f.ja && f.ja !== s.name && !s.asForm) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
   if (f.no) R.push(row("ID", f.no));
   if (f.cost != null) R.push(row("Cost", f.cost, {cls: f.no ? "" : "wide"})); // (alone on its line, so ATK and HP stay side by side)
-  if (f.atk) R.push(row("ATK", pair(f.atk), {h: `At Lv 1 / Lv ${f.lv}`}));
-  if (f.hp) R.push(row("HP", pair(f.hp), {h: `At Lv 1 / Lv ${f.lv}`}));
-  [[2, 100], [3, 120]].forEach(([i, L]) => { if (f.atk && f.hp && f.atk[i] != null && f.hp[i] != null) R.push(row(`Lv ${L} Grail ATK`, fmt(f.atk[i]), {cls: "gr"}), row(`Lv ${L} Grail HP`, fmt(f.hp[i]), {cls: "gr"})); });
+  if (f.atk) R.push(row("ATK", pair(f.atk), {fou: spFouHTML(f.atk[1], f.lv)}));
+  if (f.hp) R.push(row("HP", pair(f.hp), {fou: spFouHTML(f.hp[1], f.lv)}));
+  [[2, 100], [3, 120]].forEach(([i, L]) => { if (f.atk && f.hp && f.atk[i] != null && f.hp[i] != null) R.push(row(`Lv ${L} Grail ATK`, fmt(f.atk[i]), {cls: "gr", fou: spFouHTML(f.atk[i], L)}), row(`Lv ${L} Grail HP`, fmt(f.hp[i]), {cls: "gr", fou: spFouHTML(f.hp[i], L)})); });
   if (f.cv) R.push(row("Voice actor", esc(f.cv)));
   if (f.il) R.push(row("Illustrator", esc(f.il)));
   R.push(row("Attribute", info.attr ? tagChip("attr:" + info.attr) : none));

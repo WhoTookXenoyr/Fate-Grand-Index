@@ -4511,8 +4511,7 @@ input.gr-auto { background: var(--sunken) !important; color: var(--muted); }
 /* 0.28.1: a present for logging in: the reward itself, big */
 .an-gr { margin: 0; font: 700 20px/1.2 var(--f-display); letter-spacing: -.005em; }
 /* ===== 0.50.0: Bond 10 and Bond 15 (50-bond.js) =====
-   Only transform and opacity move. The rainbow's strength is --a, plain to see from Bond 10 (Noyr: Bond 10 takes so long that
-   it deserves Bond 15's look); Bond 15 adds more crystals and a third band of light to the website's background. */
+   Only transform and opacity move. Bond 15 adds more crystals to the website's background. */
 
 /* ---------- the SERVANTPAGE's veil: pinned to the page's window as it scrolls, behind everything on it ---------- */
 #dossier.bd10, #dossier.bd15 { isolation: isolate; }
@@ -4520,45 +4519,23 @@ input.gr-auto { background: var(--sunken) !important; color: var(--muted); }
    reaches back over the padding) */
 /* (0.77.1) The veil sits at z-index 0 and the page's parts at 1 above it, all inside the page's own stacking context. It used
    to be at -1, under the page's parts but over its background, and Chrome sometimes drew that under the background of the
-   scrolling page instead: the rainbow came and went with each repaint, a flicker between plain black and the rainbow.
+   scrolling page instead: the veil (a rainbow then) came and went with each repaint, a flicker.
    (The page is a flex box, so z-index works on its parts without moving them out of position: static; a part being
    hovered or used goes on top, so anything that opens out of it isn't covered by the next part.) */
 .bd-veil { position: sticky; top: 0; flex: none; align-self: stretch; height: 0; margin-bottom: calc(-1 * var(--bd-gap, 24px)); z-index: 0; pointer-events: none;
-  --a: .3; --cr: .2; }
+  --cr: .2; }
 #dossier.bd10 > :not(.bd-veil), #dossier.bd15 > :not(.bd-veil) { z-index: 1; }
 #dossier.bd10 > :not(.bd-veil):is(:hover, :focus-within), #dossier.bd15 > :not(.bd-veil):is(:hover, :focus-within) { z-index: 2; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bd-veil { --a: .27; --cr: .22; } }
-:root[data-theme="dark"] .bd-veil { --a: .27; --cr: .22; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bd-veil { --cr: .22; } }
+:root[data-theme="dark"] .bd-veil { --cr: .22; }
 .bd-in { position: absolute; top: calc(-1 * var(--bd-pt, 26px)); left: calc(-1 * var(--bd-pl, 26px)); right: calc(-1 * var(--bd-pr, 26px)); height: var(--bd-vh, 100vh); overflow: hidden; }
-/* the rainbow: one panel-wide band of colours, repeated and slanted; moving it on by one band loops without a seam */
-.bd-rb { position: absolute; top: -12%; bottom: -12%; left: -250%; right: -250%;
-  background: linear-gradient(90deg, rgba(255, 112, 150, var(--a)) 0%, rgba(255, 186, 112, var(--a)) 14%, rgba(255, 234, 128, var(--a)) 28%, rgba(138, 234, 168, var(--a)) 43%,
-    rgba(112, 204, 255, var(--a)) 57%, rgba(160, 142, 255, var(--a)) 71%, rgba(234, 140, 255, var(--a)) 85%, rgba(255, 112, 150, var(--a)) 100%) 0 0 / 16.6667% 100% repeat-x;
-  animation: bdFlow 30s linear infinite; animation-delay: var(--bd-t, 0s); }
-@keyframes bdFlow { from { transform: skewX(-24deg) translateX(0); } to { transform: skewX(-24deg) translateX(16.6667%); } }
-/* a second, wider and fainter band the other way: where they cross, the colours shift like foil */
-.bd-rb.b2 { opacity: .55; background-size: 33.3333% 100%; animation: bdFlow2 60s linear infinite; animation-delay: var(--bd-t, 0s); }
-@keyframes bdFlow2 { from { transform: skewX(30deg) translateX(0); } to { transform: skewX(30deg) translateX(-33.3333%); } }
 /* the crystal, large and faint, breathing */
 .bd-cr { position: absolute; top: 3%; right: -9%; width: min(74%, 560px); aspect-ratio: 100 / 104; opacity: var(--cr); animation: bdBreath 12s ease-in-out infinite alternate; animation-delay: var(--bd-t, 0s); }
 .bd-cr svg { display: block; width: 100%; height: 100%; }
 @keyframes bdBreath { from { transform: rotate(-4deg) scale(.97); } to { transform: rotate(3deg) scale(1.03); } }
-/* a light that crosses the page now and then */
-.bd-glint { position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; opacity: 0; background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, 0) 100%); }
-.bd10 .bd-glint, .bd15 .bd-glint { opacity: 1; animation: bdGlint 10s cubic-bezier(.45, .05, .35, 1) infinite; animation-delay: var(--bd-t, 0s); }
-@keyframes bdGlint { 0%, 70% { transform: translateX(-130%) skewX(-14deg); } 100% { transform: translateX(380%) skewX(-14deg); } }
-
-/* ---------- the website's background: rising crystals and soft bands of light ---------- */
+/* ---------- the website's background: rising crystals ---------- */
 .bond-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
 .bond-bg.on { opacity: .9; }
-.bdb-band { position: absolute; left: -30%; width: 160%; height: 46vh; border-radius: 50%; opacity: .5;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0)); }
-.bdb-band.b1 { top: 8%; animation: bdBand1 26s ease-in-out infinite alternate; }
-.bdb-band.b2 { top: 52%; animation: bdBand2 32s ease-in-out infinite alternate; background: radial-gradient(closest-side, rgba(176, 226, 255, .3), rgba(176, 226, 255, 0)); }
-.bdb-band.b3 { top: 30%; opacity: 0; background: radial-gradient(closest-side, rgba(255, 190, 236, .32), rgba(255, 190, 236, 0)); }
-.t15 .bdb-band.b3 { opacity: .5; animation: bdBand1 21s ease-in-out infinite alternate-reverse; }
-@keyframes bdBand1 { from { transform: translateX(-8%) rotate(-7deg); } to { transform: translateX(8%) rotate(-2deg); } }
-@keyframes bdBand2 { from { transform: translateX(7%) rotate(5deg); } to { transform: translateX(-7%) rotate(9deg); } }
 /* each crystal rises from below the page and fades out near the top, turning a little as it goes */
 .bdb-g { position: absolute; bottom: -24px; width: var(--s); height: var(--s); opacity: 0; animation: bdRise var(--d) linear infinite; animation-delay: var(--w); }
 .bdb-g::before { content: ""; position: absolute; inset: 0; border-radius: 22%; transform: rotate(45deg); background: linear-gradient(160deg, var(--c1), var(--c2));
@@ -4603,7 +4580,7 @@ input.gr-auto { background: var(--sunken) !important; color: var(--muted); }
 @keyframes bdiRise { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .bd-rb, .bd-cr, .bd-glint, .bdb-band, .bdb-g { animation: none !important; }
+  .bd-cr, .bdb-g { animation: none !important; }
   .bdb-g { display: none; }
   .bd-intro { display: none; }
   #dossier.bd-enter > * { animation: none !important; }
@@ -7314,35 +7291,10 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
    - a sheet that slid now stays put and its background slides (background-position);
    - a square that turned is now the ring's own size, and the angle of its conic gradient turns (@property).
    They look the same and follow the frame-rate setting the same way (they're CSS animations); the browser repaints them
-   instead of moving a layer, which costs far less than keeping the big sheets. The Bond background's soft bands of light
-   now drift without tilting back and forth (they keep a fixed tilt), so they need no layer of their own either. */
+   instead of moving a layer, which costs far less than keeping the big sheets.
+   (The Bond rainbow, its passing light and the Bond background's bands of light were here too, until they went on 1 Jan 2027.) */
 @property --lt-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes ltTurn { to { --lt-a: 1turn; } }
-
-/* ---------- the Bond 10 / 15 rainbow (31-bond.css): one panel-sized layer with both bands as backgrounds ----------
-   The first band repeats every page width and moves right by one in 30 s; the second (fainter, the other slant) repeats
-   every two widths and moves left by two in 60 s. --bd-w is the page's width (50-bond.js). The slants are the old skews
-   (24° and 30° from upright) as gradient angles, and each band is as wide across as before. */
-#dossier .bd-rb { top: 0; bottom: 0; left: 0; right: 0; transform: none; will-change: auto;
-  background:
-    repeating-linear-gradient(114deg, rgba(255, 112, 150, var(--a)) 0, rgba(255, 186, 112, var(--a)) calc(var(--bd-w, 700px) * .1279), rgba(255, 234, 128, var(--a)) calc(var(--bd-w, 700px) * .2558),
-      rgba(138, 234, 168, var(--a)) calc(var(--bd-w, 700px) * .3928), rgba(112, 204, 255, var(--a)) calc(var(--bd-w, 700px) * .5207), rgba(160, 142, 255, var(--a)) calc(var(--bd-w, 700px) * .6486),
-      rgba(234, 140, 255, var(--a)) calc(var(--bd-w, 700px) * .7765), rgba(255, 112, 150, var(--a)) calc(var(--bd-w, 700px) * .9135)) 0 0 / var(--bd-w, 700px) 100%,
-    repeating-linear-gradient(60deg, rgba(255, 112, 150, calc(var(--a) * .55)) 0, rgba(255, 186, 112, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .2425), rgba(255, 234, 128, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .485),
-      rgba(138, 234, 168, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .7448), rgba(112, 204, 255, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * .9873), rgba(160, 142, 255, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * 1.2298),
-      rgba(234, 140, 255, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * 1.4723), rgba(255, 112, 150, calc(var(--a) * .55)) calc(var(--bd-w, 700px) * 1.7321)) 0 0 / calc(var(--bd-w, 700px) * 2) 100%;
-  animation: ltRainbow 60s linear infinite; animation-delay: var(--bd-t, 0s); }
-#dossier .bd-rb.b2 { display: none; }
-@keyframes ltRainbow { from { background-position: 0 0, 0 0; } to { background-position: calc(var(--bd-w, 700px) * 2) 0, calc(var(--bd-w, 700px) * -2) 0; } }
-
-/* ---------- the Bond background's bands of light: a fixed tilt, drifting sideways ---------- */
-.bdb-band { left: 0; width: 100%; border-radius: 0; transform: none; will-change: auto; background-size: 160% 100%; background-repeat: no-repeat; background-position: 50% 0; }
-.bdb-band.b1 { transform: rotate(-4.5deg); animation: ltBand 26s ease-in-out infinite alternate; }
-.bdb-band.b2 { transform: rotate(7deg); animation: ltBand 32s ease-in-out infinite alternate-reverse; }
-.t15 .bdb-band.b3 { transform: rotate(-4.5deg); animation: ltBand 21s ease-in-out infinite alternate-reverse; }
-/* (the band is 160% of the screen, 30% off each side, and drifted 8% of its own width either way: ±12.8% of the screen,
-   which is background-position 71% to 29%) */
-@keyframes ltBand { from { background-position: 71% 0; } to { background-position: 29% 0; } }
 
 /* ---------- the favourite's halo: its light travelling round the ring (45-favourite.css) ---------- */
 .fv-ring > b { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; will-change: auto;
@@ -7372,19 +7324,13 @@ html .pk-cv .btn.primary { /* (html: past the New look's gradient) */ background
 @keyframes ltGlint { 0%, 60% { background-position: 100% 0; } 90%, 100% { background-position: 0 0; } }
 
 /* ---------- and the smaller sheets that were always there ---------- */
-/* the light crossing the Bond page: a band of the page's own size whose background crosses it, instead of a tall slanted
-   sheet (the slant of the old skew is in the gradient's angle) */
-.bd10 .bd-glint, .bd15 .bd-glint { top: 0; bottom: 0; left: 0; width: auto; right: 0; transform: none;
-  background: linear-gradient(114deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, 0) 100%) no-repeat;
-  background-size: 38% 100%; background-position: -80% 0; animation: ltGlintBd 10s cubic-bezier(.45, .05, .35, 1) infinite; animation-delay: var(--bd-t, 0s); }
-@keyframes ltGlintBd { 0%, 70% { background-position: -80% 0; } 100% { background-position: 233% 0; } }
 /* the emblem's outline is never shown (opacity 0), so it doesn't need to move */
 .page-emblem .emb-line { animation: none !important; }
 /* the halo's flash only plays on a click (70-favourite.js animates it then), so it isn't kept on a layer of its own */
 .fv-flash { will-change: auto; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bdb-band, .bd-glint, .fv-ring > b, .gr-ring > b, .hm-rb > b, .sk-ring > b, .sk-wash, .emb-glint, .scene.gr102 .gr-sweep > b { animation: none !important; }
+  .fv-ring > b, .gr-ring > b, .hm-rb > b, .sk-ring > b, .sk-wash, .emb-glint, .scene.gr102 .gr-sweep > b { animation: none !important; }
   .fv-ring > b { --lt-a: .6turn; transform: none; }
 }
 /* ---------- 0.85.0: skills as the F/GO wiki lays them out: icon and name, the effects, then the levels, as one table ---------- */
@@ -7563,6 +7509,18 @@ html[data-skin="paper"] #dossier .d-sec > .sec-head > h3 { font-size: 23px; line
 .sp-f dd > .tr-tag { margin: 0 0 0 4px; }
 .sp-f.tags dd > .tr-tag { margin: 0; }
 .sp-f.gr dt, .sp-f.gr dd { color: var(--gold); }
+/* ATK and HP with Fou, faded in above the row (silver, gold and rainbow, as on your own totals) */
+.sp-f.has-fou { position: relative; cursor: help; }
+.sp-f.has-fou:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.sp-fou { position: absolute; right: -8px; bottom: calc(100% - 3px); z-index: 3; display: grid; gap: 3px; min-width: 156px; padding: 8px 12px; border: 1px solid var(--line); border-radius: calc(10px * var(--rk, 1)); background: var(--panel); color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28); font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
+.sp-f.has-fou:is(:hover, :focus) > .sp-fou { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.sp-fou > b { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.sp-fou > span { display: flex; justify-content: space-between; gap: 18px; }
+.sp-fou i { font-style: normal; }
+.sp-fou-1 i { color: var(--silver-1); } .sp-fou-2 i { color: var(--fgold-1); }
+.sp-fou-3 i { background: linear-gradient(90deg, var(--rb1), var(--rb2), var(--rb3), var(--rb4), var(--rb5)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: reduce) { .sp-fou { transform: none; transition: none; } }
 .sp-sl { margin: 0 4px; color: var(--muted); font-style: normal; font-weight: 400; }
 
 /* how often each card hits */
@@ -15314,6 +15272,8 @@ const CHANGES = [
     "<b>Aozaki Aoko turns into Super Aoko</b>, in Past Chaldea and on your own page. Press <b>Super Aoko</b> over the picture, the skills or the Noble Phantasm to see her skills, Noble Phantasm, HP, ATK, cards, passives, stats, traits and looks.",
     "On your own page she has your Aoko's levels and Fou, and the <b>damage calculator</b> works with Earthlight Starbow. You can give her a picture of your own.",
     "<b>Skill Reinforcement Materials</b> on a servant's page can count for <b>all 3 skills</b> together: each level shows what your three skills still need.",
+    "Hover over <b>ATK</b> or <b>HP</b> under Servant info, the Grail rows too, to see it with <b>Fou</b>: +1,000 and +2,000, and +3,000 on JP. On a phone, tap it.",
+    "<b>Bond 10 and up</b>: the rainbow and the lights behind a servant's page are gone. The crystals stay.",
     "The damage calculator no longer counts Extra Attack boosts for a Noble Phantasm. Phantasmoon's numbers were too high because of it.",
   ]},
   {v: "0.96.0-beta", d: "1 Jan 2027", t: "Do you have enough?", i: [
@@ -25800,13 +25760,12 @@ function btOpen() {
 const btSig = () => S.servants.map((s) => s.id + ":" + s.name + ":" + (s.wish ? 1 : 0) + ":" + (s.level || "")).join("|");
 /* ================= 0.50.0: Bond 10 and Bond 15 =================
    For a servant at Bond 10 or more, while their page is open:
-   - the website's background gets a layer of slowly rising bond crystals and two soft bands of light (#bond-bg). It
-     sits over the background and under the page, faint enough not to cover the servant's own colours;
-   - their page itself (the SERVANTPAGE's white in light mode, its black in dark mode) takes a faint moving rainbow,
-     with the Bond 10 crystal drawn large behind it (.bd-veil). The rainbow is easy to see (Bond 15's strength from Bond 10
-     on: Bond 10 takes long enough to deserve it).
+   - the website's background gets a layer of slowly rising bond crystals (#bond-bg), over the background and under the page;
+   - their page itself has the Bond 10 crystal drawn large and faint behind it (.bd-veil).
+   Until 1 Jan 2027 the page also had a moving rainbow and a passing light, and the background soft bands of light. Noyr: "the
+   rainbow gradient background for bond 10 and more can go too, the crystal is the only thing i'd keep".
    Opening their page with a click plays a short intro: the crystal comes together from its nine gems, a ring of light
-   opens, and the page rises in. Bond 15 adds more crystals and a third band of light to the background. Nothing waits for it; clicks go straight through.
+   opens, and the page rises in. Bond 15 adds more crystals to the background. Nothing waits for it; clicks go straight through.
    Everything moves with transform and opacity only, follows the frame-rate setting, and stands still for reduced motion.
    The veil is put back after every redraw of the page; its animations pick up where they were (their delay follows the
    clock), so a + or − doesn't restart them. */
@@ -25850,15 +25809,13 @@ function bdGemSVG(g, i) {
 // (delays that follow the clock, so a redrawn page keeps the same moment of every animation)
 const bdPhase = () => (-(Date.now() % 60000) / 1000).toFixed(2) + "s";
 function bdVeilHTML() {
-  return `<div class="bd-veil" aria-hidden="true" style="--bd-t:${bdPhase()}"><div class="bd-in"><i class="bd-rb"></i><i class="bd-rb b2"></i><div class="bd-cr">${bdCrystalSVG("bd-crs")}</div><i class="bd-glint"></i></div></div>`;
+  return `<div class="bd-veil" aria-hidden="true" style="--bd-t:${bdPhase()}"><div class="bd-in"><div class="bd-cr">${bdCrystalSVG("bd-crs")}</div></div></div>`;
 }
 // the veil is as tall as the page's window and starts at its very top, padding included
 function bdMeasure(d) {
   if (!d) return;
   const cs = getComputedStyle(d), st = d.style;
   st.setProperty("--bd-vh", d.clientHeight + "px");
-  // (0.77.2) and as wide: the rainbow repeats every page width (58-light-layers.css)
-  st.setProperty("--bd-w", d.clientWidth + "px");
   st.setProperty("--bd-pt", cs.paddingTop); st.setProperty("--bd-pl", cs.paddingLeft); st.setProperty("--bd-pr", cs.paddingRight);
   st.setProperty("--bd-gap", cs.rowGap && cs.rowGap !== "normal" ? cs.rowGap : "0px");
 }
@@ -25878,7 +25835,7 @@ function bdBgHTML() {
     const c = cols[i % cols.length], big = i % 9 === 0;
     gems += `<i class="bdb-g${i >= 16 ? " more" : ""}" style="left:${f(rr() * 100)}%;--s:${f(big ? 14 + rr() * 6 : 5 + rr() * 8)}px;--d:${f(18 + rr() * 22)}s;--w:${f(-rr() * 40)}s;--x:${f(-60 + rr() * 120)}px;--r:${f(-40 + rr() * 80)}deg;--c1:${c[0]};--c2:${c[1]}"></i>`;
   }
-  return `<div id="bond-bg" class="bond-bg" aria-hidden="true"><i class="bdb-band b1"></i><i class="bdb-band b2"></i><i class="bdb-band b3"></i>${gems}</div>`;
+  return `<div id="bond-bg" class="bond-bg" aria-hidden="true">${gems}</div>`;
 }
 function bdBg(t) {
   let el = document.getElementById("bond-bg");
@@ -35939,16 +35896,21 @@ function spFacts(s) {
   }
   return {no: a.no, ja: a.ja || a.jn || "", cost: a.co, cv: a.cv || "", il: a.il || "", curve: a.gc ? spCurve(a.gc) : "", hp: a.hp, atk: a.atk, lv: a.lv, base: baseStatsOf(a), pr: a.pr || null, hits: a.hc || null, npHits: a.np && a.np.h && a.np.tg !== "Support" ? a.np.h : 0};
 }
+/* Noyr (1 Jan 2027): hovering ATK or HP, the Grail rows too, fades in what it is with Fou: +1,000 (★3) and +2,000 (★4), and on
+   JP +3,000 (★5), which NA doesn't have yet (FOU_CAP). A tap or the Tab key shows it too. */
+function spFouHTML(v, lv) {
+  return v == null ? "" : `<span class="sp-fou"><b>Lv ${lv} with Fou</b>${[1000, 2000, 3000].filter((n) => n <= FOU_CAP).map((n) => `<span class="sp-fou-${n / 1000}"><i>+${fmt(n)}</i>${fmt(v + n)}</span>`).join("")}</span>`;
+}
 function spInfoHTML(s) {
   const f = spFacts(s), info = traitInfo(s), none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => tagChip(t)).join("") : none;
-  const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd></div>`; };
+  const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}${o.fou ? " has-fou" : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}${o.fou ? ` tabindex="0"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd>${o.fou || ""}</div>`; };
   const pair = (l) => `${fmt(l[0])}<i class="sp-sl">/</i>${fmt(l[1])}`, sex = info.traits.filter((t) => t === "Male" || t === "Female"), R = [];
   if (f.ja && f.ja !== s.name && !s.asForm) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
   if (f.no) R.push(row("ID", f.no));
   if (f.cost != null) R.push(row("Cost", f.cost, {cls: f.no ? "" : "wide"})); // (alone on its line, so ATK and HP stay side by side)
-  if (f.atk) R.push(row("ATK", pair(f.atk), {h: `At Lv 1 / Lv ${f.lv}`}));
-  if (f.hp) R.push(row("HP", pair(f.hp), {h: `At Lv 1 / Lv ${f.lv}`}));
-  [[2, 100], [3, 120]].forEach(([i, L]) => { if (f.atk && f.hp && f.atk[i] != null && f.hp[i] != null) R.push(row(`Lv ${L} Grail ATK`, fmt(f.atk[i]), {cls: "gr"}), row(`Lv ${L} Grail HP`, fmt(f.hp[i]), {cls: "gr"})); });
+  if (f.atk) R.push(row("ATK", pair(f.atk), {fou: spFouHTML(f.atk[1], f.lv)}));
+  if (f.hp) R.push(row("HP", pair(f.hp), {fou: spFouHTML(f.hp[1], f.lv)}));
+  [[2, 100], [3, 120]].forEach(([i, L]) => { if (f.atk && f.hp && f.atk[i] != null && f.hp[i] != null) R.push(row(`Lv ${L} Grail ATK`, fmt(f.atk[i]), {cls: "gr", fou: spFouHTML(f.atk[i], L)}), row(`Lv ${L} Grail HP`, fmt(f.hp[i]), {cls: "gr", fou: spFouHTML(f.hp[i], L)})); });
   if (f.cv) R.push(row("Voice actor", esc(f.cv)));
   if (f.il) R.push(row("Illustrator", esc(f.il)));
   R.push(row("Attribute", info.attr ? tagChip("attr:" + info.attr) : none));

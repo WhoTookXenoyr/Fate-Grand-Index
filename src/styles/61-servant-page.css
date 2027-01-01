@@ -30,6 +30,18 @@ html[data-skin="paper"] #dossier .d-sec > .sec-head > h3 { font-size: 23px; line
 .sp-f dd > .tr-tag { margin: 0 0 0 4px; }
 .sp-f.tags dd > .tr-tag { margin: 0; }
 .sp-f.gr dt, .sp-f.gr dd { color: var(--gold); }
+/* ATK and HP with Fou, faded in above the row (silver, gold and rainbow, as on your own totals) */
+.sp-f.has-fou { position: relative; cursor: help; }
+.sp-f.has-fou:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.sp-fou { position: absolute; right: -8px; bottom: calc(100% - 3px); z-index: 3; display: grid; gap: 3px; min-width: 156px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28); font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
+.sp-f.has-fou:is(:hover, :focus) > .sp-fou { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.sp-fou > b { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.sp-fou > span { display: flex; justify-content: space-between; gap: 18px; }
+.sp-fou i { font-style: normal; }
+.sp-fou-1 i { color: var(--silver-1); } .sp-fou-2 i { color: var(--fgold-1); }
+.sp-fou-3 i { background: linear-gradient(90deg, var(--rb1), var(--rb2), var(--rb3), var(--rb4), var(--rb5)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: reduce) { .sp-fou { transform: none; transition: none; } }
 .sp-sl { margin: 0 4px; color: var(--muted); font-style: normal; font-weight: 400; }
 
 /* how often each card hits */

@@ -1,0 +1,176 @@
+＄04-00-05-51-1-1
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 1098257900 1 マシュ]
+[charaSet B 1098321400 1 モリアーティ]
+[charaSet C 3058000 1 アショカ王]
+
+[sceneSet D 10000 1]
+[charaScale D 1.2]
+[imageSet E cut472_grail 1]
+
+[charaSet H 98115000 1 エフェクト用]
+
+[scene 245600]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 0,4]
+[wt 0.1]
+
+[fadein black 0.5]
+[se ad1016]
+[charaMoveEase A 0,-3 1.2 easeOutSine]
+[wait fade]
+[wt 1.5]
+[se ad658]
+[charaCrossFade A 1098257910 6 0.3]
+[charaMove A 0,0 0.3]
+[wt 0.4]
+[bgm BGM_EVENT_167 0.1]
+
+＠マシュ
+No reinforcements in sight.[r]Ending combat action.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Good. They'll start searching if the patrol doesn't report back, so let's make off with this before they do.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Understood!
+[k]
+
+[messageOff]
+[bgm BGM_EVENT_167 1.0 0.4]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout A 0.1]
+[wt 1.0]
+[scene 246100]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_167 1.0 1.0]
+[wait fade]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+What do you think...?[r]Will this be enough to repair the outer wall?
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+[wt 1.2]
+[charaFaceFade C 7 0.2]
+[wt 0.3]
+
+＠アショカ王
+More than enough. Take it.
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth D 1]
+[charaDepth E 2]
+[charaScale E 0.65]
+[charaPut D 0,-200]
+[charaFadeTime D 0.3 0.5]
+[charaFadein E 0.3 0,-120]
+[se bas2]
+[wt 3.0]
+[charaFadeout D 0.2]
+[charaFadeout E 0.2]
+[wt 0.2]
+
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+A "Droplet of the Grail"... Are you sure about this...?!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アショカ王
+Indeed.
+[k]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+ありがとうございます！
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaTalk C]
+[charaFace C 7]
+[charaFadein C 0.1 1]
+[wt 1.5]
+
+？1：ところでいいタイミングなんで聞きたいんだけど
+？！
+
+[charaFace C 3]
+
+＠アショカ王
+うむ？
+[k]
+
+？1：ずっと抱えてる柱は一体……？
+？！
+
+[charaFace C 1]
+
+＠アショカ王
+ふむ、これか？[r]これはだな[line 3]
+[k]
+
+[messageOff]
+[wt 1.0]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_167 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

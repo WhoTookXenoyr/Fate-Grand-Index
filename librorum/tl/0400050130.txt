@@ -1,0 +1,438 @@
+＠マシュ
+Hyaaaaaaaaaaaaah!
+[k]
+
+[messageOff]
+[charaTalk off]
+[se ad1006]
+[blur motion 0.6 4 10000 0.5 0.4 0.05 100]
+[cameraMoveEase 0,-10 0.6 easeOutQuart 1.1]
+[charaMoveScaleEase A 1.4 0.6 easeOutExpo]
+[charaMoveEase A 0,50 0.6 easeOutExpo]
+[wt 0.1]
+
+[subRenderFadein #A 0.3 0,0]
+[wt 0.3]
+[cameraMove 0.1 0,0 1.01]
+[blurOff motion 0.1]
+[charaPut Q 300,80]
+[charaEffect Q bit_talk_14]
+[charaScale A 1.0]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+[wt 0.15]
+[se ad686]
+[charaShake G 0.03 4 3 0.5]
+[wt 0.3]
+[charaPut R -170,-40]
+[charaEffect R bit_talk_14]
+[se ad687]
+[wt 0.1]
+[charaShake I 0.03 4 3 0.5]
+[wt 0.8]
+[se ad42]
+[charaSpecialEffect G erasure 1 1.1]
+[wt 0.1]
+[charaSpecialEffect I erasure 1 1.0]
+[wait charaSpecialEffect I]
+[wt 1.0]
+[subRenderFadeout #A 0.4]
+[wt 0.5]
+？1：Mash, let's take a quick breather!
+？！
+
+[charaTalk on]
+[charaTalk A]
+
+＠マシュ
+I-I can't... If I stop even for a moment,[r]they'll overwhelm us...!
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[cueSe SE_25 25_ad1489 0 0.5]
+[seStop 25_ad1489 0.8]
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.4 -30,0]
+[charaMove H 1 0.4]
+[wt 1.0]
+
+＠天使
+.......[r].......
+[k]
+
+＠天使
+Prohibited Tier, Pseudo-Authority Specification.[r]"[#法則固定:Conclusion]"
+[k]
+
+＠天使
+"All conflicting combat actions are hereby prohibited."
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1502]
+[charaPut S 1]
+[charaEffect S bit_talk_barrier_conclusion]
+[wt 3.5]
+
+？1：What...!?
+？！
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+Whoa. It just started talking out of nowhere...!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+There is no problem! We will just press forward!
+[k]
+
+＠マシュ
+Haaaaah!
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFace G 0]
+[charaFadein G 0 1]
+[se ad1006]
+[blur motion 0.6 4 10000 0.5 0.4 0.05 100]
+[cameraMoveEase 0,-10 0.6 easeOutQuart 1.1]
+[charaMoveScaleEase A 1.4 0.6 easeOutExpo]
+[charaMoveEase A 0,50 0.6 easeOutExpo]
+[wt 0.1]
+
+[subRenderFadein #A 0.3 0,0]
+[wt 0.4]
+[cameraMove 0.1 0,0 1.01]
+[blurOff motion 0.1]
+
+[charaScale A 1.0]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+[wt 0.1]
+
+[bgmStop BGM_BATTLE_107 1.5]
+
+[se ad171]
+[wt 1.6]
+[subRenderFadeout #A 0.4]
+[wt 0.5]
+
+[charaTalk on]
+[charaTalk A]
+
+＠マシュ
+No impact...![r]No, right now I didn't even attack...!?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[bgm BGM_MAP_63 0.1]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+＠カドック
+Conflicting combat actions prohibited...[wt 1.5][r]No way, you've got to be kidding me, it can do things like that?!
+[k]
+
+
+？1：What do you mean!?
+？！
+
+[charaFace B 4]
+
+＠カドック
+It literally just said it a second ago![r]Our combat actions have been [#prohibited]...!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+At least my defense...!
+[k]
+
+[messageOff]
+[charaTalk off]
+[cueSe SE_24 24_ad1447 0.7]
+[effect bit_talk_gold_slash_01 0,0 V]
+[charaMoveScaleEase A 1.2 0.7 easeOutQuint]
+[charaMoveEase A 0,30 0.7 easeOutQuint]
+[charaMoveScaleEase K 1.2 0.7 easeOutQuint]
+[charaMoveEase K 0,-240 0.7 easeOutQuint]
+[wt 0.4]
+[charaFace A 10]
+[fowardEffect bit_talk_blow]
+[wt 0.1]
+[se ad170]
+[wt 0.1]
+[charaDepth B 1]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+[charaShake A 0.04 3 3 0.5]
+[charaMoveScaleEase A 0.9 0.4 easeOutQuart]
+[charaMoveEase A 0,-40 0.4 easeOutQuart]
+[charaFadeout A 0.4]
+[se ad671]
+[seStop ad671 1.5]
+[wt 1.0]
+[charaFadeout K 0.5]
+[wt 0.6]
+[charaScale A 1.0]
+[charaTalk on]
+[charaTalk B]
+
+＠カドック
+Damn it, and Mash is the linchpin...!
+[k]
+
+？1：We'll just have to summon a Servant, [&then:then]!
+？！
+
+[charaFace B 7]
+
+＠カドック
+Please do!
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[effect bit_talk_summon_failed]
+[wt 0.2]
+[se ad39]
+[wt 1.8]
+[se ad632]
+[seVolume ad632 0 0.3]
+[wt 0.25]
+[seStop ad39 0.3]
+[cueSe Battle bas13]
+[cueSeVolume bas13 0 0.3]
+[effectForceStop bit_talk_summon_failed]
+[seStop ad632 2.0]
+[wt 1.8]
+
+？1：Huh...?
+？！
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No way...[r]Is summoning also being treated as a combat action...!?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+Damn it...!
+[k]
+
+[bgmStop BGM_MAP_63 1.5]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+[wt 0.5]
+[blur lens 0.5 2 20]
+[charaTalk C]
+[charaMoveEase L 140,0 0.5 easeOutQuad]
+[charaMoveEase C -50,380 0.5 easeOutQuad]
+[subRenderFadein #B 0.3 0,-320]
+[wt 0.5]
+
+＠？？？
+"[#Conclusion:Law Enforcement]." [r]"Combat Actions Permitted."
+[k]
+
+[messageOff]
+[subRenderFadeout #B 0.4]
+[charaMoveEase L 190,0 0.5 easeOutQuad]
+[charaMoveEase C 0,380 0.5 easeOutQuad]
+[wt 0.6]
+
+[charaTalk H]
+[blurOff lens 0.1]
+[charaEffectStop S bit_talk_barrier_conclusion]
+[cueSe SE_25 25_ad1503]
+[wt 3.8]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Was that...!?
+[k]
+
+[messageOff]
+[wipeout rectangleStripLeftToRight 0.5 1.0]
+[wait wipe]
+
+[charaFadeout A 0.1]
+
+[charaTalk off]
+[charaDepth F 1]
+[charaDepth P 2]
+[charaScale F 1.2]
+[charaFace F 2]
+[charaFadein F 0.1 1]
+[charaFadein P 0.1 0,-200]
+[cameraMove 0.1 0,-20 1.2]
+[wt 0.5]
+
+[wipein rectangleStripRightToLeft 0.5 1.0]
+[wait wipe]
+
+[bgm BGM_BATTLE_195 0.1]
+
+[charaMove M 500,-50 8.0]
+[charaMove D 435,400 8.0]
+[subRenderFadeinFSL #C 0.6 -300,-330]
+[wt 3.0]
+[subRenderFadeout #C 0.4]
+
+[charaMove N 160,100 8.0]
+[charaMove E -100,650 8.0]
+[subRenderFadein #D 0.6 0,-330]
+[wt 3.4]
+
+[fadeout black 0.6]
+[wait fade]
+
+[charaFadeout P 0.1]
+[subRenderFadeout #D 0.1]
+[wt 1.0]
+
+[cameraMoveEase 0,0 2.0 easeOutCubic 1.0]
+[fadein black 1.0]
+[wait fade]
+[wt 1.2]
+＠？？？
+Yup-yup![r]It's me! Hmm, me? I? Oh well.
+[k]
+
+
+？1：Who are you!?
+？！
+
+[charaFace F 12]
+
+＠？？？
+That is not important right now!
+[k]
+
+[charaFace F 11]
+
+＠？？？
+Come on, now that combat actions are authorized,[r]hurry up and fight with all your might.
+[k]
+
+[messageOff]
+[charaFadeout F 0.1]
+[wt 0.1]
+[charaTalk off]
+[charaLayer I normal]
+[charaScale I 0.8]
+[charaDepth I 4]
+[charaDepth H 3]
+[charaFace H 0]
+[charaFadein H 0.1 100,0]
+[charaFace I 0]
+[charaFadein I 0.7 -380,-80]
+[charaMove I -300,-80 1.0]
+[cueSe SE_25 25_ad1488]
+[seStop 25_ad1488 1.0]
+[wt 1.7]
+[cueSe SE_25 25_ad1489]
+[seStop 25_ad1489 0.6]
+[cueSe SE_25 25_ad1488]
+[seStop 25_ad1488 0.6]
+[charaMoveScale H 1.2 0.4]
+[charaMove H 100,45 0.4]
+[charaMoveScale I 1.0 0.4]
+[charaMove I -300,-35 0.4]
+[wt 1.2]
+
+[charaFadeout H 0.1]
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[charaScale F 1.0]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠？？？
+You can summon Servants too, you know?[r]Give it a try.
+[k]
+
+？1：...Let's fight!
+？！
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Understood. Please give the orders, Master!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 12]
+[charaFadein F 0.1 1]
+
+＠？？？
+Yes, yes, enjoy yourselves.
+[k]
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_195 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

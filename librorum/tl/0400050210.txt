@@ -1,0 +1,496 @@
+＄04-00-05-02-1-0
+
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098324400 1 アイリーン]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098257910 1 マシュ]
+[charaSet D 1098324400 1 アイリーン_演出用]
+
+[charaSet E 98115000 1 エフェクト用1]
+
+[sceneSet P 10000 1]
+[charaScale P 1.1]
+
+[sceneSet Q 245800 1]
+[charaScale Q 1.2]
+[sceneSet R 245600 1]
+[charaScale R 1.2]
+
+
+[scene 245800]
+
+[charaTalk depthOff]
+[charaDepth A 1]
+[charaDepth Q 2]
+[charaTalk A]
+[charaFadein Q 0.1 -10,-200]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+[charaMove Q 10,-200 4.0]
+
+[se ad60]
+[seVolume ad60 0 0]
+[wt 0.2]
+[seVolume ad60 1.0 0.6]
+[se ad666]
+[seVolume ad666 0 0]
+[seVolume ad666 1.0 0.6]
+[fadein black 1.0]
+[wait fade]
+
+[wt 2.0]
+[charaFadeout Q 0.6]
+[seStop ad60 0.8]
+[seStop ad666 0.8]
+[wt 1.0]
+
+[bgm BGM_SENGOKU_1 0.1]
+
+？1：My lady, some grapes for you.
+？！
+
+[charaMoveReturn A 0,-3 0.4]
+[se ade161]
+[seStop ade161 0.5]
+[wt 1.0]
+[charaFace A 1]
+
+＠アイリーン
+Ohh, delicious, delicious.[r]Good job, Master. I shall grant you a reward. Here.
+[k]
+
+[messageOff]
+
+[charaMoveScale A 1.02 0.3]
+[charaMove A 0,2 0.3]
+[wt 0.3]
+[se ade21]
+[wt 0.8]
+[charaMoveScale A 1.0 0.3]
+[charaMove A 0,0 0.3]
+[wt 0.5]
+
+？1：1 QP...
+？！
+
+[charaFace A 3]
+
+＠アイリーン
+What, got a problem with that?
+[k]
+
+？1：Not at all, my lady.
+？！
+
+[charaFace A 9]
+
+＠アイリーン
+Ah, crap. I'm... no,[r]I'm supposed to be a princess.
+[k]
+
+[charaFace A 2]
+
+＠アイリーン
+Splendid work, Master.[r]I bestow upon you a reward—naw haw haw.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+What was that?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+My royal laughter.
+[k]
+
+？1：...I see.
+？！
+
+[charaFace A 15]
+
+＠アイリーン
+I feel like I'm being made fun of.
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+[subCameraOn 2]
+[subCameraFilter #A maskEdge cut359_mask15 5 255,255,255,255 0]
+[subCameraFilter #B normal]
+[subRenderScale #B 1.2]
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[charaLayer R sub #A]
+[charaFadein R 0.1 -100,0]
+[charaMove R 100,0 50.0]
+[wt 0.1]
+
+[subRenderFadein #A 0.6 -350,-250]
+[wt 1.5]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadeinFSR C 0.1 120,0]
+
+＠マシュ
+それにしても……。[r]妙な建物がまた増えてきました。
+[k]
+
+＠マシュ
+どなたか住んでいるのでしょうか。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 11]
+[charaFadeinFSR A 0.1 120,0]
+
+＠アイリーン
+一応住んでるよ？　趣味悪いけど、見に行く？[r]趣味悪いけど。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 5]
+[charaFadeinFSR C 0.1 120,0]
+
+＠マシュ
+い、いえ。ご迷惑になりそうですから。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadeinFSR A 0.1 120,0]
+
+＠アイリーン
+だよねー。
+[k]
+
+[charaFace A 17]
+
+＠アイリーン
+それにあそこに住んでるのは、[r]大抵つまんない連中だし。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadeinFSR B 0.1 120,0]
+
+＠カドック
+もしかして祈ってるようなヤツか？
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 10]
+[charaFadeinFSR A 0.1 120,0]
+
+＠アイリーン
+あ、会ったんだ。[r]そうそう、日がな一日ずっと祈ってるの。
+[k]
+
+＠アイリーン
+食事もせず水も飲まず眠りもせず。[r]ただずーーーーーーーっと。
+[k]
+
+？1：幽霊か何か？
+？！
+
+[charaFace A 0]
+
+＠アイリーン
+生きてる人間よ、ごくごく普通の、当たり前の。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadeinFSR B 0.1 120,0]
+
+＠カドック
+おい、食事も水も摂らず眠りもせず、[r]は人間じゃないだろ。
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 10]
+[charaFadeinFSR A 0.1 120,0]
+[wt 1.5]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadeinFSR B 0.1 120,0]
+
+＠カドック
+……お食事もお水も摂らずお眠りもしないのは、[r]お人間とは思えませんおプリンセス。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgmStop BGM_SENGOKU_1 1.2]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFace D 13]
+[charaFadeinFSR A 0.1 120,0]
+＠アイリーン
+How casual![r]Well, whatever.
+[k]
+
+[messageOff]
+[charaLayer D sub #B]
+[charaLayer Q sub #B]
+[charaDepth Q 1]
+[charaDepth D 2]
+[charaFadein Q 0.1 0,-290]
+[charaFace D 13]
+[charaFadein D 0.1 0,-50]
+[wt 0.1]
+
+[charaTalk off]
+[subRenderFadein #B 0.6 -50,0]
+[subRenderMove #B 50,0 50.0]
+[wt 0.8]
+[charaFace D 0]
+[subRenderFadeout #A 0.1]
+[charaFadeout A 0.1]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+[bgm BGM_EVENT_175 0.1]
+
+＠アイリーン
+You figured that out the hard way earlier, right?[r]This Singularity has rules.
+[k]
+
+＠アイリーン
+Rules have a scope, a depth, and an intensity.
+[k]
+
+[charaFace D 10]
+
+＠アイリーン
+In a normal world, what happens if you jump off a building?[r]You fall, right?
+[k]
+
+[charaFace D 14]
+
+＠アイリーン
+Not in this Singularity, though.
+[k]
+
+＠アイリーン
+If the person who set the rules defines it as[r]"There is no gravity in this world"[line 3]
+[k]
+
+[charaFace D 1]
+
+＠アイリーン
+Even if you jump off a building, you just stay floating.[r]Isn't that fun?
+[k]
+
+[messageOff]
+[subRenderFadeout #B 0.6]
+[wt 0.8]
+[subCameraOff]
+
+[charaTalk on]
+[charaTalk B]
+
+＠カドック
+A Liquidation Singularity... the liquidation of a Ruler-class.[r]I see.
+[k]
+
+[charaFace B 0]
+
+＠カドック
+Paradoxically speaking, that means rules are everything here.
+[k]
+
+[charaFace B 1]
+
+＠カドック
+Rules set by individuals take precedence over[r]the law of universal gravitation.
+[k]
+
+？1：What happens when conflicting rules collide?
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 11]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+What happens when different rules collide?[r]Same as any era, isn't it?
+[k]
+
+[charaFace A 2]
+
+＠アイリーン
+They kill each other to settle it.[r]My, how terribly human!
+[k]
+
+[bgmStop BGM_EVENT_175 1.0]
+
+[messageOff]
+[charaTalk E]
+[se ad564]
+[wt 2.0]
+[charaTalk A]
+[charaFace A 9]
+[bgm BGM_EVENT_80 0.1]
+
+＠アイリーン
+Oh.[r]An Angel... no, a demonic beast.
+[k]
+
+＠アイリーン
+I suppose things like this start showing up[r]once you step outside the district.
+[k]
+
+[charaFace A 1]
+
+＠アイリーン
+Now then, my knight, my prince![r]Show your princess some proper hospitality.
+[k]
+
+[messageOff]
+[input selectBranch]
+
+[bgmStop BGM_SENGOKU_1 0.4]
+[bgmStop BGM_EVENT_175 0.4]
+[cueSeStop 21_ad1066 0.4]
+[seStop ad666 0.4]
+[seStop ade161 0.4]
+[seStop ade21 0.4]
+[seStop ad564 0.4]
+[seStop ad60 0.4]
+
+[charaSet A 1098324400 1 アイリーン]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098257910 1 マシュ]
+[charaSet D 1098324400 1 アイリーン_演出用]
+[charaSet E 98115000 1 エフェクト用1]
+[sceneSet P 10000 1]
+[charaScale P 1.1]
+[sceneSet Q 245800 1]
+[charaScale Q 1.2]
+[sceneSet R 245600 1]
+[charaScale R 1.2]
+[scene 245800]
+
+[charaTalk depthOff]
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+[wt 0.4]
+
+[bgm BGM_EVENT_80 1.0]
+[messageOff]
+[maskin black 1.0]
+[wait mask]
+
+[label selectBranch]
+[wt 0.5]
+
+？1：Understood, my Princess!
+
+
+？2：And you will not be fighting, Princess?
+
+
+？！
+
+[branch INPUT_SELECT_BRANCH_01b INPUT_SELECT_BRANCH 1]
+[label INPUT_SELECT_BRANCH_01a]
+
+[charaFace A 2]
+
+＠アイリーン
+Yes, yes, I figured you'd say that!
+[k]
+
+
+[branch lblConf01]
+
+
+[label INPUT_SELECT_BRANCH_01b]
+
+[charaFace A 15]
+
+＠アイリーン
+Eh~? In times like this, shouldn't the princess[r] say something like "fighting is strictly forbidden!" and need protecting?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠カドック
+That's... not really how things work lately.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 14]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Oh well. Guess the princess fights, too!
+[k]
+
+
+[branch lblConf01]
+[label lblConf01]
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_EVENT_80 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

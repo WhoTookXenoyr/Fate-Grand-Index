@@ -1,0 +1,1326 @@
+＄04-00-05-12-1-0
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098321000 1 メタトロン・ジャンヌ]
+[charaSet B 1098321900 1 スタルジオ]
+[charaSet C 1098322000 1 セリエナ]
+[charaSet D 1098257910 1 マシュ]
+[charaSet E 1098239320 1 カドック]
+[charaSet F 28010001 1 ダンテ]
+[charaSet G 1098257500 1 言峰綺礼]
+[charaSet H 9011001 1 カレン]
+[charaSet I 98014000 1 罪兵士]
+[charaSet J 1098321400 1 モリアーティ]
+[charaSet K 2050002 1 図書館管理者]
+
+[imageSet L cut678_mahjong_01 1]
+[charaScale L 1.029]
+
+[imageSet O cut472_grail 1]
+[imageSet P cut689_signboard 1]
+[imageSet Q cut679_text_10 1]
+[imageSet R cut689_signboard 1]
+[charaFilter R silhouette 00000080]
+
+[sceneSet S 245902 1]
+[sceneSet T 246802 1]
+[sceneSet U 245902 1]
+[sceneSet W 10000 1]
+[charaScale W 1.2]
+
+[charaSet X 98115000 1 エフェクト用ダミー]
+[charaSet Y 98115000 1 エフェクト用ダミー]
+
+[charaTalk depthOff]
+[charaDepth S 1]
+[charaDepth U 2]
+[charaDepth W 3]
+[charaDepth O 4]
+[charaDepth P 5]
+[charaDepth C 6]
+[charaDepth B 7]
+[charaDepth E 8]
+[charaDepth A 9]
+[charaDepth D 10]
+[charaDepth F 11]
+[charaDepth R 12]
+[charaDepth X 13]
+
+[scene 245902]
+[charaFadein S 0.1 0,-200]
+
+[cameraMove 0.0 0,0 1.01]
+
+[wt 0.1]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_25 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠メタトロン・ジャンヌ=spot[A]
+Let's put poor Pluto out of our minds for now.[r]This is the Fourth Circle, you two.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFace C 1]
+[charaFadein B 0.1 0]
+[charaFadein C 0.1 2]
+
+＠スタルジオ=spot[B]
+So this is... the hell of greed...
+[k]
+
+[charaFadeout B 0.1]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠メタトロン・ジャンヌ=spot[A]
+You may sincerely atone for your punishments here,[r]or you may live joyfully.
+[k]
+
+＠メタトロン・ジャンヌ=spot[A]
+Regret and despair alike are embraced by this hell.[r]After all, it is greedy.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace B 1]
+[charaFace C 1]
+[charaFadein B 0.1 0]
+[charaFadein C 0.1 2]
+
+＠セリエナ=spot[C]
+What a wonderful hell...![r]Everyone, thank you truly so much.
+[k]
+
+＠セリエナ=spot[C]
+From this day forth, we shall repent for our sins in this hell[r]and accept our punishment.
+[k]
+
+[charaTalk B]
+[charaFace B 1]
+
+＠スタルジオ=spot[B]
+Allow me to express my gratitude as well.[r]Thank you.
+[k]
+
+＠スタルジオ=spot[B]
+Thanks to this, even sinful folk like us might find salvation.[r]Now then, please take this "Crystal of Prayer" as a token of our thanks.
+[k]
+
+[messageOff]
+[charaTalk off]
+
+[wt 0.2]
+[charaFace C 0]
+[charaMove C 260,0 0.4]
+[wt 0.8]
+[charaMove B -256,-2 0.3]
+[se ad77]
+[seVolume ad77 0.1 0.4]
+[wt 0.3]
+[seStop ad77 0.1]
+[charaMove B -256,0 0.3]
+[wt 0.7]
+
+[charaFadeout B 0.1]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaPut W 0,-200]
+[charaScale O 0.65]
+[charaFadein O 0.5 0,-120]
+[charaFadeTime W 0.2 0.5]
+[wt 0.2]
+[cueSe Battle bas2]
+[wt 3.0]
+[charaFadeout W 0.2]
+[charaFadeout O 0.2]
+[wt 0.2]
+
+[charaFace A 2]
+[charaFace E 13]
+[charaFace D 1]
+[charaFadeinFSL A 0.2 -300,0]
+[charaFadeinFSR E 0.2 300,0]
+[charaFadein D 0.2 1]
+[wt 0.6]
+[charaMoveReturn D 0,-2 0.6]
+[wt 0.3]
+[se ade281 0.5]
+[wt 0.5]
+
+[charaTalk on]
+[charaTalk D]
+
+＠マシュ
+Yes, I've received it safely.[r]Thank you very much!
+[k]
+
+[messageOff]
+[charaFadeout A 0.2]
+[charaFadeout E 0.2]
+[charaFadeout D 0.2]
+[wt 0.2]
+
+[charaTalk C]
+[charaFace B 1]
+[charaFace C 1]
+[charaFadein B 0.1 0]
+[charaFadein C 0.1 2]
+
+＠セリエナ
+Then we will be taking our leave.[r]May it go well with our Lord.
+[k]
+
+？1：Take care...！
+？！
+
+[messageOff]
+[charaTalk off]
+[wt 0.2]
+[se ad60]
+[wt 0.1]
+[se ad173]
+[charaFadeout B 0.4]
+[charaFadeout C 0.4]
+[seStop ad60 1.8]
+[seStop ad173 1.8]
+[wt 2.8]
+
+[charaTalk on]
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠マシュ
+Well then, that concludes our commission.[r]We should head back as we—
+[k]
+
+[bgmStop BGM_EVENT_25 1.0]
+
+[charaFace D 0]
+
+＠マシュ
+Is something wrong, Kadoc?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠カドック
+Ah... well, you see.[r]We just received that "Holy Grail Tear" as a reward, right?
+[k]
+
+[messageOff]
+[cameraMove 0.4 0,10 1.01]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.01]
+[wt 0.9]
+
+[bgm BGM_EVENT_70 0.1]
+
+[charaFace E 1]
+
+＠カドック
+At that moment... it looked to me like Seliena hid another "Holy Grail Tear."
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 5]
+[charaFadein D 0.1 1]
+
+＠マシュ
+Another one...?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠カドック
+I wouldn't say it's just my imagination...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠メタトロン・ジャンヌ
+It's not your imagination. Well, I suppose it's a fittingly hellish emotion.
+[k]
+
+＠メタトロン・ジャンヌ
+Regretting that reward, you mean?[r]How very typical of a Sinner, wouldn't you say?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 9]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+......Ah...... I see......[r]Considering we've come to the Fourth Circle of Avarice...
+[k]
+
+＠ダンテ
+It is hardly...[r]unreasonable to expect such... stinginess.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 1 1]
+
+＠カドック
+After this, we just head back, right?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+[bgmStop BGM_EVENT_70 1.0]
+
+[cueSe SE_24 24_ad1439]
+[cueSeVolume 24_ad1439 0.0 0.0]
+[cueSeVolume 24_ad1439 1.5 0.15]
+
+＠ダンテ
+Yes, after this we simply retu[line 3][wt 0.5][charaFace F 15][wt 1.0]
+[k]
+
+[messageOff]
+[charaTalk X]
+
+？1：What is that sound?
+？！
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠カドック
+It sounded... like... it came from the sky...
+[k]
+
+[messageOff]
+[cueSeVolume 24_ad1439 0.5 1.0]
+[wt 0.6]
+[cueSeStop 24_ad1439 0.2]
+[charaScale R 2.2]
+[charaFadein R 0.2 -350,-490]
+[charaMove R -350,-640 0.2]
+[se ad322]
+[charaPut X 0,0]
+[charaEffect X bit_talk_impactlanding -350,0]
+[shake 0.05 0 2 1.5]
+[wt 0.2]
+[charaFace E 3]
+[wt 2.3]
+
+？1：Y-Yikes!
+？！
+
+[charaFace E 4]
+
+＠[%1]＆カドック
+That scared the hell out of usーー!!
+[k]
+
+[messageOff]
+[charaTalk X]
+[charaMove E 200,170 0.8]
+[charaMove S 140,-150 0.8]
+[charaMove R -230,-650 0.8]
+[charaMoveScale E 1.2 0.8]
+[charaMoveScale S 1.2 0.8]
+[charaMoveScale R 2.64 0.8]
+[charaFadeout E 0.4]
+[wt 2.3]
+
+[charaScale E 1.0]
+
+[subCameraOn 2]
+[charaLayer A sub #A]
+[charaLayer U sub #A]
+
+[subCameraFilter #A maskEdge cut359_mask05 3 255,255,255,255 0]
+
+[charaScale A 1.2]
+[charaScale U 1.2]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 0,270]
+[charaFadein U 0.1 0,40]
+
+[subRenderFadeinFSR #A 0.4 230,-240]
+[subRenderMoveFSR #A 230,-270 0.4]
+[wt 0.4]
+
+[bgm BGM_EVENT_147 0.1]
+
+＠メタトロン・ジャンヌ
+Oh, what's this?[r]...Hmm, a signpost? Who goes around dropping things like this from the sky?
+[k]
+
+[charaFace A 0]
+
+＠メタトロン・ジャンヌ
+Let's see what it says...[r]"Come and greet me — Administrator"
+[k]
+
+？1：The Administrator of the Circle of Avarice...
+？！
+＠言峰綺礼
+Be wary of that sphere's administrator.
+[k]
+
+[charaFace G 7]
+
+＠言峰綺礼
+True to their "Greed," before you know it, they'll strip away everything you have. They are a very dangerous entity.
+[k]
+
+[messageOff]
+[cueSe SE_22 22_ad1177]
+[bgm BGM_EVENT_147 1.0 0.4]
+[wipeout circleIn 1.0 1]
+[wait wipe]
+
+[effectDestroy bit_sepia01_depth_fs]
+[charaEffectDestroy Y bit_sepia01_depth_fs]
+
+[charaFadeout L 0.1]
+[charaFadeout G 0.1]
+[charaFadeout T 0.1]
+[charaScale G 1.0]
+[charaScale T 1.0]
+
+[subRenderFadeout #B 0.1]
+[wt 0.1]
+
+[charaLayer A normal]
+[charaLayer U normal]
+[charaLayer G normal]
+[charaLayer T normal]
+[charaLayer Y normal]
+
+[subCameraOff]
+
+[scene 245902]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+[wt 0.2]
+
+[bgm BGM_EVENT_147 1.0 1.0]
+[wipein circleIn 1.0 1]
+[wait wipe]
+[wt 0.4]
+
+？1：……What do you think, Kadoc?
+？！
+
+[charaFace E 5]
+
+＠カドック
+Yeah, seriously...
+[k]
+
+[charaFace E 10]
+
+＠カドック
+...I've got a really bad feeling about this! We're running, full speed!
+[k]
+
+？1：Couldn't agree more!!
+？！
+
+[messageOff]
+[cueSe SE_24 24_ad1439]
+[cueSeVolume 24_ad1439 0.0 0.0]
+[cueSeVolume 24_ad1439 1.5 0.15]
+[wt 1.5]
+[charaFace E 3]
+[wt 2.0]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 5]
+[charaFadein D 0.1 1]
+
+＠マシュ
+...Master, that sound again!
+[k]
+
+[messageOff]
+[cueSeVolume 24_ad1439 0.5 1.0]
+[wt 0.6]
+[cueSeStop 24_ad1439 0.2]
+[charaScale R 2.2]
+[charaFadein R 0.2 -350,-490]
+[charaMove R -350,-640 0.2]
+[se ad322]
+[charaPut X 0,0]
+[charaEffect X bit_talk_impactlanding -350,0]
+[shake 0.05 0 2 1.5]
+[wt 0.2]
+[charaFace D 28]
+[wt 3.2]
+＠X：立て札
+『来いや』
+[k]
+
+[messageOff]
+[charaFadeout R 0.2]
+[charaFadeout D 0.2]
+[wt 0.2]
+
+[charaTalk F]
+[charaFace F 10]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Heh…… It seems…… we really ought to go and say hello to the administrator…….
+[k]
+
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 4]
+[charaFadein E 0.1 1]
+
+＠[%1]＆カドック
+Oh, come on…….
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+[charaPut W 0,-200]
+[charaFadeTime W 0.2 0.5]
+
+＠メタトロン・ジャンヌ
+(They get along surprisingly well.)
+[k]
+
+[messageOff]
+
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_147 1.0]
+[wait fade]
+
+[charaTalk depthOn]
+[charaFadeout A 0.1]
+[charaFadeout W 0.1]
+
+[scene 247200]
+[wt 2.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[wt 1.0]
+[cueSe SE_25 25_ad1499]
+[charaFadein Q 0.4 0,-200]
+[wt 2.0]
+[charaFadeout Q 0.4]
+[wt 1.0]
+
+[bgm BGM_HALLOWEEN_2021_1 0.1]
+
+？1：What was that subtitle just now!?
+？！
+
+[charaTalk depthOff]
+[charaDepth H 1]
+[charaDepth E 2]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠カドック
+Damn, my head is throbbing. More importantly, Caren?
+[k]
+
+＠カドック
+I feel like there was a cleric by that name in Ireland, but…… No, forget that, what the hell was that text on screen!
+[k]
+
+[messageOff]
+[charaTalk H]
+
+[se ad95]
+[charaFace H 1]
+[charaFadein H 0.4 -230,0]
+[wt 0.4]
+[seStop ad95 0.2]
+[wt 0.2]
+
+＠カレン
+Naturally, I had one of the sinners make it. They were sobbing and weeping with joy, you know.
+[k]
+
+[charaTalk E]
+[charaFace E 7]
+
+＠カドック
+[f large][messageShake 0.05 3 3 0.3]Gyaaa!!
+[k]
+
+[charaFadeout E 0.1]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk depthOn]
+[charaTalk F]
+[charaFace F 14]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Yikes…… Such an utterly disjointed entrance…….
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カレン
+And with that said, good morning, everyone.
+[k]
+
+＠カレン
+Administrator of the Fourth Circle. My Servant class is Ruler, Caren.
+[k]
+
+＠カレン
+Tied to the Holy Grail War by fate, I have been summoned to this hell.
+[k]
+？1：（……あ！　チョコレート作りの時の！？）
+？！
+
+[charaFace H 4]
+
+＠カレン
+どこかで出会っていたとしても、[r]管理者である私は初対面ですので。
+[k]
+
+[charaFace H 1]
+
+＠カレン
+それで皆さんのお名前は？
+[k]
+
+？1：[%1]です
+？！
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠マシュ
+マシュ・キリエライトといいます。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠カドック
+カドック・ゼムルプス。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠メタトロン・ジャンヌ
+紹介の必要ある？
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+
+＠カレン
+貴方はないですね。[r]では、最後に。
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+……ダンテ・アリギエーリ……。
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カレン
+ふむ。ダンテ・アリギエーリ。[r]貴方に用事があるのですが、よろしいですか？
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+……どうぞ？
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 15]
+[charaFadein H 0.1 1]
+
+＠カレン
+彼を運んできなさい。
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 0]
+[charaFadein I 0.1 1]
+
+＠罪兵士
+はっ。
+[k]
+
+[messageOff]
+[se ade428]
+[seStop ade428 1.5]
+[charaMove I -40,0 0.6]
+[wt 0.2]
+[charaFadeout I 0.4]
+[wt 2.2]
+
+[charaTalk off]
+[charaTalk depthOff]
+[charaDepth I 1]
+[charaDepth J 2]
+
+[se ade428]
+[seVolume ade428 0 0]
+[seVolume ade428 1.0 1.0]
+[wt 0.4]
+[charaFace J 2]
+[charaFadein I 0.4 -240,0]
+[charaFadein J 0.4 -40,5]
+[charaMove I -200,0 0.6]
+[charaMove J 0,5 0.6]
+[wt 0.6]
+[seStop ade428 0.4]
+[wt 0.6]
+[charaMoveEase J 0,-10 0.2 easeInSine]
+[wt 0.2]
+[se ad144]
+[charaShake J 0.04 2 2 0.3]
+[wt 0.5]
+
+[charaTalk on]
+[charaTalk J]
+[charaFace J 3]
+
+＠モリアーティ
+Ow, ow, ow, watch it! A little more care, if you please!
+[k]
+
+？1：Moriarty!?
+？！
+
+[messageOff]
+[charaTalk off]
+[se ade428]
+[seStop ade428 1.5]
+[charaMove I -240,0 0.6]
+[wt 0.2]
+[charaFadeout I 0.4]
+[wt 1.4]
+
+[se ad984]
+[seVolume ad984 0 0.6]
+[charaFace J 2]
+[charaMove J 0,0 0.4]
+[wt 0.8]
+
+[charaTalk depthOn]
+[charaTalk on]
+[charaFace J 5]
+
+＠モリアーティ
+Ah, greetings, denizens of the detective agency, and my dear partner![r]My apologies, I've been caught.
+[k]
+
+[bgmStop BGM_HALLOWEEN_2021_1 1.0]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 14]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Administrator... What is the meaning of this...?
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 12]
+[charaFadein H 0.1 1]
+
+＠カレン
+[line 3]In the Ninth Circle, the lowest depth of Hell, lies the great treasury of human knowledge:[r]the Library of Alexandria.
+[k]
+
+＠カレン
+There, he committed an unforgivable sin.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 11]
+[charaFadein J 0.1 1]
+
+＠モリアーティ
+……。[r]……。
+[k]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_175 0.1]
+
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+
+＠カレン
+A crime strictly forbidden within the library.[r]That is to say[line 3]theft.
+[k]
+
+[messageOff]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk off]
+[charaTalk depthOff]
+[charaDepth D 1]
+[charaDepth E 2]
+[charaDepth A 3]
+[charaDepth F 4]
+[charaFace D 5]
+[charaFace E 4]
+[charaFace A 25]
+[charaFace F 14]
+[charaFadeinFSL E 0.2 -370,0]
+[charaFadein F 0.2 -140,0]
+[charaFadein A 0.2 120,0]
+[charaFadeinFSR D 0.2 300,0]
+[wt 0.2]
+
+＠全員
+[f large]Theft!?
+[k]
+
+[messageOff]
+[charaFadeout D 0.2]
+[charaFadeout E 0.2]
+[charaFadeout F 0.2]
+[charaFadeout A 0.2]
+[wt 0.2]
+
+[charaTalk depthOn]
+[charaTalk on]
+[charaTalk J]
+[charaFace J 3]
+[charaFadein J 0.1 1]
+
+＠モリアーティ
+N-No, wait! I didn't steal anything! Absolutely not!
+[k]
+
+＠モリアーティ
+Do you really take me for the kind of petty criminal to stoop to that!?
+[k]
+
+？1：Well, no, I don't!
+
+[charaFace J 5]
+
+＠モリアーティ
+Good for you, [%1]![r]One hundred thousand Moriarty Points!!
+[k]
+
+？2：Sorry, I kind of figured you did!
+
+[charaFace J 8]
+
+＠モリアーティ
+Oh, Chaldea's [&lad:lass]!
+[k]
+
+＠モリアーティ
+Even if it's a lie, you should at least say you didn't think so—it hurts my feelings just a little bit, you know!
+[k]
+
+？！
+[charaFace J 9]
+
+＠モリアーティ
+[line 3]So, that's how it is.
+[k]
+
+[messageOff]
+
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_175 1.0]
+[wait fade]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[effect bit_sepia01_fade_fs]
+
+[scene 193200]
+
+[pictureFrameTop cut063_cinema]
+
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[wt 1.0]
+[effectStop bit_sepia01_fade_fs]
+[wt 2.0]
+
+[bgm BGM_SEIHAI_5 0.1]
+
+[charaTalk J]
+[charaFace J 7]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+What, checked out is prohibited!?
+[k]
+
+[messageOff]
+[charaFadeout J 0.1]
+[wt 0.1]
+
+
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.4 0,-50]
+[wt 0.4]
+
+＠図書館管理者
+Naturally.[r]Every book in this library is a precious resource.
+[k]
+
+＠図書館管理者
+Loss or dispersion is completely unacceptable.[r]This library is not a bookstore, you know.
+[k]
+
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 11]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+Ugh, that's undeniably true, but...
+[k]
+
+[charaFace J 8]
+＠モリアーティ
+This is the lowest depth of Hell, the Ninth Circle[line 3][r]isn't this the icy prison of Cocytus!?
+[k]
+
+＠モリアーティ
+There aren't even any patrons here to begin with!
+[k]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk K]
+[charaFace K 12]
+[charaFadein K 0.1 0,-50]
+
+＠図書館管理者
+The lack of patrons and the management of books are entirely separate matters, are they not?
+[k]
+
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 7]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+Again with the sound reasoning!
+[k]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.1 0,-50]
+
+＠図書館管理者
+Very well, I will allow you to read them here.[r]However, taking them outside is strictly forbidden.
+[k]
+
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 11]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+Ugh... I suppose I have no choice...
+[k]
+
+[charaFace J 0]
+
+＠モリアーティ
+Then, I would like to examine the foundational legal texts[r]that form the basis of this Singularity.
+[k]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.1 0,-50]
+
+＠図書館管理者
+You are the first defense attorney to ever make such a request.
+[k]
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 11]
+[charaFadein J 0.1 0,-50]
+＠モリアーティ
+After all, in this Singularity, anyone can get a law license as long as they can speak human words!
+[k]
+
+＠モリアーティ
+Though I suppose Dante and I fall into that exact category.
+[k]
+
+＠モリアーティ
+And the judge is none other than the administrator of Hell itself. Rulings aren't based on the law, but on pure arbitrariness.
+[k]
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.1 0,-50]
+＠図書館管理者
+Precisely.[r]The least you could do is read through the legal codes of this Singularity.
+[k]
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.1 0,-50]
+＠モリアーティ
+Even after going to the trouble of risking our lives to reach the Ninth Circle of Hell?
+[k]
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.1 0,-50]
+＠図書館管理者
+Without that much fortitude, you have no right to call yourselves lawyers.
+[k]
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 0]
+[charaFadein J 0.1 0,-50]
+＠モリアーティ
+I beg to differ. Shamelessness is the true hallmark of a lawyer. At least in my experience.
+[k]
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.1 0,-50]
+＠図書館管理者
+That, too, is a certain kind of truth...
+[k]
+
+
+[messageOff]
+[se ad95]
+[seStop ad95 1.6]
+[charaFadeout K 0.4]
+[wt 2.6]
+
+[charaTalk J]
+[charaFace J 1]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+...[r]Shall we use it?
+[k]
+
+[messageOff]
+
+[fadeout black 1.0]
+[bgm BGM_SEIHAI_5 1.0 0.5]
+[wait fade]
+
+[charaFadeout J 0.1]
+[wt 1.5]
+
+[fadein black 1.0]
+[bgm BGM_SEIHAI_5 1.0 1.0]
+[wait fade]
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.1 0,-50]
+
+＠図書館管理者
+This is the legal code of this Singularity.
+[k]
+
+＠図書館管理者
+If I had to guess, rather than belonging to this Singularity's era...
+[k]
+
+＠図書館管理者
+It seems to be based on the laws of nations around the world as of the year 2017.
+[k]
+
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 4]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+Hm. Only logical. Generally speaking, the newer a law is, the better.
+[k]
+
+＠モリアーティ
+Well, as a general rule, of course.
+[k]
+
+＠モリアーティ
+As society grows more advanced, the complexification of the law is inevitable.
+[k]
+
+＠モリアーティ
+Now then, let us have a look.
+[k]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[charaTalk K]
+[charaFace K 0]
+[charaFadein K 0.1 0,-50]
+
+＠図書館管理者
+Don't even think about stealing it.[r]Chasing you down would be a nuisance.
+[k]
+[charaFadeout K 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 6]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+Certainly.
+[k]
+
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[messageOff]
+
+[charaTalk K]
+[charaFace K 12]
+[charaFadein K 0.1 0,-50]
+[wt 1.0]
+[bgmStop BGM_SEIHAI_5 1.5]
+[se ad95]
+[seStop ad95 1.6]
+[charaFadeout K 0.4]
+[wt 3.2]
+
+[charaTalk depthOff]
+[charaDepth J 2]
+[charaDepth X 3]
+
+[charaTalk J]
+[charaFace J 1]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+……Right.
+[k]
+
+[messageOff]
+[charaPut X 0,0]
+[charaEffect X bit_talk_20 0,-60]
+[wt 0.2]
+[se bas2]
+[wt 2.0]
+
+＠モリアーティ
+Using the power of the "Grail's Tear" to... convert the books into digital data... so I can read them at my leisure later.
+[k]
+
+＠モリアーティ
+After all, Hell is a chilly place...[r]I'd like to get out of here for somewhere else the first chance I get.
+[k]
+
+[messageOff]
+
+[fadeout black 1.0]
+[wait fade]
+
+[charaTalk depthOn]
+
+[charaFadeout J 0.1]
+[charaEffectDestroy X bit_talk_20]
+
+[charaTalk K]
+[charaFace K 6]
+[charaFadein K 0.1 0,-50]
+[effect bit_talk_41_fs]
+[wt 1.5]
+
+[se ad7]
+[fadein black 0.2]
+[wait fade]
+
+[bgm BGM_EVENT_80 0.1]
+
+＠図書館管理者
+I see you! Thou art guilty!!
+[k]
+
+[charaFadeout K 0.1]
+[wt 0.1]
+[effectDestroy bit_talk_41_fs]
+
+[charaTalk J]
+[charaFace J 2]
+[charaFadein J 0.1 0,-50]
+
+＠モリアーティ
+Tch, damn it...![r]Looks like fighting is our only option!
+[k]
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_EVENT_80 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

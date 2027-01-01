@@ -1,0 +1,575 @@
+＠カドック
+くそ……きりがないな。
+[k]
+下層からどんどん湧いてきやがる。
+[k]
+
+[charaFace B 3]
+こいつら、俺たちの魔力に引き寄せられてるのか？
+[k]
+それとも―――。
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[charaFadeout A 0.1]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[scene 246100]
+[charaFadein I 0.1 0,-250]
+[wt 0.5]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.3 1]
+
+＠アイリーン
+ああ、やっぱりこっちに来てるわね。
+[k]
+そりゃそうか、下に行くにつれて狭くなってるんだもん。
+[k]
+
+[charaFace D 4]
+ねえ、ハベトロット！
+[k]
+
+[charaTalk F]
+[charaFace F 4]
+[charaFadein F 0.3 -1]
+
+＠ハベトロット
+わかってるわよ！
+[k]
+これ以上はあたしたちだけで引き受けるのも限界だっての！
+[k]
+
+[charaFace F 3]
+マシュちゃん！　マスターくん！
+[k]
+そっちはどう！？　追いつかれそう！？
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[charaFadeout F 0.1]
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[scene 245800]
+[charaFadein H 0.1 0,-250]
+[charaTalk A]
+[charaFace A 11]
+[charaFadein A 0.3 1]
+
+＠マシュ
+いえ、まだ戦闘継続可能です！
+[k]
+ですが―――正面からの迎撃は、そろそろ防衛ラインを突破されるかと！
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[scene 246100]
+[charaFadein I 0.1 0,-250]
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.3 1]
+
+＠アイリーン
+ちっ、囲まれかけてるじゃない。
+[k]
+このままじゃ下層へ落とされるだけよ。
+[k]
+
+[charaFace D 0]
+どうする、メタトロン・ジャンヌ？
+[k]
+あたしたちの仕事はここを通すことだけど……
+[k]
+このペースじゃすり潰されるわよ？
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[scene 246100]
+[charaFadein K 0.1 0,0]
+[charaFadein J 0.1 0,0]
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.3 1]
+
+＠メタトロン・ジャンヌ
+…………問題ありません。
+[k]
+通路の狭さは、敵を限定するためのものです。
+[k]
+
+[charaFace E 1]
+数は多いですが、個々の位階は低い。
+[k]
+私たちが一点突破の刃となれば、崩すのは難しくありません。
+[k]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.3 -200,0]
+
+＠アイリーン
+ま、そう言うと思ったわ。
+[k]
+なら、前衛はあたしたちが引き受ける。
+[k]
+カルデアの面々は、私たちの後ろに続きなさい！
+[k]
+
+[messageOff]
+[charaFadeout E 0.1]
+[charaFadeout D 0.1]
+[charaFadeout K 0.1]
+[charaFadeout J 0.1]
+[wt 0.1]
+
+[scene 245800]
+[charaFadein H 0.1 0,-250]
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.3 1]
+
+＠カドック
+……頼りになるんだか、勝手なんだか。
+[k]
+
+[charaFace B 3]
+だが、乗るしかないか。
+[k]
+マシュ、行けるな？
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.3 1]
+
+＠マシュ
+はい、マスターの指示に従い、全力で前進します！
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[fadeout black 1.0]
+[bgmVolume 0 1.0]
+[wait fade]
+[soundStopAll]
+[end]
+＠カドック
+No, we should rest a bit.
+[k]
+
+＠カドック
+That was... absurd strength.[r]And the tiers don't even end at the top, do they?
+[k]
+
+[charaTalk A]
+[charaFace A 0]
+
+＠マシュ
+Yes, presumably...
+[k]
+
+[charaTalk B]
+[charaFace B 5]
+
+＠カドック
+We'll need to avoid fighting the highest tier head-on.[r]Either a powerful ally shows up, or...
+[k]
+
+[charaFace B 0]
+
+＠カドック
+We use a Ruler-class to establish rules and tilt the battle in our favor.[r]That's probably the correct strategy here.
+[k]
+
+
+[charaFace B 2]
+
+＠カドック
+Though, even with that, it seems we still couldn't beat Metatron Jeanne.
+[k]
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+For now, let's fall back.
+[k]
+
+[charaFace A 1]
+
+＠マシュ
+We secured the Grail Tear, too,[r]so we've fulfilled Irene's request.
+[k]
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_MAP_115 1.5]
+[wait fade]
+
+[charaFadeout H 0.1]
+[charaFadeout B 0.1]
+[charaFadeout A 0.1]
+
+[scene 246100]
+[charaFadein I 0.1 50,-250]
+[wt 2.0]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_EVENT_92 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠アイリーン
+Good work! Yep, looks right.[r]I appreciate it.
+[k]
+
+＠アイリーン
+So, here you go, some luxury materials!
+[k]
+
+[messageOff]
+[charaMoveReturn D 0,4 0.3]
+[se ade474]
+[wt 0.1]
+[seStop ade474 0.3]
+[wt 0.5]
+[shake 0.02 1 1 0.2]
+[se ad215]
+[seVolume ad215 0 0.5]
+[wt 0.7]
+
+[charaFace D 0]
+
+＠アイリーン
+Oh, that's right.[r]Kyrielight, did you finish your homework?
+[k]
+
+？1：Homework？
+？！
+
+[messageOff]
+[charaMoveEase I -50,-250 1.0 easeOutQuad]
+[charaMoveEase D -300,0 1.0 easeOutQuad]
+[wt 1.0]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.5 250,0]
+[wt 0.5]
+
+＠マシュ
+No, not yet.
+[k]
+
+[charaTalk D]
+[charaFace D 1]
+
+＠アイリーン
+Aw, too bad![r]Well, that's fine. I'll always be waiting, you know.
+[k]
+
+[charaTalk A]
+[charaFace A 8]
+
+＠マシュ
+Yes.
+[k]
+
+[charaTalk D]
+[charaFace D 1]
+
+＠アイリーン
+See you tomorrow, then!
+[k]
+
+？1：Isn't it time for dinner...?
+？！
+
+[charaFace D 2]
+
+＠アイリーン
+I've got a part-time job![r]I still need more Grail Tears, after all!
+[k]
+[messageOff]
+[se ad60]
+[charaMove D -400,0 1.0]
+[wt 0.5]
+[seStop ad60 1.5]
+[charaFadeout D 0.5]
+[wt 2.0]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.4 -200,0]
+[wt 0.5]
+
+＠カドック
+Mash, what's this homework business?
+[k]
+
+[charaTalk A]
+[charaFace A 3]
+
+＠マシュ
+Ah, no...[r]Well, it's nothing major.
+[k]
+
+＠マシュ
+Just a personal matter.
+[k]
+
+[charaTalk B]
+[charaFace B 13]
+
+＠カドック
+...I see.
+[k]
+
+？1：（I'm curious, but...）
+？2：（It's probably best to leave it alone[& for now].)
+？！
+
+[charaFace B 1]
+
+＠カドック
+As for Dante and Moriarty... no sign of them returning, huh.
+[k]
+
+[charaTalk A]
+[charaFace A 6]
+
+＠マシュ
+Then our objectives remain unchanged from before.
+[k]
+
+[charaTalk B]
+[charaFace B 0]
+
+＠カドック
+Yeah.
+[k]
+
+[bgmStop BGM_EVENT_92 1.0]
+
+[charaFace E 12]
+[charaFadein E 0.5 -420,0]
+
+[charaFace B 10]
+
+＠カドック
+Let's head back right away and[r]scrape together every last "Grail Drop"[line 3][se ad660]Ow![seStop ad660 0.5][charaFace B 4][charaShake B 0.05 2 2 0.5]
+[k]
+
+[messageOff]
+[charaMoveEase E -250,0 1.0 easeOutQuad]
+[charaMoveEase I 50,-250 1.0 easeOutQuad]
+[charaMoveEase A 500,0 1.0 easeOutQuad]
+[charaMoveEase B 250,0 1.0 easeOutQuad]
+[charaFadeout A 0.5]
+[wt 1.3]
+
+[bgm BGM_EVENT_147 0.1]
+
+[charaTalk E]
+[charaFace E 7]
+
+＠メタトロン・ジャンヌ
+Don't bother, you idiots.
+[k]
+
+？1：Idiots!?
+？！
+
+[charaFace E 20]
+
+＠メタトロン・ジャンヌ
+When people act like idiots, you have to call them idiots, idiots.
+[k]
+
+＠メタトロン・ジャンヌ
+Rushing, panicking, and charging ahead[r]will only get you so little.
+[k]
+
+[charaTalk B]
+[charaFace B 10]
+
+＠カドック
+W-Wait.[r]We have a reason to hurry[line 3]
+[k]
+
+[charaTalk E]
+[charaFace E 9]
+
+＠メタトロン・ジャンヌ
+[# There is no such thing].
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaFace J 9]
+[charaFadein J 0.5 -20,0]
+[charaFadein K 0.5 -20,-250]
+[charaMove J 0,0 5.0]
+[charaMove K 0,-250 5.0]
+[wt 0.8]
+[charaFace J 11]
+
+＠メタトロン・ジャンヌ
+This is Purgatory, a place to cleanse sins.[r]Over there is Hell, a place to endure endless punishment.
+[k]
+
+＠メタトロン・ジャンヌ
+Yonder is Heaven, a place where all are absolved.[r]Time is infinite here, and haste is a sin.
+[k]
+
+[charaFadeout B 0.1]
+[charaFadeout E 0.1]
+[charaFadeout I 0.1]
+
+？1：A sin...
+？！
+[charaFace J 9]
+
+＠メタトロン・ジャンヌ
+It is a sin.[r]At least, to me.
+[k]
+
+[charaFace J 12]
+
+＠メタトロン・ジャンヌ
+Therefore, if you don't wish to be cast out from here, you had best spend your days in leisurely indolence.
+[k]
+
+＠メタトロン・ジャンヌ
+What say you?
+[k]
+
+？1：I'm sorry, but……
+
+[charaFace E 7]
+[charaFadein E 0.1 1]
+
+[charaFace J 7]
+
+＠メタトロン・ジャンヌ
+I see.
+[k]
+
+＠メタトロン・ジャンヌ
+……。[r]……。
+[k]
+
+[messageOff]
+[charaFadeout K 0.5]
+[charaFadeout J 0.5]
+[wt 1.]
+[charaFace E 2]
+
+＠メタトロン・ジャンヌ
+Then it can't be helped.[r]No questions asked.
+[k]
+
+？2：Understood.
+
+[charaFace E 12]
+[charaFadein E 0.1 1]
+
+[charaFace J 1]
+
+＠メタトロン・ジャンヌ
+Thank you. That makes me very happy.
+[k]
+
+[charaFace J 12]
+
+＠メタトロン・ジャンヌ
+……。[r]……。
+[k]
+
+[messageOff]
+[charaFadeout K 0.5]
+[charaFadeout J 0.5]
+[wt 1.0]
+[charaFace E 24]
+
+＠メタトロン・ジャンヌ
+But, Iーーjust can't trust you.[r]So, no questions asked.
+[k]
+
+？！
+
+？1：What do you mean, "no questions asked"!?
+？！
+
+＠メタトロン・ジャンヌ
+Juuuust do it.
+[k]
+
+＠メタトロン・ジャンヌ
+I'm worried about you guys, too.[r]So for a while, embrace [#Sloth:the Lazy].
+[k]
+
+[bgmStop BGM_EVENT_147 1.0]
+
+[messageOff]
+[cueSe SE_24 24_ade1060]
+[se ad928]
+[seVolume ad928 0 0]
+[seVolume ad928 1.0 0.4]
+[effect bit_talk_light_range]
+[wt 1.0]
+
+[charaFadeTime G 0 0]
+[charaPut G 0,-200]
+[wt 2.5]
+
+[cueSeStop 24_ade1060 2.0]
+[seStop ad928 2.0]
+[se ad732]
+[charaFadeTime G 1.5 1.0]
+[wt 2.0]
+
+[effectDestroy bit_talk_light_range]
+[charaFadeout E 0.1]
+[wt 0.5]
+
+＠ハベトロット
+Wait, hey…… Mash!? Mash———!
+[k]
+
+＠メタトロン・ジャンヌ
+You too. Take a little break for now.
+[k]
+
+
+[messageOff]
+[wt 0.5]
+[fadeout black 2.0]
+[wait fade]
+[soundStopAll]
+[end]

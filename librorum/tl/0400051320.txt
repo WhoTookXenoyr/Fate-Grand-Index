@@ -1,0 +1,2319 @@
+＠メタトロン・ジャンヌ
+まぁ、否定はしないけどさ……。
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+おや、諸君は朝から実にお元気だ。[r]すがすがしいね、僕の精神とは真逆だ。
+[k]
+
+[charaFace C 9]
+
+＠モリアーティ
+いやはや、昨日今日と本当に心臓に悪い……。[r]神の代行者という奴は、どうしてこうもせっかちなのか！
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+神の代行者と言っても、[r]あれは実質、裁判官のそれだろう……。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+違いはないさ、代行者だろうが裁判官だろうが、[r]有罪にすればそこで終わりなんだからね！
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 6]
+[charaFadein E 0.1 1]
+
+＠リリス
+でもアンタ、余裕ぶっこいて、[r]ロビーでコーヒー飲んでたっしょ。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+あはは、あれは冷や汗をかかないための、[r]紳士的な防衛反応さね。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+ククク……地獄の沙汰も、[r]彼にかかれば珈琲の苦みか……。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ
+ねぇ、そろそろ時間じゃない？[r]ほら、あのお説教大好きなお姉様がやってくるよ。
+[k]
+
+[messageOff]
+[charaFadeout F 0.4]
+[wt 0.4]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.3 0,0]
+[wt 0.3]
+
+＠カレン
+おや、朝から賑やかなことで。[r]私の出番を待たずして裁判でも始めるつもりですか？
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+いやいや、とんでもない！[r]ただ、いささか緊張しているだけさ、カレン君。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠カレン
+ふふ、緊張ですか。[r]罪人が裁きを恐れるのは当然ですが、あなたの場合、[r]どうにも別の意味がありそうですね。
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.1 1]
+
+＠カレン
+―――では、時間です。[r]本日の尋問、もとい『愛の裁き』を始めましょうか。
+[k]
+
+[messageOff]
+[charaFadeout G 0.5]
+[fadeout black 1.0]
+[wait fade]
+[stopBgm 1.0]
+[sceneSet L 0 0]
+[sceneSet M 0 0]
+[sceneSet N 0 0]
+[sceneSet O 0 0]
+[sceneSet P 0 0]
+[wt 1.5]
+[charaTalk F]
+[charaFace F 9]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ
+It's not that I wasn't interested.[r]I should say I found bothering with interest a chore.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 1]
+
+＠リリス
+That's pretty much the same thing...
+[k]
+
+[charaFace E 1]
+
+＠リリス
+Here, wishing you all a victory, I made something auspicious this morning.
+[k]
+
+[messageOff]
+[cueSe SE_24 24_ade1112]
+[se adm40]
+[charaMoveReturn E 0,-7 0.5]
+[wt 0.8]
+
+＠リリス
+Katsudon.
+[k]
+
+？1：Katsudon!?
+？2：First thing in the morning!?
+？！
+
+[charaFace E 9]
+
+＠リリス
+What, people don't eat katsudon in the morning?[r]I'm not Japanese, so I wouldn't know.
+[k]
+
+[charaFace E 2]
+
+＠リリス
+Ah, want some green tea?[r]It's packed with catechins.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+Ah... what was katsudon again?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+It's deep-fried pork, simmered in egg,[r]and served on top of rice.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠リリス
+Though this one uses demonic beast meat.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+＠カドック
+Heavy.
+[k]
+
+[charaFace B 7]
+
+＠カドック
+No matter how you look at it, that's not something you eat in the morning!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 15]
+[charaFadein E 0.1 1]
+
+＠リリス
+Oh come on, if you're going to be like that,[r]I'm not giving you any!
+[k]
+
+？1：Sorry, sorry, I'll eat it!
+？！
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+...Indeed.[r]My life and death are on the line, after all.
+[k]
+
+[charaFace C 5]
+
+＠モリアーティ
+I suppose I'll have some this morning as well.[r]Though just looking at it makes my stomach hurt!
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠カドック
+Can't be helped, I'll eat some too.[r]It's for good luck, right?
+[k]
+＠マシュ
+I-I'll have some as well.[r]Is that alright?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 12]
+[charaFadein E 0.1 1]
+
+＠リリス
+……Of course!
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠メタトロン・ジャンヌ
+I'll eat too.[r]For someone as lazy as me, telling the time of day is pointless.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+[cueSe SE_24 24_ade1113]
+[charaMoveReturn E 0,-4 0.3]
+
+＠リリス
+There you go, dig in! Six katsudon bowls![wt 0.15][charaMoveReturn E 0,-4 0.3][wt 0.3][charaMoveReturn E 0,-4 0.3]
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 16]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+……Six bowls?[r]……Ah, you're counting mine as well……?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠リリス
+Nah, I already got mine.[r]That's all for you.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 9]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+……My stomach hurts just looking at them……
+[k]
+
+[messageOff]
+[charaFadeout D 0.2]
+[wt 0.8]
+
+？1：Let's dig in[line 3]
+？！
+
+[charaDepth B 7]
+[charaDepth A 5]
+[charaDepth C 4]
+[charaDepth D 6]
+[charaDepth E 2]
+[charaDepth F 3]
+
+[charaTalk off]
+[charaFace A 1]
+[charaFadeinFSR A 0.2 450,0]
+[charaFace B 1]
+[charaFadeinFSR B 0.2 250,0]
+[charaFace C 5]
+[charaFadein C 0.2 70,0]
+[charaFace D 9]
+[charaFadein D 0.2 -100,0]
+[charaFace E 2]
+[charaFadeinFSL E 0.2 -320,0]
+[charaFace F 1]
+[charaFadeinFSL F 0.2 -460,0]
+
+＠全員
+Let's eat!
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_77 1.5]
+[fadeout black 1.5]
+[wait fade]
+[charaTalk on]
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+[charaFadeout C 0.1]
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[charaFadeout F 0.1]
+[charaSet A 1098257910 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[sceneSet L 247200 1]
+[scene 247200]
+[wt 1.5]
+[fadein black 1.5]
+
+[cueSe SE_25 25_ad1462]
+[seVolume 25_ad1462 0 0.1]
+[seVolume 25_ad1462 1.0 1.0]
+[wait fade]
+[seStop 25_ad1462 0.5]
+[wt 0.7]
+
+[bgm BGM_EVENT_131 0.1]
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.4 1]
+[wt 0.4]
+＠カレン
+来ましたね。
+[k]
+
+[charaFace G 15]
+
+＠カレン
+……待ちなさい、なぜ来て早々に[r]全員の顔色がそこはかとなく悪いのです。
+[k]
+
+？1：験担ぎに食べ過ぎました……
+？！
+
+[messageOff]
+[charaDepth B 7]
+[charaDepth A 5]
+[charaDepth C 4]
+[charaDepth D 6]
+[charaDepth L 1]
+[charaDepth G 0]
+[charaScale L 1.3]
+[charaScale B 1.1]
+[charaScale A 1.1]
+[charaScale C 1.1]
+[charaScale D 1.1]
+
+[charaTalk off]
+[charaFace B 10]
+[charaFadein B 0.4 125,0]
+[charaFadein L 0.4 -150,-300]
+[wt 0.4]
+[charaFadeout G 0.1]
+
+＠カドック
+うぷっ……。[r]朝からカツ丼はやっぱりキツかったな……。
+[k]
+
+＠カドック
+味は文句なしだったが……。
+[k]
+
+[messageOff]
+[charaFadeout B 0.4]
+[charaPut A -25,0]
+[charaFace A 4]
+[charaMoveEase B 200,0 0.8 easeOutSine]
+[charaMoveEase A 50,0 0.8 easeOutSine]
+[charaMoveEase L -75,-300 0.8 easeOutSine]
+[wt 0.4]
+[charaFadeTime A 0.4 1.0]
+[wt 0.4]
+
+＠マシュ
+はい。味は本当に良かったのですが……。
+[k]
+
+[messageOff]
+[charaFadeout A 0.4]
+[charaPut C -125,0]
+[charaFace C 9]
+[charaMoveEase A 125,0 0.8 easeOutSine]
+[charaMoveEase C -50,0 0.8 easeOutSine]
+[charaMoveEase L 0,-300 0.8 easeOutSine]
+[wt 0.4]
+[charaFadeTime C 0.4 1.0]
+[wt 0.4]
+
+＠モリアーティ
+朝から胃が膨満感でキツい……。
+[k]
+
+[messageOff]
+[charaFadeout C 0.4]
+[charaPut D -200,0]
+[charaFace D 18]
+[charaMoveEase C 25,0 0.8 easeOutSine]
+[charaMoveEase D -125,0 0.8 easeOutSine]
+[charaMoveEase L 75,-300 0.8 easeOutSine]
+[wt 0.4]
+[charaFadeTime D 0.4 1.0]
+[charaFace G 6]
+[charaFadein G 0.1 1]
+[wt 0.4]
+
+＠ダンテ
+……朝は軽めにするべきだった……うぷっ……。
+[k]
+
+[messageOff]
+[charaFadeout D 0.4]
+[charaFadeout L 0.4]
+[wt 0.4]
+[charaScale B 1.0]
+[charaScale A 1.0]
+[charaScale C 1.0]
+[charaScale D 1.0]
+[charaTalk on]
+[charaTalk G]
+
+＠カレン
+ははーん、もしかしてバカってやつですね。[r]貴方たち。
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+その指摘を否定はできない！
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠カレン
+ま、いいでしょう。
+[k]
+
+＠カレン
+それでは100億QPに値する品、[r]持ってきましたか？
+[k]
+
+？1：もちろん！
+？！
+
+[charaFace G 11]
+
+＠カレン
+では、それを見せていただき……。[r]私が鑑定します。
+[k]
+
+＠カレン
+[line 3]本当に価値があるものかどうかを。
+[k]
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+……Ah, then there is someone I would like to[r] introduce as well.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+[bgmStop BGM_EVENT_131 1.5]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠カレン
+[FFFFFF]？[-]
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+Caesar!
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[se ad95 0.1]
+[seVolume ad95 1.0 1.0]
+[wt 1.8]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.7 1]
+[wt 0.4]
+[seStop ad95 0.3]
+[wt 1.0]
+[bgm BGM_SEIHAI_5 0.1]
+
+＠カエサル
+Greetings, everyone. Thank you for gathering here!
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 12]
+[charaFadein G 0.1 1]
+
+＠カレン
+Caesar? What are you doing here?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+
+＠カエサル
+I was asked by[&him:her] to pitch the 10 billion QP sale.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠カレン
+……I see.
+[k]
+
+＠カレン
+We placed no restrictions on personnel.[r] So I suppose that is fine.
+[k]
+
+＠カレン
+What about that Servant over there?
+[k]
+
+[messageOff]
+[subCameraOn 1]
+[charaLayer E sub #A]
+[charaLayer M sub #A]
+[subCameraFilter #A maskEdge cut359_mask05 4 255,255,255,255 0]
+[charaDepth E 2]
+[charaDepth M 1]
+[charaScale E 1.2]
+[charaScale M 1.2]
+[charaTalk E]
+[charaFace E 12]
+[charaFadein E 0 -70,250]
+[charaFadein M 0 -250,50]
+[subRenderFadeinFSR #A 0.4 350,-200]
+[subRenderMoveEaseFSR #A 350,-250 0.4 easeOutSine]
+[wt 0.4]
+
+＠リリス
+Oh. I'm just here to watch.[r] I've got nothing special to say, so just ignore me.
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.4]
+[subRenderMoveEaseFSR #A 350,-300 0.4 easeOutSine]
+[wt 0.4]
+
+[charaTalk G]
+[charaFace G 0]
+
+＠カレン
+Understood.[r] Then Caesar, please go ahead.
+[k]
+
+[charaFadeout G 0.1]
+[charaFadeout E 0.1]
+[charaFadeout M 0.1]
+[wt 0.1]
+[charaLayer E normal]
+[charaLayer M normal]
+[charaScale E 1.0]
+[subCameraOff]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+＠カエサル
+Very well, very well.
+[k]
+
+[bgmStop BGM_SEIHAI_5 1.5]
+
+[charaFace H 1]
+
+＠カエサル
+Then, the "item worth 10 billion QP" I submit[r]is none other than... her!
+[k]
+
+[messageOff]
+[charaDepth H 0]
+[charaDepth E 0]
+[charaDepth L 1]
+[charaDepth A 5]
+[charaScale L 1.4]
+[charaScale A 1.25]
+[charaTalk H,A]
+[charaFace A 6]
+[charaFadein A 0.4 0,200]
+[charaFadein L 0.4 -210,-140]
+[charaMoveEase A 0,0 1.0 easeOutQuart]
+[charaMoveEase L -210,-340 1.0 easeOutQuart]
+[wt 0.8]
+
+[bgm BGM_EVENT_160 0.1]
+
+[charaFace A 2]
+[charaFadeout H 0.1]
+[charaFace E 10]
+[charaFadein E 0.1 1]
+
+＠マシュ
+Y-Yes![r]I am Mash Kyrielight, worth ten billion QP!
+[k]
+
+[messageOff]
+[charaTalk A,E]
+[charaFadeout A 0.5]
+[charaFadeout L 0.5]
+[wt 0.5]
+[charaScale A 1.0]
+
+＠リリス
+…….
+[k]
+
+[messageOff]
+[charaDepth E 0]
+[charaDepth L 1]
+[charaDepth A 2]
+[charaScale A 1.0]
+[charaScale L 1.2]
+[charaTalk E,A,G]
+[charaFace A 6]
+[charaFadein A 0.4 0,0]
+[charaFadein L 0.4 0,-270]
+[wt 0.5]
+[charaFadeout E 0.1]
+
+[subCameraOn 2]
+[charaLayer G sub #A]
+[charaLayer M sub #A]
+[charaLayer H sub #B]
+[charaLayer E sub #B]
+[charaLayer N sub #B]
+[subCameraFilter #A maskEdge cut359_mask10 5 255,255,255,255]
+[subCameraFilter #B maskEdge cut359_mask16 5 255,255,255,255]
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[charaDepth G 2]
+[charaDepth M 1]
+[charaDepth H 2]
+[charaDepth E 3]
+[charaDepth N 1]
+[charaScale G 1.0]
+[charaScale M 1.5]
+[charaScale H 1.07]
+[charaScale E 1.0]
+[charaScale N 1.5]
+[charaFace G 11]
+[charaFadein G 0 0,220]
+[charaFadein M 0 400,-120]
+[charaFace H 0]
+[charaFadein H 0 0,230]
+[charaFadein N 0 -400,-120]
+[subRenderFadeinFSSideL #A 0.4 -380,-150]
+[subRenderMoveEaseFSSideL #A -350,-250 0.4 easeOutSine]
+[wt 0.4]
+
+＠カレン
+Hmm... So you brought a Servant after all.[r]Very well, continue.
+[k]
+
+＠カレン
+You see a 10 billion QP value in her?[r]And what sort of value might that be?
+[k]
+
+[messageOff]
+[charaTalk H]
+[subRenderFadeinFSSideR #B 0.4 380,-150]
+[subRenderMoveEaseFSSideR #B 350,-250 0.4 easeOutSine]
+[wt 0.4]
+
+＠カエサル
+Well, first off, it is a known fact that she saved the world.
+[k]
+
+＠カエサル
+She conquered seven Singularities[r]and preserved Proper Human History.
+[k]
+
+＠カエサル
+That is a point we simply cannot overlook.[r]Saving the world is not necessarily the sole domain of heroes, but...
+[k]
+
+＠カエサル
+Saving a world brought to such a state of crisis[r]is certainly beyond the capabilities of any ordinary person.
+[k]
+
+[messageOff]
+[charaTalk A]
+[subRenderFadeout #A 0.4]
+[subRenderFadeout #B 0.4]
+[wt 0.4]
+[charaFadeout H 0.1]
+
+[charaFace A 8]
+[charaFadein A 0.1 1]
+[charaShake A 0.04 1 1 0.2]
+[wt 1.0]
+[charaFace A 11]
+[charaMoveReturn A -3,0 0.8]
+[wt 0.8]
+[charaMoveReturn A 3,0 0.8]
+[wt 1.6]
+
+[charaTalk E]
+[charaFace E 12]
+[charaFadein E 0 -65,220]
+[subRenderFadeinFSSideR #B 0.4 350,-250]
+[wt 0.4]
+＠リリス
+My, Kyrie_light is just sooooo amazing☆
+[k]
+
+[charaTalk A]
+[charaFace A 7]
+
+＠マシュ
+……。[r]……。
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 0,230]
+
+＠カエサル
+[line 3][%1].[r]I understand you are her Master.
+[k]
+
+＠カエサル
+Tell me, how is she in actual practice?
+[k]
+
+？1：Mash is an amazing Servant!
+
+[charaTalk A]
+[charaFace A 3]
+
+＠マシュ
+……っ！
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 15]
+[charaFadein E 0.1 -65,220]
+
+＠リリス
+Huh, I figured calling her amazing[r]would make her instantly modest.
+[k]
+
+[charaFace E 13]
+
+＠リリス
+Hey [%1],[r]why is Kyrie_light acting so strange?
+[k]
+
+？2：As expected of our first Servant!
+
+[charaTalk A]
+[charaFace A 3]
+
+＠マシュ
+……。[wt 1.2][charaFace A 11][charaMoveReturn A 0,3 0.6][r]……Ahem.
+[k]
+
+[charaFace A 7]
+
+＠マシュ
+Th-That's right.[r]I am the first Servant...!
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 15]
+[charaFadein E 0.1 -65,220]
+
+＠リリス
+Huh, she isn't even flustered.[r]She usually gets all modest.
+[k]
+
+[charaFace E 13]
+
+＠リリス
+……[%1],[r]did you do something?
+[k]
+
+？！
+
+[messageOff]
+[bgmStop BGM_EVENT_160 1.0]
+[cueSe SE_22 22_ad1177]
+[wipeout circleIn 1.0 1]
+[wait wipe]
+[subRenderFadeout #B 0.1]
+[charaFadeout G 0.1]
+[charaFadeout M 0.1]
+[charaFadeout H 0.1]
+[charaFadeout E 0.1]
+[charaFadeout N 0.1]
+[charaFadeout A 0.1]
+[charaFadeout L 0.1]
+
+[effect bit_sepia01_fade_fs]
+[wt 0.5]
+
+[charaLayer G normal]
+[charaLayer M normal]
+[charaLayer H normal]
+[charaLayer E normal]
+[charaLayer N normal]
+[subCameraOff]
+[charaScale G 1.0]
+[charaScale H 1.0]
+[charaScale E 1.0]
+[sceneSet M 247600 1]
+[sceneSet N 247600 1]
+[sceneSet O 247600 1]
+[scene 247600]
+[wt 0.5]
+[wipein circleIn 1.0 1]
+[wait wipe]
+[effectStop bit_sepia01_fade_fs]
+[wt 2.0]
+
+[bgm BGM_HALLOWEEN_2021_1 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カエサル
+We were in the middle of a meeting, but a sudden surprise.[r]Mash. You are the most beautiful being in the world.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.1 1]
+
+＠マシュ
+W-What!? [messageShake 0.05 4 4 0.2]
+[k]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カエサル
+The most beautiful, the strongest, and the most magnificent in the world!
+[k]
+
+？1：What is he suddenly going on about!?
+？！
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No, really. Someone like me...!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 2]
+[charaFadein H 0.1 1]
+
+＠カエサル
+...And that sort of blushing modesty simply won't do!
+[k]
+
+＠カエサル
+If we want to make your worth 10 billion QP, [r]you have to acknowledge that you are worth 10 billion.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Y-You mean.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Indeed.
+[k]
+
+＠カエサル
+Mash, you need to wear an expression that says, [r]"Of course I'm worth 10 billion QP!"
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+...That is a very tall wall to climb, Master!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+That's pretty harsh on Mash...
+[k]
+
+[charaFaceFade B 11 0.1]
+
+＠カドック
+Well, whatever. It's fine, isn't it? [r]She saved the world, she's easily worth that much.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Even Kadoc-san!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 2]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Now then, all of us are going to... [r]praise Mash and love her to death!
+[k]
+
+＠カエサル
+Enduring that is your job, Mash. [r]Say "someone like me" and your time is instantly extended.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+...I-I understand.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Then, start.
+[k]
+[messageOff]
+[charaDepth B 0]
+[charaDepth H 0]
+[charaDepth M 1]
+[charaDepth A 2]
+[charaScale M 1.2]
+[charaScale A 1.1]
+[charaTalk H,A]
+[charaFace A 6]
+[charaFadein A 0.4 0,0]
+[charaFadein M 0.4 -100,-270]
+[wt 0.6]
+[charaFadeout H 0.1]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+[subCameraOn 2]
+[charaLayer J sub #A]
+[charaLayer P sub #A]
+[charaLayer O sub #A]
+[charaLayer C sub #B]
+[charaLayer D sub #B]
+[charaLayer N sub #B]
+[subCameraFilter #A maskEdge cut359_mask11 5 255,255,255,255 0]
+[subCameraFilter #B maskEdge cut359_mask12 5 255,255,255,255 0]
+[charaDepth D 6]
+[charaDepth C 4]
+[charaDepth N 1]
+[charaDepth J 7]
+[charaDepth P 2]
+[charaDepth O 1]
+[charaScale D 1.1]
+[charaScale C 1.1]
+[charaScale N 1.2]
+[charaScale J 1.1]
+[charaScale O 1.2]
+
+[charaFace C 1]
+[charaFadein C 0 -530,220]
+[charaFadein N 0 -200,-70]
+[charaFace J 2]
+[charaFadein J 0 520,220]
+[charaFadein O 0 200,-70]
+
+[charaTalk C]
+[subRenderFadeinFSSideL #B 0.4 160,-170]
+[subRenderMoveFSSideL #B 130,-200 0.4]
+[wt 0.4]
+
+＠モリアーティ
+You are... simply beautiful. Mathematically speaking!
+[k]
+
+[messageOff]
+[charaTalk A]
+[charaShake A 0.1 1 1 0.7]
+[charaFaceFade A 38 0.4]
+[wt 2.0]
+
+[charaTalk J]
+[subRenderFadeinFSSideR #A 0.4 -160,-170]
+[subRenderMoveFSSideR #A -130,-200 0.4]
+[wt 0.4]
+
+＠J：カドック
+What do you mean, "mathematically"? Are we talking the golden ratio or something?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 -525,220]
+
+＠ダンテ
+Your heart is pure, honest, eager to learn, and virtuous...[r]With a disposition like yours, even a prayer wheel would start spinning on its own...
+[k]
+
+[messageOff]
+[charaTalk A]
+[charaFaceFade A 39 0.2]
+[charaShake A 0.1 1 1 1.5]
+[wt 2.0]
+
+[charaTalk J]
+[charaFace J 4]
+
+＠J：カドック
+...I have a bad feeling Mash is about to reach her limit!
+[k]
+
+[charaTalk A]
+[charaFaceFade A 21 0.2]
+[charaMoveReturn A 0,5 0.3]
+
+＠マシュ
+I-I'm fine. Yes.[r]I should be fine... I am the number-one in the world...!
+[k]
+
+[charaPut P 1]
+[charaFadeTime P 0.2 0.5]
+[charaTalk J]
+[charaFace J 5]
+
+＠J：カドック
+(She does not look fine.)
+[k]
+
+[messageOff]
+[subRenderMoveFSSideR #A -100,-230 0.4]
+[subRenderMoveFSSideL #B 100,-230 0.4]
+[subRenderFadeout #A 0.4]
+[subRenderFadeout #B 0.4]
+[wt 0.5]
+
+[charaTalk A]
+[wt 0.8]
+
+？1：（Praise Mash）
+？2：（Praise Mash with all your might）
+？！
+
+[charaEffect A bit_talk_paralysis]
+[charaFace A 6]
+[cueSe Battle bas14 0.7]
+[charaShake A 0.04 4 4 0.5]
+[wt 0.8]
+[charaEffectStop A bit_talk_paralysis]
+
+＠マシュ
+......[r]......
+[k]
+
+[messageOff]
+[charaEffectDestroy A bit_talk_paralysis]
+
+[charaTalk A,B]
+[subRenderMoveFSSideR #A -100,-230 0.4]
+[subRenderMoveFSSideL #B 100,-230 0.4]
+[subRenderFadeout #A 0.4]
+[subRenderFadeout #B 0.4]
+[charaFadeout A 0.4]
+[charaFadeout M 0.4]
+[wt 0.4]
+[charaScale A 1.0]
+＠カドック
+No good, huh...
+[k]
+
+[charaFadeout P 0.1]
+[charaFadeout J 0.1]
+[charaFadeout O 0.1]
+[charaFadeout C 0.1]
+[charaFadeout D 0.1]
+[charaFadeout N 0.1]
+[charaFadeout B 0.1]
+[wt 0.1]
+[charaLayer J normal]
+[charaLayer P normal]
+[charaLayer O normal]
+[charaLayer C normal]
+[charaLayer D normal]
+[charaLayer N normal]
+[subCameraOff]
+[charaScale D 1.0]
+[charaScale C 1.0]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Then we'll extend our time. We're keeping this going.[r]Hah, somehow I'm starting to enjoy myself...!
+[k]
+
+[messageOff]
+[effect bit_sepia01_fade_fs]
+[wt 2.0]
+[bgmStop BGM_HALLOWEEN_2021_1 1.0]
+[wipeout circleIn 1.0 1]
+[wait wipe]
+[effectDestroy bit_sepia01_fade_fs]
+[charaFadeout H 0.1]
+[sceneSet M 247200 1]
+[sceneSet N 247200 1]
+[sceneSet O 247200 1]
+[scene 247200]
+[wt 1.0]
+[wipein circleIn 1.0 1]
+[wait wipe]
+
+[bgm BGM_EVENT_62 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カエサル
+The grand hero who saved the world![r]That shield protects allies from any spear whatsoever!
+[k]
+
+＠カエサル
+(Which means, for such and such reasons) Number One in the world!
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Number One in the world!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaDepth B 7]
+[charaDepth P 2]
+[charaPut P 1]
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+[charaFadeTime P 0.2 0.5]
+
+＠カドック
+(That's it, Mash.[r]　The praise training is really paying off...)
+[k]
+
+[messageOff]
+[charaFadeout P 0.2]
+[wt 1.0]
+
+[charaFadeTime P 0.2 0.5]
+[charaFace B 4]
+
+＠カドック
+(...What the hell is "praise training"!)
+[k]
+
+？1：Kadoc, say your comebacks out loud!
+？！
+
+[charaFadeout P 0.2]
+[charaFace B 7]
+
+＠カドック
+And stop reading my mind![messageShake 0.05 4 4 0.2]
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+
+＠カエサル
+And so, that concludes my thoughts on Mash Kyrielight[r]for now.
+[k]
+
+[charaFace H 3]
+
+＠カエサル
+Phew, I got a bit too carried away talking...
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠カレン
+Indeed...
+[k]
+
+＠カレン
+Based on everything we've heard so far,[r]it's certain she possesses one-of-a-kind value.
+[k]
+
+[bgmStop BGM_EVENT_62 2.0]
+[charaFace G 15]
+＠カレン
+ですが[line 3]
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Hmm.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_48 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠カレン
+Would that not be something achievable[r]even by other Servants?
+[k]
+
+＠カレン
+What do you say, Chaldea's Master?
+[k]
+
+？1：I don't think so.
+？！
+
+[charaFace G 15]
+
+＠カレン
+Then, what if it [#could not even be you]?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.1 1]
+
+＠カドック
+...Ngh.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 15]
+[charaFadein G 0.1 1]
+
+＠カレン
+Supposing there were other Masters and other Servants,[r]and they accomplished the restoration of human history...
+[k]
+
+＠カレン
+Then her value is not so great after all.
+[k]
+
+？1：That's[line 3]
+？！
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Isn't "what-if" a taboo in discussions like this?
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠カレン
+If one is interchangeable with anyone else,[r]then naturally, their asset value drops, no?
+[k]
+
+＠カレン
+Was Mash Kyrielight's role[r]something that could simply be performed by a stand-in?
+[k]
+
+[charaFace G 15]
+
+＠カレン
+...You there. If you can answer,[r]will you?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Me?
+[k]
+
+＠カドック
+...Well, to be honest with you...
+[k]
+
+[charaFace B 1]
+
+＠カドック
+I think almost any other Master and Servant pair[r]could probably have made it work.
+[k]
+
+＠カドック
+No, perhaps they could have resolved it[r]with even fewer sacrifices.
+[k]
+
+＠カドック
+More swiftly, more rationally.
+[k]
+
+[charaFace B 8]
+
+＠カドック
+But... I can't put it into words well, but[r]I'm glad it was [#these two].
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+[charaTalk G]
+[charaFace G 0]
+[charaFadein G 0.1 1]
+
+＠カレン
+I see. I understand the matter of the Grand Order's restoration.[r]
+[k]
+
+＠カレン
+It is certainly a praiseworthy endeavor, and there is no doubt that it has value.[r]
+[k]
+
+[charaFace G 11]
+
+＠カレン
+[#However].
+[k]
+
+＠カレン
+If my memory serves, the people here were deemed "guilty" from the very start.
+[k]
+
+＠カレン
+Specifically, as perpetrators of [#mass murder].
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+……！
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Administrator. That is not something we need to take into consideration right now.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 12]
+[charaFadein G 0.1 1]
+
+＠カレン
+If a work of art has a [#defect:flaw], would it not naturally be subject to a price reduction?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Well, you might look at it like a [#kintsugi] repair on pottery.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠カレン
+In that case, Caesar, it would be rather strange not to evaluate the repair itself.
+[k]
+
+[messageOff]
+[charaFace G 12]
+[wt 1.2]
+[cameraMove 30.0 0,-35 1.1]
+
+＠カレン
+Now, answer me.
+[k]
+
+＠カレン
+[line 3]Can you convert that overwhelming guilt into value?
+[k]
+
+[messageOff]
+[se ad592]
+[bgm BGM_EVENT_48 0.7 0.4]
+[fadeout white 0.7]
+[wait fade]
+[cameraHome 0.1]
+[charaFadeout G 0.1]
+[scene 247600]
+[effect bit_sepia01_depth_fs 0,0]
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+[wt 0.4]
+[bgm BGM_EVENT_48 0.7 0.7]
+[fadein white 0.7]
+[wait fade]
+
+＠カエサル
+Listen to me, Mash Kyrielight.[r][#You must not admit to your sins].
+[k]
+
+＠カエサル
+Those sins are like a [#flaw] or damage to a piece of merchandise.[r]If you admit to them, the value of your existence will plummet.
+[k]
+
+[charaFace H 0]
+
+＠カエサル
+Don't worry, I will smooth things over appropriately.[r]You simply need to follow my lead.
+[k]
+
+[messageOff]
+[se ad592]
+[bgm BGM_EVENT_48 0.7 0.4]
+[fadeout white 0.7]
+[wait fade]
+[effectDestroy bit_sepia01_depth_fs]
+[charaFadeout H 0.1]
+[scene 247200]
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+[wt 0.4]
+[bgmStop BGM_EVENT_48 2.0]
+[fadein white 0.7]
+[wait fade]
+＠マシュ
+……。[r]……。
+[k]
+
+[messageOff]
+[charaDepth A 0]
+[charaDepth B 0]
+[charaDepth L 1]
+[charaDepth E 2]
+[charaScale L 1.2]
+[charaScale E 1.2]
+[charaTalk A,E]
+[charaFace E 12]
+[charaFadein E 0.4 75,0]
+[charaFadein L 0.4 -100,-270]
+[charaMoveEase E 150,0 0.7 easeOutCubic]
+[charaMoveEase L -25,-270 0.7 easeOutCubic]
+[wt 0.8]
+[charaFadeout A 0.1]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠リリス
+Of course it can be changed![bgm BGM_EVENT_90 0.1][r]Because if we didn't, we would've been killed!
+[k]
+
+[messageOff]
+[charaTalk E,B]
+[charaFadeout E 0.3]
+[charaFadeout L 0.3]
+[wt 0.3]
+
+＠カドック
+Hey, Lilith?!
+[k]
+
+[messageOff]
+[charaTalk B,E]
+[charaFace E 11]
+[charaFadein E 0.4 150,10]
+[charaFadein L 0.4 -100,-260]
+[charaMove E 150,-10 30.0]
+[charaMove L -100,-280 30.0]
+[wt 0.4]
+[charaFadeout B 0.1]
+[charaFace A 15]
+[charaFadein A 0.1 1]
+
+＠リリス
+Killing [#Lostbelt:world after world after world],r]with no other way to survive.
+[k]
+
+＠リリス
+Ah, and thus was the supremacy of Human History proven.[r]Strength has its value, doesn't it?
+[k]
+
+？1：No, that's[line 3]
+？！
+
+[messageOff]
+[charaTalk E,A]
+[charaFadeout E 0.4]
+[charaFadeout L 0.4]
+[wt 0.4]
+[charaMove E 150,10 0.1]
+[charaMove L -100,-280 0.1]
+[charaScale E 1.0]
+
+＠マシュ
+Lilith-san.[r]……Could you please be quiet for a moment?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠リリス
+……Oh, right. Good point.
+[k]
+
+＠リリス
+I got a bit carried away speaking for you all, [r]so let's pretend that didn't happen, Administrator.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 15]
+[charaFadein G 0.1 1]
+
+＠カレン
+It was never under consideration to begin with.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 5]
+[charaFadein E 0.1 1]
+
+＠リリス
+And after I poured my heart out, too.
+[k]
+
+？1：Lilith, that's enough.
+？！
+
+[charaFace E 12]
+
+＠リリス
+Alright, alright. Even my Master is getting mad, [r]so I'll take my leave.
+[k]
+
+[charaFace E 11]
+
+＠リリス
+Well, good luck to you all.
+[k]
+
+[bgm BGM_EVENT_90 1.5 0.7]
+
+[messageOff]
+[cueSe SE_24 24_ad1352]
+[seStop 24_ad1352 1.5]
+[charaFadeout E 0.7]
+[wt 2.0]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+What on earth was that?
+[k]
+？1：（Is this supposed to be hazing......?）
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaDepth A 3]
+[charaDepth I 2]
+[charaTalk I]
+[charaFace A 30]
+[charaFadein A 0.1 1]
+[charaFace I 0]
+[charaFadein I 0.1 350,0]
+
+＠Habetrot
+Calm down now, Mash?
+[k]
+
+[charaTalk A]
+[charaFace A 11]
+
+＠Mash
+......Yes, I am fine.
+[k]
+
+[bgm BGM_EVENT_90 2.0 1.0]
+[messageOff]
+[charaDepth M 4]
+[charaDepth K 5]
+[charaDepth G 6]
+[charaScale M 1.2]
+[charaScale G 0.95]
+[charaScale K 1.0]
+[charaTalk A,G,K]
+[charaFace G 0]
+[charaFadein G 0.4 -256,-10]
+[charaFadein M 0.4 100,-270]
+[wt 0.7]
+[charaFace K 6]
+[charaFadein K 0.4 276,0]
+[charaMove K 256,0 0.4]
+[se ad666]
+[seStop ad666 0.7]
+[wt 0.4]
+[charaFadeout I 0.1]
+[charaPut A 1]
+
+＠K：Mash
+Caren. May I have a moment?
+[k]
+
+＠Caren
+Yes, go ahead.
+[k]
+
+[charaTalk K]
+[charaFace K 11]
+
+＠K：Mash
+......I do not believe one can convert their sins into value.[r]Nor can one simply pretend they never happened.
+[k]
+
+[messageOff]
+[fadeout black 0.5]
+
+＠
+It is only right. Just as a corpse may vanish, but the crime remains.
+[k]
+
+＠
+Even if the Lostbelt fades away like a dream,[r]the sin itself must surely linger on.
+[k]
+
+[messageOff]
+[wait fade]
+
+[charaTalk K]
+[charaFace K 6]
+[fadein black 0.5]
+[wait fade]
+
+＠K：Mash
+Therefore,[r]please calculate my sins for what they are.
+[k]
+
+[messageOff]
+[charaTalk K,A]
+[charaFadeout G 0.4]
+[charaFadeout K 0.4]
+[charaFadeout M 0.4]
+[wt 0.4]
+[charaScale G 1.0]
+
+＠Mash
+Caesar, after you warned me so much... I am sorry.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[bgmStop BGM_EVENT_90 2.0]
+
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+
+＠Caesar
+......[r]......
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠Caren
+......Caesar, is this your doing?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠Caesar
+Fufufu, certainly not.[r]If I said something like that, I'd give myself away![bgm BGM_BATTLE_116 0.1]
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+＠マシュ
+……Yes?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 15]
+[charaFadein G 0.1 1]
+
+＠カレン
+A sin is a sin. What is done cannot be undone.[r]However, perspective can be changed.
+[k]
+
+[charaFace G 11]
+
+＠カレン
+If you killed a world,[r]then being recognized for the ability to kill a world[line 3]
+[k]
+
+＠カレン
+only increases your value.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+That is...!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 11]
+[charaFadein G 0.1 1]
+
+＠カレン
+Mash Kyrielight.[r]Value should not fluctuate based on sin.
+[k]
+
+＠カレン
+If you are a weapon that destroys the world,[r]then you hold the value of destroying the world.
+[k]
+
+＠カレン
+Atoneing for sins is an entirely separate matter.[r]Here, in this hell of [#Greed|Avarice][line 3]
+[k]
+
+＠カレン
+value is everything.[r]Caesar, at least, seemed to understand that.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Mr. Caesar, could it be...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Hahahahaha, my apologies.
+[k]
+
+＠カエサル
+Had I lied, you would have seen right through it.
+[k]
+
+[charaFace H 0]
+
+＠カエサル
+Precisely because you held to the truth that "a sin must be accounted for as a sin,"[r]you managed to touch the administrator's heart.
+[k]
+
+＠カエサル
+Depending on the sales pitch, our value rises or falls.
+[k]
+
+[charaFace H 1]
+
+＠カエサル
+In other words... my silence was precisely[r]what helped drive up your value.
+[k]
+
+＠カエサル
+That, my friends, is the absolute secret of salesmanship!
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 12]
+[charaFadein G 0.1 1]
+
+＠カレン
+Very well.[r]To you, who saved the world and destroyed the world[line 3]
+[k]
+
+＠カレン
+I recognize a value of five billion QP.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+
+[bgmStop BGM_BATTLE_116 2.0]
+
+＠カエサル
+Yes, with this, the promised five billion QP...[wt 1.0][charaFace H 3][r]...Oh?
+[k]
+
+？1,100：Not 10 billion?
+？！
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_7 0.1]
+[charaTalk G]
+[charaFace G 6]
+[charaFadein G 0.1 1]
+＠カレン
+Hmph, Caesar.[r]For someone like you, that is rather naive.
+[k]
+
+＠カレン
+Let me teach you something obvious.[r]The value of anything is in the eye of the beholder.
+[k]
+
+＠カレン
+And most living beings first perceive themselves as having the highest value,[r]acting in their own self-interest.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+……I've suddenly got a bad feeling about this.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+What a coincidence, so do I!
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 6]
+[charaFadein G 0.1 1]
+
+＠カレン
+In other words, to me, I am the most valuable existence of all.
+[k]
+
+＠カレン
+Therefore, Mash Kyrielight[r]must remain a mere runner-up.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0.1 1]
+
+＠カエサル
+Which means your value is……
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 15]
+[charaFadein G 0.1 1]
+
+＠カレン
+5 billion and 1 QP. Got a problem with that?
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 4]
+[charaFadein H 0.1 1]
+
+＠カエサル
+……I see. You value yourself above all else, eh?[r]It is an obvious fact, yet somehow a blind spot.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 6]
+[charaFadein G 0.1 1]
+
+＠カレン
+Indeed it is. Indeed it is.
+[k]
+
+[messageOff]
+[subCameraOn 1]
+[charaLayer H sub #A]
+[charaLayer N sub #A]
+[subCameraFilter #A maskEdge cut359_mask04 5 255,255,255,255 0]
+[subRenderScale #A 1.1]
+[charaDepth H 2]
+[charaDepth N 1]
+[charaScale H 1.1]
+[charaScale N 1.2]
+[charaTalk H]
+[charaFace H 5]
+[charaFadein H 0 0,250]
+[charaFadein N 0 -50,-100]
+[subRenderFadein #A 0.4 50,-330]
+[subRenderMoveEase #A 0,-330 0.4 easeOutQuint]
+[wt 0.4]
+
+＠カエサル
+Meaning Mash and the manager.
+[k]
+
+[bgmStop BGM_EVENT_7 1.5]
+
+＠カエサル
+That means the [二人:two of them] here are worth 10 billion and 1 QP.
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.4]
+[subRenderMoveEase #A -50,-330 0.4 easeOutQuint]
+[wt 0.2]
+[charaFadeout G 0.2]
+[wt 0.2]
+[charaFadeout H 0.1]
+[charaFadeout N 0.1]
+[wt 0.1]
+[charaLayer H normal]
+[charaLayer N normal]
+[subCameraOff]
+[charaScale H 1.0]
+[wt 0.1]
+
+[bgm BGM_BATTLE_49 0.1]
+
+[charaTalk H]
+[charaFace H 1]
+[charaFadein H 0.1 1]
+＠カエサル
+……よーし戦闘だ！[r]【強欲】の地獄らしく、奪ってしまうとしよう！
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 17]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+フフ……途中までは観念的な話だったのに……。[r]最終的には……戦いになるのね……。
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+まあ、地獄らしいと言えるのではないかな！
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+……私の作った地獄は、もうちょっと……罪、[r]悔やんでるはずなんだけど……なんだけど……！
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 6]
+[charaFadein G 0.1 1]
+
+＠カレン
+いいでしょう、それでは100億1QPを[r]どちらが得られるか、戦いで決着をつけましょう……！
+[k]
+
+[charaFace G 17]
+
+＠カレン
+ああ、なんて【強欲】らしい戦い……！
+[k]
+
+？1：そこで照れるの！？
+？！
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_49 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

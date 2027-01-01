@@ -1,0 +1,874 @@
+＄04-00-05-05-1-0
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098257800 1 マシュ]
+[charaSet B 1098321400 1 モリアーティ]
+[charaSet C 28010001 1 ダンテ]
+[charaSet D 1098239320 1 カドック]
+
+[charaSet E 1098323000 1 罪人_強欲]
+[charaSet F 1098323110 1 罪人_怠惰（女）]
+[charaSet G 1098323010 1 罪人_憤怒]
+[charaSet H 1098323100 1 罪人_嫉妬（女）]
+[charaSet I 1098323000 1 罪人_傲慢]
+
+[imageSet L cut679_text_02 1]
+[imageSet M cut679_text_03 1]
+[imageSet N cut679_text_04 1]
+[imageSet O cut679_text_05 1]
+[imageSet P cut679_text_06 1]
+[imageSet Q cut679_text_07 1]
+
+
+[sceneSet S 246902 1]
+[charaScale S 1.2]
+[sceneSet T 246902 1]
+[charaScale T 1.2]
+
+[charaSet U 98115000 1 エフェクト用ダミー]
+[charaRollAxis U y 180 0.1]
+
+[cameraMove 0 0,0 1.01]
+
+[scene 246100]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_194 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Well then, back to work in [#Purgatory:Purgatory] today as well.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠Mash
+Yes, let's do our best.[r]Which district are we visiting today?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+The District of Greed, Sloth, Wrath, Envy, and Pride—[r]let's make the rounds through all of them for now.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠Dante
+Heh... The sinners in each district[r]are grappling with their own respective problems...
+[k]
+
+[charaFace C 18]
+
+＠Dante
+Yet, those are not things for us to solve.[r]It will not do for us to purify their sins in their stead...
+[k]
+
+[charaFace C 3]
+
+＠Dante
+Indeed... We are merely here to lend a hand...[r]I do say some profound things, don't I...?
+[k]
+
+？1：You really do!
+？！
+
+[charaFace C 5]
+
+＠Dante
+Right...?[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 8]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+May I poke that smug look right off your face?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠Dante
+Hn, please don't...
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_194 1.5]
+[wait fade]
+
+[charaFadeout C 0.1]
+[wt 0.3]
+[charaSet A 1098257910 1 マシュ]
+
+[scene 10000]
+[wt 0.2]
+
+[fadein black 0.5]
+[wait fade]
+
+[charaFadein L 0.4 0,-200]
+[wt 2.2]
+
+[scene 246902 1.0]
+[charaFadeout L 1.0]
+[wt 1.4]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.4 1]
+[wt 0.4]
+
+[bgm BGM_EVENT_49 0.1]
+
+＠Sinner
+Please give me gold, jewels, and other expensive things.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Th-That would just be indulging your greed, wouldn't it?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 2]
+[charaFadein E 0.1 1]
+
+＠Sinner
+I will throw them... by the side of the road...![r]Throw them away, and never pick them up...!
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+A truly admirable resolve. I am filled with respect.[wt 0.8][charaFace B 9][r]...Well... there isn't a single speck of dust on these streets, though...
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 3]
+[charaFadein E 0.1 1]
+
+＠Sinner
+Because some people just can't control themselves...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Understood.[r]Leave it to the 221B Detective Agency!
+[k]
+
+[messageOff]
+[wipeout leftToRight 1.0 1.0]
+[bgm BGM_EVENT_49 1.0 0.5]
+[wait wipe]
+
+[charaFadeout A 0.1]
+[scene 10000]
+[wt 0.5]
+
+[wipein rightToLeft 0.5 1.0]
+[wait wipe]
+
+[charaFadein M 0.4 0,-200]
+[wt 2.2]
+
+[scene 246902 1.0]
+[charaFadeout M 1.0]
+[bgm BGM_EVENT_49 1.0 1.0]
+[wt 1.4]
+
+[cueSe SE_25 25_ade1158]
+[cueSeVolume 25_ade1158 0 0]
+
+[cueSeVolume 25_ade1158 0.8 1.0]
+
+[charaTalk depthOff]
+[charaDepth S 2]
+[charaDepth U 3]
+[charaDepth A 4]
+[charaDepth F 5]
+
+[charaPut U 1]
+[charaEffect U bit_talk_42]
+[charaScale F 1.2]
+[charaScale A 1.2]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.7 1]
+[charaFadein S 0.7 120,-260]
+[charaRelativeLoopMove F 2 0,-5 0,0 0.15 0.15 0]
+[wt 1.8]
+
+[se ad668]
+[seVolume ad668 0 0]
+[seVolume ad668 1.0 0.2]
+[cueSeVolume 25_ade1158 1.0 0.2]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.4 340,0]
+[charaMoveEase A 100,0 0.7 easeOutSine]
+[charaMoveEase F -240,0 0.7 easeOutSine]
+[charaMoveEase S -120,-260 0.7 easeOutSine]
+[charaRelativeLoopMove A 2 0,-6 0,0 0.18 0.18 0]
+[wt 1.1]
+
+＠マシュ
+Pardon the interruption while you're in the middle of a marathon![r]We are the 221B Detective Agency!
+[k]
+[charaTalk F]
+[charaFace F 1]
+
+＠F：Sinner
+Yes, what is it!
+[k]
+
+[charaTalk A]
+[charaFace A 6]
+
+＠Mash
+Are the people of the District of Sloth[r] still continuing to run, after all!
+[k]
+
+[charaTalk F]
+[charaFace F 2]
+
+＠F：Sinner
+I don't want to run, but run I must![r] For if I stop, I will fall into idleness!
+[k]
+
+[charaTalk A]
+[charaFace A 12]
+
+＠Mash
+I see! Then, what is it that you desire!
+[k]
+
+[charaTalk F]
+[charaFace F 1]
+
+＠F：Sinner
+Why, pillows and a futon!
+[k]
+
+
+[charaTalk A]
+[charaFace A 2]
+
+＠Mash
+Will you be able to resist the temptation!
+[k]
+
+[charaTalk F]
+[charaFace F 5]
+
+＠F：Sinner
+……I can[wt 0.7]……manage it!
+[k]
+
+[messageOff]
+[subCameraOn 1]
+[charaLayer D sub #A]
+[charaLayer T sub #A]
+
+[subCameraFilter #A maskEdge cut359_mask11 5 255,255,255,255]
+
+[subRenderScale #A 1.0]
+
+[subRenderDepth #A 1]
+
+[charaScale D 1.0]
+[charaScale T 1.2]
+
+[charaDepth T 2]
+[charaDepth D 3]
+
+[charaTalk D]
+[charaFace D 5]
+[charaFadein D 0 485,240]
+[charaFadein T 0 0,75]
+[charaShake T 0.01 1 1 0]
+
+[subRenderFadeinFSSideR #A 0.4 -105,-195]
+[subRenderMoveFSSideR #A -75,-225 0.4]
+[wt 0.6]
+
+＠Kadoc
+That's a major variable of anxiety.
+[k]
+
+[charaTalk F]
+[charaFace F 2]
+
+＠F：Sinner
+It's fine. If we come to a halt,[r] we're headed straight for hell!
+[k]
+
+[messageOff]
+[wipeout leftToRight 1.0 1.0]
+[bgm BGM_EVENT_49 1.0 0.5]
+[cueSeStop 25_ade1158 1.0]
+[seStop ad668 1.0]
+[wait wipe]
+
+[charaFadeout A 0.1]
+[charaFadeout F 0.1]
+[charaFadeout S 0.1]
+[charaShakeStop S]
+[charaShakeStop T]
+
+[subRenderFadeout #A 0.1]
+[charaFadeout D 0]
+[charaFadeout T 0]
+[subCameraOff]
+[charaLayer D normal]
+[charaLayer T normal]
+[charaScale D 1.0]
+[charaScale T 1.0]
+[charaRelativeLoopMoveStop A]
+[charaRelativeLoopMoveStop F]
+[charaEffectStop U bit_talk_42]
+[charaPut U 3000,3000]
+
+[scene 10000]
+[wt 0.5]
+
+[wipein rightToLeft 0.5 1.0]
+[wait wipe]
+
+[charaFadein N 0.4 0,-200]
+[wt 2.2]
+
+[scene 246902 1.0]
+[charaFadeout N 1.0]
+[bgm BGM_EVENT_49 1.0 1.0]
+[wt 1.4]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠Sinner
+Anger…… My anger swells…… It hurts…….
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+[charaScale A 1.0]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Y-Yes. Is there something you desire?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠罪人
+An object of wrath... I want someone to direct my anger toward...[r]I want someone who deserves to be cut down by the sword of justice...
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Ah, how unfortunate. That is a request we cannot grant.
+[k]
+
+[charaFace B 10]
+＠モリアーティ
+None of us fit that description, and if you expect us to drag someone here who does, that would simply be another sin.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠罪人
+Then give me a flame.[r]Give me the fire of wrath.
+[k]
+
+＠罪人
+Even once it is kindled, we will keep our anger restrained.
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+...Very well.[r]I shall illuminate this ward with the flames of wrath...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠罪人
+May this flame of wrath... one day...[r]be quenched by the waters of peace...
+[k]
+
+[messageOff]
+[wipeout leftToRight 1.0 1.0]
+[bgm BGM_EVENT_49 1.0 0.5]
+[wait wipe]
+
+[charaFadeout G 0.1]
+[scene 10000]
+[wt 0.5]
+
+[wipein rightToLeft 0.5 1.0]
+[wait wipe]
+
+[charaFadein O 0.4 0,-200]
+[wt 2.2]
+
+[scene 246902 1.0]
+[charaFadeout O 1.0]
+[bgm BGM_EVENT_49 1.0 1.0]
+[wt 1.4]
+
+[charaTalk H]
+[charaFace H 3]
+[charaFadein H 0.1 1]
+
+＠罪人
+Envy, jealousy, covetousness, comparison.[r]These are what torment the sinners of the Envy Ward.
+[k]
+
+[charaFace H 0]
+
+＠罪人
+Well... I would appreciate it if you could bring us something superior in every way.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠カドック
+That's a tall order...[r]Superior in what way, exactly?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+
+＠罪人
+Something that, when we look at it, fills us with bitter resentment.
+[k]
+
+[charaFace H 1]
+
+＠罪人
+...A work of art, perhaps? What do you think?
+[k]
+
+[messageOff]
+[wipeout leftToRight 1.0 1.0]
+[bgm BGM_EVENT_49 1.0 0.5]
+[wait wipe]
+[charaFadeout H 0.1]
+[scene 10000]
+[wt 0.5]
+
+[wipein rightToLeft 0.5 1.0]
+[wait wipe]
+
+[charaFadein P 0.4 0,-200]
+[bgm BGM_EVENT_49 1.0 1.0]
+[wt 2.2]
+
+[scene 246902 1.0]
+[charaFadeout P 1.0]
+[wt 1.4]
+
+[charaTalk I]
+[charaFace I 0]
+[charaFadein I 0.1 1]
+
+＠罪人
+I want a rock.
+[k]
+
+[charaFace I 3]
+
+＠罪人
+A Sinner from the District of Wrath destroyed the rock I was supposed to carry.
+[k]
+
+？1：なぜ岩を運ぶの？
+？！
+
+[charaFace I 0]
+
+＠罪人
+If you are arrogant, you hold your head high, don't you?[r]That is why we use rocks to bow our heads.
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+Does it have to be a rock, or would anything heavy work?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk I]
+[charaFace I 0]
+[charaFadein I 0.1 1]
+
+＠罪人
+...Well, I suppose so. The result is the same either way.
+[k]
+
+[charaFadeout I 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Understood.[r]In short, anything heavy that we can carry, correct?
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_49 1.0]
+[wait fade]
+
+[charaFadeout A 0.1]
+[wt 0.8]
+
+[charaDepth Q 6]
+
+[charaDepth A 2]
+[charaDepth C 3]
+[charaDepth B 4]
+[charaDepth D 5]
+
+[scene 246100]
+
+[subCameraOn 1]
+[charaLayer B sub #A]
+
+[subCameraFilter #A through]
+
+[subRenderDepth #A 1]
+
+[subRenderFadein #A 0 0,0]
+
+[cueSe SE_24 24_ade1069]
+[wt 1.4]
+
+[cueSeStop 24_ade1069 0.3]
+[cueSe SE_24 24_ade1067]
+[cueSeVolume 24_ade1067 0 0.8]
+[wt 1.5]
+[cueSeStop 24_ade1067 1.8]
+[wt 0.3]
+
+[fadein black 1.0]
+[wait fade]
+[wt 1.0]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+We're back.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_62 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Now then... having gone around listening to the requests of the fifth district, we must acquire what they've ordered...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+There are quite a variety of requests...
+[k]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠カドック
+First, something valuable.[k]
+
+＠カドック
+That... might be manageable if we extract materials from the magical beasts we've brought down.[k]
+
+＠カドック
+They're materials of extraordinary magical value, after all... I just hope they accept them.[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+A pillow and a futon.[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+Ah... I have a [#connection:line] for that.[r] We can get them right away.[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Hmph... flames of wrath... there are pseudo [#fire elemental:spirit]s around... We can simply obtain it from them.[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+A work of art, hm...[k]
+
+[charaFace B 0]
+
+＠モリアーティ
+One of the administrators of Hell is likely to have something of the sort.[k]
+
+＠モリアーティ
+Dante, wouldn't you be able to negotiate for it?[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 17]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Hmph... precisely... If we trade it for beauty products, it should be fine.[k]
+
+[charaFace C 3]
+＠ダンテ
+Let us harvest something or other from a magical beast or the like, and have them trade for it...[k]
+
+？1：An administrator of Hell...?
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+If we ever happen to end up in Hell, I'll be sure to tell you all about them![k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 10]
+[charaFadein C 0.1 1]
+
+＠ダンテ
+Hmph... The place where those who spilled over from this Purgatory ultimately arrive...[k]
+
+[charaFace C 9]
+
+＠ダンテ
+And... the place I put the most effort into describing...[k]
+
+[charaFace C 17]
+
+＠ダンテ
+When you all read it, be sure to read the *Inferno* thoroughly... It really is something, if I do say so myself.[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFace A 7]
+[charaFadeinFSL D 0.1 0]
+[charaFadeinFSR A 0.1 2]
+
+＠カドック
+(Dante is definitely connected to this Singularity, isn't he?)
+[k]
+＠マシュ
+（はい……ほぼ自白なさっているようなもので……）
+[k]
+
+？1：（その内聞いてみようか……）
+？！
+[charaFadeout A 0.1]
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠モリアーティ
+……まあ、それはともかく。
+[k]
+
+[messageOff]
+[charaScale C 0.8]
+[charaTalk C]
+[charaFace C 10]
+[charaFadeinFSL C 0.2 -400,-80]
+[wt 0.2]
+
+[charaScale Q 0.9]
+[charaFadeinFSL Q 0.4 -265,-35]
+[charaMoveEaseFSL Q -255,-35 0.7 easeOutQuad]
+[subBlur #A lens 0.4 3 5 1.0 subBlur]
+
+[wt 2.2]
+
+[subBlurOff #A lens 0.4 normal]
+
+[charaFadeout C 0.4]
+[charaFadeout Q 0.4]
+[wt 0.55]
+
+[charaTalk B]
+[charaFace B 0]
+
+＠モリアーティ
+岩、というか重たいものは簡単だね。[r]荒野に行けばいくらでも転がっているだろう。
+[k]
+
+[charaFace B 1]
+
+＠モリアーティ
+どこから行くのも自由だ。[r]マスター、どうするネ？
+[k]
+
+
+[messageOff]
+[wt 0.5]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_62 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

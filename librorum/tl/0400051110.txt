@@ -1,0 +1,1489 @@
+＄04-00-05-11-1-0
+
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 1098257800 1 マシュ]
+[charaSet B 1098321000 1 メタトロン・ジャンヌ]
+[charaSet C 1098320700 1 カドック]
+[charaSet D 1098321900 1 スタルジオ]
+[charaSet E 1098322000 1 セリエナ]
+[charaSet F 1098324400 1 リリス]
+[charaSet G 28010001 1 ダンテ]
+[charaSet H 1098321500 1 天草四郎]
+[charaSet I 98115000 1 エフェクト用]
+
+[charaSet J 1098321000 1 メタトロン・ジャンヌ_サブレイヤー用]
+[sceneSet K 246400 1]
+[charaScale K 1.2]
+[sceneSet L 10000 1]
+[charaScale L 1.4]
+[masterSet M 1098259460 1098259470 1]
+[charaScale M 1.8]
+
+[charaSet N 1098322401 1 天使_第四階梯_臨戦態勢]
+[charaSet O 1098324600 1 天使_第五階梯_演出用(横幅が短い)]
+[charaSet P 1098324700 1 天使_第六階梯_演出用(横幅が短い)]
+[sceneSet Q 246400 1]
+[charaScale Q 1.2]
+
+[charaSet R 1098320700 1 カドック_ジャケットなし拡大]
+[charaScale R 1.2]
+
+[charaSet S 98115000 1 エフェクト用2]
+[charaSet T 98115000 1 エフェクト用3]
+
+[sceneSet U 246104 1]
+[charaScale U 1.4]
+
+[sceneSet V 245901 1]
+[charaScale V 1.4]
+
+
+[subCameraOn 1]
+[charaLayer J sub #A]
+[charaLayer K sub #A]
+[charaLayer M sub #A]
+[charaLayer S sub #A]
+[charaLayer T sub #A]
+[charaLayer U sub #A]
+[charaLayer V sub #A]
+
+[charaTalk depthOff]
+[charaDepth K 1]
+[charaDepth J 2]
+[charaDepth M 3]
+
+[charaScale J 1.4]
+[charaFace J 7]
+[charaFadein K 0.1 -100,-50]
+[charaFadein J 0.1 150,300]
+[subCameraFilter #A maskEdge cut359_mask02 5 255,255,255,255 0]
+[scene 10000]
+[blur lens 1.0 4 1]
+＄24-00-30-20-00-00-00
+[wt 1.6]
+[seStop ade203 1.0]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[wt 1.0]
+
+[cueSe SE_24 24_ad1418]
+[wipeout rightToLeft 0.7 1]
+[wait wipe]
+
+[seStop 24_ad1418 1.4]
+
+[scene 246400]
+[wt 1.0]
+
+[wipein leftToRight 0.7 1]
+[wait wipe]
+
+[bgm BGM_EVENT_167 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Good morning, Master.[r]Let's give it our all today as well!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 26]
+[charaFadein B 0.1 1]
+
+＠メタトロン・ジャンヌ
+Ugh, what a drag...[r]Or as they say in Japanese kanji, okkuu...
+[k]
+
+？1：Good job knowing your kanji!
+？！
+
+[charaFace B 8]
+
+＠メタトロン・ジャンヌ
+...I was praised...
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠カドック
+Ah, Metatron.[r]You're coming along with us today, right?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.1 1]
+
+＠メタトロン・ジャンヌ
+It's a drag, but it can't be helped.[r]A job accepted is a job done right.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠カドック
+I see...
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[cueSe SE_24 24_ad1354]
+[se ade247]
+[seVolume ade247 0 0.4]
+[wt 1.0]
+[charaTalk off]
+[charaFace D 1]
+[charaFace E 1]
+[charaFadein E 0.4 2]
+[charaFadein D 0.4 0]
+[wt 0.4]
+[seStop 24_ad1354 0.2]
+[seStop ade247 0.2]
+
+＠スタルジオ＆セリエナ
+Good morning, everyone.
+[k]
+
+？1：Good morning.
+？！
+
+[charaTalk on]
+[charaFace D 2]
+
+＠スタルジオ
+Now that it's come to this...
+[k]
+
+＠スタルジオ
+I can't help feeling we've asked[r]a tremendous burden of you.
+[k]
+
+[charaFace E 3]
+
+＠セリエナ
+Even so... please, could you bear with us[r]just a little longer?
+[k]
+
+[charaFadeout D 0.1]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes, of course!
+[k]
+
+[charaFace A 2]
+
+＠マシュ
+The 221B Detective Agency always[r]sees its jobs through to the end!
+[k]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.1 1]
+
+＠カドック
+Once we make it through this Third Sphere,[r]our destination, the Fourth Sphere, is right beyond.
+[k]
+
+＠カドック
+Let's try to push through it all at once if we can.
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[cueSe SE_24 24_ad1354]
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.4 1]
+[wt 0.4]
+[seStop 24_ad1354 0.2]
+
+＠リリス
+Yeah, seriously. This rain is brutal if you don't have resistance to it.
+[k]
+
+？1：Oh, Lilith.
+？！
+
+[charaFace F 2]
+
+＠リリス
+Morning, everyone.
+[k]
+
+[charaFace F 11]
+
+＠リリス
+And morning to you, who apparently thought we'd wait around, only to eat a meal and fall fast asleep.
+[k]
+
+？1：My apologies.
+[branch select01]
+
+？2：My bad.
+[branch select02]
+
+？！
+
+[label select01]
+[charaFace F 13]
+
+＠リリス
+Well, whatever...[r]My affection meter just dropped a bit, so you'd better make up for it.
+[k]
+
+[charaFace F 12]
+
+＠リリス
+Brewing some coffee, pouring some tea,[r]slathering butter and sugar on fresh-baked toast.
+[k]
+
+＠リリス
+Giving a shoulder massage, or pressing on my pressure points.
+[k]
+
+？1：No thanks.
+？！
+
+[charaFace F 15]
+
+＠リリス
+Boring.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[branch select_end]
+
+[label select02]
+[charaFace F 3]
+
+＠リリス
+Unforgivable.[r]I'm gonna eat your entrails out!
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaShake D 0.05 2 2 0.5]
+[charaTalk D]
+[charaFace D 5]
+[charaFadein D 0.1 1]
+
+＠スタルジオ
+Yikes!
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 8]
+[charaFadein F 0.1 1]
+
+＠リリス
+Ah, a newcomer![r]It's a misunderstanding, I'm a really nice person!
+[k]
+
+＠リリス
+I can recite the Bible from memory,[r]and I've memorized the Heart Sutra too!
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+
+＠カドック
+I mean, the Bible I get, but the Heart Sutra?[r]It's not... bad, exactly, but it's just... you know, weird!
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[branch select_end]
+[label select_end]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+＠ダンテ=spot[G]
+Heh... right, that's enough...[r]Everyone, it's time to eat...
+[k]
+
+[charaFace G 16]
+
+＠ダンテ=spot[G]
+...Now then, today's meal is...[wt 1.2][charaFace G 15][r]Today's meal is...
+[k]
+
+[charaFace G 10]
+
+＠ダンテ=spot[G]
+Amakusa-san, where are they...
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+
+＠天草四郎=spot[H]
+I figured we'd be heading out right away, [r]so I made onigiri.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 1]
+[charaFadein G 0.1 1]
+
+＠ダンテ=spot[G]
+Onigiri...[r]Is there... is there any ume...?[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 6]
+[charaFadein H 0.1 1]
+
+＠天草四郎=spot[H]
+There is. You must be fond of them.[r]Here you go.
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 10]
+[charaFadein G 0.1 1]
+
+＠ダンテ=spot[G]
+...[r]...
+[k]
+
+＠ダンテ=spot[G]
+...I am...
+[k]
+
+？1：（Isn't this right up his alley?）
+？！
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+
+[charaDepth C 5]
+[charaDepth L 1]
+
+[charaPut L 1]
+[charaFadeTime L 0.2 0.5]
+
+＠カドック=spot[C]
+（This Servant is remarkably easy to sway!）
+[k]
+
+[charaFadeout L 0.2]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠スタルジオ=spot[D]
+What exactly is an onigiri?[r]A rice bowl? I see...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+
+
+
+
+
+
+
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠リリス=spot[F]
+Bonito flakes! Give me bonito flakes!
+[k]
+
+？1：Then, the ume...
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 2]
+[charaFadein G 0.1 1]
+
+＠ダンテ=spot[G]
+Heh... if there's no ume...[r]Then tuna and mayo...
+[k]
+
+[charaFadeout G 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠カドック=spot[C]
+I'll take plain, please.
+[k]
+
+？2：Then, plain...
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠カドック=spot[C]
+Keep it simple. Well, that's best for me too, though.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 8]
+[charaFadein H 0.1 1]
+
+＠天草四郎=spot[H]
+Oh, you aren't fond of fillings?
+[k]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠カドック=spot[C]
+Maybe because they feel a bit excessive...
+[k]
+
+？！
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.1 1]
+
+＠リリス
+I mean, honestly, it's pretty impressive that you can just casually eat Japanese food, Kadoc.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠カドック
+Being able to eat anything is survival basics.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 9]
+[charaFadein F 0.1 1]
+
+＠リリス
+Huh.
+[k]
+
+[charaFace F 16]
+
+＠リリス
+...Can you handle stuff like that, too? Like surströmming?
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+
+＠カドック
+...It's not that I couldn't, but a smell that strong causes problems in the first place.
+[k]
+
+＠カドック
+Maintaining no scent is fundamental to my beast-warding magecraft.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 9]
+[charaFadein F 0.1 1]
+
+＠リリス
+Ohh. Wait, is it really okay to just blab about magecraft like that?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠カドック
+My family's magecraft is fine. I was born under that sort of destiny.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠リリス
+Hmm. Beast-warding magecraft, huh... Sounds kind of... underwhelming?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠カドック
+It is underwhelming.
+[k]
+
+[charaFace C 1]
+
+＠カドック
+My family has a history of barely two hundred years, yet we have magecraft specifically for dealing with beasts. A bit strange, don't you think?
+[k]
+
+＠カドック
+Two hundred years ago, firearms already existed, and the era of nature worship had shifted to one of domination.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes.[r]I had been wondering about that myself for some time.
+[k]
+
+＠マシュ
+I figured pointing out anything related to magecraft was taboo, so I never asked...
+[k]
+
+[bgm BGM_EVENT_167 1.5 0.5]
+[messageOff]
+[charaTalk off]
+[charaDepth A 2]
+[charaDepth F 1]
+[charaDepth Q 3]
+[charaDepth R 4]
+[charaFace R 0]
+[charaFadein Q 0.5 50,-250]
+[charaFadein R 0.5 -150,0]
+[charaMove Q 100,-250 10.0]
+[charaMove R -100,0 10.0]
+[wt 1.0]
+
+[charaFadeout A 0.1]
+
+＠カドック
+This magecraft originally belonged to the protectors of the Zemlupus household... In short, it was practiced by the main branch of that magus family.
+[k]
+＠カドック
+Knowing that magecraft related to beasts was on the decline, the main family ordered the [#Zemlupus family:our house] to store it.
+[k]
+
+[charaFace R 1]
+
+＠カドック
+It was fading, so they had to let it go—[r]yet it would be a waste for it to simply vanish.
+[k]
+
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠カドック
+So they passed that kind of magecraft off to a branch family for safekeeping.[r]Theory, formulas, the whole package.
+[k]
+
+[messageOff]
+[charaFadeout R 0.4]
+[charaFadeout Q 0.4]
+[wt 0.6]
+
+＠リリス
+Mages are so complicated!
+[k]
+
+[messageOff]
+[charaFace R 5]
+[charaFadein Q 0.4 100,-250]
+[charaFadein R 0.4 -100,0]
+[wt 0.6]
+
+[bgm BGM_EVENT_167 2.0 0.8]
+
+＠カドック
+You're telling me. Being forced to study magecraft we'd never even use[r]was a real pain for us, too.
+[k]
+
+[charaFace R 2]
+
+＠カドック
+……Though I never imagined[r]we'd actually end up using it in a real fight.
+[k]
+
+[charaFace R 1]
+
+＠カドック
+Ah, but this isn't the time for a deep discussion.[r]Let's just eat and get moving.
+[k]
+
+[messageOff]
+[wt 0.5]
+[bgmStop BGM_EVENT_167 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+
+[cameraMove 0.1 0,0 1.01]
+[charaFadeout R 0.1]
+[charaFadeout Q 0.1]
+[charaFadeout F 0.1]
+[wt 1.0]
+
+[charaSet A 1098257910 1 マシュ]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_147 0.1]
+
+[charaTalk on]
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠リリス
+Milk doesn't really go with rice balls…….[r]Tea is definitely the way to go.
+[k]
+
+[charaFace F 2]
+
+＠リリス
+Ah, that hit the spot.[r]Thanks for the meal.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+
+
+[messageOff]
+
+[cueSe SE_24 24_ade981]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+[wt 0.5]
+[charaCrossFade C 1098239320 0 0.4]
+[wt 1.0]
+[charaFace C 1]
+
+＠カドック
+Shall we get going then?[r]Are you two ready?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[se ad666]
+[seStop ad666 0.5]
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes, absolutely.
+[k]
+
+[messageOff]
+
+[messageOff]
+[cameraMove 0.3 0,10 1.01]
+[wt 0.3]
+[cameraMove 0.3 0,0 1.01]
+[wt 0.7]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+[wt 0.5]
+
+？1：Metatron, are you alright too?
+？！
+
+[charaFace B 7]
+
+＠メタトロン・ジャンヌ
+……I'd rather laze around for a few more days,[r]but I suppose I can read the room.
+[k]
+[charaFace B 0]
+
+＠メタトロン・ジャンヌ
+Now then, let's go.[r]Everyone, gather in front of me.
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[se ad799]
+[se ade247]
+[wt 0.4]
+[charaTalk off]
+[charaDepth A 1]
+[charaDepth G 2]
+[charaDepth D 3]
+[charaDepth E 4]
+[charaDepth L 5]
+[charaDepth C 6]
+[charaFace A 0]
+[charaFace C 0]
+[charaFace G 1]
+[charaFace D 0]
+[charaFace E 0]
+
+[charaFadeinFSL C 0.2 -190,0]
+[charaMoveFSL C -160,0 0.4]
+[charaFadeinFSSideR A 0.2 370,0]
+[charaMoveFSSideR A 350,0 0.4]
+[wt 0.1]
+[charaFadein D 0.2 50,0]
+[charaMove D 30,0 0.4]
+[charaFadeinFSL G 0.2 -450,0]
+[charaMoveFSL G -420,0 0.4]
+[wt 0.1]
+[charaFadeinFSR E 0.1 260,0]
+[charaMoveFSR E 220,0 0.4]
+[wt 0.4]
+[seStop ad799]
+[seStop ade247]
+[wt 1.8]
+
+
+[charaTalk on]
+[charaTalk J]
+[subRenderFadein #A 0.4 -50,-400]
+[subRenderMoveEase #A 0,-400 0.4 easeOutSine]
+[wt 0.5]
+
+＠J：メタトロン・ジャンヌ
+……。[r]……。
+[k]
+
+[charaFace J 5]
+
+＠J：メタトロン・ジャンヌ
+Hoo-rah!
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.2]
+[wt 0.2]
+
+[se ad474]
+[seVolume ad474 0 0.4]
+[se ad949]
+[seVolume ad949 0 0.4]
+[effect bit_talk_noble_light]
+[wt 0.6]
+[charaFace D 3]
+[charaFace E 4]
+[wt 1.6]
+
+[charaTalk C]
+[charaFace C 4]
+
+＠カドック
+...I assume this is a blessing ritual to counter the cursed poison, but... what was that shouting?
+[k]
+
+[charaTalk J]
+[charaFace J 22]
+[subRenderFadein #A 0.2 0,-400]
+
+＠J：メタトロン・ジャンヌ
+Well... strictly speaking, it's supposed to have a proper chant, but...[r]it just felt like a hassle...
+[k]
+
+＠J：メタトロン・ジャンヌ
+So I just skipped straight to the result of the chant...
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.2]
+[wt 0.2]
+
+[charaFadeout K 0.1]
+[charaFadeout J 0.1]
+
+[charaTalk C]
+[charaFace C 3]
+
+＠カドック
+I see...
+[k]
+
+[charaPut L 0,-200]
+[charaFadeTime L 0.2 0.5]
+[charaFace C 2]
+
+＠カドック
+(What she's doing is completely absurd...[r] though I suppose that's to be expected of Metatron's authority.)
+[k]
+
+＠カドック
+(After all, she is the entity closest to the Almighty Lord.)
+[k]
+
+[charaFadeout L 0.2]
+[charaFace D 6]
+
+＠スタルジオ
+How beautiful... Such a pure power...
+[k]
+
+[charaFace E 7]
+
+＠セリエナ
+Thank you, oh, thank you...! To receive a blessing like this...!
+[k]
+
+[messageOff]
+[se adm20]
+[seVolume adm20 0 0.6]
+[se ad556]
+[seVolume ad556 0 0.0]
+[seVolume ad556 1.0 0.2]
+[se ade393]
+[seVolume ade393 0 0.0]
+[effectStop bit_talk_noble_light]
+[wt 0.8]
+[seStop ad556 1.0]
+[seStop ade393 1.0]
+[charaFadeout C 0.1]
+[charaFadeout G 0.1]
+[charaFadeout A 0.1]
+[charaFadeout E 0.1]
+[charaFadeout D 0.1]
+[wt 2.5]
+[charaTalk B]
+[charaFace B 9]
+[charaFadein B 0.1 1]
+
+＠メタトロン・ジャンヌ
+Well then, let's get moving.[r]Ugh, what a drag... I really don't want to go...
+[k]
+
+？1：Want a piggyback ride?
+？！
+
+[charaFace B 17]
+
+＠メタトロン・ジャンヌ
+Really!?
+[k]
+
+？1：She actually went for it...
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 13]
+[charaFadein F 0.1 1]
+
+＠リリス
+So childish.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠メタトロン・ジャンヌ
+Shut it.[r]I'll gladly throw away my pride for the sake of laziness.
+[k]
+
+[charaFace B 24]
+
+＠メタトロン・ジャンヌ
+Hell, I might even drool and fall asleep[r]while riding on your shoulders.
+[k]
+
+？1：Don't you dare.
+？！
+
+[charaFace B 0]
+
+＠メタトロン・ジャンヌ
+Fine.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 0]
+[charaFadein F 0.1 1]
+
+＠リリス
+Well, aren't you obedient.[r]Alright then, have a safe trip.
+[k]
+
+[charaFace F 12]
+
+＠リリス
+Watch your step along the way.[r]Especially you, Kyrielite.
+[k]
+
+[bgm BGM_EVENT_147 1.5 0.4]
+[charaFace F 11]
+
+＠リリス
+[line 3]After all, if you hesitate, your shield arm gets rusty, doesn't it?
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+...Yes, I'll be fine.[r]Thank you for the warning.
+[k]
+
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 9]
+[charaFadein F 0.1 1]
+[wt 1.2]
+[charaFace F 14]
+
+＠リリス
+...Hmm.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaFadeTime L 0.2 0.5]
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+
+＠カドック
+(There's definitely still some tension here...)
+[k]
+
+[charaFadeout L 0.2]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 11]
+[charaFadein F 0.1 1]
+
+＠リリス
+Well, a shield always tests Kyrielite's resolve.[r]I hope you don't make the wrong choice.
+[k]
+
+[charaFace F 2]
+
+＠リリス
+I'm rooting for you, you know? Ahahaha!
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠マシュ
+……。[r]……。
+[k]
+
+[messageOff]
+[bgm BGM_EVENT_147 1.5 1.0]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 15]
+[charaFadein B 0.1 1]
+[wt 0.5]
+[cueSe SE_24 24_ad1418]
+[charaMove B 0,30 0.6]
+[charaMoveScale B 1.2 0.6]
+[wt 0.6]
+[seStop 24_ad1418 0.2]
+
+＠メタトロン・ジャンヌ
+Alright then, time to climb up.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 10]
+[charaFadein G 0.1 1]
+
+＠ダンテ
+Heh... You're really going to climb...
+[k]
+
+[charaFadeout G 0.1]
+[charaFadein K 0.1 -200,-180]
+[charaFadein J 0.1 0,150]
+[charaFadein M 0.1 -100,-260]
+[wt 0.1]
+
+[subCameraFilter #A maskEdge cut359_mask16 5 255,255,255,255 0]
+
+[charaTalk B]
+[charaFace B 14]
+[charaFadein B 0.1 0,30]
+
+＠メタトロン・ジャンヌ
+There's no escaping laziness, so it's all good.[r]Here we go.
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1470]
+[charaMoveReturn B 0,40 0.6]
+[charaFadeout B 0.6]
+[wt 1.2]
+
+？1：You're heavy.
+
+[charaTalk J]
+[charaFace J 19]
+[subRenderFadeinFSSideR #A 0.2 340,-140]
+[subRenderMoveEaseFSSideR #A 300,-140 0.4 easeOutSine]
+[wt 0.4]
+
+＠J：メタトロン・ジャンヌ
+Hey! Calling an Archangel heavy, of all things![r]Angels are lighter than feathers, a million of us can stand on the tip of a needle!
+[k]
+
+？2：You're light.
+
+[charaTalk J]
+[charaFace J 14]
+[subRenderFadeinFSSideR #A 0.2 340,-140]
+[subRenderMoveEaseFSSideR #A 300,-140 0.4 easeOutSine]
+[wt 0.4]
+
+＠J：メタトロン・ジャンヌ
+That's right, I'm light.[r]An angel is light enough for a million of them to ride on a needle's tip.
+[k]
+
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 -220,0]
+
+＠カドック
+Medieval angelology, huh.
+[k]
+
+[charaTalk M]
+
+？1：What do you mean?
+？！
+
+[charaTalk C]
+[charaFace C 2]
+
+＠カドック
+Ah... I'll explain later.[r]It's really not that interesting.
+[k]
+
+＠J：メタトロン・ジャンヌ
+Well then, let's get moving and get back just as quick.[r]
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_147 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout K 0.1]
+[charaDepth U 1]
+[charaDepth I 6]
+[charaFadein U 0.1 -500,-280]
+
+[charaFadeout C 0.1]
+[subRenderFadeout #A 0.1]
+
+[charaDepth K 1]
+[charaDepth S 2]
+[charaDepth J 3]
+[charaDepth T 4]
+[charaDepth M 5]
+
+[charaDepth C 20]
+[charaDepth A 19]
+[charaDepth D 18]
+
+[charaPut I 1]
+[charaEffect I bit_talk_rain_gr]
+
+[charaPut S 0,150]
+[charaEffect S bit_talk_rain_gr]
+[charaPut T 0,140]
+
+[wt 1.0]
+[scene 246104]
+
+
+
+[se ade307]
+[seVolume ade307 0 0]
+[seVolume ade307 1.0 0.5]
+[fadein black 1.0]
+[wait fade]
+[wt 2.0]
+
+[bgm BGM_MAP_5 0.1]
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.1 1]
+[seVolume ade307 1.0 0.1]
+
+＠カドック
+……こりゃスゴいな。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+は、はい。[r]雨は変わりなく降り続けていますが……。
+[k]
+
+＠マシュ
+[#わたしたちは濡れてすらいません]。
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk J]
+[charaFace J 21]
+[subRenderFadeinFSSideR #A 0.2 300,-140]
+
+＠J：メタトロン・ジャンヌ
+だって濡れるなんてめんどくさいし……。
+[k]
+
+[charaTalk D]
+[charaFace D 6]
+[charaFadeinFSL D 0.1 -120,0]
+
+＠スタルジオ
+奇跡です。ありがたいことです。[r]我々のような身に……。
+[k]
+
+
+[messageOff]
+[cueSe SE_25 25_ad1469]
+[cueSe SE_21 21_ad1065]
+[bgm BGM_MAP_5 1.0 0.4]
+[seStop ade307 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout U 0.1]
+[charaDepth V 1]
+[charaFadein V 0.1 -500,-280]
+[scene 245901]
+[charaFadeout D 0.1]
+[charaTalk J]
+[charaFace J 0]
+[wt 1.0]
+
+[seStop 21_ad1065 1.0]
+[seStop 25_ad1469 1.0]
+[se ade307]
+[seVolume ade307 0 0]
+[seVolume ade307 1.0 0.1]
+[bgm BGM_MAP_5 1.0 1.0]
+[fadein black 1.0]
+[wait fade]
+
+＠J：メタトロン・ジャンヌ
+ただ、これ天使が私たちを遠距離から[r]発見できるようになるから、気を付けてね。
+[k]
+
+[charaFace J 18]
+
+＠J：メタトロン・ジャンヌ
+なんか、こう……深海で発光する……[r]チョウチンアンコウの[#疑似餌:ルアー]みたいなさ……。
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.2]
+[charaFadeout D 0.2]
+[wt 0.2]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+
+＠カドック
+なるほど、そうか……。[r]それで……。
+[k]
+
+[messageOff]
+[bgmStop BGM_MAP_5 1.0]
+[wipeout rectangleStripLeftToRight 0.4 1]
+[wait wipe]
+
+[charaFadeout C 0.1]
+
+[charaDepth N 5]
+[charaDepth O 3]
+[charaDepth P 4]
+[charaScale O 0.9]
+[charaScale P 0.8]
+[wt 0.1]
+
+[wipein rectangleStripRightToLeft 0.4 1]
+[wait wipe]
+
+[cueSe SE_25 25_ad1489]
+[charaTalk off]
+[charaFace N 0]
+[charaFace O 1]
+[charaFace P 1]
+[charaFadeinFSL P 0.4 -320,-80]
+[wt 0.8]
+[charaFadeinFSR O 0.4 350,-30]
+[wt 0.8]
+[charaFadein N 0.4 0,0]
+[wt 1.2]
+[seStop 25_ad1489]
+[wt 0.8]
+
+[wipeout rectangleStripRightToLeft 0.4 1]
+[wait wipe]
+[charaFadeout N 0.1]
+[charaFadeout O 0.1]
+[charaFadeout P 0.1]
+
+[charaTalk on]
+
+[charaTalk C]
+[charaFace C 3]
+[charaFadein C 0.1 1]
+[wt 0.1]
+
+[wipein rectangleStripLeftToRight 0.4 1]
+[wait wipe]
+
+[bgm BGM_EVENT_80 0.1]
+
+＠カドック
+So that's why there's a mountain's worth of angels gathered here!
+[k]
+
+＠カドック
+Not that it changes the outcome since we don't have any other options anyway...
+[k]
+
+[charaFace C 7]
+
+＠カドック
+Tell me *before* we get out there!
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaFace J 13]
+[subRenderFadeinFSSideR #A 0.2 300,-140]
+
+＠J：メタトロン・ジャンヌ
+Hmm... I didn't really think it needed saying.[wt 1.2][charaFace J 0][r]I mean, I'm the one fighting.
+[k]
+
+[charaTalk M]
+？1：...Pardon?
+？！
+
+[charaTalk J]
+[charaFace J 14]
+
+＠J：メタトロン・ジャンヌ
+Now, just watch. And if you feel like helping out, that works too.
+[k]
+
+[messageOff]
+[charaTalk J,B]
+[se ad73]
+[charaEffect T bit_talk_quickmove]
+[charaSpecialEffect J erasure 1 0.5]
+[wt 1.0]
+[subRenderFadeout #A 0.2]
+[wt 0.5]
+[se ad223]
+[se adm74]
+[seStop adm74 0.6]
+[cueSe SE_23 23_ade828]
+[seStop 23_ade828 0.6]
+[charaDepth B 22]
+[charaScale B 1.0]
+[charaFace B 0]
+[charaPut B 1]
+[fowardEffect bit_talk_quickmove]
+[charaSpecialEffect B appearanceReverse 1 0.25]
+[wt 1.0]
+
+[charaDepth B 11]
+[charaDepth L 4]
+[charaFace B 7]
+[charaPut L 1]
+[charaFadeTime L 0.2 0.5]
+
+
+＠メタトロン・ジャンヌ
+（Alright. Time to come up with a cool opening line so they praise me and call me Strong Meta-Jeanne.）
+[k]
+
+＠メタトロン・ジャンヌ
+（I am one close to God... One who serves God...[r]　And an archangel... And fire-affiliated...)
+[k]
+
+[charaFadeout L 0.2]
+[charaFace B 24]
+
+＠メタトロン・ジャンヌ
+...[r]...
+[k]
+
+[charaFadeTime L 0.2 0.5]
+
+＠メタトロン・ジャンヌ
+（Nothing's coming to mind... This is getting annoying.[r]　Everyone who bothers with opening lines really puts in the effort, huh...）
+[k]
+
+[charaFadeout L 0.2]
+[charaFace B 27]
+
+＠メタトロン・ジャンヌ
+Here we go...
+[k]
+
+？1：（There was a rather strange pause just now...）
+？！
+
+[messageOff]
+[seStop ade307 0.5]
+[fadeout black 0.5]
+[bgmStopEnd BGM_EVENT_80 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

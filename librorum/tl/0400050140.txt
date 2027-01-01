@@ -1,0 +1,1112 @@
+＄04-00-05-01-4-0
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 1098257900 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098324400 1 アイリーン]
+[charaSet D 1098324400 1 アイリーン_演出用]
+
+[charaSet E 1098322601 1 天使_第六階梯_臨戦態勢]
+
+[sceneSet G 245800 1]
+[sceneSet H 245800 1]
+[sceneSet I 249200 1]
+[sceneSet J 245000 1]
+
+[sceneSet K 10000 1]
+
+[charaSet L 98115000 1 エフェクト用ダミー]
+[charaSet M 98115000 1 エフェクト用ダミー]
+[charaDepth L 10]
+[charaDepth M 10]
+
+[charaTalk depthOff]
+[charaDepth A 1]
+[charaDepth K 2]
+[charaDepth B 3]
+[charaDepth G 4]
+[charaDepth C 5]
+
+[scene 245800]
+
+[fadein black 0.5]
+[wait fade]
+
+[effect bit_talk_kengekiall02_fs]
+[wt 0.2]
+[se ad686]
+[wt 0.3]
+[se ad1032]
+[wt 0.1]
+[se ad687]
+[wt 0.4]
+
+[effect bit_talk_14]
+[flashin once 0.1 0.1 FFFFFF80 FFFFFF80]
+[se ad686]
+[wt 0.1]
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0 1]
+[charaShake E 0.03 2 2 0.5]
+[wt 1.0]
+
+＠天使
+[line 3]。[r][line 3]。
+[k]
+
+[messageOff]
+[se ad42]
+[charaSpecialEffect E erasure 1 1.5]
+[wait charaSpecialEffect E]
+[wt 1.0]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 0,4]
+[wt 0.1]
+[charaMoveEase A 0,-3 1.2 easeOutSine]
+[se ad1016]
+[wt 2.0]
+[se ad658]
+[charaCrossFade A 1098257910 5 0.3]
+[charaMove A 1 0.3]
+[wt 0.3]
+
+＠マシュ
+H—Hostile reaction eliminated.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠C：？？？
+Oh, nice going.[bgm BGM_EVENT_141 0.1][r]Clap clap clap clap.
+[k]
+
+？1：Thank you...!
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Thank you very much.
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 18]
+[charaFadein C 0.1 1]
+[wt 1.2]
+[charaFace C 12]
+
+＠C：？？？
+Don't mention it, I had fun too.[r]Yep, I'm satisfied.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+That was a big help. ...Are you a Servant?
+[k]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠C：？？？
+That's right.[r]Want to know my True Name?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+Y-Yeah.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠C：？？？
+Not gonna tell you.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+[charaFadeTime K 0.2 0.5]
+
+＠カドック
+（This Servant completely throws me off...）
+[k]
+
+[charaFadeout B 0.2]
+[charaFadeout K 0.2]
+[wt 0.2]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Then, how should we address you?
+[k]
+
+[messageOff]
+[charaScale C 1.2]
+[charaScale G 1.2]
+[charaTalk A,C]
+[charaFace C 12]
+[charaFadein C 0.4 -10,0]
+[charaFadein G 0.4 -10,-270]
+[charaMove C 1 1.6]
+[charaMove G 0,-270 1.6]
+[wt 0.6]
+[charaFace A 2]
+[wt 1.4]
+[charaFaceFade C 11 0.2]
+[wt 0.2]
+
+＠C：？？？
+Call me Irene Adler.
+[k]
+
+[messageOff]
+[charaTalk C,A]
+[charaFadeout C 0.4]
+[charaFadeout G 0.4]
+[wt 0.4]
+[charaScale C 1.0]
+
+＠マシュ
+Irene... Adler, you say!?
+[k]
+
+？1：Could she be, you know, Holmes's...
+
+[flag SEL1 0]
+
+？2：That name sounds familiar...
+
+[flag SEL1 1]
+
+？！
+
+[branch lbl_sel1b SEL1 1]
+[label lbl_sel1a]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Bingo. Holmes's lover? Something like that?[r]Ah, wait, was it his ex?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No, none of those are correct.[r]First of all.
+[k]
+
+＠マシュ
+To Mr. Holmes, Irene Adler is[r]one of his greatest rivals, and[line 3]
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 16]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Wait, is this going to be a long explanation?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+＠カドック
+This is going to take a while.
+[k]
+
+[branch lbl_sel1conf]
+
+[label lbl_sel1b]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Ah, Holmes's ex-girlfriendー!
+[k]
+
+？1：Eh!?
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠マシュ
+That is not the case! Irene Adler is one of the rare opponents to have ever handed Mr. Holmes a defeat, and...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 16]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Ah, did I step on a landmine?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+Irene Adler, sorry, but could you humor us for a moment?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Do I really have to listen!?
+[k]
+
+[label lbl_sel1conf]
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_141 1.5]
+[wait fade]
+
+[charaFadeout B 0.1]
+[charaFadeout C 0.1]
+[wt 1.0]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_EVENT_124 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+[charaFadeTime K 0.2 0.5]
+＠カドック
+(...Judging from her attitude, that's definitely a fake name...)
+[k]
+
+＠カドック
+(...But why call herself Irene Adler?[r] It's hardly the kind of legendary name you'd just pick to use.)
+[k]
+
+＠カドック
+(She knew that Sherlock Holmes was here... which means,)
+[k]
+
+[charaFace B 1]
+
+＠カドック
+(...Does she know about Chaldea?)
+[k]
+
+[charaFadeout B 0.2]
+[charaFadeout K 0.2]
+[wt 0.2]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Well, whatever about all that. What's up with you guys?
+[k]
+
+？1：Actually[line 3]
+？！
+
+[messageOff]
+[wipeout rollRight 1.0 1]
+[bgm BGM_EVENT_124 1.0 0.4]
+[wait wipe]
+
+[charaFace C 2]
+[wt 1.0]
+
+[wipein rollLeft 1.0 1]
+[bgm BGM_EVENT_124 1.0 1.0]
+[wait wipe]
+
+＠アイリーン
+Man, talk about the worst luck imaginable! Ahahaha! Hilarious! The audience is rolling in the aisles!
+[k]
+
+[charaFace C 1]
+
+＠アイリーン
+Well, maybe not hilarious. Sorry. [r]So, that's how it is.
+[k]
+＠アイリーン
+Probably because Chaldea, or whatever it is, was sentenced to death.[r]That thing over there.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+……That thing?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+By "that thing," what do you mean?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 12]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Oh my, you really don't know?[r]You reeeally don't knowww?
+[k]
+
+？1：Something happened...?
+？！
+
+＠アイリーン
+Good grief, you people.[wt 1.0][charaFaceFade C 11 0.1][bgmStop BGM_EVENT_124 1.5][r]...Look at the sky. Just look at the sky.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+The sky[line 3]
+[k]
+
+[messageOff]
+[wipeout rectangleStripUpToDown 0.5 1]
+[wait wipe]
+
+[charaFadeout B 0.1]
+
+[subCameraOn 2]
+[charaLayer G sub #A]
+[charaLayer B sub #A]
+[charaLayer H sub #B]
+[charaLayer A sub #B]
+[subCameraFilter #A maskEdge cut359_mask10 5 0,0,0,255]
+[subCameraFilter #B maskEdge cut359_mask16 5 0,0,0,255]
+
+[charaDepth G 2]
+[charaDepth B 3]
+[charaDepth H 2]
+[charaDepth A 4]
+
+[charaScale G 1.5]
+[charaScale H 1.5]
+[charaFace B 3]
+[charaFadein B 0 50,120]
+[charaFadein G 0 400,-120]
+[charaFace A 5]
+[charaFadein A 0 -130,120]
+[charaFadein H 0 -400,-120]
+
+[charaDepth C 1]
+[charaDepth I 5]
+[charaDepth J 6]
+
+[charaScale I 1.01]
+[charaFadein I 0 0,-200]
+[charaScale J 1.01]
+[charaFadein J 0 0,-200]
+
+[wt 0.5]
+
+[wipein rectangleStripDownToUp 0.5 1]
+[wait wipe]
+[wt 1.0]
+
+[charaTalk B]
+[subRenderFadeinFSSideL #A 0.3 -400,-350]
+[subRenderMoveEaseFSSideL #A -430,-250 0.3 easeOutSine]
+[wt 0.3]
+
+＠カドック
+......Huh?
+[k]
+
+[charaTalk A]
+[subRenderFadeinFSSideR #B 0.3 400,-350]
+[subRenderMoveEaseFSSideR #B 430,-250 0.3 easeOutSine]
+[wt 0.3]
+
+＠マシュ
+Eh......?
+[k]
+
+[messageOff]
+[subRenderFadeout #A 0.7]
+[subRenderFadeout #B 0.7]
+[charaMoveScale J 1.2 4.0]
+[charaMove J 0,-300 4.0]
+[wt 2.0]
+[charaFadeout J 0.8]
+[charaFadeout G 0.1]
+[charaFadeout H 0.1]
+[charaFadeout A 0.1]
+[charaFadeout B 0.1]
+[wt 1.8]
+[charaLayer G normal]
+[charaLayer H normal]
+[charaLayer A normal]
+[charaLayer B normal]
+[charaScale B 1.0]
+[charaScale A 1.0]
+[subCameraOff]
+
+[bgm BGM_EVENT_72 0.1]
+
+？1：Storm... Border...
+？！
+[charaScale G 1.3]
+[charaScale A 1.3]
+[charaFace A 13]
+[charaFadein G 0.1 -120,-300]
+[charaFadein A 0.1 -50,10]
+
+＠アイリーン
+Huh? Isn't that yours?
+[k]
+
+[messageOff]
+[charaTalk A]
+[charaFadeout I 0.4]
+[wt 0.6]
+
+＠マシュ
+The Storm Border... is there...!
+[k]
+
+[messageOff]
+[se ad668]
+[seStop ad668 0.4]
+[charaMove A -200,10 0.4]
+[wt 0.4]
+
+[charaScale B 1.1]
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.2 200,-20]
+[wt 0.2]
+
+＠カドック
+Wait, Mash!
+[k]
+
+＠カドック
+We've rayshifted! There's no way the Storm Border should be floating in the sky!
+[k]
+
+[charaTalk A]
+[charaFace A 20]
+[charaFace C 11]
+[charaFadein C 0.1 1]
+
+＠マシュ
+However, that appearance is...!
+[k]
+
+[messageOff]
+[charaTalk C,A]
+[charaFadeout G 0.5]
+[charaFadeout B 0.5]
+[charaFadeout A 0.5]
+[wt 0.7]
+[charaScale B 1.0]
+[charaScale A 1.0]
+
+＠アイリーン
+Hmm, hey hey. Do you think it's an illusion?
+[k]
+
+？1：It[&'s an illusion: has to be an illusion]...!
+
+[charaFace C 12]
+
+＠アイリーン
+Faith will save you, huh?
+[k]
+
+？2：Maybe it's not an illusion...
+
+[charaFace C 2]
+
+＠アイリーン
+Heehee, a realist. Irene *loves* realists♡
+[k]
+
+？！
+
+[messageOff]
+[charaScale I 1.2]
+[charaFadein I 0.6 50,-300]
+[charaMove I -130,-200 20.0]
+[wt 0.8]
+[charaFadeout C 0.1]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠アイリーン
+Well, it's not an illusion though.
+[k]
+
+＠アイリーン
+That's definitely your ship, your future, your [#end].
+[k]
+
+＠アイリーン
+Clanging away with her [#mallet:wooden hammer], she used her Noble Phantasm.
+[k]
+
+[messageOff]
+[charaTalk B]
+[charaFadeout I 0.5]
+[wt 0.7]
+
+＠カドック
+Her... You mean that Jeanne d'Arc?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Hmm, something like that?
+[k]
+
+？1：What do you mean, "something like that"?
+？！
+
+[charaFace C 2]
+
+＠アイリーン
+You've noticed by now, haven't you? That she's a completely different person.
+[k]
+
+[messageOff]
+[cameraMove 0.4 0,10 1.0]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.0]
+[wt 1.2]
+[charaFace C 1]
+
+＠アイリーン
+Well, let's put that aside for a moment.
+[k]
+＠アイリーン
+The Storm Border floating in the sky[r]has undeniably been destroyed.
+[k]
+
+[charaFace C 11]
+
+＠アイリーン
+Well now, what a shame!
+[k]
+
+？1：……Is that so……
+
+[flag SEL2 0]
+
+？2：Isn't there anything we can do?
+
+[flag SEL2 1]
+
+？！
+
+[branch lbl_sel2b SEL2 1]
+[label lbl_sel2a]
+[charaFace C 12]
+
+
+＠アイリーン
+……。[wt 1.0][charaFace C 3][r]……。
+[k]
+
+＠アイリーン
+……Huh, you're just giving up?[r]That's not like you at all!
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+What's got into you all of a sudden?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 15]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Well, I mean, you guys are the ones who always keep trying without giving up, right?
+[k]
+
+＠アイリーン
+Am I wrong? Because that feels like a complete mischaracterization.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠カドック
+Meaning you know there's a way to fix this, right?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 14]
+[charaFadein C 0.1 1]
+
+[branch lbl_sel2conf]
+
+[label lbl_sel2b]
+[messageOff]
+[wt 1.2]
+[charaFace C 9]
+
+＠アイリーン
+Eh, are you talking to me?
+[k]
+
+[charaFace C 5]
+
+＠アイリーン
+[line 3]Hmph, how unpleasant.
+[k]
+
+[charaFace C 1]
+
+＠アイリーン
+I have no obligation to tell you, and no reason to share it with you, do I?
+[k]
+
+？1：So you do know a way around this.
+？！
+
+[charaFace C 9]
+
+＠アイリーン
+……。[r]……。
+[k]
+
+[charaFace C 8]
+
+＠アイリーン
+You're a mean one, you know that?
+[k]
+
+[charaFace C 14]
+[label lbl_sel2conf]
+
+＠アイリーン
+……Sigh, seriously.[r]Calm down and think this through, you guys.
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaDepth B 1]
+[charaDepth C 2]
+[charaDepth G 3]
+[charaDepth D 4]
+
+[charaScale D 1.2]
+[charaScale G 1.2]
+[charaFace D 14]
+[charaFadein D 0.8 0,50]
+[charaFadein G 0.8 0,-250]
+[charaMove D 0,0 15.0]
+[charaMove G 0,-300 15.0]
+[wt 1.0]
+[charaFadeout C 0]
+[charaFace B 7]
+[charaFadein B 0 1]
+＠アイリーン
+She used a Noble Phantasm.[r]What kind of Noble Phantasm, I couldn't tell you.
+[k]
+
+＠アイリーン
+Except... that Noble Phantasm is attacking the Storm Border all the way from the past of a Singularity into the future[line 3]
+[k]
+
+[bgmStop BGM_EVENT_72 1.2]
+[charaFace D 0]
+
+＠アイリーン
+[#or so it is supposed to be].
+[k]
+
+＠アイリーン
+Singularities are just unconfirmed, [#what-if:hypothetical] pasts, right?[r]Which means[line 3]
+[k]
+
+[messageOff]
+[charaFadeout D 0.4]
+[charaFadeout G 0.4]
+[wt 0.4]
+
+＠カドック
+...I see!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgm BGM_BATTLE_189 0.1]
+
+[charaTalk on]
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Bingo. If we correct the Singularity, the Noble Phantasm's attack never happens in the first place, so problem solved, right?
+[k]
+
+？1：That's true...
+？！
+
+[charaFace C 1]
+
+＠アイリーン
+Pull yourself together, mister.[r]Aren't you supposed to be a veteran?
+[k]
+
+＠アイリーン
+People who lack ambition are fools. Total fools.
+[k]
+
+？1：My apologies...
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Irene-san, that's a bit...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 12]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Hm, did I upset you?[r]Sorry about that.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 11]
+[charaFadein A 0.1 1]
+
+＠マシュ
+No...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Now then. What are we going to do?
+[k]
+
+＠アイリーン
+Oh, and if we drag our feet, that angel from before is going to come back.
+[k]
+
+？1：We need to find a safe place
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Right...[r]Irene Adler, would you mind telling us something?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 11]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Hmm, you want me to tell you?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes, very much so.
+[k]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 12]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+I see, so you want me to tell you, huh?[k]
+[charaFace C 1]
+
+＠アイリーン
+...Though I say that, I can't just do it for free, you know? Can I get a real good look? From top to bottom.[k]
+
+？1：……どうぞ！
+？！
+
+[charaFace C 2]
+
+＠アイリーン
+Quick on the uptake, I like that.[k]
+
+＠アイリーン
+Well then, let's see. First, you'll take on a request from me, completely pro bono.[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Can I turn it down if it puts our lives in critical danger?[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 12]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Yes, yes, very practical.[r]Though I think you should put a little more trust in me.[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 8]
+[charaFadein A 0.1 1]
+
+＠マシュ
+......[r]......[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Kyrielight-kun, what is it?[r]Is there something on teacher's face?[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 3]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Ah, no. It's nothing.[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Well, whatever.[k]
+[charaFace C 1]
+
+＠アイリーン
+In that case, would you mind acting as my escort for a while?[r]At least until we reach a safe zone.[k]
+
+？1：もちろん
+？！
+
+＠アイリーン
+Okay, then there's one more thing.[k]
+
+＠アイリーン
+Since I'm asking you to guard me,[r]don't you think I need to check your actual capabilities?[k]
+
+[bgmStop BGM_BATTLE_189 1.5]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Well... I suppose so.[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgm BGM_BATTLE_49 0.1]
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+If you can show me something better than that last fight,[r]I'll consider you qualified.[k]
+
+＠アイリーン
+Think you can manage?[k]
+[messageOff]
+[cameraMove 0.4 0,10 1.0]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.0]
+[wt 0.9]
+
+[charaFace C 11]
+
+＠アイリーン
+Alright, then let's get to it♡
+[k]
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_49 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

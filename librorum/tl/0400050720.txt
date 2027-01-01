@@ -1,0 +1,447 @@
+＄04-00-05-07-2-0
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098257900 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098323000 1 罪人]
+[charaSet D 1098322702 1 天使・第七階梯]
+
+[charaSet F 1098239320 1 カドック_サブレイヤー用1]
+[charaSet G 1098257900 1 マシュ_サブレイヤー用]
+
+[sceneSet H 245800 1]
+[charaScale H 1.2]
+[sceneSet I 245800 1]
+[charaScale I 1.3]
+
+[sceneSet J 10000 1]
+[charaScale J 1.1]
+
+[charaSet S 98115000 1 エフェクト用1]
+[charaSet T 98115000 1 エフェクト用2]
+[charaScale T 0.3]
+
+[charaTalk depthOff]
+[charaDepth C 1]
+[charaDepth D 2]
+[charaDepth S 3]
+[charaDepth T 4]
+[charaDepth I 5]
+[charaDepth A 6]
+[charaDepth B 7]
+
+[subCameraOn 1]
+[charaLayer H sub #A]
+[charaLayer F sub #A]
+[charaLayer G sub #A]
+[charaLayer J sub #A]
+[subCameraFilter #A maskEdge cut359_mask16 5 0,0,0,255]
+
+[charaDepth H 1]
+[charaDepth J 2]
+[charaDepth F 3]
+[charaDepth G 4]
+[charaFace F 0]
+[charaFadein F 0.1 -65,100]
+[charaFadein H 0.1 -200,-100]
+[charaPut J 1]
+[charaFadeTime J 0.1 0.5]
+
+[scene 245800]
+
+[fadein black 0.5]
+[wait fade]
+
+[bgm BGM_EVENT_80 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+……Target neutralized![r]The requested "Holy Grail Drop" has been secured!
+[k]
+
+？1：Right, let's fall back!
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠カドック
+Yeah, let's duck behind this building.[r]Their behavior patterns are simple enough!
+[k]
+
+[messageOff]
+[se ad769]
+[se ad667]
+[charaFadeout B 0.4]
+[wt 1.0]
+
+[wipeout rightToLeft 0.7 1.0]
+[bgmStop BGM_EVENT_80 1.0]
+[seStop ad769 1.0]
+[seStop ad667 1.0]
+[wait wipe]
+
+[scene 10000]
+
+[wipein leftToRight 0.1 1.0]
+[wait wipe]
+
+[fadeout black 0.1]
+[wait fade]
+
+[scene 245800]
+[wt 2.0]
+
+[fadein black 1.5]
+[wait fade]
+
+[bgm BGM_EVENT_199 0.1]
+
+[wt 0.5]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.5 -50,0]
+[cueSe SE_25 25_ad1488 0 0.5]
+[charaMoveEase D 0,0 2.0 easeOutSine]
+[wt 1.5]
+[cueSeStop 25_ad1488 0.5]
+[wt 0.7]
+
+[charaTalk F]
+[subRenderFadeinFSSideR #A 0.3 480,-200]
+[subRenderMoveFSSideR #A 450,-200 0.3]
+[wt 0.5]
+
+＠F：カドック
+(As long as we don't make a sound, we should be fine, but[line 3])
+[k]
+
+[messageOff]
+[subRenderMoveFSSideR #A 480,-200 0.3 easeOutSine]
+[subRenderFadeout #A 0.3]
+[wt 0.5]
+[charaFadeout J 0.1]
+[charaFadeout F 0.1]
+[charaFadeout D 0.1]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.4 1]
+[wt 0.6]
+
+＠罪人
+An angel……?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠天使・第七階梯
+[line 3].[r][line 3].
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠罪人
+Ah, a crystal?
+[k]
+
+＠罪人
+I'm so sorry. Perhaps my prayers didn't reach, or maybe[r]the crystal hasn't formed[line 3][bgmStop BGM_EVENT_199 1.0]
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+[wt 0.2]
+
+[cueSe SE_25 25_ad1507]
+[effect bit_talk_angel_beam_weak03]
+[wt 1.2]
+[charaFadeout D 0.1]
+[seStop 25_ad1507 0.6]
+
+[charaFace G 20]
+[charaFadein G 0.1 -135,100]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+[cueSe Battle bac14]
+[charaShake C 0.05 3 3 0.5]
+[wt 0.8]
+[se ad161]
+[effect bit_talk_35]
+[charaFace C 6]
+[wt 1.5]
+
+[bgm BGM_EVENT_122 0.1]
+
+[charaTalk G]
+[subRenderFadeinFSSideR #A 0.3 450,-200]
+[wt 0.3]
+
+＠G：マシュ
+[line 3].
+[k]
+
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+[charaFadeout G 0.1]
+[charaTalk C]
+
+＠罪人
+Wh, ah, what…… why……?[r]Why…… are my sins…… are my sins still……
+[k]
+
+[messageOff]
+[se ad768]
+[charaShake C 0.03 2 2 01.0]
+[wt 1.0]
+[seStop ad768 0.5]
+[wt 1.0]
+[cueSe Battle bas2]
+[charaPut S 1]
+[charaEffect S bit_talk_20_remake]
+
+[charaFace F 4]
+[charaFadein F 0.1 -65,100]
+[charaFadeTime J 0.1 0.5]
+[wt 2.5]
+
+[charaTalk F]
+[subRenderFadeinFSSideR #A 0.3 450,-200]
+[wt 0.3]
+
+＠F：カドック
+(It forcibly ripped the "Teardrop of the Holy Grail"[r]right out of the Sinner's body...!)
+[k]
+
+[messageOff]
+[se ad984]
+[cameraMove 0.3 0,-10 1.05]
+[wt 0.3]
+
+[charaFadeout J 0.2]
+[charaFace F 10]
+
+＠F：カドック
+([line 3]Don't move!)
+[k]
+
+
+？1：……！
+？！
+
+[charaFace F 9]
+
+＠F：カドック
+(That human is already done for. Right now, prioritize hiding.)
+[k]
+
+？1：（……Understood.）
+？！
+
+[messageOff]
+[subRenderFadeout #A 0.3]
+[cameraMove 0.6 0,0 1.0]
+[wt 0.8]
+
+[charaFadeout C 0.4]
+[charaMove C 0,-50 1.0]
+[wt 0.5]
+[se ad144]
+[wt 1.0]
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.4 -50,0]
+[charaMoveEase D 0,0 0.5 easeOutSine]
+[wt 0.5]
+
+＠天使・第七階梯
+[line 3]. [r][line 3].
+[k]
+
+[messageOff]
+[cueSe SE_21 21_ad1142]
+[charaPut T 0,-265]
+[charaEffect T bit_talk_radiallight02_big01]
+[wt 2.5]
+
+[se ade390]
+[fadeout white 0.7]
+[wait fade]
+
+[charaSet D 1098322500 1 天使・第五階梯]
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 0,0]
+
+[cueSeStop 21_ad1142 0.5]
+
+[charaEffectStop S bit_talk_20_remake]
+[charaEffectDestroy T bit_talk_radiallight02_big01]
+[effect bit_talk_lightning_01g_fs]
+[charaBackEffect D bit_talk_charge_aura_set 0,-250]
+[charaFadeTime J 0.1 0.5]
+[wt 1.5]
+
+[se adm31]
+[seVolume adm31 0 0]
+[seVolume adm31 1.0 0.5]
+[fadein white 1.0]
+[wait fade]
+[wt 1.0]
+[effectStop bit_talk_lightning_01g_fs]
+
+＠D：天使・第七階梯？
+[line 3]. [r][line 3].
+[k]
+
+[charaTalk F]
+[charaFace F 4]
+[subRenderFadeinFSSideR #A 0.3 450,-200]
+[wt 0.3]
+
+＠F：カドック
+(Shit...)
+[k]
+
+
+
+[charaFace F 0]
+
+＠F：カドック
+(Can we even win against a thing like this...?[r] Either way, our only option right now is to stay quiet...)
+[k]
+
+[bgmStop BGM_EVENT_122 1.0]
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+
+[charaFadeout J 0.1]
+[charaFadeout F 0.1]
+[charaTalk D]
+
+＠D：天使・第七階梯？
+[line 3][messageShake 0.03 4 4 0.7]AAAAAAAAAAAAAA![r]AAAAAAAAAAAAAA[line 3]!
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1491]
+[effect bit_talk_voice01]
+[charaFace G 6]
+[charaFadein G 0.1 -135,100]
+[wt 0.7]
+[seStop 25_ad1491 0.3]
+[wt 0.5]
+[cueSe SE_25 25_ad1491]
+[wt 0.7]
+[seStop 25_ad1491 0.3]
+[wt 0.5]
+[cueSe SE_25 25_ad1491]
+[wt 0.7]
+[seStop 25_ad1491 0.3]
+[wt 0.32]
+[effectStop bit_talk_voice01]
+[wt 0.5]
+[charaTalk G]
+[subRenderFadeinFSSideR #A 0.3 450,-200]
+[wt 0.3]
+
+＠G：マシュ
+(Just now, something...)
+[k]
+
+[subRenderFadeout #A 0.3]
+[wt 0.3]
+
+[charaTalk D]
+
+＠D：天使・第七階梯？
+[line 3]. [r][line 3].
+[k]
+
+[messageOff]
+[cueSe SE_25 25_ad1492]
+[wt 2.0]
+[seStop 25_ad1492 0.6]
+[cueSe SE_25 25_ad1484]
+[charaCrossFade D 1098322501 0 0.3]
+[wt 1.5]
+
+[bgm BGM_EVENT_24 0.1]
+
+？1：...It noticed us!
+？！
+
+[messageOff]
+[charaFadein I 0.4 -140,-200]
+[charaMoveEase I -190,-200 0.5 easeOutQuad]
+[wt 0.5]
+[charaTalk B]
+[charaFace B 10]
+[charaFadein B 0.3 -200,-20]
+[charaMove B -200,0 0.5]
+[wt 0.3]
+
+＠カドック
+Was that... some kind of active sonar?[r] Scattering magical energy over a wide area to search for us[line 3]
+[k]
+
+[charaTalk A]
+[charaFace A 11]
+[charaFadein A 0.3 200,-20]
+[charaMove A 200,0 0.5]
+[wt 0.3]
+＠マシュ
+……すみません、わたしです……気付かれました！
+[k]
+
+[charaTalk B]
+[charaFace B 4]
+
+＠カドック
+[#サーヴァント:Mash] was drawn out into the open...!
+[k]
+
+[messageOff]
+[wt 0.5]
+
+？1：戦うしかない……！
+？！
+
+[charaFace B 7]
+
+＠カドック
+Looks like it. We're going all out.[r]Please, I'm begging you, let my bad feeling be wrong...！
+[k]
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_EVENT_24 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

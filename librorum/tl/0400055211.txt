@@ -1,0 +1,155 @@
+＄04-00-05-52-1-1
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 1098257900 1 マシュ]
+[charaSet B 1098321500 1 天草四郎]
+[charaSet C 1098239320 1 カドック]
+[charaSet D 1098321400 1 モリアーティ]
+
+[sceneSet E 10000 1]
+[charaScale E 1.2]
+[imageSet F cut472_grail 1]
+
+[charaSet H 98115000 1 エフェクト用]
+
+[scene 246000]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 0,4]
+[wt 0.1]
+
+[fadein black 0.5]
+[se ad1016]
+[charaMoveEase A 0,-3 1.2 easeOutSine]
+[wait fade]
+[wt 1.5]
+[se ad658]
+[charaCrossFade A 1098257910 6 0.3]
+[charaMove A 0,0 0.3]
+[wt 0.8]
+[charaFace A 1]
+[bgm BGM_EVENT_77 0.1]
+
+＠マシュ
+That's the last of the magical beasts!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠カドック
+Right, time to harvest the spinal fluid.
+[k]
+
+＠カドック
+[%1], Moriarty. Hold this thing down.
+[k]
+
+？1：Understood...
+？！
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 8]
+[charaFadein D 0.1 1]
+
+＠モリアーティ
+You know I'm not cut out for this kind of work!
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+＠カドック
+Yeah, yeah. Hold it tight, or it's going to splatter everywhere.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 3]
+[charaFadein D 0.1 1]
+
+＠モリアーティ
+Yaa[messageShake 0.05 3 3 0.4]h!
+[k]
+
+[messageOff]
+[wt 0.5]
+[fadeout black 1.0]
+[bgm BGM_EVENT_77 1.0 0.4]
+[wait fade]
+
+[charaFadeout D 0.1]
+
+[scene 246100]
+[wt 1.0]
+
+[fadein black 1.0]
+[bgm BGM_EVENT_77 1.0 1.0]
+[wait fade]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠天草四郎
+Magical spinal fluid, safely received. Thank you.[r]Please accept this "Grail Tear" as your reward.
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth E 1]
+[charaDepth F 2]
+[charaScale F 0.65]
+[charaPut E 0,-200]
+[charaFadeTime E 0.3 0.5]
+[charaFadein F 0.3 0,-120]
+[se bas2]
+[wt 3.0]
+[charaFadeout E 0.2]
+[charaFadeout F 0.2]
+[wt 0.2]
+
+[charaTalk C]
+[charaFace C 13]
+[charaFadein C 0.1 1]
+＠カドック
+集めさせてるのに、そもそも持ってたのか？
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+＠天草四郎
+何事も経験ということで。[r]もう少し集めてお持ちください。
+[k]
+
+[messageOff]
+[wt 1.0]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_77 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

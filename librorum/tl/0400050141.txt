@@ -1,0 +1,256 @@
+＄04-00-05-01-4-1
+
+[enableFullScreen]
+[soundStopAll]
+[charaSet A 1098257910 1 マシュ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098324400 1 アイリーン]
+
+[sceneSet L 245800 1]
+[sceneSet M 245800 1]
+[sceneSet W 10000 1]
+
+[charaTalk depthOff]
+[scene 245800]
+
+[fadein black 0.5]
+[wait fade]
+
+[bgm BGM_EVENT_147 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Yep, great work today.
+[k]
+
+？1：（You weren't even taking it seriously...）
+
+[charaFace C 2]
+
+＠アイリーン
+Nfhf. I was pretty strong, wasn't I?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Yes, exceedingly so.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 12]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Thanks much♪[r]You're not so bad yourself, Kircheis, are you?
+[k]
+
+[charaFace C 2]
+
+？2：You were incredible...!
+
+[charaFace C 2]
+
+＠アイリーン
+Hshshshshi.[r]Go on, praise me more, flatter me, pamper me.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaDepth B 3]
+[charaDepth W 2]
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+[charaFadeTime W 0.2 0.5]
+
+＠カドック
+(That Servant... her strength is unbelievable.[r]　Not quite on the level of Jeanne d'Arc earlier, but still...)
+[k]
+
+＠カドック
+(She has power comparable to a top-rank Servant...!)
+[k]
+
+
+[charaFadeout B 0.1]
+[charaFadeout W 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 2]
+[charaFadein C 0.1 1]
+
+？！
+
+＠アイリーン
+Now then... onto the next request!
+[k]
+
+？1：There's more!?
+？！
+
+[charaFace C 12]
+
+＠アイリーン
+Well, I did say I'd take advantage of your situation.[r]Though, let's see what we've got...
+[k]
+
+[charaFace C 1]
+
+＠アイリーン
+...[r]...Say, how about you treat me like a princess?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+Treat you... like a princess? What's that supposed to mean?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+＠アイリーン
+What do you mean, a regular princess? A literal princess.[r]Stuff like that gets your heart racing, doesn't it?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+A princess, huh...
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 15]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Hmph, that's the face of a guy thinking about an old flame.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+
+＠カドック
+(Makes a sour face)
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 15]
+[charaFadein C 0.1 1]
+[wt 0.7]
+
+？1：I'll treat you like a princess instead.
+？2：Sound good?
+？！
+
+[charaFace C 2]
+
+＠アイリーン
+Works for me.[r]I was just trying to give you an unreasonable demand to mess with you anyway.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 7]
+[charaFadein B 0.1 1]
+
+＠カドック
+You're not even trying to defend yourself!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 6]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Then, if I may be so bold.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 12]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+Thank you, Kirelieght!
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠マシュ
+And Lady Irene,[r]where are we headed from here?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠アイリーン
+A safe zone. From here...[r]about an hour's walk, I'd say?
+[k]
+
+[charaFace C 2]
+
+＠アイリーン
+Well, treat me like a princess until then. Looking forward to it!
+[k]
+
+[messageOff]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_147 2.0]
+[wait fade]
+[soundStopAll]
+[end]

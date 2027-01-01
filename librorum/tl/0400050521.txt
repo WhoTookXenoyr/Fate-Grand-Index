@@ -1,0 +1,248 @@
+＄04-00-05-05-2-1
+
+[soundStopAll]
+[enableFullScreen]
+
+[charaSet A 1098321400 1 モリアーティ]
+[charaSet B 1098239320 1 カドック]
+[charaSet C 1098257910 1 マシュ]
+[charaSet D 28010001 1 ダンテ]
+
+[equipSet E 9400780 2 モナ・リザ]
+
+
+[sceneSet F 246100 1]
+[charaScale F 1.2]
+
+[sceneSet G 10000 1]
+[charaScale G 1.1]
+
+[sceneSet H 246902 1]
+[charaScale H 1.2]
+
+[charaSet S 98115000 1 エフェクト用]
+
+[scene 246100]
+[cameraMove 0.1 0,0 1.01]
+[wt 0.1]
+
+[fadein black 0.5]
+[wait fade]
+
+
+[shake 0.05 2 3 0]
+[se ade32]
+[wt 0.7]
+[se ad617]
+[wt 0.6]
+[se ad810]
+[seVolume ad810 0 0.6]
+[wt 0.2]
+[se ad809]
+[seVolume ad809 0 0.6]
+[se ad617]
+[wt 0.2]
+[se ade32]
+[wt 0.7]
+[cueSe Servants_901900 m64735]
+[wt 1.0]
+[seStop ade32 0.3]
+[seStop ad617 0.3]
+[seStop ad810 0.3]
+[seStop ade411 0.3]
+[se ad854]
+[shakeStop]
+[wt 0.2]
+[shake 0.05 5 5 1.2]
+[wt 2.3]
+
+[bgm BGM_EVENT_7 0.1]
+
+[charaTalk A]
+[charaFace A 8]
+[charaFadein A 0.4 1]
+
+＠モリアーティ
+Hah[charaMoveReturn A 0,-7 0.6]—[wt 0.7][charaMoveReturn A 0,-7 0.6]hah[charaMoveReturn A 0,-7 0.6]—[wt 0.7] hah—.[wt 1.0][r]I, I somehow managed to get it...
+[k]
+
+？1：I can't believe getting a pillow and futon took this much effort...
+？！
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+You've got the exact aura of someone who just finished a grueling battle...
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 9]
+[charaFadein A 0.1 1]
+
+＠モリアーティ
+Well, that's practically what the experience felt like, you see.
+[k]
+
+[messageOff]
+[wt 0.5]
+
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_7 1.0]
+[wait fade]
+
+[cameraHome 0.1]
+[charaFadeout A 0.1]
+
+
+[scene 246902]
+[wt 1.5]
+
+[se ad5]
+[seVolume ad5 0 0]
+[se ad940]
+[seVolume ad940 0 0]
+[wt 0.1]
+
+[fadein black 1.0]
+[seVolume ad5 1.0 0.2]
+[seVolume ad940 1.0 0.2]
+[wait fade]
+[wt 0.5]
+
+[charaTalk C]
+[charaFace C 5]
+[charaFadein C 0.1 1]
+
+＠マシュ
+According to Dante-san, we were supposed to wait here, but...
+[k]
+[seStop ad5 1.5]
+[seStop ad940 1.5]
+
+＠D：ダンテ
+Heh... Kept you waiting...
+[k]
+
+[messageOff]
+[charaTalk depthOff]
+[charaDepth C 2]
+[charaDepth H 3]
+[charaDepth D 4]
+
+[charaScale D 1.2]
+[charaTalk D]
+[charaFadein H 0.6 -50,-260]
+[charaMove H -100,-260 0.6]
+[wt 0.6]
+[charaFadeout C 0.1]
+[wt 0.35]
+
+[cueSe SE_21 21_ade588]
+[cueSeVolume 21_ade588 0 0]
+[cueSeVolume 21_ade588 0.4 0.9]
+[charaEffect D bit_talk_small_brilliant]
+[charaFace D 17]
+[charaFadein D 0.4 1]
+[wt 1.8]
+
+[charaDepth A 2]
+[charaFace A 8]
+[charaFadein A 0.1 1]
+[wt 0.2]
+
+[bgm BGM_EVENT_94 0.1]
+
+？1：He's glowingー!?
+？！
+
+[cueSeVolume 21_ade588 1.0 0.4]
+
+[charaFace D 4]
+＠ダンテ
+What do you think? Quite the radiance, no?
+[k]
+
+[messageOff]
+[charaTalk A,D]
+[cueSeStop 21_ade588 0.6]
+[charaEffectStop D bit_talk_small_brilliant]
+[charaFadeout D 0.6]
+[charaFadeout H 0.6]
+[wt 0.8]
+
+＠モリアーティ
+Relative to how he was before, he's gone from standard definition to about 8K...[r]Though all he's doing is glowing...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+[charaEffectDestroy D bit_talk_small_brilliant]
+
+[charaScale D 1.0]
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+Heh... Be that as it may, I have acquired a work of art...
+[k]
+
+[messageOff]
+[charaFadeout D 0.1]
+[wt 0.15]
+
+[cueSe SE_24 24_ade1007]
+[wt 0.1]
+
+[charaDepth G 2]
+[charaDepth E 3]
+
+[charaPut G 1]
+[charaFadeTime G 0.4 0.7]
+[charaFadein E 0.4 0,-50]
+[wt 0.4]
+[cueSeStop 24_ade1007 0.8]
+[wt 1.6]
+
+？1：I see, a work of art...
+？！
+
+[charaFadeout G 0.4]
+[charaFadeout E 0.4]
+[wt 0.55]
+
+[charaTalk C]
+[charaFace C 8]
+[charaFadein C 0.1 1]
+
+＠マシュ
+It remains a mystery how this painting ended up here, but[r]will this one be alright?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+Indeed, it appears to be entirely without issue...
+[k]
+
+[messageOff]
+[wt 0.5]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_94 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

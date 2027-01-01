@@ -1,0 +1,2384 @@
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+だよね！[r]現地調達の新鮮野菜は最高！
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+それじゃ、そろそろ出発の準備をしよう。[r]今日も先は長いぞ。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠マシュ
+はい、カドックさん。[r]食器の片付けは私たちが済ませておきます。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+おや、私はお手伝いしなくてよくって？
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+老骨にムチ打つ必要はあるまい。[r]若者たちの仕事にとっておくさ。
+[k]
+
+[bgmVolume 0 1.0]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[bgmStop BGM_MAP_127 1.0]
+[scene 246201]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_MAP_10 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠アショカ王
+――よし。[r]では、今日の行軍を開始する。
+[k]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Eat up as much as you like, Master.[r]Veggies and fruit are great for beauty and health.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+...Now that I'm eating, I realize[r]just how hungry I actually was.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠マシュ
+We were on the move all day yesterday, after all.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Would you like tea? Or coffee?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠カドック
+Ah... Coffee for me.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Thought you might ask for Russian tea!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 5]
+[charaFadein B 0.1 1]
+
+＠カドック
+Why would I?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠マシュ
+Irene-san, that is...
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Mash.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠マシュ
+...No, it's nothing.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk depthOff]
+[charaDepth O 1]
+[charaDepth B 2]
+
+[charaTalk B]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+[charaPut O 0,-200]
+[charaFadeTime O 0.2 0.5]
+
+＠カドック
+(...There's definitely something[r]　suspicious about this Servant...)
+[k]
+
+＠カドック
+(Was that Russian tea a provocation, or is she trying to fish for something?[r]　Probably the former...?)
+[k]
+
+[charaFace B 5]
+
+＠カドック
+(Well, I'll just wait and see for now.)
+[k]
+
+[messageOff]
+[charaFadeout O 0.2]
+[charaFadeout B 0.2]
+[wt 0.2]
+[charaTalk depthOn]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Ah, right.[r]I've got some boiled corn here, want some?
+[k]
+
+？1：Yes, please!
+？！
+
+[messageOff]
+
+[cueSe SE_25 25_ad1482]
+[cameraMove 0.2 0,-3 1.0]
+[wt 0.2]
+[cameraMove 0.15 0,0 1.0]
+[wt 0.2]
+[cameraMove 0.2 0,-3 1.0]
+[wt 0.2]
+[cameraMove 0.15 0,0 1.0]
+[wt 0.2]
+[cameraMove 0.2 0,-3 1.0]
+[wt 0.2]
+[cameraMove 0.15 0,0 1.0]
+[cueSeStop 25_ad1482 0.2]
+[wt 0.2]
+
+＠アイリーン
+That's the spirit. I like[&men:women] who eat with gusto.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+
+[charaDepth O 1]
+[charaDepth B 6]
+[charaDepth P 3]
+[charaDepth D 1]
+[charaDepth Q 5]
+[charaDepth C 6]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠アショカ王
+Kadoc. Mash.[r]And [%1].
+[k]
+
+[branchQuestClear lblClear01 94091517]
+
+[branchQuestClear lblClear01 94162318]
+
+[label lblNotClear01]
+
+？1：Y-Yes?
+？2：(...Did I even tell him my name?)
+？！
+
+[branch lblConf01]
+
+[label lblClear01]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaPut O 0,-200]
+[charaFadeTime O 0.2 0.5]
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+(...I don't remember ever telling him.)
+[k]
+
+[charaFadeout O 0.1]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+[label lblConf01]
+
+
+＠アショカ王
+I have a duty to fulfill.
+[k]
+
+[charaFace D 2]
+
+＠アショカ王
+I will be leaving this place shortly.[r]Therefore.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaScale B 1.0]
+[charaFace B 13]
+[charaFadein B 0.1 1]
+
+＠カドック
+So he's saying... if we have anything to say to him, now's our chance.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠アショカ王
+You have come to correct this Singularity, have you not?
+[k]
+
+[bgmStop BGM_MAP_127 1.5]
+
+＠アショカ王
+[line 3]And I am your enemy, sworn to prevent it.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+
+[charaTalk B]
+[charaFace B 3]
+[charaFadein B 0.1 1]
+
+[bgm BGM_EVENT_71 0.1]
+
+＠カドック
+Huh?
+[k]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaScale C 1.0]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠マシュ
+……！
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Oh, you're not moving.[r]Good girl, Kyrielight. Full marks.
+[k]
+
+[messageOff]
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+[wt 0.6]
+
+？1：……You have no intention of fighting?
+？！
+
+＠アショカ王
+Remain here.[r]Everyone seeks a place to return to.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+And yet, you're an enemy...
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 1]
+[charaFadein D 0.1 1]
+
+＠アショカ王
+My duty is that of a gatekeeper.[r]Therefore, I shall determine whether you are fit to pass or not.
+[k]
+
+＠アショカ王
+...To those who take up arms, just retribution shall be dealt.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+That doesn't sound like an enemy.[r]If anything, they're neutral.
+[k]
+
+[messageOff]
+[charaTalk D,B]
+[charaDepth B 0]
+[charaDepth P 1]
+[charaDepth D 2]
+[charaScale D 1.2]
+[charaFace D 2]
+[charaFadein D 0.6 -25,0]
+[charaFadein P 0.6 150,-250]
+[charaMove D 25,0 20.0]
+[charaMove P 200,-250 20.0]
+[wt 2.8]
+
+
+[charaFace B 1]
+[charaFadeout D 0.6]
+[charaFadeout P 0.6]
+[wt 0.6]
+[charaMove D 25,0 0.1]
+[charaMove P 200,-250 0.1]
+[charaDepth B 6]
+[charaDepth P 3]
+[charaDepth D 1]
+[charaScale D 1.0]
+
+＠カドック
+……Mash, [%1].
+[k]
+
+[messageOff]
+[cameraMove 0.2 0,5 1.0]
+[wt 0.2]
+[cameraMove 0.2 0,0 1.0]
+[wt 0.5]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠マシュ
+Understood.
+[k]
+
+[messageOff]
+[charaTalk depthOff]
+[charaDepth C 1]
+[charaDepth B 1]
+[charaDepth D 1]
+[charaDepth A 1]
+[charaDepth P 2]
+[charaDepth I 4]
+
+[charaTalk off]
+[charaFace I 0]
+[charaFadein I 0.6 330,0]
+[charaFadein P 0.6 -150,-350]
+[charaMoveEase I 280,0 0.6 easeInOutSine]
+[charaMoveEase P -200,-350 0.6 easeInOutSine]
+[wt 0.6]
+[charaFadeout C 0.1]
+[wt 0.2]
+[subCameraOn 2]
+[subCameraFilter #A maskEdge cut359_mask15 5 0,0,0,255 0]
+[subCameraFilter #B maskEdge cut359_mask05 3 0,0,0,255 0]
+[subRenderDepth #A 1]
+[subRenderDepth #B 2]
+[charaLayer Q sub #A]
+[charaLayer L sub #A]
+[charaDepth Q 1]
+[charaDepth L 2]
+[charaFadein Q 0.1 400,-100]
+[charaFace L 0]
+[charaFadeinFSL L 0.1 -10,230]
+[charaLayer R sub #B]
+[charaLayer O sub #B]
+[charaLayer H sub #B]
+[charaDepth R 1]
+[charaDepth O 2]
+[charaDepth K 3]
+[charaDepth H 4]
+[charaFadein R 0.1 -300,0]
+[charaPut O 0,0]
+[charaFace H 13]
+[charaFadein H 0.1 -70,280]
+[bgmStop BGM_EVENT_71 1.5]
+
+＠カドック
+[line 3]There's something I want to ask.[r]You don't have to answer if you aren't at liberty to.
+[k]
+
+[messageOff]
+[charaTalk on]
+[charaTalk L]
+[subRenderFadein #A 0.3 -170,-200]
+[subRenderMoveEase #A -200,-250 0.3 easeOutSine]
+[wt 0.3]
+[charaFace A 14]
+[charaFadein A 0.1 1]
+
+＠L：アショカ王
+......Hm.
+[k]
+
+[bgm BGM_EVENT_175 0.1]
+[charaTalk I]
+[charaFace I 13]
+
+＠I：カドック
+This Singularity is far more abnormal than any we've seen so far.[r]It's practically a different world.
+[k]
+
+＠I：カドック
+This is supposed to be Florence, Italy, right?[r]And yet, every single detail is wrong.
+[k]
+
+＠I：カドック
+Will you tell me the reason why?
+[k]
+
+[charaTalk L]
+[charaFace L 2]
+
+＠L：アショカ王
+[line 3]This [#place:is] not Florence.
+[k]
+
+[charaTalk I]
+[charaFace I 3]
+
+＠I：カドック
+......What?
+[k]
+
+[charaFace I 4]
+
+＠I：カドック
+Wait a second.[r]This isn't... Italy?
+[k]
+
+
+＠L：アショカ王
+No.
+[k]
+
+＠L：アショカ王
+This is neither the [#this world:this side].[r]Nor the [#next world:other side].
+[k]
+
+＠L：アショカ王
+In other words, it is the space between this world and the next.[r]In foreign faiths, it is[line 3]
+[k]
+
+[charaFace L 1]
+
+＠L：アショカ王
+[line 6]Called [#Purgatory:Purgatory].
+[k]
+
+[charaFace I 3]
+
+＠I：カドック
+What did you say...?
+[k]
+
+[messageOff]
+[charaTalk I,A]
+[subRenderFadeout #A 0.4]
+[charaFadeout P 0.4]
+[charaFadeout I 0.4]
+[wt 0.5]
+
+＠アイリーン
+To put it simply, it's sort of like a midway point.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+I hear it lies between hell and heaven, and the conditions for being sent there vary depending on the era.
+[k]
+
+＠カドック
+Roughly speaking, it's a place where the dead who carry minor sins—not quite enough to cast them into hell—await purification.
+[k]
+
+＠カドック
+Is that your understanding of it?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠アショカ王
+Indeed.
+[k]
+
+＠アショカ王
+Since this is a purgatory of a foreign faith,[r]so-called Hell and Heaven exist as well.
+[k]
+
+＠アショカ王
+Heaven, Purgatory, and Hell.[r]The three worlds spoken of in foreign faiths.
+[k]
+
+＠アショカ王
+That is the nature this Singularity possesses.
+[k]
+
+[messageOff]
+[charaTalk D,I]
+[charaFace I 1]
+[charaFadein I 0.6 280,0]
+[charaFadein P 0.6 -200,-350]
+[charaFace L 0]
+[subRenderFadein #A 0.6 -200,-250]
+[wt 0.8]
+[charaFadeout D 0.1]
+＠I：カドック
+That Chief Judge... I want to ask you about Jeanne d'Arc.
+[k]
+
+[charaTalk L]
+[charaFace L 7]
+
+＠L：アショカ王
+……. […]
+[k]
+
+[charaTalk I]
+[charaFace I 0]
+
+＠I：カドック
+Hm. Why are you silent?
+[k]
+
+？1：Is it because you can't answer?
+？2：Because she's your ally?
+
+？！
+
+[charaTalk D]
+[charaFace D 2]
+
+＠L：アショカ王
+Because it is the duty of a gatekeeper.[r]Nothing more, nothing less.
+[k]
+
+＠L：アショカ王
+Being a gatekeeper is my role this time.
+[k]
+
+[charaTalk I]
+[charaFace I 2]
+
+＠I：カドック
+I want to know how to lift a sentence of exile, but[r]is that off-limits too?
+[k]
+
+[charaTalk L]
+[charaFace L 1]
+
+＠L：アショカ王
+Law must be opposed with law[line 3][r]As you well know.
+[k]
+
+[messageOff]
+[charaTalk H]
+[subRenderFadein #B 0.3 0,-280]
+[subRenderMove #B 0,-330 0.3]
+[wt 0.3]
+
+＠H：アイリーン
+That's right. I told them.
+[k]
+
+[messageOff]
+[subRenderFadeout #B 0.3]
+[subRenderMove #B 0,-380 0.3]
+[wt 0.3]
+[charaFadeout H 0.1]
+[charaFadeout R 0.1]
+
+[charaTalk L]
+[charaFace L 0]
+
+＠L：アショカ王
+There are many ways to lay down the law, but...
+[k]
+
+[charaLayer O normal]
+[charaFace C 6]
+[charaFadein C 0 1]
+
+＠L：アショカ王
+Obtain the assistance of a Ruler.[r]By making a contract, you can temporarily evade the sentence of exile.
+[k]
+
+[messageOff]
+[charaTalk L,C]
+[subRenderFadeout #A 0.3]
+[charaFadeout P 0.3]
+[charaFadeout I 0.3]
+[wt 0.5]
+
+[charaTalk C]
+
+＠マシュ
+Temporarily... you say?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Yep. If you want it lifted for real,[r]you have no choice but to make that Chief Judge logically acknowledge it.
+[k]
+
+＠アイリーン
+That the sentence of exile is unjust and wrong.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠アショカ王
+I shall warn you.[r]As the gatekeeper, I will determine your strength.
+[k]
+
+＠アショカ王
+Unless you surpass me[line 3][r]you cannot even hope to reach the courtroom.
+[k]
+
+[messageOff]
+[charaTalk D,I]
+[charaFace I 2]
+[charaFadein I 0.3 280,0]
+[charaFadein P 0.6 -200,-350]
+[charaFace L 2]
+[subRenderFadein #A 0.6 -200,-250]
+[wt 0.8]
+[charaFadeout D 0.1]
+
+＠I：カドック
+...We got ahead of ourselves, but that really is the case.
+[k]
+
+＠I：カドック
+In order to have the sentence of exile lifted[line 3][r]we have no choice but to make that Chief Judge logically acknowledge it.
+[k]
+[charaTalk L]
+[charaFace L 1]
+
+＠L：アショカ王
+It will require a long time.[r]Even after five aeons[#五劫:], it may not be enough.
+[k]
+
+[charaFace L 0]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠L：アショカ王
+Yet... there is a way.
+[k]
+
+？1：What on earth is that...!?
+？！
+
+[messageOff]
+[bgmStop BGM_EVENT_175 1.5]
+[charaTalk D,L]
+[subRenderFadeout #A 0.6]
+[charaFadeout P 0.6]
+[charaFadeout I 0.6]
+[wt 1.5]
+[charaFadeout L 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+
+＠アショカ王
+[line 3]That is far enough.
+[k]
+
+[bgm BGM_EVENT_104 0.1]
+[charaFace D 0]
+
+＠アショカ王
+Beyond this point would hardly be fair.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Only what you'd expect of someone with the qualifications for the Ruler class.[r]Even if he is a Lancer.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠アショカ王
+Traveller of purgatory.[r]May there be light upon your path.
+[k]
+
+[messageOff]
+[charaFadeout D 0.4]
+[cueSe SE_24 24_ad1418]
+[wt 0.5]
+[cueSeStop 24_ad1418 1.5]
+[wt 2.0]
+
+？1：He's gone...
+？！
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+Well, he'll be back around dinnertime anyway.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+He's coming back?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠アイリーン
+A life of perfect attendance and zero tardiness, you see.[r]And no overtime.
+[k]
+
+[charaFace A 14]
+
+＠アイリーン
+So punctual...
+[k]
+
+[messageOff]
+[charaTalk A,K]
+[charaFace K 6]
+[charaFadein K 0.6 330,0]
+[charaFadein P 0.6 -150,-350]
+[charaMoveEase K 280,0 0.6 easeInOutSine]
+[charaMoveEase P -200,-350 0.6 easeInOutSine]
+[wt 0.8]
+
+[bgmStop BGM_EVENT_104 1.5]
+
+[charaFadeout A 0.1]
+[charaLayer H sub #A]
+[charaDepth H 2]
+[charaFace H 12]
+[charaFadeinFSL H 0.1 -100,240]
+
+＠K：マシュ
+...Um, in that case, next up[r]I'd like to ask you some questions, Irene-san.
+[k]
+
+[messageOff]
+[charaTalk H]
+[subRenderFadein #A 0.3 -170,-200]
+[subRenderMoveEase #A -200,-250 0.3 easeOutSine]
+[wt 0.3]
+
+＠H：アイリーン
+Sure thing, me?[r]What's up?
+[k]
+[bgm BGM_EVENT_70 0.1]
+
+[charaTalk K]
+[charaFace K 0]
+
+＠K：マシュ
+Yes, first of all, could you tell me[r]your Class, Irene-san?
+[k]
+
+[charaTalk H]
+[charaFace H 11]
+
+＠H：アイリーン
+Don't look like a Ruler, do I?
+[k]
+
+[charaTalk K]
+[charaFace K 13]
+
+＠K：マシュ
+W-Well, that is true, but!
+[k]
+
+[charaTalk H]
+[charaFace H 0]
+
+＠H：アイリーン
+Well, it's not like it's a secret.[r]My Class is Berserker.
+[k]
+
+[charaFace H 11]
+
+＠H：アイリーン
+I don't have what it takes to be a Ruler,[r]so don't get your hopes up.
+[k]
+
+？1：Even though you changed it when we fought before?
+？！
+
+＠H：アイリーン
+I can pull some strings with a little [#trick] for a bit,[r]but it doesn't work that smoothly.
+[k]
+
+[charaTalk K]
+[charaFace K 1]
+
+＠K：マシュ
+Thank you. Then, my next question.
+[k]
+
+＠K：マシュ
+King Ashoka said earlier that he was an enemy.[r]Are you, Irene-san[line 3]
+[k]
+
+[charaTalk H]
+[charaFace H 12]
+
+＠H：アイリーン
+Ehh, I'm an ally, an ally.[r]Don't ask me questions like you're talking to an enemy.
+[k]
+
+[charaTalk K]
+[charaFace K 7]
+[charaFace A 12]
+[charaFadein A 0.1 1]
+
+＠K：マシュ
+I-I'm sorry.
+[k]
+
+[messageOff]
+[charaTalk K,A]
+[subRenderFadeout #A 0.3]
+[charaFadeout P 0.3]
+[charaFadeout K 0.3]
+[wt 0.5]
+
+？1：So it's safe to say you're an ally?
+？！
+
+[charaTalk A]
+[charaFace A 1]
+
+＠アイリーン
+Sure is. Of course, I've got my own thoughts[r]and desires, though.
+[k]
+
+[charaFace A 2]
+
+＠アイリーン
+I'm your ally. Just remember that, okay?[r][%1]?
+[k]
+
+[messageOff]
+[cameraMove 0.4 0,10 1.0]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.0]
+[wt 0.9]
+
+＠アイリーン
+So, anything else you want to ask?
+[k]
+
+[messageOff]
+[charaTalk A,K]
+[charaFace K 6]
+[charaFadein K 0.6 280,0]
+[charaFadein P 0.6 -200,-350]
+[charaFace H 2]
+[subRenderFadein #A 0.6 -200,-250]
+[wt 0.8]
+
+＠K：マシュ
+Do you know anything about the other residents,[r]besides King Ashoka and yourself?
+[k]
+
+[charaTalk H]
+[charaFace H 13]
+
+＠H：アイリーン
+Ah, yeah, yeah. There are two idiots renting[r]Rooms 201 and 202 by knocking down the wall between 'em.
+[k]
+
+＠H：アイリーン
+Their True Names are... well, they'll introduce themselves if you go see 'em.
+[k]
+
+＠H：アイリーン
+Then there's Amakusa Shirou in Room 104.[r]And the manager in Room 101.
+[k]
+
+[charaTalk K]
+[charaFace K 5]
+
+＠K：マシュ
+What kind of person is the manager?
+[k]
+
+[charaTalk H]
+[charaFace H 14]
+[bgmStop BGM_EVENT_70 1.0]
+＠H：アイリーン
+うーん……。[wt 1.0][charaFace H 17][r]動かない猿みてぇな女？
+[k]
+
+[charaTalk K]
+[charaFace K 5]
+[charaFace A 17]
+
+＠K：マシュ
+……。[wt 0.5][charaFace K 13][r]……はい？
+[k]
+
+[messageOff]
+[charaTalk K,A]
+[subRenderFadeout #A 0.3]
+[charaFadeout P 0.3]
+[charaFadeout K 0.3]
+[wt 0.5]
+[charaTalk A]
+[charaFace A 12]
+[charaFadeout H 0.1]
+[charaFadeout Q 0.1]
+[bgm BGM_EVENT_7 0.1]
+
+＠アイリーン
+Ah, my ba~d. Just pretend you didn't hear that, okay![k]
+
+＠アイリーン
+With that said, I'm heading back to work like the wind. It's getting awkward.[k]
+
+[charaFace A 2]
+
+＠アイリーン
+See ya—![k]
+
+[messageOff]
+[charaMoveEase A 400,0 0.7 easeInBack]
+[se ade97]
+[wt 0.3]
+[charaFadeout A 0.4]
+[wt 1.5]
+
+[charaTalk C]
+[charaFace C 5]
+[charaFace B 0]
+[charaFadeinFSR C 0.1 250,0]
+[charaFadeinFSL B 0.1 -250,0]
+
+＠マシュ
+Irene-san has gone off.[k]
+
+[charaTalk B]
+
+＠カドック
+Well, we got the gist of what we wanted to know, so I'll call it a win. Now then...[k]
+
+？1：Let's head to room 201 first.
+？！
+
+[messageOff]
+[charaTalk off]
+[charaFace C 0]
+[charaMoveReturnFSR C 250,-3 0.6]
+[charaMoveReturnFSL B -250,-3 0.6]
+[wt 1.0]
+
+[fadeout black 1.0]
+[bgmStop BGM_EVENT_7 1.0]
+[wait fade]
+
+[charaFace C 1]
+
+[scene 246201]
+[charaDepth C 1]
+[charaDepth B 1]
+[charaDepth S 2]
+[charaDepth U 2]
+[charaDepth O 2]
+[charaDepth V 3]
+[charaDepth W 3]
+[charaFadein S 0.1 10,-250]
+[charaMove S -10,-250 5.0]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_147 0.1]
+
+[cueSe SE_24 24_ad1418]
+[se ade247]
+[seVolume ade247 0 0.7]
+[wt 2.0]
+[charaTalk on]
+[charaTalk C]
+[charaFadeout S 0.6]
+[cueSeStop 24_ad1418 0.6]
+[seStop ade247 0.6]
+[wt 1.0]
+
+＠マシュ
+What kind of person could they be?[r]I'm getting nervous, Master.[k]
+
+[charaTalk B]
+
+＠カドック
+I just hope they're a Servant we can actually reason with...[r]Hm?[k]
+
+？1：What is it?
+？！
+
+＠カドック
+No, this is...[k]
+
+[messageOff]
+[charaTalk B,V]
+[charaFadeout C 0.4]
+[charaFadeout B 0.4]
+[charaPut O 1]
+[charaFadeTime O 0.4 0.5]
+[charaFadein V 0.4 0,-200]
+[wt 2.4]
+[charaFadeout O 0.4]
+[charaFadeout V 0.4]
+[wt 0.4]
+
+[charaTalk V,C]
+[charaFace C 0]
+[charaFace B 0]
+[charaFadeinFSR C 0.1 250,0]
+[charaFadeinFSL B 0.1 -250,0]
+＠マシュ
+M&D Law Firm……A law firm, perhaps?
+[k]
+
+？1：Let's knock anyway.
+？！
+
+[messageOff]
+[charaTalk off]
+
+[se ad570]
+[wt 2.0]
+
+＠
+……。[r]……。
+[k]
+
+[charaTalk on]
+[charaTalk B]
+[charaFace B 1]
+
+＠カドック
+No answer... Are they out?
+[k]
+
+[charaTalk C]
+[charaFace C 5]
+
+＠マシュ
+No, I think I hear a faint voice from inside...
+[k]
+
+？1：(Press an ear to the door)
+？！
+
+[messageOff]
+[charaTalk off]
+[cameraMove 1.5 0,0 1.05]
+[bgm BGM_EVENT_147 1.0 0.5]
+[wt 1.0]
+[fadeout black 0.5]
+[wait fade]
+
+[charaFadeout C 0.1]
+[charaFadeout B 0.1]
+[cameraHome 0]
+[cameraMove 0.1 0,0 1.01]
+
+
+[blur lens 0 2 40]
+[charaFadein U 0.1 100,-200]
+[charaFadein W 0.1 0,-200]
+[wt 1.0]
+
+[fadein black 1.0]
+[wait fade]
+
+
+＠？？？
+Heh... That was a mistake...
+[k]
+
+＠？？？
+The judge's impression of us... got ridiculously bad.[r]Got bad, ridiculously...
+[k]
+
+[messageOff]
+[charaMoveEase U 200,-200 0.8 easeInOutSine]
+[wt 0.8]
+
+＠？？？
+No, I didn't do anything wrong![r]And stop repeating "ridiculously" twice. It's annoying.
+[k]
+
+[messageOff]
+[charaMoveEase U 100,-200 0.8 easeInOutSine]
+[wt 0.8]
+
+＠？？？
+Heh... Naturally, I did it on purpose.
+[k]
+
+[messageOff]
+[charaMoveEase U 200,-200 0.8 easeInOutSine]
+[wt 0.8]
+
+＠？？？
+Damn it, I want to beat them mathematically.
+[k]
+
+＠？？？
+Be that as it may, logically speaking, I maintain that our defense was correct, eh!
+[k]
+
+[messageOff]
+[charaMoveEase U 100,-200 0.8 easeInOutSine]
+[wt 0.8]
+
+＠？？？
+Heh... That judge is a sucker for tearjerkers, so the plan was to exploit that...
+[k]
+
+＠？？？
+Instead, you hounded them with pure logic... and ruined the whole thing...
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[wait fade]
+
+[charaFadeout U 0.1]
+[charaFadeout W 0.1]
+[blurOff]
+[cameraHome 0]
+
+[charaTalk on]
+[charaTalk C]
+[charaFace C 11]
+[charaFace B 1]
+[charaFadeinFSR C 0.1 250,0]
+[charaFadeinFSL B 0.1 -250,0]
+[wt 1.0]
+
+[fadein black 0.5]
+[bgm BGM_EVENT_147 0.5 1.0]
+[wait fade]
+
+
+＠マシュ
+It seems they're quite engrossed in their conversation.
+[k]
+
+[charaTalk B]
+
+＠カドック
+I guess I'll try knocking a little harder.
+[k]
+
+[messageOff]
+[charaTalk off]
+[cueSe SE_25 25_ad1481]
+[wt 2.0]
+
+
+？1：もしもーーーし！
+？！
+
+[bgmStop BGM_EVENT_147 1.0]
+[charaTalk E]
+
+＠E：？？？
+Hm, a knock? A knock means...[wt 1.0][messageShake 0.05 1 2 0.3][r]A customer!!
+[k]
+
+[messageOff]
+[se ade235]
+[seVolume ade235 0 0.5]
+[seVolume ade235 0.6 1.0]
+[wt 0.6]
+[seStop ade235 0.1]
+[wt 0.2]
+
+[se ad93]
+[wipeout leftToRight 1.0 1.0]
+[wait wipe]
+
+[charaFadeout C 0.1]
+[charaFadeout B 0.1]
+
+[scene 246700]
+[charaDepth E 1]
+[charaDepth T 3]
+[charaDepth M 4]
+[charaDepth N 4]
+[charaTalk off]
+[charaFadein T 0.1 0,-150]
+[charaMove T 0,-250 10.0]
+[charaFace M 5]
+[charaFadein M 0.1 0,300]
+[charaMove M 0,200 10.0]
+[wt 1.0]
+
+[wipein rightToLeft 1.0 1.0]
+[wait wipe]
+
+[bgm BGM_KAZURA_1 0.1]
+
+
+＠？？？
+Welcome, welcome to the M&D Law Firm![r]Now, is it litigation? Or a settlement?
+[k]
+
+[messageOff]
+[charaMoveEase M 0,50 0.4 easeInOutSine]
+[charaMoveEase T 0,-400 0.4 easeInOutSine]
+[wt 0.6]
+[charaFace M 6]
+
+＠？？？
+Frankly, I don't care what the work is!
+[k]
+
+[messageOff]
+[wt 0.5]
+
+？1：Wait...
+？！
+
+[subCameraOn 1]
+[subCameraFilter #A maskEdge cut359_mask06 3 255,255,255,255 0]
+[subRenderScale #A 1.1]
+[charaLayer U sub #A]
+[charaLayer C sub #A]
+[charaLayer B sub #A]
+[charaLayer G sub #A]
+[charaDepth U 1]
+[charaDepth C 2]
+[charaDepth B 2]
+[charaDepth G 2]
+[charaFace C 2]
+[charaFace B 3]
+[charaFace G 5]
+[charaFadeinFSL B 0.1 -300,210]
+[charaFadein C 0.1 0,210]
+[charaFadeinFSR G 0.1 300,200]
+[wt 0.1]
+
+[charaTalk on]
+[charaTalk C,B,G]
+[subRenderFadein #A 0.3 50,-300]
+[subRenderMove #A 0,-300 0.3]
+[blur lens 0.3 1 10]
+[wt 0.3]
+[charaFace E 7]
+[charaFadein E 0.1 1]
+
+＠三人=spot[C,B,G]
+[f large]James Moriarty?!
+[k]
+
+[messageOff]
+[charaTalk off]
+[subRenderFadeout #A 0.3]
+[subRenderMove #A -50,-300 0.3]
+[blurOff lens 0.3]
+[wt 0.3]
+[charaFadeout U 0.1]
+[charaFadeout C 0.1]
+[charaFadeout B 0.1]
+[charaFadeout G 0.1]
+[wt 0.2]
+[charaLayer U normal]
+[charaLayer C normal]
+[charaLayer B normal]
+[charaLayer G normal]
+[charaDepth C 2]
+[charaDepth B 2]
+[charaDepth O 1]
+
+[charaTalk off]
+[charaFace M 7]
+
+＠モリアーティ
+My, you recognize this face of mine.[r]Could you perhaps be clients?
+[k]
+
+[messageOff]
+[charaFadeout T 0.6]
+[charaFadeout M 0.6]
+[wt 0.8]
+
+[charaTalk on]
+[charaTalk E]
+[charaFace E 0]
+
+＠モリアーティ
+...No, that's not it, I don't recall you. [r]Hmm... Oh... Hm...
+[k]
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+（これは……）
+[k]
+
+？1：（異星の使徒ではない、モリアーティ？）
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 11]
+[charaFadein C 0.1 1]
+
+＠マシュ
+（ということになるかと。[r]　もちろん、嘘をついている可能性もありますが……）
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+色々と事情があって、アンタのことは知ってるよ。[r]とはいえ、恐らく別のアンタだろうがな。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+ああ、なるほど。聖杯戦争というやつか！[r]では僕が優勝したのだろうな、うん。きっとそうだ。
+[k]
+
+[charaFace E 7]
+
+＠モリアーティ
+……負けてないよネ？
+[k]
+
+？1：最後まで生き残りました
+？！
+
+[charaFace E 5]
+
+＠モリアーティ
+だよねー！　フハハハハさすが僕！
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+[charaPut O 0,-200]
+[charaFadeTime O 0.2 0.5]
+
+＠カドック
+（うん、記憶はないだろうなコレ！）
+[k]
+
+[charaFadeout B 0.2]
+[charaFadeout O 0.2]
+[wt 0.2]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+それで、君たちは顧客として？
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠マシュ
+いえ、違います。
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+昨日から２０３号室と２０４号室に住まわせてもらっている。[r]引っ越しの挨拶ってとこだ。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 11]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+……つまり客じゃない？
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+じゃない。
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+……そこは一つ曲げて、顧客にならない？
+[k]
+？1：Never give[&up:up]!
+？！
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠マシュ
+Regardless of whether I'll be a customer or not,[r]I am Mash Kyrielight.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Kadoc Zemlupus.[r]And this is [%1].
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+I am James Moriarty... Though that is[r]information you already have, I suppose.
+[k]
+
+[charaFace E 1]
+
+＠モリアーティ
+Well then, what about him?
+[k]
+
+[bgmStop BGM_KAZURA_1 1.5]
+
+[messageOff]
+[charaTalk off]
+[charaFadein T 0.6 0,-150]
+[cueSe SE_24 24_ad1354 0 0.5]
+[cueSeVolume 24_ad1354 1.0 1.0]
+[wt 1.0]
+[charaFace N 10]
+[charaFadein N 0.4 0,300]
+[wt 0.4]
+[cueSeStop 24_ad1354 0.1]
+[wt 0.4]
+[charaMoveEase N 0,50 0.8 easeInOutSine]
+[charaMoveEase T 0,-400 0.8 easeInOutSine]
+[wt 1.0]
+[charaFadeout E 0.1]
+
+＠？？？
+Fufu... Watching your overly chummy, family-like banter,[r]I remained as silent as a clam...
+[k]
+
+[branchQuestClear lblClear02 94141506]
+
+[label lblNotClear02]
+
+？1：Who might you be...?
+
+
+？！
+
+[messageOff]
+[bgm BGM_EVENT_192 0.1]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+[wt 0.1]
+[charaFadeout N 0.6]
+[charaFadeout T 0.6]
+[wt 0.8]
+
+[charaTalk on]
+[charaTalk B]
+
+＠カドック
+Have we... met before?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.1 1]
+
+＠F：？？？
+Fufu... Then an introduction is in order.[r]...Though, wait just a moment.
+[k]
+
+[charaFace F 5]
+
+＠F：？？？
+Won't you try guessing my True Name...?[r]I imagine I'm... reasonably famous, you see.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カドック
+O-Oh?
+[k]
+
+[charaFace B 2]
+[charaPut O 0,-200]
+[charaFadeTime O 0.2 0.5]
+
+＠カドック
+(He looks Caucasian ethnically,[r] but otherwise I can't tell a thing...)
+[k]
+
+[charaFadeout B 0.2]
+[charaFadeout O 0.2]
+[wt 0.2]
+
+[charaTalk F]
+[charaFace F 5]
+[charaFadein F 0.1 1]
+
+＠F：？？？
+Hint one: *The Divine Comedy*.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠マシュ
+……Could you perhaps be Dante?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 6]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Correct, you got itー...[r]Heh... My name truly echoes throughout the world...
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 9]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+W-Well. I have to respect the desperation of casually dropping the title of a world-famous work as your very first hint, but...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 4]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Yes... Dante doesn't believe in holding back...
+[k]
+
+
+
+[branch lblConf02]
+
+[label lblClear02]
+
+？1：Ah, Dante.
+
+[messageOff]
+[bgm BGM_EVENT_192 0.1]
+[charaFace F 10]
+[charaFadein F 0.1 1]
+[wt 0.1]
+[charaFadeout T 0.6]
+[charaFadeout N 0.6]
+[wt 0.8]
+[charaFace F 3]
+
+＠ダンテ
+Heh... You saw right through me. Yes, it's Dante...
+[k]
+
+？2：Who might you be...?
+
+
+[messageOff]
+[bgm BGM_EVENT_192 0.1]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+[wt 0.1]
+[charaFadeout N 0.6]
+[charaFadeout T 0.6]
+[wt 0.8]
+
+[charaTalk on]
+[charaTalk B]
+
+＠カドック
+Have we... met before?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 2]
+[charaFadein F 0.1 1]
+
+＠F：？？？
+Heh... Then I suppose an introduction is in order.[r]...Though, wait just a moment.
+[k]
+
+[charaFace F 5]
+
+＠F：？？？
+Would you mind trying to guess my True Name...?[r]I feel like I'm... reasonably famous, you see.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 4]
+[charaFadein B 0.1 1]
+
+＠カ0ック
+O-Oh.
+[k]
+
+[charaFace B 2]
+[charaPut O 0,-200]
+[charaFadeTime O 0.2 0.5]
+
+＠カドック
+(He looks Caucasian, but aside from that,[r] I can't really tell anything else...)
+[k]
+
+[messageOff]
+[charaFadeout B 0.2]
+[charaFadeout O 0.2]
+[wt 0.2]
+
+[charaTalk F]
+[charaFace F 5]
+[charaFadein F 0.1 1]
+
+＠F：？？？
+Hint one: The Divine Comedy.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠マシュ
+……Could you perhaps be Dante?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 6]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Correct, you got itー...[r]Heh... My name truly echoes throughout the world...
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 9]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+W-Well. I have to respect the desperation of casually dropping the title of a world-famous work as your very first hint, but...
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 4]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Yes... Dante doesn't believe in holding back...
+[k]
+
+？！
+[label lblConf02]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Dante... Dante Alighieri?[r]...Hm?
+[k]
+
+？1：What is it?
+？！
+
+[charaFace B 0]
+
+＠カドック
+No... It's nothing.
+[k]
+
+[charaPut O 0,-200]
+[charaFadeTime O 0.2 0.5]
+
+＠カドック
+(If I remember correctly, Dante was exiled from[r]　Florence, Italy.)
+[k]
+
+＠カドック
+(It seems he spent his whole life wishing to return to Florence,[r]　though he never managed it...)
+[k]
+
+[charaFace B 1]
+
+＠カドック
+(That sounds a bit related to this Singularity,[r]　but I'll leave it alone for now.)
+[k]
+
+[bgmStop BGM_EVENT_192 1.5]
+
+[charaFadeout B 0.2]
+[charaFadeout O 0.2]
+[wt 0.2]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠マシュ
+By the way, Mr. Moriarty.[r]Is this place... a law firm?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_77 0.1]
+
+[charaTalk E]
+[charaFace E 4]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+Ah, exactly![r]You can't make a living off mathematics or crime in a Singularity!
+[k]
+
+？1：You mean you're a defense attorney?
+？！
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 10]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Hmph... Moriarty and I both work[r]here as lawyers...
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Do Servants really need to work?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 3]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+We do! Because this is the very first step[r]toward resolving the Singularity!
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 3]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+Heh... We are very serious...
+[k]
+
+？1：W-What do you mean...!?
+？！
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+Listen here. That Chief Judge is, without a doubt,[r]the strongest entity in this Singularity.
+[k]
+
+＠モリアーティ
+After all, she makes the rules.[r]Even [#down to the laws of physics].
+[k]
+
+＠モリアーティ
+And she can use her absolute authority[r]to punish anyone who doesn't follow those rules.
+[k]
+
+[charaFace E 8]
+
+＠モリアーティ
+Which means, for instance, even if you stormed[r]into that courtroom with all your combat strength[line 3]
+[k]
+＠モリアーティ
+At that point, you'd have the laws of physics tampered with in that courtroom and die on the spot.[k]
+
+＠モリアーティ
+To take it to an extreme, if she turned the place into outer space,[r]you'd lose just from not being able to breathe, wouldn't you?[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠マシュ
+……Is that actually possible?[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 9]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+……Probably, yeah…….[r]That Chief Judge is absolute within her courtroom…….[k]
+
+[charaFace F 0]
+
+＠ダンテ
+I mean,[r]even if she doesn't turn it into outer space[line 3][k]
+
+＠ダンテ
+If combat actions are banned in the courtroom…… we're finished…….[k]
+
+[charaFace F 10]
+
+＠ダンテ
+……Her rules are stronger than anyone else's in this Singularity,[r]and take precedence over all others…… yeah…….[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠マシュ
+Do you happen to know her True Name?[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 9]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+No, unfortunately not.[k]
+
+＠モリアーティ
+I do know she's a pseudo-Servant of sorts using Jeanne d'Arc as a vessel, but……[k]
+
+[charaFace E 0]
+
+＠モリアーティ
+As for what constitutes her core, that remains unclear.[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 18]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+……Amakusa Shirou seems to know, though…….[r]He keeps dodging around and won't tell us…… so sad…….[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+Well, we haven't been here in "Granat" very long ourselves.[r]Only about a month, at most.[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+A month…… and you say that as if it's short?[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 10]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+You'd better steel yourselves, too.[r]This Singularity requires a tremendous amount of patience to tackle.[k]
+
+[charaFace E 0]
+
+＠モリアーティ
+And now…….[r]You lot are here to fix this Singularity as well, naturally?[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 5]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+……Oh…… finally…….[k]
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+This Mash Kyrielight is a Servant, but the remaining two are humans—meaning they are Masters.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 1]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+......。[wt 0.5][charaFace F 14][r]......Ah, true enough.
+[k]
+
+？1：You didn't notice[&...:?!]
+？！
+
+[charaFace F 10]
+
+＠ダンテ
+Hmph... I'm a bit slow... with those things.
+[k]
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 1]
+
+＠カドック
+Well, at least we're here to fix the singularity.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+If that's the case,[r]then you really ought to sign a retainer agreement with us.
+[k]
+
+＠モリアーティ
+If you're going to march into a courtroom,[r]you'll need an attorney, won't you?
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠マシュ
+In other words, we must prove our innocence and righteousness through our defense. Is that it?
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+Precisely.[r]Now then, [%1].
+[k]
+
+＠モリアーティ
+The rest is up to your judgment. What will you do?
+[k]
+
+？1：Then let's make a contract. Hands[& out, please: on it].
+？！
+
+[messageOff]
+[masterBranch lblmst01a lblmst01b]
+[label lblmst01a]
+[se bas16]
+[fowardEffect bit_talk_CommandMantra_01]
+[wt 2.0]
+[branch lblmst01]
+[label lblmst01b]
+[se bas16]
+[fowardEffect bit_talk_CommandMantra_02]
+[wt 2.0]
+[label lblmst01]
+
+[charaFace E 3]
+
+＠モリアーティ
+Talk about a split-second decision!?[k]
+
+＠モリアーティ
+Wait, shouldn't you want to wait and see how things play out, or something like that?[r]
+[k]
+
+？1：Not a chance.
+？！
+
+[charaFace E 7]
+
+＠モリアーティ
+I-I see...[r]Well, no matter. I shall live up to my client's expectations.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 15]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+...Moriarty, we need to get going soon, or we'll be late for the proceedings...
+[k]
+
+？1：Are we going to see that Chief Judge?
+？！
+
+[charaFadeout F 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠モリアーティ
+No, no. Not a terrifying courtroom like that.[r]There are quite a few courts in this singularity.
+[k]
+＠モリアーティ
+Every day, trials are taking place somewhere,[r] and verdicts are being handed down somewhere.
+[k]
+
+[charaFace E 1]
+
+＠モリアーティ
+Which means our line of work is busier than ever.
+[k]
+
+＠モリアーティ
+Shall we go, Dante?[r] Hell is waiting for us.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk F]
+[charaFace F 5]
+[charaFadein F 0.1 1]
+
+＠ダンテ
+……Then everyone, let's resume our discussion tonight……
+[k]
+
+
+[messageOff]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_77 2.0]
+[wait fade]
+[wt 0.5]
+[soundStopAll]
+[end]

@@ -1,0 +1,534 @@
+＄04-00-05-51-1-0
+
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 3058000 1 アショカ王]
+[charaSet B 1098257800 1 マシュ]
+[charaSet C 1098239320 1 カドック]
+[charaSet D 1098321400 1 モリアーティ]
+[charaSet E 1098322700 1 天使]
+[charaSet F 1098322800 1 天使_第八階梯]
+[charaSet G 1098322900 1 天使_第九階梯]
+
+[charaSet H 98115000 1 エフェクト用]
+[sceneSet I 245800 1]
+[charaScale I 1.2]
+[sceneSet J 245800 1]
+[charaScale J 1.2]
+[sceneSet M 246100 1]
+[charaScale M 1.2]
+
+[charaSet K 1098322801 1 天使_第八階梯_臨戦態勢2]
+[charaSet L 1098322901 1 天使_第九階梯_臨戦態勢2]
+
+[charaPut H 2000,2000]
+[charaEffect H bit_talk_barrier_conclusion]
+
+[scene 246100]
+
+[charaDepth H 20]
+[charaDepth A 2]
+[charaDepth M 1]
+[charaScale A 1.2]
+[charaScale M 1.2]
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 10,0]
+[charaFadein M 0.1 -60,-270]
+[charaMove A -10,0 4.0]
+[charaMove M -80,-270 4.0]
+[wt 0.1]
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_EVENT_167 0.1]
+
+
+[wt 1.6]
+[charaFadeout A 0.6]
+[charaFadeout M 0.6]
+[wt 0.6]
+[charaScale A 1.0]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠マシュ
+Good morning, King Ashoka!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 0]
+[charaFadein A 0.1 1]
+
+＠アショカ王
+[line 3]The outer wall is beginning to crumble.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠マシュ
+The outer wall?
+[k]
+
+[messageOff]
+[charaTalk B,A]
+[charaScale M 1.2]
+[charaDepth B 0]
+[charaDepth A 0]
+[charaDepth M 1]
+[charaFadein M 0.6 60,-240]
+[charaMove M 80,-240 0.8]
+[wt 1.4]
+[charaFadeout B 0.1]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+？1：Ah... You're right...
+？2：The apartment's walls are starting to peel.
+？！
+
+[charaFadeout M 0.4]
+[wt 0.4]
+
+＠アショカ王
+Those things called angels.[r]From the ninth [<span style="ruby">階梯</span>:tier] to the first, they possess nine distinct ranks.
+[k]
+
+
+＠アショカ王
+We need their outer skins.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 1]
+
+＠カドック
+Nine ranks... The hierarchy from Pseudo-Dionysius's[r]《<span style="ruby">Celestial Hierarchy</span>:Tenshō Ikairon》?
+[k]
+
+[charaFace C 2]
+
+＠カドック
+Well, whether you can actually call those things angels is questionable, but...
+[k]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 1]
+[charaFadein A 0.1 1]
+
+＠アショカ王
+If we take back the outer shell and the internal mechanism, we should be able to effect repairs.[r]
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠マシュ
+Understood.[r]I'll go gather the materials for the outer wall!
+[k]
+
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠モリアーティ
+Alright, then let's get this request out of the way.
+[k]
+
+[charaFace D 1]
+
+＠モリアーティ
+As for angels, if you head near the border between purgatory and the courtroom, it's an all-you-can-fish buffet.
+[k]
+
+？1：……All-you-can-fish?
+？！
+
+[messageOff]
+[wt 0.5]
+[bgmStop BGM_EVENT_167 1.5]
+[fadeout black 1.0]
+[wait fade]
+
+[scene 245800]
+[charaFadeout D 0.1]
+[wt 1.0]
+
+[subCameraOn 2]
+[charaLayer D sub #A]
+[charaLayer I sub #A]
+[charaFace D 3]
+[charaFadein D 0.1 -80,150]
+[charaFadein I 0.1 -200,0]
+[subCameraFilter #A maskEdge cut359_mask16 5 255,255,255,255 0]
+
+[fadein black 1.0]
+[wait fade]
+
+[charaTalk off]
+[charaTalk depthOff]
+
+[charaDepth D 2]
+[charaDepth I 1]
+
+[messageOff]
+
+[cueSe SE_25 25_ad1488]
+[charaDepth E 5]
+[charaDepth F 4]
+[charaDepth G 3]
+[charaDepth K 2]
+[charaDepth L 1]
+[charaFace E 0]
+[charaFace F 0]
+[charaFace G 0]
+[charaFadein F 0.4 350,50]
+[charaMoveEase F 350,0 0.6 easeOutSine]
+[wt 0.5]
+[charaFadein G 0.4 -350,50]
+[charaMoveEase G -350,0 0.6 easeOutSine]
+[wt 0.5]
+[charaFadein E 0.4 0,50]
+[charaMoveEase E 0,0 0.6 easeOutSine]
+[wt 0.5]
+[seStop 25_ad1488 0.5]
+[wt 0.6]
+
+＠天使
+……。[r]……。
+[k]
+
+
+[charaTalk on]
+[charaTalk D]
+[subRenderFadeinFSSideR #A 0.2 420,-150]
+[subRenderMoveEaseFSSideR #A 400,-200 0.4 easeOutSine]
+[wt 0.6]
+
+＠モリアーティ
+Hello there! How are you doing?[r]Pardon me, but I'm going to throw a rock at you!
+[k]
+
+
+[messageOff]
+[charaTalk off]
+[charaMoveReturn D -85,150 0.2]
+[se adm14]
+[wt 1.0]
+[charaEffect E bit_talk_14]
+[cueSe SE_25 25_ad1476]
+[wt 0.1]
+[charaShake E 0.05 3 3 0.3]
+[wt 1.0]
+[charaTalk E,F,G]
+
+
+[cueSe SE_25 25_ad1488]
+[charaCrossFade E 1098322701 1 0.4]
+[charaCrossFade F 1098322801 1 0.4]
+[charaCrossFade G 1098322901 1 0.4]
+
+[charaMoveScaleEase E 1.2 1.5 easeOutCubic]
+[charaMoveEase E 0,100 1.5 easeOutCubic]
+[wt 0.1]
+[charaMoveScaleEase F 1.2 1.5 easeOutCubic]
+[charaMoveEaseFSR F 256,100 1.5 easeOutCubic]
+[wt 0.1]
+[charaMoveScaleEase G 1.2 1.5 easeOutCubic]
+[charaMoveEaseFSL G -256,100 1.5 easeOutCubic]
+[wt 2.0]
+[seStop 25_ad1488 0.4]
+[charaTalk D]
+[charaFace D 5]
+[bgm BGM_BATTLE_113 0.1]
+
+
+＠モリアーティ
+And off he goes.
+[k]
+
+[messageOff]
+[se ad132]
+[charaMove D 0,150 0.4]
+[charaFadeout D 0.4]
+[wt 0.4]
+[seStop ad132 0.5]
+[wipeout rightToLeft 0.5 1]
+[wait wipe]
+
+[charaScale E 1.0]
+[charaScale F 1.0]
+[charaScale G 1.0]
+[charaScale K 0.6]
+[charaScale L 0.6]
+[subRenderFadeout #A 0.1]
+[charaFadeout G 0.1]
+[charaFadeout F 0.1]
+[charaFadeout E 0.1]
+
+[charaSet B 1098257910 1 マシュ]
+
+[charaFadein D 0.1 -80,150]
+
+[charaLayer J sub #B]
+[charaLayer C sub #B]
+[charaLayer B sub #B]
+
+[charaDepth J 1]
+[charaDepth C 2]
+[charaDepth B 3]
+
+[charaFace B 6]
+[charaFadein B 0.1 -60,140]
+[charaFadein J 0.1 -200,0]
+[subCameraFilter #B maskEdge cut359_mask05 3 255,255,255,255 0]
+
+[wt 0.5]
+
+[wipein leftToRight 0.5 1]
+[wait wipe]
+
+[charaTalk off]
+[cueSe SE_25 25_ad1488]
+[wt 1.0]
+[charaFadein E 0.4 -100,0]
+[charaMoveEase E 0,0 0.4 easeOutCubic]
+[wt 0.1]
+[charaFadeinFSR F 0.4 200,0]
+[charaMoveEaseFSR F 300,0 0.4 easeOutCubic]
+[wt 0.1]
+[charaFadeinFSR K 0.4 50,0]
+[charaMoveEaseFSR K 150,0 0.4 easeOutCubic]
+[charaFadeinFSL G 0.4 -400,0]
+[charaMoveEaseFSL G -300,0 0.4 easeOutCubic]
+[wt 0.1]
+[charaFadeinFSL L 0.4 -250,0]
+[charaMoveEaseFSL L -150,0 0.4 easeOutCubic]
+[wt 1.0]
+[seStop 25_ad1488 1.0]
+[wt 1.0]
+
+
+[charaTalk on]
+[charaTalk B]
+[subRenderFadeinFSSideR #B 0.2 350,-110]
+[subRenderMoveEaseFSSideR #B 350,-160 0.3 easeOutSine]
+[wt 0.4]
+＠マシュ
+There are ten hostile entities. That should be more than enough for the materials King Ashoka mentioned.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 1]
+[charaFadein C 0.1 0,140]
+
+＠カドック
+Right. We're marked as exiles.
+[k]
+
+＠カドック
+They might have given up on pursuing Moriarty, but if they see us...
+[k]
+
+[messageOff]
+[charaTalk E,F,G]
+[wt 0.5]
+
+？1：Over here, come get us!
+？！
+
+[messageOff]
+
+[cueSe SE_25 25_ad1492]
+[charaCrossFade E 1098322700 1 0.4]
+[charaCrossFade F 1098322800 1 0.4]
+[charaCrossFade G 1098322900 1 0.4]
+[wt 0.5]
+[wait charaCrossFade E]
+[wait charaCrossFade F]
+[wait charaCrossFade G]
+[charaCrossFade E 1098322701 1 0.4]
+[charaCrossFade F 1098322801 1 0.4]
+[charaCrossFade G 1098322901 1 0.4]
+[wt 0.5]
+[wait charaCrossFade E]
+[wait charaCrossFade F]
+[wait charaCrossFade G]
+[charaCrossFade E 1098322700 1 0.4]
+[charaCrossFade F 1098322800 1 0.4]
+[charaCrossFade G 1098322900 1 0.4]
+[wt 0.5]
+[wait charaCrossFade E]
+[wait charaCrossFade F]
+[wait charaCrossFade G]
+[charaCrossFade E 1098322701 1 0.4]
+[charaCrossFade F 1098322801 1 0.4]
+[charaCrossFade G 1098322901 1 0.4]
+[wt 0.5]
+[wait charaCrossFade E]
+[wait charaCrossFade F]
+[wait charaCrossFade G]
+[seStop 25_ad1492 0.6]
+
+[charaFace C 11]
+
+＠カドック
+Just as I thought.[r]We're at the top of their elimination list...!
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 -60,140]
+
+＠マシュ
+指定されたポイントへ向かいます、マスター！
+[k]
+
+[messageOff]
+[cueSe SE_23 23_ade873]
+[se ad667]
+[wipeout rightToLeft 0.7 1]
+[wait wipe]
+
+[seStop ad667 1.2]
+[seStop 23_ade873 1.2]
+
+[charaFadeout E 0.1]
+[charaFadeout F 0.1]
+[charaFadeout G 0.1]
+[charaFadeout K 0.1]
+[charaFadeout L 0.1]
+[subRenderFadeout #B 0.1]
+[charaFadeout J 0.1]
+[charaFadeout B 0.1]
+
+
+[wt 0.5]
+[charaLayer B normal]
+[scene 245600]
+
+[wipein leftToRight 0.7 1]
+[wait wipe]
+
+[charaTalk off]
+[cueSe SE_25 25_ad1488]
+[wt 1.0]
+[charaFadein E 0.4 -100,0]
+[charaMoveEase E 0,0 0.4 easeOutCubic]
+[wt 0.1]
+[charaFadeinFSR F 0.4 200,0]
+[charaMoveEaseFSR F 300,0 0.4 easeOutCubic]
+[wt 0.1]
+[charaFadeinFSR K 0.4 50,0]
+[charaMoveEaseFSR K 150,0 0.4 easeOutCubic]
+[charaFadeinFSL G 0.4 -400,0]
+[charaMoveEaseFSL G -300,0 0.4 easeOutCubic]
+[wt 0.1]
+[charaFadeinFSL L 0.4 -250,0]
+[charaMoveEaseFSL L -150,0 0.4 easeOutCubic]
+[wt 1.0]
+[seStop 25_ad1488 1.0]
+[wt 1.0]
+
+＠天使
+……。[r]……。
+[k]
+
+[messageOff]
+[se ad173]
+[seStop ad173 0.4]
+[cameraMove 0.2 0,0 1.01]
+[wt 0.8]
+[charaTalk on]
+
+＠天使
+不可階梯・疑似権限仕様。[r]『法則固[line 3]
+[k]
+
+[charaTalk D]
+[charaFace D 1]
+[subRenderFadeinFSSideR #A 0.2 420,-150]
+[subRenderMoveEaseFSSideR #A 400,-200 0.4 easeOutSine]
+[wt 0.4]
+
+＠モリアーティ
+はい残念。
+[k]
+
+[charaFace D 0]
+
+＠モリアーティ
+『法則固定』[r]『戦闘行動解禁』
+[k]
+
+[messageOff]
+[charaTalk E,F,G]
+[charaPut H 0,0]
+[charaEffectStop H bit_talk_barrier_conclusion]
+[cueSe SE_25 25_ad1503]
+[wt 3.8]
+
+[charaFace D 5]
+
+＠モリアーティ
+これでいいよ。もう大丈夫だ。
+[k]
+
+[messageOff]
+[charaFadeout E 0.2]
+[charaFadeout F 0.2]
+[charaFadeout G 0.2]
+[charaFadeout K 0.2]
+[charaFadeout L 0.2]
+[subRenderFadeout #A 0.2]
+[wt 0.2]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠マシュ
+それでは、外壁その他の材料とさせていただきます！
+[k]
+
+？1：（若干ひどい言い草！）
+？！
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_113 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

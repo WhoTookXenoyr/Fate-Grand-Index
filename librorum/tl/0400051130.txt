@@ -1,0 +1,731 @@
+＠マシュ=spot[A]：――Rain.[k][r]
+A downpour, soaking right through our gear.[page]
+@spot[A]：The rain in this third tier of Hell――[k][r]
+The ceaseless, torrential storm of filth and hail, mixed with foul black snow.[page]
+@spot[A]：It pounds mercilessly upon the souls of the gluttons writhing in the mud, as well as upon us...[k][r]
+No, it strikes against us as well.[page]
+@spot[A]：Even our mystic codes, reinforced with magical energy, are being worn away by the sheer volume of this wicked downpour.[k][r]
+If we linger here much longer...[page]
+＠カドック=spot[B]：――We'll be forced to a halt.[k][r]
+Tch. Visibility is practically zero. You can't see ten paces ahead.[page]
+@spot[B]：Worse still, the spiritual pressure in the air is crushing.[k][r]
+It's nothing like what we faced in the Limbo or the first two circles. The density of magical energy here is off the charts.[page]
+@spot[B]：It's like walking through a swamp of pure malice. Just staying on our feet takes conscious effort.[page]
+＠マシュ=spot[A]：Yes.[k][r]
+According to Dante-san, this is the Third Circle of Hell: the realm of the gluttonous.[page]
+@spot[A]：Guarded by the great beast Cerberus...[k][r]
+A wasteland where souls are beaten down by relentless rain, hail, and foul water, forced to wallow in the mire like beasts.[page]
+@spot[A]：And...[k][r]
+The tremors we felt just now...[page]
+＠カドック=spot[B]：Yeah. That wasn't just a natural earthquake.[k][r]
+Something massive is moving ahead of us.[page]
+@spot[B]：Something huge, and incredibly hostile.[page]
+@spot[B]：We're treading right through the heart of a disaster zone. Stay sharp, Mash.[k][r]
+Keep your shield ready. We have no idea what's going to lunge out of this downpour.
+[bgm BGM_EVENT_81 0.1]
+
+[wt 0.5]
+[se ad658]
+[charaCrossFade A 1098257910 2 0.3]
+[wait charaCrossFade A]
+
+＠マシュ
+Enemy Cerberus, defeated...!
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Right, let's hurry across to the Fourth Sphere.[r]Otherwise...
+[k]
+
+[messageOff]
+[bgmStop BGM_EVENT_81 0.6]
+[seVolume ade307 0.6 0]
+[wipeout rectangleStripLeftToRight 0.6 1]
+[wait wipe]
+
+[charaFadeout B 0.1]
+[wt 0.5]
+
+[subCameraOn 1]
+[charaLayer A sub #A]
+[charaLayer B sub #A]
+[charaLayer M sub #A]
+[charaLayer N sub #A]
+
+[charaDepth M 1]
+[charaDepth N 2]
+
+[charaDepth I 9]
+[charaDepth C 8]
+[charaDepth J 7]
+[charaDepth K 6]
+[charaDepth L 5]
+
+[subCameraFilter #A maskEdge cut359_mask16 3 0,0,0,255 0]
+
+[charaPut N 0,100]
+[charaEffect N bit_talk_rain_gr]
+
+[charaFadein M 0.1 -200,-100]
+[charaFace B 3]
+[charaFadein B 0.1 -80,120]
+
+[wipein rectangleStripRightToLeft 0.6 1]
+[seVolume ade307 0.6 0.1]
+[wait wipe]
+
+[se ad173]
+[wt 0.5]
+[charaTalk off]
+[charaFace C 0]
+[charaFadein C 0.4 70,0]
+[charaMove C 40,0 0.4]
+[wt 0.2]
+[seStop ad173 0.4]
+[cueSe SE_21 21_ad1065]
+[charaFace J 0]
+[charaFadein J 0.4 -200,0]
+[charaMove J -180,0 0.4]
+[wt 0.3]
+
+[charaFace K 0]
+[charaFadein K 0.4 300,0]
+[charaMove K 280,0 0.4]
+[wt 0.2]
+
+[charaFace L 0]
+[charaFadeinFSL L 0.4 -400,0]
+[charaMoveFSL L -380,0 0.4]
+[seStop 21_ad1065 1.0]
+[wt 2.0]
+
+[charaTalk on]
+[charaTalk B]
+[subRenderFadeinFSSideR #A 0.4 440,-120]
+[subRenderMoveEaseFSSideR #A 420,-150 0.4 easeOutSine]
+
+＠カドック
+……！
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+
+＠罪人
+……Flesh.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 -120,120]
+
+＠マシュ
+Eh……?
+[k]
+
+[charaTalk C]
+[charaFaceFade C 8 0.2]
+
+＠罪人
+Flesh…… Flesh!
+[k]
+
+[messageOff]
+[charaFace J 8]
+[charaFace K 8]
+[charaFace L 8]
+[cueSe SE_23 23_ade828]
+[cueSe SE_23 23_ade873]
+[charaTalk C,J,K,L]
+[charaMove C -100,0 0.4]
+[charaFadeout C 0.4]
+[wt 0.2]
+[charaMove J -230,0 0.4]
+[charaFadeout J 0.4]
+[wt 0.1]
+[charaMove K 210,0 0.4]
+[charaFadeout K 0.4]
+[charaMoveFSL L -430,0 0.4]
+[charaFadeout L 0.4]
+
+[wt 0.5]
+[seStop 23_ade828 1.0]
+[seStop 23_ade873 1.0]
+
+？1：It can't be……
+？！
+
+
+[seVolume ade307 0.6 0]
+[fadeout black 0.6]
+[wait fade]
+
+[subRenderFadeout #A 0.1]
+[charaFadeout M 0.1]
+[charaFadeout A 0.1]
+[wt 0.5]
+[scene 10000]
+
+[charaPut I 3000,3000]
+[charaLayer M normal]
+[charaLayer B normal]
+[charaLayer A normal]
+
+[fadein black 0.1]
+[wait fade]
+
+[charaScale O 0.7]
+[charaScale P 0.8]
+[charaScale Q 0.8]
+[charaScale R 0.75]
+[charaScale S 0.8]
+[charaScale V 1.3]
+
+[cueSe SE_25 25_ade1167]
+[charaPut O 0,0]
+[charaEffect O bit_talk_fangtrap_red]
+[wt 0.2]
+
+[charaPut T 0,0]
+[charaEffect T bit_talk_blood_stay]
+[wt 0.1]
+
+[cueSe SE_21 21_ad1129]
+[charaPut P 450,-50]
+[charaEffect P bit_talk_fangtrap_red]
+[wt 0.2]
+
+[se ad161]
+[charaPut Q -200,-100]
+[charaEffect Q bit_talk_fangtrap_red]
+
+[wt 0.6]
+
+[charaPut R 100,-150]
+[charaEffect R bit_talk_fangtrap_red]
+[wt 0.2]
+
+[se ad161]
+[cueSe SE_25 25_ade1167]
+[charaPut S -400,-100]
+[charaEffect S bit_talk_fangtrap_red]
+[wt 0.1]
+
+[se ad191]
+[charaPut U 0,0]
+[charaEffect U bit_talk_blood_stay]
+[wt 0.1]
+[cueSe SE_25 25_ade1167]
+[charaPut V 400,-200]
+[charaEffect V bit_talk_fangtrap_red]
+[charaPut W 0,0]
+[charaEffect W bit_talk_blood_stay]
+[wt 3.0]
+
+[fadeout black 1.0]
+[wait fade]
+
+[charaPut T 3000,3000]
+[charaEffectStop T bit_talk_blood_stay]
+
+[charaPut U 3000,3000]
+[charaEffectStop U bit_talk_blood_stay]
+
+[charaPut W 3000,3000]
+[charaEffectStop W bit_talk_blood_stay]
+[scene 245901]
+[charaPut I 1]
+[cameraMove 0 0,0 1.01]
+[wt 1.0]
+
+[fadein black 1.0]
+[seVolume ade307 1.0 0.1]
+[wait fade]
+
+[bgm BGM_MAP_35 0.1]
+
+[charaTalk E]
+[charaFace E 3]
+[charaFadein E 0.1 1]
+
+＠メタトロン・ジャンヌ
+Hm, what's up?[r]……Ah, they started eating Cerberus.
+[k]
+
+[charaFace E 11]
+
+＠メタトロン・ジャンヌ
+Let's get a move on.[r]It's not really a sight I want to linger on.
+[k]
+
+＠メタトロン・ジャンヌ
+If gluttony is committed here, Johanna will probably[r]come down and dish out punishment anyway.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Stop...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 11]
+[charaFadein E 0.1 1]
+
+＠メタトロン・ジャンヌ
+Can't be stopped.[r]There's no stopping that thing now.
+[k]
+
+＠メタトロン・ジャンヌ
+In the living world, it'd be like[r]scrambling to pick up scattered bills blowing in the wind.
+[k]
+
+[charaFace E 7]
+
+＠メタトロン・ジャンヌ
+Having cast aside both reason and common sense,[r]their only thought right now is satisfying that desire.
+[k]
+
+[charaFace E 11]
+
+＠メタトロン・ジャンヌ
+Could you stop them, Mash?[r]Without resorting to violence, of course.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 13]
+[charaFadein A 0.1 1]
+
+＠マシュ
+That is[line 3]
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 3]
+[charaFadein E 0.1 1]
+
+＠メタトロン・ジャンヌ
+……Sorry. That was a bit mean of me to say.[r]Though, even for me, stopping them is impossible.
+[k]
+
+[charaFace E 21]
+
+＠メタトロン・ジャンヌ
+This is Hell. A gathering place for sinners who pursued their desires to the absolute limit.[r]Best we just accept that nothing can be done about it.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 11]
+[charaFadein A 0.1 1]
+
+＠マシュ
+……Understood.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+……Then let us proceed.[r]Stalcio, Seliena, you are both ready?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk G]
+[charaFace G 0]
+[charaFace F 2]
+[charaFadein G 0.1 2]
+[charaFadein F 0.1 0]
+
+＠セリエナ
+Yes.[r]At last……at last, the Fourth Circle.
+[k]
+＠セリエナ
+私たちがあるべき場所。[r]ここで罰に苦しめられなければならないのですね。
+[k]
+
+＠スタルジオ
+……。[r]……。
+[k]
+
+[charaFace G 3]
+
+＠セリエナ
+どうかした、スタルジオ。
+[k]
+
+＠スタルジオ
+いや……。[r]私は……第四圏で……罰を受け入れられるだろうか……。
+[k]
+
+＠セリエナ
+その疑念は捨てなさい、スタルジオ。
+[k]
+
+[charaFace F 4]
+
+＠スタルジオ
+だが……私は……。[r]今……私は……ただ、恐ろしい……。
+[k]
+
+[charaFace F 2]
+
+＠スタルジオ
+私は……。[r]私は……。
+[k]
+
+[charaFace G 2]
+
+＠セリエナ
+スタルジオ！
+[k]
+
+[charaFace F 4]
+[charaShake F 0.05 2 2 0.4]
+
+＠スタルジオ
+……！[r]……すま、ない……。
+[k]
+
+[charaFace G 0]
+
+＠セリエナ
+わかればいいのです。[r]さあ、第四圏へ行きましょう。
+[k]
+
+＠セリエナ
+[%1]様、[r]どうか第四圏……強欲圏への道を開いてください。
+[k]
+
+
+[messageOff]
+[cameraMove 0.4 0,10 1.01]
+[wt 0.4]
+[cameraMove 0.4 0,0 1.01]
+
+[wt 1.2]
+[bgmStop BGM_MAP_35 0.7]
+[seVolume ade307 0.7 0]
+[cueSe SE_25 25_ad1469]
+[cueSe SE_21 21_ad1065]
+[wipeout leftToRight 0.7 1]
+[wait wipe]
+
+[charaFadeout F 0.1]
+[charaFadeout G 0.1]
+[wt 1.0]
+[scene 247002]
+
+[seStop 25_ad1469 0.7]
+[seStop 21_ad1065 0.7]
+[seVolume ade307 0.7 0.1]
+[wipein rightToLeft 0.7 1]
+[wait wipe]
+
+[wt 2.5]
+
+[se ad578]
+[scene 247003 1.5]
+[wt 1.5]
+[seStop ad578 1.0]
+[wt 1.5]
+
+
+？1：……開いた！
+？！
+
+[wt 1.0]
+[seStop ade307 1.0]
+[cueSe SE_21 21_ad1065]
+[fadeout black 1.0]
+[wait fade]
+
+[charaPut I 3000,3000]
+
+[scene 245902]
+[charaTalk off]
+[charaDepth E 1]
+[charaDepth X 2]
+[charaFadein X 0.1 -50,-300]
+[charaFace E 1]
+[charaFadein E 0.1 1]
+[wt 1.0]
+
+[charaMove X 50,-300 10.0]
+[seStop 21_ad1065 1.0]
+[fadein black 1.0]
+[wait fade]
+
+[bgm BGM_MAP_110 0.1]
+
+[wt 5.0]
+[charaFadeout X 0.8]
+[wt 1.2]
+
+[charaTalk on]
+[charaTalk E]
+
+＠メタトロン・ジャンヌ
+And we've arrived.[k]
+
+？1：雨が止んだ
+？！
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+＠カドック
+Ah.
+[k]
+
+＠カドック
+In the *Comedy*, it rained in the third circle, but there's no description of rain in the fourth.
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 4]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+Heh... You know your stuff...
+[k]
+
+[charaFace D 10]
+
+＠ダンテ
+Well, you know... I figured constant rain descriptions would get... a bit annoying...
+[k]
+
+＠ダンテ
+Considering we're heading deeper and deeper into hell... I thought the rain would just... become a bottleneck...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+So it was a dramatic choice... Well, whatever, at least it's not raining.
+[k]
+
+？1：第四圏は強欲だっけ？
+？！
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 9]
+[charaFadein E 0.1 1]
+
+＠メタトロン・ジャンヌ
+That's right. A fierce, consuming desire, positioned as the exact opposite of [【怠惰】].
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+In the *Comedy*, there's a guardian in the fourth circle, too. Pluto, the god of wealth, if I recall correctly.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk E]
+[charaFace E 0]
+[charaFadein E 0.1 1]
+
+＠メタトロン・ジャンヌ
+Mm-hmm.[r]Pluto, or Plutus.
+[k]
+
+[charaFadeout E 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+...Say, Dante. Just out of personal curiosity...
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 2]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+...Heh, what is it...?
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 2]
+[charaFadein B 0.1 1]
+
+＠カドック
+What was that line of Pluto's?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 5]
+[charaFadein A 0.1 1]
+
+＠マシュ
+His line?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 1]
+[charaFadein B 0.1 1]
+
+＠カドック
+Yeah. Right as he appears in the *Comedy*, he mutters this weird line.
+[k]
+
+＠カドック
+Something about Satan, I think...
+[k]
+
+[messageOff]
+[bgmStop BGM_MAP_110 1.0]
+[charaFadeout B 0.1]
+[wt 0.4]
+[se ad624]
+[wt 0.2]
+[shake 0.05 2 2 0.3]
+[wt 1.2]
+[shake 0.05 3 3 0.3]
+[wt 0.6]
+[seStop ad624 0.4]
+[wt 0.4]
+
+[se ad322]
+[se ad542]
+[shake 0.05 4 4 0.3]
+[fowardEffect bit_talk_impactlanding 0,-100]
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.4 1]
+[wt 1.4]
+
+＠巨人
+Pape Satan, pape Satan aleppe!
+[k]
+
+[seStop ad625 0.5]
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[bgm BGM_BATTLE_78 0.1]
+
+[charaTalk B]
+[charaFace B 11]
+[charaFadein B 0.1 1]
+
+＠カドック
+Right, exactly this!
+[k]
+
+[messageOff]
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk H]
+[charaFace H 0]
+[charaFadein H 0.1 1]
+[wt 0.5]
+
+？1：A giantー!?
+？！
+
+[se ad625]
+[effect bit_talk_voice02 0,90]
+[wt 0.3]
+[shake 0.05 4 4 2.0]
+[wt 2.5]
+
+[charaFadeout H 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠マシュ
+Y-Yes![r]The giant has transitioned to combat stance!
+[k]
+
+[messageOff]
+[se ad658]
+[charaCrossFade A 1098257900 2 0.3]
+[wait charaCrossFade A]
+[wt 0.3]
+
+＠マシュ
+It is regrettable, but[r]we will treat it as a hostile lifeform and intercept!
+[k]
+
+
+[messageOff]
+[fadeout black 0.5]
+[bgmStopEnd BGM_BATTLE_78 0.4]
+[wait fade]
+[soundStopAllEnd]
+[end]

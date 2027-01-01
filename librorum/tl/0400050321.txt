@@ -1,0 +1,672 @@
+＄04-00-05-03-2-1
+
+[enableFullScreen]
+[soundStopAll]
+
+[charaSet A 1098239320 1 カドック]
+[charaSet B 1098257900 1 マシュ]
+[charaSet C 1098321400 1 モリアーティ]
+[charaSet D 28010001 1 ダンテ]
+[charaSet E 1098323010 1 暴食区の罪人]
+[imageSet F cut472_grail 1]
+[sceneSet G 246902 1]
+[sceneSet H 10000 1]
+
+[sceneSet I 107802 1]
+[sceneSet J 107802 1]
+[charaSet K 1098321400 1 モリアーティ_演出用]
+
+[charaScale H 1.4]
+[charaScale I 1.5]
+[charaScale J 1.3]
+[charaScale G 1.3]
+
+[charaTalk depthOff]
+[charaDepth K 1]
+[charaDepth G 2]
+[charaDepth I 3]
+[charaDepth J 4]
+[charaDepth H 5]
+[charaDepth A 6]
+[charaDepth C 7]
+[charaDepth B 8]
+[charaDepth D 9]
+[charaDepth E 10]
+[charaDepth F 11]
+
+[scene 107802]
+
+[charaTalk B]
+[charaFace B 0]
+[charaFadein B 0.1 0,4]
+[wt 0.1]
+[fadein black 0.5]
+[charaMoveEase B 0,-3 1.2 easeOutSine]
+[se ad1016]
+[wait fade]
+
+[wt 1.5]
+[charaCrossFade B 1098257910 1 0.3]
+[charaMove B 0,0 0.3]
+[se ad658]
+[wt 0.3]
+
+[bgm BGM_EVENT_147 0.1]
+
+＠マシュ
+Demon Boar, subjugation complete!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 4]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+Good work. Now comes the butchering, though...
+[k]
+
+[messageOff]
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+[wt 1.0]
+[charaFace D 15]
+[wt 0.2]
+
+＠ダンテ
+(Has the look of someone hoping someone else will do it.)
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠カドック
+...Well, this kind of chore falls to me, I suppose.[r]Wait a second.
+[k]
+
+[messageOff]
+[bgm BGM_EVENT_147 1.0 0.5]
+[se ad77]
+[seStop ad77 0.5]
+[charaMove A 0,-15 1.0]
+[wt 0.5]
+[wipeout rollRight 1.0 1.0]
+[wait wipe]
+
+[cueSe SE_21 21_ad1106]
+[charaFadeout A 0.1]
+[wt 1.5]
+
+[seStop 21_ad1106 1.0]
+[wt 0.5]
+
+[wipein rollLeft 1.0 1.0]
+[wait wipe]
+
+[bgm BGM_EVENT_147 1.0 1.0]
+[wt 0.5]
+
+[charaTalk A]
+[charaFace A 8]
+[charaFadein A 0.4 0,-5]
+[charaMove A 0,0 0.2]
+[wt 0.4]
+
+[se adm39]
+[seStop adm39 0.8]
+
+＠カドック
+There, meat.[r]That should be around 200 kilograms, right?
+[k]
+＠カドック
+It's too much of a pain to carry around anyway,[r]so I'll leave it to someone else.
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 6]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+I'm a science guy.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 17]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+And I'm a humanities guy.
+[k]
+
+[charaFadeout D 0.1]
+[wt 0.1]
+
+[charaTalk B]
+[charaFace B 6]
+[charaFadein B 0.1 1]
+
+＠マシュ
+Then I will carry it.
+[k]
+
+？1：[&I'll:I'll] help too!
+？！
+
+[charaFace B 1]
+
+＠マシュ
+Yes, thank you very much, Master!
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 2]
+[charaFadein A 0.1 1]
+
+＠カドック
+Does watching this scene make you feel some kind of way?
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 9]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+……I'll help.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 10]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+Heh…… I'll help, too……
+[k]
+
+[messageOff]
+[fadeout black 1.0]
+[bgm BGM_EVENT_147 1.0 0.5]
+[wait fade]
+
+[charaFadeout D 0.1]
+
+[subCameraOn 1]
+[subCameraFilter #A maskEdge cut359_mask06 5 255,255,255,255]
+[charaLayer A sub #A]
+[charaLayer J sub #A]
+
+[charaFace A 0]
+[charaFadein A 0 0,250]
+[charaFadein J -190 0,100]
+[charaFadein I 0.1 -300,-300]
+[wt 1.0]
+
+[charaMove I 300,-300 90.0]
+[charaMove J 190,100 90.0]
+[cueSe SE_21 21_ad1066 1.0 0.7]
+[fadein black 1.0]
+[wait fade]
+
+[charaScale D 1.2]
+[charaScale C 1.2]
+[charaScale B 1.2]
+[charaScale A 1.1]
+
+[charaTalk off]
+[charaFace D 3]
+[charaFadein D 0.7 -360,0]
+[charaMove D -370,0 0.5]
+[charaRelativeLoopMove D 2 0,-4 0,0 0.6 0.6 0]
+
+[charaFace C 0]
+[charaFadein C 0.7 -40,0]
+[charaMove C -50,0 0.5]
+[charaRelativeLoopMove C 2 0,-5 0,0 0.55 0.55 0]
+
+[charaFace B 6]
+[charaFadein B 0.7 330,0]
+[charaMove B 320,0 0.5]
+[charaRelativeLoopMove B 2 0,-7 0,0 0.7 0.7 0]
+[wt 1.0]
+
+[cueSeVolume 21_ad1066 1.0 0.3]
+[bgm BGM_EVENT_147 1.0 1.0]
+
+[charaTalk on]
+[charaTalk D]
+
+＠ダンテ
+Heh…… The triumph of solidarity…… Combining the strength of four makes things[r]surprisingly easy……
+[k]
+
+[charaTalk C]
+[charaFace C 11]
+
+＠モリアーティ
+I wonder what kind of cooking method suits demonic boar meat, hmm.
+[k]
+[charaTalk B]
+[charaFace B 11]
+
+＠マシュ
+そうですね。豚肉みたいなものですし……。
+[k]
+
+？1：ポークチョップとか？
+
+[charaTalk C]
+[charaFace C 4]
+
+＠モリアーティ
+それはまたアメリカ人好みだな！
+[k]
+
+？2：生姜焼きとか？
+
+[charaTalk D]
+[charaFace D 9]
+
+＠ダンテ
+……それはなんだい……？[r]ジンジャーを使ったタレに漬け込んで作る？
+[k]
+
+[charaFace D 16]
+
+＠ダンテ
+ふむ……美味そうだ。
+[k]
+
+？！
+
+[charaFace D 10]
+
+＠ダンテ
+フフ……だが残念。魔猪肉はこのまま渡そう。[r]この暴食区では、そうするのがマナーだ……。
+[k]
+
+[charaTalk A]
+[subRenderFadein #A 0.3 0,-300]
+[wt 0.3]
+
+＠カドック
+調理は依頼元がやる、ってことか？
+[k]
+
+[subRenderFadeout #A 0.2]
+[wt 0.3]
+
+[charaTalk C]
+[charaFace C 0]
+
+＠モリアーティ
+そうじゃない。彼らはこれを、焼くこともしない。[r]生のまま、少しずつ食べるんだよ。
+[k]
+
+[charaTalk B]
+[charaFace B 12]
+
+＠マシュ
+な、生のままですか？[r]それは危険です。豚肉は寄生虫が……。
+[k]
+
+[charaTalk D]
+[charaFace D 17]
+
+＠ダンテ
+フフ……彼らは味を求めている訳じゃない。[r]ただ、『暴食』の欲求があるだけだ……。
+[k]
+
+[charaTalk C]
+[charaFace C 0]
+
+＠モリアーティ
+マシュ嬢の気持ちもわかるんだけどね。[r]彼らにとって健康も寄生虫も無視できる範囲だ。
+[k]
+
+[charaTalk D]
+[charaFace D 0]
+
+＠ダンテ
+……まあ、そもそもこの罪を浄化する煉獄に、[r]寄生虫の類いが潜んでいるかといえば……。
+[k]
+
+＠ダンテ
+怪しいところだと私は思ってたりする……。
+[k]
+
+[charaTalk C]
+[charaFace C 4]
+
+＠モリアーティ
+何しろ腐ることすらないからネ。
+[k]
+
+＠モリアーティ
+腐敗するために必要な菌がないっぽい。[r]でも不思議なことにヨーグルトは作れるヨ！
+[k]
+
+[charaTalk B]
+[charaFace B 5]
+
+＠マシュ
+乳酸菌は例外ということでしょうか。
+[k]
+
+[charaTalk A]
+[charaFace A 4]
+[subRenderFadein #A 0.2 0,-300]
+[wt 0.3]
+
+＠カドック
+……もしかして裁判長が入れていい菌と悪い菌を[r]区分してるのか……？
+[k]
+
+[subRenderFadeout #A 0.2]
+[wt 0.3]
+
+[charaTalk D]
+[charaFace D 5]
+
+＠ダンテ
+マジでそうなら、マメ……。
+[k]
+
+[messageOff]
+[fadeout black 1.5]
+[bgmStop BGM_EVENT_147 1.5]
+[seStop 21_ad1066 1.5]
+[wait fade]
+
+[charaRelativeLoopMoveStop B]
+[charaRelativeLoopMoveStop D]
+[charaRelativeLoopMoveStop C]
+[charaFadeout D 0.1]
+[charaFadeout C 0.1]
+[charaFadeout B 0.1]
+[charaFadeout A 0.1]
+[charaFadeout I 0.1]
+[charaFadeout J 0.1]
+[charaScale D 1.0]
+[charaScale C 1.0]
+[charaScale B 1.0]
+[charaScale A 1.0]
+[charaLayer A normal]
+[charaLayer J normal]
+[scene 246902]
+[wt 1.5]
+
+[fadein black 1.5]
+[wait fade]
+[wt 0.5]
+
+[se ad60]
+[seStop ad60 0.5]
+[charaTalk C]
+[charaScale C 1.2]
+[charaScale E 1.2]
+[charaScale G 1.3]
+[charaFace C 6]
+[charaFadein C 0.4 100,0]
+[charaFadein G 0.4 -100,-300]
+[charaMove C 80,0 0.5]
+[charaMove G -120,-300 0.5]
+[charaPut E -420,0]
+[charaFace E 1]
+[charaFadeTime E 0 0]
+[wt 0.7]
+
+[bgm BGM_EVENT_25 0.1]
+
+＠モリアーティ
+Mr. Stringer, your delivery has arrivedー.
+[k]
+
+[messageOff]
+[charaMoveEase G 50,-300 1.0 easeOutSine]
+[charaMoveEase C 250,0 1.0 easeOutSine]
+[charaMoveEase E -250,0 1.0 easeOutSine]
+[wt 0.4]
+[charaTalk E]
+[charaFadeTime E 0.4 1.0]
+[wt 0.6]
+
+＠暴食区の罪人
+Thank you from the bottom of my heart for delivering God's gift.[r]Now I can practice temperance and endure my gluttony.
+[k]
+
+[charaTalk C]
+[charaFace C 5]
+
+＠モリアーティ
+Think nothing of it.
+[k]
+
+＠モリアーティ
+If any disputes should arise, remember to call upon the attorneys at the M&D Law Firm.
+[k]
+
+[charaTalk E]
+[charaFace E 0]
+
+＠暴食区の罪人
+Shouldn't you be saying that to the arch-sinners of hell?[r]We do nothing more than pray.
+[k]
+
+[charaTalk C]
+[charaFace C 6]
+
+＠モリアーティ
+Fair point.
+[k]
+
+[charaTalk E]
+[charaFace E 1]
+
+＠暴食区の罪人
+Well then, here is your "Crystal of Prayer."[r]Here you go.
+[k]
+
+[messageOff]
+[charaTalk off]
+[charaMove E -230,0 0.8]
+[wt 1.0]
+[charaMoveReturn C 250,-4 0.6]
+[wt 0.3]
+[se ade281 0.5]
+[wt 0.4]
+
+[charaTalk on]
+[charaTalk C]
+[charaFace C 6]
+[charaFace K 6]
+[charaFadein K 0.1 1]
+
+＠モリアーティ
+Thank you kindly.
+[k]
+
+[messageOff]
+[se ad60]
+[charaFadeout E 0.4]
+[wt 1.0]
+[seStop ad60 1.0]
+[wt 1.4]
+[charaTalk C,K]
+[charaFadeout C 0.4]
+[charaFadeout G 0.4]
+[wt 0.6]
+[charaFace K 4]
+
+＠K：モリアーティ
+Here, this is for you.
+[k]
+
+[messageOff]
+[se ad478]
+[charaMoveReturn K 0,3 0.4]
+[wt 0.5]
+[charaFadeout C 0.2]
+[wt 0.4]
+
+[se ad215]
+[wt 0.6]
+
+[charaFadeout K 0.4]
+[wt 0.5]
+
+[bgmStop BGM_EVENT_25 2.0]
+
+[charaPut H 0,-300]
+[charaScale F 0.65]
+[charaFadein F 0.5 0,-120]
+[charaFadeTime H 0.2 0.5]
+[wt 0.2]
+[cueSe Battle bas2]
+[wt 2.0]
+
+？1：A Holy Grail... droplet...!?
+？！
+
+[charaFadeout F 0.4]
+[charaFadeout H 0.4]
+[wt 0.5]
+
+[se ad666]
+[charaTalk B]
+[charaFace B 12]
+[charaFadein B 0.2 1]
+[charaMoveScale B 1.1 0.4]
+[charaMove B 0,12 0.4]
+[wt 0.2]
+[seStop ad666 0.4]
+＠マシュ
+Master, wa-, wait just a moment.[wt 1.4][charaFace B 5][r]...This is definitely a "Grail Drop."
+[k]
+
+[charaFace B 2]
+
+＠マシュ
+Such a precious thing...!?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[bgm BGM_EVENT_141 0.1]
+
+[charaScale C 1.0]
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+Around here, it's known as a "Crystal of Prayer."
+[k]
+
+＠モリアーティ
+Apparently, if you keep praying earnestly enough,[r] it just pops right up out of nowhere.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaScale B 1.0]
+[charaTalk B]
+[charaFace B 21]
+[charaFadein B 0.1 1]
+
+＠マシュ
+Just like that!?
+[k]
+
+[charaFadeout B 0.1]
+[wt 0.1]
+
+[charaTalk C]
+[charaFace C 0]
+[charaFadein C 0.1 1]
+
+＠モリアーティ
+Just like that.
+[k]
+
+[charaFadeout C 0.1]
+[wt 0.1]
+
+[charaTalk A]
+[charaFace A 4]
+[charaFadein A 0.1 1]
+
+＠カドック
+...For now, Mash. Secure it.
+[k]
+
+＠カドック
+If things like this are just lying around everywhere...[wt 1.2][charaFace A 3][r]that could spell trouble.
+[k]
+
+
+
+
+
+[charaFace A 1]
+
+＠カドック
+No matter how small, it's still a magical energy resource.[r]There's a chance it could scatter bad influences around the area.
+[k]
+
+＠カドック
+Besides, magical energy resources aren't all that useful to Sinners anyway.
+[k]
+
+？1：So you're saying it's better to give it to someone as a reward...?
+？！
+
+[charaFace A 1]
+
+＠カドック
+Exactly.[r]It's not something we should just let circulate freely, but...
+[k]
+
+[charaFadeout A 0.1]
+[wt 0.1]
+
+[charaTalk D]
+[charaFace D 0]
+[charaFadein D 0.1 1]
+
+＠ダンテ
+...Regardless, this is necessary.[r]When we get back, you should hand it over to Amakusa Shirou...
+[k]
+
+
+[messageOff]
+[fadeout black 2.0]
+[bgmStop BGM_EVENT_141 2.0]
+[wait fade]
+[soundStopAll]
+[end]

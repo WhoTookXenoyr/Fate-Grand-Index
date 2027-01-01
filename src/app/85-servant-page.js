@@ -69,11 +69,37 @@ function spParamsHTML(s) {
 
 /* ---------- Ascension and Skill Reinforcement Materials ---------- */
 const spItem = (pic, n, name) => `<span class="sp-item" title="${esc(name)}: ${fmt(n)}"><img src="${esc(pic)}" alt="${esc(name)}" loading="lazy" decoding="async"><b>${n >= 1e4 ? qpShort(n) : fmt(n)}</b></span>`;
+/* (0.96.0) Noyr (1 Jan 2027): "When I add materials, does it show here that i have enough?" Under each material of a step
+   still to come: what you have / what it takes, and a green tick once that's enough for the step. The counts are the
+   Materials page's and the Planner's (evPref.have). Until you've filled one in, and on someone else's list, only the cost
+   shows, and a step you've passed keeps its cost alone. Each step is looked at by itself: two steps that take the same
+   material both count all of it (what everything takes together is the Planner's job). */
+const spTracks = () => !S.readOnly && Object.keys(evPref.have).length > 0;
+const spAmt = (n) => n >= 1e4 ? qpShort(n) : fmt(n);
+// rounded down, so 2,999,000 QP never reads as 3M/3M without its tick
+const spHaveAmt = (n) => { const u = n >= 1e9 ? 1e7 : n >= 1e8 ? 1e6 : n >= 1e6 ? 1e5 : n >= 1e4 ? 1e3 : 1; return spAmt(Math.floor(n / u) * u); };
+function spNeedParts(k, n, name) {
+  if (!spTracks()) return {cls: "sp-item", tip: `${name}: ${fmt(n)}`, b: spAmt(n)};
+  const h = haveOf(k), ok = h >= n;
+  return {cls: "sp-item hv" + (ok ? " ok" : ""), tip: `${name}: you have ${fmt(h)} of ${fmt(n)}, ${ok ? "enough" : fmt(n - h) + " short"}`, b: `<span class="sp-h">${spHaveAmt(h)}</span>/${spAmt(n)}${ok ? `<span class="sr"> enough</span>` : ""}`};
+}
+const spNeed = (pic, k, n, name) => { const p = spNeedParts(k, n, name); return `<span class="${p.cls}" data-sp-k="${esc(k)}" data-sp-n="${n}" data-sp-t="${esc(name)}" title="${esc(p.tip)}"><img src="${esc(pic)}" alt="${esc(name)}" loading="lazy" decoding="async"><b>${p.b}</b></span>`; };
+// a count changed (here, on the Materials or Event page, by Class Score, an import or sync): the open page follows
+function spHavePatch() {
+  const d = document.getElementById("dossier"); if (!d) return;
+  d.querySelectorAll("[data-sp-k]").forEach((el) => { const p = spNeedParts(el.dataset.spK, num(el.dataset.spN) || 0, el.dataset.spT); el.className = p.cls; el.title = p.tip; el.querySelector("b").innerHTML = p.b; });
+  d.querySelectorAll("input[data-ev-have]").forEach((x) => { if (x !== document.activeElement) x.value = evPref.have[x.dataset.evHave] || ""; });
+  plPatch();
+}
+const evPrefSave85 = evPrefSave;
+evPrefSave = function () { evPrefSave85(); spHavePatch(); };
+const evPrefFresh85 = evPrefFresh;
+evPrefFresh = function () { const r = evPrefFresh85(); if (r) spHavePatch(); return r; };
 // a row of the game's data: [material, amount, material, amount, …] and its QP
 function spMatRow(label, sub, list, qp, done) {
   const it = [];
-  for (let i = 0; i + 1 < (list || []).length; i += 2) { const m = ATLAS_MATS[list[i]]; if (m) it.push(spItem(aimg(m[2]), list[i + 1], m[1])); }
-  if (qp) it.push(spItem(aimg(QP_IC), qp, "QP"));
+  for (let i = 0; i + 1 < (list || []).length; i += 2) { const m = ATLAS_MATS[list[i]]; if (m) it.push(done ? spItem(aimg(m[2]), list[i + 1], m[1]) : spNeed(aimg(m[2]), String(m[0]), list[i + 1], m[1])); }
+  if (qp) it.push(done ? spItem(aimg(QP_IC), qp, "QP") : spNeed(aimg(QP_IC), "qp", qp, "QP"));
   return `<li class="${done ? "done" : ""}"><span class="sp-ml"><b>${label}</b><small>${done ? "Done" : sub}</small></span><span class="sp-items">${it.join("") || `<span class="muted">Nothing</span>`}</span></li>`;
 }
 const spSum = (l) => (l || []).reduce((x, y) => x + (y || 0), 0);

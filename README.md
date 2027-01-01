@@ -263,6 +263,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.96.0-beta: do you have enough? (1 Jan 2027)
+
+- **Noyr (1 Jan 2027)**: "When I add materials, does it show here that i have enough?" Ascension, Skill Reinforcement and Append skill materials show have/need under each material and QP, with a tick once it's enough for that step (`spNeed` in `85-servant-page.js`). Each step is checked by itself; the Planner adds steps up.
+- Only the cost shows when nothing is filled in yet (`spTracks`), on someone else's list, and on a step that's done.
+- **In step**: `evPrefSave` and `evPrefFresh` are wrapped once more, so a count changed anywhere (Planner, Materials, Event page, Class Score, import, sync) updates the open servant page, the Planner's boxes included (`spHavePatch`).
+- `tests/test_88_servant_page.py`.
+
 ## 0.95.0-beta: profile pictures of your own (30 Dec 2026)
 
 - **Noyr (30 Dec 2026)**: "custom pfps too". The picker's third tab, Your own: a file (chosen, dropped or pasted), or a picture on a servant on your list, Workshop servants first. It's framed in the circle on a canvas (`FPC` in `88-profile-picture.js`) and sent as a 256-pixel square.

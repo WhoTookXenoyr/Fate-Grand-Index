@@ -66,6 +66,12 @@ html[data-skin="paper"] #dossier .d-sec > .sec-head > h3 { font-size: 23px; line
 .sp-item { position: relative; display: inline-flex; flex-direction: column; align-items: center; min-width: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; }
 .sp-item img { width: 42px; height: 42px; object-fit: contain; }
 .sp-item b { font-size: 12.5px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+/* (0.96.0) what you have / what it takes, with a tick on the picture once it's enough */
+.sp-item.hv { min-width: 58px; }
+.sp-item.hv b { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.sp-item.hv .sp-h { color: var(--ink); font-weight: 700; }
+.sp-item.hv.ok .sp-h { color: var(--quick); }
+.sp-item.hv.ok::after { content: "✓"; position: absolute; top: 25px; left: calc(50% + 8px); width: 17px; height: 17px; border-radius: 50%; background: #2f8f4e; color: #fff; font: 700 11px/17px var(--f-data); text-align: center; box-shadow: 0 0 0 2px var(--panel); }
 button.sp-item { cursor: pointer; }
 .sp-ap > summary { cursor: pointer; padding: 8px 0; font-weight: 600; font-size: 14px; }
 

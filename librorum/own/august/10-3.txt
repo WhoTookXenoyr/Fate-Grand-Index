@@ -92,7 +92,7 @@ They're both looking.
 ＠A：Pretender
 And then she never got any further. "Zonnebloem" was much too long. So she always made up her own ending.
 [k]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.2]
 [messageOff]
 [charaFadeout A 0.2]
@@ -139,9 +139,9 @@ Is there anyone I haven't called?
 Two hands go up.
 [k]
 [wt 1.2]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.4]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.4]
 ＠Voice
 Zonneke?

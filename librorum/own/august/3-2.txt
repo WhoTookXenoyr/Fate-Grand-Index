@@ -298,9 +298,9 @@ For science!
 She puts her back against the door frame. She does it without thinking about it, like you'd sit down in your own chair. Heels against the wood. Chin down.
 [k]
 [messageOff]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.1]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.1]
 ＠
 The line touches the top of her head. Exactly.

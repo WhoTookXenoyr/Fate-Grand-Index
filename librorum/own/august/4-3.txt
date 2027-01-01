@@ -330,7 +330,7 @@ Nobody says that it's all right. You all just sit there, in a row, and look at t
 [k]
 [wt 1.4]
 [messageOff]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.2]
 [se ad57 0 0.90]
 [shake 0.05 16 6 1.4]

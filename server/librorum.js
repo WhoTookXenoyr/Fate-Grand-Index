@@ -9,7 +9,7 @@
    behind this sign-in gate — do not remove them. */
 import {ensureSchema} from "./schema.js";
 import {sessionUser, isOwner} from "./auth.js";
-import {DATA, TAG} from "./librorum_data.js";
+import {DATA, TAG, TEXTS} from "./librorum_data.js";
 
 const ATLAS = "https://static.atlasacademy.io";
 const CSP = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: ${ATLAS}; media-src 'self' ${ATLAS}; ` +
@@ -55,6 +55,14 @@ function data(ctx) {
   return new Response(same || ctx.request.method === "HEAD" ? null : DATA, {status: same ? 304 : 200, headers: {"content-type": "text/javascript; charset=utf-8", etag}});
 }
 
+// (1 Jan 2027: the stories' scripts, own/ and tl/, are here for the same reason as data.js: as static files they could be read
+// without the check above, by another spelling of their address. Their pictures and sounds are still static files.)
+function text(ctx, path) {
+  const p = path.slice("/librorum/".length);
+  if (!/^(own|tl)\//.test(p) || !Object.prototype.hasOwnProperty.call(TEXTS, p)) return null;
+  return new Response(ctx.request.method === "HEAD" ? null : TEXTS[p], {status: 200, headers: {"content-type": "text/plain; charset=utf-8"}});
+}
+
 export async function librorum(ctx) {
   const url = new URL(ctx.request.url);
   if (ctx.request.method !== "GET" && ctx.request.method !== "HEAD") return new Response(null, {status: 405, headers: {...COMMON, allow: "GET, HEAD"}});
@@ -69,7 +77,7 @@ export async function librorum(ctx) {
   if (!u) return door(401, "This library is private", "Sign in with your Fate/Grand Index account first, then open this page again.", "Sign in on Fate/Grand Index");
   if (!ok) return door(403, "This library is for friends", "Only friends of this site’s owner can read here for now. Once they’ve accepted you as a friend on Fate/Grand Index, this page opens by itself.", "Go to your friends list");
   if (url.pathname === "/librorum") return new Response(null, {status: 302, headers: {...COMMON, location: "/librorum/", "cache-control": "no-store"}});
-  const res = url.pathname === "/librorum/data.js" ? data(ctx) : await ctx.next(), out = new Response(res.body, res);
+  const res = url.pathname === "/librorum/data.js" ? data(ctx) : text(ctx, url.pathname) || await ctx.next(), out = new Response(res.body, res);
   for (const k in COMMON) out.headers.set(k, COMMON[k]);
   out.headers.set("content-security-policy", CSP);
   // kept by the reader's own browser only; fonts and logos rarely change, the rest is asked again each time

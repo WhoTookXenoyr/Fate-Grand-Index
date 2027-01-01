@@ -140,8 +140,14 @@ def validate_chunk(src: str, out: str) -> list[str]:
     return issues
 
 
+class NoAnswer(Exception):
+    """Gemini answered, but with no text (an empty reply, or one it held back, e.g. finishReason SAFETY). Retrying the
+    same chunk rarely helps; a smaller piece of it often does, and otherwise the script is skipped for a later run."""
+
+
 def gemini_translate(chunk: str, api_key: str, model: str, min_interval: float, glossary_note: str = "") -> str:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    # (the key goes in a header, not the address, so it can't end up in an error message or a log line)
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     system = SYSTEM_PROMPT if not glossary_note else SYSTEM_PROMPT + "\n" + glossary_note + "\n"
     payload = {
         "system_instruction": {"parts": [{"text": system}]},
@@ -152,20 +158,15 @@ def gemini_translate(chunk: str, api_key: str, model: str, min_interval: float, 
         payload["generationConfig"] = {"temperature": 0.2}
     body = json.dumps(payload).encode("utf-8")
 
+    why = ""
     for attempt in range(1, MAX_RETRIES + 1):
         _wait_turn(min_interval)
         req = urllib.request.Request(
-            url, data=body, headers={"Content-Type": "application/json"}
+            url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
         )
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 data = json.load(r)
-            parts = data["candidates"][0]["content"]["parts"]
-            text = clean_output("".join(p.get("text", "") for p in parts))
-            if not text and attempt < MAX_RETRIES:
-                print(f"    [retry {attempt}/{MAX_RETRIES}] empty output, retrying...")
-                continue
-            return text
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503, 504) and attempt < MAX_RETRIES:
                 retry_after = e.headers.get("Retry-After")
@@ -175,13 +176,37 @@ def gemini_translate(chunk: str, api_key: str, model: str, min_interval: float, 
                 continue
             detail = e.read().decode("utf-8", errors="replace")
             raise RuntimeError(f"Gemini API error {e.code}: {detail}") from e
-        except (KeyError, IndexError) as e:
+        except (urllib.error.URLError, TimeoutError) as e:
             if attempt < MAX_RETRIES:
-                print(f"    [retry {attempt}/{MAX_RETRIES}] unexpected response shape ({e}), retrying...")
-                time.sleep(5)
+                print(f"    [retry {attempt}/{MAX_RETRIES}] {e}, waiting 10s...")
+                time.sleep(10)
                 continue
-            raise RuntimeError(f"Unexpected Gemini API response: {data}") from e
-    raise RuntimeError("Exceeded max retries calling Gemini API.")
+            raise RuntimeError(f"Gemini API unreachable: {e}") from e
+        cands = data.get("candidates") or []
+        parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
+        text = clean_output("".join(p.get("text", "") for p in parts))
+        if text:
+            return text
+        # no text: say why (finishReason, or the prompt's blockReason), and try once or twice more
+        why = (cands[0].get("finishReason") if cands else None) or (data.get("promptFeedback") or {}).get("blockReason") or "empty"
+        if attempt >= 3:
+            break
+        print(f"    [retry {attempt}/3] no text from Gemini ({why}), retrying...")
+        time.sleep(5)
+    raise NoAnswer(why)
+
+
+def translate_chunk(ch: str, api_key: str, model: str, interval: float, glossary: dict[str, str], depth: int = 0) -> str:
+    """One chunk; when Gemini gives no text for it, its two halves are tried instead (down to a few lines)."""
+    try:
+        return gemini_translate(ch, api_key, model, interval, glossary_for_chunk(ch, glossary))
+    except NoAnswer as e:
+        n = len(ch.splitlines())
+        halves = chunk_script(ch, max_lines=max(1, n // 2)) if depth < 3 and n >= 16 else []
+        if len(halves) < 2:
+            raise
+        print(f"    [split] no text for {n} lines ({e}); trying {len(halves)} smaller pieces")
+        return "\n".join(translate_chunk(h, api_key, model, interval, glossary, depth + 1) for h in halves)
 
 
 def chunk_script(text: str, max_lines: int = 140) -> list[str]:
@@ -269,6 +294,7 @@ def main():
     deadline = time.monotonic() + args.max_minutes * 60 if args.max_minutes > 0 else None
     translated = 0
     warned = 0
+    skipped = []
     stopped_early = False
 
     for wid in war_ids:
@@ -297,22 +323,33 @@ def main():
             raw = fetch_text(u)
             chunks = chunk_script(raw)
             parts = []
-            for idx, ch in enumerate(chunks, 1):
-                print(f"  [run] {sid} ({idx}/{len(chunks)})")
-                gnote = glossary_for_chunk(ch, glossary)
-                out_ch = gemini_translate(ch, api_key, args.model, args.interval, gnote)
-                issues = validate_chunk(ch, out_ch)
-                if issues:
-                    warned += 1
-                    print(f"    [warn] {sid} ({idx}/{len(chunks)}): {', '.join(issues)}")
-                parts.append(out_ch)
+            try:
+                for idx, ch in enumerate(chunks, 1):
+                    print(f"  [run] {sid} ({idx}/{len(chunks)})")
+                    out_ch = translate_chunk(ch, api_key, args.model, args.interval, glossary)
+                    issues = validate_chunk(ch, out_ch)
+                    if issues:
+                        warned += 1
+                        print(f"    [warn] {sid} ({idx}/{len(chunks)}): {', '.join(issues)}")
+                    parts.append(out_ch)
+            except NoAnswer as e:
+                # (1 Jan 2027: one script Gemini won't answer no longer ends the run and loses the others. It's left
+                # out, with no file, so the next run tries it again.)
+                skipped.append(sid)
+                print(f"  [fail] {sid}: no text from Gemini ({e}); skipped, the next run tries it again")
+                continue
+            # each script is written as soon as it's done, so whatever stops the run later keeps it
             write_atomic(out_path, "\n".join(parts) + "\n")
             translated += 1
             print(f"  [done] {sid}")
 
     if not args.dry_run:
         print(f"Translated {translated} script(s)" + (f" ({warned} chunk warning(s))." if warned else "."))
-
+        if skipped:
+            print(f"::warning::Gemini gave no text for {len(skipped)} script(s), which were skipped and will be tried on the next run: {', '.join(skipped)}")
+        # (nothing done at all and something failed: the run is red, so it's noticed)
+        if skipped and not translated:
+            raise SystemExit(1)
 
 if __name__ == "__main__":
     main()

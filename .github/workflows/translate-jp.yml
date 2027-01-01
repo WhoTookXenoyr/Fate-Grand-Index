@@ -59,6 +59,7 @@ jobs:
             exit 1
           fi
       - name: Translate JP scripts with Gemini
+        id: translate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WARS: ${{ inputs.wars }}
@@ -78,11 +79,16 @@ jobs:
             args+=("${war_list[@]}")
           fi
           python tools/translate_jp.py "${args[@]}"
+      # (1 Jan 2027: these two also run when the translation step fails, e.g. on a spent quota, so the scripts it
+      # finished before that are kept; the run still shows red)
       - name: Rebuild site and verify
+        id: rebuild
+        if: ${{ !cancelled() && steps.translate.outcome != 'skipped' }}
         run: |
           python tools/build.py
           python tools/build.py --check
       - name: Commit, or open the pull request
+        if: ${{ !cancelled() && steps.rebuild.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

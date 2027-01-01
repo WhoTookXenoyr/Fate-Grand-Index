@@ -50,7 +50,7 @@ window.FGL_OWN = {
   // what her True Name is made of (own2.js); the first card is the game's
   pics: {first: "https://static.atlasacademy.io/NA/CharaGraph/2500600/2500600a@1.png", under: "own/august/true-under.webp", drowned: "own/august/drowned.webp", herCard: "own/august/true-card.webp", empty: "own/august/true-water.webp", herself: "own/august/true-happy.webp"},
   snd: {own_theme: "own/zero-percent/theme.mp3", own_dawn: "own/zero-percent/dawn.mp3", own_drip: "own/zero-percent/drip.mp3", own_scan: "own/zero-percent/scan.mp3", own_sea: "own/zero-percent/sea.wav", own_sizzle: "own/zero-percent/sizzle.wav", own_bells: "own/zero-percent/bells.wav",
-    own_creak: "own/august/creak.mp3", own_lick: "own/august/lick.mp3", own_key: "own/august/key.mp3", own_scratch: "own/august/scratch.mp3", own_name: "own/august/name.mp3"}
+    own_creak: "own/august/creak.mp3", own_lick: "own/august/lick.mp3", own_key: "own/august/key.mp3", own_scratch: "own/august/scratch.mp3", own_heart: "own/august/heart.mp3", own_name: "own/august/name.mp3"}
 };
 const {ramp, out, into, soft, hump, mix, over, add, fill, keep, paint, noise, SERIF, FONT, TAU} = window.FGL_MOMENTS.tools;
 const {dot, css, rand, lim} = window.FGL_FX.tools, W = 1344, H = 640, Q = 1.5, LINE = 96, FX = -250, FY = -44;

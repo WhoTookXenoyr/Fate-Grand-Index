@@ -45,7 +45,7 @@ A potato floats up over the edge.
 ＠C：Van Gogh (Miner)
 Is that good? Is that a good sign? Is that a SIGNAL?
 [k]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.0]
 [charaFadeout C 0.2]
 ＠

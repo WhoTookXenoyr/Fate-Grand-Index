@@ -297,7 +297,7 @@ Ehe.
 Van Gogh thinks that there's a house for that. With a clock on it, and a very big book.
 [k]
 [wt 1.4]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.4]
 [charaFadeout B 0.1]
 [charaTalk A]

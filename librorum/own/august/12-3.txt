@@ -158,7 +158,7 @@ Hihi.
 ＠
 She doesn't move. You don't, either.
 [k]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.2]
 ＠
 Then, very slowly, she bends down, and pushes the curtain aside.

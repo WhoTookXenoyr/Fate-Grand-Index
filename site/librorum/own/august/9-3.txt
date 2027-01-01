@@ -135,7 +135,7 @@ A girl. Two years old. It would've been that night. She'd have come in by boat.
 Under "arrived", or under "missing"?
 [k]
 [wt 1.6]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.2]
 [charaTalk L]
 [charaFace L 6]
@@ -301,7 +301,7 @@ It's the notary's. He always took a napkin!
 ＠
 "We could not see the church. We could see a person on the roof of the town hall, with a lamp. We kept her on our right."
 [k]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.4]
 [charaTalk L]
 [charaFace L 6]
@@ -328,7 +328,7 @@ They SAW me...
 [messageOff]
 [charaFadeout L 0.2]
 [wt 1.2]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.2]
 ＠
 "Eight persons on board. All eight arrived."

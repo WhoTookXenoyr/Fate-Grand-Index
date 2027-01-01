@@ -180,7 +180,7 @@ Very slowly, she puts hers up too.
 Name?
 [k]
 [wt 0.8]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 0.9]
 [charaTalk A]
 [charaFace A 4]
@@ -188,14 +188,14 @@ Name?
 ＠A：Pretender
 I...
 [k]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 0.9]
 [charaFace A 3]
 ＠A：Pretender
 Just a minute. I had it on the way in.
 [k]
 [wt 0.8]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.0]
 [charaFace A 1]
 ＠A：Pretender

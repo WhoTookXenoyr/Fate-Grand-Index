@@ -248,7 +248,7 @@ She stands up.
 ＠
 She turns around, and for the first time, she looks at the hook.
 [k]
-[se bac22 0 0.79]
+[se own_heart 0 1.02]
 [wt 1.4]
 [messageOff]
 [fadeout black 1.4]

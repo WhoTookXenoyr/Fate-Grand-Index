@@ -315,7 +315,7 @@ function slotsOf(s) {
 // 0.25.0: a picture of your own (fan art) has a tile after the costumes; it isn't a stage or costume anywhere else
 const FAN_SLOT = {k: "fan", t: "Fan art"};
 const artSlots = (s) => slotsOf(s).concat([FAN_SLOT]);
-const slotLabel = (s, k) => { const f = artSlots(s).find((x) => x.k === k); return f ? f.t : "Image"; };
+const slotLabel = (s, k) => { const f = artSlots(s).find((x) => x.k === k); return f ? f.t : k === "tf" && tfCan(s) ? tfCan(s).tf.n : "Image"; };
 const artOf = (s, k) => (s && s.art && typeof s.art[k] === "string" && s.art[k] && S.urlCache[s.art[k]]) ? s.art[k] : null;
 const artSrc = (id) => S.urlCache[id] || "";
 function iconSlot(s) {
@@ -373,8 +373,8 @@ async function uploadArt(id, slot, file) {
   const cur = S.servants.find((x) => x.id === id) || s;
   const old = artOf(cur, slot);
   cur.art = Object.assign({}, cur.art || {}, {[slot]: r.id});
-  if (!artOf(cur, cur.artStage)) cur.artStage = slot;
-  S.viewStage[id] = slot;
+  if (!artOf(cur, cur.artStage) && slot !== "tf") cur.artStage = slot;
+  if (slot !== "tf") S.viewStage[id] = slot;
   const ok = await writeDoc("servants", cur);
   renderList(); renderDossier(); renderParties();
   if (ok && old && old !== r.id) { try { await S.assets.delete(old); } catch (e) {} }
@@ -416,7 +416,7 @@ function artHTML(s) {
   let slot = viewSlot(s); if (!slots.some((x) => x.k === slot)) slot = "1";
   const id = artOf(s, slot);
   const label = slotLabel(s, slot);
-  const canEdit = !!S.assets && !S.readOnly;
+  const canEdit = !!S.assets && !S.readOnly && !s.asForm;
   const busy = S.uploading && S.uploading.id === s.id && S.uploading.slot === slot;
   let frame;
   if (busy) frame = `<div class="art-frame drop"><div class="drop-msg"><strong>Uploading ${esc(label)}…</strong></div></div>`;
@@ -1420,7 +1420,7 @@ function linkChips(s, slots, action, extra) {
 
 function npSectionHTML(s) {
   const got = npTableOf(s), T = got.T;
-  const ed = S.npEdit === s.id && !S.readOnly;
+  const ed = S.npEdit === s.id && !S.readOnly && !s.asForm;
   const gi = npGi(s, T), G = T.g[gi], list = npInGroup(T, gi), vi = npVi(s, T), V = T.v[vi], j = Math.max(0, list.indexOf(vi));
   const card = npField(s, V, vi, "card"), cc = cardCls(card), npl = num(s.npLevel);
   // (0.85.0) icons at the values, as in the skill tables
@@ -1454,8 +1454,9 @@ function npSectionHTML(s) {
   const showOc = ed || !!V.oc || V.ocRows.some((r) => r.label || r.vals.some(Boolean));
   const base = CARD_MULT[card] ? `<span>Base Damage: x${CARD_MULT[card]}</span>${ed ? `<small class="npt-auto">from the ${esc(card)} card</small>` : ""}` : ed ? `<span>Base Damage: x</span>${cell("f:base", V.base, "1.0")}` : (V.base ? `Base Damage: x${esc(V.base)}` : `<span>Base Damage: <span class="npt-empty">—</span></span>`);
   return `<section class="d-sec np-sec">
-    <div class="sec-head"><h3>Noble Phantasm ${npl ? `<small>your NP${npl} column is underlined</small>` : ""}</h3>${S.readOnly ? "" : `<div class="sec-btns">${ed ? "" : icEdBtn(s, "np")}<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="np-edit">${ed ? "Done editing" : "Edit table"}</button></div>`}</div>
+    <div class="sec-head"><h3>Noble Phantasm ${npl ? `<small>your NP${npl} column is underlined</small>` : ""}</h3>${S.readOnly || s.asForm ? "" : `<div class="sec-btns">${ed ? "" : icEdBtn(s, "np")}<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="np-edit">${ed ? "Done editing" : "Edit table"}</button></div>`}</div>
     <div class="npt-box ${cc}"${CARDS.includes(card) ? ` data-atmo="${card.toLowerCase()}"` : ""}>
+      ${ed ? "" : tfSvTabs(s, "np")}
       ${showForms ? `<div class="npt-tabs npt-forms" role="tablist" aria-label="Noble Phantasm forms">${forms}</div>` : ""}
       ${showVers ? `<div class="npt-tabs npt-vers${showForms ? " sub" : ""}" role="tablist" aria-label="Noble Phantasm versions">${vers}</div>` : ""}
       ${tools}
@@ -1509,7 +1510,7 @@ function viewFor(s, slots, claimed) {
 }
 function skSetsPanelHTML(s) {
   const sets = skSets(s);
-  if (!sets.length) return S.readOnly ? "" : `<section class="d-sec sk-ask"><p>Does this servant get a different set of skills in a costume, at a certain stage or after an NP power-up?</p><button type="button" class="btn sm" data-action="sk-sets-on">Yes, add a skill set</button></section>`;
+  if (!sets.length) return S.readOnly || tfCan(s) ? "" : `<section class="d-sec sk-ask"><p>Does this servant get a different set of skills in a costume, at a certain stage or after an NP power-up?</p><button type="button" class="btn sm" data-action="sk-sets-on">Yes, add a skill set</button></section>`;
   const ks = [0].concat(sets.map((_, i) => i + 1));
   if (!S.skMgr[s.id]) {
     const pills = ks.map((k) => { const sl = k ? (sets[k - 1].slots || []) : []; return `<span class="sk-pill"><b>${esc(skSetName(s, k))}</b> <small>${k ? (sl.length ? "↔ " + esc(slotNames(s, sl)) : "NP form, picked by hand") : "everything else"}</small></span>`; }).join("");
@@ -1531,7 +1532,7 @@ function skillsSectionHTML(s) {
   const tabs = sets.length ? `<div class="sk-tabs" role="tablist" aria-label="Skill sets">${ks.map((j) => `<button type="button" role="tab" aria-selected="${j === k}" data-action="sk-set" data-k="${j}">${esc(skSetName(s, j))}</button>`).join("")}</div>` : "";
   const sl = k ? (sets[k - 1].slots || []) : [];
   const note = sets.length ? (k ? (sl.length ? "Skills for " + slotNames(s, sl) : "Skills for this NP form or state") : "Default skills") : "";
-  return `<section class="d-sec sk-sec"><div class="sec-head"><h3>Skills <small>your levels are marked</small></h3>${icEdBtn(s, "sk")}</div>${icEdOn(s, "sk") ? `<p class="sk-note">Press an icon to change it. The table shows it at the value that line is about.</p>` : ""}${tabs}${note ? `<p class="sk-note">${esc(note)}</p>` : ""}
+  return `<section class="d-sec sk-sec"><div class="sec-head"><h3>Skills <small>your levels are marked</small></h3>${icEdBtn(s, "sk")}</div>${icEdOn(s, "sk") ? `<p class="sk-note">Press an icon to change it. The table shows it at the value that line is about.</p>` : ""}${tfSvTabs(s, "sk")}${tabs}${note ? `<p class="sk-note">${esc(note)}</p>` : ""}
       <div class="skills">${[0, 1, 2].map((i) => skillHTML(s, i, infos, k)).join("")}</div>
     </section>`;
 }

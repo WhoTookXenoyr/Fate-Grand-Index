@@ -1,0 +1,79 @@
+import os
+# 0.97.0-beta: a servant who turns into another one in battle (Super Aoko): in Past Chaldea and on your own page.
+import sys
+from playwright.sync_api import sync_playwright
+sp = sys.argv[1]; URL = os.environ.get("FGI_URL") or "file://" + sp
+REAL = os.environ.get("FGI_SHOTS")  # a folder: with the game's own pictures, for a look at it
+errs, fails = [], []
+def check(label, ok):
+    print(("PASS " if ok else "FAIL ") + label)
+    if not ok: fails.append(label)
+SEE = """(q) => { const d = document.querySelector(q), t = (s) => { const e = d.querySelector(s); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
+  return {h: t('h2'), sk: [...d.querySelectorAll('.skills .sk-nm')].map((x) => x.textContent), np: t('.npt-title b'), ps: d.querySelectorAll('.ps-row').length, pic: (d.querySelector('.art-frame img[data-art], .pcd-frame img') || {}).src || '',
+    stats: [...d.querySelectorAll('.stat-grid .v, .pcd-stats td')].map((x) => x.textContent), deck: [...d.querySelectorAll('.deck .cmd, .pcd-cards img')].map((x) => (x.alt || x.getAttribute('aria-label') || '').replace(/^Card \\d: /, '')[0]).join(''),
+    on: [...d.querySelectorAll('.tf-bar [aria-pressed="true"], .tf-tabs [aria-selected="true"]')].map((x) => x.dataset.v).join(''), edit: d.querySelectorAll('[data-action="np-edit"], [data-action="ps-edit"], [data-action="sk-icons"], [data-action="edit-traits"], [data-action="art-remove"], .deck button').length, over: d.scrollWidth - d.clientWidth}; }"""
+def page(b, w=1280, h=900, look="beta", layout="modern", motion="reduce"):
+    ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="light", has_touch=w < 900, reduced_motion=motion, device_scale_factor=2 if REAL else 1); pg = ctx.new_page()
+    pg.add_init_script("""const P='spirit-origin-list:v1:';for (const [k, v] of Object.entries({intro:'1',news:'9.9.9',theme:'light',ui:JSON.stringify({look:'%s'}),layout:'%s'})) localStorage.setItem(P + k, v);""" % (look, layout))
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("https://fonts.**", lambda r: r.abort()); pg.route("https://api.atlasacademy.io/**", lambda r: r.fulfill(status=404, body="{}"))
+    if not REAL: pg.route("https://static.atlasacademy.io/**", lambda r: r.fulfill(path=f"{sp}/ph_face.png", content_type="image/png"))
+    pg.goto(f"{URL}/_seeded.html#past/413"); pg.wait_for_selector("#pc-dlg .tf-bar"); pg.wait_for_timeout(3000 if REAL else 500)
+    return pg
+def shot(pg, n, q=None):
+    if REAL: pg.wait_for_timeout(2500); (pg.locator(q).first if q else pg).screenshot(path=f"{REAL}/{n}.png")
+def saved(pg): return pg.evaluate("""() => { for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)); if (v && v.includes('Aozaki Aoko') && v.includes('npLevel')) return v; } return ''; }""")
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = page(b)
+    a = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-aoko")
+    check(f"Past Chaldea opens on Aoko ({a['h']}, {a['sk']}, {a['np']}, {a['stats'][:4]}, {a['deck']})", a["h"] == "Aozaki Aoko" and a["sk"][0] == "Load Magic Bullet" and a["np"] == "Unfinished Blue" and a["stats"][1] == "14,250" and a["deck"] == "QAABB" and a["on"] == "000")
+    pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-super")
+    check(f"and turns into Super Aoko ({c['h']}, {c['sk']}, {c['np']}, {c['stats']}, {c['deck']}, {c['ps']})", c["h"] == "Super Aoko" and c["sk"] == ["Find the Milky Way", "Magic Circuit (Orbit)", "First Star"] and c["np"] == "Earthlight Starbow" and c["stats"] == ["1,940", "13,230", "14,494", "17,034", "1,944", "12,584", "13,775", "16,169"] and c["deck"] == "QAAAB" and c["ps"] == 6 and c["pic"].startswith("data:image/webp") and c["on"] == "111")
+    check("one look, so no stages to press", pg.evaluate("document.querySelectorAll('#pc-dlg [data-action=\"pc-pic\"]').length") == 0)
+    y = pg.evaluate("""() => { const q = () => document.querySelector('#pc-dlg .tf-tabs[class*=npt] [data-v="0"]'); q().scrollIntoView({block: 'center'}); const y = q().getBoundingClientRect().top; q().click(); return [y, q().getBoundingClientRect().top]; }""")
+    check(f"the tab over the NP turns her back and stays where it was ({y})", abs(y[0] - y[1]) < 2 and pg.evaluate(SEE, "#pc-dlg")["h"] == "Aozaki Aoko")
+    # (the search knows her other name)
+    pg.click('#pc-dlg [data-action="pc-add"]'); pg.wait_for_timeout(900); pg.evaluate("document.querySelector('#pc-dlg [data-action=\"pc-close\"]').click()")
+    pg.check("[data-pc-mine]"); pg.fill('[data-pc-q="q"]', "super aoko"); pg.wait_for_timeout(400)
+    check("Past Chaldea's search finds her as Super Aoko", pg.evaluate("[...document.querySelectorAll('.pc-card .pc-n')].map((x) => x.textContent).join()") == "Aozaki Aoko")
+    # on your own page
+    pg.evaluate("document.querySelector('.pc-card').click()"); pg.click('#pc-dlg [data-action="pc-go"]'); pg.wait_for_selector("#dossier .tf-bar"); pg.wait_for_timeout(700)
+    D = "#dossier"
+    m = pg.evaluate(SEE, D); n0 = saved(pg); shot(pg, "own-aoko")
+    check(f"on your own page she's Aoko first ({m['h']}, {m['stats']}, {m['on']}, {m['edit']} edit buttons)", m["h"] == "Aozaki Aoko" and m["stats"] == ["14,250", "11,319"] and m["on"] == "000" and m["edit"] > 5)
+    pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(700); n = pg.evaluate(SEE, D); shot(pg, "own-super")
+    check(f"Super Aoko: skills, NP, HP, ATK, cards, picture, passives ({n})", n["h"] == "Super Aoko" and n["sk"] == c["sk"] and n["np"] == c["np"] and n["stats"] == ["13,230", "12,584"] and n["deck"] == "QAAAB" and n["pic"].startswith("data:image/webp") and n["ps"] == 6 and n["on"] == "111" and n["edit"] == 0)
+    f = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#dossier .sp-f')].map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent.trim()]))")
+    st = pg.evaluate("[...document.querySelectorAll('#dossier .sp-params dd')].map((x) => x.textContent)")
+    check(f"her own attribute and parameters ({f.get('Attribute')}, {st})", "Star" in f.get("Attribute", "") and st == ["B", "D", "EX", "EX", "D", "A+"])
+    check("turning her changes nothing that's saved", saved(pg) == n0)
+    # levels are hers and Aoko's alike: what you press changes the servant on your list
+    pg.evaluate("document.querySelector('#dossier [data-action=\"bump\"][data-f=\"level\"][data-d=\"1\"]').click()"); pg.wait_for_timeout(1200)
+    n2 = pg.evaluate(SEE, D); sv = saved(pg)
+    check(f"a level more counts for her too, and only Aoko is saved ({n2['stats']})", n2["h"] == "Super Aoko" and int(n2["stats"][0].replace(",", "")) > 13230 and "Earthlight Starbow" not in sv and "2501500" not in sv and "asForm" not in sv and "asBase" not in sv)
+    pg.evaluate("document.querySelector('#dossier .npc summary').click()"); pg.wait_for_timeout(500)
+    cal = pg.evaluate("[document.querySelector('#dossier .npc-big b').textContent, document.querySelector('#dossier .npc-team').textContent.replace(/\\s+/g, ' ')]")
+    pg.select_option('#dossier [data-npc="ecls"]', "Berserker"); pg.wait_for_timeout(300); cal2 = pg.evaluate("document.querySelector('#dossier .npc-big b').textContent")
+    check(f"the calculator works with her NP, and only what helps it counts ({cal[0]}, {cal2}, {cal[1][:160]})", cal[0] != cal2 and "Arts +30%" in cal[1] and "Cards +" not in cal[1])
+    # a picture of your own for her: it's hers alone, and gone again with one press
+    pg.set_input_files('#dossier [data-art-file="tf"]', f"{sp}/ph_face.png"); pg.wait_for_selector('#dossier [data-action="tf-pic-x"]'); pg.wait_for_timeout(500); o1 = pg.evaluate(SEE, D)["pic"]
+    pg.click('#dossier .tf-bar [data-v="0"]'); pg.wait_for_timeout(400); o2 = pg.evaluate(SEE, D)["pic"]; pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(400)
+    pg.click('#dossier [data-action="tf-pic-x"]'); pg.wait_for_timeout(500); o3 = pg.evaluate(SEE, D)["pic"]
+    check(f"a picture of your own for her, Aoko keeps hers ({o1[:30]}, {o2[-22:]})", o1 != n["pic"] and o1 and "2501400a@1" in o2 and o3 == n["pic"])
+    pg.evaluate("""document.querySelector('#dossier .tf-tabs.sk-tabs [data-v="0"]').click()"""); pg.wait_for_timeout(500); z = pg.evaluate(SEE, D)
+    check(f"and back to Aoko ({z['h']}, {z['sk']})", z["h"] == "Aozaki Aoko" and z["sk"] == m["sk"] and z["np"] == m["np"] and z["edit"] == m["edit"])
+    pg.click('#dossier .tf-bar [data-v="1"]'); pg.click('#dossier [data-action="edit"]'); pg.wait_for_selector("#servant-form"); 
+    check("Edit details edits Aoko", pg.evaluate("[...document.querySelectorAll('#servant-form input')].some((x) => x.value === 'Unfinished Blue') && ![...document.querySelectorAll('#servant-form input')].some((x) => x.value.includes('Earthlight'))"))
+    pg.context.close()
+    # every look and a phone; the flash only when motion is welcome
+    for look, layout, w in [("paper", "modern", 1280), ("classic", "compact", 1280), ("beta", "modern", 390), ("paper", "modern", 390)]:
+        pg = page(b, w, 844, look, layout, "no-preference"); pg.click('#pc-dlg .tf-bar [data-v="1"]'); fl = pg.evaluate("!!document.querySelector('#pc-dlg .tf-flash')"); o = pg.evaluate(SEE, "#pc-dlg"); shot(pg, f"past-{look}-{w}")
+        pg.click('#pc-dlg [data-action="pc-add"]'); pg.wait_for_timeout(900); pg.click('#pc-dlg [data-action="pc-go"]'); pg.wait_for_selector("#dossier .tf-bar"); pg.wait_for_timeout(700)
+        pg.click('#dossier .tf-bar [data-v="1"]'); fo = pg.evaluate("!!document.querySelector('#dossier .tf-flash')"); pg.wait_for_timeout(1300); q = pg.evaluate(SEE, D); shot(pg, f"own-{look}-{w}")
+        check(f"{look}, {layout}, {w}px: both pages turn with a flash that goes away, nothing too wide ({o['over']}, {q['over']})", fl and fo and o["h"] == q["h"] == "Super Aoko" and o["over"] <= 0 and q["over"] <= 0 and pg.evaluate("!document.querySelector('.tf-flash')"))
+        pg.context.close()
+    b.close()
+print("errors:", errs)
+print("FAILED" if fails else "all passed", fails)
+if fails or errs: sys.exit(1)

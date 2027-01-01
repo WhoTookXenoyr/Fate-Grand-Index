@@ -31,7 +31,7 @@ function spInfoHTML(s) {
   const f = spFacts(s), info = traitInfo(s), none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => tagChip(t)).join("") : none;
   const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd></div>`; };
   const pair = (l) => `${fmt(l[0])}<i class="sp-sl">/</i>${fmt(l[1])}`, sex = info.traits.filter((t) => t === "Male" || t === "Female"), R = [];
-  if (f.ja && f.ja !== s.name) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
+  if (f.ja && f.ja !== s.name && !s.asForm) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
   if (f.no) R.push(row("ID", f.no));
   if (f.cost != null) R.push(row("Cost", f.cost, {cls: f.no ? "" : "wide"})); // (alone on its line, so ATK and HP stay side by side)
   if (f.atk) R.push(row("ATK", pair(f.atk), {h: `At Lv 1 / Lv ${f.lv}`}));
@@ -45,7 +45,7 @@ function spInfoHTML(s) {
   if (f.curve) R.push(row("Growth curve", f.curve, {h: "How their HP and ATK climb between Lv 1 and their max level"}));
   (f.base || []).forEach((o) => R.push(row(esc(o.t), esc(o.v), {ic: SP_FACT_IC[o.k], h: o.h, cls: "bs-" + o.k})));
   R.push(row("Basic traits", chips(info.traits.filter((t) => !sex.includes(t)).map((v) => "trait:" + v)), {cls: "wide tags"}));
-  return `<section class="d-sec sp-info"><div class="sec-head"><h3>Servant info</h3>${S.readOnly ? "" : `<button type="button" class="btn ghost sm" data-action="edit-traits">${infoTags(info).length ? "Edit traits" : "Add traits"}</button>`}</div>
+  return `<section class="d-sec sp-info"><div class="sec-head"><h3>Servant info</h3>${S.readOnly || s.asForm ? "" : `<button type="button" class="btn ghost sm" data-action="edit-traits">${infoTags(info).length ? "Edit traits" : "Add traits"}</button>`}</div>
     <dl class="sp-facts">${R.join("")}</dl></section>`;
 }
 // under the five cards: how often each one hits; a support Noble Phantasm hits nobody

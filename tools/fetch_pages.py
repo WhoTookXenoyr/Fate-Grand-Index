@@ -25,6 +25,8 @@ ATLAS = os.path.join(ROOT, "data", "atlas")
 FROM = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else ""
 API = "https://api.atlasacademy.io/export/%s/%s.json"
 FILES = {"NA": ("nice_servant_lore", "nice_gacha"), "JP": ("nice_servant_lore_lang_en", "nice_gacha")}
+# 0.97.0: who a servant turns into in battle (Super Aoko; FORMS in gen_atlas.py): no number of its own, but its own hits
+FORM_IDS = {2501500}
 CLASS_EN = {"moonCancer": "Moon Cancer", "alterEgo": "Alter Ego"}
 
 
@@ -98,7 +100,7 @@ def region_pages(region, stamp):
         kind = {"chargeStone": "p", "friendPoint": "f"}.get(g["type"], "")
         for i in f: on.setdefault(i, []).append([tix[t], g["openedAt"] // 86400, g["closedAt"] // 86400, kind])
     svt = {}
-    for x in P:
+    for x in P + [x for x in lore if x["id"] in FORM_IDS]:
         pr, st, cd, gf = x.get("profile") or {}, (x.get("profile") or {}).get("stats") or {}, x.get("cardDetails") or {}, x.get("bondGifts") or {}
         # days of one summon, given in pieces, are one entry
         runs = []

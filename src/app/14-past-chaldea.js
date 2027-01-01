@@ -6,7 +6,7 @@ const ATLAS_BY_NO = new Map(ATLAS_S.map((x) => [x.no, x]));
 // every skill and buff icon in the game's data joins the icon picker
 ATLAS_ICONS.forEach((r) => GAME_ICONS.set(r[0], [r[1], r[2], r[3]]));
 const CE_BY_NO = new Map(ATLAS_C.map((x) => [x.no, x]));
-const aimg = (p) => p ? (/^https?:/.test(p) ? p : ATLAS_IMG + p) : "";
+const aimg = (p) => p ? (/^(?:https?|data):/.test(p) ? p : ATLAS_IMG + p) : "";
 // the F/GO wiki's page for a servant (data/wiki_pages.txt): the name alone led Gilles de Rais (Saber) to the Caster's
 const WIKI_PAGE = @@wikipages@@;
 const servantWiki = (x) => "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(WIKI_PAGE[x.no] || x.n.replace(/ /g, "_")).replace(/%2F/g, "/");
@@ -83,6 +83,7 @@ function wordMatch(nm, cls, r) {
 // your own pick wins, then the servant's own Atlas number (Guests added from here), then the best guess
 function atlasOf(s) {
   if (!s) return null;
+  if (s.asForm) return s.asForm; // (0.97.0: Super Aoko on show, 89-transform.js)
   if (Object.prototype.hasOwnProperty.call(atlasLinks, s.id)) return ATLAS_BY_NO.get(num(atlasLinks[s.id])) || null;
   if (num(s.atlas) && ATLAS_BY_NO.has(num(s.atlas))) return ATLAS_BY_NO.get(num(s.atlas));
   return autoMatch(s);
@@ -173,7 +174,7 @@ function pcWords(x) {
   return w;
 }
 function pcFind(x, q) {
-  if (NICK_N.get(x.no).includes(q) || nname(x.np && x.np.n).includes(q) || String(x.no) === q) return true;
+  if (NICK_N.get(x.no).includes(q) || nname(x.np && x.np.n).includes(q) || (x.tf && (nname(x.tf.n).includes(q) || nname(x.tf.np && x.tf.np.n).includes(q))) || String(x.no) === q) return true;
   // every word you type is the start of one of theirs: "lawful evil dragon", "sky female", "divine king"
   const w = pcWords(x), ws = Array.from(w);
   return q.split(" ").every((t) => w.has(t) || (t.length > 1 && ws.some((u) => u.startsWith(t))));
@@ -299,6 +300,7 @@ function pcNpHTML(x) {
   const row = (r, oc) => `<tr${oc ? ' class="oc"' : ""}><th class="lab">${icHTML((oc ? ics.o[n.o.indexOf(r)] : ics.r[n.r.indexOf(r)]).k)}<span class="lab-t">${npRowLabel(r[0])}</span></th>${npCells(r[1])}</tr>`;
   return `<section class="d-sec np-sec pc-np"><div class="sec-head"><h3>Noble Phantasm</h3></div>
     <div class="npt-box ${cc}"${card ? ` data-atmo="${card.toLowerCase()}"` : ""}>
+      ${x.tf ? tfTabsHTML(x, !!x.base, "np", "pc-tf") : ""}
       <div class="npt-title">${npAtmoHTML(card)}<b>${esc(n.n)}</b>${n.ru ? `<span>${esc(n.ru)}</span>` : ""}${n.tg ? `<span class="tag">${esc(n.tg)}</span>` : ""}${vs ? upSwitchHTML(vs.length, vi, `data-action="pc-npup"`) : ""}</div>
       <div class="npt-scroll"><table class="npt"><colgroup><col class="c-lab"><col><col><col><col><col></colgroup><tbody>
         <tr><td class="npt-cardcell" rowspan="4">${CARD_IMG[card] ? `<img class="np-card" src="${CARD_IMG[card]}" alt="${esc(card)} card">` : ""}${mult ? `<div class="npt-base">Base Damage: x${mult}</div>` : ""}</td><th>Rank</th><th colspan="4">Noble Phantasm Type</th></tr>
@@ -338,19 +340,20 @@ function pcDetailHTML(x) {
   const tags = (x.a ? tagB("attr", x.a, "Attribute: " + (ATTR_LABEL[x.a] || x.a)) : "") + (x.o || []).map((v) => tagB("ord", v, v)).join("") + (x.m || []).map((v) => tagB("mor", v, v)).join("") + (x.g !== "Unknown" ? tagB("tr", x.g, x.g) : "");
   const traits = (x.t || []).filter((t) => t !== "Male" && t !== "Female");
   const ps = x.ps.map((p, i) => passiveRowHTML({i: i, cls: psTierCls({name: p.n}), ic: icHTML(p.ic, "sk-ic ps-ic"), nr: skNameRank(p.n, ""), effect: p.e.length ? skillLinesHTML(null, {effect: p.e.join("\n")}, []) : ""})).join("");
-  const action = mine ? `<p class="pcd-mine">${mine.wish ? "One of your Guests" : "On your roster"}${mine.name !== x.n ? ` as <b>${esc(mine.name)}</b>` : ""}.</p>${mine.wish && !S.readOnly ? `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}">Summon</button>` : ""}<button type="button" class="btn ${mine.wish ? "ghost sm" : "primary"}" data-action="pc-go" data-id="${esc(mine.id)}">Open ${mine.wish ? "Guest" : "on your roster"}</button>`
+  const action = mine ? `<p class="pcd-mine">${mine.wish ? "One of your Guests" : "On your roster"}${mine.name !== (x.base || x).n ? ` as <b>${esc(mine.name)}</b>` : ""}.</p>${mine.wish && !S.readOnly ? `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}">Summon</button>` : ""}<button type="button" class="btn ${mine.wish ? "ghost sm" : "primary"}" data-action="pc-go" data-id="${esc(mine.id)}">Open ${mine.wish ? "Guest" : "on your roster"}</button>`
     : (S.readOnly ? "" : `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}" title="Joins your roster at Lv 1">Summon to roster</button><button type="button" class="btn ghost sm pcd-add" data-action="pc-add" data-no="${x.no}">Add to Guests</button>`);
   const um = mine ? [] : unmatched();
   return `<div class="pcd-panel">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
     <div class="pcd-top">
-      <div class="pcd-art r${x.r}"><div class="pcd-frame">${pic ? `<img src="${esc(aimg(pic.p))}" alt="${esc(x.n)}, ${esc(pic.t)}" decoding="async"><i class="art-glare" aria-hidden="true"></i>` : ""}</div>
-        ${pics.length > 1 ? `<div class="pcd-stages" role="group" aria-label="Pictures">${pics.map((q, i) => `<button type="button" data-action="pc-pic" data-k="${i}" aria-pressed="${i === k}">${esc(q.t)}</button>`).join("")}</div>` : ""}</div>
+      <div class="pcd-art r${x.r}"><div class="pcd-frame">${pic ? `<img src="${esc(aimg(pic.p))}" alt="${esc(x.n)}${x.base ? "" : ", " + esc(pic.t)}" decoding="async"><i class="art-glare" aria-hidden="true"></i>` : ""}</div>
+        ${pics.length > 1 && !x.base ? `<div class="pcd-stages" role="group" aria-label="Pictures">${pics.map((q, i) => `<button type="button" data-action="pc-pic" data-k="${i}" aria-pressed="${i === k}">${esc(q.t)}</button>`).join("")}</div>` : ""}</div>
       <div class="pcd-info">
         <p class="pcd-kick">No. ${x.no} · ${esc(x.c)}${x.h ? " · story only" : ""}</p>
         <h2 id="pcd-title" class="pcd-name">${CLASS_LOGO[x.c] ? `<img src="${CLASS_LOGO[x.c]}" alt="">` : ""}${esc(x.n)}</h2>
         <p class="pcd-stars" aria-label="${x.r} stars">${stars(x.r)}</p>
-        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
+        ${x.tf ? tfBarHTML(x, !!x.base, k < 4 ? k + 1 : 1, "pc-tf") : ""}
+        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x.base || x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
         <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
         <p class="pcd-facts">${baseStatsOf(x).map((o) => esc(o.t + " " + o.v)).join(" · ")}</p>
@@ -358,16 +361,18 @@ function pcDetailHTML(x) {
         ${um.length && !S.readOnly ? `<details class="pcd-link"><summary>Already on your list under another name?</summary><div><select data-pc-linkme="${x.no}" aria-label="Which of your servants is ${esc(x.n)}"><option value="">Pick your servant</option>${um.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.wish ? " (Guest)" : ""}</option>`).join("")}</select></div></details>` : ""}
       </div>
     </div>
-    <section class="d-sec"><h3>Skills</h3><div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
+    <section class="d-sec"><h3>Skills</h3>${x.tf ? tfTabsHTML(x, !!x.base, "sk", "pc-tf") : ""}<div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
     ${pcNpHTML(x)}
     <p class="pcd-src">Data from Atlas Academy's ${RGN} export${RGN === "JP" ? ", in English where it has it (NA's own words where NA has the same skill)" : ""}. Skill numbers show Lv 1 → Lv 10; NP rows show NP1 → NP5 and Overcharge 100% → 500%.</p>
   </div>`;
 }
+// who the open page is about: the servant, or who they turn into while that's on show (0.97.0)
+const pcRec = () => { const x = ATLAS_BY_NO.get(pcOpen.no); return pcOpen.tf && x && x.tf ? tfRec(x) : x; };
 function pcRenderDetail() {
   if (!pcOpen) return;
   const sc = pcDlg.querySelector(".pcd-panel"), top = sc ? sc.scrollTop : 0;
-  pcDlg.innerHTML = pcOpen.ce ? ceDetailHTML(CE_BY_NO.get(pcOpen.no)) : pcDetailHTML(ATLAS_BY_NO.get(pcOpen.no));
+  pcDlg.innerHTML = pcOpen.ce ? ceDetailHTML(CE_BY_NO.get(pcOpen.no)) : pcDetailHTML(pcRec());
   const p2 = pcDlg.querySelector(".pcd-panel"); if (p2) p2.scrollTop = top;
 }
 function pcShow(no, ce) {

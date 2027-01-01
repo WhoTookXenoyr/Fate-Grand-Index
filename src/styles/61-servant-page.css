@@ -74,6 +74,8 @@ html[data-skin="paper"] #dossier .d-sec > .sec-head > h3 { font-size: 23px; line
 .sp-item.hv.ok::after { content: "✓"; position: absolute; top: 25px; left: calc(50% + 8px); width: 17px; height: 17px; border-radius: 50%; background: #2f8f4e; color: #fff; font: 700 11px/17px var(--f-data); text-align: center; box-shadow: 0 0 0 2px var(--panel); }
 button.sp-item { cursor: pointer; }
 .sp-ap > summary { cursor: pointer; padding: 8px 0; font-weight: 600; font-size: 14px; }
+.sp-ap > summary small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.sp-all3 button { white-space: nowrap; }
 
 /* Bond Level: a cell for each level */
 .sp-bond { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }

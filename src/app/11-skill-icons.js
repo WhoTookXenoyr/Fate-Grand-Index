@@ -662,8 +662,8 @@ function npIcons(s, V) {
   return {r: on.map((x) => x ? ics[j++] : {k: "", how: "empty", line: ""}), o: ics.slice(n), text: (t) => t ? skillLinesHTML(s, info(t), ics) : ""};
 }
 // "Change icons" is open for one part of the page: the skills (sk), the passives (ps) or the Noble Phantasm (np)
-const icEdOn = (s, sec) => !!(S.icEd && s && S.icEd.id === s.id && S.icEd.sec === sec && !S.readOnly && S.servants.some((x) => x.id === s.id));
-const icEdBtn = (s, sec) => S.readOnly || !S.servants.some((x) => x.id === s.id) ? "" : `<button type="button" class="btn sm${icEdOn(s, sec) ? " primary" : ""}" data-action="sk-icons" data-sec="${sec}" aria-pressed="${icEdOn(s, sec)}">${icEdOn(s, sec) ? "Done with icons" : "Change icons"}</button>`;
+const icEdOn = (s, sec) => !!(S.icEd && s && S.icEd.id === s.id && S.icEd.sec === sec && !S.readOnly && !s.asForm && S.servants.some((x) => x.id === s.id));
+const icEdBtn = (s, sec) => S.readOnly || s.asForm || !S.servants.some((x) => x.id === s.id) ? "" : `<button type="button" class="btn sm${icEdOn(s, sec) ? " primary" : ""}" data-action="sk-icons" data-sec="${sec}" aria-pressed="${icEdOn(s, sec)}">${icEdOn(s, sec) ? "Done with icons" : "Change icons"}</button>`;
 // the icon beside a passive's name: your own for a servant you made, else the game's for that passive, else from what it does
 function passiveIcon(s, x) {
   const nr = skNameRank(x.name, x.rank), key = skKey(x.name, x.rank), a = s ? atlasOf(s) : null, own = a && (a.ps || []).find((p) => skKey(p.n, "") === key);

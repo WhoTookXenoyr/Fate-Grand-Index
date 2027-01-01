@@ -350,7 +350,7 @@ function readScales(boxId) {
 /* ---------- passive skills (as many as you like) ---------- */
 function passivesOf(s) { return Array.isArray(s.passives) ? s.passives.filter((x) => x && typeof x === "object") : []; }
 function passivesHTML(s) {
-  const list = passivesOf(s), ed = S.psEdit === s.id && !S.readOnly;
+  const list = passivesOf(s), ed = S.psEdit === s.id && !S.readOnly && !s.asForm;
   const ce = (path, text, ph, multi) => `<span class="ce${multi ? " multi" : ""}" contenteditable="true" spellcheck="false" data-ps="${path}" data-ph="${esc(ph)}" aria-label="${esc(ph)}">${esc(multi ? effectLines(text).join("\n") : (text || ""))}</span>`;
   const rows = list.map((x, i) => ed
     ? `<li class="ps-row editing"><span class="ps-n">${i + 1}</span><div class="ps-main">
@@ -360,7 +360,7 @@ function passivesHTML(s) {
       </div></li>`
     : passiveRowHTML({i: i, cls: psTierCls(x), ic: psIconHTML(s, x, i), nr: skNameRank(x.name || "Unnamed passive", x.rank), effect: x.effect ? (icEdOn(s, "ps") ? iconLinesHTML(s, x.effect) : skillLinesHTML(s, {effect: x.effect}, [])) : ""})).join("");
   return `<section class="d-sec ps-sec">
-    <div class="sec-head"><h3>Passive skills${list.length ? ` <small>${list.length}</small>` : ""}</h3>${S.readOnly || !list.length ? "" : `<div class="sec-btns">${ed ? "" : icEdBtn(s, "ps")}<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="ps-edit">${ed ? "Done editing" : "Edit passives"}</button></div>`}</div>
+    <div class="sec-head"><h3>Passive skills${list.length ? ` <small>${list.length}</small>` : ""}</h3>${S.readOnly || s.asForm || !list.length ? "" : `<div class="sec-btns">${ed ? "" : icEdBtn(s, "ps")}<button type="button" class="btn sm${ed ? " primary" : ""}" data-action="ps-edit">${ed ? "Done editing" : "Edit passives"}</button></div>`}</div>
     ${list.length ? `<ol class="ps-list">${rows}</ol>` : `<p class="d-empty">No passive skills yet.</p>`}
     ${S.readOnly ? "" : `<div><button type="button" class="btn sm" data-action="ps-add">+ Add passive skill</button></div>`}
   </section>`;
@@ -376,7 +376,7 @@ function psWrite(path, value) {
 const DECK_NEXT = {"": "Quick", Quick: "Arts", Arts: "Buster", Buster: "Quick"};
 function deckOf(s) { const d = Array.isArray(s.deck) ? s.deck : []; return [0, 1, 2, 3, 4].map((i) => CARDS.includes(d[i]) ? d[i] : ""); }
 function deckHTML(s) {
-  const d = deckOf(s), can = !S.readOnly, set = d.filter(Boolean);
+  const d = deckOf(s), can = !S.readOnly && !s.asForm, set = d.filter(Boolean);
   const counts = ["Quick", "Arts", "Buster"].map((c) => [c, d.filter((x) => x === c).length]).filter((x) => x[1]);
   const card = (c, i) => {
     const img = c && CARD_IMG[c], cls = "cmd" + (c ? " " + cardCls(c) + (img ? " has-img" : "") : " empty"), face = (img ? `<img class="cmd-img" src="${CARD_IMG[c]}" alt="">` : `<span class="cmd-face">${c ? esc(c) : "?"}</span>`) + (c ? `<i class="cmd-glare" aria-hidden="true"></i>` : "");
@@ -409,7 +409,7 @@ function renderDossier(force) {
     <button class="btn ghost sm d-back" data-action="close">← Roster</button>
     <header class="d-head">
       ${iconHTML(s, "lg")}
-      <div><h2>${esc(s.name)}</h2>
+      <div><h2>${esc(s.asForm ? s.asForm.n : s.name)}</h2>
         <p class="d-meta"><span>${esc(s.cls || "No class")}</span><span class="stars">${"★".repeat(clamp(num(s.rarity) || 0, 0, 5))}</span>${grailIc(s)}${s.role ? `<span class="tag">${esc(s.role)}</span>` : ""}${rk ? `<button class="tag rank-chip" data-action="tab" data-tab="ranking" title="Open the ranking (${rk.sc.mode === "power" ? "Power: how strong they are" : "Raised: how far they are raised"})">Rank\u00a0#${rk.rank}\u00a0of\u00a0${rk.of}\u00a0· ${RANK_NAME[rk.sc.mode]}\u00a0${rk.sc.total.toFixed(1)}</button>` : s.custom && !s.wish && !rankCustom() ? `<button class="tag rank-chip off" data-action="tab" data-tab="ranking" title="Custom servants are left out of the ranking. Count them again on the Ranking page">Not ranked</button>` : ""}</p></div>
       <div class="d-head-actions"><button class="btn sm" data-action="vs-add" data-id="${esc(s.id)}" title="Compare in the Versus tab">Compare</button>${pcLinkHTML(s)}${S.readOnly ? "" : `<button class="btn sm" data-action="edit">Edit details</button>`}</div>
     </header>
@@ -1471,7 +1471,7 @@ document.addEventListener("paste", (e) => {
   const items = (e.clipboardData && e.clipboardData.items) ? Array.from(e.clipboardData.items) : [];
   const it = items.find((x) => x.kind === "file" && /^image\//.test(x.type));
   if (!it) { if (items.length) toast("Copy the image itself (right-click it, then Copy image) and paste again."); return; }
-  e.preventDefault(); uploadArt(s.id, viewSlot(s), it.getAsFile());
+  e.preventDefault(); uploadArt(s.id, tfOn(s) ? "tf" : viewSlot(s), it.getAsFile());
 });
 document.addEventListener("dragover", (e) => { const z = e.target.closest && e.target.closest("[data-drop], [data-fa-drop]"); if (z && S.assets && !S.readOnly) { e.preventDefault(); z.classList.add("dragging"); } });
 document.addEventListener("dragleave", (e) => { const z = e.target.closest && e.target.closest("[data-drop], [data-fa-drop]"); if (z) z.classList.remove("dragging"); });

@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.96.0-beta";
+const APP_VER = "0.97.0-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.97.0-beta", d: "1 Jan 2027", t: "Super Aoko", i: [
+    "<b>Aozaki Aoko turns into Super Aoko</b>, in Past Chaldea and on your own page. Press <b>Super Aoko</b> over the picture, the skills or the Noble Phantasm to see her skills, Noble Phantasm, HP, ATK, cards, passives, stats, traits and looks.",
+    "On your own page she has your Aoko's levels and Fou, and the <b>damage calculator</b> works with Earthlight Starbow. You can give her a picture of your own.",
+    "<b>Skill Reinforcement Materials</b> on a servant's page can count for <b>all 3 skills</b> together: each level shows what your three skills still need.",
+    "The damage calculator no longer counts Extra Attack boosts for a Noble Phantasm. Phantasmoon's numbers were too high because of it.",
+  ]},
   {v: "0.96.0-beta", d: "1 Jan 2027", t: "Do you have enough?", i: [
     "<b>Servant pages check your materials</b>: every ascension, skill and append step shows what you have out of what it takes, like 4/10, with a green tick once that's enough. QP too.",
     "It counts from your <b>Materials</b> page, so fill in what you have there. Each step is checked by itself; the <b>Planner</b> under it adds everything up.",

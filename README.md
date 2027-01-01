@@ -263,6 +263,17 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.97.0-beta: Super Aoko (1 Jan 2027)
+
+- **Noyr (1 Jan 2027)**: "Aozaki Aoko needs a special treatment for Past Chaldea and my own. Her skills change as she becomes Super Aoko and so does her HP and ATK and how she looks like".
+- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`. Hyde, and JP's Francesca and Flora, are in the data the same way; each needs a line in both and a picture in `TF_ART`.
+- **Page** (`89-transform.js`, `65-transform.css`): a switch over the pictures, the skills and the Noble Phantasm. In Past Chaldea `pcRec()` is the record on show. On your own page, drawing happens with a stand-in (`tfView`, marked `asForm`) in the servant's place on the list (`tfWith`), so every section follows. Which one shows isn't saved, and the stand-in never is. What you press still changes the servant on your list, so the stand-in has no buttons to edit texts, cards or stages. A new section drawn outside `renderDossier` has to go through `tfWith` too.
+- **Picture**: the game has no ascension art of her (Atlas Academy's links for it are 404s), only a 256-pixel portrait and her battle sprite. `super-aoko.webp` is that portrait under a starry sky, with two circles from her sprite's effects. Your own picture for her is `art.tf`.
+- **Fixed**: `skill_buffs` read "Extra Attack up" as a boost for every card, so the NP damage calculator counted it (Phantasmoon; on JP also Altria Pendragon, U-Olga Marie, Himiko & Iyo).
+- **Materials for all three skills**: Noyr (1 Jan 2027): "where we can see how many of those we need for all 3 skills". A switch on Skill Reinforcement Materials (`spAll3` in `85-servant-page.js`, kept in the browser for every servant). A step counts once for each skill that isn't past it yet; one that all three have passed shows what it took. Append skills stay for one.
+- Not counted: Magic Bullets on Earthlight Starbow (up to ×2 with ten of them), and what Unfinished Blue gives.
+- `tests/test_92_transform.py`.
+
 ## 0.96.0-beta: do you have enough? (1 Jan 2027)
 
 - **Noyr (1 Jan 2027)**: "When I add materials, does it show here that i have enough?" Ascension, Skill Reinforcement and Append skill materials show have/need under each material and QP, with a tick once it's enough for that step (`spNeed` in `85-servant-page.js`). Each step is checked by itself; the Planner adds steps up.

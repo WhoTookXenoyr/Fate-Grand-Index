@@ -154,7 +154,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.action === "skup") { const s = S.servants.find((x) => x.id === shownId()); if (s) switchSkill(s, i, v); return; }
   // Past Chaldea: only what's on screen changes
   if (!pcOpen || pcOpen.no == null || pcOpen.ce || pcOpen.v15) return;
-  const x = ATLAS_BY_NO.get(pcOpen.no); if (!x || !x.sk[i]) return;
+  const x = pcRec(); if (!x || !x.sk[i]) return;
   pcOpen.skv = Object.assign({}, pcOpen.skv, {[i]: v});
   const art = b.closest("article.skill"); if (!art) return;
   const t = document.createElement("div"); t.innerHTML = pcSkillHTML(x.sk[i], i); art.replaceWith(t.firstElementChild);

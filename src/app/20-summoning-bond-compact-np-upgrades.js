@@ -323,7 +323,7 @@ document.addEventListener("click", (e) => {
   if (a === "npup") { const s = S.servants.find((x) => x.id === shownId()); if (s) switchNp(s, Number(b.dataset.v)); return; }
   if (a === "pc-npup") {
     if (!pcOpen || pcOpen.no == null || pcOpen.ce || pcOpen.v15) return;
-    const x = ATLAS_BY_NO.get(pcOpen.no); if (!x || !x.np) return;
+    const x = pcRec(); if (!x || !x.np) return;
     pcOpen.npv = Number(b.dataset.v);
     const sec = b.closest(".np-sec"); if (!sec) return;
     const t = document.createElement("div"); t.innerHTML = pcNpHTML(x); sec.replaceWith(t.firstElementChild);

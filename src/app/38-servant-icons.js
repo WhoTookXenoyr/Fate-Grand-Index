@@ -72,6 +72,7 @@ const iconKindOf = (s) => ICON_KINDS.some((k) => k[0] === s.iconKind) ? s.iconKi
 const iconHTML00 = iconHTML;
 iconHTML = function (s, size) {
   if (!s) return iconHTML00(s, size);
+  if (s.asForm) return `<img class="avatar k-portrait${size ? " " + size : ""}" src="${esc(aimg(s.asForm.f))}" alt="" decoding="async">`; // (0.97.0)
   const kind = iconKindOf(s), sz = size ? " " + size : "", k = iconSlot(s);
   if (k === "fan") return `<img class="avatar k-fan${sz}" src="${esc(artSrc(artOf(s, "fan")))}" alt="" data-art="1" loading="lazy">`;
   const a = ATLAS_KIND.has(kind) ? atlasOf(s) : null, st = a && a.id ? iconStage(s, a) : null;
@@ -107,7 +108,7 @@ rosterRowHTML = function (s, sel) {
 
 /* ---------- the choice, on the servant page under the stages ---------- */
 function iconPickHTML(s) {
-  if (S.readOnly) return "";
+  if (S.readOnly || s.asForm) return "";
   const k = iconSlot(s), head = `<div class="ick-row" role="group" aria-label="Icon next to the name"><span class="ick-l">Icon</span>`;
   if (k === "fan") return head + `<p class="ick-note">Your fan art is the icon. Click a stage or costume to use one of the game's pictures instead.</p></div>`;
   const a = atlasOf(s), kind = iconKindOf(s), st = a && a.id ? iconStage(s, a) : null;

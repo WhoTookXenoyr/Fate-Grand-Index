@@ -449,6 +449,7 @@ def skill_buffs(k):
         if not any(vals): continue
         ind = [t["name"] for t in (b.get("ckSelfIndv") or []) + (b.get("ckOpIndv") or [])]
         cards = "".join(c for c in "QAB" if any(CARD_T.get(t) == c for t in ind))
+        if not cards and "cardExtra" in ind: continue  # 0.97.0: Extra Attack up alone does nothing for an NP (it read as "every card")
         row = [kk, g, cards, vals]
         need = [("+" + trait_key(t["name"])) for t in (f.get("functvals") or []) if t.get("name") and t["name"] not in CARD_T]
         need += [("-" + trait_key(t["name"])) for t in (b.get("ckOpIndv") or []) if t.get("name") and t["name"] not in CARD_T]
@@ -603,13 +604,20 @@ import collections as _co
 _eg = _co.Counter(json.dumps(x.get("expGrowth") or []) for x in S if x["type"] in ("normal", "heroine") and x["collectionNo"])
 EXPS = [json.loads(_eg.most_common(1)[0][0])]; EXP_IX = {_eg.most_common(1)[0][0]: 0}
 UP_NOS = {x["collectionNo"] for x in U}
+# 0.97.0: a servant who turns into another one in battle has that one in the data as a servant of its own, without a number
+# (Super Aoko: Unfinished Blue's transformServant). It goes on the servant it belongs to, as "tf": its name and whatever
+# isn't the same. {the form's id: (its servant's id, its name)} Not its pictures: Atlas Academy lists stage pictures
+# (CharaGraph) for it that don't exist; the game only has a portrait (Servants/Status), the page has the rest.
+FORMS = {2501500: (2501400, "Super Aoko")}
+FORM_KEYS = ("a", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "pm", "pr")
+form_recs = {}
 BONDS, BOND_IX = [], {}
 # (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, was a Beast here; 0.63.0: it's UnBeast, the page has it)
 if JPR: CLS["unBeastOlgaMarie"] = "UnBeast"
 for x in S:
     if x.get("className") and x["className"] not in CLS and re.match(r"(?:un)?beast", x["className"], re.I): CLS[x["className"]] = "Beast"
 for x in S + U:
-    if x["type"] not in ("normal", "heroine") or x["className"] not in CLS or not x["collectionNo"]: continue
+    if x["type"] not in ("normal", "heroine") or x["className"] not in CLS or not (x["collectionNo"] or x["id"] in FORMS): continue
     tr = all_traits(x)
     traits = []
     for t in tr:
@@ -752,7 +760,12 @@ for x in S + U:
         # "???" is JP hiding a name the story reveals later
         for o in rec["sk"]: o["n"] = o["n"] if o["n"].strip() != "???" else "Skill %d" % (rec["sk"].index(o) + 1)
         ups.append(rec)
+    elif x["id"] in FORMS: form_recs[x["id"]] = rec
     else: out.append(rec)
+for fid, (own, name) in FORMS.items():
+    rec, base = form_recs.get(fid), next((r for r in out if r["id"] == own), None)
+    if not rec or not base: print("no data for the form", fid, name, file=sys.stderr); continue
+    base["tf"] = dict({"n": name, "id": fid}, **{k: rec[k] for k in FORM_KEYS if k in rec and rec[k] != base.get(k)})
 out.sort(key=lambda r: r["no"])
 MAT_LIST = sorted(MATS.values(), key=lambda m: m[0]); MAT_IX = {m[0]: k for k, m in enumerate(MAT_LIST)}
 for r in out + ups:

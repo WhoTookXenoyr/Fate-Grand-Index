@@ -286,6 +286,15 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## Next: your Command Codes and costumes (2 Jan 2027)
+
+- **Item 14 of the road to 1.0**: "Tick what you own and see what's missing."
+- **Command Codes** (`64-command-codes.js`): `o` in `spirit-origin-list:v1:cc` is `{code number: how many}`. `ccHave(no)` is the larger of that and the cards it's engraved on, so engraved codes never have to be counted; a code taken off a card stays in `o`. The picker on a servant's page puts yours first once you've counted any. `EXTRA_MERGE.commandcodes` combines two browsers' codes.
+- **Costumes** (`95-costumes.js`, `73-costumes.css`): a page after Command Codes and a section under them on a servant's page. Kept in `spirit-origin-list:v1:costumes` as `{o: [the game's costume ids]}`, synced as `extras/costumes`; `cstHas(id)` for other pages. A servant's costume pictures come with the servant, so those don't count as owned.
+- **Backups** have `settings.codes` (`{s, o}`, so engraved codes are in backups for the first time) and `settings.costumes`.
+- The menu has Command Codes under Chaldea now, beside Craft Essences.
+- `tests/test_97_codes_costumes.py`, `tests/api/test_hosted_codes.py`.
+
 ## 0.99.16-beta: the page in pieces (2 Jan 2027)
 
 - **Item 3 of the road to 1.0**: a lighter page. How it works, the marks and the tests are under [Building](#building), "The site's page in pieces".

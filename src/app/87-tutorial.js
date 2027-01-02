@@ -23,7 +23,7 @@ const MT_TIPS = {
   ranking: "This puts your servants in order. You can also sort them into tiers yourself.",
   versus: "Pick two or three servants, and I'll put their numbers side by side.",
   mystic: "Your own uniforms, Senpai! All of them, with their three skills.",
-  codes: "Small engravings for your servants' cards. This page lists every one and what it does.",
+  codes: "Small engravings for your servants' cards. This page lists every one and what it does, and counts the ones you have.",
   materials: "Write down the materials you have, and other pages can tell you what's still missing.",
   classscore: "This plans the Class Score grid and counts what each square costs.",
   past: "The full archive: every servant and Craft Essence. This is where you find the rest of your roster.",

@@ -7472,11 +7472,11 @@ html[data-skin="paper"] #toast { background: var(--ink); color: var(--panel); }
 html[data-skin="paper"] #dossier :is(.cls-badge, .csx-beam, .card-chip) { box-shadow: none; }
 
 /* ===== 0.90.0: the servant page, top to bottom like a wiki page (85-servant-page.js) ===== */
-#dossier .sp-k { font-family: var(--f-data); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+:is(#dossier, #pc-dlg) .sp-k { font-family: var(--f-data); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 /* every heading in the same letters, with buttons beside it or not */
-html[data-ui="beta"] #dossier .d-sec > .sec-head > h3 { font-family: var(--f-display); font-variation-settings: "wdth" 82; font-size: 17px; font-weight: 700; letter-spacing: -.005em; text-transform: none; color: var(--ink); }
-html[data-ui="beta"] #dossier .d-sec > .sec-head > h3 small { color: var(--muted); font-weight: 500; }
-html[data-skin="paper"] #dossier .d-sec > .sec-head > h3 { font-size: 23px; line-height: 1.15; font-weight: 600; letter-spacing: 0; }
+html[data-ui="beta"] :is(#dossier, #pc-dlg) .d-sec > .sec-head > h3 { font-family: var(--f-display); font-variation-settings: "wdth" 82; font-size: 17px; font-weight: 700; letter-spacing: -.005em; text-transform: none; color: var(--ink); }
+html[data-ui="beta"] :is(#dossier, #pc-dlg) .d-sec > .sec-head > h3 small { color: var(--muted); font-weight: 500; }
+html[data-skin="paper"] :is(#dossier, #pc-dlg) .d-sec > .sec-head > h3 { font-size: 23px; line-height: 1.15; font-weight: 600; letter-spacing: 0; }
 /* the name gets the row to itself, its buttons go under it */
 @media (min-width: 901px) {
   #dossier .d-head { grid-template-columns: auto minmax(0, 1fr); }
@@ -7630,8 +7630,8 @@ button.sp-item { cursor: pointer; }
   html[data-skin="paper"] #dossier .sp-paper .cmp-l .cls-badge { display: none; }
   html[data-skin="paper"] #dossier .sp-paper .cmp-l > .d-sec:first-child > h3 { display: none; }
 }
-html[data-skin="paper"] #dossier :is(.sp-bond > li, .sp-av li, .sp-bce, .sp-hits li) { background: none; }
-html[data-skin="paper"] #dossier .sp-bond > li.got { background: var(--sunken); border-color: var(--rule); }
+html[data-skin="paper"] :is(#dossier, #pc-dlg) :is(.sp-bond > li, .sp-av li, .sp-bce, .sp-hits li) { background: none; }
+html[data-skin="paper"] :is(#dossier, #pc-dlg) .sp-bond > li.got { background: var(--sunken); border-color: var(--rule); }
 html[data-skin="paper"] .sp-nav { justify-content: center; border-color: var(--rule); }
 html[data-skin="paper"] .sp-nav button { font-family: var(--f-display); font-size: 16px; font-weight: 400; color: var(--focus); }
 /* 0.91.0: the servant page's fields in the Workshop, and a servant of your own's Bond Craft Essence (86-workshop-page.js) */
@@ -14705,6 +14705,7 @@ function pcDetailHTML(x) {
     <section class="d-sec"><h3>Skills</h3>${x.tf ? tfTabsHTML(x, !!x.base, "sk", "pc-tf") : ""}<div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
     ${pcNpHTML(x)}
+    ${pcMoreHTML(x)}
     <p class="pcd-src">Data from Atlas Academy's ${RGN} export${RGN === "JP" ? ", in English where it has it (NA's own words where NA has the same skill)" : ""}. Skill numbers show Lv 1 → Lv 10; NP rows show NP1 → NP5 and Overcharge 100% → 500%.</p>
   </div>`;
 }
@@ -15263,6 +15264,7 @@ const CHANGES = [
     "<b>Skill Reinforcement Materials</b> on a servant's page can count for <b>all 3 skills</b> together: each level shows what your three skills still need.",
     "Hover over <b>ATK</b> or <b>HP</b> under Servant info, the Grail rows too, to see it with <b>Fou</b>: +1,000 and +2,000, and +3,000 on JP. On a phone, tap it.",
     "<b>Past Chaldea's servant pages</b> have the Servant info and Stats of your own servants' pages: voice actor, illustrator, growth curve, hits, the six parameters and the rest. Press a trait to see everyone who has it.",
+    "They also have the <b>Ascension and Skill Reinforcement Materials</b>, <b>Bond Level</b> and <b>Availability</b>, so you can see what someone costs before you summon them, and if you have enough.",
     "<b>Bond 10 and up</b>: the rainbow and the lights behind a servant's page are gone. The crystals stay.",
     "The damage calculator no longer counts Extra Attack boosts for a Noble Phantasm. Phantasmoon's numbers were too high because of it.",
   ]},
@@ -35971,7 +35973,7 @@ const spNeed = (pic, k, n, name) => { const p = spNeedParts(k, n, name); return 
 // a count changed (here, on the Materials or Event page, by Class Score, an import or sync): the open page follows
 function spHavePatch() {
   const d = document.getElementById("dossier"); if (!d) return;
-  d.querySelectorAll("[data-sp-k]").forEach((el) => { const p = spNeedParts(el.dataset.spK, num(el.dataset.spN) || 0, el.dataset.spT); el.className = p.cls; el.title = p.tip; el.querySelector("b").innerHTML = p.b; });
+  document.querySelectorAll("#dossier [data-sp-k], #pc-dlg [data-sp-k]").forEach((el) => { const p = spNeedParts(el.dataset.spK, num(el.dataset.spN) || 0, el.dataset.spT); el.className = p.cls; el.title = p.tip; el.querySelector("b").innerHTML = p.b; });
   d.querySelectorAll("input[data-ev-have]").forEach((x) => { if (x !== document.activeElement) x.value = evPref.have[x.dataset.evHave] || ""; });
   plPatch();
 }
@@ -36012,11 +36014,12 @@ function spSkillMatHTML(s) {
     ${rows(a.ms, a.qs, by(sk, 3), spAll3 ? (to) => left(to) || 3 : undefined)}
     ${(a.mp || []).some((r) => r && r.length) ? `<details class="sp-ap"${spApOpen ? " open" : ""}><summary>Append skill materials <small>for one skill</small></summary>${rows(a.mp, a.qp, by(ap, 5))}</details>` : ""}</section>`;
 }
-document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("#dossier .sp-ap")) spApOpen = e.target.open; }, true);
+document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("#dossier .sp-ap, #pc-dlg .sp-ap")) spApOpen = e.target.open; }, true);
 
 document.addEventListener("click", (e) => {
-  const b = e.target.closest && e.target.closest('#dossier [data-action="sp-all3"]'); if (!b || (b.dataset.v === "1") === spAll3) return;
-  spAll3 = b.dataset.v === "1"; lsSet(SP_ALL3_KEY, spAll3 ? "1" : "0"); renderDossier(true);
+  const b = e.target.closest && e.target.closest('[data-action="sp-all3"]'); if (!b || (b.dataset.v === "1") === spAll3) return;
+  spAll3 = b.dataset.v === "1"; lsSet(SP_ALL3_KEY, spAll3 ? "1" : "0"); const pc = pcDlg.contains(b); renderDossier(true);
+  if (pc) { tfKeep(pcDlg, `[data-action="sp-all3"][data-v="${b.dataset.v}"]`, pcRenderDetail); return; } // (what you pressed stays under the pointer)
   const n = document.querySelector('#dossier .sp-all3 [aria-pressed="true"]'); if (n) n.focus({preventScroll: true});
 });
 
@@ -36032,16 +36035,16 @@ function spBondHTML(s) {
     if (coins[n - 1]) rw.push(a && a.ci ? spItem(aimg(a.ci), coins[n - 1], "Servant Coins") : `<span class="sp-item"><b>${coins[n - 1]} coins</b></span>`);
     if (sq(n)) rw.push(spItem(SQ_PIC, sq(n), "Saint Quartz"));
     if (n === 10 && ce && own) rw.push(`<span class="sp-item ce" title="${esc(ce.n)}">${ce.pic ? `<img src="${esc(ce.pic)}" alt="${esc(ce.n)}" loading="lazy" decoding="async">` : ""}<b>CE</b></span>`);
-    else if (n === 10 && ce) rw.push(`<button type="button" class="sp-item ce" data-action="ce-open" data-no="${ce.no}" title="${esc(ce.n)}"><img src="${esc(ceFace(ce))}" alt="${esc(ce.n)}" loading="lazy" decoding="async"><b>CE</b></button>`);
+    else if (n === 10 && ce) rw.push(`<button type="button" class="sp-item ce" data-action="ce-open" data-no="${ce.no}"${s.pcNo ? ` data-from="${s.pcNo}"` : ""} title="${esc(ce.n)}"><img src="${esc(ceFace(ce))}" alt="${esc(ce.n)}" loading="lazy" decoding="async"><b>CE</b></button>`);
     if (own && own.t[n - 1]) rw.push(`<span class="sp-new">${esc(own.t[n - 1])}</span>`);
     if (n === 15 && !own && RG.id === "jp") rw.push(`<span class="sp-new">New passive</span>`);
-    return `<li class="${n <= b ? "got" : n === b + 1 ? "next" : ""}"><span class="sp-bn"><i class="bg g${n <= 10 ? n : n - 10}" aria-hidden="true"></i><b>${n}</b></span>
+    return `<li class="${n <= b ? "got" : n === b + 1 && !s.pcNo ? "next" : ""}"><span class="sp-bn"><i class="bg g${n <= 10 ? n : n - 10}" aria-hidden="true"></i><b>${n}</b></span>
       <span class="sp-bp"><b>${fmt(bcAt(t, n) - bcAt(t, n - 1))}</b><small><span class="sr">In total </span>${fmt(bcAt(t, n))}</small></span><span class="sp-items">${rw.join("")}</span></li>`;
   };
   const list = (from, to) => `<ol class="sp-bond">${Array.from({length: to - from + 1}, (_, i) => cell(from + i)).join("")}</ol>`;
   return `<section class="d-sec sp-bondsec"><div class="sec-head"><h3>Bond Level <small>${b ? `yours is ${b}; ` : ""}points for the level, the total so far, what it gives</small></h3>${own && !S.readOnly ? `<button type="button" class="btn ghost sm" data-action="ws-bond" data-id="${esc(s.id)}">${ce ? "Edit" : "Make their Bond CE"}</button>` : ""}</div>
     ${list(1, Math.min(10, top))}
-    ${ce && own ? pgCeHTML(ce) : ce ? `<div class="sp-bce"><button type="button" class="sp-bce-p" data-action="ce-open" data-no="${ce.no}" title="Open ${esc(ce.n)}"><img src="${esc(ceFace(ce))}" alt="" loading="lazy" decoding="async"></button>
+    ${ce && own ? pgCeHTML(ce) : ce ? `<div class="sp-bce"><button type="button" class="sp-bce-p" data-action="ce-open" data-no="${ce.no}"${s.pcNo ? ` data-from="${s.pcNo}"` : ""} title="Open ${esc(ce.n)}"><img src="${esc(ceFace(ce))}" alt="" loading="lazy" decoding="async"></button>
       <div><span class="sp-k">Bond 10 Craft Essence</span><h4>${esc(ce.n)}</h4><div class="effect">${iconLinesHTML(null, (ce.x && ce.x.length ? ce.x : ce.e).join("\n"), true)}</div></div></div>` : ""}
     ${top > 10 ? `<h4 class="sp-h4">Past Bond 10 ${own ? "" : `<small>each level first takes a Chaldean Visionary Flame${top > 15 ? ", and Bond 16 a Great one" : ""}</small>`}</h4>${list(11, top)}` : ""}
   </section>`;
@@ -36064,9 +36067,15 @@ function spAvailHTML(s) {
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest('[data-action="sp-av-all"]'); if (!b) return;
-  spAllFor = spAllFor === shownId() ? "" : shownId(); renderDossier(true);
+  const pc = pcDlg.contains(b), id = pc ? pcStand(pcRec()).id : shownId(); spAllFor = spAllFor === id ? "" : id; if (pc) { tfKeep(pcDlg, '[data-action="sp-av-all"]', pcRenderDetail); return; } renderDossier(true);
   const n = document.querySelector('#dossier [data-action="sp-av-all"]'); if (n) n.focus({preventScroll: true});
 });
+
+/* Noyr (2 Jan 2027): the materials, Bond Level and Availability on Past Chaldea's pages too. The sections above read a servant
+   of your list, so they get a stand-in who has just been summoned: everything still to come, whoever you have yourself. What
+   you have of each material counts there as well. The same for both of a servant who turns into another one. */
+const pcStand = (x) => ({id: "pc:" + x.no, pcNo: x.no, name: (x.base || x).n, asForm: x.base || x, level: 1, skills: [1, 1, 1], appends: [], bond: 0});
+function pcMoreHTML(x) { const s = pcStand(x); return spAscHTML(s) + spSkillMatHTML(s) + spBondHTML(s) + spAvailHTML(s); }
 
 /* ---------- the links under the top, and Paper's top ---------- */
 const SP_NAV = [["Skills", ".sk-sec"], ["Passive Skills", ".ps-sec"], ["Append Skills", ".ap-sec"], ["Noble Phantasm", ".np-sec"], ["Ascension", ".mt-asc"], ["Skill materials", ".mt-skill"], ["Planner", ".pl-sec"], ["Bond Level", ".sp-bondsec"], ["Availability", ".sp-avail"], ["Teammates", ".tr-sec"], ["Notes", ".nt-sec"]];

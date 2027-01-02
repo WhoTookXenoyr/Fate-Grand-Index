@@ -359,6 +359,7 @@ function pcDetailHTML(x) {
     <section class="d-sec"><h3>Skills</h3>${x.tf ? tfTabsHTML(x, !!x.base, "sk", "pc-tf") : ""}<div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
     ${pcNpHTML(x)}
+    ${pcMoreHTML(x)}
     <p class="pcd-src">Data from Atlas Academy's ${RGN} export${RGN === "JP" ? ", in English where it has it (NA's own words where NA has the same skill)" : ""}. Skill numbers show Lv 1 → Lv 10; NP rows show NP1 → NP5 and Overcharge 100% → 500%.</p>
   </div>`;
 }

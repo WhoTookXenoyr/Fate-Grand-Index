@@ -193,7 +193,7 @@ function hbBoardHTML() {
     <div class="hb-grid up">${evs.up.map((x, i) => hbCard(x, true, i)).join("") || empty(wait || "Nothing announced for " + RGN + " yet.")}</div>
   </section>
   <section class="hb-camps" aria-label="Summoning campaigns">
-    <h3 class="hb-h">Summoning campaigns <small>now and coming</small></h3>
+    <div class="hb-hrow"><h3 class="hb-h">Summoning campaigns <small>now and coming</small></h3>${bnCan() ? `<button type="button" class="linkish" data-action="bn-home" data-v="1">What's coming after these</button>` : ""}</div>
     ${camps.length ? `<ul class="hb-clist">${camps.map(camp).join("")}</ul>` : empty(live.data ? "No limited summoning campaign right now." : "Waiting for " + RGN + "'s data…")}
   </section>`;
 }

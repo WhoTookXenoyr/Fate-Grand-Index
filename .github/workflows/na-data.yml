@@ -120,7 +120,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # on main, a pull request only when the page's data changed; on another branch, the downloaded files too
-          if git diff --quiet -- src/data/atlas_data.js src/data/banners.json server/upcoming_data.js && [ -z "$(git status --porcelain -- src/data/atlas_jp.json)" ] && ! python tools/fetch_quests.py --changed; then
+          if git diff --quiet -- src/data/atlas_data.js src/data/banners.json server/upcoming_data.js && [ -z "$(git status --porcelain -- src/data/atlas_jp.json data/atlas/svt_quests.json.gz data/atlas/jp/svt_quests.json.gz)" ] && ! python tools/fetch_quests.py --changed; then
             if [ "$GITHUB_REF_NAME" = "main" ] || [ -z "$(git status --porcelain -- data/atlas)" ]; then
               echo "The page's data came out the same: nothing to commit." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0

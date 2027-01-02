@@ -180,7 +180,7 @@ function iqListHTML(mine) {
   if (!L.length) return `<p class="iq-none">${IQ.q.trim() || IQ.k || IQ.get || IQ.cls ? "Nothing here matches." : {ready: "Nobody is ready for a new quest right now. One step away shows who's close.", near: "Nobody is one step away.", todo: "Everything is done.", done: "Nothing is ticked yet."}[IQ.show]}</p>`;
   // (for the first time here, when most of these were done long ago)
   const all = IQ.show === "ready" && plain ? iqAll(L.map((x) => x.m)) : [];
-  return `<div class="iq-count"><p>${plural(n, "quest")} for ${plural(L.length, "servant")}</p>${all.length > 1 ? `<button type="button" class="btn sm" data-iq-all title="Ticks every quest these servants could have done by now">I've done all of these (${fmt(all.length)})</button>` : ""}</div>
+  return `<div class="iq-count"><p>${plural(n, "quest")} for ${plural(L.length, "servant")}</p>${all.length > 1 ? `<button type="button" class="btn sm" data-iq-all title="Ticks these, and the quests that open once these are done">Tick everything they can do (${fmt(all.length)})</button>` : ""}</div>
     <div class="iq-list">${L.slice(0, IQ.n).map(({m, l}) => { const s = m.s; return `<section class="iq-sv" data-iq-no="${m.a.no}"><button type="button" class="iq-who" data-action="goto" data-id="${esc(s.id)}">${iconHTML(s, "")}<span><b>${nmHTML(s)}</b><small>${esc(m.a.c)} · Lv ${num(s.level) || 1} · Bond ${Math.floor(num(s.bond) || 0)}</small><small>${m.qs.filter((q) => iqDone().has(q.id)).length} of ${m.qs.length} done</small></span></button><ul>${l.map(([q, need]) => iqRowHTML(q, need)).join("")}</ul></section>`; }).join("")}</div>
     ${L.length > IQ.n ? `<button type="button" class="btn ghost" data-iq-more>Show more (${L.length - IQ.n} servants left)</button>` : ""}`;
 }

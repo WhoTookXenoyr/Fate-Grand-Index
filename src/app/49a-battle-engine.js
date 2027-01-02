@@ -8,8 +8,12 @@
      shuffle), three picked (Noble Phantasms first when the gauge is full), then the enemies act.
    - Skills are read into one set of effects, the same ones the Workshop uses (ATK up, card up, NP charge, Invincible,
      DEF down …): a custom servant's kit as it is, an NA servant's from the words of its skills.
-   - Damage, NP gain and stars use the game's formulas. What the page doesn't know (each servant's own NP gain and hit
-     counts) uses the usual values for the class and the card.
+   - Damage, NP gain and stars use the game's formulas (Atlas Academy's "fgo-docs": damage, np, critstars), with every
+     servant's own numbers: how many times each card and the Noble Phantasm hits and how the damage is shared over those
+     hits, the NP each hit gives, and the NP for being hit (btNums). NP and stars are counted hit by hit, because a hit that
+     lands on an enemy with no HP left (overkill) gives half as much NP again and 0.3 star more. A custom servant's come
+     from its page in the Workshop (the usual ones of its class and rarity where that's empty).
+   - Not known: how often an enemy that isn't a servant hits you. Each of its attacks counts as one hit.
    - The choices (which skills, which cards) are made by `BT_AUTO`, the auto-battle. A play-it-yourself mode only needs
      another set of choices with the same two questions. A seed makes every fight repeatable. */
 
@@ -19,12 +23,11 @@ const BT_NP_CARD = {B: 1.5, A: 1, Q: 0.8};
 const BT_GAIN = {A: [3, 4.5, 6], Q: [1, 1.5, 2], B: [0, 0, 0], E: [1, 1, 1]};
 const BT_GAIN_NP = {A: 3, Q: 1, B: 0};
 const BT_STAR = {Q: [0.8, 1.3, 1.8], A: [0, 0, 0], B: [0.1, 0.15, 0.2], E: [1, 1, 1]};
-const BT_HITS = {Q: 4, A: 3, B: 2, E: 5};
-// NP gained per hit, in %, the usual for each class (the page doesn't have each servant's own)
-const BT_NPRATE = {Saber: 0.84, Archer: 0.78, Lancer: 0.8, Rider: 0.86, Caster: 0.8, Assassin: 0.84, Berserker: 1.02, Shielder: 0.84, Ruler: 0.76, Avenger: 0.78,
-  "Moon Cancer": 0.8, "Alter Ego": 0.82, Foreigner: 0.8, Pretender: 0.8, Beast: 0.8, UnBeast: 0.8};
-// how much NP a hit on an enemy of each class gives (the game's server rate)
+// how much NP a hit on an enemy of each class gives (and a hit from one), and what it adds to the stars of each hit: what
+// the game's server sends for most enemies of the class. A real quest's enemies bring their own (some have 20% more)
 const BT_TDRATE = {Rider: 1.1, Caster: 1.2, Assassin: 0.9, Berserker: 0.8, "Moon Cancer": 1.2};
+const BT_STARRATE = {Archer: 0.05, Lancer: -0.05, Rider: 0.1, Assassin: -0.1, Avenger: -0.1, "Alter Ego": 0.05, Foreigner: 0.2, Pretender: -0.1};
+const BT_OVER_NP = 1.5, BT_OVER_STAR = 0.3;
 const BT_LETTER = {Buster: "B", Arts: "A", Quick: "Q", B: "B", A: "A", Q: "Q"};
 const BT_WORD = {B: "Buster", A: "Arts", Q: "Quick", E: "Extra"};
 const BT_MAX_TURNS = 40;
@@ -36,6 +39,24 @@ const BT_DEBUFF = new Set(["defdown", "resdown", "atkdown", "stun", "charm", "bu
 function btRng(seed) {
   let a = (seed >>> 0) || 1;
   return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/* ---------- a servant's own numbers ---------- */
+// how the game shares a card's damage over its hits for nearly everyone: 1, 2, 3 … parts, the rest on the last, in %
+function btShares(n) {
+  n = clamp(Math.round(num(n) || 0), 0, 20); if (!n) return [];
+  const d = Array.from({length: n}, (_, i) => Math.floor(100 * (i + 1) / (n * (n + 1) / 2)));
+  d[n - 1] = 100 - d.slice(0, -1).reduce((a, b) => a + b, 0); return d;
+}
+// hits: each card's shares ({Q, A, B, E}) · rate: NP per hit of each card, and of the Noble Phantasm (N), in hundredths of a
+// percent, as the game counts · nd: NP for being hit, the same · sg: star generation in % · sa: star absorption
+// (a: the game's record; else pg: the numbers of a custom servant's page, or the usual ones of a class and rarity)
+function btNums(a, pg) {
+  const u = pg || (a && !(a.hc && a.na != null) ? pgUsual(a.c, clamp(num(a.r) || 5, 1, 5)) : null);
+  const hc = a && a.hc ? a.hc : u.hc, na = a && a.na != null ? a.na : Math.round(u.b.na * 100), nc = a && a.nc ? a.nc : [na, na, na, na];
+  const hits = {}, rate = {N: a && a.np && a.np.g != null ? a.np.g : na};
+  ["Q", "A", "B", "E"].forEach((c, i) => { hits[c] = a && a.hd && a.hd[i] ? a.hd[i].slice() : btShares(hc[i] || 1); rate[c] = nc[i]; });
+  return {hits: hits, rate: rate, nd: a && a.nd != null ? a.nd : Math.round((u || pgUsual(a.c, 5)).b.nd * 100), sg: a && a.sg != null ? a.sg / 10 : u ? u.b.sg : 10, sa: a && a.sa != null ? a.sa : u ? u.b.sa : 100};
 }
 
 /* ---------- reading an NA servant's skills into effects ---------- */
@@ -156,7 +177,8 @@ function btNpNA(np) {
     fx.push({k: k, tg: btTarget(l, k), vals: vals, by: by, when: from === "np" && dmgAt >= 0 && i < dmgAt ? "pre" : "post", d: t.d || (t.n || BT_NOW.has(k) ? 0 : def.d || 1), n: t.n || (["invinc", "evade", "guts"].includes(k) ? 1 : 0),
       card: k === "card" || k === "resdown" ? btCardIn(l) || card : "", vs: k === "vs" ? btVsIn(l) : "", p: 1, txt: l});
   });
-  return {n: np.n || "Noble Phantasm", card: card, tg: tg, hits: clamp(num(np.h) || (tg === "S" ? 0 : 3), 0, 15), mult: dmgRow ? (dmgRow[1] || []).map(btPct) : null,
+  const sh = String(np.ph || "").split(",").map((v) => parseFloat(v)).filter((v) => v >= 0);
+  return {n: np.n || "Noble Phantasm", card: card, tg: tg, hits: tg === "S" ? [] : sh.length ? sh : btShares(num(np.h) || 3), mult: dmgRow ? (dmgRow[1] || []).map(btPct) : null,
     se: seRow && seRow[0] !== "used" ? {vals: seRow[2], byOc: seRow[0] === "oc", vs: btVsIn(ocText) || btVsIn((np.e || []).join(" "))} : null, fx: fx, lines: lines};
 }
 
@@ -190,7 +212,7 @@ function btNpKit(np) {
       when: f.when === "pre" ? "pre" : "post", d: num(f.d) != null ? num(f.d) : def.d || 0, n: num(f.n) || def.n || 0, card: f.card ? BT_LETTER[f.card] || card : card, vs: f.vs || "", p: 1, txt: fxLine(f, np.card)};
   });
   const se = tg !== "S" && np.se && String(np.se.vs || "").trim() ? {vals: (np.se.vals || []).map(num), byOc: true, vs: String(np.se.vs).trim()} : null;
-  return {n: np.name || "Noble Phantasm", card: card, tg: tg, hits: clamp(num(np.hits) || 1, tg === "S" ? 0 : 1, 15), mult: tg === "S" ? null : (np.dmg || []).map(num), se: se, fx: fx, lines: []};
+  return {n: np.name || "Noble Phantasm", card: card, tg: tg, hits: tg === "S" ? [] : btShares(clamp(num(np.hits) || 1, 1, 15)), mult: tg === "S" ? null : (np.dmg || []).map(num), se: se, fx: fx, lines: []};
 }
 
 /* ---------- who fights: one template per fighter ---------- */
@@ -218,13 +240,13 @@ function btFromServant(s, opts) {
   } else {
     const card = BT_LETTER[s.npCard] || "B", tg = s.npTarget === "Support" ? "S" : s.npTarget === "Single Target" ? "ST" : "AoE";
     const std = typeof npStdDmg === "function" ? npStdDmg(tg === "ST" ? "Single Target" : "AoE", BT_WORD[card], false) : null;
-    np = {n: s.npName || "Noble Phantasm", card: card, tg: tg, hits: 3, mult: tg === "S" ? null : std || [300, 400, 450, 475, 500], se: null, fx: [], lines: []};
+    np = {n: s.npName || "Noble Phantasm", card: card, tg: tg, hits: tg === "S" ? [] : btShares(3), mult: tg === "S" ? null : std || [300, 400, 450, 475, 500], se: null, fx: [], lines: []};
     deck = (Array.isArray(s.deck) ? s.deck.map((x) => BT_LETTER[x] || "").join("") : "") || "QAABB";
   }
   const start = btCeStart(c) + (ap[1] ? [10, 11, 12, 13, 14, 15, 16, 17, 18, 20][ap[1] - 1] : 0);
   return {key: opts.key || "r:" + s.id, name: nmText(s), cls: s.cls || (a && a.c) || "Saber", attr: attr, traits: traits, face: btFaceOf(s, a), hp: Math.round(hp), atk: Math.round(atk),
     deck: btDeck(deck), npLv: clamp(num(s.npLevel) || 1, 1, 5), np: np, sk: sk, pm: pm, npStart: start, servant: true, custom: !!s.custom, form: s.custom && skSets(s).length ? skSetName(s, form) + " skills" : "",
-    rate: BT_NPRATE[s.cls] || 0.8, sg: a ? (a.sg || 100) / 10 : 10, sa: a ? a.sa || 100 : 100, ce: c ? c.n : "", apVs: ap[2] ? btApVs(a, ap[2]) : null};
+    ...btNums(a, a ? null : pgKit(s) || pgUsual(s.cls || "Saber", clamp(num(s.rarity) || 5, 1, 5))), ce: c ? c.n : "", apVs: ap[2] ? btApVs(a, ap[2]) : null};
 }
 // Append 3: ATK against one class, from Lv 1 (20%) to Lv 10 (30%)
 function btApVs(a, lv) {
@@ -237,7 +259,7 @@ function btFromNA(no, npLv) {
   const a = ATLAS_BY_NO.get(num(no)); if (!a) return null;
   return {key: "a:" + a.no, name: a.n, cls: a.c, attr: a.a || "", traits: (a.t || []).concat(a.g ? [a.g] : []), face: a.f ? aimg(a.f) : "", hp: (a.hp || [])[1] || 12000, atk: (a.atk || [])[1] || 10000,
     deck: btDeck(a.d || "QAABB"), npLv: clamp(num(npLv) || 1, 1, 5), np: btNpNA(a.np), sk: (a.sk || []).slice(0, 3).map((x) => x ? btSkillNA(x, 10) : null), pm: (a.pm || [0, 0, 0, 0, 0]).slice(),
-    npStart: 0, servant: true, support: true, rate: BT_NPRATE[a.c] || 0.8, sg: (a.sg || 100) / 10, sa: a.sa || 100, ce: "", apVs: null};
+    npStart: 0, servant: true, support: true, ...btNums(a), ce: "", apVs: null};
 }
 function btFaceOf(s, a) {
   try { const ic = typeof iconSlot === "function" ? iconSlot(s) : null, id = ic && artOf(s, ic); if (id) return artSrc(id); } catch (e) {}
@@ -257,16 +279,16 @@ function btAsFoe(t, hpMul) {
 }
 // an enemy of an NA quest (Atlas Academy's quest data, made small in 49b)
 function btFromQuest(e) {
-  const cls = AFF_CLASSES.includes(e.c) ? e.c : "Saber";
+  const cls = AFF_CLASSES.includes(e.c) ? e.c : "Saber", sv = e.no ? ATLAS_BY_NO.get(e.no) : null; // (a servant among the enemies hits as often as the playable one)
   return {key: "q:" + e.n, name: e.n, cls: cls, attr: e.a || "Earth", traits: e.tr || [], face: e.f ? aimg(e.f) : "", hp: Math.max(1, e.hp | 0), atk: Math.max(0, e.atk | 0),
     deck: ["Q", "A", "B"], npLv: 1, np: null, sk: btBlankSkills(), pm: [0, 0, 0, 0, 0], npStart: 0, servant: false, charge: clamp(e.ct || 3, 1, 8), acts: e.acts || 1, npMul: 3, npAoe: true,
-    bars: (e.bars || []).filter((v) => v > 0), td: e.td || BT_TDRATE[cls] || 1};
+    bars: (e.bars || []).filter((v) => v > 0), td: e.td || BT_TDRATE[cls] || 1, tda: e.tda || 0, sr: e.sr, hits: sv ? btNums(sv).hits : null};
 }
 
 /* ---------- a fight ---------- */
 let btUid = 0;
 function btUnit(t, side) {
-  return {id: "u" + (++btUid), t: t, side: side, name: t.name, cls: t.cls, hp: t.hp, max: t.hp, atk: t.atk, np: side === "ally" ? clamp(t.npStart || 0, 0, 300) : 0,
+  return {id: "u" + (++btUid), t: t, side: side, name: t.name, cls: t.cls, hp: t.hp, max: t.hp, atk: t.atk, np: side === "ally" ? clamp(t.npStart || 0, 0, btGaugeMax({side: side, t: t})) : 0,
     charge: 0, chargeMax: t.charge || 3, bars: (t.bars || []).slice(), buffs: [], cd: [0, 0, 0], alive: true, stun: 0, stat: {dmg: 0, nps: 0, taken: 0, kills: 0, cards: 0, skills: 0}};
 }
 // what a fighter's buffs add up to, for one kind of effect (and a card, and who they're up against)
@@ -290,12 +312,23 @@ function btVsOk(vs, foe) {
   if (String(foe.cls).toLowerCase() === w || String(foe.t.attr).toLowerCase() === w) return true;
   return (foe.t.traits || []).some((x) => { const t = String(x).toLowerCase(); return t === w || t.replace(/ servant$/, "") === w; });
 }
+// how full the gauge can get: 100% at NP1, 200% from NP2, 300% at NP5; the game rounds 99% up
+const btGaugeMax = (u) => u.side !== "ally" || u.t.npLv >= 5 ? 300 : u.t.npLv >= 2 ? 200 : 100;
+function btCharge(u, v) { u.np = clamp(u.np + (v || 0), 0, btGaugeMax(u)); if (u.np >= 99 && u.np < 100) u.np = 100; }
 const btHas = (u, k) => u.buffs.some((b) => b.k === k);
 function btTakeOne(u, k) {
   const b = u.buffs.find((x) => x.k === k); if (!b) return false;
   if (b.n) { b.n -= 1; if (b.n <= 0) u.buffs.splice(u.buffs.indexOf(b), 1); }
   return true;
 }
+
+// (a product like 86 × 3 × 1.1 can come out a hair under the whole number it is)
+const btFloor = (v) => Math.floor(v + 1e-6);
+// the bonus of the chain's first card: Buster more damage, Arts more NP, Quick more stars and 20% more critical chance. A
+// Mighty Chain (one Buster, one Arts, one Quick, from anyone) has all of them. Noble Phantasms give it but don't get it
+const btChainFirst = (colors) => colors.length === 3 && new Set(colors).size === 3 ? "BAQ" : colors[0] || "";
+const btFirst = (o, c) => !o.np && String(o.first || "").includes(c);
+const btCrit = (c, first) => c.crit || (c.roll != null && c.roll < (c.stars || 0) / 10 + (String(first || "").includes("Q") ? 0.2 : 0));
 
 function btBattle(setup, seed) {
   btUid = 0;
@@ -334,7 +367,7 @@ function btBattle(setup, seed) {
         if ((fx.k === "stun" || fx.k === "charm") && rng() > clamp((v || 80) / 100 - btMod(t, "dres") / 100, 0, 1)) { done.push({id: t.id, miss: true}); return; }
       }
       switch (fx.k) {
-        case "charge": t.np = clamp(t.np + (v || 0), 0, t.side === "ally" ? 300 : 300); break;
+        case "charge": btCharge(t, v); break;
         case "drain": if (t.side === "foe") t.charge = Math.max(0, t.charge - 1); else t.np = Math.max(0, t.np - (v || 0)); break;
         case "stars": B.stars = Math.min(50, B.stars + (v || 0)); break;
         case "heal": t.hp = Math.min(t.max, t.hp + (v || 0)); break;
@@ -360,11 +393,12 @@ function btBattle(setup, seed) {
 
   /* damage */
   const clsAtk = (c) => NPC_CLASS_ATK[c] || 1;
-  // one hit's damage from u to t; card is B/A/Q/E, pos 0–2, np: the NP's multiplier (%) or null
+  // a card's whole damage from u to t; card is B/A/Q/E, pos 0–2, np: the NP's multiplier (%) or null, first: the chain's first
+  // card (all three in a Mighty Chain), whose bonus every card gets, the Extra attack too
   function dmgOf(u, t, card, pos, opts) {
     const o = opts || {}, base = o.np ? BT_NP_CARD[card] : BT_CARD[card][pos];
     const cardUp = (btMod(u, "card", card) + (u.t.pm[{B: 0, A: 1, Q: 2}[card]] || 0) - btMod(t, "resdown", card)) / 100;
-    const first = !o.np && card !== "E" && o.first === "B" ? 0.5 : 0;
+    const first = btFirst(o, "B") ? 0.5 : 0;
     const cc = !o.np && o.cc ? o.cc : null;
     const atkUp = (btMod(u, "atk") - btMod(u, "atkdown") - (cc && cc.idef ? 0 : btMod(t, "defup")) + btMod(t, "defdown")) / 100 + (u.t.apVs && String(t.cls) === u.t.apVs.cls ? u.t.apVs.v / 100 : 0);
     // (0.54.0: a card's Command Code, 64-command-codes.js: its critical damage, and its special attack against a trait)
@@ -379,7 +413,7 @@ function btBattle(setup, seed) {
     d += btMod(u, "dp") + (u.t.pm[4] || 0) - btMod(t, "cut") + (cc ? cc.dp : 0);
     return Math.max(0, d);
   }
-  function hit(u, t, total, nh, cc) {
+  function hit(u, t, total, cc) {
     // the damage lands over the card's hits; whoever is invincible or evades takes none (unless it's ignored; a
     // card's Command Code can Ignore Invincible, or have Sure Hit, which only gets past Evade)
     if (t.side === "ally" || t.side === "foe") {
@@ -398,15 +432,26 @@ function btBattle(setup, seed) {
     emit("fall", {who: t.id, by: by ? by.id : null});
     return true;
   }
-  const npGain = (u, t, card, pos, opts) => {
-    const o = opts || {}, v = o.np ? BT_GAIN_NP[card] : BT_GAIN[card][pos];
-    const cardUp = (btMod(u, "card", card) + (u.t.pm[{B: 0, A: 1, Q: 2}[card]] || 0)) / 100;
-    return u.t.rate * (v * (1 + clamp(cardUp, -1, 4)) + (!o.np && card !== "E" && o.first === "A" ? 1 : 0)) * (t.t.td || BT_TDRATE[t.cls] || 1) * (1 + (btMod(u, "gain") + (!o.np && o.cc ? o.cc.gain : 0)) / 100) * (o.crit ? 2 : 1);
-  };
-  const starsOf = (u, card, pos, opts) => {
-    const o = opts || {}, base = o.np ? (BT_STAR[card] || [0])[0] : BT_STAR[card][pos];
-    return clamp(u.t.sg / 100 + base + (!o.np && card !== "E" && o.first === "Q" ? 0.2 : 0) + (btMod(u, "drop") + (!o.np && o.cc ? o.cc.drop : 0) + (u.t.cs ? u.t.cs.star : 0)) / 100 + (o.crit ? 0.2 : 0), 0, 3);
-  };
+  // card up on the attacker and card resist down on the enemy count for NP and stars as they do for damage (of Class Score,
+  // only the Extra attack's: its Buster, Arts and Quick squares are for damage alone)
+  const cardMod = (u, t, card) => 1 + clamp((btMod(u, "card", card) + (u.t.pm[{B: 0, A: 1, Q: 2}[card]] || 0) + (card === "E" && u.t.cs ? u.t.cs.card.E || 0 : 0) - btMod(t, "resdown", card)) / 100, -1, 4);
+  // one hit: NP in hundredths of a percent, rounded down as the game does, and the chance of a star (3 at most; over 1 is a sure one and the chance of another)
+  const npHit = (u, t, card, pos, o) => btFloor(u.t.rate[o.np ? "N" : card] * ((o.np ? BT_GAIN_NP[card] : BT_GAIN[card][pos]) * cardMod(u, t, card) + (btFirst(o, "A") ? 1 : 0))
+    * (t.t.td || BT_TDRATE[t.cls] || 1) * (1 + (btMod(u, "gain") + (!o.np && o.cc ? o.cc.gain : 0)) / 100) * (o.crit ? 2 : 1));
+  const starHit = (u, t, card, pos, o) => u.t.sg / 100 + (o.np ? (BT_STAR[card] || [0])[0] : BT_STAR[card][pos]) * cardMod(u, t, card) + (btFirst(o, "Q") ? 0.2 : 0) + (t.t.sr != null ? t.t.sr : BT_STARRATE[t.cls] || 0)
+    + (btMod(u, "drop") + (!o.np && o.cc ? o.cc.drop : 0) + (u.t.cs ? u.t.cs.star : 0)) / 100 + (o.crit ? 0.2 : 0);
+  // a whole card or Noble Phantasm, hit by hit: total is its damage, hp what the enemy had before it
+  function gainOf(u, t, card, pos, opts, total, hp) {
+    const o = opts || {}, shares = o.np ? u.t.np.hits : u.t.hits[card], sum = shares.reduce((a, b) => a + b, 0) || 100, g = npHit(u, t, card, pos, o), st = starHit(u, t, card, pos, o);
+    let did = 0, np = 0, stars = 0, over = 0;
+    shares.forEach((p) => {
+      did += p; const ok = Math.round(total * did / sum) >= hp; if (ok) over++;
+      np += ok ? btFloor(g * BT_OVER_NP) : g; stars += clamp(st + (ok ? BT_OVER_STAR : 0), 0, 3);
+    });
+    return {np: np / 100, stars: stars, hits: shares.length, over: over};
+  }
+  // NP for being hit n times
+  const hurtNp = (f, t, n) => t.t.servant ? btFloor((t.t.nd || 300) * (f.t.tda || BT_TDRATE[f.cls] || 1) * (1 + btMod(t, "gain") / 100)) * n / 100 : 0;
 
   /* a Noble Phantasm */
   function useNp(u, chainAt, firstCard, ocBonus) {
@@ -415,19 +460,19 @@ function btBattle(setup, seed) {
     u.np = 0; u.stat.nps++;
     const val = (f) => { const vs = f.vals || [0]; return f.by === "oc" ? vs[oc - 1] : f.by === "fix" ? vs[0] : vs[lvl - 1]; };
     const pre = np.fx.filter((f) => f.when === "pre").map((f) => ({k: f.k, to: apply(u, f, val(f), null, np.n)}));
-    const hits = [];
+    const hits = []; let gain = 0;
     if (np.mult && np.tg !== "S") {
       const ts = np.tg === "AoE" ? foesOf(u) : [B.target && B.target.alive && u.side === "ally" ? B.target : foesOf(u)[0]].filter(Boolean);
       const mult = np.mult[lvl - 1] || np.mult.find((v) => v != null) || 0;
       ts.forEach((t) => {
         const se = np.se && btVsOk(np.se.vs, t) ? (np.se.vals[(np.se.byOc ? oc : lvl) - 1] || 150) / 100 : 1;
         const d = dmgOf(u, t, np.card, chainAt, {np: mult, rand: R(0.9, 1.099), se: se});
-        const h = hit(u, t, d);
-        if (u.side === "ally" && !h.dodged) { u.np = clamp(u.np + npGain(u, t, np.card, 0, {np: true}) * Math.max(1, np.hits), 0, 300); B.stars = Math.min(50, B.stars + starsOf(u, np.card, 0, {np: true}) * Math.max(1, np.hits)); }
+        const hp = t.hp, h = hit(u, t, d);
+        if (u.side === "ally" && !h.dodged) { const g = gainOf(u, t, np.card, 0, {np: true}, d, hp); btCharge(u, g.np); B.stars = Math.min(50, B.stars + g.stars); gain += g.np; }
         hits.push({id: t.id, dmg: h.dmg, dodged: !!h.dodged, se: se > 1});
       });
     }
-    emit("np", {who: u.id, n: np.n, card: np.card, oc: oc, pre: pre, hits: hits});
+    emit("np", {who: u.id, n: np.n, card: np.card, oc: oc, pre: pre, hits: hits, nh: np.hits.length, gain: Math.round(gain * 100) / 100});
     hits.forEach((h) => { const t = B.everyone().find((x) => x.id === h.id); if (t) fall(t, u); });
     const post = np.fx.filter((f) => f.when !== "pre").map((f) => ({k: f.k, to: apply(u, f, val(f), null, np.n)}));
     if (post.length) emit("np-after", {who: u.id, fx: post});
@@ -437,28 +482,24 @@ function btBattle(setup, seed) {
   function useCard(c, pos, chain) {
     const u = c.u; if (!u.alive || u.stun > 0) return;
     let t = B.target && B.target.alive ? B.target : foesOf(u)[0]; if (!t) return;
-    const card = c.card, crit = card !== "E" && c.crit;
+    const card = c.card, crit = card !== "E" && btCrit(c, chain.first);
     const cc = card !== "E" ? c.cc || null : null;
     const opts = {first: chain.first, crit: crit, rand: R(0.9, 1.099), busterChain: chain.color === "B" && card !== "E", ex: chain.color && chain.color !== "mix" ? 3.5 : 2, cc: cc};
-    const d = dmgOf(u, t, card, Math.min(pos, 2), opts), h = hit(u, t, d, 0, cc);
-    let gain = 0, stars = 0;
-    if (!h.dodged) {
-      const nh = BT_HITS[card];
-      gain = npGain(u, t, card, Math.min(pos, 2), opts) * nh; stars = starsOf(u, card, Math.min(pos, 2), opts) * nh;
-      u.np = clamp(u.np + gain, 0, 300); B.stars = Math.min(50, B.stars + stars);
-    }
+    const d = dmgOf(u, t, card, Math.min(pos, 2), opts), hp = t.hp, h = hit(u, t, d, cc);
+    const g = h.dodged ? {np: 0, stars: 0, hits: u.t.hits[card].length, over: 0} : gainOf(u, t, card, Math.min(pos, 2), opts, d, hp);
+    btCharge(u, g.np); B.stars = Math.min(50, B.stars + g.stars);
     // what the card's Command Code does each time it attacks: stars, NP, HP (some wait a few turns before working again)
     let ccDid = null;
     if (cc) {
       const did = [], ready = (k, cd) => { const key = cc.no + ":" + k + ":" + u.id; if (cd && (B.ccAt[key] || 0) > B.turn) return false; if (cd) B.ccAt[key] = B.turn + cd; return true; };
       if (cc.stars) { B.stars = Math.min(50, B.stars + cc.stars); did.push("+" + cc.stars + " stars"); }
-      if (cc.np && ready("np", cc.npCd)) { u.np = clamp(u.np + cc.np, 0, 300); did.push("NP +" + cc.np + "%"); }
+      if (cc.np && ready("np", cc.npCd)) { btCharge(u, cc.np); did.push("NP +" + cc.np + "%"); }
       if (cc.heal && u.alive && ready("hp", cc.healCd)) { u.hp = Math.min(u.max, u.hp + cc.heal); did.push("+" + cc.heal + " HP"); }
       if (cc.healAll) { B.allies.forEach((x) => { if (x.alive) x.hp = Math.min(x.max, x.hp + cc.healAll); }); did.push("+" + cc.healAll + " HP to all"); }
       ccDid = {n: cc.n, did: did};
     }
     u.stat.cards++;
-    emit("card", {who: u.id, card: card, pos: pos, to: t.id, dmg: h.dmg, crit: !!crit, dodged: !!h.dodged, gain: Math.round(gain * 10) / 10, cc: ccDid});
+    emit("card", {who: u.id, card: card, pos: pos, to: t.id, dmg: h.dmg, crit: !!crit, dodged: !!h.dodged, gain: Math.round(g.np * 100) / 100, nh: g.hits, over: g.over, stars: Math.round(g.stars * 100) / 100, cc: ccDid});
     fall(t, u);
   }
 
@@ -477,7 +518,7 @@ function btBattle(setup, seed) {
       ts.filter(Boolean).forEach((t) => {
         if (!t.alive) return;
         const d = np && np.mult ? dmgOf(f, t, np.card, 0, {np: np.mult[f.t.npLv - 1] || np.mult[0] || 300, rand: R(0.9, 1.099)}) : dmgOf(f, t, ["Q", "A", "B"][Math.floor(rng() * 3)], 0, {rand: R(0.9, 1.099)}) * f.t.npMul;
-        const h = hit(f, t, d); if (!h.dodged) t.np = clamp(t.np + 3 * (1 + btMod(t, "gain") / 100), 0, 300);
+        const h = hit(f, t, d); if (!h.dodged) btCharge(t, hurtNp(f, t, np ? Math.max(1, np.hits.length) : 1));
         hits.push({id: t.id, dmg: h.dmg, dodged: !!h.dodged});
       });
       if (np && np.tg === "S") np.fx.forEach((x) => apply(f, x, (x.vals || [0])[0], null, np.n));
@@ -489,7 +530,7 @@ function btBattle(setup, seed) {
       const t = pickTarget(); if (!t) break;
       const card = f.t.servant ? f.t.deck[Math.floor(rng() * 5)] : ["Q", "A", "B"][Math.floor(rng() * 3)], crit = rng() < 0.08;
       const h = hit(f, t, dmgOf(f, t, card, 0, {rand: R(0.9, 1.099), crit: crit}));
-      if (!h.dodged) t.np = clamp(t.np + 3 * (1 + btMod(t, "gain") / 100) * (t.t.servant ? 1 : 0), 0, 300);
+      if (!h.dodged) btCharge(t, hurtNp(f, t, f.t.hits ? f.t.hits[card].length : 1));
       emit("foe-hit", {who: f.id, to: t.id, card: card, dmg: h.dmg, crit: crit, dodged: !!h.dodged});
       fall(t, f);
       if (!B.allies.some((x) => x.alive)) break;
@@ -500,13 +541,15 @@ function btBattle(setup, seed) {
   /* turns */
   function deal() {
     const front = B.allies.filter((x) => x.alive);
+    // (a new deck when it runs out, and when someone fell or stepped in)
+    const who = front.map((u) => u.id).join(); if (who !== B.deckOf) { B.deck = []; B.deckOf = who; }
     if (B.deck.length < 5) { B.deck = []; front.forEach((u) => u.t.deck.forEach((c, i) => B.deck.push({u: u, card: c, cc: (u.t.cc || [])[i] || null}))); for (let i = B.deck.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [B.deck[i], B.deck[j]] = [B.deck[j], B.deck[i]]; } }
     B.hand = B.deck.splice(0, 5).filter((c) => c.u.alive);
     // the stars go to the cards: more to servants who gather them, ten per cent of a critical each
     const w = B.hand.map((c) => (c.u.t.sa || 100) * (1 + (btMod(c.u, "gather") + (c.cc ? c.cc.gather : 0)) / 100) * (0.5 + rng()));
     B.hand.forEach((c) => { c.stars = 0; });
     for (let s = 0; s < Math.floor(B.stars); s++) { const sum = w.reduce((a, b) => a + b, 0) || 1; let r = rng() * sum, i = 0; while (i < w.length - 1 && r > w[i]) { r -= w[i]; i++; } if (B.hand[i] && B.hand[i].stars < 10) B.hand[i].stars++; }
-    B.hand.forEach((c) => { c.crit = rng() < c.stars / 10; });
+    B.hand.forEach((c) => { c.roll = rng(); c.crit = c.roll < c.stars / 10; });
     B.stars = 0;
   }
   function nextWave() {
@@ -518,7 +561,7 @@ function btBattle(setup, seed) {
     B.allies.concat(B.foes).forEach((u) => {
       if (!u.alive) return;
       u.buffs.forEach((b) => {
-        if (b.k === "npturn" && u.side === "ally") u.np = clamp(u.np + b.v, 0, 300);
+        if (b.k === "npturn" && u.side === "ally") btCharge(u, b.v);
         if (b.k === "starturn") B.stars = Math.min(50, B.stars + b.v);
         if (b.k === "regen") u.hp = Math.min(u.max, u.hp + b.v);
       });
@@ -551,13 +594,13 @@ function btBattle(setup, seed) {
     AI.skills(B, {use: useSkill, mod: btMod});
     if (M) btMasterSkills(B, M, useSkill, 1);
     if (!B.foes.some((x) => x.alive)) { if (B.wave >= B.waves.length) { B.over = true; B.result = "win"; break; } nextWave(); continue; }
-    const plan = AI.cards(B, {dmgOf: dmgOf, npGain: npGain});
+    const plan = AI.cards(B, {dmgOf: dmgOf, gainOf: gainOf});
     emit("plan", {hand: B.hand.map((c) => ({who: c.u.id, card: c.card, crit: !!c.crit})), pick: plan.map((p) => p.np ? {who: p.u.id, np: true} : {who: p.u.id, card: p.card, h: B.hand.indexOf(p)}), target: B.target ? B.target.id : null});
     const colors = plan.map((p) => p.np ? p.u.t.np.card : p.card);
-    const chain = {first: colors[0], color: plan.length === 3 && colors.every((c) => c === colors[0]) ? colors[0] : plan.length === 3 ? "mix" : ""};
-    // an Arts chain gives everyone in it 20% NP (once each), a Quick chain 10 stars
-    if (chain.color === "A") Array.from(new Set(plan.map((p) => p.u))).forEach((u) => { if (u.alive) u.np = clamp(u.np + 20, 0, 300); });
-    if (chain.color === "Q") B.stars = Math.min(50, B.stars + 10);
+    const chain = {first: btChainFirst(colors), color: plan.length === 3 && colors.every((c) => c === colors[0]) ? colors[0] : plan.length === 3 ? "mix" : ""};
+    // an Arts chain gives everyone in it 20% NP (once each), a Quick chain 20 stars
+    if (chain.color === "A") Array.from(new Set(plan.map((p) => p.u))).forEach((u) => { if (u.alive) btCharge(u, 20); });
+    if (chain.color === "Q") B.stars = Math.min(50, B.stars + 20);
     let npAt = 0;
     plan.forEach((p, pos) => {
       if (!B.foes.some((x) => x.alive)) return;
@@ -673,21 +716,21 @@ const BT_AUTO = {
     const hand = B.hand.filter((c) => c.u.alive && c.u.stun <= 0), t = B.target || BT_AUTO.target(B);
     if (!t) return plan;
     let best = null, bestS = -1;
-    const perm = (arr, k, pre, out) => { if (pre.length === k) { out.push(pre.slice()); return; } arr.forEach((x, i) => { if (pre.includes(x)) return; pre.push(x); perm(arr, k, pre, out); pre.pop(); }); return out; };
+    const perm = (arr, k, pre, out) => { if (pre.length === k) { out.push(pre.slice()); return out; } arr.forEach((x, i) => { if (pre.includes(x)) return; pre.push(x); perm(arr, k, pre, out); pre.pop(); }); return out; };
     const tries = perm(hand, Math.min(n, hand.length), [], []);
     tries.forEach((cs) => {
-      const all = plan.concat(cs), colors = all.map((p) => p.np ? p.u.t.np.card : p.card), first = colors[0];
+      const all = plan.concat(cs), colors = all.map((p) => p.np ? p.u.t.np.card : p.card), first = btChainFirst(colors);
       const mono = all.length === 3 && colors.every((c) => c === colors[0]);
       let s = 0;
       cs.forEach((c, j) => {
-        const pos = plan.length + j;
-        s += api.dmgOf(c.u, t, c.card, Math.min(pos, 2), {first: first, crit: c.crit, busterChain: mono && colors[0] === "B", cc: c.cc});
-        const g = api.npGain(c.u, t, c.card, Math.min(pos, 2), {first: first, crit: c.crit, cc: c.cc}) * BT_HITS[c.card];
+        const pos = plan.length + j, o = {first: first, crit: btCrit(c, first), busterChain: mono && colors[0] === "B", cc: c.cc}, d = api.dmgOf(c.u, t, c.card, Math.min(pos, 2), o);
+        s += d;
+        const g = api.gainOf(c.u, t, c.card, Math.min(pos, 2), o, d, t.hp).np;
         if (c.u.t.np && c.u.np < 100) s += g * (c.u.atk * 0.6);
       });
       if (mono && colors[0] === "A") s += all.reduce((a, p) => a + (p.u.np < 100 ? 20 * p.u.atk * 0.6 : 0), 0);
       if (mono && colors[0] === "Q") s += 2500;
-      if (all.length === 3 && all.every((p) => p.u === all[0].u)) s += api.dmgOf(all[0].u, t, "E", 0, {ex: mono ? 3.5 : 2});
+      if (all.length === 3 && all.every((p) => p.u === all[0].u)) s += api.dmgOf(all[0].u, t, "E", 0, {first: first, ex: mono ? 3.5 : 2});
       if (s > bestS) { bestS = s; best = cs; }
     });
     return plan.concat(best || []);

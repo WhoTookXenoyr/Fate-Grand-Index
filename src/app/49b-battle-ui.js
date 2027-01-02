@@ -65,13 +65,13 @@ function btPhaseSmall(d) {
     const all = sg.enemies || [], shift = all.filter((e) => e.deck === "shift");
     const one = (e) => {
       const sv = e.svt || {}, sh = e.enemyScript && Array.isArray(e.enemyScript.shift) ? e.enemyScript.shift : [];
-      const td = e.serverMod && num(e.serverMod.tdRate) ? num(e.serverMod.tdRate) / 1000 : 0;
-      return {n: liveText(e.name || sv.name), c: liveCls(sv.className), a: ATTR_N[sv.attribute] || "", hp: e.hp | 0, atk: e.atk | 0, f: sv.face || "", ct: e.chargeTurn | 0, td: td,
+      const sm = e.serverMod || {}, td = num(sm.tdRate) ? num(sm.tdRate) / 1000 : 0;
+      return {n: liveText(e.name || sv.name), c: liveCls(sv.className), a: ATTR_N[sv.attribute] || "", hp: e.hp | 0, atk: e.atk | 0, f: sv.face || "", ct: e.chargeTurn | 0, td: td, tda: (num(sm.tdAttackRate) || 0) / 1000, sr: num(sm.starRate) == null ? null : num(sm.starRate) / 1000, no: sv.collectionNo | 0,
         bars: shift.filter((x) => sh.includes(x.npcId)).map((x) => x.hp | 0), tr: (e.traits || []).map((t) => t && t.name).filter((t) => t && !TRAIT_SKIP.test(t)).slice(0, 14).map(traitWords)};
     };
     return {w: sg.wave | 0, e: all.filter((e) => e.deck === "enemy").sort((a, b) => (a.deckId | 0) - (b.deckId | 0)).slice(0, 6).map(one)};
   }).filter((x) => x.e.length);
-  return {v: 1, n: liveText(d.name || ""), lv: d.recommendLv || "", st: st};
+  return {v: 2, n: liveText(d.name || ""), lv: d.recommendLv || "", st: st};
 }
 async function btLoadQuest(q, ph) {
   // (0.68.0: the quest's chapter or event says whose data it is: NA's, or JP's in the JP Chaldea; 32-story.js niceUrl)
@@ -79,7 +79,8 @@ async function btLoadQuest(q, ph) {
   BT.questBusy = true; BT.questErr = ""; btRender();
   try {
     let d = await kv.get(key);
-    if (!d || d.v !== 1) { d = btPhaseSmall(await storyFetch(niceUrl(w, "quest/" + q + "/" + ph))); await kv.set(key, d); }
+    if (!d || d.v !== 2) { // (2: the NP and stars each enemy gives, and who's a servant)
+      d = btPhaseSmall(await storyFetch(niceUrl(w, "quest/" + q + "/" + ph))); await kv.set(key, d); }
     BT.quest = Object.assign({q: q, ph: ph}, d); btPrefs.quest = {q: q, ph: ph, w: btPrefs.quest && btPrefs.quest.w}; btSave();
     if (!d.st.length) BT.questErr = "This quest has no enemies listed on Atlas Academy.";
   } catch (e) { BT.quest = null; BT.questErr = navigator.onLine === false ? "You're offline: " + RGN + "'s quests come from Atlas Academy." : "Couldn't load that quest from Atlas Academy. Check the number and try again."; }
@@ -125,12 +126,16 @@ function btSlotOptions(cur) {
 }
 function btSlotHTML(i, key) {
   const t = key ? btFighter(key) : null, P = btPrefs;
+  const pct = (v) => Math.round(v) / 100 + "%", r = t ? t.rate : null, same = r && ["Q", "A", "B", "E"].every((c) => r[c] === r.A);
+  const four = (f) => ["Q", "A", "B", "E"].map((c) => (c === "E" ? "Extra" : c) + " " + f(c)).join(", ");
+  const own = t ? ["Hits: " + four((c) => t.hits[c].length) + (t.np && t.np.hits.length ? ", NP " + t.np.hits.length : ""),
+    "NP per hit: " + (same ? pct(r.A) : four((c) => pct(r[c]))) + (t.np && t.np.hits.length && r.N !== r.A ? ", NP " + pct(r.N) : "")] : [];
   const meta = t ? [t.cls, "ATK " + fmt(t.atk), "HP " + fmt(t.hp), "NP" + t.npLv, t.custom ? "Custom" : t.support ? "Support" : "", t.form].filter(Boolean).join(" · ") : i < 3 ? "In front" : "Waits behind, steps in when someone falls";
   return `<div class="bt-slot${t ? "" : " empty"}${i < 3 ? " front" : " back"}">
     <span class="bt-face">${t ? btFace(t.face, t.cls) : ""}</span>
     <div class="bt-slot-main"><label class="sr" for="bt-p${i}">${i < 3 ? "Front " + (i + 1) : "Back " + (i - 2)}</label>
       <select id="bt-p${i}" data-bt-slot="${i}">${btSlotOptions(key)}</select>
-      <small>${esc(meta)}</small>
+      <small>${esc(meta)}</small>${own.map((x) => `<small class="bt-own">${esc(x)}</small>`).join("")}
       ${key && key.startsWith("a:") ? `<label class="bt-np">NP level <select data-bt-np="${esc(key)}">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}"${(P.np[key] || 1) === n ? " selected" : ""}>NP${n}</option>`).join("")}</select></label>` : ""}
     </div></div>`;
 }
@@ -197,6 +202,8 @@ function btSetupHTML() {
 const BT_PACE = {start: 300, wave: 900, turn: 700, skill: 800, plan: 900, card: 520, np: 1300, "np-after": 500, "foes-turn": 450, "foe-hit": 520, "foe-np": 1300, fall: 600, guts: 700, bar: 700, burn: 400, swap: 700, stunned: 450, end: 0};
 const btWho = (id) => BT.run && BT.run.units.find((u) => u.id === id);
 const btName = (id) => { const u = btWho(id); return u ? u.name : "?"; };
+// "4 hits, 2 of them overkill, NP +7.2%."
+const btHitsLine = (e) => `${e.nh} hit${e.nh === 1 ? "" : "s"}${e.over ? (e.over === e.nh ? ", overkill" : `, ${e.over} overkill`) : ""}${e.gain ? `, NP +${e.gain}%` : ""}.`;
 function btLine(e) {
   const n = btName, c = (k) => BT_WORD[k] || k;
   switch (e.t) {
@@ -205,9 +212,9 @@ function btLine(e) {
     case "turn": return `Turn ${e.n}.`;
     case "skill": return `${n(e.who)} uses ${e.n}${e.pick && e.pick !== e.who ? " on " + n(e.pick) : ""}.`;
     case "plan": return `Cards: ${e.pick.map((p) => p.np ? n(p.who) + "'s NP" : n(p.who) + " " + c(p.card)).join(", ")}.`;
-    case "card": return (e.dodged ? `${n(e.to)} avoids ${n(e.who)}'s ${c(e.card)}.` : `${n(e.who)}: ${c(e.card)}${e.crit ? " critical" : ""}, ${fmt(e.dmg)} to ${n(e.to)}.`)
+    case "card": return (e.dodged ? `${n(e.to)} avoids ${n(e.who)}'s ${c(e.card)}.` : `${n(e.who)}: ${c(e.card)}${e.crit ? " critical" : ""}, ${fmt(e.dmg)} to ${n(e.to)}. ${btHitsLine(e)}`)
       + (e.cc && e.cc.did && e.cc.did.length ? ` ${e.cc.n}: ${e.cc.did.join(", ")}.` : "");
-    case "np": return `${n(e.who)}: ${e.n}${e.oc > 1 ? " (Overcharge " + e.oc * 100 + "%)" : ""}${e.hits.length ? ", " + e.hits.map((h) => (h.dodged ? "avoided by " : fmt(h.dmg) + " to ") + n(h.id) + (h.se ? " (super effective)" : "")).join(", ") : ""}.`;
+    case "np": return `${n(e.who)}: ${e.n}${e.oc > 1 ? " (Overcharge " + e.oc * 100 + "%)" : ""}${e.hits.length ? ", " + e.hits.map((h) => (h.dodged ? "avoided by " : fmt(h.dmg) + " to ") + n(h.id) + (h.se ? " (super effective)" : "")).join(", ") : ""}.${e.gain ? ` NP +${e.gain}%.` : ""}`;
     case "np-after": return `${n(e.who)}'s Noble Phantasm takes effect.`;
     case "foes-turn": return "The enemies' turn.";
     case "foe-hit": return e.dodged ? `${n(e.to)} avoids ${n(e.who)}'s attack.` : `${n(e.who)} hits ${n(e.to)} for ${fmt(e.dmg)}${e.crit ? " (critical)" : ""}.`;
@@ -287,7 +294,7 @@ function btSummaryHTML() {
     ${top && top.stat.dmg ? `<p>Most damage: <b>${esc(top.name)}</b>, ${fmt(top.stat.dmg)}.</p>` : ""}
     <div class="bt-tbw"><table class="bt-tb"><thead><tr><th>Servant</th><th class="n">Damage</th><th class="n">NPs</th><th class="n">Cards</th><th class="n">Skills</th><th class="n">Defeated</th><th class="n">Taken</th></tr></thead>
       <tbody>${al.map((u) => `<tr><td>${esc(u.name)}</td><td class="n">${fmt(u.stat.dmg)}</td><td class="n">${u.stat.nps}</td><td class="n">${u.stat.cards}</td><td class="n">${u.stat.skills}</td><td class="n">${u.stat.kills}</td><td class="n">${fmt(u.stat.taken)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="bt-note">The page doesn't have each servant's own NP gain and hit counts, so it uses the usual ones for the class and card: a fight here is close to the game, not the same. Effects that trigger later (“apply a state that …”) aren't worked out.</p></section>`;
+    <p class="bt-note">Every servant fights with their own hit counts and NP gain, counted hit by hit as in the game. How often an enemy hits isn't known unless it's a servant, so each of its attacks counts as one hit. Effects that trigger later (“apply a state that …”) aren't worked out.</p></section>`;
 }
 
 /* ---------- drawing and playing ---------- */

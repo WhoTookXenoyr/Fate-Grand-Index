@@ -43,7 +43,7 @@ with sync_playwright() as p:
 
     # ================= the engine =================
     r = pg.evaluate("""() => { const B = window.__fgiBattle, mine = B.servants().filter((s) => !s.wish).slice(0, 3).map((s) => B.fromServant(s));
-      const waves = [[B.made({cls: 'Lancer', name: 'A', hp: 15000, atk: 3000}), B.made({cls: 'Archer', name: 'B', hp: 15000, atk: 3000})], [B.made({cls: 'Saber', name: 'Boss', hp: 90000, atk: 5000, charge: 3})]];
+      const waves = [[B.made({cls: 'Lancer', name: 'A', hp: 15000, atk: 3000}), B.made({cls: 'Archer', name: 'B', hp: 15000, atk: 3000})], [B.made({cls: 'Saber', name: 'Boss', hp: 250000, atk: 5000, charge: 3})]];
       const one = B.run({party: mine, waves: waves}, 12345), two = B.run({party: mine, waves: waves}, 12345);
       const strip = (R) => JSON.stringify(R.events.map((e) => [e.t, e.who, e.to, e.dmg, e.n]));
       return {same: strip(one) === strip(two), result: one.result, turns: one.turns, waves: one.waves, n: one.events.length, first: one.events[0].t, last: one.events[one.events.length - 1].t,

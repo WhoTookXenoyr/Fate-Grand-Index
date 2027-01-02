@@ -33,7 +33,7 @@ function sprSvHTML(s) {
   const k = viewSlot(s), c = /^c\d*$/.test(k) ? cosMap(s, a)[k] : -1;
   return sprHTML(a, "sv", /^[1-4]$/.test(k) ? Number(k) : c >= 0 ? "c" + c : 1);
 }
-const sprPcHTML = (x) => sprHTML(x, "pc", x.base || !pcOpen ? 1 : (pcOpen.k || 0) < x.im.length ? Math.min((pcOpen.k || 0) + 1, 4) : "c" + (pcOpen.k - x.im.length));
+const sprPcHTML = (x) => sprHTML(x, "pc", (x.base && !tfStages(x)) || !pcOpen ? 1 : (pcOpen.k || 0) < x.im.length ? Math.min((pcOpen.k || 0) + 1, 4) : "c" + (pcOpen.k - x.im.length));
 
 /* ---------- reading a sprite file, and drawing it ---------- */
 // what tools/fetch_sprites.py wrote (its comment has the layout), unpacked into numbers

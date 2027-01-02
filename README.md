@@ -270,6 +270,16 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.7-beta: Francesca and Flora (2 Jan 2027)
+
+- Item 11 of the 1.0 plan, approved by Noyr (2 Jan 2027): Super Aoko's switch (0.97.0, below) for two servants only JP has. François Prélati (467) turns into Francesca Prelati (505700) with his first skill, Flora (464) into her underworld self (1002100) with her upgraded third skill. NA gets both by itself once its data has them.
+- **Data**: `FORMS` in `tools/gen_atlas.py` also says which skill does it (`tf.by`, the line over the name on the switch; 0 is the Noble Phantasm). `FORM_PICS` is for one with stage pictures of its own, with its costume names in English; `FORM_FACE` for one with a face. A form has its own gender now (`g`).
+- **Francesca** has the game's pictures for every stage and a costume of her own, so her page keeps the stages (`tfStages`): the picture, her face and her battle sprite follow the stage you're on, and her costume is a fifth one. The stage pictures are François's, with both of them on it. That's why there is no separate picture to upload for her: one of yours for his stage shows on both.
+- **Flora**: Atlas Academy's stage pictures of her are 404s. `flora-underworld.webp` is the game's story figure of her over her own Stage 1 garden, blurred and turned to night, made by Claude. Her name "Flora (Underworld)" is ours; the game calls both Flora.
+- Their sprites come from `FORM_IDS` in `tools/fetch_sprites.py`, which has every sprite of Francesca's.
+- **Fixed**: three servants' skills and Noble Phantasms on JP had a line "Display buffstring", which is only the game putting a word on screen.
+- `tests/test_92_transform.py`.
+
 ## 0.99.6-beta: plans for the upcoming banners (2 Jan 2027)
 
 - **Item 6 of the road to 1.0**: the upcoming banners (0.99.1) in the Saint Quartz planner, the calendar file and on a Guest's page (`src/app/91-banner-plans.js`, `src/styles/67-banner-plans.css`).
@@ -370,7 +380,7 @@ The Summoning page (NA) gets **Simulator | Upcoming banners**: JP's summoning ca
 ## 0.97.0-beta: Super Aoko (1 Jan 2027)
 
 - **Noyr (1 Jan 2027)**: "Aozaki Aoko needs a special treatment for Past Chaldea and my own. Her skills change as she becomes Super Aoko and so does her HP and ATK and how she looks like".
-- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`. JP's Francesca and Flora are in the data the same way; each needs a line in both and a picture in `TF_ART`.
+- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`.
 - **Page** (`89-transform.js`, `65-transform.css`): a switch over the pictures, the skills and the Noble Phantasm. In Past Chaldea `pcRec()` is the record on show. On your own page, drawing happens with a stand-in (`tfView`, marked `asForm`) in the servant's place on the list (`tfWith`), so every section follows. Which one shows isn't saved, and the stand-in never is. What you press still changes the servant on your list, so the stand-in has no buttons to edit texts, cards or stages. A new section drawn outside `renderDossier` has to go through `tfWith` too.
 - **Picture**: the game has no ascension art of her (Atlas Academy's links for it are 404s), only a 256-pixel portrait and her battle sprite. `super-aoko.webp` is that portrait under a starry sky, with two circles from her sprite's effects. Your own picture for her is `art.tf`.
 - **Fixed**: `skill_buffs` read "Extra Attack up" as a boost for every card, so the NP damage calculator counted it (Phantasmoon; on JP also Altria Pendragon, U-Olga Marie, Himiko & Iyo).

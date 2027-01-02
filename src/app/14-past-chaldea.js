@@ -347,8 +347,8 @@ function pcDetailHTML(x) {
   return `<div class="pcd-panel">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
     <div class="pcd-top">
-      <div class="pcd-art r${x.r}"><div class="pcd-frame">${pic ? `<img src="${esc(aimg(pic.p))}" alt="${esc(x.n)}${x.base ? "" : ", " + esc(pic.t)}" decoding="async"><i class="art-glare" aria-hidden="true"></i>` : ""}</div>
-        ${pics.length > 1 && !x.base ? `<div class="pcd-stages" role="group" aria-label="Pictures">${pics.map((q, i) => `<button type="button" data-action="pc-pic" data-k="${i}" aria-pressed="${i === k}">${esc(q.t)}</button>`).join("")}</div>` : ""}</div>
+      <div class="pcd-art r${x.r}"><div class="pcd-frame">${pic ? `<img src="${esc(aimg(pic.p))}" alt="${esc(x.n)}${x.base && !tfStages(x) ? "" : ", " + esc(pic.t)}" decoding="async"><i class="art-glare" aria-hidden="true"></i>` : ""}</div>
+        ${pics.length > 1 ? `<div class="pcd-stages" role="group" aria-label="Pictures">${pics.map((q, i) => `<button type="button" data-action="pc-pic" data-k="${i}" aria-pressed="${i === k}">${esc(q.t)}</button>`).join("")}</div>` : ""}</div>
       <div class="pcd-info">
         <p class="pcd-kick">No. ${x.no} · ${esc(x.c)}${x.h ? " · story only" : ""}</p>
         <h2 id="pcd-title" class="pcd-name">${CLASS_LOGO[x.c] ? `<img src="${CLASS_LOGO[x.c]}" alt="">` : ""}${esc(x.n)}</h2>

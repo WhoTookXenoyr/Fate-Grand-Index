@@ -1476,6 +1476,7 @@ document.addEventListener("paste", (e) => {
   const items = (e.clipboardData && e.clipboardData.items) ? Array.from(e.clipboardData.items) : [];
   const it = items.find((x) => x.kind === "file" && /^image\//.test(x.type));
   if (!it) { if (items.length) toast("Copy the image itself (right-click it, then Copy image) and paste again."); return; }
+  if (tfOn(s) && tfStages(tfRec(tfCan(s)))) { toast("Go back to " + s.name + " to change the picture: they share it."); return; }
   e.preventDefault(); uploadArt(s.id, tfOn(s) ? "tf" : viewSlot(s), it.getAsFile());
 });
 document.addEventListener("dragover", (e) => { const z = e.target.closest && e.target.closest("[data-drop], [data-fa-drop]"); if (z && S.assets && !S.readOnly) { e.preventDefault(); z.classList.add("dragging"); } });

@@ -1,12 +1,11 @@
 /* ================= 0.50.0: Bond 10 and Bond 15 =================
    For a servant at Bond 10 or more, while their page is open:
-   - the website's background gets a layer of slowly rising bond crystals and two soft bands of light (#bond-bg). It
-     sits over the background and under the page, faint enough not to cover the servant's own colours;
-   - their page itself (the SERVANTPAGE's white in light mode, its black in dark mode) takes a faint moving rainbow,
-     with the Bond 10 crystal drawn large behind it (.bd-veil). The rainbow is easy to see (Bond 15's strength from Bond 10
-     on: Bond 10 takes long enough to deserve it).
+   - the website's background gets a layer of slowly rising bond crystals (#bond-bg), over the background and under the page;
+   - their page itself has the Bond 10 crystal drawn large and faint behind it (.bd-veil).
+   Until 1 Jan 2027 the page also had a moving rainbow and a passing light, and the background soft bands of light. Noyr: "the
+   rainbow gradient background for bond 10 and more can go too, the crystal is the only thing i'd keep".
    Opening their page with a click plays a short intro: the crystal comes together from its nine gems, a ring of light
-   opens, and the page rises in. Bond 15 adds more crystals and a third band of light to the background. Nothing waits for it; clicks go straight through.
+   opens, and the page rises in. Bond 15 adds more crystals to the background. Nothing waits for it; clicks go straight through.
    Everything moves with transform and opacity only, follows the frame-rate setting, and stands still for reduced motion.
    The veil is put back after every redraw of the page; its animations pick up where they were (their delay follows the
    clock), so a + or − doesn't restart them. */
@@ -50,15 +49,13 @@ function bdGemSVG(g, i) {
 // (delays that follow the clock, so a redrawn page keeps the same moment of every animation)
 const bdPhase = () => (-(Date.now() % 60000) / 1000).toFixed(2) + "s";
 function bdVeilHTML() {
-  return `<div class="bd-veil" aria-hidden="true" style="--bd-t:${bdPhase()}"><div class="bd-in"><i class="bd-rb"></i><i class="bd-rb b2"></i><div class="bd-cr">${bdCrystalSVG("bd-crs")}</div><i class="bd-glint"></i></div></div>`;
+  return `<div class="bd-veil" aria-hidden="true" style="--bd-t:${bdPhase()}"><div class="bd-in"><div class="bd-cr">${bdCrystalSVG("bd-crs")}</div></div></div>`;
 }
 // the veil is as tall as the page's window and starts at its very top, padding included
 function bdMeasure(d) {
   if (!d) return;
   const cs = getComputedStyle(d), st = d.style;
   st.setProperty("--bd-vh", d.clientHeight + "px");
-  // (0.77.2) and as wide: the rainbow repeats every page width (58-light-layers.css)
-  st.setProperty("--bd-w", d.clientWidth + "px");
   st.setProperty("--bd-pt", cs.paddingTop); st.setProperty("--bd-pl", cs.paddingLeft); st.setProperty("--bd-pr", cs.paddingRight);
   st.setProperty("--bd-gap", cs.rowGap && cs.rowGap !== "normal" ? cs.rowGap : "0px");
 }
@@ -78,7 +75,7 @@ function bdBgHTML() {
     const c = cols[i % cols.length], big = i % 9 === 0;
     gems += `<i class="bdb-g${i >= 16 ? " more" : ""}" style="left:${f(rr() * 100)}%;--s:${f(big ? 14 + rr() * 6 : 5 + rr() * 8)}px;--d:${f(18 + rr() * 22)}s;--w:${f(-rr() * 40)}s;--x:${f(-60 + rr() * 120)}px;--r:${f(-40 + rr() * 80)}deg;--c1:${c[0]};--c2:${c[1]}"></i>`;
   }
-  return `<div id="bond-bg" class="bond-bg" aria-hidden="true"><i class="bdb-band b1"></i><i class="bdb-band b2"></i><i class="bdb-band b3"></i>${gems}</div>`;
+  return `<div id="bond-bg" class="bond-bg" aria-hidden="true">${gems}</div>`;
 }
 function bdBg(t) {
   let el = document.getElementById("bond-bg");

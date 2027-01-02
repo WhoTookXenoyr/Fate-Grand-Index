@@ -1,8 +1,8 @@
 import os
 # 0.50.0-beta: the card frame at Lv 100 (rainbow middle edges and a gold aura) and Lv 120 (every gold part rainbow, a
-# rainbow aura, the class logo too); Bond 10 and up (a moving rainbow over the SERVANTPAGE with the Bond 10 crystal behind
-# it, rising crystals in the website's background, and an intro when the servant is opened with a click; Bond 15 adds
-# more crystals and a band of light). The layers don't take clicks, stay under the page's content, come back after a redraw, go
+# rainbow aura, the class logo too); Bond 10 and up (the Bond 10 crystal behind the SERVANTPAGE, without the rainbow it had
+# until 1 Jan 2027, rising crystals in the website's background, and an intro when the servant is opened with a click; Bond 15 adds
+# more crystals). The layers don't take clicks, stay under the page's content, come back after a redraw, go
 # when the servant drops below the level, and stand still for reduced motion. None of it changes the servant.
 import sys, json
 from playwright.sync_api import sync_playwright
@@ -36,7 +36,7 @@ def bond(pg):
     return pg.evaluate("""() => { const d = document.getElementById('dossier'), v = d.querySelector(':scope > .bd-veil'), bg = document.getElementById('bond-bg');
       return {cls: ['bd10', 'bd15'].filter((c) => d.classList.contains(c)), veil: !!v, crystal: !!(v && v.querySelector('.bd-cr svg')), gems: v ? v.querySelectorAll('.bd-cr svg path, .bd-cr svg polygon').length : 0,
         vpe: v ? getComputedStyle(v).pointerEvents : '', vz: v ? getComputedStyle(v).zIndex : '', bg: bg ? Array.from(bg.classList).filter((c) => c !== 'bond-bg').sort() : null,
-        bgpe: bg ? getComputedStyle(bg).pointerEvents : '', rb: v ? getComputedStyle(v.querySelector('.bd-rb')).animationName : ''}; }""")
+        bgpe: bg ? getComputedStyle(bg).pointerEvents : '', only: v ? [...v.querySelector('.bd-in').children].map((e) => e.className).join() : '', cr: v ? getComputedStyle(v.querySelector('.bd-cr')).animationName : '', bands: bg ? bg.querySelectorAll(':scope > :not(.bdb-g)').length : 0}; }""")
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1440, "height": 900})
@@ -76,10 +76,9 @@ with sync_playwright() as p:
     check(f"Bond 9: nothing ({o})", not o["cls"] and not o["veil"] and (o["bg"] is None or "on" not in o["bg"]))
     setup(pg, sid, bond=10); open_(pg, sid)
     o = bond(pg)
-    check(f"Bond 10: the page takes the rainbow and the crystal ({o['cls']})", o["cls"] == ["bd10"] and o["veil"] and o["crystal"] and o["gems"] >= 9)
+    check(f"Bond 10: the page gets the crystal ({o['cls']})", o["cls"] == ["bd10"] and o["veil"] and o["crystal"] and o["gems"] >= 9)
     t10 = pg.evaluate("(() => { const e = document.querySelector('.bd-intro .bdi-t'); return e ? e.textContent : null; })()")
     check(f"opened with a click, Bond 10 has the intro too ({t10})", t10 == "Bond 10")
-    check("and the light that crosses the page", pg.evaluate("getComputedStyle(document.querySelector('#dossier .bd-glint')).animationName") not in ("", "none"))
     pg.wait_for_timeout(2000)
     # 0.77.1: the veil at 0 and the page's parts at 1, never a negative z-index (Chrome drew that under the page's
     # background now and then: the rainbow flickered)
@@ -87,9 +86,9 @@ with sync_playwright() as p:
     check(f"behind the page's content, not taking clicks ({o['vz']}, {o['vpe']}, parts {sorted(set(zs))})", o["vz"] == "0" and o["vpe"] == "none" and zs and all(z in ("1", "2") for z in zs))
     hit = pg.evaluate("(() => { const b = document.querySelector('#dossier .d-head button, #dossier .d-head .btn'), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && (e === b || b.contains(e))); })()")
     check("a button on the page is still the one under the pointer", hit)
-    check(f"the rainbow moves ({o['rb']})", o["rb"] not in ("", "none"))
+    check(f"the crystal is all there is: no rainbow, no light crossing, no bands of light ({o['only']}, {o['bands']})", o["only"] == "bd-cr" and o["bands"] == 0)
     check(f"the website's background gets the rising crystals ({o['bg']})", o["bg"] == ["on", "t10"] and o["bgpe"] == "none")
-    a10 = pg.evaluate("getComputedStyle(document.querySelector('#dossier .bd-veil')).getPropertyValue('--a').trim()")
+    a10 = pg.evaluate("getComputedStyle(document.querySelector('#dossier .bd-veil')).getPropertyValue('--cr').trim()")
     pg.click('#dossier [data-action="bump"][data-f="level"][data-d="-1"]'); pg.wait_for_timeout(800)
     check("a redraw keeps it", bond(pg)["veil"] and pg.locator("#dossier > .bd-veil").count() == 1)
     vt = pg.evaluate("document.querySelector('#dossier .bd-veil').getBoundingClientRect().top - document.getElementById('dossier').getBoundingClientRect().top")
@@ -112,8 +111,8 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2100)
     check("then it's gone by itself", pg.locator(".bd-intro").count() == 0 and not pg.evaluate("document.getElementById('dossier').classList.contains('bd-enter')"))
     o = bond(pg)
-    a15 = pg.evaluate("getComputedStyle(document.querySelector('#dossier .bd-veil')).getPropertyValue('--a').trim()")
-    check(f"Bond 15: the same plain-to-see rainbow as Bond 10 ({a10} → {a15})", o["cls"] == ["bd15"] and float(a15) == float(a10) and float(a10) >= 0.25)
+    a15 = pg.evaluate("getComputedStyle(document.querySelector('#dossier .bd-veil')).getPropertyValue('--cr').trim()")
+    check(f"Bond 15: the same crystal as Bond 10 ({a10} → {a15})", o["cls"] == ["bd15"] and float(a15) == float(a10) and float(a10) > 0)
     check(f"its background has more crystals ({o['bg']})", o["bg"] == ["on", "t15"])
     pg.click('#dossier [data-action="bump"][data-f="level"][data-d="1"]'); pg.wait_for_timeout(700)
     check("a redraw doesn't play the intro again", pg.locator(".bd-intro").count() == 0)
@@ -133,7 +132,7 @@ with sync_playwright() as p:
     pg.locator(f'#list [data-id="{sid}"]').evaluate("(e) => e.click()"); pg.wait_for_timeout(300)
     check("reduced motion: no intro", pg.locator(".bd-intro").count() == 0)
     o, f = bond(pg), frame(pg)
-    check(f"and the rainbows stand still ({o['rb']}, {f['anim']})", o["rb"] == "none" and all(a == "none" for a in f["anim"].split(",")))
+    check(f"and the crystal and the rainbow frame stand still ({o['cr']}, {f['anim']})", o["cr"] == "none" and all(a == "none" for a in f["anim"].split(",")))
     check("but they're still there", o["veil"] and f["rb"] and f["aura"])
     ctx.close()
     b.close()

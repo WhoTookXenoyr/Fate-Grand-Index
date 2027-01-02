@@ -60,7 +60,7 @@ function spFactRows(f, info, chip) {
 function spInfoHTML(s) {
   const f = spFacts(s), info = traitInfo(s); if (f.ja === s.name || s.asForm) f.ja = "";
   return `<section class="d-sec sp-info"><div class="sec-head"><h3>Servant info</h3>${S.readOnly || s.asForm ? "" : `<button type="button" class="btn ghost sm" data-action="edit-traits">${infoTags(info).length ? "Edit traits" : "Add traits"}</button>`}</div>
-    <dl class="sp-facts">${spFactRows(f, info, tagChip)}</dl></section>`;
+    <dl class="sp-facts">${spFactRows(f, info, tagChip)}</dl>${libLink(f.no) ? `<p class="sp-foot sp-lib"><a href="${libLink(f.no)}" target="_blank" rel="noopener">Read about them on Fate/Grand Librorum ↗</a></p>` : ""}</section>`;
 }
 /* Noyr (2 Jan 2027): "For Past Chaldea servant pages, can you add the servant information there too?" The same rows and Stats as
    on your own servant's page, from the game's data (`x` is the one on show, Super Aoko included). They took the place of the

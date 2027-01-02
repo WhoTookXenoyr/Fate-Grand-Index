@@ -205,6 +205,8 @@ with sync_playwright() as p:
     at = lambda: pg.evaluate("[location.hash, document.documentElement.dataset.tab, (document.getElementById('pcd-title') || {}).textContent || '', ([...document.querySelectorAll('#pc-dlg a')].find((a) => /fandom/.test(a.href)) || {}).href || '']")
     pg.goto(BASE + "#past/9"); pg.wait_for_selector("#pcd-title"); a = at(); pg.keyboard.press("Escape"); pg.wait_for_timeout(300); shut = at(); pg.reload(); pg.wait_for_timeout(1200); again = at()
     check(f"a link opens one servant's page, and a reload doesn't ({a}, {again})", a == ["#past", "past", "Gilles de Rais", "https://fategrandorder.fandom.com/wiki/Gilles_de_Rais_(Saber)"] and shut[2] == again[2] == "" and again[1] == "past")
+    pg.evaluate("location.hash = '#past/9'"); pg.wait_for_selector("#pcd-title"); l = pg.evaluate("[...document.querySelectorAll('#pc-dlg a')].map((a) => a.href).filter((h) => /librorum/.test(h))"); pg.keyboard.press("Escape")
+    check(f"and it links to their page on Fate/Grand Librorum ({l})", l == ["https://fategrandindex.com/librorum/#/servant/9"])
     pg.locator("#tab-home").click(); pg.wait_for_timeout(300); pg.evaluate("location.hash = '#past/32'"); pg.wait_for_selector("#pcd-title"); a = at(); pg.keyboard.press("Escape"); pg.go_back(); pg.wait_for_timeout(400); back = at()
     check(f"with the page open too, and Back goes back ({a}, {back})", a[:3] == ["#past", "past", "Gilles de Rais"] and a[3].endswith("/Gilles_de_Rais") and back[:3] == ["#home", "home", ""])
     pg.close(); pg = page(ctx); pg.on("pageerror", lambda e: errs.append(str(e)[:160])); pg.goto(BASE + "#past/9999"); pg.wait_for_timeout(1200); a = at(); check(f"a number nobody has opens Past Chaldea itself ({a})", a[:3] == ["#past", "past", ""]); ctx.close()

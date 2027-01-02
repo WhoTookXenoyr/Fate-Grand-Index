@@ -202,7 +202,7 @@ def librorum_data():
     import hashlib
     f = librorum_files(); js = f["data.js"].decode()
     texts = {p: f[p].decode() for p in sorted(f) if p != "data.js" and librorum_text(p)}
-    return ("// Made by tools/build.py from librorum/notes, librorum/own, librorum/tl and data/atlas: Fate/Grand Librorum's data.js\n"
+    return ("// Made by tools/build.py from librorum/notes, librorum/own, librorum/tl, librorum/novel and data/atlas: Fate/Grand Librorum's data.js\n"
             "// and the scripts of its stories (TEXTS), which server/librorum.js gives to signed-in accounts only. Don't edit by hand.\n"
             "export const TAG = %s;\nexport const DATA = %s;\nexport const TEXTS = %s;\n" % (json.dumps(hashlib.sha256(js.encode()).hexdigest()[:16]), json.dumps(js, ensure_ascii=False), json.dumps(texts, ensure_ascii=False, indent=0)))
 
@@ -210,7 +210,7 @@ def librorum_data():
 # 1 Jan 2027: the scripts of our own stories (own/) and the translated JP chapters (tl/) are read like data.js, through the
 # sign-in check only. As static files under site/librorum/ they could be read without it, by another spelling of their address.
 # (Their pictures and sounds stay static files.)
-librorum_text = lambda p: p == "data.js" or (p.startswith(("own/", "tl/")) and p.endswith(".txt"))
+librorum_text = lambda p: p == "data.js" or (p.startswith(("own/", "tl/", "novel/")) and p.endswith(".txt"))
 
 
 def site_files(html):

@@ -269,6 +269,37 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+
+## 0.99.5-beta: your Craft Essence collection (2 Jan 2027)
+
+- **Item 12 of the road to 1.0**: "Which ones you own, how many copies, limit breaks and level, for both NA and JP." A page after Servants (`src/app/94-ces.js`, `src/styles/69-ces.css`) and a section on a Craft Essence's own window.
+- **Kept** in `spirit-origin-list:v1:ces`: `{c: {collection number: [[limit breaks, level, copies], …]}}`, strongest first, alike copies together. The JP Chaldea has its own. `EXTRA_KEYS.ces`, and `settings.ces` in backups. What the page shows is in `…:cesview` and doesn't sync.
+- **For other pages** (items 13 and 26): `cesOf(no)`, `cesCount(no)`, `cesBest(no)` (`{lb, lv, mlb, hp, atk}` or null), `ceStatsAt(c, lv)`.
+- **Levels**: `CE_CAP` is the game's cap after each limit break. HP and ATK at a level are a straight line rounded down twice, which gives Atlas Academy's numbers for every Craft Essence on NA and JP, so the data has no curves for them.
+- Bond, Valentine and commemorative ones have one effect and one HP and ATK, so they only count copies (`ceFlat`). EXP cards aren't listed (`ceIsExp`).
+- **Sync** (`42-sync.js`): an older page skips a remembered thing it doesn't know and counts it as seen. After an update, the first thing saved there replaced the account's. `st.ex` is now the list of what a browser knows, and `syncLearn` asks once for what's new before anything is sent. `EXTRA_MERGE` has a function for things that two devices' copies can be combined into one of; only `ces` has one.
+- Not in it yet: a friend's collection, and parties, the Support Setup, the damage calculator and suggestions (item 13).
+- `tests/test_96_ces.py`, `tests/api/test_hosted_ces.py`.
+
+## 0.99.4-beta: Librorum's progress on the account, and the race (2 Jan 2027)
+
+- **Noyr (2 Jan 2027)** approved items 35 and 36 of the plan for 1.0: reading progress on the account, and a race board that shows only how far everyone is.
+- **Data**: `librorum/src/sync.js` cuts what there is to read off `fgl:v1` into small keys (`read/100/1000001`, `spot/…`, `ways/…`, `mark/…`, your name in the story). A new kind of progress in `S` needs a line there and in `KEY` in `server/reading.js`. Volume, look, letters and "Show all spoilers" stay with the device.
+- **Merging**: one row an account (`reading`, schema step 8), `{key: [when, value]}`. Per key the newest wins; `null` means taken back, so starting over reaches the other devices. Times are corrected by the device's own clock. What isn't sent yet waits in `S.sync.p`, inside `fgl:v1`, so tabs can't get it out of step.
+- **When**: 2 seconds after something you did, at most every 20 seconds for where you are, when the tab is left, and when you come back to it. Nothing comes in while the reader is open; that waits until you close it.
+- **Another account on the same browser** gets its own progress; the first one's is put away in `fgl:of:<id>`.
+- **The race**: `GET /api/reading/friends` gives accepted friends' `far` (chapters finished, the chapter they're in by number, percent of its scenes) and nothing else. Not for friends whose roster is private or who switched it off (`hide`). The page never names a chapter there.
+- `tests/api/test_hosted_reading.py`.
+
+## 0.99.3-beta: Fuyuki as a novel (2 Jan 2027)
+
+- **Noyr (2 Jan 2027)**, on item 46 of the plan for 1.0: "we'd have to change some narration prose like they'd be reading an actual novel and not written as-is". Fuyuki is the test of the style; no other chapter gets a book before Noyr has judged it.
+- **The book** is `librorum/novel/<war>.txt`: our own narration, first person, past tense, with the hero never called he or she (the reader picks that, and the name). What the characters say isn't in it. `{12}` is line 12 of the scene named above it, and the format is explained at the top of the file.
+- **Putting it together** (`librorum/src/novel.js`): the browser fetches the scenes from Atlas Academy, as the story reader does, and sets the lines in the prose with a novel's quotation marks and commas. If a scene ever gets another number of lines, its lines are listed plainly, with who says them, instead of landing in the wrong place.
+- **Pages** (`pageNovel` in `librorum/src/app.js`): `#/novel/<slug>` has the contents, `#/novel/<slug>/3` a chapter. Titles stay hidden until you get there. `S.novel[war]` in `fgl:v1` is `{k, p, top}`: chapter, paragraph, furthest. `turnPage` marks the sections a chapter tells as read, so locks, recaps and the map follow.
+- `python3 tools/build.py` puts the books in `server/librorum_data.js`, behind the sign-in check like `own/` and `tl/`.
+- After changing a book: `NODE_USE_ENV_PROXY=1 node tools/check_novel.js 100` compares it with the real scenes and lists the lines it leaves out; `--read` prints it as it will read. `tests/test_96_librorum_novel.py` uses a made-up book.
+
 ## 0.99.2-beta: Angel's Bazaar (2 Jan 2027)
 
 - Item 8 of the 1.0 plan, approved by Noyr (2 Jan 2027). Only in the JP Chaldea. The Bazaar's other half, the Blue Flame shop, is on the Mausoleum page (item 7).

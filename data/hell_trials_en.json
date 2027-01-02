@@ -1,0 +1,439 @@
+{
+ "_": "Our English for Azrael's Mausoleum (tools/fetch_hell_trials.py has the data), by hand: JP only, so there's no official translation. By quest id: t the name, src the event it comes from (NA's name for it), foes by Japanese name, rules and acts (the quest's own hints, in our words), m the 15 missions in order, who (by mission number) the servants who fit (see htFits in src/app/90-mausoleum.js). A month without an entry shows in Japanese.",
+ "items": {
+  "80": "Hell's Blue Flame",
+  "1001": "Great Lantern of Chaldea",
+  "9570500": "★5 Fou: Final Fou (HP)",
+  "9670500": "★5 Fou: Origin Fou (ATK)",
+  "9570600": "★5 Fou: Jinri (HP, up to 3,000)",
+  "9670600": "★5 Fou: Hanri (ATK, up to 3,000)"
+ },
+ "trials": {
+  "94158820": {
+   "t": "Fairy Revelry",
+   "src": "Merry Christmas in the Underworld",
+   "foes": {
+    "嵐の王": "King of Storms",
+    "囚われのお兄さん": "Captive Big Brother"
+   },
+   "rules": [
+    [
+     "Flower Illusion",
+     "While the Captive Big Brother is on the field, every enemy is permanently Invincible. It switches off while he can't act or has his skills sealed."
+    ]
+   ],
+   "acts": [
+    "Each time one of the King of Storms' HP bars breaks, your whole side gets a strong Curse.",
+    "Break the Captive Big Brother's HP bar before the King of Storms is down, and the King of Storms gets much stronger."
+   ],
+   "m": [
+    "Clear every other mission",
+    "Deal 800,000 damage with critical hits alone in one battle",
+    "Deal 1,000,000 damage with critical hits alone in one battle",
+    "Deal 1,200,000 damage with critical hits alone in one battle",
+    "Deal 1,500,000 damage with critical hits alone in one battle",
+    "Deal 2,000,000 damage with critical hits alone in one battle",
+    "Clear with a party that costs 80 or less",
+    "Start with at least one servant with the King trait, and clear",
+    "Make 1 Buster Chain or more, and clear",
+    "Make 2 Buster Chains or more, and clear",
+    "Use 3 Noble Phantasms or more, and clear",
+    "Use 5 Noble Phantasms or more, and clear",
+    "Gain 40 C. Stars or more within one turn, three times, and clear",
+    "Defeat the King of Storms with an attack from a servant who isn't Cursed",
+    "Seal the Captive Big Brother's skills or stop him from acting 3 times or more (which switches off the Invincibility), and clear"
+   ],
+   "who": {
+    "8": {
+     "t": "King"
+    },
+    "15": {
+     "fx": "Skill Seal|Seal(s)? (their )?skill|Stun|Charm|Petrif|Immobil|Bind|Sleep",
+     "on": "foe"
+    }
+   }
+  },
+  "94161700": {
+   "t": "Troublemakers Under the Blazing Sun!",
+   "src": "Servant Summer Camp! - Chaldea's Thriller Night",
+   "foes": {
+    "暴れん坊キッズ": "Rowdy Kids",
+    "野良犬": "Stray Dog",
+    "開墾ロボット": "Land-Clearing Robot",
+    "野良猪": "Stray Boar",
+    "飯炊き人形": "Rice-Cooking Doll",
+    "キャンプファイヤーの精": "Campfire Spirit",
+    "キャンプジャイアント": "Camp Giant",
+    "キャンパーキング": "Camper King"
+   },
+   "rules": [
+    [
+     "The Rowdy Kids",
+     "Their charge goes up whenever their Guts triggers. Each Noble Phantasm they use takes away one of their remaining Guts, and being hit by one lowers their own NP damage."
+    ],
+    [
+     "The Camper King",
+     "His Noble Phantasm removes its target's defensive buffs before the damage, and using it lowers his ATK. Being hit by a Noble Phantasm lowers his NP damage."
+    ],
+    [
+     "Everyone else",
+     "When one of them goes down, the Rowdy Kids and the Camper King gain charge."
+    ],
+    [
+     "Your side",
+     "You gain NP every turn."
+    ]
+   ],
+   "acts": [
+    "The Rowdy Kids start with 50 Guts. Defeating the other enemies takes Guts away from them.",
+    "The Rowdy Kids leave for the back row and come back as turns pass. If they're on the field when few enough enemies are left, they use a special skill that moves the forest from day to evening to night.",
+    "Break the Camper King's first HP bar and his charge fills up completely."
+   ],
+   "m": [
+    "Clear every other mission",
+    "Defeat 8 enemies with Noble Phantasm damage, and clear (Poison, Curse, Burn and reflected damage don't count)",
+    "Defeat 12 enemies with Noble Phantasm damage, and clear (Poison, Curse, Burn and reflected damage don't count)",
+    "Defeat 16 enemies with Noble Phantasm damage, and clear (Poison, Curse, Burn and reflected damage don't count)",
+    "Make 2 NP Chains or more, and clear",
+    "Make 4 NP Chains or more, and clear",
+    "Use a Quick Noble Phantasm while the field is the daytime forest, and clear",
+    "Use a Buster Noble Phantasm while the field is the evening forest, and clear",
+    "Use an Arts Noble Phantasm while the field is the night forest, and clear",
+    "Give your side NP damage buffs 7 times or more, and clear (a buff for the whole party counts once per servant)",
+    "Survive the Camper King's Noble Phantasm at least once, and clear (it fails if the Noble Phantasm takes someone down)",
+    "Trigger the Rowdy Kids' Guts twice or more within one turn, and clear",
+    "Clear with 3 servants or more still standing",
+    "Start with at least one Berserker, and clear",
+    "Clear with a party that costs 80 or less"
+   ],
+   "who": {
+    "2": {
+     "np": [
+      "",
+      "AoE"
+     ]
+    },
+    "3": {
+     "np": [
+      "",
+      "AoE"
+     ]
+    },
+    "4": {
+     "np": [
+      "",
+      "AoE"
+     ]
+    },
+    "7": {
+     "np": [
+      "Q",
+      ""
+     ]
+    },
+    "8": {
+     "np": [
+      "B",
+      ""
+     ]
+    },
+    "9": {
+     "np": [
+      "A",
+      ""
+     ]
+    },
+    "10": {
+     "fx": "NP Strength",
+     "on": "party"
+    },
+    "14": {
+     "c": [
+      "Berserker"
+     ]
+    }
+   }
+  },
+  "94162000": {
+   "t": "Battle of Aegis",
+   "src": "The Aeaean Spring Breeze - The Witch, Delightful Companions, and a New Adventure",
+   "foes": {},
+   "rules": [
+    [
+     "Field of the Just Goddess",
+     "Odysseus gets DEF Up and Damage Cut at the start of the battle and again at the end of every 4th enemy turn."
+    ],
+    [
+     "Your side",
+     "A Mighty Chain makes your Quick, Arts and Buster cards stronger, and your attacks then wear down the number of times his DEF Up has left."
+    ]
+   ],
+   "acts": [
+    "First HP bar: he cancels his class disadvantage and resists debuffs.",
+    "Second HP bar: he gets Evade at the end of every turn.",
+    "Third HP bar: every class except Shielder does reduced damage to him, and debuffs don't work on him."
+   ],
+   "m": [
+    "Clear every other mission",
+    "Break through Odysseus' guard: break his second HP bar with an attack that has Sure Hit or Ignore Invincible, and clear",
+    "Break through Odysseus' guard: bring his third HP bar to 0 while his special DEF Up is gone, and clear",
+    "Break through Odysseus' guard: remove his buffs (Evade, Damage Cut and the like) 2 times or more, and clear",
+    "Break through Odysseus' guard: give your side ATK buffs 5 times or more, and clear (a buff for the whole party counts once per servant)",
+    "Break through Odysseus' guard: debuff him 2 times or more, and clear",
+    "Break through Odysseus' guard: hit him with a card or Noble Phantasm that has 2 or more of the same kind of special damage buff, and clear",
+    "Clear without his Noble Phantasm removing your defensive buffs",
+    "Make 1 Brave Chain or more, and clear",
+    "Deal 500,000 damage within one turn, and clear",
+    "Deal 1,000,000 damage within one turn, and clear",
+    "Deal 2,000,000 damage within one turn, and clear",
+    "Attack him twice with a Caster, and clear",
+    "Start with at least one Lancer or Shielder, and clear",
+    "Clear with a party that costs 80 or less"
+   ],
+   "who": {
+    "2": {
+     "fx": "Sure Hit|Ignore Invincib"
+    },
+    "4": {
+     "fx": "Remove (?!(your |all )?[Dd]ebuff)",
+     "on": "foe"
+    },
+    "5": {
+     "fx": "ATK",
+     "on": "party"
+    },
+    "13": {
+     "c": [
+      "Caster"
+     ]
+    },
+    "14": {
+     "c": [
+      "Lancer",
+      "Shielder"
+     ]
+    }
+   }
+  },
+  "94164700": {
+   "t": "“The Demon King's Thunderous Descent”",
+   "src": "GUDAGUDA Legend of the Imperial Capital Grail - Far East Demonic Front 1945",
+   "foes": {
+    "第六天魔王・忍び形態": "Demon King: Shinobi Form",
+    "第六天魔王・鉄甲形態": "Demon King: Ironclad Form",
+    "第六天魔王・外法形態": "Demon King: Heretic Form"
+   },
+   "rules": [
+    [
+     "The Great Fool of the Realm",
+     "Her class changes with every HP bar, and each class has extra-strong matchups. As Archer she takes more from Lancers and Pretenders and hits Sabers harder. As Assassin she takes more from Casters and Alter Egos and hits Riders harder. As Rider she takes more from Assassins and Alter Egos and hits Casters harder. As Caster she takes more from Riders and Alter Egos and hits Assassins harder."
+    ],
+    [
+     "Hell of Great Scorching Heat",
+     "Once she gets serious, your whole side loses ATK and DEF at the end of every enemy turn."
+    ]
+   ],
+   "acts": [
+    "She starts with three DEF Up buffs. One goes away with each HP bar you break.",
+    "She has four HP bars. If your skills strip all her DEF Up before the third one breaks, she gets serious: a lot more ATK and many more critical hits."
+   ],
+   "m": [
+    "Clear every other mission",
+    "Break her first HP bar with a class that's extra strong against the Archer form (Lancer or Pretender), and clear",
+    "Hit the Archer form with Buster cards (or a Buster Noble Phantasm) 2 times or more, and clear",
+    "Break her second HP bar with a class that's extra strong against the Shinobi Form (Caster or Alter Ego), and clear",
+    "Hit the Shinobi Form with Arts cards (or an Arts Noble Phantasm) 2 times or more, and clear",
+    "Break her third HP bar with a class that's extra strong against the Ironclad Form (Assassin or Alter Ego), and clear",
+    "Hit the Ironclad Form with Quick cards (or a Quick Noble Phantasm) 2 times or more, and clear",
+    "Finish her fourth HP bar with a class that's extra strong against the Heretic Form (Rider or Alter Ego)",
+    "Defeat the Heretic Form with a servant who isn't weakened by Hell of Great Scorching Heat",
+    "Remove all the DEF Up she starts with before her first HP bar breaks, so she gets serious, and clear",
+    "Clear without anyone being taken down by an enemy critical hit",
+    "Use Noble Phantasms 3 turns in a row, and clear",
+    "Use an AoE Noble Phantasm 2 times or more, and clear",
+    "Start with at least one servant with the Divine trait, and clear",
+    "Clear with a party that costs 80 or less"
+   ],
+   "who": {
+    "2": {
+     "c": [
+      "Lancer",
+      "Pretender"
+     ]
+    },
+    "4": {
+     "c": [
+      "Caster",
+      "Alter Ego"
+     ]
+    },
+    "6": {
+     "c": [
+      "Assassin",
+      "Alter Ego"
+     ]
+    },
+    "8": {
+     "c": [
+      "Rider",
+      "Alter Ego"
+     ]
+    },
+    "13": {
+     "np": [
+      "",
+      "AoE"
+     ]
+    },
+    "14": {
+     "t": "Divine"
+    }
+   }
+  },
+  "94166000": {
+   "t": "The Achromatic Faction",
+   "src": "Apocrypha/Inheritance of Glory",
+   "foes": {
+    "さまよえる神父": "Wandering Priest",
+    "“無彩色”のランサー": "“Achromatic” Lancer",
+    "“無彩色”のアーチャー": "“Achromatic” Archer",
+    "“無彩色”のバーサーカー": "“Achromatic” Berserker",
+    "“無彩色”のライダー": "“Achromatic” Rider"
+   },
+   "rules": [
+    [
+     "Wandering Priest",
+     "While he has allies on the field, they all gain charge at the end of every turn."
+    ],
+    [
+     "“Achromatic” Lancer",
+     "While he's on the field, your AoE Noble Phantasms do less damage."
+    ],
+    [
+     "“Achromatic” Archer",
+     "He acts more often. While he's on the field, the Priest's charge is harder to lower, and it goes up at the end of every turn."
+    ],
+    [
+     "“Achromatic” Berserker",
+     "While he's on the field, enemies have more ATK and NP damage, and your buffs are easier to remove."
+    ],
+    [
+     "“Achromatic” Rider",
+     "While he's on the field, enemies resist AoE Noble Phantasms."
+    ]
+   ],
+   "acts": [
+    "If one of your servants has 90% NP or more, the Priest may use Divine Judgment, which stops that servant from acting.",
+    "When the Priest goes down, the enemies who are left get a big boost to DEF and critical chance.",
+    "When a starting enemy goes down and a new one steps in, the Priest raises his side's ATK and DEF, and his own charge drops."
+   ],
+   "m": [
+    "Clear every other mission",
+    "Bring a Saber, a Caster and an Assassin, so that with the enemies all seven classes are there, and clear (the back row counts)",
+    "Start with at least one Jeanne or one servant with the Star attribute, and clear",
+    "Bring at least 3 Good servants, and clear without losing one of them (their original alignment counts)",
+    "Clear with the Priest using his Noble Phantasm 2 times at most",
+    "Break the Priest's first HP bar with an Arts card or Arts Noble Phantasm, and clear",
+    "Defeat the Priest last, with a servant's attack, and clear (taking several down at once with an AoE attack doesn't count)",
+    "Defeat the Priest with an attack from a servant with the Dragon trait",
+    "Defeat the “Achromatic” Lancer while he has Target Focus, and clear",
+    "Take 4 attacks at most from the “Achromatic” Archer, never a 5th, and clear",
+    "Clear without the “Achromatic” Berserker taking anyone down",
+    "Defeat the “Achromatic” Rider with a servant without the Dragon trait, and clear",
+    "Use a support Noble Phantasm at least once, and clear",
+    "Give your side HP Regen or Max HP Up 4 times or more, and clear (a buff for the whole party counts once per servant)",
+    "Clear with a party that costs 80 or less"
+   ],
+   "who": {
+    "2": {
+     "c": [
+      "Saber",
+      "Caster",
+      "Assassin"
+     ]
+    },
+    "3": {
+     "any": [
+      {
+       "n": "Jeanne"
+      },
+      {
+       "a": "Star"
+      }
+     ]
+    },
+    "4": {
+     "m": "Good"
+    },
+    "8": {
+     "t": "Dragon"
+    },
+    "13": {
+     "np": [
+      "",
+      "Support"
+     ]
+    },
+    "14": {
+     "fx": "HP each turn|HP per turn|Max HP",
+     "on": "ally"
+    }
+   }
+  },
+  "94170600": {
+   "t": "Now in Session! Hell's Kitchen, Trial Version",
+   "src": "The Making of a Christmas Party!",
+   "foes": {},
+   "rules": [
+    [
+     "Teacher Beni's Special Lesson",
+     "The first two battles are cooking lessons, and each one you pass gives your side a secret. Next to the event's own lessons (Grilling, Cutting, Plating) there are three new ones: Heat Control, Deboning and Colouring. In battle 3 you show Teacher Beni what you learned: many secrets earn praise, few earn a scolding."
+    ],
+    [
+     "Battle 1: Grilling",
+     "Normal attacks give the Ingredient the Grilled trait. Pass by having 15 to 24 of it on the field when the enemy turn ends. Defeat the Ingredient too early, or keep grilling after that, and you fail."
+    ],
+    [
+     "Battle 1: Heat Control",
+     "Your side gets a pile of Burns. A Buster attack removes one from everyone. Pass by defeating the Ingredient with no Burn left."
+    ],
+    [
+     "Battle 2: Cutting and Plating",
+     "Defeat the Ingredient within 6 turns of the battle's start to pass Cutting, and within 3 turns to pass Plating as well."
+    ],
+    [
+     "Battle 2: Deboning",
+     "The Ingredient gets a pile of Poisons. A Quick attack removes one, and so does a critical hit. Pass by defeating it with no Poison left."
+    ],
+    [
+     "Battle 2: Colouring",
+     "A Mighty Chain makes your side good at plating for that turn. Pass by defeating the Ingredient during it."
+    ]
+   ],
+   "acts": [],
+   "m": [
+    "Clear every other mission",
+    "Battle 1: earn the secret of Grilling",
+    "Battle 1: earn the secret of Heat Control",
+    "Battle 2: earn the secrets of both Cutting and Plating",
+    "Battle 2: earn the secret of Deboning",
+    "Battle 2: earn the secret of Colouring",
+    "Battle 1: attack with Buster cards (or a Buster Noble Phantasm) two turns in a row",
+    "Battle 1: finish it without losing a servant",
+    "Battle 1: finish it without Kiyohime or Tomoe Gozen using their Noble Phantasms",
+    "Battle 2: give your side C. Star Drop Rate Up 4 times (a buff for the whole party counts once per servant)",
+    "Battle 2: hit the Ingredient with 2 critical hits within one turn",
+    "Battle 2: within its first 2 turns, hit the Ingredient once each with Quick, Arts and Buster",
+    "Battle 3: make an NP Chain",
+    "Defeat Teacher Beni with an attack from a servant who has 8 card buffs from the secrets",
+    "Clear with a party that costs 80 or less"
+   ],
+   "who": {
+    "10": {
+     "fx": "C\\. Star Drop Rate",
+     "on": "ally"
+    }
+   }
+  }
+ }
+}

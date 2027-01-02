@@ -1,4 +1,4 @@
-/* 0.98.3: Upcoming banners, the second half of the Summoning page (90-banners.js) */
+/* 0.99.1: Upcoming banners, the second half of the Summoning page (90-banners.js) */
 .bn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
 .bn-q { box-sizing: border-box; flex: 1 1 220px; max-width: 360px; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; }
 .bn-q:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }

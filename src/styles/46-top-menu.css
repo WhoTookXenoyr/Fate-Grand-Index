@@ -17,6 +17,7 @@
   html.side-top .side .eyebrow .ver-chip { margin: 0; }
   html.side-top .side .story-plate-btn { margin: 0; }
   html.side-top .side-gem { display: none; }
+  html.side-top .side-sis { margin: 0; }
   html.side-top .side .brand { display: block; }
   /* the pages in a row */
   html.side-top .side-nav { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 2px; }

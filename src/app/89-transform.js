@@ -10,7 +10,9 @@
 // - Pictures: the game has no ascension art of her, only the portrait beside her HP in battle (256 pixels; Servants/Status) and
 //   her sprite. super-aoko.webp is that portrait under a starry sky, with two of the circles of her own effects behind it. A
 //   picture of your own can take its place on your list (`art.tf`).
-const TF_ART = {2501500: "@@asset:super-aoko.webp@@"}, TF_RECS = new Map();
+// - Hyde (0.98.0, Henry Jekyll & Hyde's Dangerous Game): a class of his own, Berserker, and a Noble Phantasm the game doesn't let
+//   him use. hyde.webp is the game's own Stage 4 picture of them turned upside down, which puts him on top, as on a playing card.
+const TF_ART = {2501500: "@@asset:super-aoko.webp@@", 600710: "@@asset:hyde.webp@@"}, TF_RECS = new Map();
 Object.keys(TF_ART).forEach((id) => { S.urlCache["tf:" + id] = TF_ART[id]; });
 // the record of NA's data as the other one: the same number, everything else its own (`base` leads back)
 function tfRec(a) {
@@ -23,10 +25,13 @@ const tfOn = (s) => !!(s && S.tfOn && S.tfOn[s.id] && tfCan(s));
 function tfView(s) {
   const a = atlasOf(s), f = tfRec(a), b = atlasToServant(f), lv = num(s.level), v = Object.assign({}, s);
   ["skillSets", "skillBaseName", "lineIcons", "skUpKeep", "npUpKeep", "npUpv", "npTable"].forEach((k) => { delete v[k]; });
-  ["npName", "npCard", "npTarget", "skillInfo", "passives", "deck", "attr", "lawOrder", "moral", "traits", "traitsSet", "npTable"].forEach((k) => { if (b[k] !== undefined) v[k] = b[k]; });
+  ["cls", "npName", "npCard", "npTarget", "skillInfo", "passives", "deck", "attr", "lawOrder", "moral", "traits", "traitsSet", "npTable"].forEach((k) => { if (b[k] !== undefined) v[k] = b[k]; });
   v.hp = lv ? statAt(f, lv, "hp") : null; v.atk = lv ? statAt(f, lv, "atk") : null;
   // an upgrade quest upgrades the skill of both, so hers follows the version you're on
   v.skillInfo = v.skillInfo.map((k, i) => { const vs = skVersions(f, i), own = skVersions(a, i), j = own ? guessIdx(own, (s.skillInfo || [])[i]) : -1; return vs && own && vs.length === own.length && j >= 0 ? Object.assign(skFromAtlas(vs[j], {}), {upv: j}) : k; });
+  // and so does the Noble Phantasm
+  const nf = npVersions(f), na = npVersions(a);
+  if (nf && na && nf.length === na.length && v.npTable) { const T = npTableOf(s).T, j = npGuess(na, T.v[0], s, 0); if (j >= 0) { v.npTable.v[0] = npFromAtlas(nf[j], v.npTable.v[0]); v.npUpv = {0: j}; } }
   // one look at every stage
   const pic = artOf(s, "tf") || "tf:" + f.id; v.art = {1: pic, 2: pic, 3: pic, 4: pic};
   if (!/^[1-4]$/.test(v.artStage || "")) v.artStage = "1";
@@ -60,12 +65,16 @@ npcPaint = function (box) { return tfWith(box.dataset.npcFor, () => npcPaint89.a
 const ccPaintSec89 = ccPaintSec;
 ccPaintSec = function (s, slot) { return tfWith(s && s.id, () => ccPaintSec89(s && S.servants.find((x) => x.id === s.id) || s, slot)); };
 
+// (the background is their class's: Hyde's is Berserker's)
+const cbTheme89 = cbTheme;
+cbTheme = function () { return tfWith(S.selected, cbTheme89); };
+
 /* ---------- the switch ---------- */
 const tfFace = (a, k) => aimg(a.base ? a.f : "Faces/f_" + a.id + (k - 1) + ".png");
 // over the pictures: both faces, at the stage on show
 function tfBarHTML(a, on, k, act) {
   const b = a.base || a, f = tfRec(b), one = (x, v) => `<button type="button" data-action="${act}" data-v="${v}" data-at="bar" aria-pressed="${on === !!v}"><img src="${esc(tfFace(x, k))}" alt="" decoding="async"><span><small>${v ? "After " + esc(b.np.n) : "As summoned"}</small><b>${esc(x.n)}</b></span></button>`;
-  return `<div class="tf-bar" role="group" aria-label="${esc(b.n)} or ${esc(f.n)}">${one(b, 0)}<i class="tf-star" aria-hidden="true"></i>${one(f, 1)}</div>`;
+  return `<div class="tf-bar" data-tf="${f.id}" role="group" aria-label="${esc(b.n)} or ${esc(f.n)}">${one(b, 0)}<i class="tf-star" aria-hidden="true"></i>${one(f, 1)}</div>`;
 }
 // over the skills and the Noble Phantasm: their names
 function tfTabsHTML(a, on, at, act) {
@@ -85,9 +94,9 @@ artHTML = function (s) {
   return h.replace('<div class="scene', (m) => tfBarHTML(a, !!s.asForm, /^[1-4]$/.test(k) ? Number(k) : 1, "tf") + m);
 };
 // the flash of the transformation, over the picture
-function tfFlash(fr) {
+function tfFlash(fr, id) {
   if (!fr || RM.matches) return;
-  const el = document.createElement("i"); el.className = "tf-flash"; el.setAttribute("aria-hidden", "true");
+  const el = document.createElement("i"); el.className = "tf-flash"; el.dataset.tf = id; el.setAttribute("aria-hidden", "true");
   el.innerHTML = `<b></b>` + [0, 1, 2, 3, 4, 5, 6].map((i) => `<s style="--y:${8 + i * 13}%;--d:${(i * 53) % 190}ms;--w:${38 + (i * 29) % 44}%"></s>`).join("");
   fr.appendChild(el); setTimeout(() => el.remove(), 1100);
 }
@@ -108,7 +117,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.action === "pc-tf") {
     if (!pcOpen || pcOpen.ce || !!pcOpen.tf === on) return;
     pcOpen.tf = on; delete pcOpen.skv; delete pcOpen.npv;
-    tfKeep(pcDlg, sel("pc-tf"), pcRenderDetail); if (on) tfFlash(pcDlg.querySelector(".pcd-frame")); return;
+    tfKeep(pcDlg, sel("pc-tf"), pcRenderDetail); if (on) tfFlash(pcDlg.querySelector(".pcd-frame"), pcRec().id); return;
   }
   const s = S.servants.find((x) => x.id === shownId()); if (!s || tfOn(s) === on) return;
   // her page has no fan art or costume: from one of those you go to a stage, and back to it afterwards
@@ -118,5 +127,6 @@ document.addEventListener("click", (e) => {
   S.npEdit = S.psEdit = S.icEd = null; S.artConfirm = null;
   (S.tfOn || (S.tfOn = {}))[s.id] = on;
   tfKeep(document.getElementById("dossier"), sel("tf"), () => renderDossier(true));
-  if (on) tfFlash(document.querySelector("#dossier .art-frame"));
+  if (on) tfFlash(document.querySelector("#dossier .art-frame"), tfCan(s).tf.id);
+  bg3dSoon();
 });

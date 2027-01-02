@@ -20,7 +20,11 @@
 
 /* the transformation: a blue-white burst with streaks of starlight across the picture */
 .tf-flash { position: absolute; inset: 0; z-index: 4; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.tf-flash b { position: absolute; inset: -20%; background: radial-gradient(circle at 50% 46%, #fff 0, #d5e8ff 20%, rgba(79, 143, 232, .75) 44%, rgba(37, 70, 190, 0) 72%); animation: tfBurst .95s cubic-bezier(.2, .7, .3, 1) both; }
-.tf-flash s { position: absolute; top: var(--y); left: -10%; width: var(--w); height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #9cc6ff 60%, #fff); opacity: 0; animation: tfStreak .55s var(--d) cubic-bezier(.3, .1, .3, 1) both; }
+.tf-flash b { position: absolute; inset: -20%; background: radial-gradient(circle at 50% 46%, #fff 0, var(--tf-a, #d5e8ff) 20%, var(--tf-b, rgba(79, 143, 232, .75)) 44%, transparent 72%); animation: tfBurst .95s cubic-bezier(.2, .7, .3, 1) both; }
+.tf-flash s { position: absolute; top: var(--y); left: -10%; width: var(--w); height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--tf-s, #9cc6ff) 60%, #fff); opacity: 0; animation: tfStreak .55s var(--d) cubic-bezier(.3, .1, .3, 1) both; }
 @keyframes tfBurst { 0% { opacity: 0; transform: scale(.35); } 22% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
 @keyframes tfStreak { 0% { opacity: 0; transform: none; } 25% { opacity: 1; } 100% { opacity: 0; transform: translateX(300%); } }
+
+/* Hyde: the red and the potion's green of his Stage 4 picture */
+.tf-bar[data-tf="600710"] { --tf: #c8283c; }
+.tf-flash[data-tf="600710"] { --tf-a: #ffc9c4; --tf-b: rgba(200, 32, 52, .78); --tf-s: #a6e22e; }

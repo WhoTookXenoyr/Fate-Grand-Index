@@ -1598,14 +1598,15 @@ const AFF_CLASSES = ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin",
 if (RG.id === "jp") AFF_CLASSES.push("UnBeast");
 const AFF_KEY = "spirit-origin-list:v1:affinity";
 const AFF_STEPS = [2, 1.5, 1, 0.5];
-// The standard chart, attacker > defender. Anything not listed is 1x.
+// The standard chart, attacker > defender. Anything not listed is 1x. Checked against the game's own (Atlas Academy's
+// NiceClassRelation, NA and JP) on 2 Jan 2027: a Berserker hits for 1.5x, and is hit for 2x. tests/fixtures has that chart.
 const AFF_BASE = (() => {
   const m = {}, set = (a, d, v) => { m[a + ">" + d] = v; };
   const ring = (list) => list.forEach((a, i) => { const d = list[(i + 1) % 3]; set(a, d, 2); set(d, a, 0.5); });
   ring(["Saber", "Lancer", "Archer"]); ring(["Rider", "Caster", "Assassin"]);
   ["Saber", "Archer", "Lancer", "Rider", "Caster", "Assassin"].forEach((a) => set(a, "Ruler", 0.5));
-  AFF_CLASSES.forEach((c) => { if (c !== "Shielder" && c !== "Beast") { set("Berserker", c, 2); set(c, "Berserker", 2); } });
-  set("Berserker", "Foreigner", 0.5); set("Berserker", "Pretender", 1.5);
+  AFF_CLASSES.forEach((c) => { if (c !== "Shielder" && c !== "Beast") { set(c, "Berserker", 2); set("Berserker", c, 1.5); } });
+  set("Berserker", "Foreigner", 0.5);
   set("Ruler", "Moon Cancer", 2); set("Ruler", "Avenger", 0.5);
   set("Avenger", "Ruler", 2); set("Avenger", "Moon Cancer", 0.5);
   set("Moon Cancer", "Avenger", 2); set("Moon Cancer", "Ruler", 0.5);

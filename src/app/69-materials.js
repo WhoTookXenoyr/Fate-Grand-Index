@@ -151,6 +151,7 @@ function matPageHTML() {
       </div>
       ${to === "plan" && !plans ? `<p class="mt-note">No plans yet. Pick targets in the Planner on a servant's page, or count every servant instead.</p>` : ""}
     </section>
+    <div data-farm="mat"></div>
     ${matGroups().map(matSecHTML).join("")}
     <p class="mt-empty"${all.some(matShown) ? " hidden" : ""}>Nothing matches. ${MAT_SET.show === "short" ? "You have enough of everything this counts." : ""}</p>
     <p class="mt-foot">Ember EXP, Fou and Servant Coins aren't counted here (coins are kept on each servant). Your numbers sync with your account and go into backups.</p>`;

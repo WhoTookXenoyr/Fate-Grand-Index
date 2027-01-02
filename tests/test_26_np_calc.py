@@ -22,7 +22,7 @@ src = open(os.path.join(sp, "atlas_data.js"), encoding="utf-8").read()
 def jsconst(name): return json.loads(re.search(r"^const " + name + r" = (.*);$", src, re.M).group(1))
 ATLAS = {x["no"]: x for x in jsconst("ATLAS_S")}; CES = {c["no"]: c for c in jsconst("ATLAS_C")}
 CU = ATLAS[98]
-AFF = {("Berserker", "Saber"): 2, ("Berserker", "Shielder"): 1, ("Saber", "Lancer"): 2, ("Saber", "Archer"): 0.5, ("Pretender", "Lancer"): 1.5}
+AFF = {("Berserker", "Saber"): 1.5, ("Berserker", "Shielder"): 1, ("Saber", "Lancer"): 2, ("Saber", "Archer"): 0.5, ("Pretender", "Lancer"): 1.5}
 def formula(atk, mult, card, cls, ecls, attr, eattr, cardup=0, atkup=0, defdown=0, np=0, pow_=0, se=1, dp=0):
     cv = {"Buster": 1.5, "Arts": 1, "Quick": 0.8}[card]; cm = {"Berserker": 1.1, "Archer": 0.95, "Lancer": 1.05, "Caster": 0.9, "Assassin": 0.9}.get(cls, 1)
     win = {("Man", "Sky"), ("Sky", "Earth"), ("Earth", "Man"), ("Star", "Beast"), ("Beast", "Star")}

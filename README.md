@@ -276,6 +276,25 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.14-beta: where to farm (2 Jan 2027)
+
+- **Item 16 of the road to 1.0**: "The Planner says what you're short on. This says which free quest to run, how many times and for how much AP." `src/app/96-farm.js`, `src/styles/71-farm.css`: a panel (`data-farm="one"`, `"all"` or `"mat"`) in the Planner, its All plans and the Materials page, counting the same "short" numbers as the page around it.
+- **The sum**: `farmPlan(need, set)` takes a Map of materials and gives the quests, runs and AP. `farmLP` (a dual simplex) finds the least AP over every quest at once, and `farmWhole` makes it whole runs and drops quests that only do a run or two for almost nothing. "Fewer runs" counts every run as 40 AP more.
+- **Left out**: first-clear drops, raids, and averages over fewer than 100 runs unless nothing else drops it. An event gets no more runs than 288 AP a day pays for until it closes. Storm Pod quests and chapters past your place on the Story page are ticks. QP comes last.
+- **Quest records** have `raid: 1` for a raid (`tools/fetch_quests.py`, `qstSmall`). Settings are in `evPref.farm`, synced with the other material settings. `tests/test_98_farm.py`.
+
+## 0.99.13-beta: the menu in groups (2 Jan 2027)
+
+- **Item 4 of the road to 1.0.** `src/app/98-menu-groups.js`, `src/styles/72-menu-groups.css`. `MENU_GROUPS` says which page is in which group: Chaldea, Archive, Play. Home is above them; the link to Librorum is in the menu's foot (`51-ui.js`).
+- **A new page** adds its tab as before, and its id to `MENU_GROUPS`. One that isn't listed goes to the end of Archive, and `tests/test_98_menu_groups.py` fails. The footer's list is sorted the same way.
+- **Folding** is kept in `spirit-origin-list:v1:ui` as `shut` (group ids). It only counts in the full sidebar and the phone's menu: folded to icons there's a line between the groups, and the More menu of the bar across the top has their names. Classic only gets the order.
+- The sidebar's foot is sticky, and the menu scrolls to the page you're on when that changes.
+
+## 0.99.12-beta: Berserkers hit for 1.5x (2 Jan 2027)
+
+- `AFF_BASE` (`00-core.js`) had a Berserker at 2x against eleven classes; the game's chart (Atlas Academy's `NiceClassRelation`, the same for NA and JP) has 1.5x. Everything else in it matches; its one Beast follows Space Ereshkigal's row.
+- `tests/fixtures/class-relation.json` is a copy of the game's chart; `tests/test_03_skill_ranks_guests_toasts.py` compares the whole page's chart with it.
+
 ## 0.99.11-beta: the turn finder (2 Jan 2027)
 
 - **Item 26 of the road to 1.0**: "Searches your servants, Craft Essences, Mystic Codes and friends' supports for teams that clear in 3 turns, with the worst-roll margin shown." A section on every quest's page: "Teams that clear it in 3 turns".
@@ -284,7 +303,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **The search** (`src/app/97-turns-search.js`, `tnSearch`) is simulated annealing: a plan, one small change, keep it when it helps and now and then when it doesn't. About 120,000 plans in the first look (3 seconds on a computer, about 17 on a phone), four times as many when that finds fewer than three teams. It runs on the page itself in slices of 12 ms. Every team it shows is played again on the lowest, the middle and the highest roll, and loses what it didn't need (`tnTidy`).
 - **The page** (`src/app/98-turns.js`, `src/styles/71-turns.css`): your servants as they are (level, Fou, NP level, skills, append skills, upgrades), your best copies of Craft Essences (none added: permanent ones most people have, `TN_COMMON`), Mystic Codes at your levels, one friend. Choices are kept in `spirit-origin-list:v1:turns`. The order is comfortable and simple first: more than 50% to spare isn't better, fewer buttons is.
 - **Checked against** a team worked out by a separate simulator, and Neco 108, where Cu Chulainn Alter's Noble Phantasm did 1.4 million in the game and 1.44 million here. `tests/test_98_turns.py` has both.
-- **The class chart is the game's own here** (Berserkers hit for 1.5x, each Beast has its own row). `AFF_BASE` in `00-core.js`, which the calculator and Battle use, has Berserkers at 2x.
+- **The class chart is the game's own here** (Berserkers hit for 1.5x, each Beast has its own row). `AFF_BASE` in `00-core.js`, which the calculator and Battle use, has the same numbers since 0.99.12, with one row for every Beast.
 - **Quest records** have two more fields for this: `fp` (how many enemies stand in front) and `fi` (field traits without a name, which event bonuses ask for; an event marks them on the phase).
 
 ## 0.99.10-beta: quest pages (2 Jan 2027)

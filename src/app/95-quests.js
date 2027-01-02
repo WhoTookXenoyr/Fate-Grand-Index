@@ -59,6 +59,7 @@ function qstSmall(d) {
   const pod = (d.consumeItem || []).reduce((n, x) => n + (x.item && x.item.id === 49 ? x.amount || 0 : 0), 0), day = (d.releaseConditions || []).find((c) => c.type === "weekdays");
   if (pod) o.pod = pod;
   if ((d.flags || []).includes("dropFirstTimeOnly")) o.once = 1;
+  if ((d.flags || []).includes("raid")) o.raid = 1;
   if (day) o.day = [0, 1, 2, 3, 4, 5, 6].filter((i) => day.targetId >> (i + 1) & 1);
   const fi = field.filter((t) => t && t.name === "unknown").map((t) => t.id); if (fi.length) o.fi = fi;
   const hint = (d.hints || []).map((h) => String(h.message || "").trim()).join("\n").trim(); if (hint) o.hint = hint;

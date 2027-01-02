@@ -148,6 +148,7 @@ jobs:
           python tests/api/test_hosted_tutorial.py
           python tests/api/test_hosted_terms.py
           python tests/api/test_hosted_picture.py
+          python tests/api/test_hosted_ces.py
           python tests/api/test_hosted_packs.py
           python tests/api/test_hosted_super.py
           python tests/api/test_hosted_reset.py

@@ -15,6 +15,11 @@
 const SYNCK = "spirit-origin-list:v1:sync";
 const EXTRA_KEYS = {log: LOG_KEY, atlaslink: LINK_KEY, tiers: TIER_KEY, rankBase: RB_KEY, npcalc: NPC_KEY, event: EV_KEY, story: STORY_KEY,
   summon: SUM_KEY, traitkeep: TRK_KEY, traitnote: TRN_KEY, filldismiss: FILL_KEY, statsync: SYNC_KEY, affinity: AFF_KEY, rankCustom: RC_KEY, myicons: MY_IC_KEY};
+// 0.99.3: how two devices' copies of a remembered thing become one, for those that can (name → (this browser's, the
+// account's) => both); the others take the account's
+const EXTRA_MERGE = {};
+// 0.99.3: what a browser knew before it kept a list of it (st.ex). See syncLearn.
+const EXTRA_OLD = Object.keys(EXTRA_KEYS).concat(["mclevels", "commandcodes", "bondcalc", "quartz", "classscore", "favourite", "grand", "support", "futuregrand"]);
 const EXTRA_BY_KEY = new Map(Object.keys(EXTRA_KEYS).map((n) => [EXTRA_KEYS[n], n]));
 const SYNC = {state: "off", last: 0, err: "", pics: "", remote: null, timer: 0, pushT: 0, busy: null, again: false, hold: 0, holdWhy: ""};
 const stSet = Storage.prototype.setItem, stDel = Storage.prototype.removeItem;
@@ -132,6 +137,25 @@ async function syncPull() {
   return cols;
 }
 
+// 0.99.3: a page from before a remembered thing existed skips it when it comes in, and then counts it as seen. Once that
+// page is the new version, the first thing saved here would replace everything the account has. So before anything is
+// sent, whatever this browser didn't know yet is asked for once.
+const syncNew = (st) => { const had = new Set(st.ex || EXTRA_OLD); return Object.keys(EXTRA_KEYS).filter((n) => !had.has(n)); };
+// this browser's copy and the account's in one, when that thing can be combined; it then goes up as a change from here
+function syncMerge(d, st) {
+  const f = EXTRA_MERGE[d.id], k = EXTRA_KEYS[d.id], mine = f && localStorage.getItem(k), v = d.data && typeof d.data.v === "string" ? d.data.v : null;
+  if (d.col !== "extras" || !mine || v == null) return false;
+  stSet.call(localStorage, k, f(mine, v)); (st.out || (st.out = {}))["extras/" + d.id] = ++markN + Date.now() * 1000;
+  return true;
+}
+async function syncLearn() {
+  const fresh = syncNew(syncState()); if (!fresh.length) return;
+  const got = await syncPullAll(0), st = syncState(); let both = false;
+  got.docs.forEach((d) => { if (d.col !== "extras" || !fresh.includes(d.id)) return; if (syncMerge(d, st)) both = true; else syncApply(d, st, st.uid); });
+  st.ex = Object.keys(EXTRA_KEYS); syncSave(st);
+  if (both) renderAll();
+}
+
 /* ---------- sending ---------- */
 function syncChange(key) {
   const i = key.indexOf("/"), col = key.slice(0, i), id = key.slice(i + 1);
@@ -212,6 +236,7 @@ async function syncNow(loud) {
       // now tries anyway), and changes from other devices still come in.
       let held = !loud && SYNC.hold > Date.now() ? SYNC.holdWhy : "";
       if (!held) {
+        await syncLearn();
         try { await syncPush(); SYNC.hold = 0; }
         catch (e) {
           if (e.status !== 429 && e.status !== 507) throw e;
@@ -243,7 +268,7 @@ window.addEventListener("online", () => { if (API.user) { API.offline = false; s
 window.addEventListener("pagehide", () => {
   // a change made just before leaving: send it now (keepalive lets it finish after the page is gone)
   const st = syncState(), keys = Object.keys(st.out || {});
-  if (!syncOn() || !st.ready || !keys.length || keys.length > 40) return;
+  if (!syncOn() || !st.ready || !keys.length || keys.length > 40 || syncNew(st).length) return;
   try { fetch("/api/sync", {method: "POST", keepalive: true, credentials: "same-origin", headers: {"content-type": "application/json", "x-fgi": "1"}, body: JSON.stringify({changes: keys.map(syncChange)})}); } catch (e) {}
 });
 function syncStop() { clearInterval(SYNC.timer); SYNC.timer = 0; SYNC.state = "off"; syncPaint(); }
@@ -276,12 +301,13 @@ async function syncFirst() {
   const st = syncState(), rN = remoteCount(got.docs), lN = localCount();
   if (!rN) {
     // an empty account: this browser's roster goes up
-    syncMarkAll(st, []); st.rev = got.rev; st.ready = true; st.pushed = false; syncSave(st);
+    syncMarkAll(st, []); st.ex = Object.keys(EXTRA_KEYS); st.rev = got.rev; st.ready = true; st.pushed = false; syncSave(st);
     await syncNow();
     if (lN) toast(RG.id === "jp" ? "Your JP Chaldea is in your account now, beside your NA one. Sign in on another device to have it there too." : "Your roster is in your account now. Sign in on another device to have it there too.");
     return;
   }
-  if (!lN) return syncTake(got, "account");
+  // (0.99.3: no servants here, but something that can be combined: a Craft Essence collection filled in first)
+  if (!lN) return syncTake(got, Object.keys(EXTRA_MERGE).some((n) => localStorage.getItem(EXTRA_KEYS[n]) != null) ? "both" : "account");
   SYNC.remote = got; SYNC.state = "wait"; syncPaint();
   if (ACCT.root.hidden || ACCT.view !== "code") acctOpen("merge"); else ACCT.afterCode = () => acctOpen("merge");
 }
@@ -289,7 +315,7 @@ async function syncFirst() {
 // where both have the same entry, the account's version)
 function syncTake(got, use) {
   const st = syncState(), remote = got.docs.filter((d) => d.data != null), has = new Set(remote.map((d) => d.col + "/" + d.id));
-  st.out = {}; st.rev = got.rev; st.ready = true; st.pushed = use !== "browser" ? true : false;
+  st.out = {}; st.ex = Object.keys(EXTRA_KEYS); st.rev = got.rev; st.ready = true; st.pushed = use !== "browser" ? true : false;
   let extras = false;
   if (use === "account") {
     COLS.forEach((c) => { store[c] = []; });
@@ -297,7 +323,7 @@ function syncTake(got, use) {
   } else if (use === "browser") {
     syncMarkAll(st, got.docs);
   } else {
-    remote.forEach((d) => { const c = syncApply(d, st, st.uid); if (c === "extras") extras = true; });
+    remote.forEach((d) => { if (syncMerge(d, st)) { extras = true; return; } const c = syncApply(d, st, st.uid); if (c === "extras") extras = true; });
     COLS.forEach((c) => store[c].forEach((d) => { if (!has.has(c + "/" + d.id)) st.out[c + "/" + d.id] = ++markN; }));
     Object.keys(EXTRA_KEYS).forEach((n) => { if (!has.has("extras/" + n) && localStorage.getItem(EXTRA_KEYS[n]) != null) st.out["extras/" + n] = ++markN; });
   }

@@ -266,6 +266,17 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.99.3-beta: your Craft Essence collection (2 Jan 2027)
+
+- **Item 12 of the road to 1.0**: "Which ones you own, how many copies, limit breaks and level, for both NA and JP." A page after Servants (`src/app/94-ces.js`, `src/styles/69-ces.css`) and a section on a Craft Essence's own window.
+- **Kept** in `spirit-origin-list:v1:ces`: `{c: {collection number: [[limit breaks, level, copies], …]}}`, strongest first, alike copies together. The JP Chaldea has its own. `EXTRA_KEYS.ces`, and `settings.ces` in backups. What the page shows is in `…:cesview` and doesn't sync.
+- **For other pages** (items 13 and 26): `cesOf(no)`, `cesCount(no)`, `cesBest(no)` (`{lb, lv, mlb, hp, atk}` or null), `ceStatsAt(c, lv)`.
+- **Levels**: `CE_CAP` is the game's cap after each limit break. HP and ATK at a level are a straight line rounded down twice, which gives Atlas Academy's numbers for every Craft Essence on NA and JP, so the data has no curves for them.
+- Bond, Valentine and commemorative ones have one effect and one HP and ATK, so they only count copies (`ceFlat`). EXP cards aren't listed (`ceIsExp`).
+- **Sync** (`42-sync.js`): an older page skips a remembered thing it doesn't know and counts it as seen. After an update, the first thing saved there replaced the account's. `st.ex` is now the list of what a browser knows, and `syncLearn` asks once for what's new before anything is sent. `EXTRA_MERGE` has a function for things that two devices' copies can be combined into one of; only `ces` has one.
+- Not in it yet: a friend's collection, and parties, the Support Setup, the damage calculator and suggestions (item 13).
+- `tests/test_96_ces.py`, `tests/api/test_hosted_ces.py`.
+
 ## 0.98.0-beta: Jekyll and Hyde (2 Jan 2027)
 
 - Super Aoko's switch (0.97.0, below) for Henry Jekyll & Hyde, picked by Claude while Noyr was away. Hyde is 600710 in the game's data, in `FORMS` (`tools/gen_atlas.py`), `FORM_IDS` (`tools/fetch_pages.py`) and `TF_ART` (`89-transform.js`).

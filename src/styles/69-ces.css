@@ -1,0 +1,52 @@
+/* ================= 0.99.3: your Craft Essence collection (94-ces.js) ================= */
+.ces-lead { margin: 0; max-width: 78ch; color: var(--muted); line-height: 1.5; }
+.ces-lead b { color: var(--ink); }
+.ces-bond { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line)); border-radius: 11px; font-size: 13.5px; }
+.ces-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 14px; }
+.ces-kind { all: unset; box-sizing: border-box; position: relative; overflow: hidden; cursor: pointer; display: grid; gap: 1px; padding: 8px 11px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); font-size: 13px; }
+.ces-kind span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ces-kind i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: linear-gradient(90deg, var(--gold) var(--p), var(--line) var(--p)); }
+.ces-kind:hover { border-color: var(--muted); }
+.ces-kind[aria-pressed="true"] { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, var(--panel)); }
+.ces-kind:focus-visible, .ces-step button:focus-visible, .cesw-lb button:focus-visible, .cesw-n button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ces-tools { margin-top: 14px; }
+.ces-tools .grow { min-width: min(100%, 290px); }
+.ces-new { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--muted); }
+.ces-count { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 10px; }
+.ces-count .pc-count { margin: 0; }
+
+/* one of them: the picture, its name, how good your best one is, and − n + */
+.ces-t { display: flex; flex-direction: column; text-align: center; }
+.ces-t .pc-card { flex: 1 0 auto; }
+.ces-t:not(.own) .pc-face img { filter: grayscale(.85); opacity: .55; }
+.ces-t:not(.own) .pc-n { color: var(--muted); }
+.ces-best { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 18px; margin: 0 0 5px; font-size: 11.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ces-best .no { color: var(--muted); }
+.ces-pips { display: inline-flex; gap: 3px; }
+.ces-pips b { width: 7px; height: 7px; box-sizing: border-box; transform: rotate(45deg); border: 1px solid var(--muted); }
+.ces-pips b.on { background: var(--gold); border-color: var(--gold); }
+.ces-step { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 4px; }
+.ces-step b { min-width: 24px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.ces-step button, .cesw-n button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 32px; height: 30px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font-size: 17px; line-height: 1; user-select: none; touch-action: manipulation; }
+.ces-step button:hover, .cesw-n button:hover { border-color: var(--gold); }
+
+/* your copies, on its own window */
+.cesw { margin: 14px 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 13px; background: var(--panel); }
+.cesw h3 { margin: 0; font-size: 15px; }
+.cesw h3 small { color: var(--muted); font-weight: 500; }
+.cesw-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.cesw-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.cesw-lb { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.cesw-lb button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 30px; height: 30px; padding: 0 7px; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; color: var(--muted); touch-action: manipulation; }
+.cesw-lb button + button { border-left: 1px solid var(--line); }
+.cesw-lb button:focus-visible { outline-offset: -2px; }
+.cesw-lb button[aria-pressed="true"] { background: color-mix(in srgb, var(--gold) 26%, var(--panel)); color: var(--ink); }
+.cesw-lv { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cesw-lv input { width: 58px; min-height: 30px; box-sizing: border-box; padding: 2px 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font: inherit; text-align: center; }
+.cesw-n { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.cesw-n b { min-width: 26px; text-align: center; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.cesw-at { flex: 1 0 100%; margin: 0; font-size: 12.5px; color: var(--muted); }
+.cesw-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 9px; font-size: 12.5px; color: var(--muted); }
+.cesw-foot label { display: inline-flex; align-items: center; gap: 6px; }
+@media (pointer: coarse) { .ces-step button, .cesw-n button { width: 38px; height: 38px; } .cesw-lb button { min-width: 38px; height: 38px; } .cesw-lv input { min-height: 38px; font-size: 16px; } .ces-step b { min-width: 18px; } .ces-step { gap: 2px; } }
+@media (max-width: 600px) { .ces-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ces-tools .seg { max-width: 100%; overflow-x: auto; } }

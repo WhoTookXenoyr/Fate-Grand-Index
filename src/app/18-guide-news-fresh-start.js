@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.98.0-beta";
+const APP_VER = "0.99.3-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.3-beta", d: "2 Jan 2027", t: "Your Craft Essences", i: [
+    "<b>Craft Essences</b> is a new page, for NA and JP each. Press <b>+</b> under the ones you have, once for every copy, and see how far along your collection is.",
+    "<b>Limit breaks and levels</b>: press a picture to set them for each copy, and see the HP and ATK it gives at that level. It can use up a spare copy for a limit break, like the game does.",
+    "Filling it in goes fast: search or filter, then press <b>I have all of these</b>. Servants at Bond 10 can add their Bond Craft Essence in one press.",
+    "It syncs to your account and goes into backups. Past Chaldea marks the ones you have. Parties and the damage calculator don't use it yet.",
+    "Something new that syncs, like this, now reaches a device that had an older version of the page open, without that device writing over it.",
+  ]},
   {v: "0.98.0-beta", d: "2 Jan 2027", t: "Jekyll and Hyde", i: [
     "<b>Henry Jekyll & Hyde turns into Hyde</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. Press <b>Hyde</b> over the picture, the skills or the Noble Phantasm.",
     "Hyde is a <b>Berserker</b>: his class, HP, ATK, passive, stats, alignment and traits change, and so does the background of your own page. On JP his first skill's upgrade is different too.",
@@ -830,7 +837,7 @@ function freshHTML() {
   return `<div class="pcd-panel v15-panel sf-panel" tabindex="-1">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
     <h2 id="pcd-title" class="pcd-name">Start fresh</h2>
-    <p>This empties your Spirit Origin List <b>in this browser</b>: ${esc(what)}, their pictures, the progress log, ranking pins and NA matches. It can't be undone.</p>
+    <p>This empties your Spirit Origin List <b>in this browser</b>: ${esc(what)}, their pictures, your Craft Essences, the progress log, ranking pins and NA matches. It can't be undone.</p>
     <p class="sf-safe">Nothing else is touched. Other browsers and computers keep their own lists${HOSTED ? "" : ", so if a friend gave you this file, their list stays safe on their computer"}.</p>
     <ol class="sf-steps">
       <li><span>Keep a copy, just in case.</span> <button type="button" class="btn sm" data-action="export">Download a backup</button></li>

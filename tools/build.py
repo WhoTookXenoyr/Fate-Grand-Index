@@ -88,6 +88,16 @@ def grand_files():
     return out
 
 
+def sprite_files():
+    """0.99.0: the battle sprites of the servant pages (data/sprites/, tools/fetch_sprites.py), each a file of its own that the
+    page asks for when its sprite comes into view: {published path: bytes}"""
+    folder, out = os.path.join(ROOT, "data", "sprites"), {}
+    for n in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if n.endswith(".bin"):
+            with open(os.path.join(folder, n), "rb") as f: out["data/sprites/" + n] = f.read()
+    return out
+
+
 def page(seed):
     styles, app = joined("styles", ".css"), joined("app", ".js")
     # 0.66.0: every file in src/app shares one scope, so a second top-level function or const of the same name quietly
@@ -192,7 +202,7 @@ def librorum_data():
     import hashlib
     f = librorum_files(); js = f["data.js"].decode()
     texts = {p: f[p].decode() for p in sorted(f) if p != "data.js" and librorum_text(p)}
-    return ("// Made by tools/build.py from librorum/notes, librorum/own, librorum/tl and data/atlas: Fate/Grand Librorum's data.js\n"
+    return ("// Made by tools/build.py from librorum/notes, librorum/own, librorum/tl, librorum/novel and data/atlas: Fate/Grand Librorum's data.js\n"
             "// and the scripts of its stories (TEXTS), which server/librorum.js gives to signed-in accounts only. Don't edit by hand.\n"
             "export const TAG = %s;\nexport const DATA = %s;\nexport const TEXTS = %s;\n" % (json.dumps(hashlib.sha256(js.encode()).hexdigest()[:16]), json.dumps(js, ensure_ascii=False), json.dumps(texts, ensure_ascii=False, indent=0)))
 
@@ -200,7 +210,7 @@ def librorum_data():
 # 1 Jan 2027: the scripts of our own stories (own/) and the translated JP chapters (tl/) are read like data.js, through the
 # sign-in check only. As static files under site/librorum/ they could be read without it, by another spelling of their address.
 # (Their pictures and sounds stay static files.)
-librorum_text = lambda p: p == "data.js" or (p.startswith(("own/", "tl/")) and p.endswith(".txt"))
+librorum_text = lambda p: p == "data.js" or (p.startswith(("own/", "tl/", "novel/")) and p.endswith(".txt"))
 
 
 def site_files(html):
@@ -218,6 +228,7 @@ def site_files(html):
     # (dist/), which asks the site for it and may be older than the site
     if jp_path: out[jp_path] = jp_bytes; out["data/jp.json"] = jp_bytes
     for path, data in grand_files().values(): out[path] = data
+    out.update(sprite_files())
     for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html", "terms.html"): out[name] = read("site", name).encode()
     # the page's two scripts are allowed by their hashes, and nothing else runs: a name or note from someone else's
     # roster can't carry a script (friends' rosters and shared links show other people's data on this page)

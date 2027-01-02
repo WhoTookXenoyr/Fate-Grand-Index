@@ -154,4 +154,4 @@ The sister site for reading (servants' lore, skills, the story) lives at `/libro
 
 Reading progress is kept with the account in the same D1 database (table `reading`, made by itself on the first request after the deploy). There's nothing to set up.
 
-The story isn't stored here. The reader fetches it from Atlas Academy in the visitor's browser.
+The story isn't stored here. The reader fetches it from Atlas Academy in the visitor's browser. The novels (`librorum/novel/`) hold only our own narration; the characters' lines in them are fetched the same way.

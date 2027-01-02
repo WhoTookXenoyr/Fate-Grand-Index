@@ -15,6 +15,7 @@ import * as fr from "./friends.js";
 import * as up from "./upcoming.js";
 import * as ga from "./gacha.js";
 import * as rd from "./reading.js";
+import * as bz from "./bazaar.js";
 
 const ROUTES = [
   ["GET", /^me$/, async (c) => { const u = await auth.sessionUser(c); return json({user: u ? await auth.me(c, u) : null, providers: auth.providers(c.env)}); }],
@@ -52,6 +53,8 @@ const ROUTES = [
   ["GET", /^reading$/, rd.load],
   ["POST", /^reading$/, rd.save],
   ["GET", /^reading\/friends$/, rd.friends],
+  // 0.99.2: JP's Angel's Bazaar (bazaar.js)
+  ["GET", /^bazaar$/, bz.list],
   // 0.69.0: the Packs (gacha.js)
   ["GET", /^gacha$/, ga.home],
   ["POST", /^gacha\/open$/, ga.open],

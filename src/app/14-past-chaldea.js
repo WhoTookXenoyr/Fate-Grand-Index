@@ -339,12 +339,7 @@ function pcDetailHTML(x) {
   const mine = mineMap().get(x.no), k = Math.min(pcOpen.k || 0, x.im.length + x.cs.length - 1);
   const pics = x.im.map((p, i) => ({p: p, t: "Stage " + (i + 1)})).concat(x.cs.map((p, i) => ({p: p, t: x.cs.length > 1 ? "Costume " + (i + 1) : "Costume"})));
   const pic = pics[k] || pics[0];
-  const stat = (lab, a) => `<tr><th>${lab}</th>${[a[0], a[1], a[2], a[3]].map((v) => `<td>${v == null ? "—" : fmt(v)}</td>`).join("")}</tr>`;
   const deck = x.d.split("").map((c) => CARD_IMG[CARD_OF[c]] ? `<img src="${CARD_IMG[CARD_OF[c]]}" alt="${CARD_OF[c]}">` : "").join("");
-  // every tag is a button: it filters Past Chaldea by that attribute, alignment or trait
-  const tagB = (k, v, label, cls) => `<button type="button" class="chip${cls || ""}" data-action="pc-tag" data-k="${k}" data-v="${esc(v)}" title="Show every servant with this">${esc(label)}</button>`;
-  const tags = (x.a ? tagB("attr", x.a, "Attribute: " + (ATTR_LABEL[x.a] || x.a)) : "") + (x.o || []).map((v) => tagB("ord", v, v)).join("") + (x.m || []).map((v) => tagB("mor", v, v)).join("") + (x.g !== "Unknown" ? tagB("tr", x.g, x.g) : "");
-  const traits = (x.t || []).filter((t) => t !== "Male" && t !== "Female");
   const ps = x.ps.map((p, i) => passiveRowHTML({i: i, cls: psTierCls({name: p.n}), ic: icHTML(p.ic, "sk-ic ps-ic"), nr: skNameRank(p.n, ""), effect: p.e.length ? skillLinesHTML(null, {effect: p.e.join("\n")}, []) : ""})).join("");
   const action = mine ? `<p class="pcd-mine">${mine.wish ? "One of your Guests" : "On your roster"}${mine.name !== (x.base || x).n ? ` as <b>${esc(mine.name)}</b>` : ""}.</p>${mine.wish && !S.readOnly ? `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}">Summon</button>` : ""}<button type="button" class="btn ${mine.wish ? "ghost sm" : "primary"}" data-action="pc-go" data-id="${esc(mine.id)}">Open ${mine.wish ? "Guest" : "on your roster"}</button>`
     : (S.readOnly ? "" : `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}" title="Joins your roster at Lv 1">Summon to roster</button><button type="button" class="btn ghost sm pcd-add" data-action="pc-add" data-no="${x.no}">Add to Guests</button>`);
@@ -360,16 +355,18 @@ function pcDetailHTML(x) {
         <p class="pcd-stars" aria-label="${x.r} stars">${stars(x.r)}</p>
         ${x.tf ? tfBarHTML(x, !!x.base, k < 4 ? k + 1 : 1, "pc-tf") : ""}
         <div class="pcd-act">${action}${libLink(x.no) ? `<a class="btn ghost sm" href="${libLink(x.no)}" target="_blank" rel="noopener" title="Their story, why they're this class and their skills explained">Librorum ↗</a>` : ""}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x.base || x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
-        <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
-        <p class="pcd-facts">${baseStatsOf(x).map((o) => esc(o.t + " " + o.v)).join(" · ")}</p>
-        <div class="pcd-tags">${tags}${traits.map((t) => tagB("tr", t, t, " t")).join("")}</div>
+        ${hitsHTML(recFacts(x))}
+        ${pcInfoHTML(x)}
         ${um.length && !S.readOnly ? `<details class="pcd-link"><summary>Already on your list under another name?</summary><div><select data-pc-linkme="${x.no}" aria-label="Which of your servants is ${esc(x.n)}"><option value="">Pick your servant</option>${um.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.wish ? " (Guest)" : ""}</option>`).join("")}</select></div></details>` : ""}
       </div>
+      ${paramsHTML(recFacts(x))}
     </div>
+    ${sprPcHTML(x)}
     <section class="d-sec"><h3>Skills</h3>${x.tf ? tfTabsHTML(x, !!x.base, "sk", "pc-tf") : ""}<div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
     ${pcNpHTML(x)}
+    ${pcMoreHTML(x)}
     <p class="pcd-src">Data from Atlas Academy's ${RGN} export${RGN === "JP" ? ", in English where it has it (NA's own words where NA has the same skill)" : ""}. Skill numbers show Lv 1 → Lv 10; NP rows show NP1 → NP5 and Overcharge 100% → 500%.</p>
   </div>`;
 }

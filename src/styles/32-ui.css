@@ -221,8 +221,8 @@ html.cmp-dropping .ds-frame { opacity: 0; }
    the version chip) were about 20px tall. Their touch area grows to 36px without moving anything on the page. */
 @media (pointer: coarse) {
   .linkish, .rk-name, .vs-name, .tr-name, .site-foot a, .site-foot button:not(.btn) { padding-block: 8px; margin-block: -8px; }
-  .ver-chip, #dossier .tag, #dossier .tr-tag { position: relative; }
-  .ver-chip::after, #dossier .tag::after, #dossier .tr-tag::after { content: ""; position: absolute; inset: -7px -2px; }
+  .ver-chip, #dossier .tag, #dossier .tr-tag, #pc-dlg .tr-tag { position: relative; }
+  .ver-chip::after, #dossier .tag::after, #dossier .tr-tag::after, #pc-dlg .tr-tag::after { content: ""; position: absolute; inset: -7px -2px; }
 }
 
 /* 0.66.2: the bar at the top already names the page, so Story's and Past Chaldea's own heading isn't said twice */

@@ -3,7 +3,7 @@
    Anyone signed in with an F/GI account gets in, with the same sign-in cookie (0.98.1; before that, only the site's owner
    and the owner's friends). Everyone else gets a short page saying so, for every file, not just the page itself. What there
    is to read (data.js: the notes on every servant, the recaps) is part of this function and not a static file, because Cloudflare also serves static files under addresses that skip functions (/librorum//data.js).
-   Official game scripts are fetched from Atlas Academy in the visitor's browser. Only our own stories (own/) and the
+   Official game scripts are fetched from Atlas Academy in the visitor's browser. Only our own stories (own/), our narration for the novels (novel/) and the
    owner-requested Gemini translations of JP-only chapters (tl/, written by tools/translate_jp.py) are served here
    behind this sign-in gate — do not remove them. */
 import {ensureSchema} from "./schema.js";
@@ -33,11 +33,11 @@ function data(ctx) {
   return new Response(same || ctx.request.method === "HEAD" ? null : DATA, {status: same ? 304 : 200, headers: {"content-type": "text/javascript; charset=utf-8", etag}});
 }
 
-// (1 Jan 2027: the stories' scripts, own/ and tl/, are here for the same reason as data.js: as static files they could be read
+// (1 Jan 2027: the stories' scripts, own/, tl/ and novel/, are here for the same reason as data.js: as static files they could be read
 // without the check above, by another spelling of their address. Their pictures and sounds are still static files.)
 function text(ctx, path) {
   const p = path.slice("/librorum/".length);
-  if (!/^(own|tl)\//.test(p) || !Object.prototype.hasOwnProperty.call(TEXTS, p)) return null;
+  if (!/^(own|tl|novel)\//.test(p) || !Object.prototype.hasOwnProperty.call(TEXTS, p)) return null;
   return new Response(ctx.request.method === "HEAD" ? null : TEXTS[p], {status: 200, headers: {"content-type": "text/plain; charset=utf-8"}});
 }
 

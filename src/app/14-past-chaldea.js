@@ -361,6 +361,7 @@ function pcDetailHTML(x) {
         ${um.length && !S.readOnly ? `<details class="pcd-link"><summary>Already on your list under another name?</summary><div><select data-pc-linkme="${x.no}" aria-label="Which of your servants is ${esc(x.n)}"><option value="">Pick your servant</option>${um.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.wish ? " (Guest)" : ""}</option>`).join("")}</select></div></details>` : ""}
       </div>
     </div>
+    ${sprPcHTML(x)}
     <section class="d-sec"><h3>Skills</h3>${x.tf ? tfTabsHTML(x, !!x.base, "sk", "pc-tf") : ""}<div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
     ${pcNpHTML(x)}

@@ -85,6 +85,16 @@ def grand_files():
     return out
 
 
+def sprite_files():
+    """0.99.0: the battle sprites of the servant pages (data/sprites/, tools/fetch_sprites.py), each a file of its own that the
+    page asks for when its sprite comes into view: {published path: bytes}"""
+    folder, out = os.path.join(ROOT, "data", "sprites"), {}
+    for n in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if n.endswith(".bin"):
+            with open(os.path.join(folder, n), "rb") as f: out["data/sprites/" + n] = f.read()
+    return out
+
+
 def page(seed):
     styles, app = joined("styles", ".css"), joined("app", ".js")
     # 0.66.0: every file in src/app shares one scope, so a second top-level function or const of the same name quietly
@@ -211,6 +221,7 @@ def site_files(html):
     # (dist/), which asks the site for it and may be older than the site
     if jp_path: out[jp_path] = jp_bytes; out["data/jp.json"] = jp_bytes
     for path, data in grand_files().values(): out[path] = data
+    out.update(sprite_files())
     for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html", "terms.html"): out[name] = read("site", name).encode()
     # the page's two scripts are allowed by their hashes, and nothing else runs: a name or note from someone else's
     # roster can't carry a script (friends' rosters and shared links show other people's data on this page)

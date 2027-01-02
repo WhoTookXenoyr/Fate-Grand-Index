@@ -1,4 +1,4 @@
-/* ================= Your Craft Essences everywhere =================
+/* ================= 0.99.9: your Craft Essences everywhere =================
    The road to 1.0, item 13 (Noyr said yes to the whole list on 2 Jan 2027): "Parties, Support Setup, the damage
    calculator and suggestions put the ones you own first." The collection itself is 94-ces.js.
    - Your copy counts: wherever a Craft Essence adds HP, ATK or its effect, it's as good as your best copy is now. One you

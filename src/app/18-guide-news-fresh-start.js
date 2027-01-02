@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.8-beta";
+const APP_VER = "0.99.9-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.9-beta", d: "2 Jan 2027", t: "Your Craft Essences, everywhere", i: [
+    "<b>Yours come first</b> wherever you choose a Craft Essence: parties, the Support Setup, the Grand Graph, a servant's favourites. The ones that suit that servant are on top, and <b>Only mine</b> hides the rest.",
+    "<b>Your own copy counts</b>: HP, ATK and the effect follow its limit breaks and level. One you don't have still counts at its max level. If a servant lost some ATK, their Craft Essence's level probably isn't filled in yet.",
+    "<b>The damage calculator can try any Craft Essence</b> without changing the equipped one, and lists the four of yours that hit hardest with that Noble Phantasm.",
+    "Past Chaldea's suggestions start with the ones you have, and a party says when it uses more copies than you own.",
+  ]},
   {v: "0.99.8-beta", d: "2 Jan 2027", t: "Real numbers in Battle", i: [
     "<b>Battle uses every servant's own numbers</b>: how often each card and the Noble Phantasm hits, how much NP each hit gives, and the NP for being hit. It used to have one number per card or class. Your party shows them, and the list of what happened says what each card did, like “4 hits, 2 overkill, NP +7.2%”.",
     "<b>Overkill</b> counts: hits on an enemy with no HP left give more NP and stars.",

@@ -217,9 +217,9 @@ const pcStand = (x) => ({id: "pc:" + x.no, pcNo: x.no, name: (x.base || x).n, as
 function pcMoreHTML(x) { const s = pcStand(x); return spAscHTML(s) + spSkillMatHTML(s) + spBondHTML(s) + spAvailHTML(s); }
 
 /* ---------- the links under the top, and Paper's top ---------- */
-const SP_NAV = [["Skills", ".sk-sec"], ["Passive Skills", ".ps-sec"], ["Append Skills", ".ap-sec"], ["Noble Phantasm", ".np-sec"], ["Ascension", ".mt-asc"], ["Skill materials", ".mt-skill"], ["Planner", ".pl-sec"], ["Bond Level", ".sp-bondsec"], ["Availability", ".sp-avail"], ["Teammates", ".tr-sec"], ["Notes", ".nt-sec"]];
+const SP_NAV = [["Battle sprite", ".spr-sec"], ["Skills", ".sk-sec"], ["Passive Skills", ".ps-sec"], ["Append Skills", ".ap-sec"], ["Noble Phantasm", ".np-sec"], ["Ascension", ".mt-asc"], ["Skill materials", ".mt-skill"], ["Planner", ".pl-sec"], ["Bond Level", ".sp-bondsec"], ["Availability", ".sp-avail"], ["Teammates", ".tr-sec"], ["Notes", ".nt-sec"]];
 function spNav(d) {
-  const at = d.querySelector(".sk-ask, .sk-mgr, .sk-sec"); if (!at || d.querySelector(".sp-nav")) return;
+  const at = d.querySelector(".spr-sec, .sk-ask, .sk-mgr, .sk-sec"); if (!at || d.querySelector(".sp-nav")) return;
   const on = SP_NAV.filter((x) => d.querySelector(x[1]));
   at.insertAdjacentHTML("beforebegin", `<nav class="sp-nav" aria-label="On this page">${on.map((x) => `<button type="button" data-sp-go="${esc(x[1])}">${x[0]}</button>`).join("")}</nav>`);
 }

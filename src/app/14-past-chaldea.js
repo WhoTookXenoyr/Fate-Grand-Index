@@ -362,6 +362,7 @@ function pcDetailHTML(x) {
       </div>
       ${paramsHTML(recFacts(x))}
     </div>
+    ${sprPcHTML(x)}
     <section class="d-sec"><h3>Skills</h3>${x.tf ? tfTabsHTML(x, !!x.base, "sk", "pc-tf") : ""}<div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
     ${pcNpHTML(x)}

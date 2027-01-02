@@ -37,6 +37,32 @@ COSTUMES = json.load(_open(os.path.join(SRC, "costumes.json")))
 # 0.90.0: what a servant's page shows beside their kit (tools/fetch_pages.py): voice actor, illustrator, parameters, hits per
 # card, Servant Coins from Bond levels and the summons they were on. JP_NAME: every servant's name in Japanese.
 PAGES = json.load(_open(os.path.join(SRC, "pages.json"))) if _has(os.path.join(SRC, "pages.json")) else {}
+# 0.99.0: the battle sprites there are files for (tools/fetch_sprites.py): {sprite id: [[file, [its looks]], ...]}
+_spr = os.path.join(ROOT, "data", "sprites", "index.json")
+SPRITES = json.load(open(_spr, encoding="utf-8")) if os.path.exists(_spr) else {}
+
+
+def sprite(model, lv):
+    """"file.look" for a sprite at look lv: that one, else the last one before it, else its first; None when there's no file"""
+    have = {l: f for f, ls in SPRITES.get(str(model)) or [] for l in ls}
+    if not have: return None
+    k = max([l for l in have if l <= lv] or [min(have)])
+    return "%s.%d" % (have[k], k)
+
+
+def sprites(x):
+    """(stages 1 to 4, costumes) of a servant: the game changes sprites at ascensions 1 and 3; a costume's look is 11 or up"""
+    sm = (x.get("extraAssets") or {}).get("spriteModel") or {}; cg = ((x["extraAssets"].get("charaGraph") or {}).get("costume")) or {}
+    of = lambda u: (re.search(r"/Servants/(\d+)/manifest", u or "") or [None, None])[1]
+    asc, cos = sm.get("ascension") or {}, sm.get("costume") or {}; cmd = ((x["extraAssets"].get("commands") or {}).get("costume")) or {}
+    sp = [sprite(of(asc.get(str(lim)) or asc.get("0")), lv) for lim, lv in ((0, 1), (1, 2), (3, 3), (4, 3))]
+    # (a stage whose own file shows nothing keeps the one before it)
+    for i in range(1, 4): sp[i] = sp[i] or sp[i - 1]
+    for i in (2, 1, 0): sp[i] = sp[i] or sp[i + 1]
+    num = lambda k: int((re.search(r"card_servant_(\d+)", cmd.get(k) or "") or [0, 11])[1])
+    return sp, [sprite(of(cos.get(k)), num(k)) for k in sorted(cg, key=int)]
+
+
 JP_NAME = {x["id"]: re.sub(r"\s+", " ", x.get("originalName") or "").strip() for x in (S if JPR else json.load(_open(os.path.join(ATLAS, "jp", "servants.json"))) if _has(os.path.join(ATLAS, "jp", "servants.json")) else [])}
 BOND_COINS = [5, 5, 5, 5, 5, 5, 20, 20, 20, 40, 50, 60, 60, 60, 60]  # everyone's, except Mash's
 # 0.51.0: servants JP has and NA doesn't yet (data/atlas/upcoming.json, fetched by tools/fetch_upcoming.py): ATLAS_UP
@@ -609,7 +635,7 @@ UP_NOS = {x["collectionNo"] for x in U}
 # isn't the same. {the form's id: (its servant's id, its name)} Not its pictures: Atlas Academy lists stage pictures
 # (CharaGraph) for it that don't exist; the game only has a portrait (Servants/Status), the page has the rest.
 FORMS = {2501500: (2501400, "Super Aoko"), 600710: (600700, "Hyde")}
-FORM_KEYS = ("c", "a", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "pm", "pr")
+FORM_KEYS = ("c", "a", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "pm", "pr", "sp")
 form_recs = {}
 BONDS, BOND_IX = [], {}
 # (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, was a Beast here; 0.63.0: it's UnBeast, the page has it)
@@ -700,6 +726,11 @@ for x in S + U:
         if any(pg["h"]): rec["hc"] = pg["h"]
         if pg["bc"] and [n for n in pg["bc"]][:15] != BOND_COINS: rec["bc"] = pg["bc"][:15]
         if pg["ga"]: rec["ga"] = pg["ga"]
+    # 0.99.0: the battle sprites (90-sprites.js): "sp" stages 1 to 4, shorter when the last ones are the same; "spc" in the order of "cs"
+    sp, spc = sprites(x)
+    while len(sp) > 1 and sp[-1] == sp[-2]: sp.pop()
+    if sp[0]: rec["sp"] = sp
+    if any(spc): rec["spc"] = spc
     # 0.25.0: the costumes' NA names, in the order of "cs" (the servant icons match a costume slot to one by its name)
     if cos:
         lore = {str(c[0]): c for c in COSTUMES.get(str(x["id"]), [])}

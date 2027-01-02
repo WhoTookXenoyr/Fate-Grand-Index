@@ -20,6 +20,7 @@ As of November 2026, the app will no longer be updated.
 | `data/atlas/` | The Atlas Academy NA exports that `atlas_data.js` is made from (gzipped); `data/atlas/jp/`, JP's (0.62.0). |
 | `data/hell_trials_en.json` | Our English for Azrael's Mausoleum's Hell Trials (0.98.2), one entry per month, by hand. |
 | `src/data/atlas_jp.json` | JP's data for the JP Chaldea (0.62.0), made by `tools/gen_atlas.py --region jp`; published as `site/data/jp-<hash>.json`. |
+| `data/sprites/` | The battle sprites on the servant pages (0.99.0), made by `tools/fetch_sprites.py`; published as `site/data/sprites/`. |
 | `src/boot.js` | Runs first and picks the region (0.62.0); the whole of `src/app` runs inside it. |
 | `tools/build.py` | Puts `src/` together into `dist/Fate_Grand_Index.html` and `site/`. |
 | `site/` | The hosted site (built, not in the repo): the page as `index.html` with the app's manifest, service worker (`sw.js`), icons and `_headers`. Cloudflare Pages builds and serves this folder. |
@@ -267,6 +268,17 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.99.0-beta: battle sprites (2 Jan 2027)
+
+- **Noyr (2 Jan 2027)**: "I also wanna add servant sprites into SERVANTPAGES too". Taken as the battle sprites, moving, for every stage and costume, on your own page (before the skills) and in Past Chaldea.
+- **How a sprite works**: in the game it's a puppet. One picture holds all its parts; a Unity file of about 10 MB says how they're cut out, which joint each hangs from and how the joints move. Atlas Academy has both. `tools/fetch_sprites.py` takes from the Unity file only what standing still shows, which is about 25 KB, into `data/sprites/` (the layout is in its comment); `tools/build.py` copies those to `site/data/sprites/`. The pictures aren't stored here: the page takes them from Atlas Academy, as it does the art.
+- **New servants**: the NA data job runs `tools/fetch_sprites.py`, which only makes the ones that aren't there yet. It needs `UnityPy` and `numpy`; nothing else does. `tools/gen_atlas.py` puts on each servant which file and look belong to stages 1 to 4 (`sp`) and to each costume (`spc`).
+- **Page** (`90-sprites.js`, `66-sprites.css`): one canvas (WebGL), moved to whichever page is in front, so the graphics card holds one sprite at a time. A sprite is loaded when it comes into view (3 to 4 MB, nearly all of it the picture), drawn only while it's on screen, at the rate of the other looping animations, and it rests when they do. With reduced motion it starts paused. Nothing about it is saved.
+- Like the game's shader it draws twice: what's solid first, which hides what's behind it, then the soft edges.
+- The downloaded page (`dist/`) asks the site for the files, like JP's data.
+- Not in it: effects (glows, attacks), and servants of your own.
+- `tests/test_93_sprites.py`.
+
 ## 0.98.2-beta: Azrael's Mausoleum (2 Jan 2027)
 
 - Item 7 of the 1.0 plan, approved by Noyr (2 Jan 2027). Only in the JP Chaldea: NA has no Mausoleum.

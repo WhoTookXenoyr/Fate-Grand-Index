@@ -5,13 +5,20 @@ bucket in a temporary folder) and the Discord/Google stand-in. Used by test_api.
     with hosted.server(bindings={"OWNER": code}, state=folder) as ...   (0.54.1: Cloudflare variables, and a database
                                                                        kept in `folder` from one start to the next)
 """
-import contextlib, os, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import contextlib, os, random, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, "tools", "dev"))
 import oauth_mock, serve
 
 def free_port():
-    s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+    # not one the system hands out by itself (32768 and up): between this check and wrangler's start, a connection of
+    # somebody else's could get it ("bind(): Address already in use" on GitHub, 2 Jan 2027)
+    for _ in range(200):
+        p = random.randrange(20000, 32000)
+        with socket.socket() as s:
+            try: s.bind(("127.0.0.1", p)); return p
+            except OSError: pass
+    raise SystemExit("no free port between 20000 and 32000")
 
 @contextlib.contextmanager
 def server(seeded=True, d1_pics=False, bindings=None, state=None):

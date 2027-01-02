@@ -8,7 +8,13 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# build output of tools/build.py other than dist/ (the seeded test page, the tests' work folder)
+# build output of tools/build.py. 2 Jan 2027: none of it is committed any more (every pull request changed these files, so
+# any two were in conflict); Cloudflare runs the build itself, and so do the tests and the data jobs
+/dist/
+/site/
+/server/gacha_pool.js
+/server/librorum_data.js
+# the seeded test page, the tests' work folder
 build/
 data/atlas/*.json
 !data/atlas/upcoming.json

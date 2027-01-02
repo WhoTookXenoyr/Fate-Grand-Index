@@ -59,10 +59,14 @@ def data():
         d = {"n": no, "i": s["id"], "nm": s["name"], "c": c, "r": s["rarity"], "p": place.get(no, ""), "s": skills, "np": nps, "ps": ps}
         if str(no) in wiki: d["k"] = wiki[str(no)]
         if n: d["b"], d["w"], d["y"] = n
+        # a servant's long page: N.txt (## headings, a line per paragraph), N.skills.txt (skill|note) and N.sources.txt (name|address, where the real history was checked)
         if os.path.exists(os.path.join(HERE, "notes", "more", "%d.txt" % no)):
             d["m"] = [[b.split("\n", 1)[0].strip(), b.split("\n", 1)[1].strip().split("\n")] for b in text("notes", "more", "%d.txt" % no).split("## ")[1:]]
             d["sn"] = dict(rows("more/%d.skills.txt" % no, 2))
             names = {k[0] for f in skills for k in f} | {k[0] for k in nps} | {k[0] for k in ps}
+            if os.path.exists(os.path.join(HERE, "notes", "more", "%d.sources.txt" % no)):
+                d["src"] = rows("more/%d.sources.txt" % no, 2)
+                if any(not u.startswith("https://") for _, u in d["src"]): raise SystemExit("notes/more/%d.sources.txt: every line is a name|https://address" % no)
             for k in d["sn"]:
                 if k not in names: raise SystemExit("notes/more/%d.skills.txt: no skill called %s" % (no, k))
         if no in locks: d["l"] = locks[no][0]; d["safe"] = locks[no][1]

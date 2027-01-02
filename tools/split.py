@@ -19,8 +19,9 @@ The names after the colon are the part's functions the rest of the page calls. U
 that fetches the part and then calls the real one (00-core.js's withPart()), so it answers with a promise: fine for "draw
 this" and "open that", not for a function whose answer is used at once. Names after "needs" are parts to fetch first:
 "// @part packs needs fx: pkRender". The build stops when the rest of the page uses anything else of a part, or changes one of
-its functions, because that would fail only on the site, and only until somebody opened the part. Code that only runs
-once the part is here (it's reached from the part's own buttons, say) can name what it uses: "// @after packs: PK_MAX".
+its functions, or draws a button only the part listens to, because that would fail only on the site, and only until somebody
+opened the part. Code that only runs once the part is here (it's reached from the part's own buttons, say) can name what it
+uses: "// @after packs: PK_MAX".
 
 On the site all of these files share one scope, the page's global one, where each file's top-level names are known to the
 others, like in the one big function of the downloaded page.
@@ -151,6 +152,9 @@ def used(js):
     return names, sets
 
 
+def handled(js): return set(re.findall(r'\[data-action="([a-z][\w-]*)"\]', js)) | set(re.findall(r'(?:===?|case) "([a-z][\w-]*)"', js))
+
+
 @functools.lru_cache(None)
 def parts(js):
     """(the rest of the page, {part: {"js", "needs", "calls"}}) for src/app/, by its marks"""
@@ -184,6 +188,10 @@ def parts(js):
             label = "part " + who if who else "the page"
             for n in sorted(have & names - ok): wrong.append("%s uses %s, which is in part %s" % (label, n, k))
             for n in sorted(sets & names): wrong.append("%s changes %s, which is in part %s" % (label, n, k))
+    # a button the page draws and only a part listens to would do nothing until something else brought that part
+    for k, p in out.items():
+        drawn = set(re.findall(r'(?<!\[)data-action="([a-z][\w-]*)"', rest))
+        for n in sorted(drawn & (handled(p["js"]) - handled(rest))): wrong.append('the page has a data-action="%s" button that only part %s listens to' % (n, k))
     for k in after:
         if k not in out: wrong.append("@after %s: no such part" % k)
     if wrong: raise SystemExit("src/app's parts (tools/split.py says how they work):\n  " + "\n  ".join(wrong))

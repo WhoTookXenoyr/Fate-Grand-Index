@@ -18,19 +18,22 @@ P = "// @part x: f\nfunction f() { return g(); }\nfunction g() {}\n// @end part\
 check("a part's listed function can be called", not stops("f();\n" + P))
 check("anything else of a part stops the build", "uses g" in stops("g();\n" + P))
 check("so does changing one of its functions", "changes f" in stops("f = function () {};\n" + P))
+check("so does a button only a part listens to", "data-action=\"go\"" in stops("h = '<b data-action=\"go\">';\n" + P.replace("g() {}", "g() { e.closest('[data-action=\"go\"]'); }")))
 check("@after allows what only runs once it's here", not stops("// @after x: g\nif (1) g();\n" + P))
 check("strings, comments, x.g and {g: 1} don't count", not stops("const a = 'g', b = `g ${1}`; // g\nb.g; ({g: 1});\n" + P))
 JS = "const r = /[/\"'`]\\/\\/x/g, t = `a // b ${1 / 2 /* c */} /* d */`; // gone\n/* gone */\n  const u = \"// stays\", v = r / 2; /* Copyright me */\n"
 check("slim() takes out comments and indents and nothing else", split.slim(JS) == "const r = /[/\"'`]\\/\\/x/g, t = `a // b ${1 / 2 } /* d */`;\nconst u = \"// stays\", v = r / 2; /* Copyright me */\n")
 
+# (run.py's copy fetches every part at the start, for the other suites; here they load when they're used)
+bare = lambda r: r.fulfill(body=r.fetch().text().replace("\nif (PARTS) Object.keys(PARTS).forEach((k) => partLoad(k));\n", "\n"), content_type="text/javascript")
 ASK = "Object.fromEntries(Object.keys(PARTS).map((k) => [k, partHere(k)]))"
 with sync_playwright() as p:
     br = p.chromium.launch()
     def page(path, lazy=True):
         ctx = br.new_context(viewport={"width": 1360, "height": 900}); pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         pg.route("https://**", lambda r: r.abort()); asked = []; pg.on("request", lambda r: asked.append(r.url.split("/app/")[-1]) if "/app/" in r.url else None)
-        if lazy:  # (run.py's copy fetches every part at the start, for the other suites)
-            pg.route("**/app/core-*.js", lambda r: r.fulfill(body=r.fetch().text().replace("\nif (PARTS) Object.keys(PARTS).forEach((k) => partLoad(k));\n", "\n"), content_type="text/javascript"))
+        if lazy:
+            pg.route("**/app/core-*.js", bare)
         pg.goto(path); pg.wait_for_timeout(1500); return ctx, pg, asked
     tab = lambda pg, t: (pg.evaluate("(t) => document.getElementById('tab-' + t).click()", t), pg.wait_for_timeout(700))
     pieces = os.path.getsize(os.path.join(sp, "_seeded.html")) < 1e6
@@ -57,6 +60,14 @@ with sync_playwright() as p:
         check(f"Packs and the Saint Graph maker load too, so that's all of them ({pg.evaluate(ASK)})", all(pg.evaluate(ASK).values()))
         check(f"each part was fetched once", len([a for a in asked if a.startswith("part-")]) == len(pg.evaluate(ASK)))
         ctx.close()
+        # buttons elsewhere that lead into a part
+        ctx, pg, asked = page(f"{URL}/_seeded.html")
+        pg.evaluate("localStorage.setItem('spirit-origin-list:v1:story', JSON.stringify({pos: {w: 100, q: 1000010, ph: 3}}))"); pg.close()
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200])); pg.route("https://**", lambda r: r.abort())
+        pg.route("**/app/core-*.js", bare); pg.goto(f"{URL}/_seeded.html#story"); pg.wait_for_timeout(2500)
+        pg.locator('#story [data-action="st-battle"]').first.click(); pg.wait_for_timeout(2500)
+        q = pg.evaluate("JSON.parse(localStorage.getItem('spirit-origin-list:v1:battle') || '{}').quest")
+        check(f"the Story page's Try it in Battle loads Battle with that fight ({q})", pg.locator("#view-battle").is_visible() and bool(q) and q.get("q")); ctx.close()
         # an address that starts in a part, and a part that can't be fetched
         ctx, pg, asked = page(f"{URL}/_seeded.html#battle")
         check("#battle opens Battle straight away", pg.locator("#battle .bt-card").count() > 2); ctx.close()

@@ -326,12 +326,14 @@ function btFight(seedIn) {
 }
 
 // the Story page's "Try it in Battle": the next fight as the enemies, on the Battle page
-document.addEventListener("click", (e) => {
-  const b = e.target.closest && e.target.closest('[data-action="st-battle"]'); if (!b) return;
+function btFromStory() {
   const P = btSetup(); P.src = "quest"; P.quest = null; btSave(); BT.quest = null; BT.war = null; BT.questErr = "";
   S.tab = "battle"; renderChrome(); if (typeof syncPageTheme === "function") syncPageTheme();
   btLoadStory(); const v = document.getElementById("view-battle"); if (v) v.scrollIntoView({block: "start"});
-});
+}
+// @end part
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('[data-action="st-battle"]')) btFromStory(); });
+// @part battle: btFromStory
 /* ---------- the page's buttons and fields ---------- */
 document.addEventListener("click", (e) => {
   const box = document.getElementById("battle"); if (!box || !box.contains(e.target)) return;

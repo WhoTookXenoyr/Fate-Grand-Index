@@ -286,6 +286,10 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.16-beta: the page in pieces (2 Jan 2027)
+
+- **Item 3 of the road to 1.0**: a lighter page. How it works, the marks and the tests are under [Building](#building), "The site's page in pieces".
+
 ## 0.99.15-beta: team cards (2 Jan 2027)
 
 - **Item 27 of the road to 1.0**: "Save a team, share it, and copy its FGA command." `src/app/98b-team-cards.js`, `src/styles/72-team-cards.css`. Cards are on their quest's page and in a list on Quests; Parties has a line that points there.

@@ -1,4 +1,4 @@
-/* Plans for the upcoming banners (91-banner-plans.js): a Guest's next banners, and the calendar's list of them */
+/* 0.99.6: Plans for the upcoming banners (91-banner-plans.js): a Guest's next banners, and the calendar's list of them */
 .bp-next { flex: 1 1 100%; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line); }
 .wish-banner .bp-t { margin: 0 0 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
 .bp-next ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }

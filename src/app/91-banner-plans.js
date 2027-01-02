@@ -1,4 +1,4 @@
-/* ================= Plans for the upcoming banners =================
+/* ================= 0.99.6: Plans for the upcoming banners =================
    Number 6 of the road to 1.0: 90-banners.js knows which banners NA should get and when; here they reach the rest.
    - The Saint Quartz planner (66-quartz.js) can save for one: qpTargets asks bpTargets. Each servant of a campaign has their
      own day and their own share of the rate-up, so "who you want" decides both.

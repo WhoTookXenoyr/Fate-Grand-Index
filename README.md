@@ -270,6 +270,15 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.6-beta: plans for the upcoming banners (2 Jan 2027)
+
+- **Item 6 of the road to 1.0**: the upcoming banners (0.99.1) in the Saint Quartz planner, the calendar file and on a Guest's page (`src/app/91-banner-plans.js`, `src/styles/67-banner-plans.css`).
+- **Planner**: `bpTargets` gives `qpTargets` a target for each campaign. Every servant on it has a day (`at`) and a share of the rate-up of their own, which `qpCalc` uses instead of the campaign's.
+- **When NA lists a rate-up itself** (the same servants within 10 days of ours), NA's counts and ours steps back. A plan saved for ours goes on with NA's (`also` on the target).
+- **Calendar**: `calUpcoming`, ticked in `calendar.on`. An estimate takes whole days and has no end reminder. The id leaves out the day, so a newer file moves it in calendars that match by id.
+- **A Guest's page**: `bpNextHTML`, their next three. Someone who never has a rate-up gets no box.
+- `tests/test_94_banner_plans.py`.
+
 ## 0.99.5-beta: your Craft Essence collection (2 Jan 2027)
 
 - **Item 12 of the road to 1.0**: "Which ones you own, how many copies, limit breaks and level, for both NA and JP." A page after Servants (`src/app/94-ces.js`, `src/styles/69-ces.css`) and a section on a Craft Essence's own window.

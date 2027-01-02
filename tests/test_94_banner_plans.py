@@ -1,5 +1,5 @@
 import os
-# Plans for the upcoming banners (91-banner-plans.js): in the Saint Quartz planner, in the calendar file, and a Guest's next
+# 0.99.6: Plans for the upcoming banners (91-banner-plans.js): in the Saint Quartz planner, in the calendar file, and a Guest's next
 # banners on their page. The clock is set to the day of the data (as in test_93), so new data doesn't change what's checked.
 import sys, json, re
 from playwright.sync_api import sync_playwright

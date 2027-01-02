@@ -263,10 +263,20 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.98.0-beta: Jekyll and Hyde (2 Jan 2027)
+
+- Super Aoko's switch (0.97.0, below) for Henry Jekyll & Hyde, picked by Claude while Noyr was away. Hyde is 600710 in the game's data, in `FORMS` (`tools/gen_atlas.py`), `FORM_IDS` (`tools/fetch_pages.py`) and `TF_ART` (`89-transform.js`).
+- **Class**: a form can have a class of its own now (`c` in `FORM_KEYS`), so Hyde's page has Berserker's emblem, affinities and background (`cbTheme` goes through `tfWith`).
+- **HP and ATK** are each region's own data: NA gives Hyde 8,592 / 7,551 at Lv 70, JP the same numbers as Jekyll (9,675 / 6,320).
+- **Noble Phantasm**: Hyde's has no functions ("Not Usable" in the game). A form keeps such an NP, for its rank and NP charge, with a line that says so. Its version follows the one you're on.
+- **Picture**: Atlas Academy's links for his stage pictures are 404s as well. `hyde.webp` is the game's Stage 4 picture of Jekyll & Hyde turned upside down. His JP costume isn't shown.
+- Not counted: the max HP and Buster boost that Dangerous Game gives.
+- `tests/test_92_transform.py`.
+
 ## 0.97.0-beta: Super Aoko (1 Jan 2027)
 
 - **Noyr (1 Jan 2027)**: "Aozaki Aoko needs a special treatment for Past Chaldea and my own. Her skills change as she becomes Super Aoko and so does her HP and ATK and how she looks like".
-- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`. Hyde, and JP's Francesca and Flora, are in the data the same way; each needs a line in both and a picture in `TF_ART`.
+- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`. JP's Francesca and Flora are in the data the same way; each needs a line in both and a picture in `TF_ART`.
 - **Page** (`89-transform.js`, `65-transform.css`): a switch over the pictures, the skills and the Noble Phantasm. In Past Chaldea `pcRec()` is the record on show. On your own page, drawing happens with a stand-in (`tfView`, marked `asForm`) in the servant's place on the list (`tfWith`), so every section follows. Which one shows isn't saved, and the stand-in never is. What you press still changes the servant on your list, so the stand-in has no buttons to edit texts, cards or stages. A new section drawn outside `renderDossier` has to go through `tfWith` too.
 - **Picture**: the game has no ascension art of her (Atlas Academy's links for it are 404s), only a 256-pixel portrait and her battle sprite. `super-aoko.webp` is that portrait under a starry sky, with two circles from her sprite's effects. Your own picture for her is `art.tf`.
 - **Fixed**: `skill_buffs` read "Extra Attack up" as a boost for every card, so the NP damage calculator counted it (Phantasmoon; on JP also Altria Pendragon, U-Olga Marie, Himiko & Iyo).

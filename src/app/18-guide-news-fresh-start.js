@@ -181,6 +181,11 @@ const CHANGES = [
     "It follows the <b>stage or costume</b> you're looking at. The buttons under it show the others, costumes included.",
     "<b>Turn around</b> makes them face the other way, and <b>Pause</b> stops them. They're all at the same scale, so you can see who's tall.",
   ]},
+  {v: "0.98.0-beta", d: "2 Jan 2027", t: "Jekyll and Hyde", i: [
+    "<b>Henry Jekyll & Hyde turns into Hyde</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. Press <b>Hyde</b> over the picture, the skills or the Noble Phantasm.",
+    "Hyde is a <b>Berserker</b>: his class, HP, ATK, passive, stats, alignment and traits change, and so does the background of your own page. On JP his first skill's upgrade is different too.",
+    "As in the game, Hyde can't use Dangerous Game again. You can give him a picture of your own.",
+  ]},
   {v: "0.97.0-beta", d: "1 Jan 2027", t: "Super Aoko", i: [
     "<b>Aozaki Aoko turns into Super Aoko</b>, in Past Chaldea and on your own page. Press <b>Super Aoko</b> over the picture, the skills or the Noble Phantasm to see her skills, Noble Phantasm, HP, ATK, cards, passives, stats, traits and looks.",
     "On your own page she has your Aoko's levels and Fou, and the <b>damage calculator</b> works with Earthlight Starbow. You can give her a picture of your own.",

@@ -1,5 +1,5 @@
 import os
-# 0.97.0-beta: a servant who turns into another one in battle (Super Aoko): in Past Chaldea and on your own page.
+# 0.97.0-beta: a servant who turns into another one in battle (Super Aoko, Hyde): in Past Chaldea and on your own page.
 import sys
 from playwright.sync_api import sync_playwright
 sp = sys.argv[1]; URL = os.environ.get("FGI_URL") or "file://" + sp
@@ -12,13 +12,13 @@ SEE = """(q) => { const d = document.querySelector(q), t = (s) => { const e = d.
   return {h: t('h2'), sk: [...d.querySelectorAll('.skills .sk-nm')].map((x) => x.textContent), np: t('.npt-title b'), ps: d.querySelectorAll('.ps-row').length, pic: (d.querySelector('.art-frame img[data-art], .pcd-frame img') || {}).src || '',
     stats: [...d.querySelectorAll('.stat-grid .v, .pcd-stats td')].map((x) => x.textContent), deck: [...d.querySelectorAll('.deck .cmd, .pcd-cards img')].map((x) => (x.alt || x.getAttribute('aria-label') || '').replace(/^Card \\d: /, '')[0]).join(''),
     on: [...d.querySelectorAll('.tf-bar [aria-pressed="true"], .tf-tabs [aria-selected="true"]')].map((x) => x.dataset.v).join(''), edit: d.querySelectorAll('[data-action="np-edit"], [data-action="ps-edit"], [data-action="sk-icons"], [data-action="edit-traits"], [data-action="art-remove"], .deck button').length, over: d.scrollWidth - d.clientWidth}; }"""
-def page(b, w=1280, h=900, look="beta", layout="modern", motion="reduce"):
+def page(b, w=1280, h=900, look="beta", layout="modern", motion="reduce", no=413):
     ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="light", has_touch=w < 900, reduced_motion=motion, device_scale_factor=2 if REAL else 1); pg = ctx.new_page()
     pg.add_init_script("""const P='spirit-origin-list:v1:';for (const [k, v] of Object.entries({intro:'1',news:'9.9.9',theme:'light',ui:JSON.stringify({look:'%s'}),layout:'%s'})) localStorage.setItem(P + k, v);""" % (look, layout))
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("https://fonts.**", lambda r: r.abort()); pg.route("https://api.atlasacademy.io/**", lambda r: r.fulfill(status=404, body="{}"))
     if not REAL: pg.route("https://static.atlasacademy.io/**", lambda r: r.fulfill(path=f"{sp}/ph_face.png", content_type="image/png"))
-    pg.goto(f"{URL}/_seeded.html#past/413"); pg.wait_for_selector("#pc-dlg .tf-bar"); pg.wait_for_timeout(3000 if REAL else 500)
+    pg.goto(f"{URL}/_seeded.html#past/{no}"); pg.wait_for_selector("#pc-dlg .tf-bar"); pg.wait_for_timeout(3000 if REAL else 500)
     return pg
 def shot(pg, n, q=None):
     if REAL: pg.wait_for_timeout(2500); (pg.locator(q).first if q else pg).screenshot(path=f"{REAL}/{n}.png")
@@ -65,6 +65,23 @@ with sync_playwright() as p:
     check(f"and back to Aoko ({z['h']}, {z['sk']})", z["h"] == "Aozaki Aoko" and z["sk"] == m["sk"] and z["np"] == m["np"] and z["edit"] == m["edit"])
     pg.click('#dossier .tf-bar [data-v="1"]'); pg.click('#dossier [data-action="edit"]'); pg.wait_for_selector("#servant-form"); 
     check("Edit details edits Aoko", pg.evaluate("[...document.querySelectorAll('#servant-form input')].some((x) => x.value === 'Unfinished Blue') && ![...document.querySelectorAll('#servant-form input')].some((x) => x.value.includes('Earthlight'))"))
+    pg.context.close()
+    # 0.98.0: Hyde, who is a Berserker and can't use his Noble Phantasm again
+    INFO = "(q) => { const d = document.querySelector(q); return {cls: (d.querySelector('.cls-badge b, .pcd-kick') || {}).textContent, np: d.querySelector('.np-sec').textContent.replace(/\\s+/g, ' '), ps: [...d.querySelectorAll('.ps-row')].map((x) => x.textContent.trim()).join()}; }"
+    pg = page(b, no=81); a = pg.evaluate(SEE, "#pc-dlg")
+    check(f"Past Chaldea opens on Jekyll ({a['h']}, {a['stats'][:2]}, {a['on']})", a["h"] == "Henry Jekyll & Hyde" and a["stats"][1] == "9,675" and a["on"] == "000")
+    pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); i = pg.evaluate(INFO, "#pc-dlg"); shot(pg, "past-hyde")
+    check(f"and turns into Hyde, a Berserker ({c['h']}, {c['stats']}, {i})", c["h"] == "Hyde" and c["stats"] == ["1,546", "8,592", "11,649", "13,693", "1,402", "7,551", "10,219", "12,002"] and "Berserker" in i["cls"] and "Madness Enhancement" in i["ps"] and "Presence" not in i["ps"] and "Can't be used" in i["np"] and c["pic"].startswith("data:image/webp") and c["on"] == "111")
+    pg.click('#pc-dlg [data-action="pc-add"]'); pg.wait_for_timeout(900); pg.click('#pc-dlg [data-action="pc-go"]'); pg.wait_for_selector("#dossier .tf-bar"); pg.wait_for_timeout(700)
+    j = pg.evaluate(SEE, D); ji = pg.evaluate(INFO, D); shot(pg, "own-jekyll"); pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(700); n = pg.evaluate(SEE, D); i = pg.evaluate(INFO, D); shot(pg, "own-hyde")
+    check(f"on your own page: {j['stats']} {ji['cls']}, then {n['stats']} {i['cls']}", j["stats"] == ["9,675", "6,320"] and ji["cls"] == "Assassin" and n["h"] == "Hyde" and n["stats"] == ["8,592", "7,551"] and i["cls"] == "Berserker" and "Can't be used" in i["np"] and n["edit"] == 0 and n["pic"].startswith("data:image/webp"))
+    # the Noble Phantasm's version is the one you're on: pressed on Hyde's page, it's Jekyll's that changes
+    rk = "document.querySelector('#dossier .npt tr:nth-child(2) td').textContent.trim()"; r1 = pg.evaluate(rk)
+    pg.evaluate("document.querySelector('#dossier [data-action=\"npup\"][data-v=\"0\"]').click()"); pg.wait_for_timeout(1200); r2 = pg.evaluate(rk); h2 = pg.evaluate(SEE, D)["h"]
+    sv = pg.evaluate("Object.values(localStorage).find((v) => v.includes('Jekyll') && v.includes('npLevel')) || ''")
+    pg.click('#dossier .tf-bar [data-v="0"]'); pg.wait_for_timeout(500); k = pg.evaluate(SEE, D); ki = pg.evaluate(INFO, D)
+    check(f"his NP's version is Jekyll's ({r1} to {r2}), and nothing of Hyde is saved", r1 == "C+" and r2 == "C" and h2 == "Hyde" and pg.evaluate(rk) == "C" and "Max HP" in ki["np"] and "Can't be used" not in ki["np"] and sv and "Can't be used" not in sv and "asForm" not in sv and "Berserker" not in sv.split("Jekyll")[1].split("npLevel")[0])
+    check(f"and back to Jekyll, an Assassin ({k['h']}, {ki['cls']})", k["h"] == "Henry Jekyll & Hyde" and ki["cls"] == "Assassin" and k["edit"] == j["edit"])
     pg.context.close()
     # every look and a phone; the flash only when motion is welcome
     for look, layout, w in [("paper", "modern", 1280), ("classic", "compact", 1280), ("beta", "modern", 390), ("paper", "modern", 390)]:

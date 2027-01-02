@@ -14,6 +14,7 @@ import * as sync from "./sync.js";
 import * as fr from "./friends.js";
 import * as up from "./upcoming.js";
 import * as ga from "./gacha.js";
+import * as bz from "./bazaar.js";
 
 const ROUTES = [
   ["GET", /^me$/, async (c) => { const u = await auth.sessionUser(c); return json({user: u ? await auth.me(c, u) : null, providers: auth.providers(c.env)}); }],
@@ -47,6 +48,8 @@ const ROUTES = [
   ["GET", /^u\/([a-z0-9]{16})\/roster$/, (c, m) => fr.roster(c, m[1])],
   ["GET", /^share\/([A-Za-z0-9_-]{8,60})$/, (c, m) => fr.shared(c, m[1])],
   ["GET", /^upcoming$/, up.list],
+  // 0.98.3: JP's Angel's Bazaar (bazaar.js)
+  ["GET", /^bazaar$/, bz.list],
   // 0.69.0: the Packs (gacha.js)
   ["GET", /^gacha$/, ga.home],
   ["POST", /^gacha\/open$/, ga.open],

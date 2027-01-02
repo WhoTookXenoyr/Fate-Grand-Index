@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.5-beta";
+const APP_VER = "0.99.6-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,11 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.6-beta", d: "2 Jan 2027", t: "Plans for the upcoming banners", i: [
+    "The <b>Saint Quartz planner</b> can save for any <b>upcoming banner</b>. Pick who you want: each servant has their own day and their own share of the rate-up, and your Guests come first. <b>Plan quartz for this</b> on an upcoming banner opens it.",
+    "<b>A Guest's page says when their next banners are</b>. Once the planner knows what Saint Quartz you have, it also shows your chance by then.",
+    "<b>Add to calendar</b> on Home has the upcoming banners too. They start unticked, and one button ticks those with your Guests. The days are estimates until NA announces them; a newer file has the real ones.",
+  ]},
   {v: "0.99.5-beta", d: "2 Jan 2027", t: "Your Craft Essences", i: [
     "<b>Craft Essences</b> is a new page, for NA and JP each. Press <b>+</b> under the ones you have, once for every copy, and see how far along your collection is.",
     "<b>Limit breaks and levels</b>: press a picture to set them for each copy, and see the HP and ATK it gives at that level. It can use up a spare copy for a limit break, like the game does.",

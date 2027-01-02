@@ -34,7 +34,11 @@ def _freeze_page(route):
     sub("UP", lambda _: FIX["cards"])
     sub("S", lambda s: [x for x in s if x["no"] not in _FROZEN])
     route.fulfill(body=html, content_type="text/html; charset=utf-8")
-def freeze(pg): pg.route("**/_seeded.html*", _freeze_page)
+def _freeze_data(route):  # the same for the site's page, whose data is a file of its own (tools/split.py)
+    more = "FGI_ATLAS.UP = %s; FGI_ATLAS.S = FGI_ATLAS.S.filter((x) => !%s.includes(x.no));" % (json.dumps(FIX["cards"]), json.dumps(sorted(_FROZEN)))
+    route.fulfill(body=route.fetch().text() + more, content_type="text/javascript; charset=utf-8")
+PIECES = os.path.getsize(os.path.join(sys.argv[1], "_seeded.html")) < 1e6
+def freeze(pg): pg.route("**/app/atlas-*.js", _freeze_data) if PIECES else pg.route("**/_seeded.html*", _freeze_page)
 errs, fails = [], []
 def check(label, ok):
     print(("PASS " if ok else "FAIL ") + label)

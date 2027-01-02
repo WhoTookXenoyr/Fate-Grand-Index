@@ -62,6 +62,7 @@ const pkMult = (id) => (pkSupCfg(pkSupOf(id)) || {mult: 1}).mult;
 // (the class and badge a Super's card wears)
 const pkSupCls = (id) => (pkSupOf(id) ? " sup sup-" + pkSupOf(id) : "");
 const pkIsCe = (id) => pkBase(id) >= PK_CE;
+// @part packs needs fx
 let pkLookMem = null;
 function pkLook() { if (pkLookMem) return pkLookMem; try { const v = localStorage.getItem(PK_LOOK_KEY); if (v === "frame" || v === "tcg") pkLookMem = v; } catch (e) {} return pkLookMem || (PK.cfg && PK.cfg.look) || "frame"; }
 function pkLookSet(v) { pkLookMem = v; try { localStorage.setItem(PK_LOOK_KEY, v); } catch (e) {} }
@@ -103,6 +104,7 @@ const pkCraftCost = (id) => (pkSupOf(id) ? 0 : pkWorth(id, PK.cfg.dust.cost[pkTi
 const pkValue = (id) => pkWorth(id, PK.cfg.dust.cost[pkTierOfNo(id)] || 0);
 
 /* ---------- the page in the sidebar, after Summoning ---------- */
+// @end part
 if (HOSTED) TABS.push("packs");
 UI_IC.packs = '<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M5.5 7.5h13M9.5 12l2.5-2 2.5 2-2.5 3z"/>';
 if (HOSTED) (function () {
@@ -118,6 +120,7 @@ if (HOSTED) (function () {
 })();
 
 /* ---------- talking to the server ---------- */
+// @part packs: pkLoad
 async function pkLoad() {
   if (!API.user || PK.busy) return;
   PK.busy = true;
@@ -139,6 +142,7 @@ const pkSetMe = (me) => { if (me) { PK.me = Object.assign({}, PK.me, me, {trades
    From what the server last said (kept in this browser, so it works on other pages without asking the server): a new
    day's packs not taken, the timer full again, a reward or mission ready, a gift. Each is a key; looking at Packs marks
    the keys seen, and the dot comes back for a new one. */
+// @end part
 const PK_LAST_KEY = "spirit-origin-list:v1:packs-last", PK_SEEN_KEY = "spirit-origin-list:v1:packs-seen";
 const pkLs = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 function pkRemember() {
@@ -190,6 +194,7 @@ function pkTick() {
   const md = document.getElementById("pk-mis-day"); if (md) md.textContent = pkClock(PK.me.dayEnds - Date.now());
 }
 
+// @part packs
 /* ---------- cards: the two looks ---------- */
 function pkCardHTML(id, t, opts) {
   opts = opts || {};
@@ -215,11 +220,13 @@ function pkCardHTML(id, t, opts) {
 const pkLookHTML = () => `<div class="seg pk-look" role="group" aria-label="Card look"><button type="button" data-action="pk-look" data-v="frame" aria-pressed="${pkLook() === "frame"}">Saint Graph</button><button type="button" data-action="pk-look" data-v="tcg" aria-pressed="${pkLook() === "tcg"}">Trading card</button></div>`;
 const pkThumb = (id, extra) => { const x = pkInfo(id), t = pkTierBy(pkTierOfNo(id)); return `<span class="pk-th${pkSupCls(id)}"${pkTierAttr(t)} style="${pkTierStyle(t)}" title="${esc(x.n)}">${x.face ? `<img src="${esc(x.face)}" alt="${esc(x.n)}" loading="lazy">` : esc(x.n.slice(0, 1))}${extra || ""}</span>`; };
 
+// @end part
 /* ---------- sound: Noyr, "Soft, off by default". Made with Web Audio as it plays; no files ---------- */
 const PK_SOUND_KEY = "spirit-origin-list:v1:packs-sound";
 let pkSoundMem = null;
 function pkSoundOn() { if (pkSoundMem == null) { try { pkSoundMem = localStorage.getItem(PK_SOUND_KEY) === "1"; } catch (e) { pkSoundMem = false; } } return pkSoundMem; }
 function pkSoundSet(v) { pkSoundMem = !!v; try { localStorage.setItem(PK_SOUND_KEY, v ? "1" : "0"); } catch (e) {} }
+// @part packs: pkRender
 const pkSoundBtn = (stage) => `<button type="button" class="pk-snd${stage ? " on-stage" : ""}" data-action="pk-sound" aria-pressed="${pkSoundOn()}" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>${stage ? "" : "<span>Sound</span>"}</button>`;
 // (0.75.0: made by 82-pack-fx.js, which plays only while pkSoundOn() and only after a press: browsers start sound
 // with one). tear, rip (a piece while tearing by hand), deal (n cards), flip (lvl: the card's tier, counted down from the
@@ -410,11 +417,13 @@ function pkAlbumHTML() {
 }
 
 /* ---------- Friends ---------- */
+// @end part
 async function pkBoardLoad(force) {
   if (!API.user || (!force && PK.board && Date.now() - PK.boardAt < 120000)) return PK.board;
   try { const j = await api("GET", "gacha/board"); PK.board = j.board; PK.boardAt = Date.now(); } catch (e) { PK.board = PK.board || []; }
   return PK.board;
 }
+// @part packs
 function pkFriendsHTML() {
   if (!PK.board) { pkBoardLoad(true).then(pkRender); return `<p class="muted">Loading…</p>`; }
   const sv = pkKindList("sv").length, ce = pkKindList("ce").length, top = pkTiers()[pkTiers().length - 1] || {name: ""};
@@ -433,6 +442,7 @@ function pkFriendsHTML() {
     ${PK.feed ? "" : `<p class="muted">Your activity is off, so friends don't hear about your best pulls. Turn it on in your account.</p>`}
   </div>`;
 }
+// @end part
 // the Friends page: each friend's showcase next to their name
 const renderFriends81 = renderFriends;
 renderFriends = function () {
@@ -460,6 +470,7 @@ feedLine = function (it) {
   return `<b>${pkWho(it.user.name, it.user.bot)}</b> pulled ${d.sup ? `a <b class="pk-supw sup-${pkSupOf(no) || 1}">${esc(d.sup)}</b> ` : ""}<b>${esc(nm)}</b> from a pack${d.tier ? ` (${esc(d.tier)})` : ""}`;
 };
 
+// @part packs
 /* ---------- opening: the stage ---------- */
 function pkStageHTML(st) {
   const p = st.pack, many = st.cards.length > 10;
@@ -1247,7 +1258,9 @@ function pkOwnBotsHTML(d) {
 // (what a bot did, with card names for the server's numbers: "No. 2" a servant, "CE 48" a Craft Essence)
 const pkBotLine = (l) => esc(l).replace(/\b(No\.|CE) (\d+)\b/g, (m, k, n) => { const x = pkInfo(k === "CE" ? PK_CE + Number(n) : Number(n)); return x && x.n ? "<b>" + esc(x.n) + "</b>" : m; });
 // (a bot's name with its tag, when players are meant to see it)
+// @end part
 const pkWho = (name, bot) => esc(name) + (bot ? ` <span class="pk-bot">bot</span>` : "");
+// @part packs
 function pkOwnStatsHTML() {
   const s = PK.stats;
   if (!s) { api("GET", "gacha/stats").then((j) => { PK.stats = j; pkRender(); }).catch((e) => { PK.stats = {err: e.message}; pkRender(); }); return `<p class="muted">Loading…</p>`; }
@@ -1612,7 +1625,9 @@ document.addEventListener("keydown", (e) => {
   }
 }, true);
 
+// @end part
 /* ---------- with the rest of the page ---------- */
+// @after packs: pkReady pkStageDraw pkViewDraw pkThumb
 const renderChrome81 = renderChrome;
 renderChrome = function () {
   const r = renderChrome81.apply(this, arguments);
@@ -1643,7 +1658,9 @@ PK.timer = setInterval(pkTick, 1000);
 // a picture that can't be loaded (offline, or one Atlas Academy doesn't have) leaves the card's colours, not a broken icon
 document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.closest && t.closest("#packs, #pk-stage, .pk-fshow")) t.classList.add("pk-broken"); }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.tab === "packs" && API.user && Date.now() - PK.at > 60000 && !PK.stage) pkLoad(); });
+// @part packs
 // for the tests
 window.__fgiPacks = {card: (id) => pkViewOpen(id), fxSpeed: (v) => PKFX.speed(v), fakeOf: (ts, god) => pkFakeOf(ts.map((t) => ({t: t})), god), view: () => PK.cv ? Object.assign({}, PK.cv, {from: undefined}) : null, chance: (id) => PK.cfg.packs.map((p) => [p.id, pkChance(id, p)]), score: (id, n) => pkScore(id, n),
   dot: () => { pkDot(); const d = document.querySelector("#tab-packs .pk-tdot"); return d ? !d.hidden : null; }, waiting: () => pkWaitingKeys(), state: () => ({loaded: PK.loaded, cfg: PK.cfg, cfgAt: PK.cfgAt, draftAt: PK.draftAt, me: PK.me, owner: PK.owner, view: PK.view, look: pkLook(), stage: PK.stage ? {phase: PK.stage.phase, cards: PK.stage.cards, flipped: [...PK.stage.flipped], hold: PK.stage.hold, fake: PK.stage.fake, god: PK.stage.god} : null, draft: PK.draft, board: PK.board}),
   load: () => pkLoad()};
+// @end part

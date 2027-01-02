@@ -1,3 +1,4 @@
+// @part battle
 /* ================= 0.50.0-beta: the battle simulator, part 1: the engine =================
    A fight is worked out turn by turn the way the game does it, as closely as the page's data allows, and written down
    as a list of events (each with a snapshot of both sides) that the Battle page plays back (49b-battle-ui.js).
@@ -739,3 +740,4 @@ const BT_AUTO = {
 
 // for the tests: the engine on its own, without the page around it (it changes nothing on its own)
 try { Object.defineProperty(window, "__fgiBattle", {value: Object.freeze({run: btBattle, fromServant: btFromServant, fromNA: btFromNA, made: btFromMade, asFoe: btAsFoe, read: (line, rows) => btClauses(line).map((l) => btReadLine(l, (rows || []).slice())).filter(Boolean), skill: btSkillNA, servants: () => JSON.parse(JSON.stringify(S.servants))}), configurable: true}); } catch (e) {}
+// @end part

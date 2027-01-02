@@ -57,7 +57,7 @@ with sync_playwright() as p:
     check(f"the game's star row on top: rarity5_0, placed for a 200 × 60 row ({c['st']}, {c['w']})", c["st"] == AA + "rarity5_0.png" and c["w"] == ["cf-st-a"] and c["loaded"])
     # 0.60.1: 4 px above the frame's top, so its stars (from the sprite's 9th row) start inside the card
     check(f"the row sits over the frame's top, its stars inside the card ({c['top']} px of 512)", c["top"] is not None and -5 <= c["top"] <= -3)
-    check(f"the game's emblem for {cls} in gold, with the badge kept to fall back on ({c['emb']})", c["emb"] == f"{AA}class3_{cid}.png" and c["aa"] and c["embFb"] and c["embFb"].startswith("data:image/"))
+    check(f"the game's emblem for {cls} in gold, with the badge kept to fall back on ({c['emb']})", c["emb"] == f"{AA}class3_{cid}.png" and c["aa"] and c["embFb"] and any(k in c["embFb"] for k in ("data:image/", "/app/")))
     check(f"no recolouring filter on the game's emblem ({c['filter']})", c["filter"] in (None, "none"))
     # n: 0 as summoned, 1 grailed (past the rarity's cap), 2 at Lv 100, 3 at Lv 120; ★0 counts from 1; metal follows grails
     for r, lv, want, w, metal in ((5, 92, "rarity5_1", "b", "gold"), (5, 100, "rarity5_2", "b", "gold"), (5, 120, "rarity5_3", "c", "gold"),
@@ -106,15 +106,15 @@ with sync_playwright() as p:
     off.click(f'#list [data-id="{sid}"]'); off.wait_for_timeout(1500)
     c = card(off)
     check(f"it asked for the row and the emblem ({len(asked) - n0} requests)", len(asked) > n0)
-    check(f"offline: no row left on the card, the frame with its stars drawn in instead ({c['st']}, {c['src'][:30] if c['src'] else None})", c["st"] is None and c["src"] and c["src"].startswith("data:image/") and c["fb"] is None)
-    check(f"and the old gold badge in the diamond ({(c['emb'] or '')[:22]}, aa: {c['aa']})", c["emb"] and c["emb"].startswith("data:image/") and not c["aa"])
+    check(f"offline: no row left on the card, the frame with its stars drawn in instead ({c['st']}, {c['src'][:30] if c['src'] else None})", c["st"] is None and c["src"] and any(k in c["src"] for k in ("data:image/", "/app/")) and c["fb"] is None)
+    check(f"and the old gold badge in the diamond ({(c['emb'] or '')[:22]}, aa: {c['aa']})", c["emb"] and any(k in c["emb"] for k in ("data:image/", "/app/")) and not c["aa"])
     set_sv(off, sid, 3, 70)
     c = card(off)
     check(f"a silver one offline: the badge gets its silver filter back ({c['filter']})", c["st"] is None and not c["aa"] and "grayscale" in (c["filter"] or ""))
     set_sv(off, sid, 5, 120)
     off.wait_for_timeout(800)
     c = card(off)
-    check(f"at Lv 120 offline: the emblem's rainbow is cut to the badge ({(c['mask'] or '')[:22]})", c["mask"] and c["mask"].startswith("url('data:image/"))
+    check(f"at Lv 120 offline: the emblem's rainbow is cut to the badge ({(c['mask'] or '')[:22]})", c["mask"] and any(k in c["mask"] for k in ("data:image/", "/app/")))
     off.locator("#dossier .art-frame").scroll_into_view_if_needed(); off.wait_for_timeout(300)
     off.locator("#dossier .art-frame").screenshot(path=f"{sp}/out/cf58-offline.png")
     check(f"no script errors ({errs[:3]})", not errs)

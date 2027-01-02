@@ -204,6 +204,7 @@ function srInto(B, f, lv) {
   });
 }
 
+// @part workshop
 /* ---------- the block under a skill: read as …, the deck, the table ---------- */
 let WSD_ALL = false; // the three skills together
 function wsdSum(k, lv3) {
@@ -308,3 +309,4 @@ window.__fgiSkillIcon = {rows: (s, info) => skillRowIcons(s, info), lines: (s, t
   of: (lines, name) => skillIconOf(lines, name), line: (t) => guessIcon(t),
   // how many of NA's own skills get the icon the game gives them: [right, all]
   na: () => { let ok = 0, n = 0; ATLAS_S.forEach((x) => (x.sk || []).forEach((k) => [k].concat(k.u || []).forEach((q) => { if (!q.ic) return; n++; if (skillIconOf(q.e, "") === q.ic) ok++; }))); return [ok, n]; }};
+// @end part

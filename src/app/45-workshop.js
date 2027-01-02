@@ -50,6 +50,7 @@ const WS_MAX_SETS = 8;
 const wsSets = (k) => (k && Array.isArray(k.sets) ? k.sets : []);
 const wsNps = (k) => (k && Array.isArray(k.nps) ? k.nps : []);
 // the kit with the skills and the Noble Phantasm being edited, and where those two are in it
+// @part workshop
 const wsSeen = () => kitAt(W.k, W.fm, W.nf);
 const wsSks = () => kitForm(W.k, W.fm).sk;
 const wsSkP = () => (W.fm ? "sets." + (W.fm - 1) + ".sk" : "sk");
@@ -78,6 +79,7 @@ function wsFmPick(fi, g) {
   const at = wsFmSlots(W[B.w], g)[0]; if (at) W[WS_BY[o].w] = WS_BY[o].of(W.k).findIndex((x) => x.slots.includes(at)) + 1;
 }
 
+// @end part
 /* ---------- a kit ---------- */
 function wsSkill() { return {name: "", rank: "", cd: 7, fx: []}; }
 function wsFx(e, tg, card) {
@@ -114,6 +116,7 @@ function wsBlank(cls, r) {
     auto: {stats: true, growth: true, deck: true, card: true, ps: true, attr: true}};
   return k;
 }
+// @part workshop
 function wsCopyDefault(k) { return {level: maxLvOf(k.r), np: 1, skills: [10, 10, 10], fouHp: 0, fouAtk: 0, wish: false}; }
 // stats from the two sliders: power (weaker … stronger) and balance (more HP … more ATK) around NA's usual numbers
 function wsFeelStats(k) {
@@ -259,6 +262,7 @@ function wsFromNa(no) {
   return k;
 }
 
+// @end part
 /* ---------- a kit that came from anywhere (a share code, an old draft): only what the Workshop knows, in range ---------- */
 // (0.80.1) how many effects a skill or Noble Phantasm keeps, and how many passives: it was 10 and 8, and the ones after
 // that were dropped on saving without a word (Noyr's Patatje Met lost its demerits). "+ Add" stops at these.
@@ -528,6 +532,7 @@ function kitSwitchNp(s, v) {
 const writeDoc27 = writeDoc;
 writeDoc = function (col, obj) { if (col === "servants") { try { kitSync(obj); } catch (e) {} } return writeDoc27(col, obj); };
 
+// @part workshop
 /* ---------- share codes: a kit as text to paste anywhere (packed small when the browser can) ---------- */
 const b64e = (bytes) => { let t = ""; bytes.forEach((c) => { t += String.fromCharCode(c); }); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const b64d = (s) => { const t = atob(String(s).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(t, (c) => c.charCodeAt(0)); };
@@ -580,10 +585,12 @@ function wsFreeArt(ids) {
   ids.forEach((id) => { if (!used.has(id)) Promise.resolve().then(() => S.assets.delete(id)).catch(() => {}); });
 }
 
+// @end part
 /* ---------- opening and closing ---------- */
 const ws = document.createElement("div");
 ws.id = "ws"; ws.className = "ws"; ws.hidden = true; ws.setAttribute("role", "dialog"); ws.setAttribute("aria-modal", "true"); ws.setAttribute("aria-labelledby", "ws-title");
 document.body.appendChild(ws);
+// @part workshop: wsOpen
 function wsOpen(opts) {
   opts = opts || {};
   if (S.readOnly) { toast("This page is view-only for you."); return; }
@@ -823,7 +830,9 @@ function wsStepHTML(st) {
   if (st === "start") return wsStartHTML();
   return ({who: wsWhoHTML, stats: wsStatsHTML, cards: wsCardsHTML, np: wsNpHTML, skills: wsSkillsHTML, ps: wsPsHTML, bond: wsBondHTML, go: wsGoHTML})[st]();
 }
+// @end part
 const seg = (path, opts, cur, label, cls) => `<div class="ws-seg${cls ? " " + cls : ""}" role="group" aria-label="${esc(label)}">${opts.map((o) => { const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return `<button type="button" data-ws="set" data-p="${path}" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}" data-fk="${esc(path + "=" + v)}">${t}</button>`; }).join("")}</div>`;
+// @part workshop
 const togs = (path, opts, cur, label) => `<div class="ws-seg multi" role="group" aria-label="${esc(label)}">${opts.map((v) => `<button type="button" data-ws="tog" data-p="${path}" data-v="${esc(v)}" aria-pressed="${(cur || []).includes(v)}" data-fk="${esc(path + "~" + v)}">${esc(v)}</button>`).join("")}</div>`;
 const autoTag = (on, what) => on ? `<span class="ws-auto" title="Follows the class and rarity until you change it">usual for ${esc(what)}</span>` : "";
 function wsStartHTML() {
@@ -1506,6 +1515,7 @@ async function wsSave(thenVs) {
   toastAction(base ? "Saved " + nm + "." : o.wish ? nm + " is in your Guests." : nm + " joined your roster!", "Undo", undo);
 }
 
+// @end part
 /* ---------- ways in ---------- */
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest('[data-action="ws-new"], [data-action="ws-open"], [data-action="ws-remix"]'); if (!b) return;

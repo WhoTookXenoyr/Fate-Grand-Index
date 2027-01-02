@@ -200,7 +200,7 @@ with sync_playwright() as p:
     # ================= the Saint Quartz picture =================
     pg.goto(SEEDED + "#summon"); pg.wait_for_timeout(1500)
     ic = pg.evaluate("Array.from(document.querySelectorAll('#summoning .sq-ic')).map((i) => [i.tagName, (i.getAttribute('src') || '').slice(0, 15), i.getBoundingClientRect().width])")
-    check(f"Saint Quartz shows the game's picture ({len(ic)}, {ic[:1]})", ic and all(x[0] == "IMG" and x[1].startswith("data:image/web") for x in ic) and all(x[2] > 0 for x in ic))
+    check(f"Saint Quartz shows the game's picture ({len(ic)}, {ic[:1]})", ic and all(x[0] == "IMG" and any(k in x[1] for k in ("data:image/", "/app/")) for x in ic) and all(x[2] > 0 for x in ic))
 
     # ================= the Saint Quartz planner =================
     qp = pg.locator("#summoning .qp")

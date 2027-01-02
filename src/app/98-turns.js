@@ -1,3 +1,4 @@
+// @part quests
 /* ================= The turn finder, part 3: on a quest's page (item 26) =================
    Quests → a quest → "Teams that clear it in 3 turns". 96-turns-engine.js plays a plan, 97-turns-search.js looks for good
    ones, and this turns your list into fighters, runs the search between two frames, and writes down what it found.
@@ -194,3 +195,4 @@ document.addEventListener("toggle", (e) => {
 }, true);
 // for the tests, and for a look from the console
 window.__fgiTurns = {data: tnData, state: TNP, find: tnFind, play: tnPlay, people: tnPeople, ces: tnCes, search: tnSearch, tidy: tnTidy, waves: tnWaves, fields: tnFields, mystic: tnMystic, unit: tnUnit, low: TN_LOW, high: TN_HIGH};
+// @end part

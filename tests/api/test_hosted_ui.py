@@ -57,7 +57,7 @@ def run(base):
         n0 = rows(a)
         check(f"the hosted page links the app's manifest and registers the service worker", a.locator('link[rel="manifest"]').count() == 1 and a.evaluate("navigator.serviceWorker.getRegistration().then(r => !!r)"))
         csp = a.evaluate("fetch('/').then(r => r.headers.get('content-security-policy') || '')")
-        check("the page runs only its own two scripts (Content-Security-Policy)", "script-src 'sha256-" in csp and "unsafe-inline' https://fonts" in csp and csp.count("'sha256-") == 2)
+        check("the page runs only its own three scripts and this site's files (Content-Security-Policy)", re.search(r"script-src 'self'( 'sha256-[\w+/=]+'){3};", csp) and "unsafe-inline' https://fonts" in csp)
         check("there's a Sign in button and a Friends tab", a.locator("#acct-btn").inner_text().strip() == "Sign in" and a.locator("#tab-friends").is_visible())
         # (0.91.1) where the list is kept: what the footer says (the guide: test_hosted_tutorial.py), and that nothing is sent signed out
         sent = []; a.on("request", lambda r: sent.append(r.method + " " + r.url) if r.method != "GET" else None)

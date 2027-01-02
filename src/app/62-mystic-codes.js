@@ -213,7 +213,11 @@ function mcDmgInto(B) {
   }));
 }
 
+// @after workshop: wsSkDmgHTML
+// @after battle: btRender mcBattle
+
 /* ---------- the Battle simulator: the Master ---------- */
+// @part battle
 const MC_BT = {atk: "atk", card: "card", np: "np", crit: "crit", charge: "charge", gain: "gain", heal: "heal", regen: "regen", maxhp: "maxhp", guts: "guts", evade: "evade", invinc: "invinc",
   stars: "stars", gather: "gather", drop: "drop", cleanse: "cleanse", cd: "cd", stun: "stun", chargedown: "chargedown", pierce: "pierce", oc: "oc", surehit: "surehit"};
 function mcBattle(m, lv) {
@@ -235,6 +239,7 @@ btSetupHTML = function () {
   return h.includes(at) ? h.replace(at, sec + at) : h;
 };
 
+// @end part
 /* ---------- a newer list from NA, once a week when online ---------- */
 const MC_SVALS = {gainNp: 100};
 const MC_BUFF = {upAtk: "atk", upCommandall: "card", upNpdamage: "np", upCriticaldamage: "crit", upDropnp: "gain", upStarweight: "gather", upCriticalpoint: "drop", avoidance: "evade", invincible: "invinc", guts: "guts",

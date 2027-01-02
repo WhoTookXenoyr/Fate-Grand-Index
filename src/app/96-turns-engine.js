@@ -1,3 +1,4 @@
+// @part quests
 /* ================= 0.99.11: The turn finder, part 1: playing three turns (item 26 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
    "Searches your servants, Craft Essences, Mystic Codes and friends' supports for teams that clear in 3 turns, with the
    worst-roll margin shown."
@@ -256,3 +257,4 @@ function tnPlay(T, P, roll, log) {
   const cleared = ok && wi >= T.waves.length;
   return {score: score + (cleared ? 1 : 0) + 0.25 * Math.min(worst, 2) - 0.004 * waste, ok: cleared, worst: worst, waste: waste, wi: wi};
 }
+// @end part

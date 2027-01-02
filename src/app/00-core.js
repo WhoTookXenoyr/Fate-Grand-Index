@@ -4,6 +4,44 @@
 // 0.62.0: the Chaldea this page opened (src/boot.js picked it before this ran): RG.id "na" or "jp"; RGN, its name in
 // the page's words ("NA", "JP"); RG.data, JP's data in the JP Chaldea (it stands in for ATLAS_* in 14-past-chaldea.js)
 const RGN = RG.id === "jp" ? "JP" : "NA";
+/* ---------- the parts ----------
+   On the site, what only some pages need (Packs, Battle, the Workshop, the 3D background…) isn't in the page: tools/split.py
+   cuts it out, where src/app says "// @part", and it's fetched the first time it's used. PARTS is {part: {f: its file,
+   needs: [parts to fetch first]}} there, and null in the downloaded page, which has everything in it.
+   withPart(part, fn) calls fn once the part is here: at once when it is (and gives fn's answer), otherwise as a promise.
+   It never fails: a part that can't be fetched says so (unless quiet), fn isn't called, and the next try fetches again. */
+const PARTS = @@parts@@, partGet = {}, partNow = new Set(), partAsked = new Map();
+const partHere = (k) => !PARTS || partNow.has(k);
+function partLoad(k) {
+  if (!partGet[k]) partGet[k] = Promise.all(PARTS[k].needs.map(partLoad)).then(() => new Promise((done, bad) => {
+    const el = document.createElement("script"); el.src = PARTS[k].f;
+    el.onload = () => { partNow.add(k); done(); }; el.onerror = () => { el.remove(); bad(new Error("part " + k)); };
+    document.head.appendChild(el);
+  })).catch((e) => { delete partGet[k]; throw e; });
+  return partGet[k];
+}
+let partSaid = 0, partBusy = 0;
+function partWait(n) { // a thin line along the top when it takes longer than a moment
+  partBusy += n; clearTimeout(partWait.t);
+  const on = partBusy > 0, set = () => { let el = document.getElementById("part-wait"); if (!el && on) { el = document.createElement("div"); el.id = "part-wait"; el.setAttribute("role", "status"); el.innerHTML = `<span class="vh">Loading this part of the page…</span>`; document.body.appendChild(el); } if (el) el.hidden = !on; };
+  if (on) partWait.t = setTimeout(set, 200); else set();
+}
+function withPart(k, fn, quiet) {
+  if (partHere(k)) return fn ? fn() : undefined;
+  if (!quiet) partWait(1);
+  return partLoad(k).then(() => { if (!quiet) partWait(-1); return fn ? fn() : undefined; }, (e) => {
+    if (quiet) return; partWait(-1); console.warn(e);
+    if (Date.now() - partSaid > 6000) { partSaid = Date.now(); toastAction("This part of the page couldn't be loaded. Check your connection, then reload.", "Reload", () => location.reload()); }
+  });
+}
+// what a part's own functions are until it's here (tools/split.py writes them): the same call twice while waiting is one
+function partCall(k, name, fn, args) {
+  if (args.length) return withPart(k, fn);
+  if (!partAsked.has(name)) partAsked.set(name, Promise.resolve(withPart(k, fn)).finally(() => partAsked.delete(name)));
+  return partAsked.get(name);
+}
+// one of the page's own pictures (src/assets): inside the downloaded page, a file in /app/ on the site
+const ownPic = (u) => /^data:/.test(u) || String(u).replace(location.origin, "").startsWith("/app/");
 // 0.63.0: what the region allows. JP: Bond up to 16 (Aug 2026) and Fou up to 3,000 on HP and ATK (Aug 2026); NA: 15 and 2,000
 const BOND_TOP = RG.id === "jp" ? 16 : 15;
 const CAPS = {1: 60, 2: 65, 3: 70, 4: 80, 5: 90};

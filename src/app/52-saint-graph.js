@@ -10,6 +10,7 @@
    (s.sgMaker), so the maker opens where you left it. A stage picture it replaced is removed a little later, once
    nothing uses it any more. Everything is drawn on a canvas in this browser when something changes: nothing is sent
    anywhere, and nothing moves on its own. */
+// @part graph: sgOpenFor
 const SG_W = 512, SG_H = 724, SG_STAGES = ["1", "2", "3", "4"];
 const SG_SCENES = [["chaldea", "Chaldea"], ["twilight", "Twilight"], ["stars", "Starfield"], ["inferno", "Inferno"], ["sakura", "Sakura"], ["ocean", "Ocean"], ["throne", "Throne room"], ["void", "The Void"], ["holy", "Holy light"]];
 // [key, name, canvas filter, the tint used where a browser can't filter: [colour, blend, strength]]
@@ -206,7 +207,9 @@ function sgSources(s) {
   return out;
 }
 const sgFirst = (s) => { const m = new Set((s.sgMaker && s.sgMaker.made) || []), l = sgSources(s); const f = l.find((x) => !(x[0].startsWith("id:") && m.has(x[0].slice(3)))); return f ? f[0] : ""; };
+// @end part
 function sgCanUse(s) { return !!s && !S.readOnly && !!S.assets && (!!s.custom || !atlasOf(s)); }
+// @part graph
 function sgLoad(key, url) {
   if (SG.img[key]) return Promise.resolve(SG.img[key]);
   if (!url) return Promise.resolve(null);
@@ -430,7 +433,9 @@ sgDlg.addEventListener("keydown", (e) => {
   if (e.key === "Tab") { const f = Array.from(sgDlg.querySelectorAll("button:not([disabled]):not([tabindex='-1']), input, select")).filter((x) => x.offsetParent || x.type === "file"); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
 });
 
+// @end part
 /* ---------- the way in: on the servant's page, beside their pictures ---------- */
+// @after graph: sgDlg sgSv sgClose
 const renderDossier52 = renderDossier;
 renderDossier = function () {
   const r = renderDossier52.apply(this, arguments);
@@ -439,7 +444,7 @@ renderDossier = function () {
     const side = s && sgCanUse(s) ? d.querySelector(".art-side") : null;
     if (side && !side.querySelector(".sg-open")) side.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm sg-open" data-action="sg-open" data-id="${esc(s.id)}"><span aria-hidden="true">✦</span> Saint Graph maker</button>`);
   } catch (e) {}
-  if (!sgDlg.hidden && !sgSv()) sgClose();
+  if (partHere("graph") && !sgDlg.hidden && !sgSv()) sgClose();
   return r;
 };
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest('[data-action="sg-open"]'); if (b) { e.preventDefault(); e.stopPropagation(); sgOpenFor(b.dataset.id); } }, true);

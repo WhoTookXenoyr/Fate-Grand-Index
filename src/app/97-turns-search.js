@@ -1,3 +1,4 @@
+// @part quests
 /* ================= The turn finder, part 2: looking for teams =================
    There are far more teams than anyone could try (150 servants, 100 Craft Essences, every skill in every turn), so this is a
    guided guess, made over and over: it takes a damage dealer, puts people beside them, and then keeps changing one small thing
@@ -185,3 +186,4 @@ function tnTidy(T, P, who) {
   }
   return [1, TN_HIGH].every((roll) => tnPlay(T, P, roll).ok) ? {T: T, P: P, r: r, who: who} : null;
 }
+// @end part

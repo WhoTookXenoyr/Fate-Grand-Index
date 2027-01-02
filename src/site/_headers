@@ -18,6 +18,9 @@
   Cache-Control: public, max-age=604800
 /robots.txt
   Cache-Control: public, max-age=86400
+# the pieces the page is made of (tools/split.py), named after what's in them
+/app/*
+  Cache-Control: public, max-age=31536000, immutable
 # 0.62.0: JP's data for the JP Chaldea. The hashed name belongs to one build, so it never changes; data/jp.json is the
 # newest, for the downloaded page (opened as a file, it asks the site, hence the open CORS: it's Atlas Academy's
 # public game data)

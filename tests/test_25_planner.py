@@ -130,7 +130,7 @@ with sync_playwright() as p:
 
     # ---------- the Event calculator can count plans ----------
     # (its page needs an event; the option and its note are checked where they're made)
-    check("the Event calculator offers 'your plans'", "your plans" in open(os.path.join(sp, "out", "Fate_Grand_Index.html"), encoding="utf-8").read())
+    check("the Event calculator offers 'your plans'", "your plans" in open(os.path.join(sp, "one", "Fate_Grand_Index.html"), encoding="utf-8").read())
 
     # ---------- Done, and Undo ----------
     pg.click('#list [data-id="artoria"]'); pg.wait_for_timeout(800); open_planner(pg)

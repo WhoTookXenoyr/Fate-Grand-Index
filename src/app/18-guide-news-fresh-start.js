@@ -182,6 +182,11 @@ const CHANGES = [
     "An event quest never gets more runs than your AP allows before it closes. <b>Storm Pod</b> quests are there when you tick them.",
     "If you've set your place on the <b>Story</b> page, it only sends you to chapters you've reached.",
   ]},
+];
+// Everything older, which only the What's new window shows: on the site it's fetched when that opens. A new version goes in
+// the list above, and the one that was there moves to the top of this one.
+// @part news
+CHANGES.push(
   {v: "0.99.13-beta", d: "2 Jan 2027", t: "The menu in groups", i: [
     "<b>The menu has groups now</b>: <b>Chaldea</b> is what you have, <b>Archive</b> is what you look up, and <b>Play</b> is what you try out. Home is still on top.",
     "<b>Press a group's name to fold it</b>. It stays that way in this browser, and a folded group still shows the page you're on.",
@@ -897,7 +902,8 @@ const CHANGES = [
   {v: "0.3.0", d: "9 Oct 2026", t: "Ascensions", i: ["Ascension stages plus any number of costumes, Fou on HP and ATK, and the Ranking tab."]},
   {v: "0.2.0", d: "9 Oct 2026", t: "On the web", i: ["The spreadsheet becomes this page: your roster with a full servant panel, saved in your browser, with backup and import."]},
   {v: "0.1.0", d: "Sept 2026", t: "The spreadsheet", i: ["Where it started: an Excel Spirit Origin List of ★5 servants with HP, ATK, skills, NP and teams."]},
-];
+);
+// @end part
 function newsHTML() {
   return `<div class="pcd-panel v15-panel news-panel" tabindex="-1">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
@@ -1020,7 +1026,7 @@ renderHome = function () {
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-action]"); if (!b) return;
   const a = b.dataset.action;
-  if (a === "news") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; v15Show("news"); newsSeen(); return; }
+  if (a === "news") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; withPart("news", () => { v15Show("news"); newsSeen(); }); return; }
   if (a === "sf-open") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; const w = document.getElementById("btn-export"); if (w) w.setAttribute("aria-expanded", "false"); v15Show("fresh"); return; }
   if (a === "sf-go") { const w = pcDlg.querySelector("[data-sf-word]"), p = pcDlg.querySelector("[data-sf-prefs]"); if (!w || w.value.trim().toUpperCase() !== SF_WORD) return; b.disabled = true; b.textContent = "Clearing…"; startFresh(!!(p && p.checked)); return; }
   if (a === "ql-lv") { const v = Number(b.dataset.v); if (v >= 1 && v <= 120) quickSet("lv", v); return; }

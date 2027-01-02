@@ -656,7 +656,7 @@ function evRandomHTML(m, t) {
 function evQuestRows(m, qs) {
   return `<ul class="ev-list">${qs.map((q) => {
     const ds = m.drops[q.id];
-    return `<li class="ev-q"><div class="ev-qh"><b>${esc(q.n)}</b><small>${[q.ap ? q.ap + " AP" : "", q.lv ? "Lv " + esc(q.lv) : "", q.sp ? esc(q.sp) : ""].filter(Boolean).join(" · ")}</small></div>
+    return `<li class="ev-q"><div class="ev-qh"><b><a href="#quest/${q.id}" data-qp="${q.id}">${esc(q.n)}</a></b><small>${[q.ap ? q.ap + " AP" : "", q.lv ? "Lv " + esc(q.lv) : "", q.sp ? esc(q.sp) : ""].filter(Boolean).join(" · ")}</small></div>
       ${q.g === "free" ? (ds ? (ds.length ? `<div class="ev-drops">${ds.slice(0, 10).map((d) => `<span class="ev-it sm" title="${esc(d.n)}: ${d.q > 1 ? d.q + " each drop, " : ""}${d.ex.toFixed(2)} drops a run">${d.ic ? `<img src="${esc(d.ic)}" alt="" loading="lazy">` : ""}<span>${esc(d.n)} <b>${(d.q * d.ex).toFixed(d.q * d.ex >= 10 ? 0 : 2)}</b></span></span>`).join("")}</div>` : `<p class="tr-none">No drop data yet.</p>`)
         : `<p class="tr-none">${EV.dropBusy ? "Getting drops…" : "Drops not loaded."}</p>`) : ""}</li>`;
   }).join("")}</ul>`;
@@ -805,6 +805,7 @@ window.addEventListener("popstate", () => {
   const no = pastFromHash(); if (no) setTimeout(() => pcShow(no), 0);
   const id = evIdOf(location.hash);
   if (id) { evOpen(id, false, evTabOf(location.hash)); return; }
+  if (qpPop()) return; // the Quests page (95-quests.js)
   const h = (location.hash || "").slice(1), tab = TABS.includes(h) ? h : "home", st = history.state, phone = !isWide();
   const want = phone && tab === "servants" && st && st.sheet && S.servants.some((x) => x.id === st.sheet) ? st.sheet : null;
   // an open edit form on a phone stays put: Back doesn't throw away what was typed

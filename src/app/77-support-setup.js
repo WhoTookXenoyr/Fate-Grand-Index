@@ -8,7 +8,7 @@
      Essence (any but another servant's Bond Craft Essence).
    - The columns are 76-formation.js's in the servant's metal. Pressing one opens the servant picker with the class's
      servants (and "No support"); pressing its Craft Essence opens the Craft Essence picker. HP and ATK count the Craft
-     Essence at its max level, as the game shows a support's.
+     Essence (your own copy since 95-my-ces.js, else at its max level), as the game shows a support's.
    - Kept per Chaldea under its own key, SUP_KEY ({k: "normal" | "event", i: {normal, event}, sets: {normal: [...],
      event: [...]}}, each set {n: name, s: {column: {id, ce}}}), and synced with the rest of the page ("support").
      The roster is never touched; a servant who leaves it leaves their column empty.
@@ -52,7 +52,7 @@ function supWho(x) {
 }
 function supCe(x, s) {
   const set = supSet(false), o = set && set.s[x.k], c = o ? CE_BY_NO.get(num(o.ce)) : null;
-  return c && supCeOk(c, s) ? c : null;
+  return c && supCeOk(c, s) ? ceMine(c) : null;
 }
 // any Craft Essence but another servant's Bond one
 function supCeOk(c, s) { if (c.f !== "B") return true; const a = s && atlasOf(s); return !!(a && a.no === c.b); }
@@ -72,7 +72,7 @@ function supColHTML(x) {
     empty: {emb: logo ? `<img class="gs-vemb" src="${logo}" alt="">` : "", t: esc(x.t), sub: ro ? "Empty" : "Choose"}});
   const c = supCe(x, s), st = supColStats(x, s);
   return fmColHTML({s: s, li: "sup-col", top: top, main: `data-action="sup-pick" data-k="${x.k}"`, label: `${lab}: ${s.name}, Lv ${num(s.level) || "?"}${ro ? "" : ". Change"}`,
-    ces: fmCeHTML(c, ro ? {empty: "No Craft Essence"} : {act: `data-action="sup-ce" data-k="${x.k}"`, empty: "Craft Essence", label: c ? `${x.t} support's Craft Essence: ${c.n}. Change` : `Choose a Craft Essence for the ${x.t} support`})
+    ces: fmCeHTML(c, ro ? {note: ceTagHTML(c), empty: "No Craft Essence"} : {note: ceTagHTML(c), act: `data-action="sup-ce" data-k="${x.k}"`, empty: "Craft Essence", label: c ? `${x.t} support's Craft Essence: ${c.n}. Change` : `Choose a Craft Essence for the ${x.t} support`})
       + (c && !ro ? `<button type="button" class="gs-cex" data-action="sup-ce-x" data-k="${x.k}" aria-label="Take ${esc(c.n)} off the ${esc(x.t)} support" title="Take it off">×</button>` : ""),
     hp: st.hp, atk: st.atk});
 }
@@ -89,7 +89,7 @@ function supHTML() {
     <div class="seg sup-kind" role="group" aria-label="Normal or Event supports"><button type="button" data-action="sup-kind" data-v="normal" aria-pressed="${k === "normal"}">Normal</button><button type="button" data-action="sup-kind" data-v="event" aria-pressed="${k === "event"}">Event</button></div>
     <p class="gs-title" aria-hidden="true"><span lang="ja">サポート編成</span><span>Support Setup</span></p>`;
   return fmStageHTML({cls: "gs-sup", label: `Support Set ${SUP_ROMAN[i]}${nm ? ", " + nm : ""} (${k === "event" ? "Event" : "Normal"}): ${filled} of ${SUP_COLS.length} set`, head: head, cols: SUP_COLS.map(supColHTML)})
-    + `<p class="sup-note">Support Servants and Craft Essences can be set for each class, as in the game: <b>All</b> takes any class, <b>Extra</b> takes Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast and UnBeast. ${ro ? "" : "Press a column to choose its servant, and its strip to choose a Craft Essence."} HP and ATK count the Craft Essence at its max level.</p>`;
+    + `<p class="sup-note">Support Servants and Craft Essences can be set for each class, as in the game: <b>All</b> takes any class, <b>Extra</b> takes Shielder, Ruler, Alter Ego, Avenger, Moon Cancer, Foreigner, Pretender, Beast and UnBeast. ${ro ? "" : "Press a column to choose its servant, and its strip to choose a Craft Essence."} HP and ATK count ${cesAny() ? "your own copy of the Craft Essence, or its max level when you don't have it" : "the Craft Essence at its max level"}.</p>`;
 }
 function ptModeHTML() {
   const sup = supMode();
@@ -138,7 +138,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (act === "sup-ce" && cur) {
-    CEP.only = (c) => supCeOk(c, cur); CEP.r = "";
+    CEP.only = (c) => supCeOk(c, cur); CEP.r = ""; CEP.who = calcKitOf(cur);
     openCep(`Craft Essence for ${cur.name} (${x.t} support)`, (c) => {
       if (!c || !supCeOk(c, cur)) return;
       const set = supSet(true); set.s[x.k] = Object.assign({}, set.s[x.k] || {id: cur.id}, {ce: c.no}); supSave(); supRedraw(`${c.n} is on ${cur.name}.`);

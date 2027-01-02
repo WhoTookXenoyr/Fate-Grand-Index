@@ -274,6 +274,16 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.9-beta: your Craft Essences everywhere (2 Jan 2027)
+
+- **Item 13 of the road to 1.0**: "Parties, Support Setup, the damage calculator and suggestions put the ones you own first." `src/app/95-my-ces.js`, `src/styles/70-my-ces.css`.
+- **`ceMine(c, at)`** gives a Craft Essence as your copy of it is now: HP, ATK and effect (the smaller one before max limit break), with `c.mine = {lb, lv, mlb}`. `at` is which copy, so two in one party are two copies. One you don't have comes back unchanged, which counts as max limit break and level, as before. `favOn`, `ptCe`, `supCe` and `gsCeAt` go through it, so the servant page, Battle, parties, the Support Setup and the Grand Graph follow.
+- **The picker** groups yours that suit `CEP.who`, the rest of yours, then the others, with "Only mine". `CEP.not` turns that off, for a support's Craft Essence in a party, which is a friend's. The search box is empty each time it opens.
+- **The damage calculator** tries any Craft Essence (`NPC_CE`, until the page is closed) without changing the equipped one, and lists the four of yours that hit hardest. "Equip it" makes it a favourite and equips it.
+- **Suggestions**: `ceSuggest(a, n, true)` ranks only yours, as they are. Past Chaldea shows those first, and Party DNA's "Craft Essence to look for" names up to three you have.
+- With an empty collection, or on a friend's roster, everything is as it was.
+- `tests/test_97_my_ces.py`.
+
 ## 0.99.8-beta: real numbers in Battle (2 Jan 2027)
 
 - Item 24 of the 1.0 plan, approved by Noyr (2 Jan 2027). How it works is under "Battle" above: each servant's own hits, NP per hit and NP for being hit, counted hit by hit, and the chain and gauge rules the game has now.
@@ -306,7 +316,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Levels**: `CE_CAP` is the game's cap after each limit break. HP and ATK at a level are a straight line rounded down twice, which gives Atlas Academy's numbers for every Craft Essence on NA and JP, so the data has no curves for them.
 - Bond, Valentine and commemorative ones have one effect and one HP and ATK, so they only count copies (`ceFlat`). EXP cards aren't listed (`ceIsExp`).
 - **Sync** (`42-sync.js`): an older page skips a remembered thing it doesn't know and counts it as seen. After an update, the first thing saved there replaced the account's. `st.ex` is now the list of what a browser knows, and `syncLearn` asks once for what's new before anything is sent. `EXTRA_MERGE` has a function for things that two devices' copies can be combined into one of; only `ces` has one.
-- Not in it yet: a friend's collection, and parties, the Support Setup, the damage calculator and suggestions (item 13).
+- Not in it yet: a friend's collection.
 - `tests/test_96_ces.py`, `tests/api/test_hosted_ces.py`.
 
 ## 0.99.4-beta: Librorum's progress on the account, and the race (2 Jan 2027)

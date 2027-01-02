@@ -49,16 +49,19 @@ function qstSmall(d) {
     };
     const on = (k) => es.filter((e) => e.deck === k).sort((a, b) => (a.deckId || 0) - (b.deckId || 0)).map(one), w = {e: on("enemy")}, call = on("call");
     if (call.length) w.call = call;
+    if (sg.enemyFieldPosCount) w.fp = sg.enemyFieldPosCount;
     return w;
   }).filter((w) => w.e.length || w.call);
   const drops = (d.drops || []).filter((x) => x.dropCount && x.runs).sort((a, b) => a.objectId - b.objectId || a.num - b.num);
+  const field = [...new Map((d.individuality || []).concat(d.phaseIndividuality || []).filter(Boolean).map((t) => [t.id, t])).values()]; // (an event marks its battles on the phase, not on the quest)
   const o = {id: d.id, w: d.warId || 0, wn: qstLine(d.warLongName), n: qstLine(d.name), sp: qstLine(d.spotName), ap: d.consume || 0, lv: String(d.recommendLv || ""), bond: d.bond || 0, exp: d.exp || 0, ph: d.phase || 1, from: d.openedAt || 0,
-    cls: d.className || [], fld: qstTraits(d.individuality), nv: Math.max(1, (d.availableEnemyHashes || []).length), runs: Math.max(0, ...drops.map((x) => x.runs)), d: drops.map((x) => [x.objectId, x.num, r4(x.dropCount / x.runs, 4)]), st: st};
+    cls: d.className || [], fld: qstTraits(field), nv: Math.max(1, (d.availableEnemyHashes || []).length), runs: Math.max(0, ...drops.map((x) => x.runs)), d: drops.map((x) => [x.objectId, x.num, r4(x.dropCount / x.runs, 4)]), st: st};
   const pod = (d.consumeItem || []).reduce((n, x) => n + (x.item && x.item.id === 49 ? x.amount || 0 : 0), 0), day = (d.releaseConditions || []).find((c) => c.type === "weekdays");
   if (pod) o.pod = pod;
   if ((d.flags || []).includes("dropFirstTimeOnly")) o.once = 1;
   if ((d.flags || []).includes("raid")) o.raid = 1;
   if (day) o.day = [0, 1, 2, 3, 4, 5, 6].filter((i) => day.targetId >> (i + 1) & 1);
+  const fi = field.filter((t) => t && t.name === "unknown").map((t) => t.id); if (fi.length) o.fi = fi;
   const hint = (d.hints || []).map((h) => String(h.message || "").trim()).join("\n").trim(); if (hint) o.hint = hint;
   return o;
 }
@@ -286,6 +289,7 @@ function qstPageHTML() {
         ${q.nv > 1 ? `<p class="qst-note">The enemies here can change from run to run. This is the last line-up players recorded.</p>` : ""}</section>
       <div class="qst-side"><section class="d-sec"><div class="sec-head"><h3>Drops</h3></div>${qstDropsHTML(q, b.items)}</section>
         ${q.hint ? `<section class="d-sec"><div class="sec-head"><h3>The game's own hint</h3></div><p class="qst-hint">${esc(liveText(q.hint.replace(/\n+/g, "\u2029"))).replace(/\u2029/g, "<br>")}</p></section>` : ""}</div></div>
+    ${tnSectionHTML(q)}
     <section class="d-sec qst-who"><div class="sec-head"><h3>Who fits, from ${S.readOnly ? "this" : "your"} list</h3></div>${qstFitHTML(q)}</section>
     <p class="qst-foot">From <a href="https://apps.atlasacademy.io/db/${RGN}/quest/${q.id}/${q.ph}" target="_blank" rel="noopener">this quest on Atlas Academy</a>.</p>`;
 }

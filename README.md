@@ -276,6 +276,17 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.11-beta: the turn finder (2 Jan 2027)
+
+- **Item 26 of the road to 1.0**: "Searches your servants, Craft Essences, Mystic Codes and friends' supports for teams that clear in 3 turns, with the worst-roll margin shown." A section on every quest's page: "Teams that clear it in 3 turns".
+- **What skills do in numbers** comes from `tools/team_data.py` (its comment explains every letter), out of the exports in `data/atlas/`; `tools/build.py` publishes it as `data/teams/<region>-<hash>.json`, which the page asks for when someone presses the button. Effects that go off later (Oberon's sleep, NP at the end of a turn) and the game's chart of classes come from `tools/fetch_later_skills.py`, run by the NA data job. What isn't certain (a chance under 100%, low HP) is left out, so it can only be too careful.
+- **Playing a plan** (`src/app/96-turns-engine.js`, `tnPlay`): Noble Phantasms only, no cards or critical hits, on the roll it's given. NP gauge, Overcharge, buffs with turns and uses, Order Change, servants who leave, and enemies that step up from behind are in it. Class Score and what the enemies do aren't.
+- **The search** (`src/app/97-turns-search.js`, `tnSearch`) is simulated annealing: a plan, one small change, keep it when it helps and now and then when it doesn't. About 120,000 plans in the first look (3 seconds on a computer, about 17 on a phone), four times as many when that finds fewer than three teams. It runs on the page itself in slices of 12 ms. Every team it shows is played again on the lowest, the middle and the highest roll, and loses what it didn't need (`tnTidy`).
+- **The page** (`src/app/98-turns.js`, `src/styles/71-turns.css`): your servants as they are (level, Fou, NP level, skills, append skills, upgrades), your best copies of Craft Essences (none added: permanent ones most people have, `TN_COMMON`), Mystic Codes at your levels, one friend. Choices are kept in `spirit-origin-list:v1:turns`. The order is comfortable and simple first: more than 50% to spare isn't better, fewer buttons is.
+- **Checked against** a team worked out by a separate simulator, and Neco 108, where Cu Chulainn Alter's Noble Phantasm did 1.4 million in the game and 1.44 million here. `tests/test_98_turns.py` has both.
+- **The class chart is the game's own here** (Berserkers hit for 1.5x, each Beast has its own row). `AFF_BASE` in `00-core.js`, which the calculator and Battle use, has Berserkers at 2x.
+- **Quest records** have two more fields for this: `fp` (how many enemies stand in front) and `fi` (field traits without a name, which event bonuses ask for; an event marks them on the phase).
+
 ## 0.99.10-beta: quest pages (2 Jan 2027)
 
 - **Item 25 of the road to 1.0**: "Any quest with its waves, HP, classes, drops and who in your roster fits." A page after Story (`src/app/95-quests.js`, `src/styles/70-quests.css`): the list at `#quests`, one quest at `#quest/<id>` (`/<battle>` for a quest with more than one).
@@ -309,7 +320,6 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - Their sprites come from `FORM_IDS` in `tools/fetch_sprites.py`, which has every sprite of Francesca's.
 - **Fixed**: three servants' skills and Noble Phantasms on JP had a line "Display buffstring", which is only the game putting a word on screen.
 - `tests/test_92_transform.py`.
-
 ## 0.99.6-beta: plans for the upcoming banners (2 Jan 2027)
 
 - **Item 6 of the road to 1.0**: the upcoming banners (0.99.1) in the Saint Quartz planner, the calendar file and on a Guest's page (`src/app/91-banner-plans.js`, `src/styles/67-banner-plans.css`).

@@ -20,6 +20,7 @@ As of November 2026, the app will no longer be updated.
 | `data/atlas/` | The Atlas Academy NA exports that `atlas_data.js` is made from (gzipped); `data/atlas/jp/`, JP's (0.62.0). |
 | `data/hell_trials_en.json` | Our English for Azrael's Mausoleum's Hell Trials (0.98.2), one entry per month, by hand. |
 | `src/data/atlas_jp.json` | JP's data for the JP Chaldea (0.62.0), made by `tools/gen_atlas.py --region jp`; published as `site/data/jp-<hash>.json`. |
+| `data/atlas/quests.json.gz`, `data/atlas/jp/quests.json.gz` | The quests you can farm with their waves and drops, made by `tools/fetch_quests.py`; published as `site/data/quests/<region>-<hash>.json`. |
 | `data/sprites/` | The battle sprites on the servant pages (0.99.0), made by `tools/fetch_sprites.py`; published as `site/data/sprites/`. |
 | `src/boot.js` | Runs first and picks the region (0.62.0); the whole of `src/app` runs inside it. |
 | `tools/build.py` | Puts `src/` together into `dist/Fate_Grand_Index.html` and `site/`. |
@@ -48,6 +49,7 @@ When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-
 python3 tools/fetch_na.py        # downloads NA's exports into data/atlas/ when they changed (--force: anyway)
 python3 tools/fetch_banners.py   # JP's summoning campaigns and when NA should get them (src/data/banners.json)
 python3 tools/fetch_pages.py     # the servant page's extras (parameters, hits, voice actors, summons), NA and JP
+python3 tools/fetch_quests.py    # the quests you can farm, NA and JP, for the Quests page (--all: ask about every one again, about six minutes)
 python3 tools/gen_atlas.py       # rebuilds src/data/atlas_data.js
 python3 tools/build.py
 ```
@@ -273,6 +275,15 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+
+## 0.99.10-beta: quest pages (2 Jan 2027)
+
+- **Item 25 of the road to 1.0**: "Any quest with its waves, HP, classes, drops and who in your roster fits." A page after Story (`src/app/95-quests.js`, `src/styles/70-quests.css`): the list at `#quests`, one quest at `#quest/<id>` (`/<battle>` for a quest with more than one).
+- **Two places it comes from.** What you can farm now (free, daily and Advanced Quests, the event that's on, Ordeal Call) is in a file of ours, one for each region, made by `tools/fetch_quests.py` (its comment lists every field) and run by the NA data job. The page fetches it only when something needs a quest (about 100 KB compressed), so the page itself didn't get heavier by more than its code. Every other battle is asked of Atlas Academy when it's opened and kept a week; `qstSmall` makes the same record of it as `small()` in the tool, and `tests/test_97_quests.py` holds the two against each other.
+- **Drops** are averages a run from recorded runs, without event bonuses. Beside a material you're short on: how many, and about how many runs (the Materials page's count, `matShort`).
+- **Who fits** (`qstFit`) asks the NP damage calculator for one NP without buffs or skills on its lowest roll. An NP that hits everyone is measured against every wave, by the enemy that needs most; one that hits a single enemy against the toughest one. "×1.6" is what buffs still have to add. An NP breaks one HP bar at a time, so an enemy with more bars counts with its first. Workshop servants can't enter a real quest and aren't in it.
+- **For where to farm (16) and the turn finder (26)**: `await qstData()` gives `{items, q, by}`, `qstDrops(q)` what a run gives and the AP for one, `qstPhase(q)` the waves as the Story page, the calculator and Battle read them, `qstFit(q)` who fits.
+- **Names in Japanese**: some of JP's Grand Duels aren't in English on Atlas Academy; `JP_EN` in the tool names them by their pattern.
 
 ## 0.99.9-beta: your Craft Essences everywhere (2 Jan 2027)
 

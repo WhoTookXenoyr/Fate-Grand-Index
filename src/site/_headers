@@ -40,6 +40,13 @@
   Cache-Control: no-cache
 /data/quests-jp.json
   Cache-Control: no-cache
+# every servant's Interludes and Rank Up Quests (data/svtquests/), the same way
+/data/svtquests/*
+  Cache-Control: public, max-age=31536000, immutable
+/data/svtquests-na.json
+  Cache-Control: no-cache
+/data/svtquests-jp.json
+  Cache-Control: no-cache
 # what skills do in numbers, for the turn finder (data/teams/), the same way
 /data/teams/*
   Cache-Control: public, max-age=31536000, immutable

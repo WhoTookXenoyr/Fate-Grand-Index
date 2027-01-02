@@ -21,6 +21,7 @@ As of November 2026, the app will no longer be updated.
 | `data/hell_trials_en.json` | Our English for Azrael's Mausoleum's Hell Trials (0.98.2), one entry per month, by hand. |
 | `src/data/atlas_jp.json` | JP's data for the JP Chaldea (0.62.0), made by `tools/gen_atlas.py --region jp`; published as `site/data/jp-<hash>.json`. |
 | `data/atlas/quests.json.gz`, `data/atlas/jp/quests.json.gz` | The quests you can farm with their waves and drops, made by `tools/fetch_quests.py`; published as `site/data/quests/<region>-<hash>.json`. |
+| `data/atlas/svt_quests.json.gz`, `data/atlas/jp/svt_quests.json.gz` | Every servant's Interludes and Rank Up Quests and what they ask for, made by `tools/fetch_svt_quests.py`; published as `site/data/svtquests/<region>-<hash>.json`. |
 | `data/sprites/` | The battle sprites on the servant pages (0.99.0), made by `tools/fetch_sprites.py`; published as `site/data/sprites/`. |
 | `src/boot.js` | Runs first and picks the region (0.62.0); the whole of `src/app` runs inside it. |
 | `tools/build.py` | Puts `src/` together into `dist/Fate_Grand_Index.html` and `site/`. |
@@ -50,6 +51,7 @@ python3 tools/fetch_na.py        # downloads NA's exports into data/atlas/ when 
 python3 tools/fetch_banners.py   # JP's summoning campaigns and when NA should get them (src/data/banners.json)
 python3 tools/fetch_pages.py     # the servant page's extras (parameters, hits, voice actors, summons), NA and JP
 python3 tools/fetch_quests.py    # the quests you can farm, NA and JP, for the Quests page (--all: ask about every one again, about six minutes)
+python3 tools/fetch_svt_quests.py # every servant's Interludes and Rank Up Quests, NA and JP, for the Interludes page
 python3 tools/gen_atlas.py       # rebuilds src/data/atlas_data.js
 python3 tools/build.py
 ```

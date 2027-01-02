@@ -1,0 +1,73 @@
+/* ================= Interludes and Rank Up Quests (97-interludes.js) ================= */
+.iq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.iq p, .iq h2, .iq-sec p { margin: 0; }
+.iq h2 { font-family: var(--f-display); font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.12; }
+.iq .iq-note, .iq-sec .iq-note, .iq-none { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 76ch; }
+.iq-sum { display: flex; flex-wrap: wrap; gap: 10px 36px; }
+.iq-sum div { display: grid; gap: 1px; }
+.iq-sum b { font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.iq-sum .on b { color: color-mix(in srgb, var(--quick) 72%, var(--ink)); }
+.iq-sum b small { font-size: 15px; font-weight: 500; color: var(--muted); }
+.iq-sum span { color: var(--muted); font-size: 13px; }
+.iq-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.iq-tools input, .iq-tools select { box-sizing: border-box; min-height: 40px; min-width: 0; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; font-size: 14.5px; }
+.iq-tools input { flex: 1 1 210px; }
+.iq-tools select { max-width: 152px; text-overflow: ellipsis; }
+.iq-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.iq-results > .btn { justify-self: start; }
+.iq-count { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 32px; color: var(--muted); font-size: 13.5px; }
+.iq-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+/* a servant with their quests */
+.iq-sv { display: grid; grid-template-columns: 250px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+.iq-sv ul, .iq-one { list-style: none; margin: 0; padding: 0; }
+.iq-who { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; min-width: 0; }
+.iq-who > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.iq-who b { line-height: 1.25; overflow-wrap: anywhere; }
+.iq-who small { color: var(--muted); font-size: 12.5px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.iq-who:hover b { text-decoration: underline; }
+.iq-who:focus-visible, .iq-q input:focus-visible, .iq-tools select:focus-visible, .iq-tools input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.iq-sv > ul { border-left: 1px solid var(--line); }
+.iq-q { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px 14px; padding: 10px 14px; }
+.iq-q + .iq-q { border-top: 1px solid var(--line); }
+.iq-one .iq-q { padding-inline: 2px; }
+.iq-q > :first-child:not(input) { grid-column: 1 / 3; }
+.iq-q input { width: 22px; height: 22px; margin: 0; accent-color: var(--quick); cursor: pointer; }
+.iq-m { display: grid; gap: 2px; min-width: 0; }
+.iq-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.iq-t a { color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.iq-t a:hover { text-decoration: underline; }
+.iq-t b { font-size: 14.5px; font-weight: 650; }
+.iq-t small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.iq-new { font-style: normal; font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--gold) 70%, var(--ink)); }
+.iq-s { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.iq-s span { color: var(--ink); }
+.iq-s small { color: var(--muted); font-size: 12.5px; }
+.iq-q.ready .iq-s { font-weight: 650; color: color-mix(in srgb, var(--quick) 72%, var(--ink)); }
+.iq-gs { display: flex; align-items: center; gap: 6px 16px; min-width: 0; }
+.iq-g { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.iq-g > span { display: grid; gap: 0; min-width: 0; line-height: 1.3; }
+.iq-g b { font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+.iq-g small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.iq-g.sq { flex: none; gap: 4px; margin-left: auto; }
+.iq-g.sq img { width: 24px; height: 24px; object-fit: contain; }
+.iq-gs .iq-ic { flex: none; }
+.iq-np { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #fff; font-style: normal; font-size: 12px; font-weight: 800; }
+.iq-np.c-quick { background: #25733a; } .iq-np.c-arts { background: #2a5fae; } .iq-np.c-buster { background: #ad3030; }
+.iq-q.done .iq-g { opacity: .72; }
+
+@media (max-width: 1100px) {
+  .iq-sv { grid-template-columns: minmax(0, 1fr); }
+  .iq-sv > ul { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 720px) {
+  .iq-sum { gap: 10px 24px; }
+  .iq-tools .seg { width: 100%; }
+  .iq-tools .seg button { flex: 1 1 0; padding-inline: 4px; min-height: 38px; justify-content: center; text-align: center; }
+  .iq-tools input { flex-basis: 100%; }
+  .iq-tools select { flex: 1 1 calc(50% - 5px); max-width: none; }
+  .iq-q { grid-template-columns: auto minmax(0, 1fr); }
+  .iq-gs { grid-column: 2; justify-content: space-between; }
+  .iq-q > :first-child:not(input), .iq-q > :first-child:not(input) ~ .iq-gs { grid-column: 1 / -1; }
+  .iq-q input { width: 26px; height: 26px; }
+}

@@ -214,10 +214,10 @@ document.addEventListener("click", (e) => {
    of your list, so they get a stand-in who has just been summoned: everything still to come, whoever you have yourself. What
    you have of each material counts there as well. The same for both of a servant who turns into another one. */
 const pcStand = (x) => ({id: "pc:" + x.no, pcNo: x.no, name: (x.base || x).n, asForm: x.base || x, level: 1, skills: [1, 1, 1], appends: [], bond: 0});
-function pcMoreHTML(x) { const s = pcStand(x); return spAscHTML(s) + spSkillMatHTML(s) + spBondHTML(s) + spAvailHTML(s); }
+function pcMoreHTML(x) { const s = pcStand(x); return spAscHTML(s) + spSkillMatHTML(s) + spBondHTML(s) + iqSvHTML(s) + spAvailHTML(s); }
 
 /* ---------- the links under the top, and Paper's top ---------- */
-const SP_NAV = [["Battle sprite", ".spr-sec"], ["Skills", ".sk-sec"], ["Passive Skills", ".ps-sec"], ["Append Skills", ".ap-sec"], ["Noble Phantasm", ".np-sec"], ["Ascension", ".mt-asc"], ["Skill materials", ".mt-skill"], ["Planner", ".pl-sec"], ["Bond Level", ".sp-bondsec"], ["Availability", ".sp-avail"], ["Teammates", ".tr-sec"], ["Notes", ".nt-sec"]];
+const SP_NAV = [["Battle sprite", ".spr-sec"], ["Skills", ".sk-sec"], ["Passive Skills", ".ps-sec"], ["Append Skills", ".ap-sec"], ["Noble Phantasm", ".np-sec"], ["Ascension", ".mt-asc"], ["Skill materials", ".mt-skill"], ["Planner", ".pl-sec"], ["Bond Level", ".sp-bondsec"], ["Interludes", ".iq-sec"], ["Availability", ".sp-avail"], ["Teammates", ".tr-sec"], ["Notes", ".nt-sec"]];
 function spNav(d) {
   const at = d.querySelector(".spr-sec, .sk-ask, .sk-mgr, .sk-sec"); if (!at || d.querySelector(".sp-nav")) return;
   const on = SP_NAV.filter((x) => d.querySelector(x[1]));

@@ -67,8 +67,11 @@ python3 tools/build.py
 pip install -r tests/requirements.txt && python3 -m playwright install chromium
 python3 tests/run.py             # builds, then runs every suite (-j 2 runs two at a time)
 python3 tests/run.py craft       # only suites whose name contains "craft"
+python3 tests/run.py --shard 2/6 # only the second of six parts
 python3 tests/run.py --ci-fonts  # with the fallback fonts GitHub's machines have (catches text that runs too wide)
 ```
+
+GitHub runs the browser tests in six parts side by side (2 Jan 2027, `.github/workflows/test.yml`): about 12 minutes instead of over an hour. The job `test` passes only when every part did; it and `hosted` are the checks `main` requires.
 
 The tests don't need the internet: most suites swap the pictures that would come from Atlas Academy for placeholders, and the sample roster in `tests/fixtures/sample-roster.json` is built into `build/seeded.html`. Screenshots go to `build/test-work/`.
 

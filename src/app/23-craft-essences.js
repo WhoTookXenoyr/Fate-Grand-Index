@@ -15,7 +15,7 @@ function ceByName(t) {
   return CE_BY_NAME.get(k2) || CE_BY_NAME.get(k2.replace(/^the /, "")) || null;
 }
 const ceFace = (c) => c && c.pic ? c.pic : c && c.fc ? aimg(c.fc) : ""; // (pic: a servant of your own's, 86-workshop-page.js)
-const ceStatsText = (c) => [c.hp[1] ? "HP " + fmt(c.hp[1]) : "", c.atk[1] ? "ATK " + fmt(c.atk[1]) : ""].filter(Boolean).join(" · ") || "No stats";
+const ceStatsText = (c) => [c.hp[1] ? "HP " + fmt(c.hp[1]) : "", c.atk[1] ? "ATK " + fmt(c.atk[1]) : ""].filter(Boolean).join(" · ").replace(/.$/, (x) => x + (c.mine && !ceFlat(c) ? " at your Lv " + c.mine.lv : "")) || "No stats";
 
 /* ---------- the Craft Essence picker: search by name or effect, with pictures ---------- */
 const cep = document.createElement("div");
@@ -50,7 +50,7 @@ function cepRender(full) {
   }
 }
 function openCep(title, cb) {
-  CEP.cb = cb; CEP.title = title; CEP.n = 96; CEP.back = document.activeElement;
+  CEP.cb = cb; CEP.title = title; CEP.n = 96; CEP.q = ""; CEP.back = document.activeElement;
   cepRender(true); cep.hidden = false; document.documentElement.classList.add("cep-open");
   const q = cep.querySelector("[data-cep-q]"); if (q) { q.focus({preventScroll: true}); q.select(); }
 }
@@ -74,17 +74,17 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !cep.hid
 /* ---------- 0.19.0: five favourite Craft Essences on every servant; the one you pick adds its HP and ATK ---------- */
 const FAV_N = 5;
 const favOf = (s) => { const a = Array.isArray(s.favCe) ? s.favCe.slice(0, FAV_N) : []; while (a.length < FAV_N) a.push(null); return a.map((v) => (v != null && CE_BY_NO.has(Number(v)) ? Number(v) : null)); };
-function favOn(s) { const i = num(s.favCeOn); if (i == null || i < 0 || i >= FAV_N) return null; const no = favOf(s)[i]; return no != null ? CE_BY_NO.get(no) : null; }
+function favOn(s) { const i = num(s.favCeOn); if (i == null || i < 0 || i >= FAV_N) return null; const no = favOf(s)[i]; const c = no != null ? CE_BY_NO.get(no) : null; return s.fr ? c : ceMine(c); } // (your own copy of it, 95-my-ces.js; not for a friend's servant)
 function favHTML(s) {
   const fav = favOf(s), on = num(s.favCeOn), edit = !S.readOnly;
   const cells = fav.map((no, i) => {
-    const c = no != null ? CE_BY_NO.get(no) : null;
+    const c = no != null ? ceMine(CE_BY_NO.get(no)) : null;
     if (!c) return edit ? `<button type="button" class="fce-card empty" data-action="fce-add" data-i="${i}" aria-label="Add favourite Craft Essence ${i + 1}"><span class="fce-plus" aria-hidden="true">+</span><span class="fce-n">Add</span></button>` : `<span class="fce-card empty" aria-hidden="true"></span>`;
     const isOn = on === i;
     return `<span class="fce-cell"><button type="button" class="fce-card r${c.r}${isOn ? " on" : ""}" data-action="fce-on" data-i="${i}" aria-pressed="${isOn}" title="${esc(c.n + "\n" + ceStatsText(c) + "\n" + (c.x && c.x.length ? c.x : c.e).join("\n"))}" aria-label="${esc(c.n)}, ${esc(ceStatsText(c))}. ${isOn ? "Equipped, press to take it off" : "Press to equip"}"${S.readOnly ? " disabled" : ""}>
       <span class="fce-img"><img src="${esc(ceFace(c))}" alt="" loading="lazy" decoding="async"></span><span class="fce-n">${esc(c.n)}</span>${isOn ? `<span class="fce-tag">Equipped</span>` : ""}</button>${edit ? `<button type="button" class="fce-x" data-action="fce-del" data-i="${i}" title="Remove from favourites" aria-label="Remove ${esc(c.n)} from favourites">×</button>` : ""}</span>`;
   }).join("");
-  return `<div class="fce" role="group" aria-labelledby="fce-h-${esc(s.id)}"><p class="fce-h" id="fce-h-${esc(s.id)}"><b>Favourite Craft Essences</b> <small>${fav.some((v) => v != null) ? "pick one to add its HP and ATK (at its max level)" : "keep up to five here; the one you pick adds its HP and ATK"}</small></p><div class="fce-row">${cells}</div></div>`;
+  return `<div class="fce" role="group" aria-labelledby="fce-h-${esc(s.id)}"><p class="fce-h" id="fce-h-${esc(s.id)}"><b>Favourite Craft Essences</b> <small>${fav.some((v) => v != null) ? "pick one to add its HP and ATK (" + (cesAny() ? "your copy's, or at max level if you don't have it" : "at its max level") + ")" : "keep up to five here; the one you pick adds its HP and ATK"}</small></p><div class="fce-row">${cells}</div></div>`;
 }
 function applyFavStats(d, s) {
   const grid = d.querySelector(".stat-grid"); if (!grid) return;
@@ -96,7 +96,7 @@ function applyFavStats(d, s) {
   [["hp", 0], ["atk", 1]].forEach(([k, i]) => {
     const box = boxes[i], add = c[k][1] || 0, t = total(s, k); if (!box || t == null || !add) return;
     const v = box.querySelector(".v"); if (v) v.textContent = fmt(t + add);
-    const sub = box.querySelector(".sub"); if (sub && !sub.querySelector(".ce-add")) sub.insertAdjacentHTML("beforeend", ` <span class="ce-add">+ CE ${fmt(add)}</span>`);
+    const sub = box.querySelector(".sub"); if (sub && !sub.querySelector(".ce-add")) sub.insertAdjacentHTML("beforeend", ` <span class="ce-add">+ CE ${fmt(add)}${c.mine && !ceFlat(c) ? " (Lv " + c.mine.lv + ")" : ""}</span>`);
   });
 }
 function setFav(s, fn, msg, undoable) {
@@ -117,9 +117,10 @@ document.addEventListener("click", (e) => {
   e.preventDefault(); e.stopPropagation();
   const i = Number(b.dataset.i), a = b.dataset.action;
   if (a === "fce-add") {
+    CEP.who = calcKitOf(s);
     openCep("Favourite Craft Essence " + (i + 1) + " for " + s.name, (c) => setFav(s, () => { const f = favOf(s); f[i] = c.no; s.favCe = f; }, c.n + " is a favourite of " + s.name + ". Press it to equip it.", false));
   } else if (a === "fce-on") {
-    const on = num(s.favCeOn) === i, c = CE_BY_NO.get(favOf(s)[i]); if (!c) return;
+    const on = num(s.favCeOn) === i, c = ceMine(CE_BY_NO.get(favOf(s)[i])); if (!c) return;
     setFav(s, () => { if (on) delete s.favCeOn; else s.favCeOn = i; }, on ? c.n + " taken off." : c.n + " equipped: " + ceStatsText(c) + " added.", false);
   } else if (a === "fce-del") {
     const c = CE_BY_NO.get(favOf(s)[i]);

@@ -11,7 +11,8 @@ keep (70 and 100 MB); this writes only the parts the page needs, for tools/gen_a
   {"stamp": Atlas Academy's timestamp, "since": the first day the list of summons names everyone on them,
    "titles": [summon names], "svt": {servant id: {
      "cv": voice actor, "il": illustrator, "st": [Strength, Endurance, Agility, Mana, Luck, NP],
-     "h": hits per card [Quick, Arts, Buster, Extra], "bc": Servant Coins from Bond 1, 2, ... ,
+     "h": hits per card [Quick, Arts, Buster, Extra], "hd": how each card's damage is shared over them, in %, in the same
+       order (0: the usual way, each hit a step stronger than the last; left out when all four are), "bc": Servant Coins from Bond 1, 2, ... ,
      "ga": [[title, first day, last day, kind]], newest first; days since 1970; kind "" / "p" paid / "f" Friend Points}}}
 
 The summons: since "since" (NA: December 2025, JP: August 2024) Atlas Academy lists every servant with a rate-up on a
@@ -25,8 +26,8 @@ ATLAS = os.path.join(ROOT, "data", "atlas")
 FROM = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else ""
 API = "https://api.atlasacademy.io/export/%s/%s.json"
 FILES = {"NA": ("nice_servant_lore", "nice_gacha"), "JP": ("nice_servant_lore_lang_en", "nice_gacha")}
-# 0.97.0: who a servant turns into in battle (Super Aoko, Hyde; FORMS in gen_atlas.py): no number of its own, but its own hits
-FORM_IDS = {2501500, 600710}
+# 0.97.0: who a servant turns into in battle (Super Aoko, Hyde, Francesca, Flora; FORMS in gen_atlas.py): no number of its own, but its own hits
+FORM_IDS = {2501500, 600710, 505700, 1002100}
 CLASS_EN = {"moonCancer": "Moon Cancer", "alterEgo": "Alter Ego"}
 
 
@@ -39,6 +40,18 @@ def get(region, name):
         except Exception as e:
             if i == 3: raise
             print("retrying", region, name, e); time.sleep(5 * (i + 1))
+
+
+def usual_hits(n):
+    """how the game shares a card's damage over n hits for nearly everyone: 1, 2, 3 ... parts, the rest on the last"""
+    d = [100 * i // (n * (n + 1) // 2) for i in range(1, n + 1)]
+    return d[:-1] + [100 - sum(d[:-1])] if d else []
+
+
+def hit_shares(cards):
+    d = [(cards.get(k) or {}).get("hitsDistribution") or [] for k in ("3", "1", "2", "4")]
+    d = [0 if v == usual_hits(len(v)) else v for v in d]
+    return {"hd": d} if any(d) else {}
 
 
 flat = lambda s: re.sub(r"\s+", " ", (s or "").replace("･", "・")).strip()
@@ -112,6 +125,7 @@ def region_pages(region, stamp):
                "h": [len((cd.get(k) or {}).get("hitsDistribution") or []) for k in ("3", "1", "2", "4")],
                "bc": [sum(y["num"] for y in gf.get(str(i)) or [] if y["type"] == "item") for i in range(1, len(x.get("bondGrowth") or []) + 1)],
                "ga": sorted(runs, key=lambda r: (-r[1], r[0]))}
+        rec.update(hit_shares(cd))
         svt[str(x["id"])] = rec
     return {"stamp": stamp, "since": since, "titles": titles, "svt": svt}
 

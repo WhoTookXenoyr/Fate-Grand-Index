@@ -15,8 +15,8 @@
        c  a Mana Prism Craft Essence (Chaldea Teatime, Bella Lisa and the rest of the shop's)
      They're kept with the rest of the Grand Graph (GG_KEY's "ce": {slot id: {a: CE no, b: "fx" | "off", c: CE no}};
      b is the NP charge unless it says otherwise, as the calculators had it since 0.63.0), so the roster is never touched.
-   - The HP and ATK: base and Fou, +1,000 as a Grand Servant, and the Craft Essences at their max level (the page has
-     no Craft Essence levels; favourite Craft Essences count them the same way).
+   - The HP and ATK: base and Fou, +1,000 as a Grand Servant, and the Craft Essences (at your own copy's level since
+     95-my-ces.js, at their max level when you don't have them; favourite ones count the same way).
    Nothing in it moves on its own: the sky and its light are drawn once, and only the column you pick lifts a little.
    0.66.0: the columns are 76-formation.js's (shared with the Support Setup and Parties): bigger, with their Saint Graph
    (the game's formation figure where they have none), smaller HP and ATK, and arrows when they don't all fit. */
@@ -35,7 +35,7 @@ function gsSetCe(g, k, v) {
   ggSave();
 }
 // the Craft Essence in slot a or c (one the data still has, of the kind the slot takes)
-function gsCeAt(g, k) { const c = CE_BY_NO.get(num(gsCe(g)[k])); return c && (!GS_ONLY[k] || GS_ONLY[k](c)) ? c : null; }
+function gsCeAt(g, k) { const c = CE_BY_NO.get(num(gsCe(g)[k])); return c && (!GS_ONLY[k] || GS_ONLY[k](c)) ? ceMine(c) : null; }
 // their Bond Craft Essence, and whether it's in the slot: they need Bond 10, and the slot not set to nothing
 function gsBondCe(s) { if (s && s.custom) return pgCe(s); const a = s && atlasOf(s); if (!a || !a.no) return null; return ATLAS_C.find((c) => c.f === "B" && c.b === a.no) || null; }
 const gsBondMode = (g) => ({fx: "fx", off: "off"})[gsCe(g).b] || "np";
@@ -69,7 +69,7 @@ function gsCeBtnHTML(g, s, x) {
   if (x.k === "b") {
     c = gsBondOn(g, s);
     if (c && gsBondMode(g) === "np") note = `<span class="gs-np">NP 50%</span>`;
-  } else c = gsCeAt(g, x.k);
+  } else { c = gsCeAt(g, x.k); note = ceTagHTML(c); }
   const lab = c ? `${nm}'s ${x.n}: ${c.n}${x.k === "b" && gsBondMode(g) === "np" ? ", for a 50% NP charge" : ""}. Change` : `${nm}'s ${x.n}: none. Choose one`;
   return fmCeHTML(c, {act: `data-action="gs-ce" data-g="${g.id}" data-k="${x.k}"`, disabled: S.readOnly, label: lab, empty: x.short, note: note});
 }
@@ -116,7 +116,7 @@ function ggPickHTML() {
     ${cur ? `<div class="gs-who"><div class="gs-wh">${miniAva(cur)}<p class="gs-whn"><b>${nmHTML(cur)}</b><small>${esc(cur.cls)} · Lv ${esc(String(num(cur.level) || "?"))} · skills ${esc(gsSk(cur))}${num(cur.npLevel) ? " · NP" + esc(String(num(cur.npLevel))) : ""}${num(cur.bond) != null ? " · Bond " + esc(String(num(cur.bond))) : ""}</small></p>
         <p class="gs-wa"><button type="button" class="btn ghost sm" data-action="goto" data-id="${esc(cur.id)}">Open their page</button>${S.readOnly ? "" : `<button type="button" class="btn ghost sm" data-action="gg-off" data-g="${g.id}">Step down</button>`}</p></div>
       <div class="gs-cers">${GS_CE.map((x) => gsCeRowHTML(g, cur, x)).join("")}</div>
-      <p class="gs-tot">HP <b>${st.hp == null ? "–" : fmt(st.hp)}</b> · ATK <b>${st.atk == null ? "–" : fmt(st.atk)}</b> <small>with Fou, +${fmt(num(g.hp) || 1000)} as the ${esc(ggName(g))}${st.ces ? " and these Craft Essences at their max level" : ""}</small></p></div>` : ""}
+      <p class="gs-tot">HP <b>${st.hp == null ? "–" : fmt(st.hp)}</b> · ATK <b>${st.atk == null ? "–" : fmt(st.atk)}</b> <small>with Fou, +${fmt(num(g.hp) || 1000)} as the ${esc(ggName(g))}${st.ces ? " and these Craft Essences" + (cesAny() ? " (your copies, or max level)" : " at their max level") : ""}</small></p></div>` : ""}
     <h5 class="gs-h5">Who can be the ${esc(ggName(g))}</h5>
     ${list.length ? `<ul>${list.map((x) => `<li class="${x.r.ok ? "ok" : "not"}${cur && cur.id === x.s.id ? " cur" : ""}">${miniAva(x.s)}<span class="gg-pn"><b>${nmHTML(x.s)}</b><small>${esc(x.s.cls)} · ${x.r.ok ? "Lv " + esc(String(num(x.s.level))) + ", skills 10/10/10" : "needs " + esc(x.r.miss.join(" and "))}${x.at && x.at.id !== g.id ? " · the " + esc(ggName(x.at)) + " now" : ""}</small></span>
       ${cur && cur.id === x.s.id ? `<span class="gg-tag">${GG_CROWN}Crowned</span>` : x.r.ok && !S.readOnly ? `<button type="button" class="btn sm" data-action="gg-crown" data-g="${g.id}" data-id="${esc(x.s.id)}">Crown</button>` : ""}</li>`).join("")}</ul>`
@@ -130,7 +130,7 @@ function ggPickHTML() {
 const cepList75 = cepList;
 cepList = function () { const l = cepList75.apply(this, arguments); return CEP.only ? l.filter(CEP.only) : l; };
 const closeCep75 = closeCep;
-closeCep = function () { const r = closeCep75.apply(this, arguments); CEP.only = null; return r; };
+closeCep = function () { const r = closeCep75.apply(this, arguments); CEP.only = null; CEP.who = null; CEP.not = false; return r; };
 function gsRender() { try { if (S.tab === "classscore") csRender(); } catch (e) { console.error(e); } }
 document.addEventListener("click", (e) => {
   const t = e.target.closest && e.target.closest('[data-action^="gs-"]'); if (!t) return;
@@ -140,6 +140,7 @@ document.addEventListener("click", (e) => {
     // the Bond slot is set from the slot's panel; the others open the picker
     if (k === "b") { if (GGU.pick !== g.id) { GGU.pick = g.id; gsRender(); } const p = document.querySelector(".gs-sheet"); if (p) p.scrollIntoView({block: "nearest", behavior: RM.matches ? "auto" : "smooth"}); return; }
     CEP.only = GS_ONLY[k]; CEP.r = "";
+    CEP.who = calcKitOf(s);
     openCep(`${x.n} for the ${ggName(g)}`, (c) => {
       if (!c || !GS_ONLY[k](c)) return;
       gsSetCe(g, k, c.no); gsRender(); toast(`${c.n} is the ${ggName(g)}'s ${x.n.charAt(0).toLowerCase() + x.n.slice(1)} now.`);

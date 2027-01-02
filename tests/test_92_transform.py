@@ -1,5 +1,5 @@
 import os
-# 0.97.0-beta: a servant who turns into another one in battle (Super Aoko, Hyde): in Past Chaldea and on your own page.
+# 0.97.0-beta: a servant who turns into another one in battle (Super Aoko, Hyde; on JP Francesca, Flora): in Past Chaldea and on your own page.
 import sys
 from playwright.sync_api import sync_playwright
 sp = sys.argv[1]; URL = os.environ.get("FGI_URL") or "file://" + sp
@@ -12,9 +12,9 @@ SEE = """(q) => { const d = document.querySelector(q), t = (s) => { const e = d.
   return {h: t('h2'), sk: [...d.querySelectorAll('.skills .sk-nm')].map((x) => x.textContent), np: t('.npt-title b'), ps: d.querySelectorAll('.ps-row').length, pic: (d.querySelector('.art-frame img[data-art], .pcd-frame img') || {}).src || '',
     stats: [...d.querySelectorAll('.stat-grid .v, .pcd-info .has-fou > dd')].map((x) => x.textContent), deck: [...d.querySelectorAll('.deck .cmd, .pcd-cards img')].map((x) => (x.alt || x.getAttribute('aria-label') || '').replace(/^Card \\d: /, '')[0]).join(''),
     on: [...d.querySelectorAll('.tf-bar [aria-pressed="true"], .tf-tabs [aria-selected="true"]')].map((x) => x.dataset.v).join(''), edit: d.querySelectorAll('[data-action="np-edit"], [data-action="ps-edit"], [data-action="sk-icons"], [data-action="edit-traits"], [data-action="art-remove"], .deck button').length, over: d.scrollWidth - d.clientWidth}; }"""
-def page(b, w=1280, h=900, look="beta", layout="modern", motion="reduce", no=413):
+def page(b, w=1280, h=900, look="beta", layout="modern", motion="reduce", no=413, jp=False):
     ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="light", has_touch=w < 900, reduced_motion=motion, device_scale_factor=2 if REAL else 1); pg = ctx.new_page()
-    pg.add_init_script("""const P='spirit-origin-list:v1:';for (const [k, v] of Object.entries({intro:'1',news:'9.9.9',theme:'light',ui:JSON.stringify({look:'%s'}),layout:'%s'})) localStorage.setItem(P + k, v);""" % (look, layout))
+    pg.add_init_script("""const P='spirit-origin-list:v1:';for (const [k, v] of Object.entries({intro:'1',news:'9.9.9',theme:'light',ui:JSON.stringify({look:'%s'}),layout:'%s'})) localStorage.setItem(P + k, v);""" % (look, layout) + ("localStorage.setItem(P + 'region', 'jp');" if jp else ""))
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("https://fonts.**", lambda r: r.abort()); pg.route("https://api.atlasacademy.io/**", lambda r: r.fulfill(status=404, body="{}"))
     if not REAL: pg.route("https://static.atlasacademy.io/**", lambda r: r.fulfill(path=f"{sp}/ph_face.png", content_type="image/png"))
@@ -83,6 +83,36 @@ with sync_playwright() as p:
     check(f"his NP's version is Jekyll's ({r1} to {r2}), and nothing of Hyde is saved", r1 == "C+" and r2 == "C" and h2 == "Hyde" and pg.evaluate(rk) == "C" and "Max HP" in ki["np"] and "Can't be used" not in ki["np"] and sv and "Can't be used" not in sv and "asForm" not in sv and "Berserker" not in sv.split("Jekyll")[1].split("npLevel")[0])
     check(f"and back to Jekyll, an Assassin ({k['h']}, {ki['cls']})", k["h"] == "Henry Jekyll & Hyde" and ki["cls"] == "Assassin" and k["edit"] == j["edit"])
     pg.context.close()
+    # Francesca (JP): pictures of every stage and a costume of her own, so her page keeps the stages
+    BAR = "(q) => [...document.querySelectorAll(q + ' .tf-bar button')].map((x) => x.textContent.trim())"
+    ST = "(q) => [...document.querySelectorAll(q)].map((x) => x.textContent.replace(/\\s+/g, ' ').trim())"
+    SPR = "(q) => document.querySelector(q + ' .spr-sec').dataset.spr"
+    FI = "Object.fromEntries([...document.querySelectorAll('#dossier .sp-f')].map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent.trim()]))"
+    pg = page(b, no=467, jp=True); a = pg.evaluate(SEE, "#pc-dlg"); q = "#pc-dlg .pcd-stages button"
+    check(f"JP: François Prélati ({a['h']}, {a['np']}, {pg.evaluate(BAR, '#pc-dlg')})", a["h"] == "François Prélati" and a["np"] == "Grand Illusion" and pg.evaluate(BAR, "#pc-dlg") == ["As summonedFrançois Prélati", "After Illusion (Fantastical)Francesca Prelati"] and len(pg.evaluate(ST, q)) == 4)
+    pg.click(q + ':nth-child(3)'); pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-francesca")
+    check(f"turns into Francesca at the same stage ({c['h']}, {c['np']}, {c['pic'][-30:]}, {pg.evaluate(ST, q)}, {pg.evaluate(SPR, '#pc-dlg')})", c["h"] == "Francesca Prelati" and c["np"] == "Chóros Tis Theás Tis Trélas" and "505700b@1" in c["pic"] and pg.evaluate(ST, q) == ["Stage 1", "Stage 2", "Stage 3", "Stage 4", "Costume"] and pg.evaluate(SPR, "#pc-dlg") == "505720.3" and c["on"] == "111")
+    pg.click(q + ':nth-child(5)'); pg.wait_for_timeout(200); c2 = pg.evaluate(SEE, "#pc-dlg")["pic"]; s2 = pg.evaluate(SPR, "#pc-dlg"); pg.click('#pc-dlg .tf-bar [data-v="0"]'); pg.wait_for_timeout(200); c3 = pg.evaluate(SEE, "#pc-dlg")["pic"]
+    check(f"her costume is hers, and he's back at Stage 1 ({c2[-16:]}, {s2}, {c3[-16:]})", "505730a" in c2 and s2 == "505730.1" and "505600a@1" in c3)
+    pg.click('#pc-dlg [data-action="pc-add"]'); pg.wait_for_timeout(900); pg.click('#pc-dlg [data-action="pc-go"]'); pg.wait_for_selector("#dossier .tf-bar"); pg.wait_for_timeout(700)
+    m = pg.evaluate(SEE, D); g0 = pg.evaluate(FI).get("Gender"); pg.click('#dossier .stage-btn[data-slot="2"]'); pg.wait_for_timeout(900)
+    all_ = "JSON.stringify(Object.keys(localStorage).filter((k) => /servants|:jp/.test(k)).map((k) => localStorage[k]))"; n0 = pg.evaluate(all_)
+    pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(700); n = pg.evaluate(SEE, D); g1 = pg.evaluate(FI).get("Gender"); t = pg.evaluate("[...document.querySelectorAll('#dossier .stage-btn')].map((x) => x.dataset.slot || '+')"); shot(pg, "own-francesca")
+    check(f"on your own page: Stage 2 stays, and the stages with it ({n['h']}, {n['pic'][-18:]}, {t}, {g0} to {g1})", n["h"] == "Francesca Prelati" and "@2" in n["pic"] and t == ["1", "2", "3", "4", "c"] and n["edit"] == 0 and n["on"] == "111" and n["np"] == c["np"] and g0 != g1 and pg.evaluate("!document.querySelector('#dossier [data-art-file]')") and pg.evaluate(SPR, D) == "505710.2")
+    pg.click('#dossier .stage-btn[data-slot="c"]'); pg.wait_for_timeout(700); o = pg.evaluate(SEE, D); s2 = pg.evaluate(SPR, D); nm = pg.evaluate("document.querySelector('#dossier .stage-btn[data-slot=\"c\"] b').textContent"); shot(pg, "own-francesca-costume")
+    pg.click('#dossier .tf-bar [data-v="0"]'); pg.wait_for_timeout(900); z = pg.evaluate(SEE, D)
+    check(f"her costume on your page, and back to him at a stage of his, nothing saved ({nm}, {s2}, {z['pic'][-18:]})", "505730a" in o["pic"] and s2 == "505730.1" and nm.endswith("Strange Dress") and z["h"] == "François Prélati" and "505600a@1" in z["pic"] and z["edit"] == m["edit"] and pg.evaluate(all_) == n0 and "505730" not in n0)
+    pg.context.close()
+    # Flora (JP): by an upgraded skill, with a picture made for her
+    pg = page(b, no=464, jp=True); pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-flora"); br = pg.evaluate(BAR, "#pc-dlg")
+    check(f"JP: Flora in the underworld ({c['h']}, {c['np']}, {br})", c["h"] == "Flora (Underworld)" and c["np"] == "Underworld Flower Garden" and c["pic"].startswith("data:image/webp") and br[1].startswith("After Proserpina in Bloom") and pg.evaluate(SPR, "#pc-dlg") == "1002100.2" and len(pg.evaluate(ST, q)) == 0 and "buffstring" not in pg.evaluate("document.querySelector('#pc-dlg').textContent"))
+    pg.click('#pc-dlg [data-action="pc-add"]'); pg.wait_for_timeout(900); pg.click('#pc-dlg [data-action="pc-go"]'); pg.wait_for_selector("#dossier .tf-bar"); pg.wait_for_timeout(700); m = pg.evaluate(SEE, D)
+    pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(700); n = pg.evaluate(SEE, D); shot(pg, "own-flora")
+    check(f"on your own page too ({m['np']}, then {n['h']}, {n['np']}, {n['stats']})", m["np"] == "World's End Flower Garden" and n["h"] == "Flora (Underworld)" and n["np"] == c["np"] and n["stats"] == m["stats"] and n["pic"].startswith("data:image/webp") and n["edit"] == 0 and n["on"] == "111")
+    pg.context.close()
+    for no, w in ((467, 390), (464, 390), (467, 320)):
+        pg = page(b, w, 844, "paper", no=no, jp=True); pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); o = pg.evaluate(SEE, "#pc-dlg"); shot(pg, f"past-{no}-{w}")
+        check(f"{o['h']} fits at {w}px ({o['over']})", o["over"] <= 0 and pg.evaluate("[...document.querySelectorAll('#pc-dlg .tf-bar b')].every((x) => x.scrollWidth <= x.clientWidth + 1)")); pg.context.close()
     # every look and a phone; the flash only when motion is welcome
     for look, layout, w in [("paper", "modern", 1280), ("classic", "compact", 1280), ("beta", "modern", 390), ("paper", "modern", 390)]:
         pg = page(b, w, 844, look, layout, "no-preference"); pg.click('#pc-dlg .tf-bar [data-v="1"]'); fl = pg.evaluate("!!document.querySelector('#pc-dlg .tf-flash')"); o = pg.evaluate(SEE, "#pc-dlg"); shot(pg, f"past-{look}-{w}")

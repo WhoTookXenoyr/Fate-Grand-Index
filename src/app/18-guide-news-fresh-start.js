@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.6-beta";
+const APP_VER = "0.99.10-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,31 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.10-beta", d: "2 Jan 2027", t: "Quest pages", i: [
+    "<b>Quests</b>, a new page after Story: every quest you can farm right now, on NA and on JP. Find one by its name, its place or an enemy in it.",
+    "<b>Pick a material under Drops</b> and the quests that drop it are in order, the least AP for one first.",
+    "<b>A quest has its own page</b>: every wave with each enemy's HP and class, what a run drops on average, what you're still short on, and <b>Try it in Battle</b>.",
+    "<b>Who fits, from your list</b>: how far one Noble Phantasm gets by itself, without skills or buffs. ×1.6 means it still needs 1.6 times its damage from those.",
+    "<b>Every other battle</b> is at the bottom of the list: story, Interludes and old events. Quests on an event's page open theirs too.",
+  ]},
+  {v: "0.99.9-beta", d: "2 Jan 2027", t: "Your Craft Essences, everywhere", i: [
+    "<b>Yours come first</b> wherever you choose a Craft Essence: parties, the Support Setup, the Grand Graph, a servant's favourites. The ones that suit that servant are on top, and <b>Only mine</b> hides the rest.",
+    "<b>Your own copy counts</b>: HP, ATK and the effect follow its limit breaks and level. One you don't have still counts at its max level. If a servant lost some ATK, their Craft Essence's level probably isn't filled in yet.",
+    "<b>The damage calculator can try any Craft Essence</b> without changing the equipped one, and lists the four of yours that hit hardest with that Noble Phantasm.",
+    "Past Chaldea's suggestions start with the ones you have, and a party says when it uses more copies than you own.",
+  ]},
+  {v: "0.99.8-beta", d: "2 Jan 2027", t: "Real numbers in Battle", i: [
+    "<b>Battle uses every servant's own numbers</b>: how often each card and the Noble Phantasm hits, how much NP each hit gives, and the NP for being hit. It used to have one number per card or class. Your party shows them, and the list of what happened says what each card did, like “4 hits, 2 overkill, NP +7.2%”.",
+    "<b>Overkill</b> counts: hits on an enemy with no HP left give more NP and stars.",
+    "Custom servants fight with the hits and NP gain from their page in the Workshop, or the usual ones for their class and rarity.",
+    "Also as in the game now: <b>Mighty Chains</b>, 20% more critical chance when a Quick card goes first, 20 stars for a Quick chain, the first card's bonus on the Extra attack, and an NP gauge that stops at 100% for NP1, 200% from NP2 and 300% at NP5. A seed you kept plays a different fight because of this.",
+    "Fixed: a fight could stop with an error when nobody was able to use a card."
+  ]},
+  {v: "0.99.7-beta", d: "2 Jan 2027", t: "Francesca and Flora", i: [
+    "JP Chaldea: <b>François Prélati turns into Francesca</b> and <b>Flora into her underworld self</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. The switch is over the picture, the skills and the Noble Phantasm, and says which skill does it.",
+    "<b>Francesca</b> has her own skills, Noble Phantasm and battle sprites at every stage, and a costume of her own.",
+    "<b>Flora (Underworld)</b> has another Noble Phantasm, sprite and picture. You can give her a picture of your own.",
+  ]},
   {v: "0.99.6-beta", d: "2 Jan 2027", t: "Plans for the upcoming banners", i: [
     "The <b>Saint Quartz planner</b> can save for any <b>upcoming banner</b>. Pick who you want: each servant has their own day and their own share of the rate-up, and your Guests come first. <b>Plan quartz for this</b> on an upcoming banner opens it.",
     "<b>A Guest's page says when their next banners are</b>. Once the planner knows what Saint Quartz you have, it also shows your chance by then.",

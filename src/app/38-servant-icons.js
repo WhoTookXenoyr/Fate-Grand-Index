@@ -72,7 +72,7 @@ const iconKindOf = (s) => ICON_KINDS.some((k) => k[0] === s.iconKind) ? s.iconKi
 const iconHTML00 = iconHTML;
 iconHTML = function (s, size) {
   if (!s) return iconHTML00(s, size);
-  if (s.asForm) return `<img class="avatar k-portrait${size ? " " + size : ""}" src="${esc(aimg(s.asForm.f))}" alt="" decoding="async">`; // (0.97.0)
+  if (s.asForm) return `<img class="avatar k-portrait${size ? " " + size : ""}" src="${esc(tfFace(s.asForm, Number(viewSlot(s)) || 1))}" alt="" decoding="async">`; // (0.97.0)
   const kind = iconKindOf(s), sz = size ? " " + size : "", k = iconSlot(s);
   if (k === "fan") return `<img class="avatar k-fan${sz}" src="${esc(artSrc(artOf(s, "fan")))}" alt="" data-art="1" loading="lazy">`;
   const a = ATLAS_KIND.has(kind) ? atlasOf(s) : null, st = a && a.id ? iconStage(s, a) : null;

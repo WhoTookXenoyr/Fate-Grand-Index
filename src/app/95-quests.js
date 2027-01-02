@@ -1,4 +1,4 @@
-/* ================= Quests: a page for any quest (item 25 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
+/* ================= 0.99.10: Quests: a page for any quest (item 25 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
    "Any quest with its waves, HP, classes, drops and who in your roster fits."
    - Two places it comes from. The quests you can farm now (free, daily and Advanced Quests, the event that's on) are in a file
      of ours, made by tools/fetch_quests.py (its comment says what a quest's record holds) and fetched only when something
@@ -126,9 +126,9 @@ function qstFit(q) {
   farm.sort((x, y) => y.score - x.score || x.need - y.need); boss.sort((x, y) => x.need - y.need);
   return {farm: farm, boss: boss, big: big, bigW: bigW};
 }
-// (worked out again only when the quest or your list changed)
+// (worked out again only when the quest, your list or your Craft Essences changed)
 function qstFitOf(q) {
-  const sig = S.servants.length + "|" + JSON.stringify(S.servants.map((s) => [s.id, s.level, s.npLevel, s.atk, s.fouAtk, s.wish, s.stage, s.ce]));
+  const sig = RG.id + "|" + lsGet(CES_KEY) + "|" + JSON.stringify(S.servants, (k, v) => typeof v === "string" && v.length > 400 ? v.length : v);
   if (QST_FITS.q !== q || QST_FITS.sig !== sig) Object.assign(QST_FITS, {q: q, sig: sig, list: qstFit(q)});
   return QST_FITS.list;
 }
@@ -405,4 +405,6 @@ renderChrome = function () {
   QST.was = on; return r;
 };
 // for the tests, and for a look from the console
-window.__fgiQuests = {data: qstData, small: qstSmall, drops: (id) => qstDrops(QST.data.by.get(id)), fit: (id) => { const f = qstFit(QST.data.by.get(id)), o = (x) => ({n: x.s.name, need: x.need, w: x.w}); return {farm: f.farm.map(o), boss: f.boss.map(o), big: f.big && f.big.n}; }};
+window.__fgiQuests = {data: qstData, worn: (id, sid, on) => { // the damage with Kaleidoscope (2,000 ATK at its best) on, or nothing
+  const s = S.servants.find((x) => x.id === sid), was = [s.favCe, s.favCeOn]; s.favCe = on ? [34] : []; s.favCeOn = on ? 0 : null;
+  const f = qstFitOf(QST.data.by.get(id)).boss.find((x) => x.s === s); s.favCe = was[0]; s.favCeOn = was[1]; return f ? f.dmg : 0; }, small: qstSmall, drops: (id) => qstDrops(QST.data.by.get(id)), fit: (id) => { const f = qstFit(QST.data.by.get(id)), o = (x) => ({n: x.s.name, need: x.need, w: x.w}); return {farm: f.farm.map(o), boss: f.boss.map(o), big: f.big && f.big.n}; }};

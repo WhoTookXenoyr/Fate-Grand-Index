@@ -29,8 +29,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "sprites"); INDEX = os.path.join(OUT, "index.json")
 ATLAS = os.path.join(ROOT, "data", "atlas")
 URL = "https://static.atlasacademy.io/JP/Servants/%s/%s"  # (JP has all of NA's)
-# who a servant turns into in battle (FORMS in gen_atlas.py): Super Aoko, Hyde
-FORM_IDS = ["2501500", "600710"]
+# who a servant turns into in battle (FORMS in gen_atlas.py): Super Aoko, Hyde, Francesca (every stage and her costume), Flora
+FORM_IDS = ["2501500", "600710", "505700", "505710", "505720", "505730", "1002100"]
 FPS = 30
 # the smallest steps worth keeping: turns of 0.02°, places of a quarter of a pixel on a sprite 900 pixels tall
 STEP_POS, STEP_ROT, STEP_Q, STEP_S = 1 / 4096, .02, 1 / 8192, 1 / 1024

@@ -261,7 +261,7 @@ def lines_en(k, np=False, vals=False):
             line = EVENT_EN[ft0] + (" +%s" % num(v, 1) if v else "")
             if line not in out: out.append(line)
             continue
-        if f.get("funcType") in ("none", "subFieldBuff") or (f.get("funcType") or "").startswith("event"): continue
+        if f.get("funcType") in ("none", "subFieldBuff", "displayBuffstring") or (f.get("funcType") or "").startswith("event"): continue
         b = (f.get("buffs") or [{}])[0]
         if b.get("type") in SKIP_BUFF and b.get("type") != "upHate": continue  # (0.86.0: Target Focus is told)
         n = (buff_name(b) if b.get("type") else "") or (f.get("funcPopupText") or "").replace("\n", " ").strip()
@@ -632,10 +632,13 @@ EXPS = [json.loads(_eg.most_common(1)[0][0])]; EXP_IX = {_eg.most_common(1)[0][0
 UP_NOS = {x["collectionNo"] for x in U}
 # 0.97.0: a servant who turns into another one in battle has that one in the data as a servant of its own, without a number
 # (Super Aoko: Unfinished Blue's transformServant). It goes on the servant it belongs to, as "tf": its name and whatever
-# isn't the same. {the form's id: (its servant's id, its name)} Not its pictures: Atlas Academy lists stage pictures
-# (CharaGraph) for it that don't exist; the game only has a portrait (Servants/Status), the page has the rest.
-FORMS = {2501500: (2501400, "Super Aoko"), 600710: (600700, "Hyde")}
-FORM_KEYS = ("c", "a", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "hd", "nc", "pm", "pr", "sp")
+# isn't the same. {the form's id: (its servant's id, its name, the skill that does it or 0 for the Noble Phantasm)} Not its
+# pictures: Atlas Academy lists stage pictures (CharaGraph) for it that don't exist; the game only has a portrait
+# (Servants/Status), the page has the rest. Francesca (JP) is the exception: FORM_PICS has stages and a costume of its own
+# ({id: the costume names in English}), and FORM_FACE a face of its own.
+FORMS = {2501500: (2501400, "Super Aoko", 0), 600710: (600700, "Hyde", 0), 505700: (505600, "Francesca Prelati", 1), 1002100: (1002000, "Flora (Underworld)", 3)}
+FORM_PICS, FORM_FACE = {505700: ["Simple Spiritron Dress: Strange Dress"]}, {505700, 1002100}
+FORM_KEYS = ("c", "a", "g", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "hd", "nc", "pm", "pr", "sp")
 form_recs = {}
 BONDS, BOND_IX = [], {}
 # (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, was a Beast here; 0.63.0: it's UnBeast, the page has it)
@@ -803,11 +806,17 @@ for x in S + U:
         ups.append(rec)
     elif x["id"] in FORMS: form_recs[x["id"]] = rec
     else: out.append(rec)
-for fid, (own, name) in FORMS.items():
+for fid, (own, name, by) in FORMS.items():
     rec, base = form_recs.get(fid), next((r for r in out if r["id"] == own), None)
+    if not base and not rec: continue  # (a servant NA doesn't have yet)
     if not rec or not base: print("no data for the form", fid, name, file=sys.stderr); continue
     base["tf"] = dict({"n": name, "id": fid}, **{k: rec[k] for k in FORM_KEYS if k in rec and rec[k] != base.get(k)},
                       **{k: 0 for k in ("hd", "nc") if k in base and k not in rec})
+    if by: base["tf"]["by"] = re.sub(r"\s+(?:EX|[A-E][+-]*)$", "", base["sk"][by - 1]["n"])
+    if fid in FORM_FACE: base["tf"]["f"] = rec["f"]
+    if fid in FORM_PICS:
+        for k in ("im", "cs", "spc"): base["tf"][k] = rec.get(k) or []
+        base["tf"]["csn"] = [n or m for n, m in zip(FORM_PICS[fid] + [""] * len(rec["cs"]), rec.get("csn") or [])]
 out.sort(key=lambda r: r["no"])
 MAT_LIST = sorted(MATS.values(), key=lambda m: m[0]); MAT_IX = {m[0]: k for k, m in enumerate(MAT_LIST)}
 for r in out + ups:

@@ -274,6 +274,70 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.8-beta: real numbers in Battle (2 Jan 2027)
+
+- Item 24 of the 1.0 plan, approved by Noyr (2 Jan 2027). How it works is under "Battle" above: each servant's own hits, NP per hit and NP for being hit, counted hit by hit, and the chain and gauge rules the game has now.
+- `tests/test_94_battle_numbers.py`.
+
+## 0.99.7-beta: Francesca and Flora (2 Jan 2027)
+
+- Item 11 of the 1.0 plan, approved by Noyr (2 Jan 2027): Super Aoko's switch (0.97.0, below) for two servants only JP has. François Prélati (467) turns into Francesca Prelati (505700) with his first skill, Flora (464) into her underworld self (1002100) with her upgraded third skill. NA gets both by itself once its data has them.
+- **Data**: `FORMS` in `tools/gen_atlas.py` also says which skill does it (`tf.by`, the line over the name on the switch; 0 is the Noble Phantasm). `FORM_PICS` is for one with stage pictures of its own, with its costume names in English; `FORM_FACE` for one with a face. A form has its own gender now (`g`).
+- **Francesca** has the game's pictures for every stage and a costume of her own, so her page keeps the stages (`tfStages`): the picture, her face and her battle sprite follow the stage you're on, and her costume is a fifth one. The stage pictures are François's, with both of them on it. That's why there is no separate picture to upload for her: one of yours for his stage shows on both.
+- **Flora**: Atlas Academy's stage pictures of her are 404s. `flora-underworld.webp` is the game's story figure of her over her own Stage 1 garden, blurred and turned to night, made by Claude. Her name "Flora (Underworld)" is ours; the game calls both Flora.
+- Their sprites come from `FORM_IDS` in `tools/fetch_sprites.py`, which has every sprite of Francesca's.
+- **Fixed**: three servants' skills and Noble Phantasms on JP had a line "Display buffstring", which is only the game putting a word on screen.
+- `tests/test_92_transform.py`.
+
+## 0.99.6-beta: plans for the upcoming banners (2 Jan 2027)
+
+- **Item 6 of the road to 1.0**: the upcoming banners (0.99.1) in the Saint Quartz planner, the calendar file and on a Guest's page (`src/app/91-banner-plans.js`, `src/styles/67-banner-plans.css`).
+- **Planner**: `bpTargets` gives `qpTargets` a target for each campaign. Every servant on it has a day (`at`) and a share of the rate-up of their own, which `qpCalc` uses instead of the campaign's.
+- **When NA lists a rate-up itself** (the same servants within 10 days of ours), NA's counts and ours steps back. A plan saved for ours goes on with NA's (`also` on the target).
+- **Calendar**: `calUpcoming`, ticked in `calendar.on`. An estimate takes whole days and has no end reminder. The id leaves out the day, so a newer file moves it in calendars that match by id.
+- **A Guest's page**: `bpNextHTML`, their next three. Someone who never has a rate-up gets no box.
+- `tests/test_94_banner_plans.py`.
+
+## 0.99.5-beta: your Craft Essence collection (2 Jan 2027)
+
+- **Item 12 of the road to 1.0**: "Which ones you own, how many copies, limit breaks and level, for both NA and JP." A page after Servants (`src/app/94-ces.js`, `src/styles/69-ces.css`) and a section on a Craft Essence's own window.
+- **Kept** in `spirit-origin-list:v1:ces`: `{c: {collection number: [[limit breaks, level, copies], …]}}`, strongest first, alike copies together. The JP Chaldea has its own. `EXTRA_KEYS.ces`, and `settings.ces` in backups. What the page shows is in `…:cesview` and doesn't sync.
+- **For other pages** (items 13 and 26): `cesOf(no)`, `cesCount(no)`, `cesBest(no)` (`{lb, lv, mlb, hp, atk}` or null), `ceStatsAt(c, lv)`.
+- **Levels**: `CE_CAP` is the game's cap after each limit break. HP and ATK at a level are a straight line rounded down twice, which gives Atlas Academy's numbers for every Craft Essence on NA and JP, so the data has no curves for them.
+- Bond, Valentine and commemorative ones have one effect and one HP and ATK, so they only count copies (`ceFlat`). EXP cards aren't listed (`ceIsExp`).
+- **Sync** (`42-sync.js`): an older page skips a remembered thing it doesn't know and counts it as seen. After an update, the first thing saved there replaced the account's. `st.ex` is now the list of what a browser knows, and `syncLearn` asks once for what's new before anything is sent. `EXTRA_MERGE` has a function for things that two devices' copies can be combined into one of; only `ces` has one.
+- Not in it yet: a friend's collection, and parties, the Support Setup, the damage calculator and suggestions (item 13).
+- `tests/test_96_ces.py`, `tests/api/test_hosted_ces.py`.
+
+## 0.99.4-beta: Librorum's progress on the account, and the race (2 Jan 2027)
+
+- **Noyr (2 Jan 2027)** approved items 35 and 36 of the plan for 1.0: reading progress on the account, and a race board that shows only how far everyone is.
+- **Data**: `librorum/src/sync.js` cuts what there is to read off `fgl:v1` into small keys (`read/100/1000001`, `spot/…`, `ways/…`, `mark/…`, your name in the story). A new kind of progress in `S` needs a line there and in `KEY` in `server/reading.js`. Volume, look, letters and "Show all spoilers" stay with the device.
+- **Merging**: one row an account (`reading`, schema step 8), `{key: [when, value]}`. Per key the newest wins; `null` means taken back, so starting over reaches the other devices. Times are corrected by the device's own clock. What isn't sent yet waits in `S.sync.p`, inside `fgl:v1`, so tabs can't get it out of step.
+- **When**: 2 seconds after something you did, at most every 20 seconds for where you are, when the tab is left, and when you come back to it. Nothing comes in while the reader is open; that waits until you close it.
+- **Another account on the same browser** gets its own progress; the first one's is put away in `fgl:of:<id>`.
+- **The race**: `GET /api/reading/friends` gives accepted friends' `far` (chapters finished, the chapter they're in by number, percent of its scenes) and nothing else. Not for friends whose roster is private or who switched it off (`hide`). The page never names a chapter there.
+- `tests/api/test_hosted_reading.py`.
+
+## 0.99.3-beta: Fuyuki as a novel (2 Jan 2027)
+
+- **Noyr (2 Jan 2027)**, on item 46 of the plan for 1.0: "we'd have to change some narration prose like they'd be reading an actual novel and not written as-is". Fuyuki is the test of the style; no other chapter gets a book before Noyr has judged it.
+- **The book** is `librorum/novel/<war>.txt`: our own narration, first person, past tense, with the hero never called he or she (the reader picks that, and the name). What the characters say isn't in it. `{12}` is line 12 of the scene named above it, and the format is explained at the top of the file.
+- **Putting it together** (`librorum/src/novel.js`): the browser fetches the scenes from Atlas Academy, as the story reader does, and sets the lines in the prose with a novel's quotation marks and commas. If a scene ever gets another number of lines, its lines are listed plainly, with who says them, instead of landing in the wrong place.
+- **Pages** (`pageNovel` in `librorum/src/app.js`): `#/novel/<slug>` has the contents, `#/novel/<slug>/3` a chapter. Titles stay hidden until you get there. `S.novel[war]` in `fgl:v1` is `{k, p, top}`: chapter, paragraph, furthest. `turnPage` marks the sections a chapter tells as read, so locks, recaps and the map follow.
+- `python3 tools/build.py` puts the books in `server/librorum_data.js`, behind the sign-in check like `own/` and `tl/`.
+- After changing a book: `NODE_USE_ENV_PROXY=1 node tools/check_novel.js 100` compares it with the real scenes and lists the lines it leaves out; `--read` prints it as it will read. `tests/test_96_librorum_novel.py` uses a made-up book.
+
+## 0.99.2-beta: Angel's Bazaar (2 Jan 2027)
+
+- Item 8 of the 1.0 plan, approved by Noyr (2 Jan 2027). Only in the JP Chaldea. The Bazaar's other half, the Blue Flame shop, is on the Mausoleum page (item 7).
+- **Where the trades come from**: Atlas Academy has only the list of materials that can come up (`angelicBazaarDaily` in `nice_shop.json`, 99 of them, each listed as one for itself). The six pairs of a day are on the game's official site, a page per month (`news.fate-go.jp/<year>/<month>/angelic_bazaar/`), with a week added every Wednesday.
+- **Server** (`server/bazaar.js`, `GET /api/bazaar`): reads that page and keeps the days in the database (`meta`, rows `bazaar` and `bazaar_try`; no new table). At most one try an hour for everyone together, every six hours once tomorrow is known. A failure keeps what it had. `BAZAAR_MOCK` points it at a stand-in for the tests.
+- **A new material** in the game: add it to `server/bazaar_items.js` (item id and Japanese name). Until then the page shows its Japanese name.
+- **Page** (`93-bazaar.js`, `68-bazaar.css`): `bzPlan` goes through the days in order with the Materials page's own numbers: give only what's spare, take only what's short, and nothing counts twice. Trades made are in `spirit-origin-list:v1:bazaar` (synced as `bazaar`), and they move `evPref.have`.
+- `tests/test_95_bazaar.py`, `tests/api/test_hosted_bazaar.py`.
+
+
 ## 0.99.1-beta: Upcoming banners (2 Jan 2027)
 
 The Summoning page (NA) gets **Simulator | Upcoming banners**: JP's summoning campaigns NA hasn't had, each with the date NA should get it.
@@ -325,7 +389,7 @@ The Summoning page (NA) gets **Simulator | Upcoming banners**: JP's summoning ca
 ## 0.97.0-beta: Super Aoko (1 Jan 2027)
 
 - **Noyr (1 Jan 2027)**: "Aozaki Aoko needs a special treatment for Past Chaldea and my own. Her skills change as she becomes Super Aoko and so does her HP and ATK and how she looks like".
-- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`. JP's Francesca and Flora are in the data the same way; each needs a line in both and a picture in `TF_ART`.
+- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`.
 - **Page** (`89-transform.js`, `65-transform.css`): a switch over the pictures, the skills and the Noble Phantasm. In Past Chaldea `pcRec()` is the record on show. On your own page, drawing happens with a stand-in (`tfView`, marked `asForm`) in the servant's place on the list (`tfWith`), so every section follows. Which one shows isn't saved, and the stand-in never is. What you press still changes the servant on your list, so the stand-in has no buttons to edit texts, cards or stages. A new section drawn outside `renderDossier` has to go through `tfWith` too.
 - **Picture**: the game has no ascension art of her (Atlas Academy's links for it are 404s), only a 256-pixel portrait and her battle sprite. `super-aoko.webp` is that portrait under a starry sky, with two circles from her sprite's effects. Your own picture for her is `art.tf`.
 - **Fixed**: `skill_buffs` read "Extra Attack up" as a boost for every card, so the NP damage calculator counted it (Phantasmoon; on JP also Altria Pendragon, U-Olga Marie, Himiko & Iyo).

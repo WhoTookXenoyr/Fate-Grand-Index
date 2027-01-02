@@ -26,8 +26,8 @@ ATLAS = os.path.join(ROOT, "data", "atlas")
 FROM = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else ""
 API = "https://api.atlasacademy.io/export/%s/%s.json"
 FILES = {"NA": ("nice_servant_lore", "nice_gacha"), "JP": ("nice_servant_lore_lang_en", "nice_gacha")}
-# 0.97.0: who a servant turns into in battle (Super Aoko, Hyde; FORMS in gen_atlas.py): no number of its own, but its own hits
-FORM_IDS = {2501500, 600710}
+# 0.97.0: who a servant turns into in battle (Super Aoko, Hyde, Francesca, Flora; FORMS in gen_atlas.py): no number of its own, but its own hits
+FORM_IDS = {2501500, 600710, 505700, 1002100}
 CLASS_EN = {"moonCancer": "Moon Cancer", "alterEgo": "Alter Ego"}
 
 

@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.1-beta";
+const APP_VER = "0.99.8-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,44 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.8-beta", d: "2 Jan 2027", t: "Real numbers in Battle", i: [
+    "<b>Battle uses every servant's own numbers</b>: how often each card and the Noble Phantasm hits, how much NP each hit gives, and the NP for being hit. It used to have one number per card or class. Your party shows them, and the list of what happened says what each card did, like “4 hits, 2 overkill, NP +7.2%”.",
+    "<b>Overkill</b> counts: hits on an enemy with no HP left give more NP and stars.",
+    "Custom servants fight with the hits and NP gain from their page in the Workshop, or the usual ones for their class and rarity.",
+    "Also as in the game now: <b>Mighty Chains</b>, 20% more critical chance when a Quick card goes first, 20 stars for a Quick chain, the first card's bonus on the Extra attack, and an NP gauge that stops at 100% for NP1, 200% from NP2 and 300% at NP5. A seed you kept plays a different fight because of this.",
+    "Fixed: a fight could stop with an error when nobody was able to use a card."
+  ]},
+  {v: "0.99.7-beta", d: "2 Jan 2027", t: "Francesca and Flora", i: [
+    "JP Chaldea: <b>François Prélati turns into Francesca</b> and <b>Flora into her underworld self</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. The switch is over the picture, the skills and the Noble Phantasm, and says which skill does it.",
+    "<b>Francesca</b> has her own skills, Noble Phantasm and battle sprites at every stage, and a costume of her own.",
+    "<b>Flora (Underworld)</b> has another Noble Phantasm, sprite and picture. You can give her a picture of your own.",
+  ]},
+  {v: "0.99.6-beta", d: "2 Jan 2027", t: "Plans for the upcoming banners", i: [
+    "The <b>Saint Quartz planner</b> can save for any <b>upcoming banner</b>. Pick who you want: each servant has their own day and their own share of the rate-up, and your Guests come first. <b>Plan quartz for this</b> on an upcoming banner opens it.",
+    "<b>A Guest's page says when their next banners are</b>. Once the planner knows what Saint Quartz you have, it also shows your chance by then.",
+    "<b>Add to calendar</b> on Home has the upcoming banners too. They start unticked, and one button ticks those with your Guests. The days are estimates until NA announces them; a newer file has the real ones.",
+  ]},
+  {v: "0.99.5-beta", d: "2 Jan 2027", t: "Your Craft Essences", i: [
+    "<b>Craft Essences</b> is a new page, for NA and JP each. Press <b>+</b> under the ones you have, once for every copy, and see how far along your collection is.",
+    "<b>Limit breaks and levels</b>: press a picture to set them for each copy, and see the HP and ATK it gives at that level. It can use up a spare copy for a limit break, like the game does.",
+    "Filling it in goes fast: search or filter, then press <b>I have all of these</b>. Servants at Bond 10 can add their Bond Craft Essence in one press.",
+    "It syncs to your account and goes into backups. Past Chaldea marks the ones you have. Parties and the damage calculator don't use it yet.",
+    "Something new that syncs, like this, now reaches a device that had an older version of the page open, without that device writing over it.",
+  ]},
+  {v: "0.99.4-beta", d: "2 Jan 2027", t: "Librorum remembers, on every device", i: [
+    "<b>Your reading progress in Fate/Grand Librorum is on your account</b> now. Stop on your computer and go on at the same line on your phone. What you've read so far comes along by itself the first time you open Librorum on each device.",
+    "<b>The race</b>, on Librorum's home page: how far you and your friends are in the story, in chapters and percent. It never says what happens there.",
+    "Friends don't see you in the race if your roster is set to <b>Only me</b>, or if you switch it off in Librorum's Settings. The <b>Privacy Policy</b> says what's kept.",
+  ]},
+  {v: "0.99.3-beta", d: "2 Jan 2027", t: "Fuyuki as a novel", i: [
+    "Fate/Grand Librorum: <b>read Fuyuki as a novel</b>, for when you don't want a visual novel. Its button is on Fuyuki's page under Story. The characters say what they say in the game; the prose around them is new, and you're the one telling it.",
+    "It keeps your place, the letters can be made bigger or smaller, and a chapter you finish in the book counts as read in the story reader too.",
+  ]},
+  {v: "0.99.2-beta", d: "2 Jan 2027", t: "Angel's Bazaar", i: [
+    "JP Chaldea: a new page, <b>Bazaar</b>, with the <b>six material trades of the day</b> and every day the official site has announced.",
+    "It knows your <b>Materials</b>: a trade lights up when you're short on what you get and have what you give to spare. Your own needs come first, so it never offers up something you need.",
+    "Press <b>I traded</b> and both materials change in your Materials. The Materials page also tells you when one of today's trades helps.",
+  ]},
   {v: "0.99.1-beta", d: "2 Jan 2027", t: "Upcoming banners", i: [
     "<b>Upcoming banners</b>, on the Summoning page: every summoning campaign JP has had that NA hasn't, with the date NA should get it. Open one to see who's on rate-up on which days. Search for a servant to see all their chances, or show only the campaigns with new servants or with your Guests.",
     "The dates are estimates until NA announces them. They follow what NA did around the same time of year before, since it runs ahead of the two-year gap in summer and level with it in winter. Half of them should be within about 4 days, nearly all within two weeks. An announced date replaces the estimate when live updates are on."
@@ -852,7 +890,7 @@ function freshHTML() {
   return `<div class="pcd-panel v15-panel sf-panel" tabindex="-1">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
     <h2 id="pcd-title" class="pcd-name">Start fresh</h2>
-    <p>This empties your Spirit Origin List <b>in this browser</b>: ${esc(what)}, their pictures, the progress log, ranking pins and NA matches. It can't be undone.</p>
+    <p>This empties your Spirit Origin List <b>in this browser</b>: ${esc(what)}, their pictures, your Craft Essences, the progress log, ranking pins and NA matches. It can't be undone.</p>
     <p class="sf-safe">Nothing else is touched. Other browsers and computers keep their own lists${HOSTED ? "" : ", so if a friend gave you this file, their list stays safe on their computer"}.</p>
     <ol class="sf-steps">
       <li><span>Keep a copy, just in case.</span> <button type="button" class="btn sm" data-action="export">Download a backup</button></li>

@@ -207,8 +207,8 @@ function pcCes() {
   return arr.sort(by);
 }
 function pcCeCardHTML(c) {
-  return `<li><button type="button" class="pc-card is-ce r${c.r}" data-action="ce-open" data-no="${c.no}" aria-label="${esc(c.n)}, ${c.r} star Craft Essence">
-    <span class="pc-face"><img src="${esc(aimg(c.fc))}" alt="" loading="lazy" decoding="async"><span class="pc-st">${stars(c.r)}</span></span>
+  return `<li><button type="button" class="pc-card is-ce r${c.r}" data-action="ce-open" data-no="${c.no}" aria-label="${esc(c.n)}, ${c.r} star Craft Essence${cesTagHTML(c) ? ", yours" : ""}">
+    <span class="pc-face"><img src="${esc(aimg(c.fc))}" alt="" loading="lazy" decoding="async"><span class="pc-st">${stars(c.r)}</span>${cesTagHTML(c)}</span>
     <span class="pc-n">${esc(c.n)}</span><span class="pc-m">No. ${c.no} · ${esc(CE_TYPE[c.f] || "")}</span></button></li>`;
 }
 const opt2 = (pairs, cur) => pairs.map((p) => `<option value="${esc(p[0])}"${String(cur) === String(p[0]) ? " selected" : ""}>${esc(p[1])}</option>`).join("");
@@ -347,8 +347,8 @@ function pcDetailHTML(x) {
   return `<div class="pcd-panel">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
     <div class="pcd-top">
-      <div class="pcd-art r${x.r}"><div class="pcd-frame">${pic ? `<img src="${esc(aimg(pic.p))}" alt="${esc(x.n)}${x.base ? "" : ", " + esc(pic.t)}" decoding="async"><i class="art-glare" aria-hidden="true"></i>` : ""}</div>
-        ${pics.length > 1 && !x.base ? `<div class="pcd-stages" role="group" aria-label="Pictures">${pics.map((q, i) => `<button type="button" data-action="pc-pic" data-k="${i}" aria-pressed="${i === k}">${esc(q.t)}</button>`).join("")}</div>` : ""}</div>
+      <div class="pcd-art r${x.r}"><div class="pcd-frame">${pic ? `<img src="${esc(aimg(pic.p))}" alt="${esc(x.n)}${x.base && !tfStages(x) ? "" : ", " + esc(pic.t)}" decoding="async"><i class="art-glare" aria-hidden="true"></i>` : ""}</div>
+        ${pics.length > 1 ? `<div class="pcd-stages" role="group" aria-label="Pictures">${pics.map((q, i) => `<button type="button" data-action="pc-pic" data-k="${i}" aria-pressed="${i === k}">${esc(q.t)}</button>`).join("")}</div>` : ""}</div>
       <div class="pcd-info">
         <p class="pcd-kick">No. ${x.no} · ${esc(x.c)}${x.h ? " · story only" : ""}</p>
         <h2 id="pcd-title" class="pcd-name">${CLASS_LOGO[x.c] ? `<img src="${CLASS_LOGO[x.c]}" alt="">` : ""}${esc(x.n)}</h2>

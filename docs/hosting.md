@@ -152,4 +152,6 @@ python3 tests/api/test_hosted_ui.py           # the site in a browser
 
 The sister site for reading (servants' lore, skills, the story) lives at `/librorum/` and shares F/GI's accounts. It opens for anyone signed in with an F/GI account (0.98.1; before that, only `OWNER` and that account's friends); signed-out visitors get a page asking them to sign in, and search engines are told to stay out. `mayRead` in `server/librorum.js` is the one place that decides who gets in: to close it, make that return `false` and deploy. Its source is in `librorum/`, the sign-in check in `server/librorum.js`; `python3 tools/build.py` builds it with the rest.
 
-The story isn't stored here. The reader fetches it from Atlas Academy in the visitor's browser.
+Reading progress is kept with the account in the same D1 database (table `reading`, made by itself on the first request after the deploy). There's nothing to set up.
+
+The story isn't stored here. The reader fetches it from Atlas Academy in the visitor's browser. The novels (`librorum/novel/`) hold only our own narration; the characters' lines in them are fetched the same way.

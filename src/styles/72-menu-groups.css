@@ -1,0 +1,36 @@
+/* ================= the menu in groups (98-menu-groups.js) ================= */
+/* Classic's header and the bar across the top: the pages in one row, as if the groups weren't there */
+.mg { display: contents; }
+.mg-h { display: none; }
+html.has-side:not(.side-top) .mg { display: flex; flex-direction: column; gap: 2px; }
+html.has-side:not(.side-top):not(.side-mini) .mg-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 26px; margin-top: 8px; padding: 2px 10px 2px 12px;
+  border: 0; border-radius: 8px; background: none; color: color-mix(in srgb, var(--gold) 62%, var(--ink)); font: 600 12.5px/1.3 var(--f-body); text-align: left; cursor: pointer; transition: color .18s ease, background-color .18s ease; }
+.mg-h svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .65; transition: transform .2s ease, opacity .18s ease; }
+.mg-h:hover { color: var(--ink) !important; } .mg-h:hover svg { opacity: 1; }
+.mg-h:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.mg-h[aria-expanded="false"] svg { transform: rotate(-90deg); }
+/* folded: only the page you're on, and a dot by the name when a page inside has one */
+html.has-side:not(.side-top):not(.side-mini) .mg.shut > .tab:not([aria-selected="true"]) { display: none; }
+html.has-side:not(.side-top):not(.side-mini) .mg.shut:has(> .tab.has-req:not([hidden], [aria-selected="true"]), > .tab:not([hidden], [aria-selected="true"]) .pk-tdot:not([hidden])) .mg-h span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--buster); vertical-align: 1px; }
+/* only icons: a line between the groups */
+html.side-mini .mg { padding-top: 7px; margin-top: 5px; border-top: 1px solid var(--line); }
+/* a computer's rows are a little lower, so the groups' names cost no height */
+@media (min-width: 901px) and (pointer: fine) { html.has-side:not(.side-top) .side .tab { min-height: 38px; padding-block: 6px; } }
+@media (min-width: 901px) and (max-height: 960px) and (pointer: fine) { html.has-side:not(.side-top) .side .tab { min-height: 34px; padding-block: 4px; } }
+@media (max-width: 900px) { html.has-side:not(.side-top):not(.side-mini) .mg-h { min-height: 38px; font-size: 13.5px; } }
+
+/* the foot stays in sight while the pages scroll behind it: Librorum, then the account and the cog */
+html:not(.side-top) .side-tools { position: sticky; z-index: 1; bottom: -14px; flex-wrap: wrap; margin: auto -14px -14px; padding: 8px 14px 14px; background: var(--sd-bg2, var(--sunken)); }
+html:not(.side-top):not(.side-mini) .side-tools .side-sis { flex: 0 0 100%; }
+html.side-mini .side-tools { flex-wrap: nowrap; margin-inline: -12px; padding-inline: 12px; }
+
+/* across the top: the groups' names in the More menu, which scrolls when it's longer than the screen */
+.side-more-menu { max-height: calc(100dvh / var(--ui-z, 1) - var(--top-h, 60px) - 24px); overflow-y: auto; }
+.side-more-menu .mg-n { padding: 8px 12px 2px; color: color-mix(in srgb, var(--gold) 62%, var(--ink)); font-size: 12.5px; font-weight: 600; }
+.side-more-menu .mg-n:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--line); }
+.side-more-menu button { flex: none; }
+
+html[data-skin="paper"] .mg-h { font-family: var(--f-display) !important; font-size: 15px !important; font-weight: 400 !important; border-radius: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .mg-h svg { transition: none; } }
+/* (the gold rule goes on down past the foot) */
+html[data-ui="beta"] .side::after { z-index: 2; }

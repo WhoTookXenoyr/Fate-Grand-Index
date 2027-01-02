@@ -41,7 +41,7 @@ function uiTopFit() {
   const more = nav && nav.querySelector(".side-more"); if (!tabs || !more) return;
   const all = Array.from(tabs.querySelectorAll(".tab"));
   all.forEach((t) => t.classList.remove("nav-over"));
-  if (!root.classList.contains("side-top")) { more.hidden = true; uiMoreClose(); return; }
+  if (!root.classList.contains("side-top")) { more.hidden = true; uiMoreClose(); uiMark(); return; }
   const vis = all.filter((t) => !t.hidden && t.offsetWidth > 0), gap = parseFloat(getComputedStyle(tabs).columnGap) || 0;
   const room = nav.clientWidth, need = vis.reduce((a, t) => a + t.offsetWidth + gap, 0);
   const over = [];
@@ -53,9 +53,11 @@ function uiTopFit() {
   } else more.hidden = true;
   over.forEach((t) => t.classList.add("nav-over"));
   const m = document.getElementById("side-more-menu"), cur = over.some((t) => t.getAttribute("aria-selected") === "true");
+  let grp = ""; // (98-menu-groups.js: each group's name over its pages)
   if (m) m.innerHTML = over.map((t) => {
+    const g = t.closest(".mg"), gn = g ? g.getAttribute("aria-label") : "", head = gn && gn !== grp ? `<div class="mg-n" role="presentation">${esc(gn)}</div>` : ""; grp = gn;
     const name = (t.querySelector(".tab-t") || t).textContent.trim(), on = t.getAttribute("aria-selected") === "true";
-    return `<button type="button" role="menuitem" data-action="tab" data-tab="${esc(t.dataset.tab)}"${on ? ' aria-current="page"' : ""}><i class="tab-ic">${uiIcon(t.dataset.tab)}</i><span>${esc(name)}</span></button>`;
+    return head + `<button type="button" role="menuitem" data-action="tab" data-tab="${esc(t.dataset.tab)}"${on ? ' aria-current="page"' : ""}><i class="tab-ic">${uiIcon(t.dataset.tab)}</i><span>${esc(name)}</span></button>`;
   }).join("");
   const mb = more.querySelector(".side-more-btn"); if (mb) mb.classList.toggle("has-cur", cur);
   if (!over.length) uiMoreClose();

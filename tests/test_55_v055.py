@@ -54,8 +54,8 @@ with sync_playwright() as p:
     roster = json.dumps(pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).servants"), sort_keys=True)
 
     # ---------- the page ----------
-    check("Class Score is a page of its own, in the sidebar before Past Chaldea", pg.locator("#tab-classscore").get_attribute("aria-selected") == "true"
-          and pg.evaluate("[...document.querySelectorAll('.tabs .tab')].map((t) => t.dataset.tab).slice(-2).join()") == "classscore,past")
+    check("Class Score is a page of its own, in the sidebar after Materials", pg.locator("#tab-classscore").get_attribute("aria-selected") == "true"
+          and pg.evaluate("[...document.querySelectorAll('.tabs .tab')].map((t) => t.dataset.tab).join()").find("materials,classscore") > 0)
     # (0.67.0: the page shows each board as a piece of sky; pressing one opens it full screen)
     check("the nine boards on the page, Saber first", pg.locator('#classscore [data-action="sky-open"]').count() == 9 and pg.locator('#classscore .cso-card .cso-id b').first.inner_text() == "Saber")
     pg.click('#classscore [data-action="sky-open"][data-b="1"]'); pg.wait_for_timeout(700)

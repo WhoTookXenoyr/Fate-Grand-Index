@@ -43,7 +43,7 @@ with sync_playwright() as p:
 
     # ---------- the page ----------
     tabs = pg.evaluate("[...document.querySelectorAll('.tabs .tab')].map((t) => t.dataset.tab)")
-    check(f"Materials is a page of its own, before Class Score ({tabs[-4:]})", pg.locator("#tab-materials").get_attribute("aria-selected") == "true" and tabs[-3:] == ["materials", "classscore", "past"])
+    check(f"Materials is a page of its own, before Class Score ({tabs})", pg.locator("#tab-materials").get_attribute("aria-selected") == "true" and tabs[tabs.index("materials") + 1] == "classscore")
     groups = pg.evaluate("window.__fgiMaterials.groups()")
     gid = {g["id"]: g for g in groups}
     check(f"grouped as the game sorts them ({[g['n'] for g in groups]})", [g["id"] for g in groups] == ["qp", "gems", "statues", "b", "s", "g", "c", "x"])

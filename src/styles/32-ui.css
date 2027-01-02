@@ -68,15 +68,13 @@ html[data-ui="beta"] .side::after { content: ""; position: fixed; top: 0; bottom
 .side .eyebrow { order: 2; font-size: 0; line-height: 0; letter-spacing: 0; }
 .side .eyebrow .ver-chip { font-size: 11px; line-height: 1.5; margin: 2px 0 0 2px; }
 .side .story-plate-btn { margin-top: 4px; }
-/* (0.98.1) the way to the sister site, Fate/Grand Librorum, on the line of the NA/JP switch: always in sight, and the menu
-   gets no longer */
-html:not(.side-mini):not(.side-top) .side-top { flex-flow: row wrap; align-items: center; column-gap: 2px; }
-html:not(.side-mini):not(.side-top) .side-top > :not(.rg-pill, .side-sis) { flex: 0 0 100%; }
-.side-sis { order: 4; display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 30px; margin: 2px 0 0 auto; padding: 0 4px; border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .18s ease, background-color .18s ease; }
+/* (0.98.1) the way to the sister site, Fate/Grand Librorum: the last of the menu's groups, over the account, so it's always
+   in sight (72-menu-groups.css) */
+.side-sis { display: inline-flex; align-items: center; gap: 12px; flex: none; min-height: 38px; padding: 4px 14px; border-radius: 10px; color: var(--muted); font-size: 14.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .18s ease, background-color .18s ease; }
 .side-sis:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .side-sis:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.side-sis svg { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-html.side-mini .side-sis { align-self: center; justify-content: center; width: 42px; min-height: 34px; margin: 0; padding: 0; } html.side-mini .side-sis span { display: none; }
+.side-sis svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+html.side-mini .side-sis { align-self: center; justify-content: center; width: 42px; min-height: 34px; padding: 0; } html.side-mini .side-sis span { display: none; }
 /* the pages */
 .side-nav { position: relative; }
 .side .tabs { display: flex; flex-direction: column; gap: 2px; padding: 0; border-radius: 0; background: none; max-width: none; overflow: visible; align-self: stretch; }

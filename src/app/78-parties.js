@@ -5,7 +5,8 @@
      starting members (the support takes the empty starting slot, as before) and its sub members as columns in their
      metal, each with its position over it, their Saint Graph, class, stars, name, skills and NP, the Craft Essence,
      Lv and deck, HP and ATK. Pressing a member opens their page, as before.
-   - HP, ATK and the totals count the Craft Essences at their max level now, as the game's formation does (Fou too).
+   - HP, ATK and the totals count the Craft Essences too, as the game's formation does (Fou too): your own
+     copies (95-my-ces.js), or their max level when you don't have them.
    - Editing a party is the same stage: press a column to choose who goes there (your servants; for the support your
      Guests or a friend's copy of your servant), press its strip for a Craft Essence, × takes either off. The name, what
      it's for and the strategy are fields around it. What's saved is the same as before (names, Craft Essence names),
@@ -14,19 +15,26 @@
      ptViewHTML and ptEditHTML. */
 const PT_POS = ["Leader", "2nd", "3rd", "4th", "5th", "6th"];
 const ptByName = (n) => n ? S.servants.find((s) => s.name === n) || null : null;
-const ptCe = (n) => n ? ceByName(n) : null;
+// n: a Craft Essence's name; at: which of your copies of it (two in one party are two copies), or nothing for a friend's
+const ptCe = (n, at) => { const c = n ? ceByName(n) : null; return at == null ? c : ceMine(c, at); };
+// for each of the six, how many before them have the same Craft Essence
+function ptCopyNo(p) {
+  const ce = Array.isArray(p.ce) ? p.ce : [], names = ptNames(p), seen = new Map();
+  return names.map((n, i) => { const c = n && ce[i] ? ceByName(ce[i]) : null; if (!c) return 0; const k = seen.get(c.no) || 0; seen.set(c.no, k + 1); return k; });
+}
+const ptNames = (p) => [0, 1, 2].map((i) => (p.front || [])[i] || "").concat([0, 1, 2].map((i) => (p.back || [])[i] || ""));
 const ptCeAdd = (c, k) => (c && c[k] && c[k][1]) || 0;
-function ptStat(s, ceName, k) { const b = s ? total(s, k) : null; return b == null ? null : b + ptCeAdd(ptCe(ceName), k); }
+function ptStat(s, ceName, k, at) { const b = s ? total(s, k) : null; return b == null ? null : b + ptCeAdd(ptCe(ceName, at), k); }
 function ptPosHTML(i) { const k = i === 0 ? "lead" : i < 3 ? "start" : "sub"; return `<span class="pt-pos ${k}">${PT_POS[i]}</span>`; }
-function ptCeStrip(name, o) {
-  const c = ptCe(name);
-  if (c) return fmCeHTML(c, o);
+function ptCeStrip(name, o, at) {
+  const c = ptCe(name, at);
+  if (c) return fmCeHTML(c, Object.assign({note: at == null ? "" : ceTagHTML(c)}, o));
   // a name typed by hand that the data doesn't know: the name on the strip
   return o && o.act ? fmCeHTML(null, Object.assign({}, o, {empty: name || o.empty})) : `<span class="gs-ce${name ? " typed" : " none"}" title="${esc(name || "")}"><span>${esc(name || "No Craft Essence")}</span></span>`;
 }
 
 /* ---------- a party ---------- */
-function ptMemberCol(name, i, ceName, edit) {
+function ptMemberCol(name, i, ceName, edit, at) {
   const top = ptPosHTML(i), li = i === 3 ? "pt-sub-first" : "";
   const s = ptByName(name);
   const editMain = `data-action="pe-pick" data-i="${i}"`;
@@ -36,12 +44,12 @@ function ptMemberCol(name, i, ceName, edit) {
   }
   if (!s) return fmColHTML({li: li + " pt-miss", metal: "gold", top: top, main: editMain, label: `${PT_POS[i]}: ${name}, not in your roster. Change`, empty: {t: esc(name), sub: "Not in your roster"},
     after: `<button type="button" class="pt-x" data-action="pe-x" data-i="${i}" aria-label="Take ${esc(name)} out">×</button>`});
-  const ces = edit ? ptCeStrip(ceName, {act: `data-action="pe-ce" data-i="${i}"`, empty: "Craft Essence", label: ceName ? `${PT_POS[i]}'s Craft Essence: ${ceName}. Change` : `Choose a Craft Essence for ${s.name}`})
+  const ces = edit ? ptCeStrip(ceName, {act: `data-action="pe-ce" data-i="${i}"`, empty: "Craft Essence", label: ceName ? `${PT_POS[i]}'s Craft Essence: ${ceName}. Change` : `Choose a Craft Essence for ${s.name}`}, at)
       + (ceName ? `<button type="button" class="gs-cex" data-action="pe-cex" data-i="${i}" aria-label="Take ${esc(ceName)} off" title="Take it off">×</button>` : "")
-    : ptCeStrip(ceName, {empty: "No Craft Essence"});
+    : ptCeStrip(ceName, {empty: "No Craft Essence"}, at);
   return fmColHTML({s: s, li: li, top: top, main: edit ? editMain : `data-action="goto" data-id="${esc(s.id)}"`,
     label: edit ? `${PT_POS[i]}: ${s.name}. Change` : `${PT_POS[i]}: ${s.name}, level ${s.level ?? "not set"}. Open details`,
-    ces: ces, hp: ptStat(s, ceName, "hp"), atk: ptStat(s, ceName, "atk"),
+    ces: ces, hp: ptStat(s, ceName, "hp", at), atk: ptStat(s, ceName, "atk", at),
     after: edit ? `<button type="button" class="pt-x" data-action="pe-x" data-i="${i}" aria-label="Take ${esc(s.name)} out of the party">×</button>` : ""});
 }
 function ptSupportCol(p, edit, li) {
@@ -61,19 +69,20 @@ function ptSupportCol(p, edit, li) {
 }
 function ptCols(p, edit) {
   const ce = Array.isArray(p.ce) ? p.ce : [], front = [0, 1, 2].map((i) => (p.front || [])[i] || ""), back = [0, 1, 2].map((i) => (p.back || [])[i] || "");
+  const at = ptCopyNo(p);
   let cols;
-  if (edit) cols = front.map((n, i) => ptMemberCol(n, i, ce[i], true)).concat([ptSupportCol(p, true)]);
+  if (edit) cols = front.map((n, i) => ptMemberCol(n, i, ce[i], true, at[i])).concat([ptSupportCol(p, true)]);
   else {
     const gi = p.guest ? front.findIndex((n) => !n) : -1;
-    cols = front.map((n, i) => i === gi ? ptSupportCol(p, false) : ptMemberCol(n, i, ce[i], false));
+    cols = front.map((n, i) => i === gi ? ptSupportCol(p, false) : ptMemberCol(n, i, ce[i], false, at[i]));
     if (p.guest && gi < 0) cols.push(ptSupportCol(p, false));
   }
-  return cols.concat(back.map((n, i) => ptMemberCol(n, 3 + i, ce[3 + i], edit)));
+  return cols.concat(back.map((n, i) => ptMemberCol(n, 3 + i, ce[3 + i], edit, at[3 + i])));
 }
 function ptTotals(p) {
-  const ce = Array.isArray(p.ce) ? p.ce : [], names = [0, 1, 2].map((i) => (p.front || [])[i] || "").concat([0, 1, 2].map((i) => (p.back || [])[i] || ""));
-  const own = names.map((n, i) => ({s: ptByName(n), c: ce[i]})).filter((x) => x.s);
-  const sum = (k) => { const v = own.map((x) => ptStat(x.s, x.c, k)); return v.some((y) => y != null) ? v.reduce((a, y) => a + (y || 0), 0) : null; };
+  const ce = Array.isArray(p.ce) ? p.ce : [], names = ptNames(p), at = ptCopyNo(p);
+  const own = names.map((n, i) => ({s: ptByName(n), c: ce[i], at: at[i]})).filter((x) => x.s);
+  const sum = (k) => { const v = own.map((x) => ptStat(x.s, x.c, k, x.at)); return v.some((y) => y != null) ? v.reduce((a, y) => a + (y || 0), 0) : null; };
   const cost = own.reduce((a, x) => a + (COST[clamp(num(x.s.rarity) || 0, 0, 5)] || 0), 0);
   return {atk: sum("atk"), hp: sum("hp"), cost: cost, gaps: own.some((x) => total(x.s, "atk") == null)};
 }
@@ -83,7 +92,7 @@ function ptViewHTML(p) {
     <p class="pt-tot"><span><i>TOTAL ATK</i><b>${fmt(T.atk)}</b></span><span><i>TOTAL HP</i><b>${fmt(T.hp)}</b></span><span><i>COST</i><b>${T.cost}</b></span></p>
     <div class="party-acts"><button class="btn sm ghost" type="button" data-action="party-img" data-id="${esc(p.id)}" title="Make a picture of this party to save or share">Share image</button>${S.readOnly ? "" : `<button class="btn sm" type="button" data-action="edit-party" data-id="${esc(p.id)}">Edit party</button>`}</div>`;
   return `<article class="party pt-stage" data-party="${esc(p.id)}">${fmStageHTML({cls: "gs-party", label: `Party: ${p.name}`, head: head, cols: ptCols(p, false)})}
-    ${T.gaps ? `<p class="sup-note">Some stats aren't filled in, so the totals leave them out.</p>` : ""}
+    ${T.gaps ? `<p class="sup-note">Some stats aren't filled in, so the totals leave them out.</p>` : ""}${ptCeNote(p)}
     ${p.strategy ? `<p class="strategy pt-strategy">${esc(p.strategy)}</p>` : ""}</article>`;
 }
 
@@ -108,7 +117,7 @@ function ptEditHTML(p) {
     </div>
     ${fmStageHTML({cls: "gs-party", label: `Editing ${d.name || "a new party"}`, cols: ptCols(view, true),
       head: `<div class="pt-name"><h3>${esc(d.name || "New party")}</h3><p class="for">Press a column to choose who goes there, and its strip for a Craft Essence.</p></div>`})}
-    <p class="pt-edit-note">The support takes the empty starting slot, so leave one of the first three empty for it.</p>
+    <p class="pt-edit-note">The support takes the empty starting slot, so leave one of the first three empty for it.</p>${ptCeNote(view)}
     <div class="form-grid">${fld("pt-strategy", "Strategy", area("pt-strategy", d.strategy), "full")}</div>
     <p class="form-error" id="pt-error" hidden></p>
     <div class="form-actions">
@@ -142,6 +151,7 @@ document.addEventListener("click", (e) => {
   if (act === "pe-cex") { if (gi) d.guestCe = ""; else d.ce[i] = ""; ptRedraw(); return; }
   if (act === "pe-ce") {
     const who = gi ? d.guest : names()[i];
+    CEP.who = calcKitOf(ptByName(who)); CEP.not = gi; // (a support's Craft Essence is a friend's)
     openCep(`${label}'s Craft Essence${who ? " (" + who + ")" : ""}`, (c) => { if (!c) return; if (gi) d.guestCe = c.n; else d.ce[i] = c.n; ptRedraw(); });
     return;
   }

@@ -190,7 +190,7 @@ function plSecHTML(s, a) {
     const coinTile = T.coinShort.length ? `<div class="pl-tile"><i class="pl-tic" aria-hidden="true">¢</i><div><b>${T.coinShort.length}</b><span>${T.coinShort.length === 1 ? "servant is" : "servants are"} short of coins</span><span class="pl-trow muted">${esc(T.coinShort.map((x) => x[0] + " " + x[1]).join(" · "))}</span></div></div>` : "";
     body = T.list.length ? `<p class="pl-note">Every plan added up: ${T.list.map((x) => `<button type="button" class="linkish" data-action="select" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join(", ")}.</p>
       ${plTilesHTML(T, coinTile)}
-      ${ids.length ? `<div class="pl-scroll"><table class="pl-tb"><thead><tr><th>Material</th><th class="n">Need</th><th class="n">Have</th><th class="n">Short</th></tr></thead><tbody>${ids.map((id) => itemRow(id, T.items.get(id), T.who.get(id))).join("")}</tbody></table></div>` : ""}`
+      ${ids.length ? `<div class="pl-scroll"><table class="pl-tb"><thead><tr><th>Material</th><th class="n">Need</th><th class="n">Have</th><th class="n">Short</th></tr></thead><tbody>${ids.map((id) => itemRow(id, T.items.get(id), T.who.get(id))).join("")}</tbody></table></div>` : ""}<div data-farm="all"></div>`
       : `<p class="tr-none">No plans yet. Pick targets above for any servant and they're added up here.</p>`;
   } else if (planEmpty(c)) {
     body = `<p class="tr-none">${p.any ? "Nothing left to spend: this plan is done." : "Pick a target level, skills or appends above to see what it takes."}</p>`;
@@ -201,7 +201,7 @@ function plSecHTML(s, a) {
     const ids = [...c.items.keys()].sort((x, y) => x - y);
     const what = [c.asc ? plural(c.asc, "ascension") : "", c.grails ? plural(c.grails, "Grail") : "", c.skl ? plural(c.skl, "skill level") : "", c.apl ? plural(c.apl, "append level") : ""].filter(Boolean).join(", ");
     body = `<p class="pl-note">${esc(what)}.</p>${plTilesHTML(c, coinTile)}
-      ${ids.length ? `<div class="pl-scroll"><table class="pl-tb"><thead><tr><th>Material</th><th class="n">Need</th><th class="n">Have</th><th class="n">Short</th></tr></thead><tbody>${ids.map((id) => itemRow(id, c.items.get(id))).join("")}</tbody></table></div>` : ""}
+      ${ids.length ? `<div class="pl-scroll"><table class="pl-tb"><thead><tr><th>Material</th><th class="n">Need</th><th class="n">Have</th><th class="n">Short</th></tr></thead><tbody>${ids.map((id) => itemRow(id, c.items.get(id))).join("")}</tbody></table></div>` : ""}<div data-farm="one"></div>
       ${ro ? "" : `<div class="pl-done"><button type="button" class="btn sm primary" data-action="pl-done">Done: set ${esc(s.name)} to the plan</button><span class="muted">Takes what it used out of what you have. You can undo it.</span></div>`}`;
   }
   const nPlans = S.servants.filter((x) => x.plan).length;

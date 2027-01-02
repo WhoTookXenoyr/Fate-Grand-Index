@@ -17,7 +17,7 @@ the page (site/data/quests-<region>-<hash>.json), which the page fetches when so
   kind: the item's type on Atlas Academy, "ce" (number: its collection number) or "exp" (number: its stars)
   quest: id; w, wn its war and the war's name; ev the event; n its name; sp the place; ap; pod Storm Pods; lv the
     recommended level; bond; exp; ph the phase this is (the last one, which repeats); from, to (seconds; to only when it
-    closes soon enough to matter); day the weekdays it's open (0 Sunday); once 1 when only the first clear drops; cls classes;
+    closes soon enough to matter); day the weekdays it's open (0 Sunday); once 1 when only the first clear drops; raid 1 for a raid (over when its HP is gone); cls classes;
     fld field traits; nv how many line-ups of enemies were seen (more than 1: this is one of them); hint the game's own;
     runs how many runs the drops are from, and d the drops: [item id, how many at a time, times a run on average];
     st the waves, each {"e": the enemies on the field and behind them, "call": ones an enemy calls in}
@@ -94,6 +94,7 @@ def small(d):
     pod = sum(x.get("amount") or 0 for x in d.get("consumeItem") or [] if (x.get("item") or {}).get("id") == 49)
     if pod: o["pod"] = pod
     if "dropFirstTimeOnly" in (d.get("flags") or []): o["once"] = 1
+    if "raid" in (d.get("flags") or []): o["raid"] = 1
     day = [c["targetId"] for c in d.get("releaseConditions") or [] if c.get("type") == "weekdays"]
     if day: o["day"] = [i for i in range(7) if day[0] >> (i + 1) & 1]
     hint = "\n".join((h.get("message") or "").strip() for h in d.get("hints") or []).strip()

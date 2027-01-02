@@ -16,11 +16,11 @@ def check(label, ok):
 launch = lambda p: p.chromium.launch(**({"executable_path": os.environ["CHROMIUM"]} if os.environ.get("CHROMIUM") else {}))
 PW = "correct horse battery"
 WHO = {"Noyr": "owner@example.test", "Friend": "friend@example.test", "Asked": "asked@example.test", "Stranger": "stranger@example.test", "Second": "second@example.test"}
-FILES = ["/librorum/", "/librorum/data.js", "/librorum/app.js", "/librorum/reader.js", "/librorum/stage.js", "/librorum/effects.js", "/librorum/clock.js", "/librorum/moments.js", "/librorum/cards.js", "/librorum/rare.js", "/librorum/chimes.js", "/librorum/enhance.js", "/librorum/own.js", "/librorum/own/zero-percent/story.txt", "/librorum/own/zero-percent/sprite.webp", "/librorum/app.css", "/librorum/logo.webp", "/librorum/fonts/LICENSES.txt"]
+FILES = ["/librorum/", "/librorum/data.js", "/librorum/app.js", "/librorum/reader.js", "/librorum/stage.js", "/librorum/effects.js", "/librorum/clock.js", "/librorum/moments.js", "/librorum/cards.js", "/librorum/rare.js", "/librorum/chimes.js", "/librorum/enhance.js", "/librorum/own.js", "/librorum/own/zero-percent/story.txt", "/librorum/novel/100.txt", "/librorum/novel.js", "/librorum/own/zero-percent/sprite.webp", "/librorum/app.css", "/librorum/logo.webp", "/librorum/fonts/LICENSES.txt"]
 # other spellings of the same address, which must not walk around the check
 # (1 Jan 2027: and the scripts of our own stories, which are read through the check like data.js)
 STORY = "/librorum/own/zero-percent/story.txt"
-ODD_STORY = ["/librorum//own/zero-percent/story.txt", "//librorum/own/zero-percent/story.txt", "/librorum/own//zero-percent/story.txt", "/librorum%2Fown/zero-percent/story.txt",
+ODD_STORY = ["/librorum//novel/100.txt", "/librorum%2Fnovel/100.txt", "/librorum//own/zero-percent/story.txt", "//librorum/own/zero-percent/story.txt", "/librorum/own//zero-percent/story.txt", "/librorum%2Fown/zero-percent/story.txt",
   "/%6cibrorum/own/zero-percent/story.txt", "/Librorum/own/zero-percent/story.txt", "/librorum/own/zero-percent/story.txt?x=1"]
 ODD = ["/librorum/index.html", "/librorum/index", "/librorum//data.js", "/%6cibrorum/data.js", "/librorum%2Fdata.js", "//librorum/data.js", "/x/../librorum/data.js", "/Librorum/data.js", "/librorum/data.js?x=/api/me"]
 
@@ -46,7 +46,7 @@ def run(base):
         odd = [cl.get(f) for f in ODD]
         check(f"{n}: other spellings don't get in ({[g[0] for g in odd]})", not any(b"FGL_DATA=" in (g[1] if isinstance(g[1], bytes) else b"") for g in odd))
         st = [cl.get(f) for f in [STORY] + ODD_STORY]
-        check(f"{n}: a story's script stays shut, however its address is spelled ({[g[0] for g in st]})", not any(b"[charaSet" in (g[1] if isinstance(g[1], bytes) else b"") for g in st))
+        check(f"{n}: a story's script stays shut, however its address is spelled ({[g[0] for g in st]})", not any(w in (g[1] if isinstance(g[1], bytes) else b"") for g in st for w in (b"[charaSet", b"{1}")))
     for n in ("Noyr", "Friend"):
         got = [c[n].get(f) for f in FILES]
         check(f"{n}: every file opens ({[g[0] for g in got]})", all(g[0] == 200 for g in got) and b"FGL_DATA=" in got[1][1])

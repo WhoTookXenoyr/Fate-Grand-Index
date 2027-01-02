@@ -152,4 +152,4 @@ python3 tests/api/test_hosted_ui.py           # the site in a browser
 
 The sister site for reading (servants' lore, skills, the story) lives at `/librorum/` and shares F/GI's accounts. It's private: it opens for the account in `OWNER` and for the friends that account has accepted, and for nobody else. Without `OWNER` it stays shut for everyone. Accepting or removing a friend on F/GI is all there is to letting someone in or out. Its source is in `librorum/`, the sign-in check in `server/librorum.js`; `python3 tools/build.py` builds it with the rest.
 
-The story isn't stored here. The reader fetches it from Atlas Academy in the visitor's browser.
+The story isn't stored here. The reader fetches it from Atlas Academy in the visitor's browser. The novels (`librorum/novel/`) hold only our own narration; the characters' lines in them are fetched the same way.

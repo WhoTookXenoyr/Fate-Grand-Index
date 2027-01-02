@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.13-beta";
+const APP_VER = "0.99.14-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.14-beta", d: "2 Jan 2027", t: "Where to farm", i: [
+    "<b>The Planner says where to farm</b> what you're short on: which quests, how many runs, how much AP, and what they bring. It's under the materials, for one servant and for all your plans, and on the <b>Materials</b> page.",
+    "<b>Least AP</b> looks at everything you need at once, because one run often brings several things. <b>Fewer runs</b> picks bigger quests, and <b>One by one</b> shows the best quest for each material.",
+    "An event quest never gets more runs than your AP allows before it closes. <b>Storm Pod</b> quests are there when you tick them.",
+    "If you've set your place on the <b>Story</b> page, it only sends you to chapters you've reached.",
+  ]},
   {v: "0.99.13-beta", d: "2 Jan 2027", t: "The menu in groups", i: [
     "<b>The menu has groups now</b>: <b>Chaldea</b> is what you have, <b>Archive</b> is what you look up, and <b>Play</b> is what you try out. Home is still on top.",
     "<b>Press a group's name to fold it</b>. It stays that way in this browser, and a folded group still shows the page you're on.",

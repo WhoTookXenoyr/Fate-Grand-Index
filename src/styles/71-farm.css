@@ -1,4 +1,4 @@
-/* ================= Where to farm (96-farm.js) ================= */
+/* ================= 0.99.14: Where to farm (96-farm.js) ================= */
 [data-farm]:empty { display: none; }
 .fm-d { border-radius: 14px; background: var(--sunken); }
 .pl-out > [data-farm] { margin: 12px 0; }

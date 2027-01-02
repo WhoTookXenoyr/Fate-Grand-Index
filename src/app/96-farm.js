@@ -1,4 +1,4 @@
-/* ================= Where to farm (item 16 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
+/* ================= 0.99.14: Where to farm (item 16 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
    "The Planner says what you're short on. This says which free quest to run, how many times and for how much AP."
    - A panel in three places: the Planner for one servant, its "All plans", and the Materials page (for what that page counts).
      Each counts exactly what the "short" numbers beside it do. The quests are fetched only once an open panel needs them.

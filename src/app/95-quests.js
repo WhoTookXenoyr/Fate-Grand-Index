@@ -333,8 +333,8 @@ function qpPop() {
   const list = !at && !!QP.id; qpSet(at ? at[0] : 0, at ? at[1] : 0); S.tab = "quests"; if (!isWide()) S.selected = null;
   renderChrome(); if (typeof syncPageTheme === "function") syncPageTheme(); renderAll(); window.scrollTo({top: list ? QP.y : 0}); return true;
 }
-const navHash95 = navHash;
-navHash = () => S.tab === "quests" && QP.id ? "quest/" + QP.id + (QP.ph ? "/" + QP.ph : "") : navHash95();
+const navHashQp = navHash;
+navHash = () => S.tab === "quests" && QP.id ? "quest/" + QP.id + (QP.ph ? "/" + QP.ph : "") : navHashQp();
 // the quest's enemies in Battle, from the record that's already here
 function qpBattle() {
   const b = qpCur(); if (!b || !b.q) return; const q = b.q, ph = qpPhase(q), P = btSetup();
@@ -395,12 +395,12 @@ UI_IC.quests = '<path d="M5 20.5V4.5M5 5h11.5l-2 3.5 2 3.5H5"/><path d="M13 20.5
   try { foot.innerHTML = footHTML(); renderFoot(); } catch (e) {}
 })();
 MT_TIPS.quests = "Every quest you can farm, Senpai, with its enemies and drops. Open one, and I'll show you who from your list fits.";
-const renderAll95 = renderAll;
-renderAll = function () { const r = renderAll95.apply(this, arguments); if (S.tab === "quests") qpRender(); return r; };
-const renderChrome95 = renderChrome;
+const renderAllQp = renderAll;
+renderAll = function () { const r = renderAllQp.apply(this, arguments); if (S.tab === "quests") qpRender(); return r; };
+const renderChromeQp = renderChrome;
 // (drawn when you come to it, and put away when you leave)
 renderChrome = function () {
-  const r = renderChrome95.apply(this, arguments), on = S.tab === "quests", b = qpBox();
+  const r = renderChromeQp.apply(this, arguments), on = S.tab === "quests", b = qpBox();
   if (b && on && (!QP.was || !b.childElementCount)) qpRender(); else if (b && !on && QP.was) b.innerHTML = "";
   QP.was = on; return r;
 };

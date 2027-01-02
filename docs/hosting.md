@@ -18,7 +18,7 @@ You need:
 
 ## 0. Before you start
 
-Merge the pull requests in order: #11 (0.24.0), #12 (0.25.0), then #13 (0.26.0). The site is built from what's on `main`, and the `site/` folder it serves only exists from 0.26.0 on.
+Merge the pull requests in order: #11 (0.24.0), #12 (0.25.0), then #13 (0.26.0). The site is built from what's on `main`, and the site only exists from 0.26.0 on.
 
 To try it before merging, skip ahead. Cloudflare also builds every branch as a *preview* (see step 7).
 
@@ -32,7 +32,7 @@ To try it before merging, skip ahead. Cloudflare also builds every branch as a *
 5. **Production branch:** `main`.
 6. **Build settings:**
    - Framework preset: **None**
-   - Build command: *(leave empty)*
+   - Build command: **`python3 tools/build.py`** (empty until 2 Jan 2027, when the built site was still in the repo)
    - Build output directory: **`site`**
    - Root directory: *(leave empty)*
 7. Click **Save and Deploy**. The first deploy works, but signing in won't until steps 2–4 are done.
@@ -150,6 +150,6 @@ python3 tests/api/test_hosted_ui.py           # the site in a browser
 
 ## Fate/Grand Librorum (`/librorum/`)
 
-The sister site for reading (servants' lore, skills, the story) lives at `/librorum/` and shares F/GI's accounts. It's private: it opens for the account in `OWNER` and for the friends that account has accepted, and for nobody else. Without `OWNER` it stays shut for everyone. Accepting or removing a friend on F/GI is all there is to letting someone in or out. Its source is in `librorum/`, the sign-in check in `server/librorum.js`; `python3 tools/build.py` builds it with the rest.
+The sister site for reading (servants' lore, skills, the story) lives at `/librorum/` and shares F/GI's accounts. It opens for anyone signed in with an F/GI account (0.98.1; before that, only `OWNER` and that account's friends); signed-out visitors get a page asking them to sign in, and search engines are told to stay out. `mayRead` in `server/librorum.js` is the one place that decides who gets in: to close it, make that return `false` and deploy. Its source is in `librorum/`, the sign-in check in `server/librorum.js`; `python3 tools/build.py` builds it with the rest.
 
 The story isn't stored here. The reader fetches it from Atlas Academy in the visitor's browser. The novels (`librorum/novel/`) hold only our own narration; the characters' lines in them are fetched the same way.

@@ -31,8 +31,24 @@ jobs:
         with:
           node-version: "22"
 
-      - name: The committed page is what src/ builds
-        run: python tools/build.py --check
+      # 2 Jan 2027: the built files aren't committed any more; Cloudflare builds them from the same commit
+      - name: Nothing tools/build.py makes is committed
+        run: |
+          built=$(git ls-files --cached --ignored --exclude-standard -- site dist server)
+          if [ -n "$built" ]; then echo "::error::Built files are committed; take them out with git rm -r --cached:"; echo "$built"; exit 1; fi
+
+      - name: The page builds, and builds the same twice
+        run: |
+          python tools/build.py
+          python tools/build.py --check
+
+      - name: Keep main's page as one file to download
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fate_Grand_Index
+          path: dist/Fate_Grand_Index.html
+          retention-days: 90
 
       - name: The bundled three.js and vanta.js are the published releases
         # (14 Nov 2026, security review: they go into the page as they are)
@@ -122,6 +138,7 @@ jobs:
           python tests/api/test_hosted_limits.py
           python tests/api/test_hosted_space.py
           python tests/api/test_hosted_librorum.py
+          python tests/api/test_hosted_bazaar.py
 
       - name: The site in a browser
         env:

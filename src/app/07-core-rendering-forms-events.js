@@ -438,6 +438,8 @@ function renderDossier(force) {
       <div class="stat-grid">${statBox("hp", "HP", hp, num(s.hp), s.fouHp)}${statBox("atk", "ATK", atk, num(s.atk), s.fouAtk)}</div>${goalHTML(s)}
     </section>
 
+    ${sprSvHTML(s)}
+
     ${skSetsPanelHTML(s)}
 
     ${skillsSectionHTML(s)}

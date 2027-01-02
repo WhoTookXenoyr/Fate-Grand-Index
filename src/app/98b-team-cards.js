@@ -1,4 +1,4 @@
-/* ================= Team cards (item 27 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
+/* ================= 0.99.15: Team cards (item 27 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
    "Save a team, share it, and copy its FGA command."
    - Every team the turn finder shows (98-turns.js) can be kept. A card holds only numbers: the quest, who's in it at which
      levels, their Craft Essences, the Mystic Code and the plan. What you see is played again from those (tnPlay), so the

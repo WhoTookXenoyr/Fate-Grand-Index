@@ -1,4 +1,4 @@
-/* ================= Team cards (98b-team-cards.js) ================= */
+/* ================= 0.99.15: Team cards (98b-team-cards.js) ================= */
 .tc-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .tc-b:not(:empty) { margin-bottom: 18px; }
 .tc-h { margin: 0; font-size: 15px; }

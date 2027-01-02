@@ -1,4 +1,4 @@
-/* ================= The turn finder, part 1: playing three turns (item 26 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
+/* ================= 0.99.11: The turn finder, part 1: playing three turns (item 26 of the road to 1.0, approved by Noyr on 2 Jan 2027) =================
    "Searches your servants, Craft Essences, Mystic Codes and friends' supports for teams that clear in 3 turns, with the
    worst-roll margin shown."
    This file plays a plan: who is there, which skill when and on whom, who uses their Noble Phantasm in which turn. It says

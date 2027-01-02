@@ -276,7 +276,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
-## The turn finder (2 Jan 2027)
+## 0.99.11-beta: the turn finder (2 Jan 2027)
 
 - **Item 26 of the road to 1.0**: "Searches your servants, Craft Essences, Mystic Codes and friends' supports for teams that clear in 3 turns, with the worst-roll margin shown." A section on every quest's page: "Teams that clear it in 3 turns".
 - **What skills do in numbers** comes from `tools/team_data.py` (its comment explains every letter), out of the exports in `data/atlas/`; `tools/build.py` publishes it as `data/teams/<region>-<hash>.json`, which the page asks for when someone presses the button. Effects that go off later (Oberon's sleep, NP at the end of a turn) and the game's chart of classes come from `tools/fetch_later_skills.py`, run by the NA data job. What isn't certain (a chance under 100%, low HP) is left out, so it can only be too careful.

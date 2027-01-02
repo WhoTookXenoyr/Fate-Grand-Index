@@ -427,3 +427,22 @@ main:has(.map.qm){max-width:1840px}.sheet:has(.map.qm){padding-inline:clamp(12px
 /* a story of our own with a map: the water of before fades while the new one is already there */
 .mi.gone{animation:seaout 2.6s .5s ease-in-out forwards}@keyframes seaout{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.mi.gone{display:none}}
+
+/* ---------- a chapter as a novel ---------- */
+.novel{position:relative;max-width:860px;margin-inline:auto}
+.novel>:where(h1,.sub,p,.acts,.toc,header,.prose){max-width:36rem;margin-inline:auto}
+.novel>h1,.novel>.sub{text-align:center;max-width:none}
+.novel figure{margin:calc(-1*clamp(20px,3.6vw,44px)) calc(-1*clamp(20px,3.6vw,44px)) 0;height:clamp(150px,26vw,250px);overflow:hidden;border-radius:15px 15px 0 0;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+.novel figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.novel header{text-align:center;padding:14px 0 30px}.novel header h1{font-size:clamp(30px,4.4vw,46px)}.novel .nth{margin:0 0 8px;color:var(--gold);font-weight:550}
+.type{position:absolute;right:16px;top:16px;display:flex;gap:6px}.type .btn{min-width:42px;padding:8px;font-size:14px}.type .btn+.btn{font-size:20px}
+.prose{font-family:Literata,Georgia,serif;font-size:calc(19px*var(--type,1));line-height:1.68;hyphens:manual;overflow-wrap:break-word}
+.prose p{margin:0;text-indent:1.5em}.prose p.first{text-indent:0}
+.prose>*{scroll-margin-top:6px}
+.prose hr{width:72px;height:1px;border:0;margin:2.3em auto;background:var(--gold)}
+.prose>.first:first-child::first-letter{font-size:2.5em;line-height:1;color:var(--gold)}
+.novel>.acts{margin-top:44px;justify-content:space-between}.novel>.acts .go:only-child{margin-inline:auto}
+.toc{width:100%;list-style:none;padding:0;margin-top:26px;border-top:1px solid var(--line)}
+.toc li{border-bottom:1px solid var(--line);color:var(--muted)}.toc li>*{display:flex;gap:16px;padding:12px 4px;text-decoration:none}.toc li>*>span{min-width:1.6em;color:var(--gold);font-variant-numeric:tabular-nums}
+.toc a{color:var(--ink)}.toc a:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.toc [aria-current] a{font-weight:650}
+@media (max-width:760px){.prose{font-size:calc(18px*var(--type,1));line-height:1.62}}

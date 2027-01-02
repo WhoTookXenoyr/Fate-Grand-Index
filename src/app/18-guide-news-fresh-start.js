@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.2-beta";
+const APP_VER = "0.99.3-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.3-beta", d: "2 Jan 2027", t: "Fuyuki as a novel", i: [
+    "Fate/Grand Librorum: <b>read Fuyuki as a novel</b>, for when you don't want a visual novel. Its button is on Fuyuki's page under Story. The characters say what they say in the game; the prose around them is new, and you're the one telling it.",
+    "It keeps your place, the letters can be made bigger or smaller, and a chapter you finish in the book counts as read in the story reader too.",
+  ]},
   {v: "0.99.2-beta", d: "2 Jan 2027", t: "Angel's Bazaar", i: [
     "JP Chaldea: a new page, <b>Bazaar</b>, with the <b>six material trades of the day</b> and every day the official site has announced.",
     "It knows your <b>Materials</b>: a trade lights up when you're short on what you get and have what you give to spare. Your own needs come first, so it never offers up something you need.",

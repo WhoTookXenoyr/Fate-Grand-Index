@@ -1,0 +1,2195 @@
+// Fuyuki as a novel (src/novel.js reads this). The narration is ours. What the characters say isn't in here:
+// {12} is line 12 of the scene above it, fetched from Atlas Academy by the reader's own browser.
+//   == quests that are read once this chapter is | its title | the picture above it
+//   @scene how many lines the scene has          ***  a break
+//   {12} {12-14} {12}{14} in quotes, together    {12:1} {12:2-} {12:2-3} only some of its sentences
+//   {12,} a comma for its last full stop         {=12} without quotes         {c3.0} the first answer of the third choice
+//   _slanted_
+
+== | The Last Candidate | 10110
+@0100000010 11
+
+The mountain had no business having a door in it.
+
+I'd been looking at snow for so long that the white had stopped meaning anything, and then there it was, a ring of pale wall sunk into the slope, and a gate in the wall, and a small blue light above the gate that turned to look at me.
+
+_{1}_
+
+The voice was a woman's, or had been built to sound like one. It didn't ask me to come in out of the wind.
+
+_{2}_
+
+I put my hand where the light told me to. Something pricked my finger. Something else, which I felt in my back teeth more than heard, went through me from top to bottom and seemed to find what it was looking for.
+
+_{3-4}_
+
+It was nice to have that confirmed.
+
+_{5-6}_
+
+The gate stayed shut. I stood in front of it and stamped my feet.
+
+_{7-8}_
+
+I said I was fine, really, I could just wait. The voice had a list to get through.
+
+_{9}_
+
+_{10}_
+
+The snow went out like a lamp.
+
+_{11}_
+
+For three minutes I stood on a plain that wasn't there, and three strangers stood in front of me: a girl with a sword, a man with a spear, a man with a bow. They were looking over their shoulders at me. It took me an embarrassing amount of time to understand that they were waiting to be told what to do. Across from us, something the size of a delivery van, made of stone, got to its feet.
+
+I pointed at it. That was all I could think of. The three of them moved, and I have never since been able to describe it properly, except to say that when people talk about heroes they're usually describing it wrong.
+
+Then the plain folded up, my knees went with it, and I remember thinking that the floor of a secret mountain base was cleaner than I'd expected.
+
+***
+
+@0100000011 199
+
+{1}
+
+Something was breathing on my face.
+
+{2}
+
+{c1.1,} I tried to say. I don't think it came out as words.
+
+{3}
+
+Somebody was there. I could feel them deciding whether to speak.
+
+{4}
+
+I opened my eyes. There was a great deal of ceiling, all of it white. In front of the ceiling was a girl in glasses, bending over me with her hands on her knees, her pale hair fallen across one eye. She looked as if she'd found me in a book and was checking the picture against the text.
+
+{c2.0}
+
+{5}
+
+She considered it. Nobody had ever put so much honest work into that question on my account.
+
+{6,} she decided. {7}
+
+I thought she was leaving a fine first impression, but I was lying on my back at the time. I tried something easier. {c2.1}
+
+{8} She straightened up, visibly relieved, and pointed down the hall one way and then the other. {9}
+
+None of which I had heard of. I nodded.
+
+{10} she said. {11}
+
+{c3.0}
+
+{12}
+
+From somewhere near my ear came an indignant noise.
+
+{14}
+
+{15} The girl moved aside so that I could be presented. {16}
+
+Squirrel-like was generous. He was white and round and mostly tail, with a collar, and the eyes of someone who has been kept waiting. One of my cheeks was still damp. I had a fair idea who was responsible.
+
+{17}
+
+{18} said Fou, and was gone round the corner before I'd got up on one elbow.
+
+{19} She didn't seem worried.
+
+{c4.0}
+
+{20} She thought about this, and then bowed, very slightly. {21}
+
+I had been in the building for ten minutes and I already had a job. I was still working out how to say thank you when somebody else's footsteps came along the hall.
+
+{22}
+
+It was a man in a green coat and a tall hat, with a lot of hair and a kind, tired face, the sort of man you'd ask for directions. He had been smiling at the girl. When he saw me on the floor the smile stayed where it was while the rest of him caught up.
+
+{23}
+
+He held out a hand and pulled me to my feet. {24-25}
+
+I told him.
+
+{26,} he said, and shook the hand he was still holding. {27-28}
+
+The honest answer was so bad that I tried to go round it. {c5.0}
+
+{29}
+
+{30} said the girl. Mash. That was the name she'd had and not got to use; the man had simply said it, walking up, and now I had it too. She'd meant to be helpful. I could feel my ears turning red.
+
+{31} He had the grace to look sorry for asking. {34-36}
+
+Forty-eight of us, then, and I was the one they had rounded up with. He said it so warmly that it nearly sounded like a compliment.
+
+{37-38}
+
+He had stopped with his head on one side. {39}
+
+{40}
+
+{41} He looked at the floor, and at me, and his face cleared. {42-44}
+
+So the plain had been real enough to knock me over, and I'd walked in here with my eyes shut and lain down. It was a great start.
+
+{45} He glanced at his watch and winced. {46}
+
+{c6.0}
+
+{47-48}
+
+{49} said Mash. {50}
+
+{51} Lev lowered his voice. {52-53}
+
+{58} Mash asked.
+
+{59}
+
+{60}
+
+I'd have liked to object, but there was the floor.
+
+{61} He sighed like somebody's uncle. {62-63}
+
+There was one thing. I leaned towards him and asked it quietly. {c7.1}
+
+Not quietly enough. {65} said Mash's silence.
+
+{66-67} He turned to her, and he really did seem curious. {68}
+
+{69}
+
+{70}
+
+{71}
+
+I have had compliments I understood better. I've never had one I thought about more.
+
+Lev laughed out loud. {72-73}
+
+{74,} Mash said, following this through to its end. {75}
+
+{76} He settled his hat, and winked at me. {77}
+
+***
+
+The Central Command Room was round, and blue, and much too big, and in the middle of it hung a world.
+
+I didn't get to look at it for long. There were rows of seats in front of it, and people standing at them, very straight, in the same uniform as mine and wearing it better.
+
+{78-79} Mash whispered.
+
+{c8.0} The blue had started to swim. The plain, the gate, the voice in my teeth; my body had evidently decided that all of that could be dealt with lying down.
+
+{80}
+
+Somebody up front was looking at us without a word.
+
+{82} Lev murmured, and steered me to my place by the shoulder.
+
+{83} The voice was young and it cut like paper. I got my eyes open. A girl hardly older than I was stood on the platform under the blue world, silver hair, orange eyes, her chin up as if someone had told her never to lower it. {84}
+
+I was listening. I want that on record. I was listening to every word.
+
+{85}
+
+***
+
+Something cracked, loud as a plank breaking. A while later my face began to hurt.
+
+{86}
+
+I was in the hall again. I was upright, this time, and walking, and Mash had me by the sleeve.
+
+{c9.1}
+
+{87-88}
+
+So that was what my face was about. I put my hand to my cheek. You could have counted the fingers.
+
+{89}
+
+A white shape came out of nowhere and hit her between the eyes.
+
+{90}
+
+{c10.1}
+
+{91} said Mash from underneath him. She kept walking, in a perfectly straight line, with a tail where her glasses should have been. {92}
+
+He did precisely that. It looked rehearsed.
+
+{c11.0}
+
+{93}
+
+{c11.1}
+
+{94-95}
+
+I let her believe that.
+
+{96} said Fou from her shoulder, looking down at me.
+
+{97} Mash listened with a small frown. {98}
+
+{c12.0}
+
+{99} She stopped in front of a door that looked like all the other doors. {100}
+
+{c13.0}
+
+{101} I don't think she noticed that she had got that sentence wrong, or maybe she hadn't.
+
+{c13.1} I asked, because she'd already turned to go and I found I didn't want her to.
+
+{102}
+
+Fou dropped from her shoulder onto mine. He was heavier than he looked.
+
+{103}
+
+{104} She stood there a moment longer, holding her own hands. {105}
+
+I watched her down the whole length of that white hall. She didn't run, though she must have been late by then. At the corner she looked back to see if I had gone in yet, and I hadn't.
+
+== 1000000 | Somebody Else's Room | 10400
+@0100000011 199
+
+There was a man sitting on my bed, eating a cake.
+
+{106,} he was saying to the door, and then he saw who had come through it. {107}
+
+He had long hair the colour of apricots, tied up by somebody in a hurry, and a white coat. There was cream on his thumb. He looked like a person who had been caught in this exact position many times before and had never once got better at it.
+
+{c14.0}
+
+{108} You could watch a good hiding place leave his life forever. He took it well.
+
+{c14.1}
+
+{109} He put the cake behind him. {110}
+
+He stood up and wiped his thumb on the coat before he held out the hand. {111-113}
+
+{c15.0}
+
+{114} He meant it, too. His whole face joined in.
+
+Then he noticed what was sitting on my shoulder.
+
+{117-118} He crouched, one palm out, and put on the voice people use for other people's dogs. {119}
+
+Fou studied the hand for some time.
+
+{120}
+
+{121} Roman got up again, dusting his knees. {122-123}
+
+I pointed at my cheek.
+
+{124} He sat down on the bed and moved over to make room. {125-128}
+
+I sat. It was, after all, my bed.
+
+{129-130}
+
+{c16.0}
+
+{131}
+
+He split the rest of the cake, and he talked. He was good at it. He was the first person that day who seemed to have all the time in the world, and in the space of an hour I learned more from him than from every pamphlet they'd sent me: who did what here, where to find food at night, which doors stuck. Why there were no windows. {133}
+
+It turned out that most of the place was underneath us. I was on the point of asking how far down it went when the thing on his wrist chirped.
+
+{134}
+
+It was Lev. Even through that tiny speaker he sounded like a man with four other things in his hands.
+
+{135-136}
+
+{137}
+
+{138}
+
+The speaker clicked. Roman looked at the cake. I looked at Roman.
+
+{c17.0}
+
+{139} He'd gone a little grey. {140}
+
+But he didn't get up straight away. I think he was ashamed to go and wanted to be liked for another minute.
+
+{141-142}
+
+The world in the blue room. I'd fallen asleep in front of it.
+
+{143-145} He ticked them off on his fingers like a child naming planets. {146-147}
+
+He brushed off the crumbs and stopped in the doorway. {148-149}
+
+I was going to say that I'd like that.
+
+The lights went out.
+
+{150}
+
+The floor jumped. It was a single hard knock from below, as if the mountain had been dropped. A moment later the sound came through the walls and went on for much too long.
+
+_{151-152}_
+
+{154} The cheerful man was gone. What stood there in the red emergency light was a doctor. {155}
+
+A screen woke up on my wall. It took me a while to find the room in it. The blue was orange. The rows where everyone had been standing so straight weren't rows any more, and nothing in them was standing.
+
+{c18.0} I heard myself say. And then, because there was one person in this place who'd been kind to me before she had any reason to be, and because she'd gone back there, a little late, on my account: {c18.1}
+
+{156} Roman had his hand over his mouth. He took it away. {157-158}
+
+He ran.
+
+Fou hadn't moved from my shoulder. I could feel his heart going, very small and very fast.
+
+{159}
+
+I'd like to say I thought about it. {c19.1}
+
+{160}
+
+***
+
+I caught up with him at the second corner.
+
+{161} he shouted, and then, when I kept coming: {162}
+
+I had no breath for an answer.
+
+{163}
+
+The doors of the Command Room had been blown outwards. We climbed in over one of them.
+
+The heat was like a hand on the chest. Everything that could burn was burning, and a good deal that couldn't. Above it all, untouched in its great iron rings, hung the world; its blue had gone out, and it was as black as a hole. Roman turned all the way round on his heel, slowly, looking at each place where there ought to have been a person.
+
+{164} His voice was quite level. {165}
+
+_{166-167}_
+
+_{168}_
+
+{169} He took me by both shoulders. His glance kept sliding past me to the fire and he kept dragging it back. {170-171}
+
+Then I was alone with it.
+
+_{173-175}_
+
+The voice went on reading its list. Nobody had told it that there was no one left to read it to.
+
+{c20.0} I even took a step. The way back was right behind me and I could see down it, the clean white hall, the last of the lights. {c20.1}
+
+I shouted. I shouted that somebody was here. I pulled at things until I learned not to use my bare hands. And where the front row had been, in the corner where a person might go who hoped the Director would look the other way, there was a slab of ceiling as long as a car, and under the edge of it a pair of glasses with one lens, and a hand.
+
+{177}
+
+{c21.0} I got my fingers under the slab. I pulled until I saw lights. It didn't even have the decency to creak.
+
+{178}
+
+I had seen, by then, what the slab had come down on. I think she saw me see it.
+
+_{=c21.1}_
+
+I hadn't said it. She answered me anyway.
+
+{179} It was the gentlest voice. She was trying to make it easy for me.
+
+Then everything in the room turned red.
+
+{181} She was looking past me. I turned round.
+
+It was the world. Light was crawling over the black, the light of a coal when you blow on it, and it spread until there was no dark left anywhere, no sea or land, only a ball of fire hanging in its rings.
+
+_{182-185}_
+
+{186} She stopped. It had become too large a thing to say.
+
+_{187:1}_
+
+Behind me, very smoothly, a steel wall slid down out of the ceiling and met the floor.
+
+_{187:2-}_
+
+{188}
+
+So that was that. It's odd, how much quieter it gets. I sat down next to her on the hot floor, with my back against the thing I couldn't lift. Fou climbed down my arm and sat between us.
+
+{c22.0}
+
+{189}
+
+She didn't say anything for a while. The fire did the talking.
+
+_{190-191}_
+
+Far away, in a part of the building that still worked, something had been going through the names one after another, and had come to the end of the list.
+
+_{192-193}_
+
+{194}
+
+I said I was here.
+
+{195}
+
+It was cold. In the middle of all that, her hand was cold. I held on to it with both of mine.
+
+_{196}_
+
+I didn't know what it was counting.
+
+_{197}_
+
+Fou put his head down on our hands.
+
+_{198}_
+
+_{199}_
+
+== 1000001 | The Burning City | 10710
+@0100000110 13
+
+{1}
+
+I knew this part.
+
+{2}
+
+{c1.1}
+
+{3}
+
+I was lying on something hard. That was familiar too. Any moment now there would be a white ceiling, and a girl in glasses, and I'd have dreamed the rest of it.
+
+{4} There was a pause, in which someone seemed to be nerving herself. {5}
+
+My eyes opened by themselves.
+
+The sky was the colour of a furnace door. Against it, kneeling over me, was a girl in black armour that left her arms and a good part of the rest of her to the weather. Next to her, its rim dug into the asphalt, stood a shield like a great cross, taller than she was. She wasn't wearing glasses. I knew her by the way the hair fell over the one eye.
+
+{7} said Mash.
+
+She was whole. I kept looking for the place where the ceiling had been, and there wasn't one. {c2.0}
+
+{8}
+
+I did have one question that couldn't wait. {c2.1}
+
+{9} She'd gone pink. {10}
+
+I looked around.
+
+We were in the middle of a street. I think it had been a shopping street. The buildings on both sides had burned down to their frames and were going on burning, and there was fire in the cracks of the road, and for as far as I could see in any direction there was more of the same: a whole city, on fire, with nobody screaming in it. That was what made my skin crawl. There wasn't a voice or a siren anywhere.
+
+Then there was a voice.
+
+{11}
+
+They came out from behind a bus. They had swords, and rags of armour, and no faces, because you need something on a skull to call it a face. They were bones, walking about.
+
+{12} Mash stood up. She put her hand through the grip at the back of that enormous shield and lifted it as if it were a tray. Her shoulders were shaking. {13}
+
+I didn't have any orders. I knew less about this than about anything I'd ever done. But she was standing between me and them, and she had asked.
+
+"Left one first," I said.
+
+@0100000111 60
+
+She hit the left one first. She ran straight at it behind the shield, all her weight in it, and it went to pieces like crockery. The other one's sword came round at her neck and rang on metal. I yelled something. She turned on the ball of her foot and the edge of the cross went through its ribs and on into a lamp post, and the lamp post fell over.
+
+The silence came back. Bits of the thing were still rolling.
+
+{1} She let out a long breath, and then came running back to me as though I'd been the one doing it. {2}
+
+{c1.0}
+
+{3-4}
+
+{c1.1}
+
+{5} She looked at her own hand around the grip. {6}
+
+Something crackled over our heads. A pane of pale blue light opened in the air, full of snow, and then, in jerks, full of Roman.
+
+{7}
+
+I have seldom been so glad to see a person I'd known for an hour.
+
+{8} said Mash, standing to attention. {9-10}
+
+{11} He had soot on his forehead, and someone else's headset on. {12} For a second he just looked at me. Then he looked at her, and the second was over. {13-14}
+
+{15}
+
+{16}
+
+{17,} said Mash, with great patience. {18}
+
+{19} He was reading something off to one side, and whatever it was, he had to read it again. {20}
+
+{21} She said it quietly and plainly. {22}
+
+She told us the rest standing there in the road, with the fire ticking in the walls. She might have been giving a report. Her thumb moved back and forth along the edge of the shield the whole time.
+
+{23-24} She paused. {25-26}
+
+{27} Roman had sat down. {28}
+
+{29-31}
+
+I thought about that. Somebody had been dying in that room, right beside us, and had used the last of what he had on a stranger with a ceiling on her. He hadn't even stopped to say his name.
+
+{32-33} Roman rubbed his face with both hands, and turned to me. {34-36}
+
+It seemed rude to tell him how I was doing at that.
+
+{37}
+
+{38} said Mash to her boots.
+
+{39} He leaned closer to the camera. {40-41}
+
+I waited for what this had to do with me. He and Mash both seemed to be waiting for it as well.
+
+{42-43}
+
+{c2.0}
+
+Mash had found something very interesting to look at in the other direction.
+
+{c2.1} I added.
+
+{44-45} The picture tore down the middle and came together again.
+
+{46}
+
+{47} Something behind him fell over. {48-50}
+
+The pane folded up into a line, and then a dot, and then a street with no one in it but us.
+
+{c3.0}
+
+{52}
+
+I picked a burnt thread off my sleeve. She'd just fought two dead men with a shield she had owned for ten minutes, and there was an opinion about the Doctor she'd been saving up. It helped more than anything he'd said. {c3.1}
+
+{53} She wasn't joking about the terror. It was all there as soon as she stopped standing straight.
+
+{54}
+
+A white head pushed its way out of my collar.
+
+{55-56} She scratched him under the chin, and her face fell. {57}
+
+{58} said Fou, with a flick of the tail that could be translated.
+
+{c4.0}
+
+{59-60}
+
+She swung the shield onto her back, and we set off down the middle of the road, since that was where the fire wasn't.
+
+== 1000002 | The Director | 10720
+@0100000210 10
+
+It took us the better part of an hour to do two kilometres. Streets ended in rubble and we climbed it, or they ended in fire and we went back. Once we crossed a little park where the swings were still hanging from their chains, and neither of us said anything about it.
+
+{1} Mash had stopped on top of a heap of roof tiles and was looking out. I climbed up beside her. {2}
+
+"What was it like?"
+
+{3} She breathed in through her nose, carefully, like someone tasting soup. {4}
+
+I could feel it as well, without having a name for it. The air had a weight. It pressed on the skin like the minute before a storm.
+
+{5}
+
+{c1.0}
+
+{6} She had already jumped.
+
+Around the corner was what was left of a square. In the middle of it, backed up against a dry fountain, stood a girl with silver hair, throwing things. She threw a stone. She threw what I think was part of a bicycle. A burst of black light came off the end of her finger and took a skeleton's arm away, and it came on without the arm.
+
+{7-8}
+
+{9} said Mash.
+
+The girl turned, and the orange eyes went from Mash to the shield to me.
+
+{10}
+
+***
+
+@0100000211 85
+
+There were three of them in the end. Mash dealt with the first before it knew we were there. The other two split up, and I saw one going wide, round the fountain, and called it, and she was there. I was starting to understand what I was for. She couldn't see behind herself, and I could.
+
+{1} Mash asked.
+
+Olga Marie Animusphere, Director of Chaldea, was sitting on the rim of the fountain with both hands flat on the stone. Her coat was singed at the hem. She watched the last of the bones stop moving.
+
+{2}
+
+{3}
+
+{4} It came out like a blade from a drawer. In one breath she had stopped being somebody who needed rescuing. {5}
+
+Mash opened her mouth.
+
+{6:1} A finger came up and pointed between my eyes. {6:2-}
+
+I looked behind me. There was only a wall.
+
+{8-9} She was on her feet and advancing.
+
+{c1.0}
+
+{10} Mash had stepped in between us, shield and all.
+
+{11}
+
+{12}
+
+So Mash told it again, the slab and the stranger and the bargain. I noticed what she left out. She didn't say that I'd stayed, and she didn't look at me while she wasn't saying it. {13-14} Her voice lifted. {15}
+
+{16} The Director had her arms wrapped around herself. {17}
+
+{18}
+
+{19-20} She was talking faster, and standing straighter. It occurred to me that explaining things was what she held on to. {21-22}
+
+I worked that out. The forty-seven who'd done as they were told had been left behind. We were here because we had been standing around in the wrong place.
+
+{23} said Mash, impressed.
+
+{c2.0}
+
+{24}
+
+{c2.1} I said, to get away from that one.
+
+{25} She waved it off, and me along with it. {26-27}
+
+I hadn't known I needed approval. I said thank you, to be safe.
+
+{28-29} She set off across the square with her hand at her chin, and we followed her. {30} She made a slow half turn, searching the skyline.
+
+{31,} said Mash.
+
+The Director looked down between her shoes and hopped sideways. {32}
+
+Nobody said anything. I think that was noticed, and held against us.
+
+{33}
+
+{34}
+
+It was the only thing she had between herself and this city, and she was asking me. {c3.0}
+
+{35}
+
+She laid it flat on the broken stone. The Director knelt, pulled off a glove with her teeth, and began to speak under her breath, and for the first time I saw what she was like when she wasn't afraid. Her hands were quick and absolutely sure. Blue lines ran out from the rim of the shield, turned corners, met each other. Then the square was gone, and we were standing in the inside of a star.
+
+{36:1} Mash turned around in it, and the light ran along her armour. {36:2-}
+
+{37} The pane was steady now, and as wide as a door. {38}
+
+{39} said the Director, stepping into view.
+
+{40} said the head of the medical department. {41}
+
+{42}
+
+{43} He'd stopped fooling about. It happened so fast with him that it was like a light being switched off. {44}
+
+She waited.
+
+{45-47}
+
+{48} Her hand had gone out to the side, feeling for something to lean on. Mash moved the shield an inch, and it found that. {49}
+
+{50}
+
+{51}
+
+I jumped. So did Roman; I saw him drop his pen. {52} He was already shouting to someone over his shoulder.
+
+Mash was looking at the Director with her head slightly tilted. {53-54}
+
+{55} said the Director. Then it seemed to catch up with her, the number of them, and all the air went out. {56} She turned her back on us. It didn't help. We could all hear her. {57}
+
+I didn't know whom she was begging. I looked at the ground until Roman came back.
+
+{58-61}
+
+{62} She'd wiped her eyes with the glove. There was soot across her cheekbone now, and nobody told her. {63-65}
+
+{66}
+
+{67-69}
+
+She really did say that while standing next to a fountain full of bones.
+
+{70-73}
+
+{c4.0}
+
+It had seemed a reasonable question. The look I got suggested it was the same question that was worrying her.
+
+{74-75}
+
+{76} she told the pane, or herself.
+
+{77}
+
+{78}
+
+The star went out. The red came back, and the smell. She stood with her back to us for a little longer than it takes to close a connection.
+
+{79} Mash asked her.
+
+{80-81} She was counting on her fingers, and running out of them. {82-83}
+
+I'd been frightened of her for about half a day. It was an effort to go on with it. She couldn't have been more than a few years older than me, and she had told forty-seven people to lie down in those boxes.
+
+{84} She pulled the glove back on, finger by finger, until it sat right. {85}
+
+== 1000003 | What I Slept Through | 10700
+@0100000310 42
+
+There was a river through the middle of the city, and a red iron bridge across the river, and we'd almost reached it when the Director held up a hand.
+
+{1}
+
+I thought about it. I really did. {c1.0}
+
+{2}
+
+{3} Mash said in my ear. {4}
+
+The trouble with sleeping on your feet is that your ears stay open. It was all in there somewhere, in the wrong order, the way you can hum a song you couldn't name. I stood by that burning river with the two of them glaring and coaxing at me, one each side, and I shut my eyes, and it began to come up.
+
+***
+
+Blue. That first.
+
+{5-6}
+
+A silence, orange-eyed, aimed at me. {8} That was Lev. His hand on my shoulder.
+
+{9-12}
+
+Somewhere to my left a pen was taking notes.
+
+{13-14} She had a good voice for a big room. She'd practised this; I could hear the places where she had told herself to breathe. {15-16}
+
+A cough, from the better uniforms.
+
+{17-20}
+
+That got more than a cough. It went along the rows like wind in dry grass.
+
+{21} And then, in quite another tone: {22}
+
+I hadn't. I'd have said so, if I had been there.
+
+{c2.1}
+
+{23-24}
+
+{25} The voice came from behind me, a woman's, and expensive. I could have kissed her. {26}
+
+{27} said a man. {28}
+
+{29-32}
+
+Nobody went to find their coat.
+
+{33-34} The heels of her boots came nearer, and stopped. {35}
+
+I was being praised. I think I may have swayed a little.
+
+{36}
+
+***
+
+{37} Mash asked. The bridge was back, and the heat on my face.
+
+{c3.0}
+
+{38-39}
+
+I sat down on the kerb. It didn't occur to me not to.
+
+{40}
+
+{41}
+
+I was up off that kerb before she'd finished the sentence. {c4.0}
+
+{42}
+
+***
+
+@0100000311 110
+
+There were three again. I'd begun to notice things about them. They never looked at each other. If you stood still they came straight on, and if you stood on the far side of a wrecked car they still came straight on, and walked into the car. I told Mash, and after that it was mostly a matter of cars.
+
+{1} The Director came out from behind a pillar, patting her hair.
+
+{2}
+
+{3-5} The last part was delivered with a fingertip, on my forehead, one tap to a syllable.
+
+{c1.0}
+
+{6} said the air beside us. Roman had opened a pane about as big as a paperback, I suppose so that she wouldn't notice it. {7}
+
+So I shut my eyes again.
+
+***
+
+{8}
+
+It was the same voice, but it had stopped scolding. This was the part she loved.
+
+{9-12}
+
+Somebody had turned down the lights. I remembered the dark on my eyelids, and being grateful.
+
+{13-14}
+
+{15-17} The names went by like stations. I didn't get out at any of them.
+
+{18-20}
+
+{21} A rustle of sleeves as fifty people tipped back their heads. {22-23}
+
+I must have looked too. I had it now, clear as anything, that blue globe turning in its iron rings, slow and lovely. I'd taken it for decoration.
+
+{24-26}
+
+{27-28}
+
+There was a smile in that, and it had gone by the next word.
+
+{29}
+
+The blue drained away. When you've only seen a thing through your lashes you don't expect it to hurt, but I remember that it did. There'd been a world up there and now there was a stone.
+
+{30-31}
+
+Nobody rustled. Nobody breathed much.
+
+{32-34}
+
+{35-36}
+
+She let it stand. Some people would have hurried past it. I had slept through the end of the world, on my feet, in the front row.
+
+{37-38}
+
+{39-40} Her heels again, back and forth. {41-42}
+
+{43-45} A new light, a map; a coast, a river, a bridge. I opened my eyes for a second then and there, by the real river, and looked at the real bridge, and shut them again.
+
+{46}
+
+{47-49}
+
+{50-53}
+
+It was a good speech. I'd have followed it anywhere if I'd been awake.
+
+{54-55}
+
+There was a stir at that. An hour was not what they'd been promised.
+
+{56-60}
+
+{61-63}
+
+Forty-eight boxes, in rows, along the wall. I'd taken those for decoration as well.
+
+{64} The boots had turned in my direction. {65-67}
+
+Every head in the front row turned to see who it was.
+
+{68}
+
+And I had woken up. That was the cruel part. I'd come to the surface for just long enough to hear the last sentence and to understand that it was addressed to me, and I'd said the first thing in my head. {c2.0}
+
+{69} 
+
+She had explained it, though. I had to give her that. She'd been so angry that her hands shook and she still couldn't leave a question without an answer.
+
+{70-71}
+
+{72-73}
+
+{74-76}
+
+{77-78} She had come down off the platform. She was holding out her hand for my card, and I was going through my pockets, and it was getting very warm and very far away in there. {79} A short, awful quiet. {80-81}
+
+I believe I closed my eyes in order to think of a reply.
+
+The crack of the slap went all the way round the room.
+
+{82}
+
+{83}
+
+{84}
+
+{85-86}
+
+{87-88}
+
+{89} He'd bent down to have a look at my cheek. He was smiling, a little. {90}
+
+{91}
+
+{92-93}
+
+{c3.0}
+
+{94}
+
+{95}
+
+{96}
+
+***
+
+{98} Mash asked.
+
+{c4.1} I had it, and I rather wished I hadn't. I looked at the river. It was easier to imagine it blue.
+
+{99-100}
+
+{101}
+
+{102}
+
+{103}
+
+{104-105} She straightened a lapel. It was a beautiful coat. Most of it was still there. {106-107}
+
+If the world had ended, I supposed somebody might as well be in charge. I saluted. {c5.0}
+
+{108} She went red to the ears. I hadn't expected it to work.
+
+{110} said Mash.
+
+***
+
+@0100000320 27
+
+{1} The Director put it over her shoulder as we crossed the bridge. She walked fast, in the exact middle, and did not look at the water.
+
+{c1.0}
+
+{2-3} She'd slowed down. She couldn't help it. {4-6}
+
+The cables hummed over our heads. Far out towards the sea something collapsed in a shower of sparks.
+
+{7-9}
+
+Ahead of us, Mash's back had become very straight. {10} she said, without turning round.
+
+{11} But she looked at that back for a few steps before she went on.
+
+{13-16}
+
+{17} She gave each of them a finger again. {18}
+
+I thought of the girl with the sword and the man with the spear, looking over their shoulders at me on that plain.
+
+{19-20}
+
+{21-23} She was enjoying herself. Her hands drew it in the air for me, the hero and the heel and the arrow. For as long as it took to cross half a bridge she was simply someone who'd been good at school. {24-25}
+
+{26}
+
+{27}
+
+There was only one place to hide on that bridge, and it was behind me. I let her have it.
+
+***
+
+@0100000330 26
+
+These ones had spears, and spears were worse. When it was over none of us talked for a while. The Director marched ahead, along the far bank, with her fists in her pockets.
+
+{1}
+
+{2} Roman whispered out of the air at my elbow.
+
+{c1.1} I whispered back.
+
+{3} said Mash, who was walking on my other side and had evidently been listening. She seemed to weigh something. {4}
+
+{c2.1}
+
+{5} There was no malice in it whatever. {6}
+
+She shifted the shield on her back. Firelight slid down it and off.
+
+{7}
+
+{c3.1} I said. I'd been about to agree with her about something else, but you can't let a thing like that go by.
+
+{8} She folded her hands as if somebody had called on her in class. {9-12}
+
+{c4.0}
+
+{13}
+
+{14} said Fou, by way of applause.
+
+{15-16}
+
+We both looked at the small, furious figure up ahead. She had found a tin can, and was kicking it.
+
+{17-18}
+
+{19-20} She'd got herself lost in there somewhere, and she knew it. {21}
+
+I told her it had worked. It had, in a way. I was thinking about alligators.
+
+{22}
+
+Up ahead, the tin can had stopped.
+
+{23} The Director was pointing past us with her whole arm. {24-25}
+
+{26}
+
+***
+
+@0100000331 25
+
+{1} the Director said afterwards. She'd run back towards us in the thick of it. I don't think she had noticed that she had. {2}
+
+Mash said that she would. She was standing oddly, with one arm held in against her side.
+
+{3}
+
+It wasn't said kindly. But she took Mash's arm in both hands, turned it to the light and bent her head over it, and a small green glow came up between her fingers and lit her face from below. All the lines had gone out of it.
+
+{4}
+
+I went and stood by the river to give them room. After a moment Roman's little window drifted up beside me.
+
+{5-6} He kept his voice down. {7-10}
+
+I looked back at the two of them. Three years ago, I thought. What had I been doing three years ago? Homework.
+
+{11-13}
+
+{14-16}
+
+{17-19}
+
+{c1.0}
+
+{20-21}
+
+Behind us the Director was telling Mash, at length, how a competent person holds a shield.
+
+{25}
+
+None of us told him about that last part. It had seemed unlikely even as he said it.
+
+== 1000004,1000005 | The Harbour and the Church | 10720
+@0100000410 36
+
+Between the river and the sea there'd been warehouses. Now there were walls. Mash pulled her shield out of the last of a pack of archers and shook the splinters off it.
+
+{1}
+
+{2} The Director had picked up an arrow, and dropped it again at once.
+
+{3} Mash fell into step beside her. {4-5}
+
+{6-7}
+
+I listened up. I'd promised myself that I would never again in my life not listen to this person.
+
+{8-10}
+
+{11-12}
+
+{13} She said it as if Mash had asked after a brand of soap. {14-15}
+
+We'd come out on the quay. Cranes stood along it with their heads down. I tried to think of this place as it must have been in the week before, with lights in the windows and somebody walking a dog, and seven people out of stories going quietly past in the dark to kill each other.
+
+{16-17}
+
+{18-19} She'd tripped, for an instant, over the word _father_, and had gone on walking as if there had been something on the pavement.
+
+{20}
+
+{21-22}
+
+{23-25} She was looking out over the water. It was burning, too; something had spilled. {26-28}
+
+Home, in other words, was on the far side of whatever had done this.
+
+{c1.0}
+
+{29}
+
+There was another thing, though. {c1.1}
+
+{30-31} She held up fingers. She folded down the first. {32} She folded down another, and for a moment she looked at Mash's shield instead of at Mash. {33}
+
+The third finger stayed up, rather wearily.
+
+{34}
+
+"You have _who_?" I said.
+
+{35}
+
+{36} the Director wailed, and I never did get my answer.
+
+***
+
+@0100000421 24
+
+{1}
+
+{c1.0}
+
+{2} She'd turned her face a little aside to say it. Then she went to wipe down the shield, and took longer over it than it needed.
+
+The Director had been watching her, chewing on a thumbnail. {3}
+
+The cloth stopped.
+
+{4-5} She put it away, folding it in four, and came and stood in front of me as if I'd sent for her. {6}
+
+"You don't have to be sorry," I said, but she was going to get through it.
+
+{7-11}
+
+{12}
+
+For once the Director had nothing to add.
+
+{13-14} She tried a smile. It was a small one, and it wasn't at all sure of its welcome.
+
+I'd have liked to tell her that I was a failed Master, so we matched. Somebody got there before me.
+
+{15-16} The Director cleared her throat. {17-18} And then, since that had come dangerously close to encouraging: {19-21}
+
+{c2.1}
+
+{23}
+
+Mash looked from the one of us to the other. {24}
+
+***
+
+@0100000510 16
+
+The church had stood on a hill, with a graveyard below it. The hill was still there. We stopped among the stones, because from up here you could see all of it, the whole city from the mountain to the sea, and there wasn't one dark patch in it where something wasn't on fire.
+
+{1} the Director said. She wasn't saying it to us. {2} She'd started to walk up and down between two graves. {3-4}
+
+{5} Roman observed. {6}
+
+{7} Mash had a packet open already. She'd sat down on the church steps, very upright, with the shield across her knees, and was holding out half of something beige.
+
+{c1.0}
+
+{8} It took her some time. She was going through herself room by room, turning on the lights. {9}
+
+I chewed. It tasted the way it looked. {c2.1}
+
+{11-13}
+
+She looked at the biscuit in her hand.
+
+{14}
+
+It hadn't crossed my mind that she would be worried about me. I didn't know how to tell her that from where I sat, she was the one doing all the carrying. So I asked the thing I'd been wondering since the street. {c2.0}
+
+{10}
+
+It was January. I've thought about it a good deal since, and I still have no idea which summer she meant. I ate the rest of my half without tasting it at all.
+
+{15}
+
+{16}
+
+***
+
+@0100000520 11
+
+We had got good at this, was the awful thing. Mash took the swords, I watched for the bows, and the Director called out the ones behind us in a voice that could have etched glass. It was over in a few minutes.
+
+{1}
+
+{2}
+
+{3}
+
+{4} Roman had come on without a picture. He was shouting. {5}
+
+The fires along the hill leaned over, all together, though there was no wind.
+
+{6}
+
+She stood on the ridge of the broken roof. She was tall, and her hair came down past her knees and moved by itself, and she was made of the dark, as if someone had cut the shape of a woman out of the night and had left the edges smoking. From each hand hung a long nail of a blade with a chain running between them. There were no eyes that I could find. I knew she was looking at us.
+
+{7-8}
+
+{9} The Director's voice had cracked right down the middle. {10}
+
+One of those bone things you could take for an accident, a bad dream of the city's. This had been somebody. It had had a name.
+
+{11} said Mash.
+
+@0100000521 5
+
+I can't tell you about that fight in order. I don't think it had one. The chain was everywhere at once. It went round the edge of the shield and round Mash's wrist and pulled, and she went through two gravestones, and got up. The shadow didn't make a sound the whole time. I shouted _down_ and _left_ and _behind you_ until I'd lost my voice, and was wrong about half of it. What I remember is the end. The chain came round again, and Mash didn't duck. She let it catch. She wound her arm into it, set her feet and pulled back, and the thing came flying off the roof towards her, straight onto the point of the cross.
+
+It came apart without falling down. There was some black smoke, and the smoke blew away.
+
+{1} Mash was on her hands and knees. She was laughing, or something near it.
+
+{2} Roman said. I've never heard a man so sorry. {3}
+
+{4}
+
+The Director already had me by the collar.
+
+{5}
+
+== 1000006 | The One in the Hood | 10700
+@0100000610 10
+
+We ran downhill, because it was the direction that took the least thinking, and we ran until there was water in front of us again and the bridge over our heads.
+
+{1} The Director was bent double with her hands on her knees.
+
+{2} Roman was talking to himself, fast, in between bursts of typing. {3-4}
+
+{5} Mash asked. I saw her glance at the distance between herself and us, and I saw what she was thinking.
+
+{6}
+
+The river had stopped making any noise.
+
+{7}
+
+The voice came out of no particular place. Then a piece of the dark under the bridge turned its head, and there was a white mask on the front of it, a skull, grinning. He was very tall and very thin. One of his arms was wrapped up in black cloth from the shoulder to the fingertips, and it was much too long.
+
+{8}
+
+{9} Mash stepped out in front. She'd been on her knees five minutes ago.
+
+{c1.1}
+
+{10}
+
+@0100000611 24
+
+He didn't fight like the woman on the roof. He fought like someone swatting at a thing that bored him. Knives came from where he had just been. Mash took them on the shield, one, three, seven, little flat sounds like hail on a car, and with every one she gained a step; and at the last step she swung, and caught him full in the chest, and he went back across the gravel in a long black smear.
+
+{1}
+
+He got up. He brushed himself off with the short arm.
+
+{2}
+
+It hadn't been said to us. I felt that go down my spine before I understood it. {c1.1}
+
+{3}
+
+{4}
+
+{5} said Mash softly.
+
+He'd come along the embankment and he was in no hurry. He was broad as a gate. On his back he carried a whole armoury, hooks and saws and poles standing up behind his shoulders like the ribs of a fan, and in his hand a blade on a shaft as long as a boat. The same smoke came off him.
+
+{6} the mask said to him.
+
+{7}
+
+It was a big, hearty laugh. You'd have turned round to see who was having such a good time.
+
+{8} Roman yelled. They didn't. Mash was standing with her shield half up, and the Director had simply stopped, as a clock does.
+
+{9} Fou had hold of my ear with his teeth.
+
+{10}
+
+{11}
+
+I wasn't calm. I want to be clear about that. But I have noticed since that when I'm frightened enough everything gets very simple, and there were only two things on the list. One of them was behind us, and it was a river.
+
+{c2.1}
+
+{16}
+
+{17-18} He sounded almost fond.
+
+{19}
+
+{20}
+
+{21} He'd unfolded the arm. I hadn't realised how much of it was still to come.
+
+"Mash," I said, and I didn't know what was going to come after it.
+
+{22}
+
+There was fire, suddenly, between them and us. It wasn't the city's fire. It was clean and blue at the heart, and it stood up out of the ground in a line as straight as if someone had ruled it.
+
+{23}
+
+{24}
+
+He was sitting on the railing of the steps above us as though he'd been there all evening. A man in a pale blue hood with fur around it, long blue hair, a staff of knotted wood across his knees. He'd been drawing on the air with one finger. The mark was still hanging there, glowing. He grinned at us. He had rather a lot of teeth.
+
+@0100000620 8
+
+{1}
+
+{2} He hopped down. He wasn't smoke at the edges. After those others, it was startling how much he was _there_; you could hear his sandals on the stones. {3}
+
+{4}
+
+{5}
+
+I nodded. I couldn't have told you who was who or why, but he was the first thing in this city that had looked at us as if we might be any good.
+
+{6-7} He rolled his neck. The staff came round, and every charm on it rang. {8}
+
+Something caught hold, behind my breastbone. It was like picking up a second rope while you still had the first one in your hand.
+
+"You take the big one," I said. My voice had come back. "Mash, the mask. He goes for your back. Every time. He never once came from the front."
+
+Caster threw back his head and laughed. Then he wrote three letters on the night, and the night went up.
+
+I had got used to winning by an inch. That's the only way I can explain what the next minutes were like. Whenever the big one swung there was a wall of fire where he'd meant to go. Whenever he stopped there was a fire under his feet. He was laughing even when he'd started to come to pieces, hook by hook. And the mask went round behind Mash, as he did every time, and she had already turned.
+
+@0100000621 13
+
+{1} He was reaching for something over her shoulder. I don't think it was her. The long arm went to smoke, and then the mask lay on the gravel by itself, and then it didn't.
+
+{2} Mash bowed so low that the shield nearly came over her head.
+
+{3} He flapped a hand at her. {4}
+
+{5}
+
+{6}
+
+There was the flat, echoing sound of a palm meeting a piece of armour. Mash shot about a foot into the air.
+
+{7} said Caster, unmoved, to his hand.
+
+The Director had come up beside me. {8}
+
+{c1.0}
+
+{9} said Roman hastily. His window had come down to eye level, and he'd tried to do something about his hair.
+
+{10}
+
+{11}
+
+{12}
+
+{13} He slid slowly downwards, out of the frame.
+
+***
+
+@0100000630 20
+
+We moved in under the bridge, where there was a wall to have our backs to, and Roman told him everything. It took a while. When you heard it all in a row it didn't sound like a thing that could have happened to anyone.
+
+{1-2} He'd found his dignity again, more or less. {3}
+
+{4} Caster had squatted on his heels. He was scratching a pattern in the soot with the end of his staff. {5}
+
+It had been night, he said, and it had been night ever since.
+
+{6} He drew a stroke through the pattern, and another. {7}
+
+{8}
+
+{9}
+
+{10} He meant the smoke. I thought of the woman on the church, who had never made a sound. {11}
+
+{12:1} He grinned up at us. {12:2-}
+
+{13}
+
+{14}
+
+The Director had folded her arms. {15-16} It wasn't an accusation. I think she had been looking for a reason to trust him, and a selfish one was the only kind she'd believe.
+
+{17:1-2} He stood up and dusted his knees. {17:3-}
+
+{18}
+
+{19}
+
+{20}
+
+@0100000631 27
+
+It was a pack of seven or eight, and with him there it was nearly a pleasure. I'm not proud of that.
+
+{1} Mash leaned on her shield and blew the hair out of her eyes.
+
+{2} Caster was frowning at his staff as if somebody had sold it to him. {3}
+
+{c1.0}
+
+{4-6}
+
+I asked what Vivian was. Mash said it was a magazine. She said it as though I'd asked what a Tuesday was.
+
+{7-10}
+
+{11}
+
+{12} A thumb in my direction. {13}
+
+It went very quiet. He'd only said what he saw. He had no way of knowing what he'd walked into, but I did, and Roman did, and we both looked somewhere else.
+
+{14} she said. Her voice was nearly all right. {15}
+
+{16} And he held out his hand to me, and I shook it. It was hot, as if he'd been holding it over a stove. {17}
+
+{18}
+
+{19} He pointed with the staff. Behind the city, black against the red, there was a mountain. {20}
+
+{21}
+
+{22-23} 
+
+I made a note of that. I was getting a list of things in this town that you shouldn't walk up to.
+
+{24-25}
+
+{26}
+
+{27}
+
+Everyone was looking at me. I still wasn't used to it. I got up, because that seemed to be how you started, and they all got up too.
+
+== 1000008 | How to Teach a Bird | 10710
+@0100000810 33
+
+We were halfway through what had been a school when I noticed that I could hear only four people walking, and one of them was a cat. Or a squirrel.
+
+Mash had fallen behind. She was looking at her feet.
+
+{1}
+
+{2} the Director hissed, out of the corner of her mouth. {3}
+
+It was nice of her. I doubt she would have thanked me for saying so. I dropped back. {c1.0}
+
+{4} It was very crisp. It held for about three steps. {5}
+
+{c1.1}
+
+{6-9}
+
+We'd all stopped by now, in the middle of the sports field. The goalposts had melted. I wanted to say that she'd saved my life five times since breakfast and that I hadn't noticed anything missing. But I knew that wasn't what it felt like from inside. I'd been the spare one all my life, too. Being told you're doing fine is no help.
+
+{10}
+
+{11-13}
+
+{14} said Caster.
+
+Roman's window turned towards him, rather stiffly.
+
+{15-17}
+
+I could see this landing in Mash. She'd gone still, and her eyes had got wide. A person who knew her better might have put their hands over their ears.
+
+{18}
+
+It went round the school and came back.
+
+{19}
+
+{20}
+
+{21}
+
+{22} But he was looking at her with new interest. He looked at me next, and I didn't much care for it. {23}
+
+{c2.0}
+
+{24-25} He had walked around behind the Director, humming, and was drawing something between her shoulder blades with the tip of one glowing finger.
+
+{26}
+
+{27}
+
+From the school building, and from the gymnasium, and from the road behind us, came a clicking, like a great many people putting down dominoes.
+
+{28}
+
+{29} cried the Director, and she ran; and every skull in that field turned to follow her coat.
+
+{30}
+
+{31} said Caster. He'd found himself a seat on top of the crossbar. {32-33}
+
+{c3.1} I told him. He looked delighted.
+
+***
+
+@0100000840 12
+
+I lost count after the third wave. They came for the coat, and Mash stood in front of the coat. When there were no more of the ones with swords there came ones with spears, and then a severed hand as big as a cow that ran on its fingers, and I don't want to talk about that. He healed her each time, just enough, from up there on his perch. He never once let her sit down.
+
+{1} She was propped up on the shield. I could see her legs trembling from where I stood. {2}
+
+{3} He looked down at her. It was the first time I'd seen him without any laughter in his face, and I realised how much work it had been doing. {4}
+
+He stepped off the crossbar and landed without a sound.
+
+{5}
+
+{6}
+
+{7:1-2} The Director had got in front of me. I don't know if she knew it. One sleeve was hanging by a thread, and she was shouting at a hero out of a legend. {7:3-}
+
+{8} He didn't raise his voice. {9}
+
+I had thought it. I'd thought it on the church roof, and under the bridge. I had just never heard anyone say it, and I didn't say it now. I only stood where I was, behind her, because that was the one thing I could do for her that was any use.
+
+{10}
+
+She'd got up. I don't know what with.
+
+{11}
+
+{12}
+
+***
+
+@0100000841 8
+
+It wasn't a fight. I'd seen him fight, and he had been enjoying himself. This was a man splitting logs. Fire came down on the shield, and came down again. Mash went back a step each time, and there were only so many steps before there was me.
+
+{1}
+
+{2} He had planted his staff in the ground. All round the edge of the field, roots were coming up through the burnt grass. {3}
+
+They plaited themselves together as they rose. There was a foot, and it was the size of a bus. There was a chest, and the chest was a cage. It went up and up, a man made of wicker, and when it was taller than the school it caught fire.
+
+{4}
+
+It bent down. I remember thinking how slow it was, and how polite, like a grown-up leaning over to look at a child. I felt my eyebrows singe.
+
+{5} said Mash.
+
+She was so small in front of it. Her arms had dropped. The shield was hanging from them. I could have told her to run, and she'd have tried. I put my hand on her back instead, flat between the shoulders. I could feel her shake. I could feel her breathe in.
+
+What she thought then she told me long afterwards, when I asked, and she was embarrassed about it.
+
+_{=6-7}_
+
+The cross came up.
+
+{8}
+
+And the light that came out of it was white.
+
+***
+
+@0100000850 27
+
+There was a wall. I can't do better than that. It was made of light and it had a pattern in it, like a rose window, or frost. It stood in front of the two of us, and all that burning wood came down on it and broke, and ran off down both sides like rain from an umbrella.
+
+Then it faded. Around us there was a circle of grass, and it was green.
+
+{1}
+
+{2} Caster was leaning on his staff with his eyebrows up. {3-4}
+
+{5} She'd turned round to me. There was soot all over her face and she was lit up like a window.
+
+{c1.1}
+
+{6} She couldn't get anything out. Fou saw to it.
+
+{7}
+
+{8}
+
+{9} Caster had sat down in the grass. He looked pretty tired himself, now that it was allowed. {10}
+
+I thought about the hand I'd put on her back, and that she had been shaking, and that it hadn't made the slightest difference.
+
+{11}
+
+{12} But it didn't weigh on her as it had an hour ago. She was stroking the rim of the shield like the neck of a horse.
+
+{13-14} The Director had walked up, holding her sleeve on. She wasn't looking at anybody. {15-16}
+
+{17}
+
+{18-19}
+
+She'd turned her back, and was walking up and down in the green circle with her finger against her lips. I counted three turns. I don't believe she needed them. I think she had had it ready since the light went out.
+
+{20-21}
+
+Nobody moved for a moment. It was her own family's word, after all. It was the only thing she had.
+
+{22} said Mash. She held it against her like something that might spill.
+
+{23-24}
+
+{25-26}
+
+{27}
+
+I sat down on the grass, next to the Director. We watched them go at it until the fire had eaten its way back to our feet. She didn't say anything and neither did I. When Mash did it the fourth time, all by herself, and that window opened in the air again, I saw the Director's lips move. She was saying the name along with her.
+
+== 1000009,1000010 | Under the Mountain | 20110
+@0100000930 23
+
+The way in was behind a temple, under the roots of the mountain, through a crack that I'd have walked past. After a day of red it was so dark that I kept seeing green.
+
+{1} Caster had lit the end of his staff. The light ran away from us along wet stone, over moss, up into teeth.
+
+{2} Mash's voice came back to us from several directions.
+
+{3} The Director ran a finger down the wall as she went, like a housekeeper looking for dust. {4-5}
+
+{6} He'd stopped smiling again. {7}
+
+{8}
+
+{9} The staff-light slid over a pool, and something in it went away. {10}
+
+{11}
+
+That was another voice. It came from the dark ahead, dry and quite unhurried. It was finishing his sentence for him.
+
+{13} the Director gasped.
+
+{14} said Caster.
+
+He was standing on a ledge above the path, where he must have been standing all along. A tall man, dark, with white hair and a black bow. Shadow clung to him too, but he wore it as you'd wear a coat. Behind it his eyes were perfectly clear. I think that was worse.
+
+{15}
+
+{16-17}
+
+{18-19} He had an arrow on the string. I hadn't seen him do it. And it wasn't really an arrow. It had a hilt.
+
+{20} Caster's staff went _tok_ on the rock. {21}
+
+{22-23}
+
+@0100000931 11
+
+I learned something about bows that day. I'd always thought of them as a thing that happens far away.
+
+He never moved off the ledge. He just kept putting swords through the place where we were. Each one burst when it hit, and Mash took them, one after another after another, walking forward, and we walked behind her in single file like ducklings. I kept my hand on her shoulder and watched his. It dipped a little before the big ones. "Now," I'd say, and she would say the name that the Director had given her, and there was the window, and there was all that steel breaking up against it like hail.
+
+Caster didn't say a word. He was writing. By the time we got to the foot of the ledge there wasn't a stone around it that didn't have a letter on it.
+
+The man on the ledge looked down and saw that. He looked at the shield. He lowered the bow, and I could swear that what crossed his face was relief.
+
+{1}
+
+{2} Caster snapped his fingers.
+
+When I could see again, the ledge was empty. I've often wondered about that last thing he said. He'd said it like someone who recognised a handwriting.
+
+{3} Mash was looking at her hands. {4}
+
+{5} Caster came and stood in front of her, and rapped on the shield with his knuckles. It rang on for a long time in the dark. {6-7}
+
+"Thanks," I said.
+
+{8-10}
+
+{11} She closed her hands, and when she opened them again they were almost steady.
+
+***
+
+@0100001030 33
+
+There was a place where the passage opened out, and a faint purple light was coming round the next corner. Caster stopped short of it.
+
+{1}
+
+{c1.0} I was lying, and then, in the second after I'd said it, I found that I wasn't.
+
+{2} He looked at me for a while, leaning on the staff. It wasn't the way he'd looked at me on the sports field. {3-5}
+
+I've tried to live up to the last part.
+
+{7} said the Director. She had been looking at me as well, with her eyes narrowed. {8}
+
+{9-11}
+
+Now that somebody had mentioned it, there did seem to be a drum in my head. I sat down where I was. It was remarkable how good it felt.
+
+{12}
+
+{13}
+
+{14}
+
+So we had a tea party. I don't know what else to call it. Mash boiled water on a stone that Caster had written on, and the honey came out of the supplies, and out of an inside pocket of that ruined coat came a small bag, tied with a ribbon. The Director put it down in the middle without a word and looked at the wall until it was empty.
+
+{15}
+
+{16}
+
+She'd been about to say something. It got as far as her face and stuck there.
+
+{17}
+
+{c2.0}
+
+{18-19}
+
+Mash put down her cup. Caster, I noticed, had become absorbed in his staff. We all waited. It was like watching somebody at the end of a diving board.
+
+{20-21}
+
+I hadn't known I was giving her a look. I tried to stop.
+
+{22}
+
+She was holding her cup in both hands, and frowning into it with all her might. I don't suppose it was much, as praise goes. I have had medals since. I'd swap them.
+
+{23}
+
+{24-25}
+
+{26}
+
+{27}
+
+{28}
+
+{29:1} said Mash. {29:2-}
+
+The Director opened and closed her mouth. {30}
+
+{31}
+
+{32} She flung out an arm at the speaker, who was sitting at her elbow. He was about as tall as she was, and mostly teeth. {33}
+
+== 1000011 | The King in the Cavern | 20200
+@0100001110 23
+
+Around the last corner there was no more ceiling.
+
+I don't know how else to put it. We were under a mountain, and there was a sky. It was the colour of a bruise. Under it lay a plain of broken rock, and at the end of the plain a cliff, and on top of the cliff something stood and poured light upwards, a pillar of it, with a black slit down the middle like the pupil of an eye.
+
+{1:1} The Director had forgotten to be frightened. {1:2-}
+
+{2-3}
+
+{4}
+
+She was standing at the top of the cliff, at the foot of the light. She was no bigger than Mash. Black armour; a black sword, with its point resting on the stone; hair so pale there was hardly any gold left in it. She was looking at us, and had been for some time.
+
+{5}
+
+The air leaned away from her. I felt it pass my face.
+
+{6}
+
+{7-10}
+
+{11} said Mash. There was something in her voice that made me look at her. It wasn't fear, exactly. She looked like a person trying to remember a word.
+
+{12-13}
+
+{14}
+
+{15-16} He didn't look round at us when he said that. I hadn't thought about it until then. We'd come all this way to put things right, and he was one of the things.
+
+{17}
+
+The voice was low, and carried without any effort right across the plain.
+
+{18}
+
+{19} Those yellow eyes had moved on from Caster as if he were weather. They had stopped at Mash. {20}
+
+She lifted the sword off the stone. She did it with one hand. The light behind her bent.
+
+{21}
+
+{22}
+
+I was out of clever things. I'd told her _left_ and _down_ and _now_ until I had no voice, and none of it was going to be any good here. {c1.0}
+
+{23}
+
+@0100001111 173
+
+The first blow knocked the three of us flat. It had been aimed at Mash, and she had stopped it. Behind her the plain was cut open to either side as far as the wall.
+
+I saw very little of it. I saw black, and sparks. Caster was running along the edge of the field with fire pouring out of both hands, and she walked through the fire. I saw Mash go down on one knee and come up, and go down on the other. I think there is a kind of fighting that's really a conversation, and that the two of them were having it, and I had only got hold of every tenth word.
+
+Then the king stepped back. She took the sword in both hands and held it low behind her, and everything that gave light in that place, the pillar and the fires and the sky, went out like water down a drain, into the blade.
+
+I saw her lips move. It was only the name of the sword, and we all knew it already.
+
+"Mash," I said.
+
+And she put the cross into the ground, and leaned her whole self against it, and I put my shoulder next to hers, for what it was worth. She said the name. The window opened. The dark came down on it.
+
+It went on. I'd thought it would be a blow, and it was a river. I could hear the shield singing, one high note, rising. I could hear the Director somewhere behind us, screaming at it to hold. And it held. It held, and it held, and the note stopped, and there was a silence with the three of us still in it.
+
+Then Caster moved. He'd been waiting for it, all that time, with his face to the ground. The roots came up around the king's feet, and around her arms, and the fire came after them.
+
+***
+
+{1} She was still standing when the smoke thinned. The sword had gone. She was looking at the place in her armour where the light was coming through, without much surprise. {2-3}
+
+{4}
+
+{5-6}
+
+Behind me I heard the Director draw in her breath.
+
+She was going to gold at the edges. It was the first clean colour I'd seen on her. She gave Mash a last look, and seemed to find whatever it was she'd been curious about, and then there was only the light going up, and you could see through that, and it was gone.
+
+{7} He was holding up his own hand, and we could all see the cliff through it. {8-9}
+
+He was still pointing at me, and grinning, when he went out. The staff fell over and didn't land.
+
+I had never thanked him. You always think there'll be a minute, afterwards.
+
+{10}
+
+{11}
+
+She was standing by herself a little way off. She didn't look pleased. She was staring at the spot where the king had been.
+
+{12}
+
+{c1.1}
+
+{13-14} She shook herself, and found her voice, and then her chin. {15}
+
+It lay on the rock where the king had fallen. It was a thing like a cut jewel, and it gave off a light of its own, and I found I didn't like to look at it.
+
+{16}
+
+{17}
+
+Someone was clapping.
+
+It was slow, and a little muffled, because he was wearing gloves.
+
+{18-19}
+
+He was standing on top of the cliff, in front of the pillar. Green coat. Tall hat. He had the same kind, tired face, and I can't tell you how glad I was. I nearly waved.
+
+{20} said Mash.
+
+{21}
+
+{22-23} He shook his head over it. He was smiling the smile that he'd given me when he helped me off the floor. Nothing moved in it while he spoke. {24}
+
+I thought that I had misheard.
+
+{25}
+
+{26} Mash's arm came across my chest and pushed me back. {27}
+
+{28}
+
+She ran past us. She ran with her arms out, tripping over the stones, with her sleeve flapping, and she didn't look like a director of anything. She looked about twelve.
+
+{29}
+
+{30}
+
+***
+
+{31}
+
+{32-34} She had stopped a few steps below him. She was crying, and smiling, and trying to put her hair in order with both hands.
+
+{35} said Lev. {36}
+
+It was said so pleasantly that she went on smiling for a moment.
+
+{37}
+
+{38-39}
+
+She'd put her hand against her own chest. I saw her press it there, and wait, and press harder.
+
+{40-42}
+
+{43}
+
+{44-45}
+
+He held up the jewel. I hadn't seen him take it. Behind him the air came open like a curtain, and on the other side was a round room with a burning world in it.
+
+It wasn't a picture. I could feel the heat.
+
+{46-47}
+
+{48} He put a hand on her shoulder and turned her to face it. He was gentle about it. {49-51}
+
+{52}
+
+{53} She tore herself loose. {54-55}
+
+{56} For the first time something showed through that kindly face, and it was only boredom.
+
+Her heels had left the ground.
+
+{57}
+
+{58-60}
+
+{61} She was clawing at the air, and there's nothing in the air to hold. {62}
+
+{63-64}
+
+{65}
+
+I was running. I don't remember starting.
+
+{66}
+
+She wasn't shouting at him any more. I don't think she was talking to us either.
+
+{67-68}
+
+I'd told her she could be reliable when she was calm. That was what I had said to her. I'd called her great Director Marie, as a joke, and she had gone red. I'd had a whole tea party to say it in.
+
+{69-70}
+
+{c2.0}
+
+She heard it. She looked round. I'll always believe that she looked round, and that she had her hand out.
+
+Then there was only the red, turning in its rings.
+
+***
+
+Something had me by the waist, and I was fighting it.
+
+{72}
+
+It was Mash. She had both arms around me and her face pressed into my back, and she was crying so hard that I could feel it in my own ribs. I stopped. There was nowhere left to run to, anyway.
+
+{73} He was brushing off his gloves. {74-75}
+
+He raised his voice a little, as you do for somebody who's hard of hearing.
+
+{76-77}
+
+{78} I had never heard Roman sound like that. There was nothing in his voice at all. {79}
+
+{80-82} You'd have thought he was explaining it to a promising student. {83-84}
+
+{85-86}
+
+I thought of the gate, and the blue light over it, and the long road up through the snow. I thought about the town at the bottom of the road. I thought about my own front door. I'd left it a week ago, and I had meant to ring.
+
+{87-88}
+
+{89-90} And then his face split. It's the only word I have. It was still a man's face, more or less, and what was looking out of it wasn't anything of the sort. {91-92}
+
+The echo took a long time to lie down. The ground had begun to shake underneath it.
+
+{93} He was all mildness again. He glanced at the spot where the black king had stood. {94-95}
+
+So that was what she'd been guarding, standing there without a word. He had given her a thing to end the world with, and she'd used it to keep one burning city going for a little longer. I wish I'd known it an hour before.
+
+{96} He touched his hat to us. {97-98}
+
+He stepped back through the curtain, and it closed.
+
+{99} The sky was coming down in pieces. {100-101}
+
+{102-103}
+
+{104}
+
+I hadn't known that she could shout. I don't think she'd known it either.
+
+{105}
+
+A crack ran across the plain between us, quick as a mouse. The half with Mash on it tilted.
+
+{106}
+
+{c3.0}
+
+She threw the shield away. I saw her do it, that shield. She let go of it so as to have both hands.
+
+{107}
+
+I had held it once before, when I didn't know what was being counted. I knew now. I held on.
+
+***
+
+{108}
+
+There was a white ceiling.
+
+{109}
+
+{110}
+
+I lay and listened. I had some idea that if I kept still enough it might go on being this, just a voice and a small cross animal and no more than that.
+
+{111-112}
+
+{c4.0}
+
+{113} A face came in between me and the lamp. I'd seen it before. Everybody has. I had seen it on a tea towel. {114}
+
+I suppose I was staring.
+
+{115-116}
+
+{c5.0}
+
+{117-118}
+
+It took me a moment. Then I was sitting up, and the room went round once and steadied.
+
+{119}
+
+{120} She'd found my shoes for me. She held them out, and then she didn't let go of them straight away. {121}
+
+There were a good many clever things in that famous face. Just then it was only serious.
+
+{122-123}
+
+***
+
+I walked there by myself. It was the same hall. There was the place where I'd been lying. Somebody had swept up.
+
+They had cleared a path to the middle of the Command Room, and covered what couldn't be cleared. The world hung in its rings and burned. And in front of it stood a girl in a grey uniform, with new glasses, who'd been watching the door.
+
+{124}
+
+{c6.0}
+
+{125}
+
+Neither of us seemed to have anything to do with our hands.
+
+{c6.1}
+
+{126} She smiled as she said it, and then her eyes filled. She took off the glasses to see to that. I looked at the ceiling. They'd made a start on it.
+
+{127}
+
+Roman had come in behind us. He looked as though he had slept in that chair, if he'd slept. But he stood straight, and he'd buttoned his coat.
+
+{128-130}
+
+He bowed to me. It was a real one, all the way down. I didn't know where to look.
+
+{131}
+
+{c7.1}
+
+{132}
+
+He didn't say no. I understood that he had been through it already, all of it, every _maybe_ there was, in the nights when I was asleep.
+
+{133}
+
+On the platform under the burning world somebody had put a cup. It was empty. It smelled of coffee.
+
+{134-136} He'd turned to look up at it. {137-138}
+
+{c8.1}
+
+{139-140} A screen lit up, and then another. {141-142}
+
+It was a map of the world, the kind that hangs in any classroom. Someone might have thrown stones at it. There were seven holes, and round each hole the lines ran crooked.
+
+{143}
+
+{144-146}
+
+{147-149}
+
+{150-151}
+
+{152-154} He had the same look as on the day we met, naming machines on his fingers. He loved this, in spite of everything. He loved how it all held together. Then he looked at me, and he put it away.
+
+{155-157}
+
+{158-159}
+
+I looked at the seven holes. I looked for Fuyuki, and couldn't find it. It had closed.
+
+{160}
+
+{161-163}
+
+I'd been a number that they had rounded up with. I had been in the front row by mistake, and asleep, and then I'd been in the wrong place, and alive. I hadn't been chosen for this. I thought of someone who had been, from the day she was born, and who'd never in her life been told that she was doing well.
+
+There was a hand in mine. I hadn't noticed it arrive. It was warm.
+
+{c9.1}
+
+Roman closed his eyes for a second.
+
+{164}
+
+When he spoke again it was to the whole room. I saw then that there were others, a dozen or more, at the edges, at the desks that still worked. They had bandages on. They'd all got to their feet.
+
+{165-167}
+
+{168-170}
+
+Nobody there looked like an army. A man near the door was holding on to his chair. Fou had climbed up onto my shoulder, and sat there with his tail round my neck like a scarf.
+
+{171-172}
+
+The Director had used those words once, from that platform. I had been asleep, and I'd needed three people and a burning bridge to get them back. _The highest possible duty._
+
+Above us the world burned in its iron rings, and I looked up at it, wide awake.
+
+{173}

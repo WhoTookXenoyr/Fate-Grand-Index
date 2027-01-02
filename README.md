@@ -269,6 +269,15 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.99.3-beta: Fuyuki as a novel (2 Jan 2027)
+
+- **Noyr (2 Jan 2027)**, on item 46 of the plan for 1.0: "we'd have to change some narration prose like they'd be reading an actual novel and not written as-is". Fuyuki is the test of the style; no other chapter gets a book before Noyr has judged it.
+- **The book** is `librorum/novel/<war>.txt`: our own narration, first person, past tense, with the hero never called he or she (the reader picks that, and the name). What the characters say isn't in it. `{12}` is line 12 of the scene named above it, and the format is explained at the top of the file.
+- **Putting it together** (`librorum/src/novel.js`): the browser fetches the scenes from Atlas Academy, as the story reader does, and sets the lines in the prose with a novel's quotation marks and commas. If a scene ever gets another number of lines, its lines are listed plainly, with who says them, instead of landing in the wrong place.
+- **Pages** (`pageNovel` in `librorum/src/app.js`): `#/novel/<slug>` has the contents, `#/novel/<slug>/3` a chapter. Titles stay hidden until you get there. `S.novel[war]` in `fgl:v1` is `{k, p, top}`: chapter, paragraph, furthest. `turnPage` marks the sections a chapter tells as read, so locks, recaps and the map follow.
+- `python3 tools/build.py` puts the books in `server/librorum_data.js`, behind the sign-in check like `own/` and `tl/`.
+- After changing a book: `NODE_USE_ENV_PROXY=1 node tools/check_novel.js 100` compares it with the real scenes and lists the lines it leaves out; `--read` prints it as it will read. `tests/test_96_librorum_novel.py` uses a made-up book.
+
 ## 0.99.2-beta: Angel's Bazaar (2 Jan 2027)
 
 - Item 8 of the 1.0 plan, approved by Noyr (2 Jan 2027). Only in the JP Chaldea. The Bazaar's other half, the Blue Flame shop, is on the Mausoleum page (item 7).

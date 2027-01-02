@@ -76,6 +76,8 @@ with sync_playwright() as p:
     r = pg.evaluate(PLAY, [who, acts, None, [[1], [0], [0]], BY[Q], [], 1, .9, 3]); check("without the Order Change it isn't a clear", not r["r"]["ok"])
 
     # ---------- the search ----------
+    off = pg.evaluate("window.__fgiTurns.people(new Set()).own.map((x) => [x.n, x.make(null).atk - (x.s.atk || 0) - (x.s.fouAtk || 0)]).filter((x) => x[1] && x[1] !== 1000)")
+    check(f"everyone fights with their own ATK and Fou, once {off[:3]}", not off)  # (1,000 more for a Grand Servant)
     t = pg.locator("#qst-teams").inner_text(); check("before: what it does, and a button", "3 turns" in t and "common Craft Essences" in t and pg.locator("#qst-teams .tn-team").count() == 0)
     find(pg); L1 = pg.evaluate(TEAMS); own = set(pg.evaluate("window.__fgiTurns.people(new Set()).own.map((x) => x.key)")); t = pg.locator("#qst-teams").inner_text()
     check(f"teams are found ({len(L1)})", len(L1) >= 3 and f"{len(L1)} teams" in t and pg.locator("#qst-teams .tn-team").count() == min(5, len(L1)))

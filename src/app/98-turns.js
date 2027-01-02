@@ -30,10 +30,11 @@ function tnData() {
 const tnVer = (l, vs, i) => { if (!l || !vs || i < 0 || !vs[i]) return null; if (l.length === vs.length) return i; const j = l.findIndex((k) => nname(k.n) === nname(vs[i].n)); return j < 0 ? null : j; };
 // one of yours (or a friend's) as the search wants them, or null if it can't be one
 function tnMine(s, friend, fields) {
-  const a = s.custom ? null : atlasOf(s), d = a && TNP.data.sv[a.no], atk = d ? npcBaseAtk(s) : null; if (!d || atk == null) return null;
+  const a = s.custom ? null : atlasOf(s), d = a && TNP.data.sv[a.no], gg = ggBonus(s), atk = d ? total(s, "atk") : null; // (Fou included; not npcBaseAtk, which adds the Craft Essence they wear)
+  if (!d || atk == null) return null;
   const inf = skInfos(s, skSetIdx(s)), skV = [0, 1, 2].map((i) => { const vs = skVersions(a, i); return vs ? tnVer(d.sk[i], vs, guessIdx(vs, inf[i])) : null; });
   let npV = null; try { const vs = npVersions(a); if (vs) { const T = npTableOf(s).T, vi = npVi(s, T); npV = tnVer(d.np, vs, npGuess(vs, T.v[vi], s, vi)); } } catch (e) {}
-  const fce = friend ? tnFriendCe() : null, ap = apLevels(s), o = {key: (friend ? "f:" : "") + s.id, no: a.no, name: s.name, cls: a.c, rel: (TNP.data.rel || {})[d.c], d: d, atk: atk + (num(s.fouAtk) || 0), npLv: clamp(num(s.npLevel) || 1, 1, 5), npV: npV, skV: skV, sk: skLevels(s), ap: [ap[1], ap[2]], friend: !!friend};
+  const fce = friend ? tnFriendCe() : null, ap = apLevels(s), o = {key: (friend ? "f:" : "") + s.id, no: a.no, name: s.name, cls: a.c, rel: (TNP.data.rel || {})[d.c], d: d, atk: atk + (gg ? gg.atk || 0 : 0), npLv: clamp(num(s.npLevel) || 1, 1, 5), npV: npV, skV: skV, sk: skLevels(s), ap: [ap[1], ap[2]], friend: !!friend};
   return {key: o.key, no: a.no, cost: d.co || 0, s: s, n: s.name, f: a.f, c: a.c, fce: fce && CE_BY_NO.get(fce.no), who: friend && s.fr ? s.fr.name : "", make: (ce) => tnUnit(Object.assign({}, o, {ce: friend ? fce : ce}), fields)};
 }
 // a support anyone may lend: max level, NP1, 10/10/10, 1,000 Fou
@@ -62,7 +63,8 @@ function tnPeople(fields) {
 
 /* ---------- running it ---------- */
 const tnWavesOf = (q) => q.st.filter((w) => w.e.length).length;
-const tnKeyOf = (q) => q.id + "-" + q.ph + "|" + JSON.stringify(TNP.o);
+// (what was found is only good for the list, the Craft Essences and the Mystic Code levels it was found with)
+const tnKeyOf = (q) => [RG.id, q.id, q.ph, JSON.stringify(TNP.o), lsGet(CES_KEY), lsGet(MC_LV_KEY), lsGet(MC_KEY), JSON.stringify(S.servants.map((s) => [s.id, s.wish, s.level, s.npLevel, s.atk, s.fouAtk, s.skills, s.appends, s.atlas, (s.skillInfo || []).map((k) => k.name)]))].join("|");
 const tnHalt = () => { TNP.run = null; };
 // a turn of the event loop that doesn't wait (setTimeout would, 4 ms every time)
 const tnChan = new MessageChannel(), tnWait = []; tnChan.port1.onmessage = () => { const f = tnWait.shift(); if (f) f(); };

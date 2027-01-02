@@ -93,6 +93,9 @@ with sync_playwright() as p:
     f = pg.evaluate("window.__fgiQuests.fit(94139007)")
     check(f"who fits: whole-wave NPs and the toughest enemy apart ({len(f['farm'])}, {len(f['boss'])}, {f['big']})", f["farm"] and f["boss"] and f["big"] == max((e for w in q["st"] for e in w["e"]), key=lambda e: e["hp"])["n"] and not {x["n"] for x in f["farm"]} & {x["n"] for x in f["boss"]})
     check("best first, a number for every wave", all(len(x["w"]) == 3 for x in f["farm"]) and [x["need"] for x in f["boss"]] == sorted(x["need"] for x in f["boss"]) and pg.locator(".qst-sv").count() == min(6, len(f["farm"])) + min(6, len(f["boss"])))
+    sid = pg.locator(".qst-fits > div").last.locator(".qst-sv").first.get_attribute("data-id")
+    r = [pg.evaluate("([id, on]) => window.__fgiQuests.worn(94139007, id, on)", [sid, on]) for on in (False, True)]
+    check(f"another Craft Essence counts at once ({r})", r[1] > r[0] > 0)
     pg.click("#quests [data-qst-battle]"); pg.wait_for_timeout(400)
     check("Try it in Battle takes its enemies there", at(pg) == "#battle" and q["n"] in pg.locator("#view-battle").inner_text())
     pg.go_back(); pg.wait_for_selector(".qst-waves"); ok = at(pg) == "#quest/94139007"

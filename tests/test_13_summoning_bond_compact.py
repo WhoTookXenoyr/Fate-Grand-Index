@@ -152,7 +152,7 @@ with sync_playwright() as p:
     check(f"a 10-summon plays the ceremony for its best card ({best['k']}{best['r']} → {look})", shown and look == exp and pg.locator(".smr-list .smr").count() == 0)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200); pg.click(".sm-done"); pg.wait_for_timeout(700)
     check("…then the eleven cards are dealt", pg.locator(".smr-list .smr").count() == 11 and ov.is_hidden())
-    backs = pg.evaluate("Array.from(document.querySelectorAll('.smr')).map(li => [li.className.match(/is-[sc]/)[0], li.className.match(/\\br(\\d)\\b/)[1], li.querySelector('.smr-back img').src.length])")
+    backs = pg.evaluate("Array.from(document.querySelectorAll('.smr')).map(li => [li.className.match(/is-[sc]/)[0], li.className.match(/\\br(\\d)\\b/)[1], li.querySelector('.smr-back img').src])")
     by = {}
     for k, r, n in backs: by.setdefault((k, r), set()).add(n)
     check(f"each kind and rarity has its own card back ({sorted((k, r) for k, r in by)})", len(set(min(v) for v in by.values())) == len(by) and all(len(v) == 1 for v in by.values()))

@@ -532,7 +532,6 @@ function kitSwitchNp(s, v) {
 const writeDoc27 = writeDoc;
 writeDoc = function (col, obj) { if (col === "servants") { try { kitSync(obj); } catch (e) {} } return writeDoc27(col, obj); };
 
-// @part workshop
 /* ---------- share codes: a kit as text to paste anywhere (packed small when the browser can) ---------- */
 const b64e = (bytes) => { let t = ""; bytes.forEach((c) => { t += String.fromCharCode(c); }); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const b64d = (s) => { const t = atob(String(s).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(t, (c) => c.charCodeAt(0)); };
@@ -541,6 +540,7 @@ async function packBytes(bytes, how) {
   const out = new Response(new Blob([bytes]).stream().pipeThrough(cs));
   return new Uint8Array(await out.arrayBuffer());
 }
+// @part workshop
 async function wsCodeOf(k) {
   const c = pgSlim(kitSettle(wsClone(k))); delete c.auto; delete c.feel;
   const bytes = new TextEncoder().encode(JSON.stringify({fgi: 1, k: c}));

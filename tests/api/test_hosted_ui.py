@@ -233,6 +233,8 @@ def run(base):
         a.click("#tab-servants"); a.wait_for_timeout(500)
         c1.set_offline(True); a.reload(); a.wait_for_timeout(3000)
         check(f"offline, the app still opens with the roster ({rows(a)})", a.title() == "Fate/Grand Index" and rows(a) == n0 + 2)
+        tried = a.evaluate("partHere('battle')"); a.click("#tab-battle"); a.wait_for_timeout(1500)
+        check("and a part of the page nobody opened yet (Battle) opens too", not tried and a.evaluate("partHere('battle')") and a.locator("#battle .bt-card").count() > 0)
         c1.set_offline(False); a.reload(); a.wait_for_timeout(3000)
         a.click("#acct-btn"); a.wait_for_selector('[data-action="acct-signout"]'); a.click('[data-action="acct-signout"]'); a.wait_for_timeout(1500)
         check("signed out again, the footer's count is this browser's only", a.locator("#sf-save").inner_text().startswith("Saved in this browser: "))

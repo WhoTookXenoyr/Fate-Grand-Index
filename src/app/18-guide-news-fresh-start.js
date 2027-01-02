@@ -182,17 +182,17 @@ const CHANGES = [
     "<b>Copy command</b> gives you the team as a Skill Command for Fate/Grand Automata. If a skill picks an enemy, check in the game that it's the right one.",
     "Saved teams are on your account and in your backup.",
   ]},
+];
+// Everything older, which only the What's new window shows: on the site it's fetched when that opens. A new version goes in
+// the list above, and the one that was there moves to the top of this one.
+// @part news
+CHANGES.push(
   {v: "0.99.14-beta", d: "2 Jan 2027", t: "Where to farm", i: [
     "<b>The Planner says where to farm</b> what you're short on: which quests, how many runs, how much AP, and what they bring. It's under the materials, for one servant and for all your plans, and on the <b>Materials</b> page.",
     "<b>Least AP</b> looks at everything you need at once, because one run often brings several things. <b>Fewer runs</b> picks bigger quests, and <b>One by one</b> shows the best quest for each material.",
     "An event quest never gets more runs than your AP allows before it closes. <b>Storm Pod</b> quests are there when you tick them.",
     "If you've set your place on the <b>Story</b> page, it only sends you to chapters you've reached.",
   ]},
-];
-// Everything older, which only the What's new window shows: on the site it's fetched when that opens. A new version goes in
-// the list above, and the one that was there moves to the top of this one.
-// @part news
-CHANGES.push(
   {v: "0.99.13-beta", d: "2 Jan 2027", t: "The menu in groups", i: [
     "<b>The menu has groups now</b>: <b>Chaldea</b> is what you have, <b>Archive</b> is what you look up, and <b>Play</b> is what you try out. Home is still on top.",
     "<b>Press a group's name to fold it</b>. It stays that way in this browser, and a folded group still shows the page you're on.",

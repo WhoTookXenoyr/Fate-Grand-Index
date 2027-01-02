@@ -59,6 +59,7 @@ function tcPut(l) {
 EXTRA_KEYS.teams = TC_KEY; EXTRA_BY_KEY.set(TC_KEY, "teams");
 EXTRA_MERGE.teams = (mine, theirs) => JSON.stringify(tcParse(tcParse(theirs).concat(tcParse(mine))));
 
+// @part quests
 // a team of the turn finder as a card, and a card as a team to play on quest q (null: it isn't a team there any more)
 function tcOf(t, q) {
   const P = t.P;
@@ -124,6 +125,7 @@ function tcFga(t) {
   return {cmd: turns.map((x, i) => (x.s + x.np || "0") + (i < turns.length - 1 ? x.end : "")).join(""), notes: notes};
 }
 
+// @end part
 /* ---------- links ---------- */
 async function tcCode(c) {
   const b = new TextEncoder().encode(JSON.stringify({r: RG.id, q: c.q, u: c.u.map((x) => [x.n, x.f, x.a, x.l, x.v, x.w, x.s, x.p, x.c]), m: c.m, p: [c.p.a, c.p.x, c.p.n]}));
@@ -140,6 +142,7 @@ async function tcDecode(s) {
 }
 const tcLink = async (c) => (location.protocol === "file:" ? TC_SITE : location.origin + location.pathname) + "?team=" + await tcCode(c) + "#quests";
 // a link that was opened: the code waits in this browser tab, so a reload (also the one that changes Chaldea) keeps it
+// @after quests: tcPaint
 async function tcFromLink() {
   const q = new URLSearchParams(location.search), code = q.get("team"); let open = false, had = null;
   try { had = sessionStorage.getItem(TC_LINK); } catch (e) {}
@@ -151,9 +154,12 @@ async function tcFromLink() {
   if (!d) { keep(""); if (open) toast("That team link isn't complete. Ask for it again, and copy all of it."); return; }
   if (d.r !== RG.id) { if (!open) return; keep(had); const n = d.r.toUpperCase(); toastAction(`That team is for ${n}.`, `Open your ${n} Chaldea`, () => rgSwitch(d.r)); return; }
   const c = tcClean(d.c); if (!c) { keep(""); if (open) toast("Somebody in that team isn't in this version's data yet. Reload the page and try again."); return; }
-  keep("0" + had.slice(1)); c.id = tcId(c); TC.shared = c; if (open) { TC.open = "s"; qstGo(c.q[0], c.q[1]); setTimeout(() => { const el = document.getElementById("qst-teams"); if (el) el.scrollIntoView({block: "start"}); }, 400); } else tcPaint();
+  keep("0" + had.slice(1)); c.id = tcId(c); TC.shared = c; if (open) { TC.open = "s"; qstGo(c.q[0], c.q[1]); withPart("quests", () => setTimeout(() => { const el = document.getElementById("qst-teams"); if (el) el.scrollIntoView({block: "start"}); }, 400)); }
+  else if (partHere("quests")) tcPaint(); // (not here yet: it's drawn with the page)
 }
 
+window.__fgiTeams = {state: tcState, parse: tcParse, clean: tcClean, decode: tcDecode, code: tcCode, shared: () => TC.shared, merge: (a, b) => EXTRA_MERGE.teams(a, b)};
+// @part quests
 /* ---------- what it looks like ---------- */
 // under every team: the command and the buttons. x: {k, c, open} for a card, nothing for one the finder just found
 function tcFootHTML(t, x) {
@@ -227,6 +233,8 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("toggle", (e) => {
   const d = e.target; if (!d || !d.matches || !d.matches("#qst-teams .tc-b .tn-team")) return; const k = d.dataset.tnI; if (d.open) TC.open = k; else if (TC.open === k) TC.open = "";
 }, true);
+Object.assign(window.__fgiTeams, {of: tcOf, team: tcTeam, fga: tcFga, mine: tcMine});
+// @end part
 // people look for teams on Parties too
 function tcPartiesNote() {
   const el = document.getElementById("parties"), n = S.readOnly || VIEWING() ? 0 : tcState().length;
@@ -237,4 +245,3 @@ const renderPartiesTc = renderParties, lazyPartiesTc = lazyReal.renderParties;
 renderParties = function () { const r = renderPartiesTc.apply(this, arguments); tcPartiesNote(); return r; };
 lazyReal.renderParties = function () { const r = lazyPartiesTc.apply(this, arguments); tcPartiesNote(); return r; };
 setTimeout(tcFromLink, 0); // (once the page is up, 99-start.js)
-window.__fgiTeams = {state: tcState, parse: tcParse, clean: tcClean, decode: tcDecode, code: tcCode, of: tcOf, team: tcTeam, fga: tcFga, mine: tcMine, shared: () => TC.shared, merge: (a, b) => EXTRA_MERGE.teams(a, b)};

@@ -35,6 +35,8 @@ with sync_playwright() as p:
             shown = "[...document.querySelectorAll('#dossier .sp-fou')].map((x) => getComputedStyle(x).visibility === 'visible')"
             r1 = pg.evaluate(fou); pg.mouse.move(2, 2); pg.wait_for_timeout(300); off = pg.evaluate(shown); pg.locator("#dossier .has-fou").nth(2).hover(); pg.wait_for_timeout(400); on = pg.evaluate(shown)
             check(f"ATK and HP with 1,000 and 2,000 Fou, one row at a time on hover ({r1}, {on})", len(r1) == 6 and r1[0] == ["ATK", "Lv 90 with Fou +1,00012,556 +2,00013,556"] and r1[2] == ["Lv 100 Grail ATK", "Lv 100 with Fou +1,00013,650 +2,00014,650"] and not any(off) and on == [False, False, True, False, False, False])
+            lib = pg.evaluate("[document.querySelector('#dossier .sp-lib a').href, document.querySelector('.side-sis').href, [...document.querySelectorAll('.site-foot a')].filter((a) => /librorum/.test(a.href)).length]")
+            check(f"the way to Fate/Grand Librorum: their page there, and the site in the menu and the footer ({lib})", lib == ["https://fategrandindex.com/librorum/#/servant/353", "https://fategrandindex.com/librorum/", 1])
             check(f"the hits of every card ({r['sh']})", [x[-1] for x in r["sh"]] == list("4345"))
             st = pg.evaluate("[...document.querySelectorAll('.sp-params > div')].map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent, x.querySelectorAll('.on').length])")
             check(f"Stats: a bar for each rank ({st})", st[0] == ["Strength", "E", 1] and st[2] == ["Agility", "C", 3] and st[3] == ["Mana", "A++", 5] and len(st) == 6)
@@ -53,7 +55,7 @@ with sync_playwright() as p:
             pg.click(".ws-rail [data-i='1']"); pg.wait_for_timeout(250); pg.fill("#ws-name", "Nobody Anyone Knows"); pg.wait_for_timeout(300); pg.click(".ws-rail [data-i='8']"); pg.wait_for_timeout(250); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1200)
             pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(500); pg.evaluate("[...document.querySelectorAll('#list .row[data-id]')].find((x) => x.textContent.includes('Nobody Anyone')).click()"); pg.wait_for_timeout(900)
             n = pg.evaluate("""(() => { const d = document.getElementById('dossier'); return [d.querySelector('h2').textContent, d.querySelectorAll('.sp-info').length, d.querySelectorAll('.mt-asc, .sp-avail, .sp-stats').length, /undefined|NaN/.test(d.textContent)]; })()""")
-            check(f"a servant of your own: the usual numbers, and no materials or summons ({n})", n[0].startswith("Nobody Anyone Knows") and n[1] == 1 and n[2] == 0 and not n[3])
+            check(f"a servant of your own: the usual numbers, and no materials or summons ({n})", n[0].startswith("Nobody Anyone Knows") and n[1] == 1 and n[2] == 0 and not n[3] and not pg.locator("#dossier .sp-lib").count())
         pg.context.close()
     # 0.96.0: what you have of each material, under what a step takes
     for w in (1280, 390):

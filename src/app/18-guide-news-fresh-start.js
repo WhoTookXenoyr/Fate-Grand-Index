@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.0-beta";
+const APP_VER = "0.99.1-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,10 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.1-beta", d: "2 Jan 2027", t: "Upcoming banners", i: [
+    "<b>Upcoming banners</b>, on the Summoning page: every summoning campaign JP has had that NA hasn't, with the date NA should get it. Open one to see who's on rate-up on which days. Search for a servant to see all their chances, or show only the campaigns with new servants or with your Guests.",
+    "The dates are estimates until NA announces them. They follow what NA did around the same time of year before, since it runs ahead of the two-year gap in summer and level with it in winter. Half of them should be within about 4 days, nearly all within two weeks. An announced date replaces the estimate when live updates are on."
+  ]},
   {v: "0.99.0-beta", d: "2 Jan 2027", t: "Battle sprites", i: [
     "<b>Every servant's battle sprite is on their page</b>, moving as it does in the game: on your own page before the skills, and in Past Chaldea.",
     "It follows the <b>stage or costume</b> you're looking at. The buttons under it show the others, costumes included.",

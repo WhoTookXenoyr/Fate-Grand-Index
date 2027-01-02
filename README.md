@@ -46,6 +46,7 @@ When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-
 
 ```sh
 python3 tools/fetch_na.py        # downloads NA's exports into data/atlas/ when they changed (--force: anyway)
+python3 tools/fetch_banners.py   # JP's summoning campaigns and when NA should get them (src/data/banners.json)
 python3 tools/fetch_pages.py     # the servant page's extras (parameters, hits, voice actors, summons), NA and JP
 python3 tools/gen_atlas.py       # rebuilds src/data/atlas_data.js
 python3 tools/build.py
@@ -268,6 +269,16 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+
+## 0.99.1-beta: Upcoming banners (2 Jan 2027)
+
+The Summoning page (NA) gets **Simulator | Upcoming banners**: JP's summoning campaigns NA hasn't had, each with the date NA should get it.
+
+- `tools/fetch_banners.py` makes `src/data/banners.json` from Atlas Academy's summon and event lists; the NA data job runs it. JP puts every rate-up in the game as a summon of its own, so those with the same campaign in their name are grouped. The English names are in `data/banner_names.json`: a new JP campaign shows its Japanese name until it has a row there, and the tool lists the ones without.
+- **The date**: 730 days after JP, plus what NA did with the events around that date a year earlier. Tried on the events NA has had since 2023 it was off by 4 days or less for half of them and 11 or less for nine in ten (a flat 730 days: 15 and 30). `err` in the file has the current numbers, and the page quotes them.
+- **A real date** replaces the estimate once NA announces the event: from NA's data (the event has the same id as JP's) or the wiki's upcoming events (`src/app/90-banners.js`, `bnWhen`).
+- Campaigns tied to something in Japan (exhibitions, stage plays, broadcasts) are marked, because NA skipped most of those before.
+
 ## 0.99.0-beta: battle sprites (2 Jan 2027)
 
 - **Noyr (2 Jan 2027)**: "I also wanna add servant sprites into SERVANTPAGES too". Taken as the battle sprites, moving, for every stage and costume, on your own page (before the skills) and in Past Chaldea.

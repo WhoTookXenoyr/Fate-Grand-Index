@@ -638,7 +638,7 @@ UP_NOS = {x["collectionNo"] for x in U}
 # ({id: the costume names in English}), and FORM_FACE a face of its own.
 FORMS = {2501500: (2501400, "Super Aoko", 0), 600710: (600700, "Hyde", 0), 505700: (505600, "Francesca Prelati", 1), 1002100: (1002000, "Flora (Underworld)", 3)}
 FORM_PICS, FORM_FACE = {505700: ["Simple Spiritron Dress: Strange Dress"]}, {505700, 1002100}
-FORM_KEYS = ("c", "a", "g", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "pm", "pr", "sp")
+FORM_KEYS = ("c", "a", "g", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "hd", "nc", "pm", "pr", "sp")
 form_recs = {}
 BONDS, BOND_IX = [], {}
 # (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, was a Beast here; 0.63.0: it's UnBeast, the page has it)
@@ -716,6 +716,13 @@ for x in S + U:
     ng = next((v["npGain"] for v in [n] + nps if v.get("npGain")), None) if nps else None
     if ng and (ng.get("arts") or [None])[0] is not None: rec["na"] = ng["arts"][0]
     if ng and (ng.get("defence") or [None])[0] is not None: rec["nd"] = ng["defence"][0]
+    # for the battle simulator: the few whose cards don't all charge the same ("nc": Quick, Arts, Buster, Extra) or whose Noble
+    # Phantasm charges differently from their cards (np "g")
+    if ng and "na" in rec:
+        nc = [(ng.get(k) or [rec["na"]])[0] for k in ("quick", "arts", "buster", "extra")]
+        if any(v != rec["na"] for v in nc): rec["nc"] = nc
+        g = ((n.get("npGain") or ng).get("np") or [rec["na"]])[0]
+        if npo and g != rec["na"]: npo["g"] = g
     if x["type"] == "heroine": rec["h"] = 1
     # 0.90.0: Servant info, Stats, Bond Level and Availability on the servant's page ("co" cost, "ja" Japanese name, "cv", "il",
     # "pr" parameters, "hc" hits [Quick, Arts, Buster, Extra], "bc" coins when they aren't everyone's, "ga" summons)
@@ -727,6 +734,7 @@ for x in S + U:
             if pg[k]: rec[k] = pg[k]
         if any(pg["st"]): rec["pr"] = pg["st"]
         if any(pg["h"]): rec["hc"] = pg["h"]
+        if pg.get("hd"): rec["hd"] = pg["hd"] # (how the damage is shared over those hits, when it isn't the usual way)
         if pg["bc"] and [n for n in pg["bc"]][:15] != BOND_COINS: rec["bc"] = pg["bc"][:15]
         if pg["ga"]: rec["ga"] = pg["ga"]
     # 0.99.0: the battle sprites (90-sprites.js): "sp" stages 1 to 4, shorter when the last ones are the same; "spc" in the order of "cs"
@@ -802,7 +810,8 @@ for fid, (own, name, by) in FORMS.items():
     rec, base = form_recs.get(fid), next((r for r in out if r["id"] == own), None)
     if not base and not rec: continue  # (a servant NA doesn't have yet)
     if not rec or not base: print("no data for the form", fid, name, file=sys.stderr); continue
-    base["tf"] = dict({"n": name, "id": fid}, **{k: rec[k] for k in FORM_KEYS if k in rec and rec[k] != base.get(k)})
+    base["tf"] = dict({"n": name, "id": fid}, **{k: rec[k] for k in FORM_KEYS if k in rec and rec[k] != base.get(k)},
+                      **{k: 0 for k in ("hd", "nc") if k in base and k not in rec})
     if by: base["tf"]["by"] = re.sub(r"\s+(?:EX|[A-E][+-]*)$", "", base["sk"][by - 1]["n"])
     if fid in FORM_FACE: base["tf"]["f"] = rec["f"]
     if fid in FORM_PICS:

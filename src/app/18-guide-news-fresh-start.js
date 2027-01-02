@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.7-beta";
+const APP_VER = "0.99.8-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,13 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.8-beta", d: "2 Jan 2027", t: "Real numbers in Battle", i: [
+    "<b>Battle uses every servant's own numbers</b>: how often each card and the Noble Phantasm hits, how much NP each hit gives, and the NP for being hit. It used to have one number per card or class. Your party shows them, and the list of what happened says what each card did, like “4 hits, 2 overkill, NP +7.2%”.",
+    "<b>Overkill</b> counts: hits on an enemy with no HP left give more NP and stars.",
+    "Custom servants fight with the hits and NP gain from their page in the Workshop, or the usual ones for their class and rarity.",
+    "Also as in the game now: <b>Mighty Chains</b>, 20% more critical chance when a Quick card goes first, 20 stars for a Quick chain, the first card's bonus on the Extra attack, and an NP gauge that stops at 100% for NP1, 200% from NP2 and 300% at NP5. A seed you kept plays a different fight because of this.",
+    "Fixed: a fight could stop with an error when nobody was able to use a card."
+  ]},
   {v: "0.99.7-beta", d: "2 Jan 2027", t: "Francesca and Flora", i: [
     "JP Chaldea: <b>François Prélati turns into Francesca</b> and <b>Flora into her underworld self</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. The switch is over the picture, the skills and the Noble Phantasm, and says which skill does it.",
     "<b>Francesca</b> has her own skills, Noble Phantasm and battle sprites at every stage, and a costume of her own.",

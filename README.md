@@ -280,6 +280,15 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - With an empty collection, or on a friend's roster, everything is as it was.
 - `tests/test_97_my_ces.py`.
 
+## 0.99.6-beta: plans for the upcoming banners (2 Jan 2027)
+
+- **Item 6 of the road to 1.0**: the upcoming banners (0.99.1) in the Saint Quartz planner, the calendar file and on a Guest's page (`src/app/91-banner-plans.js`, `src/styles/67-banner-plans.css`).
+- **Planner**: `bpTargets` gives `qpTargets` a target for each campaign. Every servant on it has a day (`at`) and a share of the rate-up of their own, which `qpCalc` uses instead of the campaign's.
+- **When NA lists a rate-up itself** (the same servants within 10 days of ours), NA's counts and ours steps back. A plan saved for ours goes on with NA's (`also` on the target).
+- **Calendar**: `calUpcoming`, ticked in `calendar.on`. An estimate takes whole days and has no end reminder. The id leaves out the day, so a newer file moves it in calendars that match by id.
+- **A Guest's page**: `bpNextHTML`, their next three. Someone who never has a rate-up gets no box.
+- `tests/test_94_banner_plans.py`.
+
 ## 0.99.5-beta: your Craft Essence collection (2 Jan 2027)
 
 - **Item 12 of the road to 1.0**: "Which ones you own, how many copies, limit breaks and level, for both NA and JP." A page after Servants (`src/app/94-ces.js`, `src/styles/69-ces.css`) and a section on a Craft Essence's own window.

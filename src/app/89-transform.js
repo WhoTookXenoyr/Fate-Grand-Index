@@ -12,14 +12,21 @@
 //   picture of your own can take its place on your list (`art.tf`).
 // - Hyde (0.98.0, Henry Jekyll & Hyde's Dangerous Game): a class of his own, Berserker, and a Noble Phantasm the game doesn't let
 //   him use. hyde.webp is the game's own Stage 4 picture of them turned upside down, which puts him on top, as on a playing card.
-const TF_ART = {2501500: "@@asset:super-aoko.webp@@", 600710: "@@asset:hyde.webp@@"}, TF_RECS = new Map();
+// - Francesca (JP, François Prélati's first skill) has pictures in the game for every stage and a costume of her own (`tf.im`, `tf.cs`;
+//   tfStages), so her page keeps the stages. They're the same pictures as his, with both of them on it, so one of your own for
+//   his stage shows on hers too, and there's no separate one to upload.
+// - Flora (JP, her upgraded third skill, for five turns): flora-underworld.webp is the game's story figure of her over her own
+//   Stage 1 garden, out of focus and turned to night.
+const TF_ART = {2501500: "@@asset:super-aoko.webp@@", 600710: "@@asset:hyde.webp@@", 1002100: "@@asset:flora-underworld.webp@@"}, TF_RECS = new Map();
 Object.keys(TF_ART).forEach((id) => { S.urlCache["tf:" + id] = TF_ART[id]; });
 // the record of NA's data as the other one: the same number, everything else its own (`base` leads back)
 function tfRec(a) {
   if (!a || !a.tf) return null;
-  if (!TF_RECS.has(a.no)) TF_RECS.set(a.no, Object.assign({}, a, a.tf, {base: a, f: `Servants/Status/${a.tf.id}/status_servant_1.png`, im: [TF_ART[a.tf.id]], cs: []}));
+  if (!TF_RECS.has(a.no)) TF_RECS.set(a.no, Object.assign({}, a, a.tf, {base: a, f: a.tf.f || `Servants/Status/${a.tf.id}/status_servant_1.png`, im: a.tf.im || [TF_ART[a.tf.id]], cs: a.tf.cs || [], csn: a.tf.csn || [], spc: a.tf.spc || []}));
   return TF_RECS.get(a.no);
 }
+// (the other one has pictures of every stage)
+const tfStages = (f) => !!(f && f.base && f.im.length > 1);
 const tfCan = (s) => { const a = s && !s.custom ? atlasOf(s) : null; return a && a.tf ? a : null; };
 const tfOn = (s) => !!(s && S.tfOn && S.tfOn[s.id] && tfCan(s));
 function tfView(s) {
@@ -33,10 +40,12 @@ function tfView(s) {
   const nf = npVersions(f), na = npVersions(a);
   if (nf && na && nf.length === na.length && v.npTable) { const T = npTableOf(s).T, j = npGuess(na, T.v[0], s, 0); if (j >= 0) { v.npTable.v[0] = npFromAtlas(nf[j], v.npTable.v[0]); v.npUpv = {0: j}; } }
   // one look at every stage
-  const pic = artOf(s, "tf") || "tf:" + f.id; v.art = {1: pic, 2: pic, 3: pic, 4: pic};
+  const pic = artOf(s, "tf") || "tf:" + f.id, many = tfStages(f);
+  v.art = many ? Object.assign({}, b.art) : {1: pic, 2: pic, 3: pic, 4: pic}; delete v.artNames; delete v.artCos;
+  if (many) { ["1", "2", "3", "4"].forEach((k) => { if (artOf(s, k)) v.art[k] = s.art[k]; }); v.artNames = {}; f.cs.forEach((p, i) => { v.artNames[i ? "c" + (i + 1) : "c"] = f.csn[i] || ""; }); }
   if (!/^[1-4]$/.test(v.artStage || "")) v.artStage = "1";
   if (v.iconKind === "fan") delete v.iconKind;
-  v.costumeSlots = 0; v.asForm = f; v.asBase = s;
+  v.costumeSlots = many ? f.cs.length : 0; v.asForm = f; v.asBase = s;
   return v;
 }
 // draw with the one on show in its servant's place
@@ -70,10 +79,10 @@ const cbTheme89 = cbTheme;
 cbTheme = function () { return tfWith(S.selected, cbTheme89); };
 
 /* ---------- the switch ---------- */
-const tfFace = (a, k) => aimg(a.base ? a.f : "Faces/f_" + a.id + (k - 1) + ".png");
+const tfFace = (a, k) => aimg(a.base && !tfStages(a) ? a.f : "Faces/f_" + a.id + (k - 1) + ".png");
 // over the pictures: both faces, at the stage on show
 function tfBarHTML(a, on, k, act) {
-  const b = a.base || a, f = tfRec(b), one = (x, v) => `<button type="button" data-action="${act}" data-v="${v}" data-at="bar" aria-pressed="${on === !!v}"><img src="${esc(tfFace(x, k))}" alt="" decoding="async"><span><small>${v ? "After " + esc(b.np.n) : "As summoned"}</small><b>${esc(x.n)}</b></span></button>`;
+  const b = a.base || a, f = tfRec(b), one = (x, v) => `<button type="button" data-action="${act}" data-v="${v}" data-at="bar" aria-pressed="${on === !!v}"><img src="${esc(tfFace(x, k))}" alt="" decoding="async"><span><small>${v ? "After " + esc(b.tf.by || b.np.n) : "As summoned"}</small><b>${esc(x.n)}</b></span></button>`;
   return `<div class="tf-bar" data-tf="${f.id}" role="group" aria-label="${esc(b.n)} or ${esc(f.n)}">${one(b, 0)}<i class="tf-star" aria-hidden="true"></i>${one(f, 1)}</div>`;
 }
 // over the skills and the Noble Phantasm: their names
@@ -85,7 +94,8 @@ const tfSvTabs = (s, at) => { const a = tfCan(s); return a ? tfTabsHTML(a, !!s.a
 const artHTML89 = artHTML;
 artHTML = function (s) {
   let h = artHTML89(s); const a = tfCan(s), k = viewSlot(s); if (!a) return h;
-  if (s.asForm) {
+  if (s.asForm && tfStages(s.asForm)) h = h.replace(/ data-action="art-next" title="[^"]*"/, "").replace(/ data-drop="[^"]*"/, "");
+  else if (s.asForm) {
     const own = artOf(s.asBase, "tf"), busy = S.uploading && S.uploading.id === s.id, can = S.assets && !S.readOnly;
     h = h.replace(/<small>click a stage[^<]*<\/small>/, `<small>${esc(a.n)} looks the same at every stage</small>`).replace(/<div class="stage-list"[\s\S]*?<\/div>/, "")
       .replace(' data-action="art-next" title="Click for the next stage"', "").replace(/ data-drop="[^"]*"/, ' data-drop="tf"').replace(/<p class="art-hint">[\s\S]*?<\/p>/, "");
@@ -117,12 +127,13 @@ document.addEventListener("click", (e) => {
   if (b.dataset.action === "pc-tf") {
     if (!pcOpen || pcOpen.ce || !!pcOpen.tf === on) return;
     pcOpen.tf = on; delete pcOpen.skv; delete pcOpen.npv;
+    const x = pcRec(); if (x.im.length > 1 && (pcOpen.k || 0) >= x.im.length + x.cs.length) pcOpen.k = 0; // (her costume isn't his)
     tfKeep(pcDlg, sel("pc-tf"), pcRenderDetail); if (on) tfFlash(pcDlg.querySelector(".pcd-frame"), pcRec().id); return;
   }
   const s = S.servants.find((x) => x.id === shownId()); if (!s || tfOn(s) === on) return;
-  // her page has no fan art or costume: from one of those you go to a stage, and back to it afterwards
+  // her page has no fan art or costume of the servant's: from one of those you go to a stage, and back to it afterwards
   const v = viewSlot(s);
-  if (on && !/^[1-4]$/.test(v)) { TF_SLOT[s.id] = v; S.viewStage[s.id] = "1"; } else if (!on && TF_SLOT[s.id]) { if (v === "1") S.viewStage[s.id] = TF_SLOT[s.id]; delete TF_SLOT[s.id]; }
+  if (on && !/^[1-4]$/.test(v)) { TF_SLOT[s.id] = v; S.viewStage[s.id] = "1"; } else if (!on && (TF_SLOT[s.id] || !/^[1-4]$/.test(v))) { if (!/^[2-4]$/.test(v)) S.viewStage[s.id] = TF_SLOT[s.id] || "1"; delete TF_SLOT[s.id]; }
   const img = document.querySelector("#dossier .art-frame img[data-art]"); S.artFade = img ? img.currentSrc || img.src : null;
   S.npEdit = S.psEdit = S.icEd = null; S.artConfirm = null;
   (S.tfOn || (S.tfOn = {}))[s.id] = on;

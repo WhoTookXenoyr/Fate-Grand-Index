@@ -1,6 +1,6 @@
 /* The door of Fate/Grand Librorum, F/GI's sister site at /librorum/ (its source is in librorum/).
 
-   Anyone signed in with an F/GI account gets in, with the same sign-in cookie (0.98.0; before that, only the site's owner
+   Anyone signed in with an F/GI account gets in, with the same sign-in cookie (0.98.1; before that, only the site's owner
    and the owner's friends). Everyone else gets a short page saying so, for every file, not just the page itself. What there
    is to read (data.js: the notes on every servant, the recaps) is part of this function and not a static file, because Cloudflare also serves static files under addresses that skip functions (/librorum//data.js).
    Official game scripts are fetched from Atlas Academy in the visitor's browser. Only our own stories (own/) and the
@@ -16,7 +16,7 @@ const CSP = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inl
 const COMMON = {"strict-transport-security": "max-age=31536000; includeSubDomains", "x-content-type-options": "nosniff", "x-frame-options": "DENY",
   "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()"};
 
-// Noyr (30 Dec 2026): open to anyone with an F/GI account (until 0.98.0 it was the owner and the owner's friends). This is
+// Noyr (30 Dec 2026): open to anyone with an F/GI account (until 0.98.1 it was the owner and the owner's friends). This is
 // the one place that decides who gets in, so closing it again, or for some people, is a change here.
 export const mayRead = (u) => !!u;
 

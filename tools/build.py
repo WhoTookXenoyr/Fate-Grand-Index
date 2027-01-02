@@ -111,7 +111,7 @@ def page(seed):
     if app.count("@@wikipages@@") != 1: raise SystemExit("src/app must have exactly one @@wikipages@@")
     with open(os.path.join(ROOT, "data", "wiki_pages.txt"), encoding="utf-8") as f: wiki = dict(l.strip().split("|", 1) for l in f if l.strip() and l[0] != "#")
     app = app.replace("@@wikipages@@", json.dumps({int(k): v for k, v in wiki.items()}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
-    # 0.98.0: the servants who have a page on Fate/Grand Librorum (librorum/build.py gives one to everybody in NA's data)
+    # 0.98.1: the servants who have a page on Fate/Grand Librorum (librorum/build.py gives one to everybody in NA's data)
     if app.count("@@librorum@@") != 1: raise SystemExit("src/app must have exactly one @@librorum@@")
     with gzip.open(os.path.join(ROOT, "data", "atlas", "servants.json.gz")) as f: nos = sorted({s["collectionNo"] for s in json.load(f)} - {0})
     app = app.replace("@@librorum@@", json.dumps(nos, separators=(",", ":")))

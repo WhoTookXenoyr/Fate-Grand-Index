@@ -1,5 +1,5 @@
 """Fate/Grand Librorum on the hosted site: /librorum/ and every file under it open for anyone signed in with an F/GI account
-(0.98.0), and for nobody else.
+(0.98.1), and for nobody else.
 
     python3 tests/api/test_hosted_librorum.py
 """

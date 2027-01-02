@@ -68,7 +68,7 @@ html[data-ui="beta"] .side::after { content: ""; position: fixed; top: 0; bottom
 .side .eyebrow { order: 2; font-size: 0; line-height: 0; letter-spacing: 0; }
 .side .eyebrow .ver-chip { font-size: 11px; line-height: 1.5; margin: 2px 0 0 2px; }
 .side .story-plate-btn { margin-top: 4px; }
-/* (0.98.0) the way to the sister site, Fate/Grand Librorum, on the line of the NA/JP switch: always in sight, and the menu
+/* (0.98.1) the way to the sister site, Fate/Grand Librorum, on the line of the NA/JP switch: always in sight, and the menu
    gets no longer */
 html:not(.side-mini):not(.side-top) .side-top { flex-flow: row wrap; align-items: center; column-gap: 2px; }
 html:not(.side-mini):not(.side-top) .side-top > :not(.rg-pill, .side-sis) { flex: 0 0 100%; }

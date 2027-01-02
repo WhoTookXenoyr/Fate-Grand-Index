@@ -608,8 +608,8 @@ UP_NOS = {x["collectionNo"] for x in U}
 # (Super Aoko: Unfinished Blue's transformServant). It goes on the servant it belongs to, as "tf": its name and whatever
 # isn't the same. {the form's id: (its servant's id, its name)} Not its pictures: Atlas Academy lists stage pictures
 # (CharaGraph) for it that don't exist; the game only has a portrait (Servants/Status), the page has the rest.
-FORMS = {2501500: (2501400, "Super Aoko")}
-FORM_KEYS = ("a", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "pm", "pr")
+FORMS = {2501500: (2501400, "Super Aoko"), 600710: (600700, "Hyde")}
+FORM_KEYS = ("c", "a", "o", "m", "t", "d", "hp", "atk", "sk", "ps", "np", "sa", "sg", "dt", "na", "nd", "gc", "hc", "pm", "pr")
 form_recs = {}
 BONDS, BOND_IX = [], {}
 # (0.62.0: U-Olga Marie's UnBeast, a class of its own on JP, was a Beast here; 0.63.0: it's UnBeast, the page has it)
@@ -641,19 +641,21 @@ for x in S + U:
         if len(chain) > 1 and chain[-1]["id"] == k["id"]: o["u"] = [one(c) for c in chain[:-1]]
         sk.append(o)
     ps = [{"n": NA_SKN.get(c["id"], en_name(c["name"])) if JPR else c["name"], "e": lines_of(c), "ic": icon_key(c.get("icon"))} for c in x["classPassive"] if c.get("name")]
-    nps = [n for n in x["noblePhantasms"] if n.get("functions")]
+    # (0.98.0: Hyde's own Noble Phantasm does nothing, the game says "Not Usable"; it still has his NP charge and rank)
+    nps = [n for n in x["noblePhantasms"] if n.get("functions") or x["id"] in FORMS]
     npo = None
     def np_obj(n):
         e, oc = lines_of(n, True)
-        rows, ocr = np_table(n)
         dist = n.get("npDistribution") or []
+        if not n.get("functions"): e, dist = ["Can't be used after the transformation"], []
+        rows, ocr = np_table(n)
         nn, ru = NA_NPN.get(n["id"], (n["name"], n.get("ruby") or "")) if JPR else (n["name"], n.get("ruby") or "")
         ty = n.get("type", "")
         if JPR:
             nn = en_name(nn)
             if JP_TEXT.search(ru): ru = ""
             ty = NA_NPT.get(n["id"]) or NPT_EN.get(ty) or (re.sub(r"^対(.+)宝具$", lambda q: "Anti-" + q.group(1), ty) if not JP_TEXT.search(re.sub(r"^対|宝具$", "", ty)) else "") or ("" if JP_TEXT.search(ty) else ty)
-        return {"n": nn, "k": "" if JPR and n.get("rank") == "なし" else n.get("rank", ""), "ty": ty, "cd": CARD.get(str(n["card"]), ""), "tg": target(n), "h": len(dist),
+        return {"n": nn, "k": "" if JPR and n.get("rank") == "なし" else n.get("rank", ""), "ty": ty, "cd": CARD.get(str(n["card"]), ""), "tg": target(n) if n.get("functions") else "", "h": len(dist),
                 "ph": ", ".join(f"{v}%" for v in dist), "e": e, "oc": oc, "r": rows, "o": ocr, "ru": ru.strip(), "up": 1 if n.get("strengthStatus") == 99 else 0}
     if nps:
         main = [n for n in nps if n.get("npNum", 1) in (1, 2)]
@@ -748,7 +750,7 @@ for x in S + U:
     # 0.54.0: the bond points each Bond level takes (the total to reach Bond 1, 2, ... 15), for the bond calculator;
     # servants share a few dozen tables, kept once in ATLAS_BOND
     bgr = x.get("bondGrowth") or []
-    if bgr and x["collectionNo"] not in UP_NOS:
+    if bgr and x["collectionNo"] not in UP_NOS and x["id"] not in FORMS:
         key = json.dumps(bgr)
         if key not in BOND_IX: BOND_IX[key] = len(BONDS); BONDS.append(bgr)
         rec["bg"] = BOND_IX[key]

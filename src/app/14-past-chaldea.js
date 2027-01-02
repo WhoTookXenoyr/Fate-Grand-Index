@@ -10,7 +10,7 @@ const aimg = (p) => p ? (/^(?:https?|data):/.test(p) ? p : ATLAS_IMG + p) : "";
 // the F/GO wiki's page for a servant (data/wiki_pages.txt): the name alone led Gilles de Rais (Saber) to the Caster's
 const WIKI_PAGE = @@wikipages@@;
 const servantWiki = (x) => "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(WIKI_PAGE[x.no] || x.n.replace(/ /g, "_")).replace(/%2F/g, "/");
-// 0.98.0: Fate/Grand Librorum, the sister site: who they are, why they're that class, their skills explained. It has a page for
+// 0.98.1: Fate/Grand Librorum, the sister site: who they are, why they're that class, their skills explained. It has a page for
 // every NA servant (their numbers come from tools/build.py), so a JP-only one gets no link. Anyone with an account can
 // read there. On the hosted site it's the same address; the page opened as a file goes to the real one.
 const LIB_URL = (document.querySelector('meta[name="fgi-hosted"]') && /^https?:$/.test(location.protocol) ? "" : "https://fategrandindex.com") + "/librorum/";

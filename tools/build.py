@@ -4,6 +4,9 @@
                                       and build/seeded.html (sample roster from tests/fixtures, for tests)
     python3 tools/build.py --check    builds in memory and fails if dist/ or site/ is not what src/ gives
 
+2 Jan 2027: nothing it makes is committed any more (.gitignore). Cloudflare Pages runs it as the site's build command, and
+the tests and the data jobs run it themselves.
+
 It also writes server/gacha_pool.js (0.69.0): every servant the Packs can give, for the server.
 
 It also writes site/, the folder Cloudflare Pages serves (0.26.0): the same page as index.html with the app's manifest
@@ -21,7 +24,7 @@ How src/ fits together:
 
 Python 3 standard library only. Node is used for a syntax check when it is installed.
 """
-import base64, json, os, re, shutil, subprocess, sys, tempfile
+import base64, gzip, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
@@ -111,6 +114,10 @@ def page(seed):
     if app.count("@@wikipages@@") != 1: raise SystemExit("src/app must have exactly one @@wikipages@@")
     with open(os.path.join(ROOT, "data", "wiki_pages.txt"), encoding="utf-8") as f: wiki = dict(l.strip().split("|", 1) for l in f if l.strip() and l[0] != "#")
     app = app.replace("@@wikipages@@", json.dumps({int(k): v for k, v in wiki.items()}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+    # 0.98.1: the servants who have a page on Fate/Grand Librorum (librorum/build.py gives one to everybody in NA's data)
+    if app.count("@@librorum@@") != 1: raise SystemExit("src/app must have exactly one @@librorum@@")
+    with gzip.open(os.path.join(ROOT, "data", "atlas", "servants.json.gz")) as f: nos = sorted({s["collectionNo"] for s in json.load(f)} - {0})
+    app = app.replace("@@librorum@@", json.dumps(nos, separators=(",", ":")))
     if app.count("@@seed@@") != 1: raise SystemExit("src/app must have exactly one @@seed@@")
     app = app.replace("@@seed@@", seed_js(seed))
     # 0.62.0: the app runs inside src/boot.js, which picks the region first
@@ -186,7 +193,7 @@ def librorum_data():
     f = librorum_files(); js = f["data.js"].decode()
     texts = {p: f[p].decode() for p in sorted(f) if p != "data.js" and librorum_text(p)}
     return ("// Made by tools/build.py from librorum/notes, librorum/own, librorum/tl and data/atlas: Fate/Grand Librorum's data.js\n"
-            "// and the scripts of its stories (TEXTS), which server/librorum.js gives to the owner's friends only. Don't edit by hand.\n"
+            "// and the scripts of its stories (TEXTS), which server/librorum.js gives to signed-in accounts only. Don't edit by hand.\n"
             "export const TAG = %s;\nexport const DATA = %s;\nexport const TEXTS = %s;\n" % (json.dumps(hashlib.sha256(js.encode()).hexdigest()[:16]), json.dumps(js, ensure_ascii=False), json.dumps(texts, ensure_ascii=False, indent=0)))
 
 
@@ -248,12 +255,12 @@ def main():
     syntax_check(app)
     if check:
         with open(DIST, encoding="utf-8", newline="") as f:
-            if f.read() != html: raise SystemExit("dist/Fate_Grand_Index.html is out of date: run python3 tools/build.py and commit it")
+            if f.read() != html: raise SystemExit("dist/Fate_Grand_Index.html is out of date: run python3 tools/build.py")
         for rel, data in site_files(html).items():
             path = os.path.join(SITE, *rel.split("/"))
-            if not os.path.exists(path) or open(path, "rb").read() != data: raise SystemExit("site/%s is out of date: run python3 tools/build.py and commit it" % rel)
-        if not os.path.exists(POOL) or open(POOL, encoding="utf-8").read() != gacha_pool(): raise SystemExit("server/gacha_pool.js is out of date: run python3 tools/build.py and commit it")
-        if not os.path.exists(LIBRORUM) or open(LIBRORUM, encoding="utf-8").read() != librorum_data(): raise SystemExit("server/librorum_data.js is out of date: run python3 tools/build.py and commit it")
+            if not os.path.exists(path) or open(path, "rb").read() != data: raise SystemExit("site/%s is out of date: run python3 tools/build.py" % rel)
+        if not os.path.exists(POOL) or open(POOL, encoding="utf-8").read() != gacha_pool(): raise SystemExit("server/gacha_pool.js is out of date: run python3 tools/build.py")
+        if not os.path.exists(LIBRORUM) or open(LIBRORUM, encoding="utf-8").read() != librorum_data(): raise SystemExit("server/librorum_data.js is out of date: run python3 tools/build.py")
         print("dist/Fate_Grand_Index.html, site/, server/gacha_pool.js and server/librorum_data.js match src/")
         return
     write(DIST, html)

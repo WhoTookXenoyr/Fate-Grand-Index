@@ -1,9 +1,9 @@
-"""Fate/Grand Librorum on the hosted site: /librorum/ and every file under it open for the site's owner and the friends
-the owner accepted, and for nobody else.
+"""Fate/Grand Librorum on the hosted site: /librorum/ and every file under it open for anyone signed in with an F/GI account
+(0.98.1), and for nobody else.
 
     python3 tests/api/test_hosted_librorum.py
 """
-import os, sys, shutil, tempfile
+import copy, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hosted
 from test_api import Client, key_of
@@ -15,7 +15,7 @@ def check(label, ok):
     if not ok: fails.append(label)
 launch = lambda p: p.chromium.launch(**({"executable_path": os.environ["CHROMIUM"]} if os.environ.get("CHROMIUM") else {}))
 PW = "correct horse battery"
-WHO = {"Noyr": "owner@example.test", "Friend": "friend@example.test", "Asked": "asked@example.test", "Stranger": "stranger@example.test", "Second": "second@example.test"}
+WHO = {"Noyr": "owner@example.test", "Stranger": "stranger@example.test"}
 FILES = ["/librorum/", "/librorum/data.js", "/librorum/app.js", "/librorum/reader.js", "/librorum/stage.js", "/librorum/effects.js", "/librorum/clock.js", "/librorum/moments.js", "/librorum/cards.js", "/librorum/rare.js", "/librorum/chimes.js", "/librorum/enhance.js", "/librorum/own.js", "/librorum/own/zero-percent/story.txt", "/librorum/own/zero-percent/sprite.webp", "/librorum/app.css", "/librorum/logo.webp", "/librorum/fonts/LICENSES.txt"]
 # other spellings of the same address, which must not walk around the check
 # (1 Jan 2027: and the scripts of our own stories, which are read through the check like data.js)
@@ -24,30 +24,23 @@ ODD_STORY = ["/librorum//own/zero-percent/story.txt", "//librorum/own/zero-perce
   "/%6cibrorum/own/zero-percent/story.txt", "/Librorum/own/zero-percent/story.txt", "/librorum/own/zero-percent/story.txt?x=1"]
 ODD = ["/librorum/index.html", "/librorum/index", "/librorum//data.js", "/%6cibrorum/data.js", "/librorum%2Fdata.js", "//librorum/data.js", "/x/../librorum/data.js", "/Librorum/data.js", "/librorum/data.js?x=/api/me"]
 
-def ident(c): return c.get("/api/me")[1]["user"]["id"]
-def setup(base):
-    c = {n: Client(base) for n in WHO}
-    users = {n: c[n].post("/api/auth/signup", {"name": n, "email": e, "key": key_of(e, PW)})[1]["user"] for n, e in WHO.items()}
-    own = users["Noyr"]
-    for n in ("Friend", "Asked"): c[n].post("/api/friends", {"to": own["code"]})
-    s, _, _ = c["Noyr"].post("/api/friends/%s/accept" % users["Friend"]["id"], {}); check(f"the owner accepts one friend ({s})", s == 200)
-    # a friend of a friend isn't a friend
-    c["Second"].post("/api/friends", {"to": users["Friend"]["code"]}); s, _, _ = c["Friend"].post("/api/friends/%s/accept" % users["Second"]["id"], {})
-    check(f"who has a friend of their own ({s})", s == 200)
-    for n in ("Noyr", "Friend"): check(f"no OWNER set yet: {n} stays out", c[n].get("/librorum/")[0] == 403)
-    return own["code"]
-
 def run(base):
-    out = Client(base); c = {}
-    for n, e in WHO.items(): c[n] = Client(base); c[n].post("/api/auth/login", {"email": e, "key": key_of(e, PW)})
-    for n, cl, want in [("signed out", out, 401), ("a stranger", c["Stranger"], 403), ("someone who only asked", c["Asked"], 403), ("a friend's friend", c["Second"], 403)]:
+    out = Client(base); c = {n: Client(base) for n in WHO}
+    for n, e in WHO.items(): c[n].post("/api/auth/signup", {"name": n, "email": e, "key": key_of(e, PW)})
+    gone = Client(base); gone.post("/api/auth/signup", {"name": "Gone", "email": "gone@example.test", "key": key_of("gone@example.test", PW)})
+    check("a new account reads at once", gone.get("/librorum/data.js")[0] == 200)
+    s, _, _ = gone.post("/api/auth/logout", {}); check(f"and signs out ({s})", s == 200)
+    fake = Client(base)
+    for k in c["Stranger"].jar:
+        k2 = copy.copy(k); k2.value = k.value[:-4] + ("AAAA" if k.value[-4:] != "AAAA" else "BBBB"); fake.jar.set_cookie(k2)
+    for n, cl, want in [("signed out", out, 401), ("someone who signed out again", gone, 401), ("a made-up sign-in cookie", fake, 401)]:
         got = [cl.get(f) for f in FILES]
         check(f"{n}: every file is shut ({[g[0] for g in got]})", all(g[0] == want and b"FGL_DATA" not in g[1] and "no-store" in g[2]["cache-control"] for g in got))
         odd = [cl.get(f) for f in ODD]
         check(f"{n}: other spellings don't get in ({[g[0] for g in odd]})", not any(b"FGL_DATA=" in (g[1] if isinstance(g[1], bytes) else b"") for g in odd))
         st = [cl.get(f) for f in [STORY] + ODD_STORY]
         check(f"{n}: a story's script stays shut, however its address is spelled ({[g[0] for g in st]})", not any(b"[charaSet" in (g[1] if isinstance(g[1], bytes) else b"") for g in st))
-    for n in ("Noyr", "Friend"):
+    for n in WHO: # the owner, and somebody who is nobody's friend
         got = [c[n].get(f) for f in FILES]
         check(f"{n}: every file opens ({[g[0] for g in got]})", all(g[0] == 200 for g in got) and b"FGL_DATA=" in got[1][1])
         check(f"{n}: nothing on the way may keep it, and search engines stay out", all("private" in g[2]["cache-control"] and "noindex" in g[2]["x-robots-tag"] for g in got))
@@ -56,19 +49,19 @@ def run(base):
         check(f"{n}: a script that isn't there is just missing", c[n].get("/librorum/own/zero-percent/nope.txt")[0] == 404)
     s, _, h = c["Noyr"].call("GET", "/librorum", follow=False); check(f"/librorum goes to /librorum/ ({s})", s in (301, 302, 307, 308) and h["location"].endswith("/librorum/"))
     check("only reading is allowed", c["Noyr"].post("/librorum/", {})[0] == 405)
-    # out of the friends list, out of the library
-    c["Noyr"].post("/api/friends/%s/remove" % ident(c["Friend"]), {})
-    check("a friend who's removed is out at once", c["Friend"].get("/librorum/data.js")[0] == 403)
     # the real page in a browser: its own files load under its Content-Security-Policy, and F/GI's service worker leaves it alone
     with sync_playwright() as p:
         b = launch(p); x = b.new_context(); g = x.new_page(); errs = []
         g.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
         g.on("pageerror", lambda e: errs.append(str(e))); g.on("console", lambda m: errs.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text else None)
         g.goto(base + "/"); g.evaluate("navigator.serviceWorker.ready.then(() => 1)"); g.wait_for_timeout(1500)
-        g.goto(base + "/librorum/"); check("with F/GI's service worker running, a visitor gets the door, not F/GI", "This library is private" in g.inner_text("body"))
-        x.add_cookies([{"name": k.name, "value": k.value, "url": base} for k in c["Noyr"].jar]); errs.clear(); g.goto("about:blank")
+        g.goto(base + "/librorum/"); check("with F/GI's service worker running, a visitor gets the door, not F/GI", "Sign in to read" in g.inner_text("body"))
+        x.add_cookies([{"name": k.name, "value": k.value, "url": base} for k in c["Stranger"].jar]); errs.clear(); g.goto("about:blank")
         g.goto(base + "/librorum/#/servant/417"); g.wait_for_selector("h1"); g.wait_for_timeout(600)
-        check(f"the owner sees a servant's book ({g.inner_text('h1')!r})", "Space Ereshkigal" in g.inner_text("main"))
+        check(f"anyone with an account sees a servant's book ({g.inner_text('h1')!r})", "Space Ereshkigal" in g.inner_text("main"))
+        back = g.locator("#fgi"); check("with a way back to F/GI", back.is_visible() and back.get_attribute("href") == "https://fategrandindex.com/")
+        g.goto(base + "/"); g.locator(".side-sis").click(); g.wait_for_url("**/librorum/"); g.wait_for_selector(".hero, .lead, h1")
+        check("F/GI's menu goes there, on this site's own address", g.url.startswith(base) and g.title().endswith("Librorum"))
         g.goto(base + "/librorum/#/story"); g.wait_for_timeout(400); check("and the story", "Fuyuki" in g.inner_text("main"))
         # a story of our own: its script, pictures and sounds come from this site, and the Content-Security-Policy lets them
         got = []; g.on("response", lambda r: got.append((r.url.split("/librorum/")[1], r.status)) if "/librorum/own/" in r.url else None)
@@ -79,12 +72,7 @@ def run(base):
         b.close()
 
 if __name__ == "__main__":
-    state = tempfile.mkdtemp(prefix="fgi-librorum-")
-    try:
-        with hosted.server(seeded=False, state=state) as (base, mport): code = setup(base)
-        with hosted.server(seeded=False, state=state, bindings={"OWNER": code}) as (base, mport): run(base)
-    finally:
-        shutil.rmtree(state, ignore_errors=True)
+    with hosted.server(seeded=False) as (base, mport): run(base)
     if fails: print(hosted.server.log[-2500:])
     print("ALL PASSED" if not fails else "FAILED %d: %s" % (len(fails), fails))
     sys.exit(1 if fails else 0)

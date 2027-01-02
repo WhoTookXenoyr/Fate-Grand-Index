@@ -89,7 +89,7 @@ with sync_playwright() as p:
     txt = d.inner_text()
     check("the locked page: name, class, stars and the event", d.is_visible() and "Louhi" in txt and "BERSERKER" in txt.upper() and "Christmas 2026" in txt)
     check(f"a countdown to the release ({d.locator('.up-cd.big').inner_text()!r})", d.locator(".up-cd.big").inner_text().startswith("3d 05:00:0") and "your time" in txt)
-    check("none of the kit: no skills, Noble Phantasm, stats or buttons", d.locator(".skills, .pcd-stats, .pcd-np, [data-action='pc-summon'], [data-action='pc-add']").count() == 0 and "Calamity of the North" not in txt)
+    check("none of the kit: no skills, Noble Phantasm, stats or buttons", d.locator(".skills, .sp-facts, .sp-params, .pcd-np, [data-action='pc-summon'], [data-action='pc-add']").count() == 0 and "Calamity of the North" not in txt)
     check("the picture is blurred", d.locator(".up-art img").evaluate("(i) => getComputedStyle(i).filter").startswith("blur("))
     pg.evaluate(f"window.__fgiUpcoming.setNow({XMAS} - 61e3)"); pg.wait_for_timeout(1100)
     check(f"a minute before ({d.locator('.up-cd.big').inner_text()!r})", d.locator(".up-cd.big").inner_text() == "00:01:01")
@@ -105,7 +105,7 @@ with sync_playwright() as p:
     u = up(pg)
     check("at NA's release time, without their kits (this file has no server), they stay locked", not any(x["open"] for x in u.values()) and pg.evaluate("window.__fgiUpcoming.full()") == [])
     t = d.inner_text()
-    check(f"and Abigail Williams (Santa)'s page says she's on NA now and opens with the site's NA data ({t[:120]!r})", "is on NA now" in t and "every three days" in t and d.locator(".pcd-stats").count() == 0)
+    check(f"and Abigail Williams (Santa)'s page says she's on NA now and opens with the site's NA data ({t[:120]!r})", "is on NA now" in t and "every three days" in t and d.locator(".sp-facts").count() == 0)
     churn = pg.evaluate("""() => new Promise((res) => { let n = 0; const o = new MutationObserver((m) => { n += m.length; });
       o.observe(document.querySelector('#pc-dlg'), {childList: true, subtree: true}); o.observe(document.querySelector('#pc-results'), {childList: true, subtree: true});
       setTimeout(() => { o.disconnect(); res(n); }, 3200); })""")
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     u = up(pg)
     check("with their kits, Louhi and Abigail Williams (Santa) open", u[429]["open"] and u[430]["open"] and not u[431]["open"])
     check("and it says so", "on NA now" in pg.locator("#toast").inner_text())
-    check("the open window turns into Abigail Williams (Santa)'s full page", d.locator(".pcd-stats").count() == 1 and d.locator(".skills .skill, .pcd-skills > *").count() >= 3 and d.locator("[data-action='pc-summon']").count() == 1)
+    check("the open window turns into Abigail Williams (Santa)'s full page", d.locator(".sp-facts").count() == 1 and d.locator(".skills .skill, .pcd-skills > *").count() >= 3 and d.locator("[data-action='pc-summon']").count() == 1)
     check("which says the text is JP's for now", "JP's data" in d.locator(".up-note").inner_text() and d.locator('a[href*="/db/JP/servant/430"]').count() == 1)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
     check("they're in NA's list now", 429 in found("louhi") and 430 in found("abigail williams (santa)") and 431 not in found("phantasmoon"))

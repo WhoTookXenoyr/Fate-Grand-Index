@@ -11,7 +11,7 @@ As of November 2026, the app will no longer be updated.
 
 | Path | What it is |
 |---|---|
-| `dist/Fate_Grand_Index.html` | The built page, the file you open in a browser. Built from `src/`, never edited by hand. |
+| `dist/Fate_Grand_Index.html` | The built page as one file you can open in a browser. Made by `tools/build.py`, not in the repo (2 Jan 2027). |
 | `src/page.html` | The page itself; `@@styles@@` and `@@app@@` mark where the style sheets and the script go. |
 | `src/styles/*.css` | The style sheets, joined in name order. |
 | `src/app/*.js` | The script, joined in name order into one script (the files share one scope; they are parts, not separate modules). |
@@ -22,7 +22,7 @@ As of November 2026, the app will no longer be updated.
 | `src/data/atlas_jp.json` | JP's data for the JP Chaldea (0.62.0), made by `tools/gen_atlas.py --region jp`; published as `site/data/jp-<hash>.json`. |
 | `src/boot.js` | Runs first and picks the region (0.62.0); the whole of `src/app` runs inside it. |
 | `tools/build.py` | Puts `src/` together into `dist/Fate_Grand_Index.html` and `site/`. |
-| `site/` | The hosted site (built): the page as `index.html` with the app's manifest, service worker (`sw.js`), icons and `_headers`. Cloudflare Pages serves this folder. |
+| `site/` | The hosted site (built, not in the repo): the page as `index.html` with the app's manifest, service worker (`sw.js`), icons and `_headers`. Cloudflare Pages builds and serves this folder. |
 | `src/site/` | What `site/` is made from: `head.html` (added to the page's head), `sw.js`, `manifest.webmanifest`, `_headers`, the icons. |
 | `functions/`, `server/` | The hosted site's `/api/` (Cloudflare Pages Functions): accounts, sync, pictures, friends. `server/app.js` lists every address. |
 | `docs/hosting.md` | Putting the site online on Cloudflare, step by step. |
@@ -36,12 +36,12 @@ Needs Python 3 (standard library only). Node is used for a syntax check when it 
 
 ```sh
 python3 tools/build.py           # writes dist/Fate_Grand_Index.html and build/seeded.html (sample roster, for tests)
-python3 tools/build.py --check   # fails if dist/ is not what src/ builds
+python3 tools/build.py --check   # fails if what's built is not what src/ gives
 ```
 
-Commit `dist/Fate_Grand_Index.html` together with the `src/` change that produced it.
+**Nothing it builds is committed** (2 Jan 2027): `dist/`, `site/`, `server/gacha_pool.js` and `server/librorum_data.js` are in `.gitignore`. Cloudflare Pages runs `python3 tools/build.py` as its build command, and the tests and the data jobs run it themselves. Before, every pull request changed these files, so any two were in conflict. A branch from before then conflicts once: merge `main` into it and keep the files deleted (`git rm -r --cached site dist server/gacha_pool.js server/librorum_data.js`). Without Python, the newest page as one file is under **Actions → Build and test**, in a run on `main`: the artifact `Fate_Grand_Index`.
 
-When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-data.yml`) does this by itself: every three days (the 1st, 4th, … 28th of the month at 16:23 UTC; every four hours until 22 Nov 2026, when each update came to need an approval click) it asks Atlas Academy whether NA's data changed, and when it did it downloads it, rebuilds the page and opens a pull request from `na-data` into `main` (one, rebuilt on top of `main` whenever NA's data changes again until it's merged). Servants NA has now leave `data/atlas/upcoming.json`, so their pages use NA's own text. By hand, on a machine that can reach Atlas Academy:
+When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-data.yml`) does this by itself: every three days (the 1st, 4th, … 28th of the month at 16:23 UTC; every four hours until 22 Nov 2026, when each update came to need an approval click) it asks Atlas Academy whether NA's data changed, and when it did it downloads it, rebuilds the page and opens a pull request from `na-data` into `main` (one, rebuilt on top of `main` whenever NA's data changes again, or when a merge puts it in conflict (`na-data-follow.yml`), until it's merged). Servants NA has now leave `data/atlas/upcoming.json`, so their pages use NA's own text. By hand, on a machine that can reach Atlas Academy:
 
 ```sh
 python3 tools/fetch_na.py        # downloads NA's exports into data/atlas/ when they changed (--force: anyway)
@@ -112,7 +112,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 
 ## The hosted site: app, accounts, sync and friends (0.26.0)
 
-- **Hosting**: Cloudflare Pages serves `site/` and runs `functions/` (which hands every `/api/` request to `server/app.js`) with a D1 database bound as `DB`, an optional R2 bucket `PICS` for uploaded pictures (else they're kept in D1), and the secrets `PEPPER`, `DISCORD_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`. The tables are made by the first request (`server/schema.js`). `docs/hosting.md` has the setup.
+- **Hosting**: Cloudflare Pages builds `site/` (build command `python3 tools/build.py`), serves it and runs `functions/` (which hands every `/api/` request to `server/app.js`) with a D1 database bound as `DB`, an optional R2 bucket `PICS` for uploaded pictures (else they're kept in D1), and the secrets `PEPPER`, `DISCORD_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`. The tables are made by the first request (`server/schema.js`). `docs/hosting.md` has the setup.
 - **The app** (`src/app/40-app.js`, `src/site/sw.js`): the service worker keeps the page and icons, so the app opens offline; a new build has a new `sw.js` (named after the page's hash), and the page offers to reload into it. Install buttons appear where the browser allows it.
 - **Accounts** (`41-account.js`, `server/auth.js`): the password is turned into a key in the browser (PBKDF2-SHA256, 600,000 rounds, salted with the email) and only the key is sent; the server keeps an HMAC of it with `PEPPER` (the free Workers plan's 10 ms of CPU can't hash passwords itself). No emails: recovery codes. Discord and Google with PKCE. Sessions in an HttpOnly, SameSite=Lax cookie; every change needs the `X-FGI` header.
 - **Sync** (`42-sync.js`, `server/sync.js`): local-first. Saves through `localDb` and the remembered keys (`EXTRA_KEYS`) are noted in `spirit-origin-list:v1:sync` and sent; the server numbers every change, so pulling is "since N". Last save wins per entry; a change waiting to go out is never overwritten. Uploaded pictures go up once; other devices show them from `/api/pics/<owner>/<id>` and copy them into IndexedDB. Since 0.54.1 a roster has a share of the database (`users.docs_bytes`, 20 MB or `DOC_QUOTA_MB`; an entry counts 64 + its id + its text, a deleted one 64 + its id) and a pace (6000 entries an hour). Past either, the server answers 507 or 429; the page keeps the changes, pauses sending (until the server's time, or ten minutes) and still pulls.
@@ -276,10 +276,29 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Who fits** (`htFits`) reads class, trait, attribute, alignment, NP card and kind, and the words of skill and NP effects, so it can miss an effect worded in an unusual way.
 - `tests/test_93_mausoleum.py`.
 
+## 0.98.1-beta: Fate/Grand Librorum opens (2 Jan 2027)
+
+- **Noyr (30 Dec 2026)**: Librorum is a proper sister site before 1.0, without a domain of its own, and open to anyone with an F/GI account.
+- **Who gets in**: `mayRead` in `server/librorum.js`, now everyone signed in. Before, it was `OWNER` and that account's friends. Signed-out visitors get a page asking them to sign in, for every file with something to read.
+- **The way there and back**: `.side-sis` in the menu (`51-ui.js`; on the NA/JP switch's line in the sidebar, the phone's sliding menu and the bar across the top, so it's always in sight and takes no room from the pages) and a link in the footer, which Classic on a computer has as its only one. Librorum has F/GI's diamond beside its theme button.
+- **Servant pages**: `libLink(no)` (`14-past-chaldea.js`) for Past Chaldea and for Servant info on your own page. Librorum has a page for every servant in NA's data, so `tools/build.py` puts their numbers in the page (`@@librorum@@`), and a JP-only servant or one of your own gets no link.
+- `tests/api/test_hosted_librorum.py`, `tests/test_09_past_chaldea.py`, `tests/test_88_servant_page.py`.
+
+## 0.98.0-beta: Jekyll and Hyde (2 Jan 2027)
+
+- Super Aoko's switch (0.97.0, below) for Henry Jekyll & Hyde, picked by Claude while Noyr was away. Hyde is 600710 in the game's data, in `FORMS` (`tools/gen_atlas.py`), `FORM_IDS` (`tools/fetch_pages.py`) and `TF_ART` (`89-transform.js`).
+- **Class**: a form can have a class of its own now (`c` in `FORM_KEYS`), so Hyde's page has Berserker's emblem, affinities and background (`cbTheme` goes through `tfWith`).
+- **HP and ATK** are each region's own data: NA gives Hyde 8,592 / 7,551 at Lv 70, JP the same numbers as Jekyll (9,675 / 6,320).
+- **Noble Phantasm**: Hyde's has no functions ("Not Usable" in the game). A form keeps such an NP, for its rank and NP charge, with a line that says so. Its version follows the one you're on.
+- **Picture**: Atlas Academy's links for his stage pictures are 404s as well. `hyde.webp` is the game's Stage 4 picture of Jekyll & Hyde turned upside down. His JP costume isn't shown.
+- Not counted: the max HP and Buster boost that Dangerous Game gives.
+- **Servant info in Past Chaldea**: Noyr (2 Jan 2027): "For Past Chaldea servant pages, can you add the servant information there too?" `pcInfoHTML` in `85-servant-page.js` makes the same rows from the game's record (`recFacts`, `spFactRows`, shared with your own page), with the hits and the six parameters. They replace the small HP/ATK table, the line of base stats and the tags. A trait there is a `pc-tag` button, so it still filters Past Chaldea. Under the Noble Phantasm come the materials, Bond Level and Availability (`pcMoreHTML`), drawn for a stand-in at Lv 1 (`pcStand`), so they show the whole cost even for a servant you have; what you have of each material counts.
+- `tests/test_92_transform.py`.
+
 ## 0.97.0-beta: Super Aoko (1 Jan 2027)
 
 - **Noyr (1 Jan 2027)**: "Aozaki Aoko needs a special treatment for Past Chaldea and my own. Her skills change as she becomes Super Aoko and so does her HP and ATK and how she looks like".
-- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`. Hyde, and JP's Francesca and Flora, are in the data the same way; each needs a line in both and a picture in `TF_ART`.
+- **Data**: in the game Super Aoko is a servant of her own without a collection number (2501500), which Unfinished Blue's `transformServant` turns Aoko into. `FORMS` in `tools/gen_atlas.py` puts her on Aoko's record as `tf`: her name and whatever isn't the same. Her hits and parameters come with `FORM_IDS` in `tools/fetch_pages.py`. JP's Francesca and Flora are in the data the same way; each needs a line in both and a picture in `TF_ART`.
 - **Page** (`89-transform.js`, `65-transform.css`): a switch over the pictures, the skills and the Noble Phantasm. In Past Chaldea `pcRec()` is the record on show. On your own page, drawing happens with a stand-in (`tfView`, marked `asForm`) in the servant's place on the list (`tfWith`), so every section follows. Which one shows isn't saved, and the stand-in never is. What you press still changes the servant on your list, so the stand-in has no buttons to edit texts, cards or stages. A new section drawn outside `renderDossier` has to go through `tfWith` too.
 - **Picture**: the game has no ascension art of her (Atlas Academy's links for it are 404s), only a 256-pixel portrait and her battle sprite. `super-aoko.webp` is that portrait under a starry sky, with two circles from her sprite's effects. Your own picture for her is `art.tf`.
 - **Fixed**: `skill_buffs` read "Extra Attack up" as a boost for every card, so the NP damage calculator counted it (Phantasmoon; on JP also Altria Pendragon, U-Olga Marie, Himiko & Iyo).
@@ -611,7 +630,7 @@ Noyr (29 Dec 2026): "the quiet paper can have a bit of gold after all". In the P
   - **Every change is one D1 batch** that first moves the player's `ver` from the value read; every other statement acts only if that happened, so two requests at once can't spend the same packs or move the same card. CHECK constraints are the backstop.
   - **Limits:** 600 packs opened an hour, 300 other changes, 40 offers and 10 open at once, 60 config saves; reads count like a roster's; new rows check and count toward the space ceiling.
   - **The owner** (`OWNER`, `isOwner`): `PUT gacha/cfg` (`cfgClean` checks everything and says what's wrong, e.g. a pack that can't give anything) and `GET gacha/stats`.
-  - `server/gacha_pool.js` is generated by `tools/build.py` from the page's data (every servant and Craft Essence with rarity, class or kind; JP's own with names and faces), checked by `--check`, and committed by the data job.
+  - `server/gacha_pool.js` is generated by `tools/build.py` from the page's data (every servant and Craft Essence with rarity, class or kind; JP's own with names and faces), and made with every build (not committed since 2 Jan 2027).
 - **The page** (`81-packs.js`, `54-packs.css`):
   - **Open:** your packs, the timer, Fragments, the pity count, today's packs (with the streak) and a gift; each pack type with its cover, countdown, featured cards and chances.
   - **The stage** (`#pk-stage`, a dialog): the pack, torn by hand (a drag across its top edge lifts 12 pieces from the side you start, `--tp`; a tap still opens it), a fake-out when something big is inside (`cfg.fake`%: an Epic cracks, a Legendary catches fire, a god pack glitches), the cards face down (a corner drags back to show the tier's colour, `--s`), turned one at a time or all at once; the top two tiers dim the room with light from behind, the top one rises. Transform and opacity only; no text selection or picture drag on the stage (either cancels a drag); with reduced motion the cards come out turned over.

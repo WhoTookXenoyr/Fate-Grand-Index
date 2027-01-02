@@ -15,10 +15,10 @@
 const SYNCK = "spirit-origin-list:v1:sync";
 const EXTRA_KEYS = {log: LOG_KEY, atlaslink: LINK_KEY, tiers: TIER_KEY, rankBase: RB_KEY, npcalc: NPC_KEY, event: EV_KEY, story: STORY_KEY,
   summon: SUM_KEY, traitkeep: TRK_KEY, traitnote: TRN_KEY, filldismiss: FILL_KEY, statsync: SYNC_KEY, affinity: AFF_KEY, rankCustom: RC_KEY, myicons: MY_IC_KEY};
-// 0.99.3: how two devices' copies of a remembered thing become one, for those that can (name → (this browser's, the
+// 0.99.5: how two devices' copies of a remembered thing become one, for those that can (name → (this browser's, the
 // account's) => both); the others take the account's
 const EXTRA_MERGE = {};
-// 0.99.3: what a browser knew before it kept a list of it (st.ex). See syncLearn.
+// 0.99.5: what a browser knew before it kept a list of it (st.ex). See syncLearn.
 const EXTRA_OLD = Object.keys(EXTRA_KEYS).concat(["mclevels", "commandcodes", "bondcalc", "quartz", "classscore", "favourite", "grand", "support", "futuregrand"]);
 const EXTRA_BY_KEY = new Map(Object.keys(EXTRA_KEYS).map((n) => [EXTRA_KEYS[n], n]));
 const SYNC = {state: "off", last: 0, err: "", pics: "", remote: null, timer: 0, pushT: 0, busy: null, again: false, hold: 0, holdWhy: ""};
@@ -137,7 +137,7 @@ async function syncPull() {
   return cols;
 }
 
-// 0.99.3: a page from before a remembered thing existed skips it when it comes in, and then counts it as seen. Once that
+// 0.99.5: a page from before a remembered thing existed skips it when it comes in, and then counts it as seen. Once that
 // page is the new version, the first thing saved here would replace everything the account has. So before anything is
 // sent, whatever this browser didn't know yet is asked for once.
 const syncNew = (st) => { const had = new Set(st.ex || EXTRA_OLD); return Object.keys(EXTRA_KEYS).filter((n) => !had.has(n)); };
@@ -306,7 +306,7 @@ async function syncFirst() {
     if (lN) toast(RG.id === "jp" ? "Your JP Chaldea is in your account now, beside your NA one. Sign in on another device to have it there too." : "Your roster is in your account now. Sign in on another device to have it there too.");
     return;
   }
-  // (0.99.3: no servants here, but something that can be combined: a Craft Essence collection filled in first)
+  // (0.99.5: no servants here, but something that can be combined: a Craft Essence collection filled in first)
   if (!lN) return syncTake(got, Object.keys(EXTRA_MERGE).some((n) => localStorage.getItem(EXTRA_KEYS[n]) != null) ? "both" : "account");
   SYNC.remote = got; SYNC.state = "wait"; syncPaint();
   if (ACCT.root.hidden || ACCT.view !== "code") acctOpen("merge"); else ACCT.afterCode = () => acctOpen("merge");

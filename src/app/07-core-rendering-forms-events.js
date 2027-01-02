@@ -438,6 +438,8 @@ function renderDossier(force) {
       <div class="stat-grid">${statBox("hp", "HP", hp, num(s.hp), s.fouHp)}${statBox("atk", "ATK", atk, num(s.atk), s.fouAtk)}</div>${goalHTML(s)}
     </section>
 
+    ${sprSvHTML(s)}
+
     ${skSetsPanelHTML(s)}
 
     ${skillsSectionHTML(s)}
@@ -981,7 +983,7 @@ async function importBackup(d, snap) {
   }
   // 0.80.0: icons of your own; the ones here stay
   if (d.settings && Array.isArray(d.settings.icons) && d.settings.icons.length) { const err = myIconsSet(myIcons().concat(d.settings.icons)); if (err) toast(err); }
-  // 0.99.3: your Craft Essences; the backup's copies win for the ones it lists
+  // 0.99.5: your Craft Essences; the backup's copies win for the ones it lists
   if (d.settings && d.settings.ces && typeof d.settings.ces === "object") { Object.assign(cesState().c, cesParse(JSON.stringify({c: d.settings.ces})).c); cesSave(); cesAfter(); }
   importDone(snap, "Imported " + plural(n, "entry", "entries") + (imgs ? " and " + plural(imgs, "image") : "") + ".");
 }

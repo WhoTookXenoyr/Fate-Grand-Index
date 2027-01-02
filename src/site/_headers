@@ -30,3 +30,7 @@
 # 0.64.0: the Grand Servants' cards and icons, hashed by build like JP's data
 /data/grand/*
   Cache-Control: public, max-age=31536000, immutable
+# 0.99.0: the battle sprites (data/sprites/). Their names stay the same when one is made again, so they're kept for a week
+/data/sprites/*
+  Content-Type: application/octet-stream
+  Cache-Control: public, max-age=604800

@@ -1,4 +1,4 @@
-/* ================= 0.99.3: your Craft Essence collection =================
+/* ================= 0.99.5: your Craft Essence collection =================
    The road to 1.0, item 12 (Noyr said yes to the whole list on 2 Jan 2027): "Which ones you own, how many copies, limit
    breaks and level, for both NA and JP."
    - A page, Craft Essences: every one with + and − under it, filters, and how far along each kind is.

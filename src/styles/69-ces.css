@@ -1,4 +1,4 @@
-/* ================= 0.99.3: your Craft Essence collection (94-ces.js) ================= */
+/* ================= 0.99.5: your Craft Essence collection (94-ces.js) ================= */
 .ces-lead { margin: 0; max-width: 78ch; color: var(--muted); line-height: 1.5; }
 .ces-lead b { color: var(--ink); }
 .ces-bond { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line)); border-radius: 11px; font-size: 13.5px; }

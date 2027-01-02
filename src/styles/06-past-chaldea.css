@@ -61,10 +61,10 @@ html.pcd-on, html.pcd-on body { overflow: hidden; }
 .pcd-art.r5 .pcd-frame, .pcd-art.r4 .pcd-frame { --metal: #e2b84f; }
 .pcd-art.is-ce .pcd-frame { aspect-ratio: 512 / 874; }
 .pcd-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.pcd-stages { display: flex; flex-wrap: wrap; gap: 5px; }
-.pcd-stages button { min-height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.pcd-stages button[aria-pressed="true"] { background: var(--sunken); color: var(--ink); border-color: var(--muted); }
-.pcd-stages button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pcd-stages, .spr-looks { display: flex; flex-wrap: wrap; gap: 5px; }
+.pcd-stages button, .spr-looks button { min-height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.pcd-stages button[aria-pressed="true"], .spr-looks button[aria-pressed="true"] { background: var(--sunken); color: var(--ink); border-color: var(--muted); }
+.pcd-stages button:focus-visible, .spr-looks button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pcd-info { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding-top: 6px; }
 .pcd-kick { margin: 0; font-family: var(--f-data); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .pcd-name { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--f-display); font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.05; padding-right: 40px; }
@@ -81,9 +81,6 @@ html.pcd-on, html.pcd-on body { overflow: hidden; }
 .pcd-cards { display: flex; gap: 4px; }
 .pcd-cards img { width: 36px; height: 36px; }
 .pcd-facts { margin: 0; font-size: 12.5px; color: var(--muted); }
-.pcd-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.pcd-tags .chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
-.pcd-tags .chip.t { background: transparent; font-weight: 500; color: var(--muted); }
 .pcd-link summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .pcd-link div { padding-top: 8px; }
 .pcd-link select { min-height: 36px; max-width: 100%; }

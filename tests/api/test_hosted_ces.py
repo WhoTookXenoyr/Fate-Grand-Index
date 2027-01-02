@@ -1,4 +1,4 @@
-"""0.99.3: the Craft Essence collection on the hosted site, against a local copy of Cloudflare (tests/api/hosted.py): it
+"""0.99.5: the Craft Essence collection on the hosted site, against a local copy of Cloudflare (tests/api/hosted.py): it
 syncs to another device, a device that had an older version open when it came in doesn't write over it, and a browser
 with a collection but no servants keeps it when it signs in.
 

@@ -1,5 +1,5 @@
 import os
-# 0.99.3: the Craft Essence collection (94-ces.js): the page, copies with limit breaks and levels, their stats, Bond
+# 0.99.5: the Craft Essence collection (94-ces.js): the page, copies with limit breaks and levels, their stats, Bond
 # Craft Essences, backups, the JP Chaldea's own, and two collections into one. Syncing: tests/api/test_hosted_ces.py.
 import json, re, sys
 from playwright.sync_api import sync_playwright

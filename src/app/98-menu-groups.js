@@ -1,4 +1,4 @@
-/* ================= the menu in groups =================
+/* ================= 0.99.13: the menu in groups =================
    The road to 1.0, item 4 (Noyr said yes to the whole list on 2 Jan 2027): "I'd group them as Chaldea, Archive, Play and
    Librorum." Every page is in the menu by now (each adds its own, in its own file), so this sorts them:
    - Chaldea is what you have, Archive what you look up, Play what you try out. Home stays on its own above them, and

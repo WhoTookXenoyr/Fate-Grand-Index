@@ -110,6 +110,11 @@ with sync_playwright() as p:
     cell = lambda a, d: pg.evaluate(f"""(() => {{ const r=[...document.querySelectorAll('.aff tbody tr')].find(t=>t.querySelector('th span').textContent==='{a}'); const i=['Saber','Archer','Lancer','Rider','Caster','Assassin','Berserker','Shielder','Ruler','Avenger','Moon Cancer','Alter Ego','Foreigner','Pretender','Beast'].indexOf('{d}'); return r.querySelectorAll('td')[i].textContent.trim(); }})()""")
     check(f"Saber > Lancer = {cell('Saber','Lancer')}, Lancer > Saber = {cell('Lancer','Saber')}, Beast > Avenger = {cell('Beast','Avenger')}, Berserker > Pretender = {cell('Berserker','Pretender')}",
           cell("Saber", "Lancer") == "2×" and cell("Lancer", "Saber") == "½×" and cell("Beast", "Avenger") == "½×" and cell("Berserker", "Pretender") == "1.5×")
+    # (the whole chart against the game's: fixtures/class-relation.json, Atlas Academy's NiceClassRelation, NA, 2 Jan 2027)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "class-relation.json")) as f: game = json.load(f)
+    shown = pg.evaluate("Array.from(document.querySelectorAll('.aff tbody tr')).map((r) => [r.querySelector('th span').textContent, Array.from(r.querySelectorAll('td')).map((t) => t.textContent.trim())])")
+    names = [r[0] for r in shown]; off = [(a, d, row[names.index(d)], game[a][d]) for a, row in shown if a in game for d in game[a] if {"½×": .5, "1×": 1, "1.5×": 1.5, "2×": 2, "": 1}.get(row[names.index(d)]) != game[a][d]]
+    check(f"every class against every class is as in the game ({len(names)} classes, off: {off[:3]})", len(names) == 15 and not off)
     pg.click('[data-action="aff-edit"]'); pg.wait_for_timeout(300)
     pg.click('[data-action="aff-cycle"][data-a="Beast"][data-d="Berserker"]'); pg.wait_for_timeout(200)
     check(f"cell cycles 1× -> ½× ({cell('Beast','Berserker')!r})", cell("Beast", "Berserker") == "½×")

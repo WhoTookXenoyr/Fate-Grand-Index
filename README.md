@@ -20,6 +20,7 @@ As of November 2026, the app will no longer be updated.
 | `data/atlas/` | The Atlas Academy NA exports that `atlas_data.js` is made from (gzipped); `data/atlas/jp/`, JP's (0.62.0). |
 | `data/hell_trials_en.json` | Our English for Azrael's Mausoleum's Hell Trials (0.98.2), one entry per month, by hand. |
 | `src/data/atlas_jp.json` | JP's data for the JP Chaldea (0.62.0), made by `tools/gen_atlas.py --region jp`; published as `site/data/jp-<hash>.json`. |
+| `data/atlas/quests.json.gz`, `data/atlas/jp/quests.json.gz` | The quests you can farm with their waves and drops, made by `tools/fetch_quests.py`; published as `site/data/quests/<region>-<hash>.json`. |
 | `data/sprites/` | The battle sprites on the servant pages (0.99.0), made by `tools/fetch_sprites.py`; published as `site/data/sprites/`. |
 | `src/boot.js` | Runs first and picks the region (0.62.0); the whole of `src/app` runs inside it. |
 | `tools/build.py` | Puts `src/` together into `dist/Fate_Grand_Index.html` and `site/`. |
@@ -48,6 +49,7 @@ When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-
 python3 tools/fetch_na.py        # downloads NA's exports into data/atlas/ when they changed (--force: anyway)
 python3 tools/fetch_banners.py   # JP's summoning campaigns and when NA should get them (src/data/banners.json)
 python3 tools/fetch_pages.py     # the servant page's extras (parameters, hits, voice actors, summons), NA and JP
+python3 tools/fetch_quests.py    # the quests you can farm, NA and JP, for the Quests page (--all: ask about every one again, about six minutes)
 python3 tools/gen_atlas.py       # rebuilds src/data/atlas_data.js
 python3 tools/build.py
 ```
@@ -274,6 +276,38 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.13-beta: the menu in groups (2 Jan 2027)
+
+- **Item 4 of the road to 1.0.** `src/app/98-menu-groups.js`, `src/styles/72-menu-groups.css`. `MENU_GROUPS` says which page is in which group: Chaldea, Archive, Play. Home is above them; the link to Librorum is in the menu's foot (`51-ui.js`).
+- **A new page** adds its tab as before, and its id to `MENU_GROUPS`. One that isn't listed goes to the end of Archive, and `tests/test_98_menu_groups.py` fails. The footer's list is sorted the same way.
+- **Folding** is kept in `spirit-origin-list:v1:ui` as `shut` (group ids). It only counts in the full sidebar and the phone's menu: folded to icons there's a line between the groups, and the More menu of the bar across the top has their names. Classic only gets the order.
+- The sidebar's foot is sticky, and the menu scrolls to the page you're on when that changes.
+
+## 0.99.12-beta: Berserkers hit for 1.5x (2 Jan 2027)
+
+- `AFF_BASE` (`00-core.js`) had a Berserker at 2x against eleven classes; the game's chart (Atlas Academy's `NiceClassRelation`, the same for NA and JP) has 1.5x. Everything else in it matches; its one Beast follows Space Ereshkigal's row.
+- `tests/fixtures/class-relation.json` is a copy of the game's chart; `tests/test_03_skill_ranks_guests_toasts.py` compares the whole page's chart with it.
+
+## 0.99.11-beta: the turn finder (2 Jan 2027)
+
+- **Item 26 of the road to 1.0**: "Searches your servants, Craft Essences, Mystic Codes and friends' supports for teams that clear in 3 turns, with the worst-roll margin shown." A section on every quest's page: "Teams that clear it in 3 turns".
+- **What skills do in numbers** comes from `tools/team_data.py` (its comment explains every letter), out of the exports in `data/atlas/`; `tools/build.py` publishes it as `data/teams/<region>-<hash>.json`, which the page asks for when someone presses the button. Effects that go off later (Oberon's sleep, NP at the end of a turn) and the game's chart of classes come from `tools/fetch_later_skills.py`, run by the NA data job. What isn't certain (a chance under 100%, low HP) is left out, so it can only be too careful.
+- **Playing a plan** (`src/app/96-turns-engine.js`, `tnPlay`): Noble Phantasms only, no cards or critical hits, on the roll it's given. NP gauge, Overcharge, buffs with turns and uses, Order Change, servants who leave, and enemies that step up from behind are in it. Class Score and what the enemies do aren't.
+- **The search** (`src/app/97-turns-search.js`, `tnSearch`) is simulated annealing: a plan, one small change, keep it when it helps and now and then when it doesn't. About 120,000 plans in the first look (3 seconds on a computer, about 17 on a phone), four times as many when that finds fewer than three teams. It runs on the page itself in slices of 12 ms. Every team it shows is played again on the lowest, the middle and the highest roll, and loses what it didn't need (`tnTidy`).
+- **The page** (`src/app/98-turns.js`, `src/styles/71-turns.css`): your servants as they are (level, Fou, NP level, skills, append skills, upgrades), your best copies of Craft Essences (none added: permanent ones most people have, `TN_COMMON`), Mystic Codes at your levels, one friend. Choices are kept in `spirit-origin-list:v1:turns`. The order is comfortable and simple first: more than 50% to spare isn't better, fewer buttons is.
+- **Checked against** a team worked out by a separate simulator, and Neco 108, where Cu Chulainn Alter's Noble Phantasm did 1.4 million in the game and 1.44 million here. `tests/test_98_turns.py` has both.
+- **The class chart is the game's own here** (Berserkers hit for 1.5x, each Beast has its own row). `AFF_BASE` in `00-core.js`, which the calculator and Battle use, has the same numbers since 0.99.12, with one row for every Beast.
+- **Quest records** have two more fields for this: `fp` (how many enemies stand in front) and `fi` (field traits without a name, which event bonuses ask for; an event marks them on the phase).
+
+## 0.99.10-beta: quest pages (2 Jan 2027)
+
+- **Item 25 of the road to 1.0**: "Any quest with its waves, HP, classes, drops and who in your roster fits." A page after Story (`src/app/95-quests.js`, `src/styles/70-quests.css`): the list at `#quests`, one quest at `#quest/<id>` (`/<battle>` for a quest with more than one).
+- **Two places it comes from.** What you can farm now (free, daily and Advanced Quests, the event that's on, Ordeal Call) is in a file of ours, one for each region, made by `tools/fetch_quests.py` (its comment lists every field) and run by the NA data job. The page fetches it only when something needs a quest (about 100 KB compressed), so the page itself didn't get heavier by more than its code. Every other battle is asked of Atlas Academy when it's opened and kept a week; `qstSmall` makes the same record of it as `small()` in the tool, and `tests/test_97_quests.py` holds the two against each other.
+- **Drops** are averages a run from recorded runs, without event bonuses. Beside a material you're short on: how many, and about how many runs (the Materials page's count, `matShort`).
+- **Who fits** (`qstFit`) asks the NP damage calculator for one NP without buffs or skills on its lowest roll. An NP that hits everyone is measured against every wave, by the enemy that needs most; one that hits a single enemy against the toughest one. "×1.6" is what buffs still have to add. An NP breaks one HP bar at a time, so an enemy with more bars counts with its first. Workshop servants can't enter a real quest and aren't in it.
+- **For where to farm (16) and the turn finder (26)**: `await qstData()` gives `{items, q, by}`, `qstDrops(q)` what a run gives and the AP for one, `qstPhase(q)` the waves as the Story page, the calculator and Battle read them, `qstFit(q)` who fits.
+- **Names in Japanese**: some of JP's Grand Duels aren't in English on Atlas Academy; `JP_EN` in the tool names them by their pattern.
+
 ## 0.99.9-beta: your Craft Essences everywhere (2 Jan 2027)
 
 - **Item 13 of the road to 1.0**: "Parties, Support Setup, the damage calculator and suggestions put the ones you own first." `src/app/95-my-ces.js`, `src/styles/70-my-ces.css`.
@@ -298,7 +332,6 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - Their sprites come from `FORM_IDS` in `tools/fetch_sprites.py`, which has every sprite of Francesca's.
 - **Fixed**: three servants' skills and Noble Phantasms on JP had a line "Display buffstring", which is only the game putting a word on screen.
 - `tests/test_92_transform.py`.
-
 ## 0.99.6-beta: plans for the upcoming banners (2 Jan 2027)
 
 - **Item 6 of the road to 1.0**: the upcoming banners (0.99.1) in the Saint Quartz planner, the calendar file and on a Guest's page (`src/app/91-banner-plans.js`, `src/styles/67-banner-plans.css`).

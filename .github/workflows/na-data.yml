@@ -93,6 +93,10 @@ jobs:
           python tools/fetch_banners.py || echo "::warning::JP's summoning campaigns (tools/fetch_banners.py) couldn't be downloaded: the page keeps the ones it had."
           # 0.99.0: the battle sprites of new servants and costumes; a failure leaves them without one until the next run
           (pip install --quiet UnityPy==1.26.3 numpy==2.5.3 && python tools/fetch_sprites.py) || echo "::warning::The new battle sprites (tools/fetch_sprites.py) couldn't be made: those servants have none for now."
+          # the quests you can farm (the Quests page), NA's and JP's; a failure keeps the ones it had
+          python tools/fetch_quests.py || echo "::warning::The quests (tools/fetch_quests.py) couldn't be downloaded: the Quests page keeps the ones it had."
+          # skills that only happen later (at the end of a turn, on entering), for the turn finder; a failure keeps the ones it had
+          python tools/fetch_later_skills.py || echo "::warning::The turn finder's later skills (tools/fetch_later_skills.py) couldn't be downloaded: it keeps the ones it had."
           python tools/gen_atlas.py
           # (JP's page data failing to build keeps the JP data the page had, and doesn't hold up NA's)
           if [ -f src/data/atlas_jp.json ]; then cp src/data/atlas_jp.json /tmp/atlas_jp_before.json; fi
@@ -114,7 +118,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # on main, a pull request only when the page's data changed; on another branch, the downloaded files too
-          if git diff --quiet -- src/data/atlas_data.js src/data/banners.json server/upcoming_data.js && [ -z "$(git status --porcelain -- src/data/atlas_jp.json)" ]; then
+          if git diff --quiet -- src/data/atlas_data.js src/data/banners.json server/upcoming_data.js && [ -z "$(git status --porcelain -- src/data/atlas_jp.json)" ] && ! python tools/fetch_quests.py --changed; then
             if [ "$GITHUB_REF_NAME" = "main" ] || [ -z "$(git status --porcelain -- data/atlas)" ]; then
               echo "The page's data came out the same: nothing to commit." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0

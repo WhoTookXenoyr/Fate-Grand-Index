@@ -133,12 +133,13 @@ function tnStepsHTML(t, o) {
   };
   return `<div class="tn-turns">${[0, 1, 2].map((n) => { const l = log.filter((x) => x.t === n); return l.length ? `<div><h5>Turn ${n + 1}</h5><ol>${l.map(line).join("")}</ol></div>` : ""; }).join("")}</div>`;
 }
-function tnTeamHTML(t, i, miss) {
+// x: a team card's own number, words and buttons (98b-team-cards.js)
+function tnTeamHTML(t, i, miss, x) {
   const mc = t.T.mc, uses = mc && (t.P.sw || t.P.acts.some((a) => a.u < 0 && a.t < 3)), cost = t.who.reduce((n, m) => n + (m.p.fr ? 0 : m.p.cost + (m.c ? m.c.cost : 0)), 0), ces = t.who.filter((m) => m.c && !m.p.fr);
-  return `<details class="tn-team${miss ? " miss" : ""}" data-tn-i="${miss ? "n" : i}"${miss || TNP.open === i ? " open" : ""}><summary><ol class="tn-row">${t.who.map(tnFaceHTML).join("")}</ol>
+  return `<details class="tn-team${miss ? " miss" : ""}" data-tn-i="${x ? x.k : miss ? "n" : i}"${(x ? x.open : miss || TNP.open === i) ? " open" : ""}><summary><ol class="tn-row">${t.who.map(tnFaceHTML).join("")}</ol>
       <span class="tn-sum"><b>${miss ? `${Math.floor(Math.min(0.99, t.r.worst) * 100)}% of the way` : tnSpare(t.r.worst)}</b><small>${miss ? "at its hardest wave" : "on the worst roll"}</small></span></summary>
     <div class="tn-in">${tnStepsHTML(t)}
-      <dl class="tn-gear">${uses ? `<div><dt>Mystic Code</dt><dd><img src="${esc(mcPic(mcById(mc.id), mcG()))}" alt="" loading="lazy" decoding="async">${esc(mc.name)}, Lv ${mc.lv}</dd></div>` : ""}${ces.length ? `<div><dt>Craft Essences</dt><dd>${ces.map((m) => `<span>${esc(m.p.n)}: ${esc(tnCeName(m.c))}</span>`).join("")}</dd></div>` : ""}<div><dt>Party cost</dt><dd>${cost}</dd></div></dl></div></details>`;
+      <dl class="tn-gear">${uses ? `<div><dt>Mystic Code</dt><dd><img src="${esc(mcPic(mcById(mc.id), mcG()))}" alt="" loading="lazy" decoding="async">${esc(mc.name)}, Lv ${mc.lv}</dd></div>` : ""}${ces.length ? `<div><dt>Craft Essences</dt><dd>${ces.map((m) => `<span>${esc(m.p.n)}: ${esc(tnCeName(m.c))}</span>`).join("")}</dd></div>` : ""}<div><dt>Party cost</dt><dd>${cost}</dd></div></dl>${miss && !x ? "" : tcFootHTML(t, x)}</div></details>`;
 }
 function tnSetHTML() {
   const o = TNP.o, own = owned().filter((s) => !s.custom), m = own.find((s) => s.id === o.must), site = tnSite().length;
@@ -165,7 +166,7 @@ function tnBodyHTML(q) {
     <div class="tn-go">${TNP.run ? tnRunHTML() : go}</div>
     ${l ? `<p class="qst-note">Only Noble Phantasms count here, no cards and no critical hits, so cards are a bonus. Not counted: Class Score, and what the enemies do (their own skills, a debuff, a servant of yours falling).${q.st.some((w) => w.call) ? " This quest's enemies call others in, and those aren't counted either." : ""}${q.nv > 1 ? " The enemies can change from run to run." : ""}${cesAny() ? "" : ` ${S.readOnly || VIEWING() ? "Craft Essences are" : "You haven't added your Craft Essences yet, so they're"} ones most people have: 5★ without limit breaks, 3★ and 4★ at max.${S.readOnly || VIEWING() ? "" : ` <button type="button" class="tn-link" data-action="tab" data-tab="ces">Add yours</button>`}`}</p>` : ""}`;
 }
-const tnSectionHTML = (q) => `<section class="d-sec tn" id="qst-teams"><div class="sec-head"><h3>Teams that clear it in 3 turns</h3></div><p class="tn-say vh" role="status"></p><div class="tn-b">${tnBodyHTML(q)}</div></section>`;
+const tnSectionHTML = (q) => `<section class="d-sec tn" id="qst-teams"><div class="sec-head"><h3>Teams that clear it in 3 turns</h3></div><p class="tn-say vh" role="status"></p><div class="tc-b">${tcQuestHTML(q)}</div><div class="tn-b">${tnBodyHTML(q)}</div></section>`;
 function tnPaint(say) {
   const el = document.querySelector("#qst-teams .tn-b"), b = qstCur(); if (!el || !b || !b.q) return;
   const a = document.activeElement, k = a && el.contains(a) ? a.dataset.tn ? `[data-tn="${a.dataset.tn}"]${a.dataset.no ? `[data-no="${a.dataset.no}"]` : ""}` : a.dataset.tnF ? `[data-tn-f="${a.dataset.tnF}"]` : "" : "", was = a && el.contains(a);
@@ -191,7 +192,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => { const t = e.target; if (t && t.matches && t.matches("#qst-teams [data-tn-f]")) { TNP.o[t.dataset.tnF] = t.value; tnSave(); } });
 document.addEventListener("toggle", (e) => {
   const d = e.target; if (!d || !d.matches) return; if (d.matches("#qst-teams .tn-set")) TNP.set = d.open;
-  else if (d.matches("#qst-teams .tn-team") && d.dataset.tnI !== "n") { const i = Number(d.dataset.tnI); if (d.open) TNP.open = i; else if (TNP.open === i) TNP.open = -1; }
+  else if (d.matches("#qst-teams .tn-team") && /^\d+$/.test(d.dataset.tnI)) { const i = Number(d.dataset.tnI); if (d.open) TNP.open = i; else if (TNP.open === i) TNP.open = -1; }
 }, true);
 // for the tests, and for a look from the console
 window.__fgiTurns = {data: tnData, state: TNP, find: tnFind, play: tnPlay, people: tnPeople, ces: tnCes, search: tnSearch, tidy: tnTidy, waves: tnWaves, fields: tnFields, mystic: tnMystic, unit: tnUnit, low: TN_LOW, high: TN_HIGH};

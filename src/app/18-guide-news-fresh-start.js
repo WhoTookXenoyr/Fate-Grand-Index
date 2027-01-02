@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.16-beta";
+const APP_VER = "0.99.17-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,15 +176,20 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
-  {v: "0.99.16-beta", d: "2 Jan 2027", t: "A faster start", i: [
-    "<b>Fate/Grand Index opens faster</b>: it downloads about half of what it did. <b>Battle</b>, <b>Quests</b>, <b>Packs</b>, the <b>Workshop</b>, the Saint Graph maker and the big animations load the first time you open them.",
-    "<b>Updates are smaller too</b>: only what changed is downloaded again. Offline, every page still opens.",
+  {v: "0.99.17-beta", d: "2 Jan 2027", t: "The wall of faces", i: [
+    "<b>Fill your roster in minutes</b>: <b>Add many</b> on the <b>Servants</b> page shows a wall of everyone's faces. Tap the ones you have, or a whole class or rarity at once, and add them together.",
+    "<b>Then set levels in bulk</b>: tap a group and give all of them a level, NP, skills, append skills, Bond or Fou in one go.",
+    "<b>What you already filled in stays safe</b>: <b>Only raise</b> is on, so nobody goes down, and <b>Undo</b> takes back the last step.",
   ]},
 ];
 // Everything older, which only the What's new window shows: on the site it's fetched when that opens. A new version goes in
 // the list above, and the one that was there moves to the top of this one.
 // @part news
 CHANGES.push(
+  {v: "0.99.16-beta", d: "2 Jan 2027", t: "A faster start", i: [
+    "<b>Fate/Grand Index opens faster</b>: it downloads about half of what it did. <b>Battle</b>, <b>Quests</b>, <b>Packs</b>, the <b>Workshop</b>, the Saint Graph maker and the big animations load the first time you open them.",
+    "<b>Updates are smaller too</b>: only what changed is downloaded again. Offline, every page still opens.",
+  ]},
   {v: "0.99.15-beta", d: "2 Jan 2027", t: "Team cards", i: [
     "<b>Save a team</b> that <b>Find teams</b> gave you on a quest. It stays on that quest's page, and the <b>Quests</b> page lists all the teams you've saved.",
     "<b>Copy link</b> sends a team to somebody else. They see every turn of it, and whether it works with their own servants or who they're missing.",

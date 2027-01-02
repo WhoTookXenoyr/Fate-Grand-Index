@@ -129,7 +129,7 @@ function renderList() {
   if (S.dbState === "missing" || S.dbState === "revoked") { el.innerHTML = ""; return; }
   if (S.dbState !== "ok" || !S.loaded.servants) { el.innerHTML = `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`; return; }
   if (!S.servants.length) {
-    el.innerHTML = `<div class="list-note"><h2>No servants yet</h2><p>Add each servant you own with their level, NP level and skill levels. Their stats, skills and team notes show up here.</p>${S.readOnly ? "" : `<button class="btn primary" data-action="add-servant">Add your first servant</button>`}</div>` + wishListHTML(null);
+    el.innerHTML = `<div class="list-note"><h2>No servants yet</h2><p>Tap everyone you own on a wall of faces, then set their levels many at a time. Or add them one by one.</p>${S.readOnly ? "" : `<button class="btn primary" data-action="wl-open">Tap everyone you own</button> <button class="btn" data-action="add-servant">Add one servant</button>`}</div>` + wishListHTML(null);
     return;
   }
   const arr = filtered(), sel = shownId();

@@ -133,6 +133,10 @@ async function pcAddGuest(no) {
   toastAction(x.n + " added to your Guests.", "Open", () => { pcClose(); goServant(o.id); });
 }
 // summoned in the game: straight onto your roster, at the start (Lv 1, NP1, first skill at Lv 1, no Fou)
+function freshServant(x) {
+  const o = atlasToServant(x); delete o.wish;
+  return Object.assign(o, {level: 1, npLevel: 1, skills: [1, "Locked", "Locked"], hp: x.hp[0], atk: x.atk[0], fouHp: 0, fouAtk: 0});
+}
 let pcSummoning = false;
 async function pcSummon(no) {
   const x = ATLAS_BY_NO.get(no); if (!x || S.readOnly || pcSummoning) return;
@@ -141,9 +145,7 @@ async function pcSummon(no) {
   if (have) { toast(x.n + " is already on your roster."); return; }
   pcSummoning = true;
   try {
-    const o = atlasToServant(x); delete o.wish;
-    Object.assign(o, {level: 1, npLevel: 1, skills: [1, "Locked", "Locked"], hp: x.hp[0], atk: x.atk[0], fouHp: 0, fouAtk: 0});
-    o.id = slug(x.n, S.servants); o.order = nextOrder(S.servants);
+    const o = freshServant(x); o.id = slug(x.n, S.servants); o.order = nextOrder(S.servants);
     pcClose();
     await playSummon(o);
     if (S.editing) dropFormArt();

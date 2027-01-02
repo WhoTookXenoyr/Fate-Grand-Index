@@ -181,6 +181,7 @@ const CHANGES = [
     "On your own page she has your Aoko's levels and Fou, and the <b>damage calculator</b> works with Earthlight Starbow. You can give her a picture of your own.",
     "<b>Skill Reinforcement Materials</b> on a servant's page can count for <b>all 3 skills</b> together: each level shows what your three skills still need.",
     "Hover over <b>ATK</b> or <b>HP</b> under Servant info, the Grail rows too, to see it with <b>Fou</b>: +1,000 and +2,000, and +3,000 on JP. On a phone, tap it.",
+    "<b>Past Chaldea's servant pages</b> have the Servant info and Stats of your own servants' pages: voice actor, illustrator, growth curve, hits, the six parameters and the rest. Press a trait to see everyone who has it.",
     "<b>Bond 10 and up</b>: the rainbow and the lights behind a servant's page are gone. The crystals stay.",
     "The damage calculator no longer counts Extra Attack boosts for a Noble Phantasm. Phantasmoon's numbers were too high because of it.",
   ]},

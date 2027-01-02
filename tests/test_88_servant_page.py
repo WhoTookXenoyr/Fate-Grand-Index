@@ -84,6 +84,13 @@ with sync_playwright() as p:
         r = typed("qp", r["qp"] - 1); check(f"{w}px: QP one short isn't rounded up to enough ({r['q']})", "enough" not in r["q"] and r["q"].split("/")[0] != r["q"].split("/")[1])
         r = typed("qp", 2123456789); check(f"{w}px: plenty of QP, in short, and nothing wider than the page ({r['q']}, {r['over']}, {r['pl']})", r["q"].startswith("2.12B/") and r["over"] <= 0 and all(x == "2123456789" for x in r["pl"]))
         pg.evaluate("document.querySelector('#dossier .mt-asc').scrollIntoView()"); pg.wait_for_timeout(300); pg.screenshot(path=f"{sp}/have_{w}.png"); pg.context.close()
+    # Past Chaldea's page says the same: every fact of hers, the hits and the parameters as on your own page
+    for look, w in (("beta", 1280), ("paper", 390)):
+        pg = page(b, look, "modern", w); OWN = """(q) => { const d = document.querySelector(q), t = (s) => [...d.querySelectorAll(s)].map((x) => x.textContent.replace(/\\s+/g, ' ').trim()); return {f: t('.sp-f:not(.tags)'), tr: t('.sp-f.tags .tr-tag').sort(), h: t('.sp-hits li'), p: t('.sp-params > div'), over: d.scrollWidth - d.clientWidth}; }"""
+        own = pg.evaluate(OWN, "#dossier"); pg.evaluate("location.hash = '#past/353'"); pg.wait_for_selector("#pc-dlg .sp-info"); pg.wait_for_timeout(500); pc = pg.evaluate(OWN, "#pc-dlg .pcd-panel")
+        check(f"{look}, {w}px: Past Chaldea has the same Servant info, hits and Stats, not wider than the page ({len(pc['f'])}, {[x for x in zip(own['f'], pc['f']) if x[0] != x[1]]}, {pc['over']})", len(pc["f"]) > 15 and pc["f"] == own["f"] and len(pc["tr"]) == 5 and pc["tr"] == own["tr"] and pc["h"] == own["h"] and len(pc["p"]) == 6 and pc["p"] == own["p"] and pc["over"] <= 0)
+        pg.click('#pc-dlg .sp-f.tags [data-v="Round Table Knight"]'); pg.wait_for_timeout(400)
+        check(f"{look}, {w}px: a trait there lists everyone with it", pg.locator("#pc-dlg").is_hidden() and pg.locator('[data-pc-f="tr"]').input_value() == "Round Table Knight"); pg.context.close()
     check(f"Paper's picture is at least as big as the others' ({art})", art["paper", "modern", 1280] >= art["beta", "modern", 1280] and art["paper", "compact", 1280] >= art["beta", "compact", 1280])
     b.close()
 check(f"no page errors ({errs[:3]})", not errs)

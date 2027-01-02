@@ -10,7 +10,7 @@ def check(label, ok):
     if not ok: fails.append(label)
 SEE = """(q) => { const d = document.querySelector(q), t = (s) => { const e = d.querySelector(s); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
   return {h: t('h2'), sk: [...d.querySelectorAll('.skills .sk-nm')].map((x) => x.textContent), np: t('.npt-title b'), ps: d.querySelectorAll('.ps-row').length, pic: (d.querySelector('.art-frame img[data-art], .pcd-frame img') || {}).src || '',
-    stats: [...d.querySelectorAll('.stat-grid .v, .pcd-stats td')].map((x) => x.textContent), deck: [...d.querySelectorAll('.deck .cmd, .pcd-cards img')].map((x) => (x.alt || x.getAttribute('aria-label') || '').replace(/^Card \\d: /, '')[0]).join(''),
+    stats: [...d.querySelectorAll('.stat-grid .v, .pcd-info .has-fou > dd')].map((x) => x.textContent), deck: [...d.querySelectorAll('.deck .cmd, .pcd-cards img')].map((x) => (x.alt || x.getAttribute('aria-label') || '').replace(/^Card \\d: /, '')[0]).join(''),
     on: [...d.querySelectorAll('.tf-bar [aria-pressed="true"], .tf-tabs [aria-selected="true"]')].map((x) => x.dataset.v).join(''), edit: d.querySelectorAll('[data-action="np-edit"], [data-action="ps-edit"], [data-action="sk-icons"], [data-action="edit-traits"], [data-action="art-remove"], .deck button').length, over: d.scrollWidth - d.clientWidth}; }"""
 def page(b, w=1280, h=900, look="beta", layout="modern", motion="reduce"):
     ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme="light", has_touch=w < 900, reduced_motion=motion, device_scale_factor=2 if REAL else 1); pg = ctx.new_page()
@@ -27,9 +27,9 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = page(b)
     a = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-aoko")
-    check(f"Past Chaldea opens on Aoko ({a['h']}, {a['sk']}, {a['np']}, {a['stats'][:4]}, {a['deck']})", a["h"] == "Aozaki Aoko" and a["sk"][0] == "Load Magic Bullet" and a["np"] == "Unfinished Blue" and a["stats"][1] == "14,250" and a["deck"] == "QAABB" and a["on"] == "000")
+    check(f"Past Chaldea opens on Aoko ({a['h']}, {a['sk']}, {a['np']}, {a['stats'][:4]}, {a['deck']})", a["h"] == "Aozaki Aoko" and a["sk"][0] == "Load Magic Bullet" and a["np"] == "Unfinished Blue" and a["stats"][1] == "2,090/14,250" and a["deck"] == "QAABB" and a["on"] == "000")
     pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-super")
-    check(f"and turns into Super Aoko ({c['h']}, {c['sk']}, {c['np']}, {c['stats']}, {c['deck']}, {c['ps']})", c["h"] == "Super Aoko" and c["sk"] == ["Find the Milky Way", "Magic Circuit (Orbit)", "First Star"] and c["np"] == "Earthlight Starbow" and c["stats"] == ["1,940", "13,230", "14,494", "17,034", "1,944", "12,584", "13,775", "16,169"] and c["deck"] == "QAAAB" and c["ps"] == 6 and c["pic"].startswith("data:image/webp") and c["on"] == "111")
+    check(f"and turns into Super Aoko ({c['h']}, {c['sk']}, {c['np']}, {c['stats']}, {c['deck']}, {c['ps']})", c["h"] == "Super Aoko" and c["sk"] == ["Find the Milky Way", "Magic Circuit (Orbit)", "First Star"] and c["np"] == "Earthlight Starbow" and c["stats"] == ["1,944/12,584", "1,940/13,230", "13,775", "14,494", "16,169", "17,034"] and c["deck"] == "QAAAB" and c["ps"] == 6 and c["pic"].startswith("data:image/webp") and c["on"] == "111")
     check("one look, so no stages to press", pg.evaluate("document.querySelectorAll('#pc-dlg [data-action=\"pc-pic\"]').length") == 0)
     y = pg.evaluate("""() => { const q = () => document.querySelector('#pc-dlg .tf-tabs[class*=npt] [data-v="0"]'); q().scrollIntoView({block: 'center'}); const y = q().getBoundingClientRect().top; q().click(); return [y, q().getBoundingClientRect().top]; }""")
     check(f"the tab over the NP turns her back and stays where it was ({y})", abs(y[0] - y[1]) < 2 and pg.evaluate(SEE, "#pc-dlg")["h"] == "Aozaki Aoko")

@@ -29,13 +29,9 @@
 .tr-one { margin: 10px 0 2px; }
 .tr-one .tr-l { display: inline-block; margin-right: 10px; }
 .tr-sec .tr-one p { line-height: 1.5; }
-/* Past Chaldea: attribute, alignment and trait filters; tags that filter */
+/* Past Chaldea: attribute, alignment and trait filters */
 .pc-tools2 { margin-top: -4px; }
 .pc-tools2 select { max-width: 100%; }
-.pcd-tags button.chip { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.pcd-tags button.chip.t { font-weight: 500; color: var(--muted); }
-.pcd-tags button.chip:hover { border-color: var(--muted); color: var(--ink); }
-.pcd-tags button.chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* the dialogs: guide, What's new, start fresh, trait check */
 .v15-panel { width: min(640px, 100%); gap: 14px; }
 .v15-panel .pcd-name { font-size: clamp(1.45rem, 2.6vw, 1.9rem); }

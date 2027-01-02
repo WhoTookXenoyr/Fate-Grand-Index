@@ -2072,9 +2072,6 @@ html.pcd-on, html.pcd-on body { overflow: hidden; }
 .pcd-cards { display: flex; gap: 4px; }
 .pcd-cards img { width: 36px; height: 36px; }
 .pcd-facts { margin: 0; font-size: 12.5px; color: var(--muted); }
-.pcd-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.pcd-tags .chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: calc(999px * var(--rk, 1)); background: var(--sunken); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
-.pcd-tags .chip.t { background: transparent; font-weight: 500; color: var(--muted); }
 .pcd-link summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .pcd-link div { padding-top: 8px; }
 .pcd-link select { min-height: 36px; max-width: 100%; }
@@ -2209,13 +2206,9 @@ html.pcd-on, html.pcd-on body { overflow: hidden; }
 .tr-one { margin: 10px 0 2px; }
 .tr-one .tr-l { display: inline-block; margin-right: 10px; }
 .tr-sec .tr-one p { line-height: 1.5; }
-/* Past Chaldea: attribute, alignment and trait filters; tags that filter */
+/* Past Chaldea: attribute, alignment and trait filters */
 .pc-tools2 { margin-top: -4px; }
 .pc-tools2 select { max-width: 100%; }
-.pcd-tags button.chip { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.pcd-tags button.chip.t { font-weight: 500; color: var(--muted); }
-.pcd-tags button.chip:hover { border-color: var(--muted); color: var(--ink); }
-.pcd-tags button.chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* the dialogs: guide, What's new, start fresh, trait check */
 .v15-panel { width: min(640px, 100%); gap: 14px; }
 .v15-panel .pcd-name { font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
@@ -4799,8 +4792,8 @@ html.cmp-dropping .ds-frame { opacity: 0; }
    the version chip) were about 20px tall. Their touch area grows to 36px without moving anything on the page. */
 @media (pointer: coarse) {
   .linkish, .rk-name, .vs-name, .tr-name, .site-foot a, .site-foot button:not(.btn) { padding-block: 8px; margin-block: -8px; }
-  .ver-chip, #dossier .tag, #dossier .tr-tag { position: relative; }
-  .ver-chip::after, #dossier .tag::after, #dossier .tr-tag::after { content: ""; position: absolute; inset: -7px -2px; }
+  .ver-chip, #dossier .tag, #dossier .tr-tag, #pc-dlg .tr-tag { position: relative; }
+  .ver-chip::after, #dossier .tag::after, #dossier .tr-tag::after, #pc-dlg .tr-tag::after { content: ""; position: absolute; inset: -7px -2px; }
 }
 
 /* 0.66.2: the bar at the top already names the page, so Story's and Past Chaldea's own heading isn't said twice */
@@ -7522,6 +7515,14 @@ html[data-skin="paper"] #dossier .d-sec > .sec-head > h3 { font-size: 23px; line
 .sp-fou-3 i { background: linear-gradient(90deg, var(--rb1), var(--rb2), var(--rb3), var(--rb4), var(--rb5)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (prefers-reduced-motion: reduce) { .sp-fou { transform: none; transition: none; } }
 .sp-sl { margin: 0 4px; color: var(--muted); font-style: normal; font-weight: 400; }
+
+/* Past Chaldea's page: the same facts beside the picture, the Stats under it (on a phone after the facts) */
+.pcd-info > .sp-info { margin-top: 4px; }
+@media (min-width: 761px) {
+  .pcd-top:has(> .sp-stats) { grid-template-rows: auto 1fr; }
+  .pcd-top:has(> .sp-stats) > .pcd-info { grid-column: 2; grid-row: 1 / 3; }
+  .pcd-top > .sp-stats { grid-column: 1; }
+}
 
 /* how often each card hits */
 .sp-hits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -14678,12 +14679,7 @@ function pcDetailHTML(x) {
   const mine = mineMap().get(x.no), k = Math.min(pcOpen.k || 0, x.im.length + x.cs.length - 1);
   const pics = x.im.map((p, i) => ({p: p, t: "Stage " + (i + 1)})).concat(x.cs.map((p, i) => ({p: p, t: x.cs.length > 1 ? "Costume " + (i + 1) : "Costume"})));
   const pic = pics[k] || pics[0];
-  const stat = (lab, a) => `<tr><th>${lab}</th>${[a[0], a[1], a[2], a[3]].map((v) => `<td>${v == null ? "—" : fmt(v)}</td>`).join("")}</tr>`;
   const deck = x.d.split("").map((c) => CARD_IMG[CARD_OF[c]] ? `<img src="${CARD_IMG[CARD_OF[c]]}" alt="${CARD_OF[c]}">` : "").join("");
-  // every tag is a button: it filters Past Chaldea by that attribute, alignment or trait
-  const tagB = (k, v, label, cls) => `<button type="button" class="chip${cls || ""}" data-action="pc-tag" data-k="${k}" data-v="${esc(v)}" title="Show every servant with this">${esc(label)}</button>`;
-  const tags = (x.a ? tagB("attr", x.a, "Attribute: " + (ATTR_LABEL[x.a] || x.a)) : "") + (x.o || []).map((v) => tagB("ord", v, v)).join("") + (x.m || []).map((v) => tagB("mor", v, v)).join("") + (x.g !== "Unknown" ? tagB("tr", x.g, x.g) : "");
-  const traits = (x.t || []).filter((t) => t !== "Male" && t !== "Female");
   const ps = x.ps.map((p, i) => passiveRowHTML({i: i, cls: psTierCls({name: p.n}), ic: icHTML(p.ic, "sk-ic ps-ic"), nr: skNameRank(p.n, ""), effect: p.e.length ? skillLinesHTML(null, {effect: p.e.join("\n")}, []) : ""})).join("");
   const action = mine ? `<p class="pcd-mine">${mine.wish ? "One of your Guests" : "On your roster"}${mine.name !== (x.base || x).n ? ` as <b>${esc(mine.name)}</b>` : ""}.</p>${mine.wish && !S.readOnly ? `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}">Summon</button>` : ""}<button type="button" class="btn ${mine.wish ? "ghost sm" : "primary"}" data-action="pc-go" data-id="${esc(mine.id)}">Open ${mine.wish ? "Guest" : "on your roster"}</button>`
     : (S.readOnly ? "" : `<button type="button" class="btn summon-btn pcd-sum" data-action="pc-summon" data-no="${x.no}" title="Joins your roster at Lv 1">Summon to roster</button><button type="button" class="btn ghost sm pcd-add" data-action="pc-add" data-no="${x.no}">Add to Guests</button>`);
@@ -14699,12 +14695,12 @@ function pcDetailHTML(x) {
         <p class="pcd-stars" aria-label="${x.r} stars">${stars(x.r)}</p>
         ${x.tf ? tfBarHTML(x, !!x.base, k < 4 ? k + 1 : 1, "pc-tf") : ""}
         <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x.base || x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
-        <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
-        <p class="pcd-facts">${baseStatsOf(x).map((o) => esc(o.t + " " + o.v)).join(" · ")}</p>
-        <div class="pcd-tags">${tags}${traits.map((t) => tagB("tr", t, t, " t")).join("")}</div>
+        ${hitsHTML(recFacts(x))}
+        ${pcInfoHTML(x)}
         ${um.length && !S.readOnly ? `<details class="pcd-link"><summary>Already on your list under another name?</summary><div><select data-pc-linkme="${x.no}" aria-label="Which of your servants is ${esc(x.n)}"><option value="">Pick your servant</option>${um.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.wish ? " (Guest)" : ""}</option>`).join("")}</select></div></details>` : ""}
       </div>
+      ${paramsHTML(recFacts(x))}
     </div>
     <section class="d-sec"><h3>Skills</h3>${x.tf ? tfTabsHTML(x, !!x.base, "sk", "pc-tf") : ""}<div class="skills pcd-skills">${x.sk.map(pcSkillHTML).join("")}</div></section>
     ${ps ? `<section class="d-sec ps-sec"><div class="sec-head"><h3>Passive skills <small>${x.ps.length}</small></h3></div><ol class="ps-list">${ps}</ol></section>` : ""}
@@ -15266,6 +15262,7 @@ const CHANGES = [
     "On your own page she has your Aoko's levels and Fou, and the <b>damage calculator</b> works with Earthlight Starbow. You can give her a picture of your own.",
     "<b>Skill Reinforcement Materials</b> on a servant's page can count for <b>all 3 skills</b> together: each level shows what your three skills still need.",
     "Hover over <b>ATK</b> or <b>HP</b> under Servant info, the Grail rows too, to see it with <b>Fou</b>: +1,000 and +2,000, and +3,000 on JP. On a phone, tap it.",
+    "<b>Past Chaldea's servant pages</b> have the Servant info and Stats of your own servants' pages: voice actor, illustrator, growth curve, hits, the six parameters and the rest. Press a trait to see everyone who has it.",
     "<b>Bond 10 and up</b>: the rainbow and the lights behind a servant's page are gone. The crystals stay.",
     "The damage calculator no longer counts Extra Attack boosts for a Noble Phantasm. Phantasmoon's numbers were too high because of it.",
   ]},
@@ -35887,6 +35884,10 @@ function spFacts(s) {
     const k = kitAt(s.kit, skSetIdx(s), kitNpIdx(s, s.kit)), np = k.np || {};
     return Object.assign(st, {ja: p.ja, cost: p.cost, cv: p.cv, il: p.il, base: baseStatsOf(pgRaw(p.b)), pr: p.pr, hits: p.hc, npHits: np.tg !== "Support" ? num(np.hits) || 0 : 0});
   }
+  return recFacts(a);
+}
+// the same for a record of the game's data by itself: Past Chaldea's page (pcInfoHTML)
+function recFacts(a) {
   return {no: a.no, ja: a.ja || a.jn || "", cost: a.co, cv: a.cv || "", il: a.il || "", curve: a.gc ? spCurve(a.gc) : "", hp: a.hp, atk: a.atk, lv: a.lv, base: baseStatsOf(a), pr: a.pr || null, hits: a.hc || null, npHits: a.np && a.np.h && a.np.tg !== "Support" ? a.np.h : 0};
 }
 /* Noyr (1 Jan 2027): hovering ATK or HP, the Grail rows too, fades in what it is with Fou: +1,000 (★3) and +2,000 (★4), and on
@@ -35894,11 +35895,12 @@ function spFacts(s) {
 function spFouHTML(v, lv) {
   return v == null ? "" : `<span class="sp-fou"><b>Lv ${lv} with Fou</b>${[1000, 2000, 3000].filter((n) => n <= FOU_CAP).map((n) => `<span class="sp-fou-${n / 1000}"><i>+${fmt(n)}</i>${fmt(v + n)}</span>`).join("")}</span>`;
 }
-function spInfoHTML(s) {
-  const f = spFacts(s), info = traitInfo(s), none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => tagChip(t)).join("") : none;
+// the rows: what's known (spFacts), their traits, and the button a trait becomes (on your list it filters your servants, in Past Chaldea everyone)
+function spFactRows(f, info, chip) {
+  const none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => chip(t)).join("") : none;
   const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}${o.fou ? " has-fou" : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}${o.fou ? ` tabindex="0"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd>${o.fou || ""}</div>`; };
   const pair = (l) => `${fmt(l[0])}<i class="sp-sl">/</i>${fmt(l[1])}`, sex = info.traits.filter((t) => t === "Male" || t === "Female"), R = [];
-  if (f.ja && f.ja !== s.name && !s.asForm) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
+  if (f.ja) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
   if (f.no) R.push(row("ID", f.no));
   if (f.cost != null) R.push(row("Cost", f.cost, {cls: f.no ? "" : "wide"})); // (alone on its line, so ATK and HP stay side by side)
   if (f.atk) R.push(row("ATK", pair(f.atk), {fou: spFouHTML(f.atk[1], f.lv)}));
@@ -35906,18 +35908,32 @@ function spInfoHTML(s) {
   [[2, 100], [3, 120]].forEach(([i, L]) => { if (f.atk && f.hp && f.atk[i] != null && f.hp[i] != null) R.push(row(`Lv ${L} Grail ATK`, fmt(f.atk[i]), {cls: "gr", fou: spFouHTML(f.atk[i], L)}), row(`Lv ${L} Grail HP`, fmt(f.hp[i]), {cls: "gr", fou: spFouHTML(f.hp[i], L)})); });
   if (f.cv) R.push(row("Voice actor", esc(f.cv)));
   if (f.il) R.push(row("Illustrator", esc(f.il)));
-  R.push(row("Attribute", info.attr ? tagChip("attr:" + info.attr) : none));
+  R.push(row("Attribute", info.attr ? chip("attr:" + info.attr) : none));
   R.push(row("Alignment", chips(info.order.concat(info.moral).map((v) => "align:" + v))));
   if (sex.length) R.push(row("Gender", chips(sex.map((v) => "trait:" + v))));
   if (f.curve) R.push(row("Growth curve", f.curve, {h: "How their HP and ATK climb between Lv 1 and their max level"}));
   (f.base || []).forEach((o) => R.push(row(esc(o.t), esc(o.v), {ic: SP_FACT_IC[o.k], h: o.h, cls: "bs-" + o.k})));
   R.push(row("Basic traits", chips(info.traits.filter((t) => !sex.includes(t)).map((v) => "trait:" + v)), {cls: "wide tags"}));
+  return R.join("");
+}
+function spInfoHTML(s) {
+  const f = spFacts(s), info = traitInfo(s); if (f.ja === s.name || s.asForm) f.ja = "";
   return `<section class="d-sec sp-info"><div class="sec-head"><h3>Servant info</h3>${S.readOnly || s.asForm ? "" : `<button type="button" class="btn ghost sm" data-action="edit-traits">${infoTags(info).length ? "Edit traits" : "Add traits"}</button>`}</div>
-    <dl class="sp-facts">${R.join("")}</dl></section>`;
+    <dl class="sp-facts">${spFactRows(f, info, tagChip)}</dl></section>`;
+}
+/* Noyr (2 Jan 2027): "For Past Chaldea servant pages, can you add the servant information there too?" The same rows and Stats as
+   on your own servant's page, from the game's data (`x` is the one on show, Super Aoko included). They took the place of the
+   small table, the line of numbers and the tags that were there; a trait still filters Past Chaldea. */
+function pcInfoHTML(x) {
+  const f = recFacts(x), K = {attr: () => "attr", align: (v) => ORDERS.includes(v) ? "ord" : "mor", trait: () => "tr"}; if (f.ja === x.n || x.base) f.ja = "";
+  const chip = (tag) => { const i = tag.indexOf(":"), v = tag.slice(i + 1); return `<button type="button" class="tr-tag k-${tagKind(tag)}" data-action="pc-tag" data-k="${K[tag.slice(0, i)](v)}" data-v="${esc(v)}" title="Show every servant with this">${esc(tagShort(tag))}</button>`; };
+  const sex = x.g && x.g !== "Unknown" ? [x.g] : [], info = {attr: x.a || "", order: x.o || [], moral: x.m || [], traits: uniq(sex.concat(x.t || []))};
+  return `<section class="d-sec sp-info"><h3>Servant info</h3><dl class="sp-facts">${spFactRows(f, info, chip)}</dl></section>`;
 }
 // under the five cards: how often each one hits; a support Noble Phantasm hits nobody
-function spHitsHTML(s) {
-  const f = spFacts(s); if (!f.hits || !f.hits.some(Boolean)) return "";
+const spHitsHTML = (s) => hitsHTML(spFacts(s));
+function hitsHTML(f) {
+  if (!f.hits || !f.hits.some(Boolean)) return "";
   const one = (k, n, pic) => `<li class="h-${k.toLowerCase()}" title="${k}: ${plural(n, "hit")}">${pic}<span>${k}</span><b>${n}</b></li>`;
   return `<div class="sp-hits"><span class="sp-hk">Hits</span><ul>${f.hits.map((n, i) => n ? one(SP_CARDS[i], n, CARD_IMG[SP_CARDS[i]] ? `<img src="${CARD_IMG[SP_CARDS[i]]}" alt="">` : `<i class="sp-ex" aria-hidden="true">EX</i>`) : "").join("")}${f.npHits ? one("NP", f.npHits, `<i class="sp-ex np" aria-hidden="true">NP</i>`) : ""}</ul></div>`;
 }
@@ -35926,8 +35942,9 @@ function spHitsHTML(s) {
 const SP_PARAMS = ["Strength", "Endurance", "Agility", "Mana", "Luck", "NP"];
 // E is one bar and A five; a + or − is in the letter only, and EX goes past the scale
 const spRank = (r) => { const m = /^(EX|[A-E])/.exec(String(r || "").trim().toUpperCase()); return !m ? 0 : m[1] === "EX" ? 6 : 5 - "ABCDE".indexOf(m[1]); };
-function spParamsHTML(s) {
-  const f = spFacts(s); if (!f.pr || !f.pr.some(Boolean)) return "";
+const spParamsHTML = (s) => paramsHTML(spFacts(s));
+function paramsHTML(f) {
+  if (!f.pr || !f.pr.some(Boolean)) return "";
   return `<section class="d-sec sp-stats"><h3>Stats</h3><dl class="sp-params">${SP_PARAMS.map((t, i) => {
     const r = f.pr[i] && f.pr[i] !== "None" ? f.pr[i] : "—", n = spRank(r);
     return `<div class="${n === 6 ? "ex" : ""}"><dt>${t}</dt><dd>${esc(r)}</dd><span class="sp-bar" aria-hidden="true">${[1, 2, 3, 4, 5].map((k) => `<i${k <= n ? ' class="on"' : ""}></i>`).join("")}</span></div>`;

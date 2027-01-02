@@ -44,6 +44,14 @@ html[data-skin="paper"] #dossier .d-sec > .sec-head > h3 { font-size: 23px; line
 @media (prefers-reduced-motion: reduce) { .sp-fou { transform: none; transition: none; } }
 .sp-sl { margin: 0 4px; color: var(--muted); font-style: normal; font-weight: 400; }
 
+/* Past Chaldea's page: the same facts beside the picture, the Stats under it (on a phone after the facts) */
+.pcd-info > .sp-info { margin-top: 4px; }
+@media (min-width: 761px) {
+  .pcd-top:has(> .sp-stats) { grid-template-rows: auto 1fr; }
+  .pcd-top:has(> .sp-stats) > .pcd-info { grid-column: 2; grid-row: 1 / 3; }
+  .pcd-top > .sp-stats { grid-column: 1; }
+}
+
 /* how often each card hits */
 .sp-hits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .sp-hk { font-size: 13px; font-weight: 600; color: var(--muted); }

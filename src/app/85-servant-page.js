@@ -25,6 +25,10 @@ function spFacts(s) {
     const k = kitAt(s.kit, skSetIdx(s), kitNpIdx(s, s.kit)), np = k.np || {};
     return Object.assign(st, {ja: p.ja, cost: p.cost, cv: p.cv, il: p.il, base: baseStatsOf(pgRaw(p.b)), pr: p.pr, hits: p.hc, npHits: np.tg !== "Support" ? num(np.hits) || 0 : 0});
   }
+  return recFacts(a);
+}
+// the same for a record of the game's data by itself: Past Chaldea's page (pcInfoHTML)
+function recFacts(a) {
   return {no: a.no, ja: a.ja || a.jn || "", cost: a.co, cv: a.cv || "", il: a.il || "", curve: a.gc ? spCurve(a.gc) : "", hp: a.hp, atk: a.atk, lv: a.lv, base: baseStatsOf(a), pr: a.pr || null, hits: a.hc || null, npHits: a.np && a.np.h && a.np.tg !== "Support" ? a.np.h : 0};
 }
 /* Noyr (1 Jan 2027): hovering ATK or HP, the Grail rows too, fades in what it is with Fou: +1,000 (★3) and +2,000 (★4), and on
@@ -32,11 +36,12 @@ function spFacts(s) {
 function spFouHTML(v, lv) {
   return v == null ? "" : `<span class="sp-fou"><b>Lv ${lv} with Fou</b>${[1000, 2000, 3000].filter((n) => n <= FOU_CAP).map((n) => `<span class="sp-fou-${n / 1000}"><i>+${fmt(n)}</i>${fmt(v + n)}</span>`).join("")}</span>`;
 }
-function spInfoHTML(s) {
-  const f = spFacts(s), info = traitInfo(s), none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => tagChip(t)).join("") : none;
+// the rows: what's known (spFacts), their traits, and the button a trait becomes (on your list it filters your servants, in Past Chaldea everyone)
+function spFactRows(f, info, chip) {
+  const none = `<span class="muted">—</span>`, chips = (l) => l.length ? l.map((t) => chip(t)).join("") : none;
   const row = (t, v, o) => { o = o || {}; return `<div class="sp-f${o.cls ? " " + o.cls : ""}${o.fou ? " has-fou" : ""}"${o.h ? ` title="${esc(o.h)}"` : ""}${o.fou ? ` tabindex="0"` : ""}>${o.ic ? icHTML(o.ic, "sp-ic") : ""}<dt>${t}</dt><dd>${v}</dd>${o.fou || ""}</div>`; };
   const pair = (l) => `${fmt(l[0])}<i class="sp-sl">/</i>${fmt(l[1])}`, sex = info.traits.filter((t) => t === "Male" || t === "Female"), R = [];
-  if (f.ja && f.ja !== s.name && !s.asForm) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
+  if (f.ja) R.push(row("Japanese name", `<span lang="ja">${esc(f.ja)}</span>`, {cls: "wide"}));
   if (f.no) R.push(row("ID", f.no));
   if (f.cost != null) R.push(row("Cost", f.cost, {cls: f.no ? "" : "wide"})); // (alone on its line, so ATK and HP stay side by side)
   if (f.atk) R.push(row("ATK", pair(f.atk), {fou: spFouHTML(f.atk[1], f.lv)}));
@@ -44,18 +49,32 @@ function spInfoHTML(s) {
   [[2, 100], [3, 120]].forEach(([i, L]) => { if (f.atk && f.hp && f.atk[i] != null && f.hp[i] != null) R.push(row(`Lv ${L} Grail ATK`, fmt(f.atk[i]), {cls: "gr", fou: spFouHTML(f.atk[i], L)}), row(`Lv ${L} Grail HP`, fmt(f.hp[i]), {cls: "gr", fou: spFouHTML(f.hp[i], L)})); });
   if (f.cv) R.push(row("Voice actor", esc(f.cv)));
   if (f.il) R.push(row("Illustrator", esc(f.il)));
-  R.push(row("Attribute", info.attr ? tagChip("attr:" + info.attr) : none));
+  R.push(row("Attribute", info.attr ? chip("attr:" + info.attr) : none));
   R.push(row("Alignment", chips(info.order.concat(info.moral).map((v) => "align:" + v))));
   if (sex.length) R.push(row("Gender", chips(sex.map((v) => "trait:" + v))));
   if (f.curve) R.push(row("Growth curve", f.curve, {h: "How their HP and ATK climb between Lv 1 and their max level"}));
   (f.base || []).forEach((o) => R.push(row(esc(o.t), esc(o.v), {ic: SP_FACT_IC[o.k], h: o.h, cls: "bs-" + o.k})));
   R.push(row("Basic traits", chips(info.traits.filter((t) => !sex.includes(t)).map((v) => "trait:" + v)), {cls: "wide tags"}));
+  return R.join("");
+}
+function spInfoHTML(s) {
+  const f = spFacts(s), info = traitInfo(s); if (f.ja === s.name || s.asForm) f.ja = "";
   return `<section class="d-sec sp-info"><div class="sec-head"><h3>Servant info</h3>${S.readOnly || s.asForm ? "" : `<button type="button" class="btn ghost sm" data-action="edit-traits">${infoTags(info).length ? "Edit traits" : "Add traits"}</button>`}</div>
-    <dl class="sp-facts">${R.join("")}</dl></section>`;
+    <dl class="sp-facts">${spFactRows(f, info, tagChip)}</dl></section>`;
+}
+/* Noyr (2 Jan 2027): "For Past Chaldea servant pages, can you add the servant information there too?" The same rows and Stats as
+   on your own servant's page, from the game's data (`x` is the one on show, Super Aoko included). They took the place of the
+   small table, the line of numbers and the tags that were there; a trait still filters Past Chaldea. */
+function pcInfoHTML(x) {
+  const f = recFacts(x), K = {attr: () => "attr", align: (v) => ORDERS.includes(v) ? "ord" : "mor", trait: () => "tr"}; if (f.ja === x.n || x.base) f.ja = "";
+  const chip = (tag) => { const i = tag.indexOf(":"), v = tag.slice(i + 1); return `<button type="button" class="tr-tag k-${tagKind(tag)}" data-action="pc-tag" data-k="${K[tag.slice(0, i)](v)}" data-v="${esc(v)}" title="Show every servant with this">${esc(tagShort(tag))}</button>`; };
+  const sex = x.g && x.g !== "Unknown" ? [x.g] : [], info = {attr: x.a || "", order: x.o || [], moral: x.m || [], traits: uniq(sex.concat(x.t || []))};
+  return `<section class="d-sec sp-info"><h3>Servant info</h3><dl class="sp-facts">${spFactRows(f, info, chip)}</dl></section>`;
 }
 // under the five cards: how often each one hits; a support Noble Phantasm hits nobody
-function spHitsHTML(s) {
-  const f = spFacts(s); if (!f.hits || !f.hits.some(Boolean)) return "";
+const spHitsHTML = (s) => hitsHTML(spFacts(s));
+function hitsHTML(f) {
+  if (!f.hits || !f.hits.some(Boolean)) return "";
   const one = (k, n, pic) => `<li class="h-${k.toLowerCase()}" title="${k}: ${plural(n, "hit")}">${pic}<span>${k}</span><b>${n}</b></li>`;
   return `<div class="sp-hits"><span class="sp-hk">Hits</span><ul>${f.hits.map((n, i) => n ? one(SP_CARDS[i], n, CARD_IMG[SP_CARDS[i]] ? `<img src="${CARD_IMG[SP_CARDS[i]]}" alt="">` : `<i class="sp-ex" aria-hidden="true">EX</i>`) : "").join("")}${f.npHits ? one("NP", f.npHits, `<i class="sp-ex np" aria-hidden="true">NP</i>`) : ""}</ul></div>`;
 }
@@ -64,8 +83,9 @@ function spHitsHTML(s) {
 const SP_PARAMS = ["Strength", "Endurance", "Agility", "Mana", "Luck", "NP"];
 // E is one bar and A five; a + or − is in the letter only, and EX goes past the scale
 const spRank = (r) => { const m = /^(EX|[A-E])/.exec(String(r || "").trim().toUpperCase()); return !m ? 0 : m[1] === "EX" ? 6 : 5 - "ABCDE".indexOf(m[1]); };
-function spParamsHTML(s) {
-  const f = spFacts(s); if (!f.pr || !f.pr.some(Boolean)) return "";
+const spParamsHTML = (s) => paramsHTML(spFacts(s));
+function paramsHTML(f) {
+  if (!f.pr || !f.pr.some(Boolean)) return "";
   return `<section class="d-sec sp-stats"><h3>Stats</h3><dl class="sp-params">${SP_PARAMS.map((t, i) => {
     const r = f.pr[i] && f.pr[i] !== "None" ? f.pr[i] : "—", n = spRank(r);
     return `<div class="${n === 6 ? "ex" : ""}"><dt>${t}</dt><dd>${esc(r)}</dd><span class="sp-bar" aria-hidden="true">${[1, 2, 3, 4, 5].map((k) => `<i${k <= n ? ' class="on"' : ""}></i>`).join("")}</span></div>`;

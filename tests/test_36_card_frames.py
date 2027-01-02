@@ -86,7 +86,7 @@ with sync_playwright() as p:
     check("Past Chaldea: off by default, with its own Card frame", c["cls"] == [] and pg.locator('#pc-dlg .cf-pick [data-w="pc"]').count() == 2)
     pick(pg, "pc", True)
     c = cf(pg, "#pc-dlg .pcd-frame")
-    hp_max, atk_max = pg.evaluate("Array.from(document.querySelectorAll('#pc-dlg .pcd-stats tbody tr')).map((r) => r.children[2].textContent.trim())")
+    atk_max, hp_max = pg.evaluate("Array.from(document.querySelectorAll('#pc-dlg .has-fou > dd')).slice(0, 2).map((d) => d.textContent.split('/')[1].trim())")
     check(f"a servant gets the Saint Graph frame with NA's numbers at the max level ({c['atk']}, {c['hp']})", "cf-f" in c["cls"] and c["diamond"] and c["atk"] == atk_max and c["hp"] == hp_max)
     check("each place keeps its own choice", pg.evaluate(f"JSON.parse(localStorage.getItem('{CFK}'))") == {"mine": False, "pc": True})
     pg.click('#pc-dlg .pcd-stages button[data-k="1"]'); pg.wait_for_timeout(500)

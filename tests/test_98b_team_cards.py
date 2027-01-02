@@ -44,20 +44,20 @@ with sync_playwright() as p:
     K = 373
     name = lambda x: next(n for n, s in SVT.items() if s["name"] == x)
     one = [[1000]]
-    r = pg.evaluate(FGA, [made([u(K, 12000, ce=full), u(316, 12000)], [[0, 0, 0, 0, 0], [0, 1, 0, 1, 0]], [[0], [], []]), one]); print("   ", r)
+    r = pg.evaluate(FGA, [made([u(K, 12000, ce=full), u(316, 12000)], [[0, 0, 0, 0, 0], [0, 1, 0, 1, 0]], [[0], [], []]), one]); print("    command:", r)
     check("Kukulcan's choices: [Ch2A], and with an ally's place behind it", r[0] is not None and r[0]["cmd"].startswith("a[Ch2A]") and r[0]["cmd"].endswith("4") and "b" in r[0]["cmd"])
-    r = pg.evaluate(FGA, [made([u(name("Kishinami Hakuno"), 12000, ce=full)], [[0, 2, 0, 0, 2]], [[0], [], []]), one]); print("   ", r); check("three choices: [Ch3C]", r[0]["cmd"] == "c[Ch3C]4")
-    r = pg.evaluate(FGA, [made([u(11, 12000, ce=full)], [[0, 2, 0, 0, 0]], [[0], [], []]), one]); print("   ", r); check("Emiya keeps the Buster one: the right of the two", r[0]["cmd"] == "c84")
-    BR = name("Brynhild"); r = pg.evaluate(FGA, [made([u(316, 12000), u(BR, 12000, ce=full)], [[1, 2, 0, 0, 0]], [[1], [], []]), one]); print("   ", r); check("a skill that asks for somebody gets somebody", re.fullmatch(r"f\d5", r[0]["cmd"]) is not None)
+    r = pg.evaluate(FGA, [made([u(name("Kishinami Hakuno"), 12000, ce=full)], [[0, 2, 0, 0, 2]], [[0], [], []]), one]); print("    command:", r); check("three choices: [Ch3C]", r[0]["cmd"] == "c[Ch3C]4")
+    r = pg.evaluate(FGA, [made([u(11, 12000, ce=full)], [[0, 2, 0, 0, 0]], [[0], [], []]), one]); print("    command:", r); check("Emiya keeps the Buster one: the right of the two", r[0]["cmd"] == "c84")
+    BR = name("Brynhild"); r = pg.evaluate(FGA, [made([u(316, 12000), u(BR, 12000, ce=full)], [[1, 2, 0, 0, 0]], [[1], [], []]), one]); print("    command:", r); check("a skill that asks for somebody gets somebody", re.fullmatch(r"f\d5", r[0]["cmd"]) is not None)
     r = pg.evaluate(FGA, [made([u(BR, 12000, ce=full)], [], [[0], [], []]), [[100, 100, 900]]]); check("no command for what isn't a clear", r == [None, False])
     # Brynhild hits one enemy a turn: the strongest first. The third enemy stands on the left.
     r = pg.evaluate("""async ([card, waves]) => { const T = window.__fgiTurns, C = window.__fgiTeams; const q = {id: 99999, ph: 1, fld: [], st: waves.map((w) => ({e: w.map((hp) => ({n: "x", c: "saber", a: "earth", hp: hp, tr: []}))}))}, t = C.team(C.clean(card), q);
-      t.r = {ok: true}; return C.fga(t); }""", [made([u(BR, 12000, ce=full), u(BR, 12000, ce=full), u(BR, 12000, ce=full)], [], [[0], [1], [2]]), [[100, 100, 900]]]); print("   ", r)
+      t.r = {ok: true}; return C.fga(t); }""", [made([u(BR, 12000, ce=full), u(BR, 12000, ce=full), u(BR, 12000, ce=full)], [], [[0], [1], [2]]), [[100, 100, 900]]]); print("    command:", r)
     check("turns in one wave are a comma, and it points at who has to fall", r is not None and r["cmd"] == "t14,t35,6")
 
     # ---------- keeping one ----------
     pg.click('#qst-teams [data-tn="go"]'); pg.wait_for_function("window.__fgiTurns.state.run"); pg.wait_for_function("!window.__fgiTurns.state.run"); pg.wait_for_selector("#qst-teams .tn-b .tn-team[open] .tc-fga code")
-    cmds = pg.evaluate("""() => { const T = window.__fgiTurns, C = window.__fgiTeams; return T.state.list.map((t) => { const f = C.fga(t); return [f && f.cmd, t.P.nps.flat().length, t.P.acts.length + (t.P.sw ? 1 : 0)]; }); }"""); print("   ", [x[0] for x in cmds])
+    cmds = pg.evaluate("""() => { const T = window.__fgiTurns, C = window.__fgiTeams; return T.state.list.map((t) => { const f = C.fga(t); return [f && f.cmd, t.P.nps.flat().length, t.P.acts.length + (t.P.sw ? 1 : 0)]; }); }"""); print("    commands:", [x[0] for x in cmds])
     full_re = re.compile(r"^(?:(?:t[123])?(?:[a-i](?:\((?:\[Ch[23][ABC]\]|\[Np3[ABC]\]|[123])+\)|\[(?:Ch[23]|Np3)[ABC]\]|[12378M])?|[jkl][123]?|x[123][123]|[456])|0|,#,|,)+$")
     check(f"every team found has a command that FGA can read ({len(cmds)})", len(cmds) > 0 and all(x[0] and full_re.match(x[0]) and x[0].count(",#,") == 2 for x in cmds))
     first = pg.locator("#qst-teams .tn-b .tn-team").first; cmd = first.locator("code").inner_text()

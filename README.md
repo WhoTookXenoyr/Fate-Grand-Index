@@ -276,6 +276,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.14-beta: where to farm (2 Jan 2027)
+
+- **Item 16 of the road to 1.0**: "The Planner says what you're short on. This says which free quest to run, how many times and for how much AP." `src/app/96-farm.js`, `src/styles/71-farm.css`: a panel (`data-farm="one"`, `"all"` or `"mat"`) in the Planner, its All plans and the Materials page, counting the same "short" numbers as the page around it.
+- **The sum**: `farmPlan(need, set)` takes a Map of materials and gives the quests, runs and AP. `farmLP` (a dual simplex) finds the least AP over every quest at once, and `farmWhole` makes it whole runs and drops quests that only do a run or two for almost nothing. "Fewer runs" counts every run as 40 AP more.
+- **Left out**: first-clear drops, raids, and averages over fewer than 100 runs unless nothing else drops it. An event gets no more runs than 288 AP a day pays for until it closes. Storm Pod quests and chapters past your place on the Story page are ticks. QP comes last.
+- **Quest records** have `raid: 1` for a raid (`tools/fetch_quests.py`, `qstSmall`). Settings are in `evPref.farm`, synced with the other material settings. `tests/test_98_farm.py`.
+
 ## 0.99.13-beta: the menu in groups (2 Jan 2027)
 
 - **Item 4 of the road to 1.0.** `src/app/98-menu-groups.js`, `src/styles/72-menu-groups.css`. `MENU_GROUPS` says which page is in which group: Chaldea, Archive, Play. Home is above them; the link to Librorum is in the menu's foot (`51-ui.js`).

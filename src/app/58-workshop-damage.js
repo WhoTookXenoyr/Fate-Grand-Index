@@ -8,6 +8,7 @@
    A card stands for one card on its own (Buster 1.5, Arts 1, Quick 0.8): no first-card bonus, no chain, the average
    roll. "Effective" is against a class the servant beats (× 2, Berserker × 1.5). ATK is the kit's at max level, with
    its passives; no Craft Essence, no other skill. */
+// @part workshop
 const WSD_KIND = {atk: "atk", np: "np", crit: "crit", vs: "pow", dp: "dp", defdown: "atk"};
 // what one skill gives this servant at a skill level: {atk, np, crit, pow, dp, card: {Buster, Arts, Quick}} in % (dp in damage)
 function wsdBuffs(s, lv) {
@@ -71,3 +72,4 @@ wsSkillsHTML = function () {
 };
 // for the tests: the numbers behind the table
 window.__fgiSkillDmg = (si) => { const lv = clamp(W.copy ? num(W.copy.skills[si]) || 10 : 10, 1, 10), R = wsdRows(wsSeen(), si, lv, clamp(W.copy ? num(W.copy.np) || 1 : 1, 1, 5)); return {atk: R.A.atk, cls: R.A.cls, eff: R.A.eff, base: R.A.card, dp: R.A.dp, buffs: R.B, rows: R.rows, np: W.k.np, lv: lv}; };
+// @end part

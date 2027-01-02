@@ -57,7 +57,7 @@ def run(base):
         n0 = rows(a)
         check(f"the hosted page links the app's manifest and registers the service worker", a.locator('link[rel="manifest"]').count() == 1 and a.evaluate("navigator.serviceWorker.getRegistration().then(r => !!r)"))
         csp = a.evaluate("fetch('/').then(r => r.headers.get('content-security-policy') || '')")
-        check("the page runs only its own two scripts (Content-Security-Policy)", "script-src 'sha256-" in csp and "unsafe-inline' https://fonts" in csp and csp.count("'sha256-") == 2)
+        check("the page runs only its own three scripts and this site's files (Content-Security-Policy)", re.search(r"script-src 'self'( 'sha256-[\w+/=]+'){3};", csp) and "unsafe-inline' https://fonts" in csp)
         check("there's a Sign in button and a Friends tab", a.locator("#acct-btn").inner_text().strip() == "Sign in" and a.locator("#tab-friends").is_visible())
         # (0.91.1) where the list is kept: what the footer says (the guide: test_hosted_tutorial.py), and that nothing is sent signed out
         sent = []; a.on("request", lambda r: sent.append(r.method + " " + r.url) if r.method != "GET" else None)
@@ -233,6 +233,8 @@ def run(base):
         a.click("#tab-servants"); a.wait_for_timeout(500)
         c1.set_offline(True); a.reload(); a.wait_for_timeout(3000)
         check(f"offline, the app still opens with the roster ({rows(a)})", a.title() == "Fate/Grand Index" and rows(a) == n0 + 2)
+        tried = a.evaluate("partHere('battle')"); a.click("#tab-battle"); a.wait_for_timeout(1500)
+        check("and a part of the page nobody opened yet (Battle) opens too", not tried and a.evaluate("partHere('battle')") and a.locator("#battle .bt-card").count() > 0)
         c1.set_offline(False); a.reload(); a.wait_for_timeout(3000)
         a.click("#acct-btn"); a.wait_for_selector('[data-action="acct-signout"]'); a.click('[data-action="acct-signout"]'); a.wait_for_timeout(1500)
         check("signed out again, the footer's count is this browser's only", a.locator("#sf-save").inner_text().startswith("Saved in this browser: "))

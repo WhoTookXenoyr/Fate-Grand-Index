@@ -50,7 +50,7 @@ with sync_playwright() as p:
     check(f"Bond 10: all ten, each its own colour ({shown[10]})", shown[10] == [f"g{i}" for i in range(1, 11)])
     check(f"Bond 11: the ten fold into the rainbow gem, then one lit and four dark ({shown[11]})", shown[11] == ["gall", "g1", "g0", "g0", "g0", "g0"])
     check(f"Bond 15: the rainbow gem and five lit, in the colours of Bond 1-5 ({shown[15]})", shown[15] == ["gall", "g1", "g2", "g3", "g4", "g5"])
-    check("the gems are pictures built into the page (no download)", pg.evaluate("getComputedStyle(document.querySelector('#dossier .bond-gems .bg.g1')).backgroundImage").startswith('url("data:image/webp'))
+    check("the gems are pictures the page's own", any(k in pg.evaluate("getComputedStyle(document.querySelector('#dossier .bond-gems .bg.g1')).backgroundImage") for k in ("data:image/webp", "/app/")))
     pg.wait_for_timeout(900)  # typing and pressing are saved half a second later
     steps = [round(seen[i] - seen[i - 1], 1) for i in range(1, 16)]
     check(f"Bond 1-5 add 0.3 each ({steps[0:5]})", steps[0:5] == [0.3] * 5)

@@ -89,7 +89,7 @@ iconHTML = function (s, size) {
 document.addEventListener("error", (e) => {
   const t = e.target; if (!t || t.tagName !== "IMG" || !t.dataset || !t.dataset.alt) return;
   const [nx, ...rest] = t.dataset.alt.split("|"); t.dataset.alt = rest.join("|");
-  if (nx) { if (/^data:/.test(nx)) t.classList.add("logo"); t.src = nx; }
+  if (nx) { if (ownPic(nx)) t.classList.add("logo"); t.src = nx; }
 }, true);
 
 // phone tiles (Modern): the big picture stays the stage picture (fan art when that's the icon; the 256-pixel

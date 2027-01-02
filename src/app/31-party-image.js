@@ -109,7 +109,7 @@ async function pimgDraw(p, theme) {
       if (!sl.name) { ctx.fillStyle = P.muted; ctx.font = `500 14px ${fB}`; ctx.textAlign = "center"; ctx.fillText("Empty", x + cw / 2, y + ah / 2 + 40); ctx.textAlign = "left"; return; }
       ctx.save(); rr(ctx, x + 6, y + 6, cw - 12, ah, 10); ctx.clip();
       ctx.fillStyle = P.sunken; ctx.fillRect(x + 6, y + 6, cw - 12, ah);
-      const art = useRemote || (arts[i] && !/^https?:/i.test(arts[i].src)) ? arts[i] : null;
+      const art = useRemote || (arts[i] && (!/^https?:/i.test(arts[i].src) || ownPic(arts[i].src))) ? arts[i] : null;
       if (art) drawCover(ctx, art, x + 6, y + 6, cw - 12, ah);
       else if (logos[i]) { const sz = Math.min(cw - 40, 110); ctx.globalAlpha = 0.5; ctx.drawImage(logos[i], x + (cw - sz) / 2, y + 6 + (ah - sz) / 2, sz, sz); ctx.globalAlpha = 1; }
       // a shade at the bottom of the art for the name

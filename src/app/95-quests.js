@@ -36,6 +36,7 @@ const QST_OUT = /^(unknown|canBeInBattle|(notB|b)asedOnServant|class[A-Z]\w*|att
 const qstTraits = (l) => (l || []).map((t) => t && t.name).filter((t) => t && !QST_OUT.test(t)), qstLine = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const qstPath = (u) => typeof u === "string" && u.startsWith(QST_STATIC) ? u.slice(QST_STATIC.length) : "";
 // Atlas Academy's answer for one battle as our record: the same as small() in tools/fetch_quests.py (the tests compare them)
+// @part quests
 function qstSmall(d) {
   const r4 = (v, n) => Number(v.toFixed(n));
   const st = (d.stages || []).map((sg) => {
@@ -84,6 +85,7 @@ async function qstLive(id, ph) {
   } catch (e) { if (had && had.v === QST_V) return had; throw e; }
 }
 
+// @end part
 /* ---------- a quest's numbers ---------- */
 const qstNow = () => window.__qstNow || Date.now() / 1000; // (the tests set the clock)
 const qstOpen = (q) => !q.to || q.to > qstNow();
@@ -99,6 +101,7 @@ function qstDrops(q, items) {
   return l.sort((a, b) => rank(a) - rank(b) || ti(a) - ti(b) || (b.no || 0) - (a.no || 0) || Number(a.k) - Number(b.k));
 }
 // its waves the way waveHTML (32-story.js), the damage calculator and Battle read them
+// @part quests
 const qstPhases = new WeakMap();
 function qstPhase(q) {
   if (qstPhases.has(q)) return qstPhases.get(q);
@@ -142,12 +145,14 @@ const qstImg = (p) => !p ? "" : /^https?:/.test(p) ? p : QST_STATIC + p;
 const qstIc = (x) => x.ic ? `<img src="${esc(qstImg(x.ic))}" alt="" loading="lazy" decoding="async">` : `<i class="qst-noic" aria-hidden="true"></i>`;
 const qstAvg = (v) => v >= 1000 ? fmt(Math.round(v)) : v >= 10 ? v.toFixed(1) : v >= .1 ? v.toFixed(2) : v.toFixed(3);
 const qstAp = (v) => v >= 100 ? fmt(Math.round(v)) : v.toFixed(1);
+// @end part
 const QST_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const qstToday = () => new Date((qstNow() + (RG.id === "jp" ? 9 * 3600 : 0)) * 1000).getUTCDay(); // a day starts at 00:00 UTC on NA, 00:00 in Japan on JP
 const qstList = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0] || "";
 const qstWhen = (t) => new Date(t * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
 const qstCost = (q) => (q.ap ? q.ap + " AP" : "No AP") + (q.pod ? ` + ${plural(q.pod, "Storm Pod")}` : "");
 const qstWar = (q) => { const c = STORY_BY.get(q.w); return c ? c.n : q.w === 1002 ? "Daily Quests" : q.w === 1006 ? "Advanced Quests" : q.w === 1007 ? "Azrael's Mausoleum" : q.wn || "Other quests"; };
+// @part quests: qstRender
 const qstMul = (f) => f <= 1 ? "clears" : "×" + (f >= 10 ? Math.round(f) : (Math.ceil(f * 10) / 10).toFixed(1));
 
 /* ---------- the list ---------- */
@@ -311,7 +316,6 @@ async function qstOneGet(id, ph, k) {
 }
 
 /* ---------- drawing, and getting there and back ---------- */
-const qstBox = () => document.getElementById("quests");
 function qstRender() {
   const box = qstBox(); if (!box || S.tab !== "quests") return;
   const a = document.activeElement, inp = a && box.contains(a) ? a : null, keep = !inp ? "" : inp.matches("[data-qst-q]") ? "[data-qst-q]" : inp.dataset.qstF ? `[data-qst-f="${inp.dataset.qstF}"]` : inp.dataset.qstFits != null ? "[data-qst-fits]" : "";
@@ -322,6 +326,8 @@ function qstRender() {
   if (QST.id) { if (!qstCur() && !QST.oneErr[QST.id + "-" + QST.ph]) qstOneLoad(); }
   else if (!QST.data && !QST.err) qstData().then(() => { const g = qstGroups(QST.data.q.filter(qstOpen)); if (g[0] && !QST.open.size) QST.open.add(g[0].k); qstRender(); }, () => { QST.err = true; qstRender(); });
 }
+// @end part
+const qstBox = () => document.getElementById("quests");
 const qstOfHash = (h) => { const m = /^#?quest\/(\d{5,10})(?:\/(\d{1,2}))?$/.exec(h || ""); return m ? [Number(m[1]), Number(m[2]) || 0] : null; };
 const qstSet = (id, ph) => { QST.id = id; QST.ph = ph; QST.fitAll = false; };
 // opens a quest from anywhere on the site
@@ -341,6 +347,7 @@ function qstPop() {
 const navHashQp = navHash;
 navHash = () => S.tab === "quests" && QST.id ? "quest/" + QST.id + (QST.ph ? "/" + QST.ph : "") : navHashQp();
 // the quest's enemies in Battle, from the record that's already here
+// @part quests
 function qstBattle() {
   const b = qstCur(); if (!b || !b.q) return; const q = b.q, ph = qstPhase(q), P = btSetup();
   const d = {v: 1, n: q.n, lv: q.lv, st: ph.st.filter((w) => w.e.length).map((w) => ({w: w.w, e: w.e.slice(0, 6)}))};
@@ -348,20 +355,24 @@ function qstBattle() {
   kv.set("battle:phase:" + q.id + "-" + q.ph + (niceJp(q.w) ? ":jp" : ""), d); // (Battle reads it from there after a reload)
   S.tab = "battle"; renderChrome(); if (typeof syncPageTheme === "function") syncPageTheme(); btRender(); window.scrollTo({top: 0});
 }
+// @end part
 // the menu's Quests is the list, also from a quest's own page
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest('[data-action="tab"][data-tab="quests"]'); if (b && QST.id) { qstSet(0, 0); if (S.tab === "quests") setTimeout(() => { qstRender(); window.scrollTo({top: 0}); }, 0); }
 }, true);
 document.addEventListener("click", (e) => {
   const t = e.target.closest && e.target.closest("[data-qst]");
-  if (t) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); qstGo(t.dataset.qst, t.dataset.ph); return; }
-  const b = e.target.closest && e.target.closest("#quests button"); if (!b) return; const d = b.dataset;
+  if (t) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); qstGo(t.dataset.qst, t.dataset.ph); }
+});
+// @part quests
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && !e.target.closest("[data-qst]") && e.target.closest("#quests button"); if (!b) return; const d = b.dataset;
   if (d.qstBack != null) { qstSet(0, 0); renderChrome(); qstRender(); window.scrollTo({top: QST.y}); }
   else if (d.qstPh) { qstSet(QST.id, Number(d.qstPh)); renderChrome(); qstRender(); }
   else if (d.qstAll) { QST.all.add(d.qstAll); if (d.qstAll === "war") qstPaintMore(); else document.getElementById("qst-results").innerHTML = qstResultsHTML(); }
   else if (d.qstClear != null) { QST.q = QST.drop = QST.cls = ""; qstRender(); const q = qstBox().querySelector("[data-qst-q]"); if (q) q.focus({preventScroll: true}); }
   else if (d.qstFits != null) { QST.fitAll = !QST.fitAll; qstRender(); }
-  else if (d.qstBattle != null) qstBattle();
+  else if (d.qstBattle != null) withPart("battle", qstBattle);
   else if (d.qstRetry != null) { if (QST.id) { delete QST.oneErr[QST.id + "-" + QST.ph]; qstRender(); } else if (QST.warErr) qstWarLoad(QST.warErr); else { QST.err = false; qstRender(); } }
 });
 document.addEventListener("toggle", (e) => {
@@ -383,6 +394,7 @@ document.addEventListener("change", (e) => {
   else if (t.matches("#quests [data-qst-war]")) qstWarLoad(t.value);
 });
 
+// @end part
 /* ---------- in the menu, after Story ---------- */
 TABS.push("quests");
 UI_IC.quests = '<path d="M5 20.5V4.5M5 5h11.5l-2 3.5 2 3.5H5"/><path d="M13 20.5l6-6M13 14.5l6 6"/>';
@@ -409,7 +421,9 @@ renderChrome = function () {
   if (b && on && (!QST.was || !b.childElementCount)) qstRender(); else if (b && !on && QST.was) b.innerHTML = "";
   QST.was = on; return r;
 };
+// @part quests
 // for the tests, and for a look from the console
 window.__fgiQuests = {data: qstData, worn: (id, sid, on) => { // the damage with Kaleidoscope (2,000 ATK at its best) on, or nothing
   const s = S.servants.find((x) => x.id === sid), was = [s.favCe, s.favCeOn]; s.favCe = on ? [34] : []; s.favCeOn = on ? 0 : null;
   const f = qstFitOf(QST.data.by.get(id)).boss.find((x) => x.s === s); s.favCe = was[0]; s.favCeOn = was[1]; return f ? f.dmg : 0; }, small: qstSmall, drops: (id) => qstDrops(QST.data.by.get(id)), fit: (id) => { const f = qstFit(QST.data.by.get(id)), o = (x) => ({n: x.s.name, need: x.need, w: x.w}); return {farm: f.farm.map(o), boss: f.boss.map(o), big: f.big && f.big.n}; }};
+// @end part

@@ -29,7 +29,7 @@ with sync_playwright() as p:
     a = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-aoko")
     check(f"Past Chaldea opens on Aoko ({a['h']}, {a['sk']}, {a['np']}, {a['stats'][:4]}, {a['deck']})", a["h"] == "Aozaki Aoko" and a["sk"][0] == "Load Magic Bullet" and a["np"] == "Unfinished Blue" and a["stats"][1] == "2,090/14,250" and a["deck"] == "QAABB" and a["on"] == "000")
     pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-super")
-    check(f"and turns into Super Aoko ({c['h']}, {c['sk']}, {c['np']}, {c['stats']}, {c['deck']}, {c['ps']})", c["h"] == "Super Aoko" and c["sk"] == ["Find the Milky Way", "Magic Circuit (Orbit)", "First Star"] and c["np"] == "Earthlight Starbow" and c["stats"] == ["1,944/12,584", "1,940/13,230", "13,775", "14,494", "16,169", "17,034"] and c["deck"] == "QAAAB" and c["ps"] == 6 and c["pic"].startswith("data:image/webp") and c["on"] == "111")
+    check(f"and turns into Super Aoko ({c['h']}, {c['sk']}, {c['np']}, {c['stats']}, {c['deck']}, {c['ps']})", c["h"] == "Super Aoko" and c["sk"] == ["Find the Milky Way", "Magic Circuit (Orbit)", "First Star"] and c["np"] == "Earthlight Starbow" and c["stats"] == ["1,944/12,584", "1,940/13,230", "13,775", "14,494", "16,169", "17,034"] and c["deck"] == "QAAAB" and c["ps"] == 6 and any(k in c["pic"] for k in ("data:image/", "/app/")) and c["on"] == "111")
     check("one look, so no stages to press", pg.evaluate("document.querySelectorAll('#pc-dlg [data-action=\"pc-pic\"]').length") == 0)
     y = pg.evaluate("""() => { const q = () => document.querySelector('#pc-dlg .tf-tabs[class*=npt] [data-v="0"]'); q().scrollIntoView({block: 'center'}); const y = q().getBoundingClientRect().top; q().click(); return [y, q().getBoundingClientRect().top]; }""")
     check(f"the tab over the NP turns her back and stays where it was ({y})", abs(y[0] - y[1]) < 2 and pg.evaluate(SEE, "#pc-dlg")["h"] == "Aozaki Aoko")
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     m = pg.evaluate(SEE, D); n0 = saved(pg); shot(pg, "own-aoko")
     check(f"on your own page she's Aoko first ({m['h']}, {m['stats']}, {m['on']}, {m['edit']} edit buttons)", m["h"] == "Aozaki Aoko" and m["stats"] == ["14,250", "11,319"] and m["on"] == "000" and m["edit"] > 5)
     pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(700); n = pg.evaluate(SEE, D); shot(pg, "own-super")
-    check(f"Super Aoko: skills, NP, HP, ATK, cards, picture, passives ({n})", n["h"] == "Super Aoko" and n["sk"] == c["sk"] and n["np"] == c["np"] and n["stats"] == ["13,230", "12,584"] and n["deck"] == "QAAAB" and n["pic"].startswith("data:image/webp") and n["ps"] == 6 and n["on"] == "111" and n["edit"] == 0)
+    check(f"Super Aoko: skills, NP, HP, ATK, cards, picture, passives ({n})", n["h"] == "Super Aoko" and n["sk"] == c["sk"] and n["np"] == c["np"] and n["stats"] == ["13,230", "12,584"] and n["deck"] == "QAAAB" and any(k in n["pic"] for k in ("data:image/", "/app/")) and n["ps"] == 6 and n["on"] == "111" and n["edit"] == 0)
     f = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#dossier .sp-f')].map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent.trim()]))")
     st = pg.evaluate("[...document.querySelectorAll('#dossier .sp-params dd')].map((x) => x.textContent)")
     check(f"her own attribute and parameters ({f.get('Attribute')}, {st})", "Star" in f.get("Attribute", "") and st == ["B", "D", "EX", "EX", "D", "A+"])
@@ -71,10 +71,10 @@ with sync_playwright() as p:
     pg = page(b, no=81); a = pg.evaluate(SEE, "#pc-dlg")
     check(f"Past Chaldea opens on Jekyll ({a['h']}, {a['stats'][:2]}, {a['on']})", a["h"] == "Henry Jekyll & Hyde" and a["stats"][1].endswith("/9,675") and a["on"] == "000")
     pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); i = pg.evaluate(INFO, "#pc-dlg"); shot(pg, "past-hyde")
-    check(f"and turns into Hyde, a Berserker ({c['h']}, {c['stats']}, {i})", c["h"] == "Hyde" and c["stats"] == ["1,402/7,551", "1,546/8,592", "10,219", "11,649", "12,002", "13,693"] and "Berserker" in i["cls"] and "Madness Enhancement" in i["ps"] and "Presence" not in i["ps"] and "Can't be used" in i["np"] and c["pic"].startswith("data:image/webp") and c["on"] == "111")
+    check(f"and turns into Hyde, a Berserker ({c['h']}, {c['stats']}, {i})", c["h"] == "Hyde" and c["stats"] == ["1,402/7,551", "1,546/8,592", "10,219", "11,649", "12,002", "13,693"] and "Berserker" in i["cls"] and "Madness Enhancement" in i["ps"] and "Presence" not in i["ps"] and "Can't be used" in i["np"] and any(k in c["pic"] for k in ("data:image/", "/app/")) and c["on"] == "111")
     pg.click('#pc-dlg [data-action="pc-add"]'); pg.wait_for_timeout(900); pg.click('#pc-dlg [data-action="pc-go"]'); pg.wait_for_selector("#dossier .tf-bar"); pg.wait_for_timeout(700)
     j = pg.evaluate(SEE, D); ji = pg.evaluate(INFO, D); shot(pg, "own-jekyll"); pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(700); n = pg.evaluate(SEE, D); i = pg.evaluate(INFO, D); shot(pg, "own-hyde")
-    check(f"on your own page: {j['stats']} {ji['cls']}, then {n['stats']} {i['cls']}", j["stats"] == ["9,675", "6,320"] and ji["cls"] == "Assassin" and n["h"] == "Hyde" and n["stats"] == ["8,592", "7,551"] and i["cls"] == "Berserker" and "Can't be used" in i["np"] and n["edit"] == 0 and n["pic"].startswith("data:image/webp"))
+    check(f"on your own page: {j['stats']} {ji['cls']}, then {n['stats']} {i['cls']}", j["stats"] == ["9,675", "6,320"] and ji["cls"] == "Assassin" and n["h"] == "Hyde" and n["stats"] == ["8,592", "7,551"] and i["cls"] == "Berserker" and "Can't be used" in i["np"] and n["edit"] == 0 and any(k in n["pic"] for k in ("data:image/", "/app/")))
     # the Noble Phantasm's version is the one you're on: pressed on Hyde's page, it's Jekyll's that changes
     rk = "document.querySelector('#dossier .npt tr:nth-child(2) td').textContent.trim()"; r1 = pg.evaluate(rk)
     pg.evaluate("document.querySelector('#dossier [data-action=\"npup\"][data-v=\"0\"]').click()"); pg.wait_for_timeout(1200); r2 = pg.evaluate(rk); h2 = pg.evaluate(SEE, D)["h"]
@@ -105,10 +105,10 @@ with sync_playwright() as p:
     pg.context.close()
     # Flora (JP): by an upgraded skill, with a picture made for her
     pg = page(b, no=464, jp=True); pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(SEE, "#pc-dlg"); shot(pg, "past-flora"); br = pg.evaluate(BAR, "#pc-dlg")
-    check(f"JP: Flora in the underworld ({c['h']}, {c['np']}, {br})", c["h"] == "Flora (Underworld)" and c["np"] == "Underworld Flower Garden" and c["pic"].startswith("data:image/webp") and br[1].startswith("After Proserpina in Bloom") and pg.evaluate(SPR, "#pc-dlg") == "1002100.2" and len(pg.evaluate(ST, q)) == 0 and "buffstring" not in pg.evaluate("document.querySelector('#pc-dlg').textContent"))
+    check(f"JP: Flora in the underworld ({c['h']}, {c['np']}, {br})", c["h"] == "Flora (Underworld)" and c["np"] == "Underworld Flower Garden" and any(k in c["pic"] for k in ("data:image/", "/app/")) and br[1].startswith("After Proserpina in Bloom") and pg.evaluate(SPR, "#pc-dlg") == "1002100.2" and len(pg.evaluate(ST, q)) == 0 and "buffstring" not in pg.evaluate("document.querySelector('#pc-dlg').textContent"))
     pg.click('#pc-dlg [data-action="pc-add"]'); pg.wait_for_timeout(900); pg.click('#pc-dlg [data-action="pc-go"]'); pg.wait_for_selector("#dossier .tf-bar"); pg.wait_for_timeout(700); m = pg.evaluate(SEE, D)
     pg.click('#dossier .tf-bar [data-v="1"]'); pg.wait_for_timeout(700); n = pg.evaluate(SEE, D); shot(pg, "own-flora")
-    check(f"on your own page too ({m['np']}, then {n['h']}, {n['np']}, {n['stats']})", m["np"] == "World's End Flower Garden" and n["h"] == "Flora (Underworld)" and n["np"] == c["np"] and n["stats"] == m["stats"] and n["pic"].startswith("data:image/webp") and n["edit"] == 0 and n["on"] == "111")
+    check(f"on your own page too ({m['np']}, then {n['h']}, {n['np']}, {n['stats']})", m["np"] == "World's End Flower Garden" and n["h"] == "Flora (Underworld)" and n["np"] == c["np"] and n["stats"] == m["stats"] and any(k in n["pic"] for k in ("data:image/", "/app/")) and n["edit"] == 0 and n["on"] == "111")
     pg.context.close()
     for no, w in ((467, 390), (464, 390), (467, 320)):
         pg = page(b, w, 844, "paper", no=no, jp=True); pg.click('#pc-dlg .tf-bar [data-v="1"]'); pg.wait_for_timeout(300); o = pg.evaluate(SEE, "#pc-dlg"); shot(pg, f"past-{no}-{w}")

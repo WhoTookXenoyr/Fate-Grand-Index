@@ -1,0 +1,6 @@
+/* A part of the page on its way (00-core.js's withPart, on the site only): a thin line along the top after a moment's wait */
+#part-wait { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 9999; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--gold) 25%, transparent); }
+#part-wait[hidden] { display: none; }
+#part-wait::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; background: var(--gold); animation: part-wait 1.1s ease-in-out infinite alternate; }
+@keyframes part-wait { to { transform: translateX(186%); } }
+@media (prefers-reduced-motion: reduce) { #part-wait::after { animation: none; width: 100%; } }

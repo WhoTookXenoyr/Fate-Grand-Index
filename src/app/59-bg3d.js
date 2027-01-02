@@ -11,7 +11,7 @@
    - it stops while the page rests (a minute without input, another window in front, the tab hidden) and while
      something covers it (the summoning, a phone's servant sheet);
    - with "reduce motion", or without WebGL, the page keeps the drawn background of 0.52.
-   The libraries are in the page (src/vendor) and only run when the 3D background is on. */
+   The libraries (src/vendor) only run when the 3D background is on; the site fetches them then too. */
 const BG3D_KEY = "spirit-origin-list:v1:bg3d";       // "off": no 3D background ("on" only matters to a test tool's browser)
 const BG3D_FX_KEY = "spirit-origin-list:v1:bg3d-fx"; // the effect on the usual background
 const BG3D_Q_KEY = "spirit-origin-list:v1:bg3d-q";   // "full": four times the pixels
@@ -31,10 +31,8 @@ let bg3dDead = "";     // why it can't run here ("" while it can)
 let bg3dSleep = false; // the loop has stopped and waits for bg3dWake
 
 /* ---------- the libraries: run once, the first time a 3D background is wanted ---------- */
-function bg3dLoad() {
-  if (bg3dLib) return bg3dLib > 0;
-  try {
-    (function () {
+// @part 3d
+function bg3dLibs() {
 /* three.js r134. Copyright (c) 2010-2021 three.js authors. MIT licence: src/vendor/LICENSE-three.txt */
 @@include:vendor/three.min.js@@
 ;
@@ -55,7 +53,13 @@ function bg3dLoad() {
 ;
 @@include:vendor/vanta.dots.min.js@@
 ;
-    }).call(window);
+}
+// @end part
+// @after 3d: bg3dLibs
+function bg3dLoad() {
+  if (bg3dLib) return bg3dLib > 0;
+  try {
+    bg3dLibs.call(window);
     bg3dLib = window.THREE && window.VANTA && window.VANTA.FOG ? 1 : -1;
   } catch (e) { console.error(e); bg3dLib = -1; }
   if (bg3dLib < 0) bg3dDead = "The 3D library didn't start in this browser.";
@@ -209,7 +213,9 @@ function bg3dGlow(fx) {
   m.blending = T.CustomBlending; m.blendEquation = T.AddEquation; m.blendSrc = T.OneFactor; m.blendDst = T.OneFactor; m.blendSrcAlpha = T.ZeroFactor; m.blendDstAlpha = T.OneFactor; m.needsUpdate = true;
 }
 function bg3dStart(want) {
-  const host = bg3dHost(); if (!host || !bg3dCan() || !bg3dLoad()) return false;
+  const host = bg3dHost(); if (!host || !bg3dCan()) return false;
+  if (!partHere("3d")) { withPart("3d", bg3dSoon, true); return false; } // (on the site the libraries are fetched the first time)
+  if (!bg3dLoad()) return false;
   const make = window.VANTA[want.kind.toUpperCase()]; if (!make) return false;
   const el = host.querySelector(".bg3d-cv"), sc = bg3dScale(want.kind, host), o = {};
   Object.keys(want.opts).forEach((k) => { o[k] = /colou?r\d?$/i.test(k) ? bg3dNum(want.opts[k]) : want.opts[k]; });

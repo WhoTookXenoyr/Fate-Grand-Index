@@ -1,5 +1,5 @@
 /* ================= 0.62.0: the two regions — which Chaldea the page opens =================
-   Runs before everything else (tools/build.py puts the whole of src/app inside run() below).
+   Runs before everything else (tools/build.py puts the whole of src/app inside run() below; on the site, what loads it).
    Each browser picks a region, kept in spirit-origin-list:v1:region ("jp", or nothing for NA):
    - NA: the page as it always was, with NA's data inside it, and your NA Chaldea: the roster and everything kept for
      it under spirit-origin-list:v1 and its suffixes, untouched by anything here.
@@ -52,7 +52,9 @@ function runLate() {
     if (type !== "load") return add.call(this, type, fn, opts);
     setTimeout(() => { const ev = new Event("load"); if (typeof fn === "function") fn.call(window, ev); else if (fn && fn.handleEvent) fn.handleEvent(ev); }, 0);
   };
-  try { run(); } finally { window.addEventListener = add; }
+  // (on the site run() is a promise: the page's pieces are on their way, src/site/load.js)
+  const back = () => { window.addEventListener = add; };
+  let on; try { on = run(); } finally { if (on && on.then) on.then(back, back); else back(); }
 }
 
 // (the page's first script marks a JP page as waiting, so it doesn't show before it's ready: rg-wait in 72-regions.css)

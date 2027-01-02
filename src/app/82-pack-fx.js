@@ -14,6 +14,7 @@
      Super and Ultra by palette: beams into a turning crystal, then the whole screen shatters), and the small sounds
      (tear, deal, the chimes by tier, done).
    With reduced motion none of this runs (81-packs.js turns the cards over at once). */
+// @part fx
 const PKFX = (() => {
   const TAU = Math.PI * 2;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -724,3 +725,4 @@ const PKFX_REVEAL = (() => {
 
 // (sound only while the Packs' sound is on)
 PKFX.A.gate = () => pkSoundOn();
+// @end part

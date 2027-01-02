@@ -24,7 +24,7 @@ with sync_playwright() as p:
     ctx = p.chromium.launch_persistent_context(prof, viewport={"width": 1360, "height": 1000})
     pg = page(ctx)
     # ---- unit checks on the text readers, in a copy that exposes them
-    h = open(f"{sp}/_seeded.html").read()
+    h = open(f"{sp}/one/_seeded.html").read()
     assert h.count("\ninit();\n})();") == 1
     open(f"{sp}/_t81.html", "w").write(h.replace("\ninit();\n})();", "\nwindow.__t = {buffVocab, buffTagsInLine, offenseKit, pctRange, S: () => S};\ninit();\n})();"))
     pg.goto(f"{URL}/_t81.html"); pg.wait_for_timeout(1000)

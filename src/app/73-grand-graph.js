@@ -208,6 +208,7 @@ npcAuto = function (s) {
 };
 // the Battle simulator: +1,000 ATK and HP; in Grand battles, the board's card and Extra card effectiveness (with Class
 // Score's, t.cs) and a 50% NP charge at the start
+// @part battle
 const btFromServant73 = btFromServant;
 btFromServant = function (s) {
   const t = btFromServant73.apply(this, arguments), g = t && ggBonus(s); if (!g) return t;
@@ -223,6 +224,7 @@ btFromServant = function (s) {
   return t;
 };
 
+// @end part
 /* ---------- Materials: the Grand Score's rest, with Class Score's ---------- */
 // (69-materials.js reads csGrandBoards when "and the rest of Class Score" is ticked)
 window.csGrandBoards = ggBoards;

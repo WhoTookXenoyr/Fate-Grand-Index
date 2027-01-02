@@ -75,6 +75,7 @@ function pgCeHTML(c) {
 }
 
 /* ---------- the Workshop's fields ---------- */
+// @part workshop
 const pgNum = (path, v, usual, lab, o) => `<label class="ws-num"><span>${lab}</span><input type="number" min="${(o || {}).min || 0}" max="${(o || {}).max || 9999}" step="${(o || {}).step || 1}" inputmode="decimal" data-wk="${path}" data-t="num" value="${esc(v ?? "")}" placeholder="${esc(usual)}"></label>`;
 const pgTx = (path, v, lab, ph, n) => `<label class="ws-f"><span class="ws-lab">${lab}</span><input type="text" data-wk="${path}" value="${esc(v || "")}" maxlength="${n}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
 const pgHow = `<small class="muted">left empty: the usual number, shown in grey</small>`;
@@ -134,7 +135,9 @@ function wsBart(id) {
   if (old && W.artNew.includes(old)) { W.artNew = W.artNew.filter((x) => x !== old); wsFreeArt([old]); }
   wsSaveSoon(); wsRender();
 }
+// @end part
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest('#dossier [data-action="ws-bond"]'); if (!b) return;
-  wsOpen({id: b.dataset.id}); if (W.open && W.k) wsGo(WS_STEPS.findIndex((x) => x.k === "bond"));
+  withPart("workshop", () => { wsOpen({id: b.dataset.id}); if (W.open && W.k) wsGo(WS_STEPS.findIndex((x) => x.k === "bond")); });
 });
+// @after workshop: wsGo

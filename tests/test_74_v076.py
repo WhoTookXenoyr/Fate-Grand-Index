@@ -17,7 +17,7 @@ INIT = "localStorage.setItem('spirit-origin-list:v1:intro','1');localStorage.set
 AD = open(f"{sp}/atlas_data.js", encoding="utf-8").read()
 ATL = json.loads(re.search(r"const ATLAS_S = (\[.*?\]);\n", AD, re.S).group(1))
 CU = next(x for x in ATL if x["n"] == "Cú Chulainn (Alter)")
-PAGE = open(f"{sp}/out/Fate_Grand_Index.html", encoding="utf-8").read()
+PAGE = open(f"{sp}/one/Fate_Grand_Index.html", encoding="utf-8").read()
 LIVE_DV = int(re.search(r"const LIVE_DV = (\d+);", PAGE).group(1))
 
 def atlas(route):

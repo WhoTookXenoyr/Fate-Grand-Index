@@ -25,7 +25,8 @@ kits = json.loads(re.search(r"^export const UPCOMING = (.*?);?$", srv, re.M).gro
 check(f"the page's ATLAS_UP has only what a card shows ({sorted({k for c in cards for k in c})})", all(set(c) <= {"no", "id", "n", "c", "r", "f", "im", "up"} and len(c.get("im", [])) <= 1 for c in cards))
 check(f"the server has the same servants in full ({[x['no'] for x in kits]})", [x["no"] for x in kits] == [c["no"] for c in cards] and all(x.get("sk") and x.get("np") for x in kits))
 words = sorted({s["n"] for x in kits for s in x["sk"]} | {n["n"] for x in kits for n in (x["np"] if isinstance(x["np"], list) else [x["np"]]) if isinstance(n, dict) and n.get("n")})
-for f in (("site", "index.html"), ("dist", "Fate_Grand_Index.html"), ("build", "seeded.html")):
+APP = sorted(n for n in os.listdir(os.path.join(ROOT, "site", "app")) if n.endswith((".js", ".css")))  # the site's page is in pieces
+for f in (("site", "index.html"), *(("site", "app", n) for n in APP), ("dist", "Fate_Grand_Index.html"), ("build", "seeded.html")):
     t = read(*f); hits = [w for w in words if w in t]
     check(f"{'/'.join(f)}: none of their skill or NP names ({len(words)} looked for; found {hits[:3]})", not hits)
 site = os.listdir(os.path.join(ROOT, "site"))

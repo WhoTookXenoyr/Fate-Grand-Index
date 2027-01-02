@@ -338,6 +338,7 @@ function ccForBattle(s, deck) {
     used.add(j); const c = CC_BY.get(sl[j]); return c ? ccFx(c, s, card) : null;
   });
 }
+// @part battle
 if (typeof btFromServant === "function") {
   const btFromServant64 = btFromServant;
   btFromServant = function (s) {
@@ -346,6 +347,7 @@ if (typeof btFromServant === "function") {
     return t;
   };
 }
+// @end part
 // (the engine, 49a-battle-engine.js, reads a card's code from opts.cc)
 window.__fgiCc = {list: () => CC_ALL, slots: (id) => ccSlots(S.servants.find((s) => s.id === id)), put: (id, i, no) => { const s = S.servants.find((x) => x.id === id); ccPut(s, i, no); ccChanged(s); },
   fx: (no, id, card) => ccFx(CC_BY.get(no), S.servants.find((s) => s.id === id) || {}, card), dmg: (id, card, no, crit, vs) => { const s = S.servants.find((x) => x.id === id); return ccCardDmg(ccBase(s), card, no ? ccFx(CC_BY.get(no), s, card) : null, crit, vs); },

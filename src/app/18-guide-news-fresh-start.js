@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.15-beta";
+const APP_VER = "0.99.16-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,15 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.16-beta", d: "2 Jan 2027", t: "A faster start", i: [
+    "<b>Fate/Grand Index opens faster</b>: it downloads about half of what it did. <b>Battle</b>, <b>Quests</b>, <b>Packs</b>, the <b>Workshop</b>, the Saint Graph maker and the big animations load the first time you open them.",
+    "<b>Updates are smaller too</b>: only what changed is downloaded again. Offline, every page still opens.",
+  ]},
+];
+// Everything older, which only the What's new window shows: on the site it's fetched when that opens. A new version goes in
+// the list above, and the one that was there moves to the top of this one.
+// @part news
+CHANGES.push(
   {v: "0.99.15-beta", d: "2 Jan 2027", t: "Team cards", i: [
     "<b>Save a team</b> that <b>Find teams</b> gave you on a quest. It stays on that quest's page, and the <b>Quests</b> page lists all the teams you've saved.",
     "<b>Copy link</b> sends a team to somebody else. They see every turn of it, and whether it works with their own servants or who they're missing.",
@@ -903,7 +912,8 @@ const CHANGES = [
   {v: "0.3.0", d: "9 Oct 2026", t: "Ascensions", i: ["Ascension stages plus any number of costumes, Fou on HP and ATK, and the Ranking tab."]},
   {v: "0.2.0", d: "9 Oct 2026", t: "On the web", i: ["The spreadsheet becomes this page: your roster with a full servant panel, saved in your browser, with backup and import."]},
   {v: "0.1.0", d: "Sept 2026", t: "The spreadsheet", i: ["Where it started: an Excel Spirit Origin List of ★5 servants with HP, ATK, skills, NP and teams."]},
-];
+);
+// @end part
 function newsHTML() {
   return `<div class="pcd-panel v15-panel news-panel" tabindex="-1">
     <button type="button" class="pcd-x" data-action="pc-close" aria-label="Close">×</button>
@@ -1026,7 +1036,7 @@ renderHome = function () {
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-action]"); if (!b) return;
   const a = b.dataset.action;
-  if (a === "news") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; v15Show("news"); newsSeen(); return; }
+  if (a === "news") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; withPart("news", () => { v15Show("news"); newsSeen(); }); return; }
   if (a === "sf-open") { const m = document.getElementById("export-menu"); if (m) m.hidden = true; const w = document.getElementById("btn-export"); if (w) w.setAttribute("aria-expanded", "false"); v15Show("fresh"); return; }
   if (a === "sf-go") { const w = pcDlg.querySelector("[data-sf-word]"), p = pcDlg.querySelector("[data-sf-prefs]"); if (!w || w.value.trim().toUpperCase() !== SF_WORD) return; b.disabled = true; b.textContent = "Clearing…"; startFresh(!!(p && p.checked)); return; }
   if (a === "ql-lv") { const v = Number(b.dataset.v); if (v >= 1 && v <= 120) quickSet("lv", v); return; }

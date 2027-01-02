@@ -6,6 +6,10 @@
     python3 tests/run.py --shard 2/6     only the second of six parts (GitHub runs the six side by side)
     python3 tests/run.py --no-build      test the build that is already there
     python3 tests/run.py --retries 0     a suite that fails is not run a second time
+    python3 tests/run.py --one-file      with the downloaded page (dist/), everything in one file, instead of the site's pieces
+    python3 tests/run.py --lazy          the site's parts (tools/split.py) load when they're used, as they do for people. Without
+                                         it they all load at the start, because many checks ask a part for numbers through its
+                                         window.__fgi… without opening its page; test_99_parts.py tests the loading itself
     python3 tests/run.py --ci-fonts      with the fonts GitHub's machines fall back to (DejaVu instead of Inter, when
                                          the page's own fonts can't load), to see width problems the CI would
 
@@ -22,16 +26,35 @@ URL = None
 LIVE_ON = "const LIVE_DEFAULT = true;"
 
 
+ONE_FILE, LAZY = False, False
+# the test copies of the site's page aren't "the hosted site": no accounts and no service worker (tests/api/ tests those)
+HOSTED = '<meta name="fgi-hosted" content="1">'
+ALL_PARTS = "\nif (PARTS) Object.keys(PARTS).forEach((k) => partLoad(k));\n"
+
+
 def prepare():
     if os.path.isdir(WORK): shutil.rmtree(WORK)
     os.makedirs(os.path.join(WORK, "out"))
     # live NA updates start switched off in the test copies, so no suite calls Atlas Academy unless it turns them on
     # itself (test_17 does, against a local stand-in)
-    for src, dst in ((os.path.join(ROOT, "dist", "Fate_Grand_Index.html"), os.path.join(WORK, "out", "Fate_Grand_Index.html")),
-                     (os.path.join(ROOT, "build", "seeded.html"), os.path.join(WORK, "_seeded.html"))):
-        with open(src, encoding="utf-8", newline="") as f: html = f.read()
-        if html.count(LIVE_ON) != 1: raise SystemExit("can't find the live-updates default in " + src)
-        with open(dst, "w", encoding="utf-8", newline="") as f: f.write(html.replace(LIVE_ON, LIVE_ON.replace("true", "false")))
+    def copy(src, dst, more=""):
+        with open(src, encoding="utf-8", newline="") as f: text = f.read()
+        if text.count(LIVE_ON) != 1: raise SystemExit("can't find the live-updates default in " + src)
+        with open(dst, "w", encoding="utf-8", newline="") as f: f.write(text.replace(LIVE_ON, LIVE_ON.replace("true", "false")) + more)
+    os.makedirs(os.path.join(WORK, "one"))
+    one, seeded = os.path.join(WORK, "one", "Fate_Grand_Index.html"), os.path.join(WORK, "one", "_seeded.html")
+    copy(os.path.join(ROOT, "dist", "Fate_Grand_Index.html"), one); copy(os.path.join(ROOT, "build", "seeded.html"), seeded)
+    if ONE_FILE: shutil.copy(one, os.path.join(WORK, "out")); shutil.copy(seeded, WORK)
+    for site, page in ((os.path.join(ROOT, "site"), os.path.join("out", "Fate_Grand_Index.html")), (os.path.join(ROOT, "build", "site-seeded"), "_seeded.html")):
+        os.makedirs(os.path.join(WORK, "app"), exist_ok=True)
+        for n in os.listdir(os.path.join(site, "app")):
+            src, dst = os.path.join(site, "app", n), os.path.join(WORK, "app", n)
+            if n.startswith("core-"): copy(src, dst, "" if LAZY else ALL_PARTS)
+            elif not os.path.exists(dst): shutil.copy(src, dst)
+        if ONE_FILE: continue
+        with open(os.path.join(site, "index.html"), encoding="utf-8", newline="") as f: html = f.read()
+        if html.count(HOSTED) != 1: raise SystemExit("can't find fgi-hosted in " + site)
+        with open(os.path.join(WORK, page), "w", encoding="utf-8", newline="") as f: f.write(html.replace(HOSTED, ""))
     shutil.copy(os.path.join(ROOT, "src", "data", "atlas_data.js"), os.path.join(WORK, "atlas_data.js"))
     # 0.62.0: JP's data, where the page asks for it (data/jp-<hash>.json, beside the page)
     if os.path.isdir(os.path.join(ROOT, "site", "data")): shutil.copytree(os.path.join(ROOT, "site", "data"), os.path.join(WORK, "data"))
@@ -130,6 +153,9 @@ def main():
         if k in args: i = args.index(k); opt[k] = int(args[i + 1]); del args[i:i + 2]
     if "--ci-fonts" in args:
         args.remove("--ci-fonts"); os.environ["FONTCONFIG_FILE"] = os.path.join(HERE, "fixtures", "fonts-like-ci.conf")
+    global ONE_FILE, LAZY
+    if "--one-file" in args: args.remove("--one-file"); ONE_FILE = True
+    if "--lazy" in args: args.remove("--lazy"); LAZY = True
     if "--no-build" in args: args.remove("--no-build")
     else: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py")], check=True)
     suites = shard(every_suite(), *part) if part else every_suite()

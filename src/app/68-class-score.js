@@ -685,12 +685,14 @@ npcAuto = function (s) {
   return o;
 };
 // the Battle simulator: your servants (and Guests) fight with their class's board (t.cs; 49a-battle-engine.js)
+// @part battle
 const btFromServant68 = btFromServant;
 btFromServant = function (s) {
   const t = btFromServant68.apply(this, arguments), m = t && csMods(t.cls);
   if (m) t.cs = m;
   return t;
 };
+// @end part
 // for the tests
 window.__fgiClassScore = {boards: () => CSB.boards.map((b) => ({id: b.id, n: b.n, cls: b.cls, signs: CSB_G.get(b.id).signs, locks: CSB_G.get(b.id).locks, open: csSet(b.id).size})),
   can: (b, id) => csCan(b, id, csSet(b)), path: (b, id) => csPath(b, id, csSet(b)), set: (b, ids) => { csPut(b, new Set(ids)); csRender(); }, open: (b) => [...csSet(b)],

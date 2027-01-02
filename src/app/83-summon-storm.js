@@ -10,6 +10,7 @@
    a hum and synth stabs; no bells or choirs). Sound is off until it's turned on (SM.snd: the Sound button on the
    ceremony or the switch on the Summoning page). The cards dealt after a summon each get a short chime.
    Skip and Escape jump to the end; reduced motion and ★1-2 show it at once. This replaces 55-summon-rite.js's rite. */
+// @part storm needs fx
 const SMFX = (() => {
   const {A, D, util: U} = PKFX, {clamp, lerp, seg, eo, eio, rnd, pick, bell, rgba, TAU} = U;
   const RB = ["#ff5e7a", "#ffb347", "#f7e35b", "#5fe08e", "#6aa8ff", "#c48bff"];
@@ -210,14 +211,18 @@ const SMFX = (() => {
 
 // the engine's one sound switch: the summoning's own setting while it plays, the Packs' the rest of the time
 let FX_CTX = "pk";
+// @end part
+// @after storm: SMFX smSnd
+// @after fx: PKFX
 const smSoundOn = () => SM.snd === true;
+// @part storm: stSummon
 PKFX.A.gate = () => (FX_CTX === "sm" ? smSoundOn() : pkSoundOn());
 const smSnd = (fn) => { FX_CTX = "sm"; try { fn(); } finally { FX_CTX = "pk"; } };
 // which storm: ★5 servants get the rainbow one, ★4 servants the gold one; CEs and ★3s the short one (gold for a ★4+ CE)
 const stLevel = (tier, servant) => (!servant || tier === "silver" ? 3 : tier === "rainbow" ? 5 : 4);
 const stSndBtn = () => `<button type="button" class="btn ghost sm sm-snd" aria-pressed="${smSoundOn()}">${smSoundOn() ? "Sound on" : "Sound off"}</button>`;
 
-playSummon = function (who) {
+function stSummon(who) {
   return new Promise((resolve) => {
     const ov = document.getElementById("summon"); if (!ov) { resolve(); return; }
     const it = smItemOf(who), r = it.r, tier = smTierOf(it.k, r), servant = it.k !== "c", lv = stLevel(tier, servant);
@@ -274,6 +279,9 @@ window.__fgiSummon = {plan: (r, k) => { const tier = smTierOf(k || "s", r), serv
   return {tier: tier, level: tier === "none" ? 0 : stLevel(tier, servant), seconds: tier === "none" ? 0 : SMFX.LEN[stLevel(tier, servant)]}; },
   play: (it) => playSummon(Object.assign({_item: true, k: "s", r: 5, name: "", sub: "", art: "", logo: "", mark: ""}, it)), mark: (c) => CLASS_MARK[c] || "", logo: (c) => CLASS_LOGO[c] || ""};
 
+// @end part
+playSummon = (who) => stSummon(who);
+
 // the cards dealt after a summon: each one chimes as it turns over (the deal turns them at 780 ms + 150 ms each)
 let smChimeT = [];
 const smChimeStop = () => { smChimeT.forEach(clearTimeout); smChimeT = []; };
@@ -283,6 +291,7 @@ smCeremony = async function (run) {
   smChimeStop();
   await smCeremony75(run);
   if (!smSoundOn() || RM.matches || SM.batch !== smDealBatch) return;
+  await withPart("storm");
   const L = (SM.last || []).slice(0, 40), el = performance.now() - smDealT;
   L.forEach((x, i) => { const at = 780 + i * 150 + 80 - el; if (at > 0) smChimeT.push(setTimeout(() => smSnd(() => SMFX.chime(x.k === "s" ? x.r : Math.min(x.r, 4))), at)); });
 };
@@ -294,5 +303,5 @@ smSetupHTML = function () {
 };
 document.addEventListener("change", (e) => {
   const t = e.target; if (!t || !t.dataset || t.dataset.smSnd == null) return;
-  SM.snd = !!t.checked; smSave(); if (SM.snd) smSnd(() => PKFX.A.unlock());
+  SM.snd = !!t.checked; smSave(); if (SM.snd) withPart("storm", () => smSnd(() => PKFX.A.unlock()));
 });

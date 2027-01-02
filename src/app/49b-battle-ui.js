@@ -27,6 +27,7 @@ if (typeof FOOT_TABS !== "undefined") {
 }
 
 /* ---------- who can fight ---------- */
+// @part battle
 const BT_PRESETS = {
   farm: {t: "Three waves, like a 90++ quest", w: [[["Lancer", "Spearman", 38000, 7800], ["Lancer", "Spearman", 41000, 7800], ["Archer", "Archer", 36000, 8200]],
     [["Rider", "Knight", 58000, 8800], ["Caster", "Magus", 52000, 8400], ["Rider", "Knight", 61000, 8800]], [["Saber", "Guardian", 310000, 11200, 3, 2], ["Lancer", "Spearman", 62000, 8000], ["Archer", "Archer", 58000, 8200]]]},
@@ -325,12 +326,14 @@ function btFight(seedIn) {
 }
 
 // the Story page's "Try it in Battle": the next fight as the enemies, on the Battle page
-document.addEventListener("click", (e) => {
-  const b = e.target.closest && e.target.closest('[data-action="st-battle"]'); if (!b) return;
+function btFromStory() {
   const P = btSetup(); P.src = "quest"; P.quest = null; btSave(); BT.quest = null; BT.war = null; BT.questErr = "";
   S.tab = "battle"; renderChrome(); if (typeof syncPageTheme === "function") syncPageTheme();
   btLoadStory(); const v = document.getElementById("view-battle"); if (v) v.scrollIntoView({block: "start"});
-});
+}
+// @end part
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('[data-action="st-battle"]')) btFromStory(); });
+// @part battle: btFromStory
 /* ---------- the page's buttons and fields ---------- */
 document.addEventListener("click", (e) => {
   const box = document.getElementById("battle"); if (!box || !box.contains(e.target)) return;
@@ -385,11 +388,14 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "ArrowLeft") { e.preventDefault(); document.querySelector('#battle [data-bt-act="prev"]').click(); }
 });
 
+// @end part
 /* ---------- the page is drawn when it's opened ---------- */
+// @after battle: btSetup btStop btFromServant
 const renderAll49b = renderAll;
 renderAll = function () { const r = renderAll49b.apply(this, arguments); try { if (S.tab === "battle") btOpen(); } catch (e) {} return r; };
 const renderChrome49b = renderChrome;
 renderChrome = function () { const r = renderChrome49b.apply(this, arguments); try { if (S.tab === "battle") btOpen(); else if (BT.play) { btStop(); } } catch (e) {} return r; };
+// @part battle: btOpen
 function btOpen() {
   const box = document.getElementById("battle"); if (!box) return;
   const P = btSetup();
@@ -399,3 +405,4 @@ function btOpen() {
   if (!box.childElementCount || (!BT.run && btSig() !== BT.sig)) btRender();
 }
 const btSig = () => S.servants.map((s) => s.id + ":" + s.name + ":" + (s.wish ? 1 : 0) + ":" + (s.level || "")).join("|");
+// @end part

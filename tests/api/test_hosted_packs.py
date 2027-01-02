@@ -637,7 +637,7 @@ def ui_part(base):
         ctx, pg = browser_ctx(b, w=390, h=844, mobile=True); pics(pg)
         pg.goto(base + "/"); pg.wait_for_timeout(1500)
         sign_in(pg, ACCTS[2][1], PW); pg.wait_for_timeout(2500)
-        check("a dot on the Packs tab for someone who hasn't looked at Packs in this browser", pg.evaluate("window.__fgiPacks.dot()") is True)
+        check("a dot on the Packs tab for someone who hasn't looked at Packs in this browser (and the page's Packs part isn't fetched for it)", pg.evaluate("(() => { const d = document.querySelector('#tab-packs .pk-tdot'); return !!d && !d.hidden && !window.__fgiPacks; })()"))
         pg.evaluate("location.hash = 'packs'; document.querySelector('[data-action=tab][data-tab=packs]').click()"); pg.wait_for_timeout(1500)
         check("gone once they look", pg.evaluate("window.__fgiPacks.dot()") is False)
         check("on a phone: no sideways scrolling", pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))

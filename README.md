@@ -65,6 +65,16 @@ python3 tools/build.py
 - **`tools/check_vendor.py`** (in CI) compares `src/vendor/` with the published three.js and vanta.js releases from npm, byte for byte.
 - `fetch_na.py` and `fetch_upcoming.py` write their `.gz` files without a time in them, so the same data never makes a commit.
 
+### The site's page in pieces (2 Jan 2027, item 3 of the road to 1.0)
+
+On the site the page is no longer one 9 MB file. `index.html` loads `site/app/`: the styles, NA's data, the core and the bigger pictures, each as a file with its contents' hash in its name, so a browser fetches it again only when it changed. The rest is in **parts** that are fetched the first time one of them is used: Battle, Quests (with the turn finder and team cards), Packs, the Workshop, the Saint Graph maker, older What's new entries, the summoning and pack animations, and the 3D backgrounds. Opening the page downloads about 1.7 MB instead of 3.5 MB (both compressed), and a later visit only what changed. `dist/Fate_Grand_Index.html` still has everything in one file.
+
+- **Marking a part** in `src/app/`: `// @part battle: btRender` … `// @end part`, as often as needed, in any file. `tools/split.py` explains the rules. **The build stops** if the page uses something of a part that isn't listed.
+- **Calling one**: `withPart("battle", fn)` in `00-core.js` runs `fn` once the part is there; a listed function can just be called. If a part can't be fetched, the page says so and the next try fetches it again.
+- **Offline**: the service worker keeps all pieces, including parts nobody opened yet. An update copies the unchanged ones from the previous version.
+- **A new version** goes in `CHANGES` in `18-guide-news-fresh-start.js`, alone; the entry that was there moves to the top of the list below it, in part `news`.
+- **Tests** run on the site's pieces with every part loaded at the start. `--one-file` runs them on the downloaded page, `tests/test_99_parts.py` tests the loading, and tests that open a file use `one/`.
+
 ## Tests
 
 ```sh
@@ -275,6 +285,10 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+
+## 0.99.16-beta: the page in pieces (2 Jan 2027)
+
+- **Item 3 of the road to 1.0**: a lighter page. How it works, the marks and the tests are under [Building](#building), "The site's page in pieces".
 
 ## 0.99.15-beta: team cards (2 Jan 2027)
 

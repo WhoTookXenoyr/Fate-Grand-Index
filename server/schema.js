@@ -88,7 +88,11 @@ const V6 = [
 const V7 = [
   `ALTER TABLE users ADD COLUMN face TEXT NOT NULL DEFAULT ''`
 ];
-const STEPS = [V1, V2, V3, V4, V5, V6, V7];
+// 8 (2 Jan 2027, the 1.0 plan's 35 and 36): where everyone is in Librorum's story (reading.js)
+const V8 = [
+  `CREATE TABLE IF NOT EXISTS reading (user_id TEXT PRIMARY KEY, rev INTEGER NOT NULL, data TEXT NOT NULL, far TEXT NOT NULL DEFAULT '')`
+];
+const STEPS = [V1, V2, V3, V4, V5, V6, V7, V8];
 let ready = false;
 const schemaVersion = async (db) => { try { const r = await db.prepare("SELECT v FROM meta WHERE k = 'schema'").first(); return r ? Number(r.v) || 0 : 0; } catch (e) { return 0; } };
 export async function ensureSchema(db) {

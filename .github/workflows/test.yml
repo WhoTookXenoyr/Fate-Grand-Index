@@ -12,12 +12,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # 2 Jan 2027, for the road to 1.0: the browser tests had grown to 62 minutes in one job, which GitHub stops at 75. They
+  # run in six parts side by side now (tests/run.py --shard), about 12 minutes each. More suites: add a
+  # number to "part" below. main's rules require a check called "test", so that stays the name
+  # of the job that sums them up.
+  check:
     # pinned: ubuntu-latest moves to Ubuntu 26 from 19 Oct 2026, before Playwright's browser setup is known to support it
     runs-on: ubuntu-24.04
-    # 27 Nov 2026: the browser tests had grown to 43-44 minutes, and 0.59.0's run was stopped at 45 just before its last
-    # suites. 75 leaves room to grow
-    timeout-minutes: 75
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -36,23 +38,56 @@ jobs:
         # (14 Nov 2026, security review: they go into the page as they are)
         run: python tools/check_vendor.py
 
+  browser:
+    name: browser (${{ matrix.part }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false # one part failing still shows how the others went
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Install Playwright and Chromium
         run: |
           pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
 
       - name: Browser tests
-        # one suite at a time: the hosted runner for private repositories has 2 cores, and the suites click through
-        # a software-rendered browser with fixed waits
-        run: python tests/run.py -j 1
+        # one suite at a time within a part: the suites click through a software-rendered browser with fixed waits
+        run: python tests/run.py -j 1 --shard ${{ matrix.part }}/${{ strategy.job-total }}
 
       - name: Keep the screenshots when something fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-screenshots
+          name: test-screenshots-${{ matrix.part }}
           path: build/test-work/*.png
           retention-days: 7
+
+  test:
+    # the check main requires. "always", because GitHub counts a skipped required check as passed
+    if: always()
+    needs: [check, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Did every part pass?
+        env:
+          CHECK: ${{ needs.check.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          echo "check: $CHECK, browser tests: $BROWSER"
+          [ "$CHECK" = "success" ] && [ "$BROWSER" = "success" ]
 
   hosted:
     # 0.26.0: the hosted site's server (functions/, server/) in a local copy of Cloudflare, and the site in a browser

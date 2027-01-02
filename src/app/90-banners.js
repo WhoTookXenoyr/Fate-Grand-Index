@@ -1,4 +1,4 @@
-/* ================= 0.98.2: Upcoming banners (the NA Chaldea) =================
+/* ================= 0.98.3: Upcoming banners (the NA Chaldea) =================
    Number 5 of the road to 1.0: JP's summoning campaigns NA hasn't had yet, each with the date NA should get it. It's the
    second half of the Summoning page: Simulator | Upcoming banners, like Servants | Future Grands (84-future-grands.js).
    - BN is src/data/banners.json, made by tools/fetch_banners.py (its header says what's in it and how the dates are

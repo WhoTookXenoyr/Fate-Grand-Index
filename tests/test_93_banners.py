@@ -1,5 +1,5 @@
 import os
-# 0.98.2: Upcoming banners on the Summoning page (90-banners.js, src/data/banners.json from tools/fetch_banners.py): JP's
+# 0.98.3: Upcoming banners on the Summoning page (90-banners.js, src/data/banners.json from tools/fetch_banners.py): JP's
 # summoning campaigns NA hasn't had, by the month NA should get them. The estimates are in the data; NA's own data or the
 # wiki replaces one with the real date. The clock is set to the day of the data, so new data doesn't change what's checked.
 import sys, json

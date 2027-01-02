@@ -180,6 +180,11 @@ const CHANGES = [
     "<b>Upcoming banners</b>, on the Summoning page: every summoning campaign JP has had that NA hasn't, with the date NA should get it. Open one to see who's on rate-up on which days. Search for a servant to see all their chances, or show only the campaigns with new servants or with your Guests.",
     "The dates are estimates until NA announces them. They follow what NA did around the same time of year before, since it runs ahead of the two-year gap in summer and level with it in winter. Half of them should be within about 4 days, nearly all within two weeks. An announced date replaces the estimate when live updates are on."
   ]},
+  {v: "0.98.0-beta", d: "2 Jan 2027", t: "Jekyll and Hyde", i: [
+    "<b>Henry Jekyll & Hyde turns into Hyde</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. Press <b>Hyde</b> over the picture, the skills or the Noble Phantasm.",
+    "Hyde is a <b>Berserker</b>: his class, HP, ATK, passive, stats, alignment and traits change, and so does the background of your own page. On JP his first skill's upgrade is different too.",
+    "As in the game, Hyde can't use Dangerous Game again. You can give him a picture of your own.",
+  ]},
   {v: "0.97.0-beta", d: "1 Jan 2027", t: "Super Aoko", i: [
     "<b>Aozaki Aoko turns into Super Aoko</b>, in Past Chaldea and on your own page. Press <b>Super Aoko</b> over the picture, the skills or the Noble Phantasm to see her skills, Noble Phantasm, HP, ATK, cards, passives, stats, traits and looks.",
     "On your own page she has your Aoko's levels and Fou, and the <b>damage calculator</b> works with Earthlight Starbow. You can give her a picture of your own.",

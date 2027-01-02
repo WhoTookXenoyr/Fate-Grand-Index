@@ -23,12 +23,13 @@ window.addEventListener("resize", syncSheetCover);
 // Each tab you open is a step in the browser's history (0.23.1; before, the address was only replaced, so Back left
 // the page). While the page is starting, the address is only corrected. The Event page keeps its own address.
 let navReady = false;
+let navHash = () => S.tab; // (a quest has an address of its own on the Quests page, 95-quests.js)
 const renderChrome9 = renderChrome;
 renderChrome = function () {
   renderChrome9();
   document.documentElement.dataset.tab = S.tab;
   if (S.tab !== "event") try {
-    if (location.hash.slice(1) !== S.tab) { if (navReady) history.pushState(null, "", "#" + S.tab); else history.replaceState(null, "", "#" + S.tab); }
+    const at = navHash(); if (location.hash.slice(1) !== at) { if (navReady) history.pushState(null, "", "#" + at); else history.replaceState(null, "", "#" + at); }
   } catch (e) {}
   navReady = true;
   syncSheetCover();

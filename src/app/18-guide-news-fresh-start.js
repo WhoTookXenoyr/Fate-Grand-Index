@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.9-beta";
+const APP_VER = "0.99.12-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,22 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.12-beta", d: "2 Jan 2027", t: "Berserkers hit for 1.5×", i: [
+    "Fixed: the class chart had <b>Berserkers</b> attacking for 2×, where the game gives them 1.5×. The NP damage calculator, Battle, Versus and Up against on Home showed them too strong. They still take 2× from the other classes. The rest of the chart was compared with the game's and is right."
+  ]},
+  {v: "0.99.11-beta", d: "2 Jan 2027", t: "The turn finder", i: [
+    "<b>Teams that clear it in 3 turns</b>, on every quest's page. Press <b>Find teams</b>, and it tries thousands of them from your own servants, Craft Essences and Mystic Codes, with a friend's support.",
+    "<b>Every turn is written out</b>: which skill, on whom, who uses their Noble Phantasm, and how much damage is to spare on the worst roll.",
+    "<b>You choose what it may use</b>: someone who has to be in it, one Mystic Code, which supports you can borrow, or no friend at all.",
+    "It counts Noble Phantasms only, so your cards are a bonus. Class Score and what the enemies do aren't in it.",
+  ]},
+  {v: "0.99.10-beta", d: "2 Jan 2027", t: "Quest pages", i: [
+    "<b>Quests</b>, a new page after Story: every quest you can farm right now, on NA and on JP. Find one by its name, its place or an enemy in it.",
+    "<b>Pick a material under Drops</b> and the quests that drop it are in order, the least AP for one first.",
+    "<b>A quest has its own page</b>: every wave with each enemy's HP and class, what a run drops on average, what you're still short on, and <b>Try it in Battle</b>.",
+    "<b>Who fits, from your list</b>: how far one Noble Phantasm gets by itself, without skills or buffs. ×1.6 means it still needs 1.6 times its damage from those.",
+    "<b>Every other battle</b> is at the bottom of the list: story, Interludes and old events. Quests on an event's page open theirs too.",
+  ]},
   {v: "0.99.9-beta", d: "2 Jan 2027", t: "Your Craft Essences, everywhere", i: [
     "<b>Yours come first</b> wherever you choose a Craft Essence: parties, the Support Setup, the Grand Graph, a servant's favourites. The ones that suit that servant are on top, and <b>Only mine</b> hides the rest.",
     "<b>Your own copy counts</b>: HP, ATK and the effect follow its limit breaks and level. One you don't have still counts at its max level. If a servant lost some ATK, their Craft Essence's level probably isn't filled in yet.",

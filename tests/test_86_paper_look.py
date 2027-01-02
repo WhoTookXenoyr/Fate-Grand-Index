@@ -48,7 +48,7 @@ with sync_playwright() as p:
     s = pg.evaluate("(() => { const c = getComputedStyle(document.getElementById('dossier')); return [c.borderTopWidth, c.borderTopLeftRadius, c.boxShadow, ['--g1', '--g2', '--g3'].map((n) => document.documentElement.style.getPropertyValue(n).trim())]; })()")
     check(f"a servant's page is a plain sheet with one dark line ({s})", s == ["2px", "0px", "none", ["#000000"] * 3] and pg.evaluate(BACK) == [])
     over = []
-    for t in ("home", "servants", "ces", "story", "summon", "parties", "ranking", "versus", "battle", "mystic", "codes", "materials", "classscore", "past", "settings"):
+    for t in ("home", "servants", "ces", "story", "quests", "summon", "parties", "ranking", "versus", "battle", "mystic", "codes", "materials", "classscore", "past", "settings"):
         pg.goto(SEEDED + "#" + t); pg.wait_for_timeout(350); w = pg.evaluate("document.documentElement.scrollWidth - innerWidth")
         if w > 0: over.append((t, w))
     check(f"no page is wider than the window ({over})", not over)

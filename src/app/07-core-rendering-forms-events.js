@@ -454,6 +454,8 @@ function renderDossier(force) {
 
     ${spBondHTML(s)}
 
+    ${iqSvHTML(s)}
+
     ${spAvailHTML(s)}
 
     ${traitsSectionHTML(s)}
@@ -897,7 +899,7 @@ async function exportBackup() {
   S.servants.forEach((s) => Object.values(s.art || {}).forEach((id) => { if (typeof id === "string") ids.add(id); }));
   const images = {};
   try { const all = await imgStore.all(); for (const id of ids) { const v = all[id]; if (v) images[id] = typeof v === "string" ? v : await blobToDataURL(v); } } catch (e) {}
-  const data = JSON.stringify({app: "spirit-origin-list", version: 1, region: RG.id, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have, icons: myIcons(), ces: cesState().c, teams: tcState()}}, null, 1);
+  const data = JSON.stringify({app: "spirit-origin-list", version: 1, region: RG.id, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have, icons: myIcons(), ces: cesState().c, teams: tcState(), squests: iqState()}}, null, 1);
   await localDownloads.save({filename: "spirit-origin-list-" + (RG.id === "jp" ? "jp-" : "") + "backup-" + new Date().toISOString().slice(0, 10) + ".json", data: data});
   try { localStorage.setItem(LS_KEY + ":lastBackup", new Date().toISOString()); } catch (e) {}
   renderBackupNote();
@@ -985,7 +987,8 @@ async function importBackup(d, snap) {
   if (d.settings && Array.isArray(d.settings.icons) && d.settings.icons.length) { const err = myIconsSet(myIcons().concat(d.settings.icons)); if (err) toast(err); }
   // 0.99.5: your Craft Essences; the backup's copies win for the ones it lists
   if (d.settings && d.settings.ces && typeof d.settings.ces === "object") { Object.assign(cesState().c, cesParse(JSON.stringify({c: d.settings.ces})).c); cesSave(); cesAfter(); }
-  // team cards: the backup's are added to the ones here
+  // the Interludes and Rank Up Quests you've done, and team cards: the backup's are added to the ones here
+  if (d.settings && Array.isArray(d.settings.squests)) iqPut([...iqState(), ...d.settings.squests]);
   if (d.settings && Array.isArray(d.settings.teams)) tcPut(tcState().concat(d.settings.teams));
   importDone(snap, "Imported " + plural(n, "entry", "entries") + (imgs ? " and " + plural(imgs, "image") : "") + ".");
 }
@@ -1004,7 +1007,7 @@ function importSnap() {
   Object.keys(timers).forEach((k) => { if (timers[k]) { clearTimeout(timers[k]); timers[k] = null; const o = dirty[k]; if (o) writeDoc(k.split("/")[0], o); } });
   let tiers = null, aff = null, fonts = null, have = null;
   try { tiers = JSON.parse(JSON.stringify(tierOverrides())); aff = JSON.parse(JSON.stringify(affOverrides())); fonts = JSON.parse(JSON.stringify(fontPrefs())); have = JSON.parse(JSON.stringify(evPref.have)); } catch (e) {}
-  return {cols: JSON.parse(JSON.stringify({servants: store.servants, parties: store.parties, guests: store.guests})), imgs: new Set(Object.keys(S.urlCache)), tiers: tiers, aff: aff, fonts: fonts, have: have, icons: myIcons(), ces: JSON.stringify(cesState()), teams: tcState()};
+  return {cols: JSON.parse(JSON.stringify({servants: store.servants, parties: store.parties, guests: store.guests})), imgs: new Set(Object.keys(S.urlCache)), tiers: tiers, aff: aff, fonts: fonts, have: have, icons: myIcons(), ces: JSON.stringify(cesState()), teams: tcState(), squests: iqState()};
 }
 function importDone(snap, msg) {
   S.importUndo = {snap: snap, msg: msg, later: false};
@@ -1028,6 +1031,7 @@ async function importUndo() {
   if (u.snap.icons && JSON.stringify(u.snap.icons) !== JSON.stringify(myIcons())) myIconsSet(u.snap.icons);
   if (u.snap.ces && u.snap.ces !== JSON.stringify(cesState())) { cesObj = cesParse(u.snap.ces); cesSave(); }
   if (u.snap.teams && JSON.stringify(u.snap.teams) !== JSON.stringify(tcState())) tcPut(u.snap.teams);
+  if (u.snap.squests && JSON.stringify(u.snap.squests) !== JSON.stringify(iqState())) { iqPut(u.snap.squests); iqDraw(); }
   renderAll();
   toast(ok ? "Import undone: your list is back the way it was." : "Import undone on screen, but this browser couldn't save it.");
 }

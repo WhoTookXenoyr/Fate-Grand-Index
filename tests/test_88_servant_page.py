@@ -7,7 +7,7 @@ errs, fails = [], []
 def check(label, ok):
     print(("PASS " if ok else "FAIL ") + label)
     if not ok: fails.append(label)
-WANT = [".sp-info", ".sk-sec", ".ps-sec", ".ap-sec", ".np-sec", ".mt-asc", ".mt-skill", ".pl-sec", ".sp-bondsec", ".sp-avail", ".cc-sec", ".tr-sec", ".tm-sec", ".nt-sec"]
+WANT = [".sp-info", ".sk-sec", ".ps-sec", ".ap-sec", ".np-sec", ".mt-asc", ".mt-skill", ".pl-sec", ".sp-bondsec", ".iq-sec", ".sp-avail", ".cc-sec", ".tr-sec", ".tm-sec", ".nt-sec"]
 LOOKS = """(want) => { const d = document.getElementById('dossier'), all = [...d.querySelectorAll('.d-sec')], q = (s) => d.querySelector(s), box = (s) => q(s).getBoundingClientRect();
   return {order: want.map((s) => all.indexOf(q(s))), art: Math.round(box('.art-frame').width), over: d.scrollWidth - d.clientWidth, left: box('.sp-info').left < box('.art-frame').left, stars: box('.d-head .stars').right > box('.d-head h2').right,
     tabs: box('.stage-list').top < box('.art-frame').top, twice: want.filter((s) => d.querySelectorAll(s).length !== 1), sh: [...d.querySelectorAll('.sp-hits li')].map((x) => x.textContent.replace(/\\s+/g, ' ').trim())}; }"""

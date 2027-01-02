@@ -117,6 +117,19 @@ def quest_files():
 
 
 @functools.lru_cache(None)
+def svt_quest_files():
+    """Every servant's Interludes and Rank Up Quests (tools/fetch_svt_quests.py): {region: (published path, bytes)}, like quest_files()."""
+    import hashlib
+    out = {}
+    for r, folder in (("na", ""), ("jp", "jp")):
+        path = os.path.join(ROOT, "data", "atlas", folder, "svt_quests.json.gz")
+        if os.path.exists(path):
+            with gzip.open(path) as f: data = f.read()
+            out[r] = ("data/svtquests/%s-%s.json" % (r, hashlib.sha256(data).hexdigest()[:12]), data)
+    return out
+
+
+@functools.lru_cache(None)
 def team_files():
     """What skills, Noble Phantasms and Craft Essences do in numbers (tools/team_data.py), for the turn finder on a quest's
     page: {region: (published path, bytes)}, like quest_files()."""
@@ -160,7 +173,7 @@ def filled(app, seed, parts="null", atlas=None):
     with gzip.open(os.path.join(ROOT, "data", "atlas", "servants.json.gz")) as f: nos = sorted({s["collectionNo"] for s in json.load(f)} - {0})
     paths = lambda files: json.dumps({k: v[0] for k, v in files.items()}, sort_keys=True)
     for token, text in (
-            ("parts", parts), ("grandfiles", paths(grand_files())), ("questfiles", paths(quest_files())), ("teamfiles", paths(team_files())),
+            ("parts", parts), ("grandfiles", paths(grand_files())), ("questfiles", paths(quest_files())), ("svtquestfiles", paths(svt_quest_files())), ("teamfiles", paths(team_files())),
             # 0.88.0: the wiki's page names (data/wiki_pages.txt), as {number: name}
             ("wikipages", json.dumps({int(k): v for k, v in wiki.items()}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")),
             # 0.98.1: the servants who have a page on Fate/Grand Librorum (librorum/build.py gives one to everybody in NA's data)
@@ -340,6 +353,7 @@ def site_files(seed):
     out.update(sprite_files())
     # (also under a name that stays the same, for the downloaded page, like data/jp.json)
     for r, (path, data) in quest_files().items(): out[path] = data; out["data/quests-%s.json" % r] = data
+    for r, (path, data) in svt_quest_files().items(): out[path] = data; out["data/svtquests-%s.json" % r] = data
     for r, (path, data) in team_files().items(): out[path] = data; out["data/teams-%s.json" % r] = data
     for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html", "terms.html"): out[name] = read("site", name).encode()
     # the page's own scripts are allowed by their hashes and its files by 'self' (this site's own files; nosniff in _headers

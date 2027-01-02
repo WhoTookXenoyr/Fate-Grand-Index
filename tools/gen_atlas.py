@@ -496,6 +496,14 @@ def pick(items, key="num"):
         n = k[key]
         if n not in best or k.get("priority", 0) > best[n].get("priority", 0): best[n] = k
     return [best[n] for n in sorted(best)]
+# "q": the Interlude or Rank Up Quest that gives this version of a skill or Noble Phantasm, for the Interludes page
+# (tools/fetch_svt_quests.py has the quests themselves). A Noble Phantasm whose name the story hides at first ("???") has the
+# quest on the hidden one: the one with its name waits for the story.
+def own_q(o, v, nps=()):
+    q = v.get("condQuestId") or 0
+    if q < 90000000 and v.get("strengthStatus") == 99:
+        q = next((w["condQuestId"] for w in nps if w["name"].strip() == "???" and w.get("strengthStatus") == 99 and (w.get("condQuestId") or 0) >= 90000000), q)
+    if q >= 90000000: o["q"] = q
 # (0.85.0) a row: [name, its five values, the game's icon for the effect, when it has one]
 def np_table(n):
     fs = n["functions"]
@@ -667,7 +675,10 @@ for x in S + U:
         # skills a Rank Up quest, an interlude or the story upgrades: every version, oldest first ("u" holds the ones before this)
         same = [c for c in slots if c["num"] == k["num"]]
         chain = sorted(same, key=lambda c: c.get("priority", 0)) if any(c.get("strengthStatus") in (1, 2, 99) or c.get("condQuestId") for c in same) else []
-        if len(chain) > 1 and chain[-1]["id"] == k["id"]: o["u"] = [one(c) for c in chain[:-1]]
+        if len(chain) > 1 and chain[-1]["id"] == k["id"]:
+            o["u"] = [one(c) for c in chain[:-1]]
+            for v, c in zip(o["u"], chain): own_q(v, c)
+        own_q(o, k)
         sk.append(o)
     ps = [{"n": NA_SKN.get(c["id"], en_name(c["name"])) if JPR else c["name"], "e": lines_of(c), "ic": icon_key(c.get("icon"))} for c in x["classPassive"] if c.get("name")]
     # (0.98.0: Hyde's own Noble Phantasm does nothing, the game says "Not Usable"; it still has his NP charge and rank)
@@ -698,7 +709,10 @@ for x in S + U:
                 k = (v["name"], v.get("rank", ""), v.get("strengthStatus") == 99, (v.get("condQuestId") or 0) >= 90000000)
                 if k not in best or (v.get("priority", 0), v["id"]) > (best[k].get("priority", 0), best[k]["id"]): best[k] = v
             chain = sorted(best.values(), key=lambda v: (v.get("priority", 0), v["id"]))
-            if len(chain) > 1 and chain[-1]["id"] == n["id"]: npo["u"] = [np_obj(v) for v in chain[:-1]]
+            if len(chain) > 1 and chain[-1]["id"] == n["id"]:
+                npo["u"] = [np_obj(v) for v in chain[:-1]]
+                for o, v in zip(npo["u"], chain): own_q(o, v, nps)
+        own_q(npo, n, [v for v in nps if v.get("npNum", 1) == n.get("npNum", 1)])
     ea = x["extraAssets"]
     cg = ea.get("charaGraph", {}) or {}
     asc = cg.get("ascension", {}) or {}

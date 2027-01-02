@@ -8,7 +8,7 @@
    - Across the top, the More menu has the same names (71-top-menu.js). The footer's list has the same order.
    A new page: add its id here. One that isn't in the list goes to the end of Archive (and tests/test_98 says so). */
 const MENU_GROUPS = [
-  ["chaldea", "Chaldea", ["servants", "ces", "parties", "materials", "classscore", "ranking", "versus", "friends"]],
+  ["chaldea", "Chaldea", ["servants", "ces", "interludes", "parties", "materials", "classscore", "ranking", "versus", "friends"]],
   ["archive", "Archive", ["past", "story", "quests", "mystic", "codes", "mausoleum", "bazaar"]],
   ["play", "Play", ["summon", "packs", "battle"]]
 ];

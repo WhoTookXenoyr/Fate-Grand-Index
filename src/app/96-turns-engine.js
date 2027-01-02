@@ -41,7 +41,7 @@ function tnUnit(o, fields) {
   const sk = [0, 1, 2].map((i) => {
     const l = d.sk[i] || [], k = l.length ? pick(l, (o.skV || [])[i]) : null, lv = (o.sk || [])[i] || 0; if (!k || !lv || k.no) return null;
     const fx = k.fx.filter((f) => tnHere(f, fields, lv)).map((f) => tnFx(f, lv, 0));
-    return {n: k.n, i: i, cd: k.cd[lv - 1], fx: fx, alts: k.alt ? k.alt.length : 0, altN: k.alt || null, need: k.np ? k.np : 0, stars: k.st || 0, one: fx.some((f) => f.g === "o")};
+    return {n: k.n, i: i, cd: k.cd[lv - 1], fx: fx, alts: k.alt ? k.alt.length : 0, altN: k.alt || null, need: k.np ? k.np : 0, stars: k.st || 0, one: fx.some((f) => f.g === "o"), other: !!k.ot, ask: !!k.tg, td: k.td || null};
   });
   // what's always on: class passives, appends, the Craft Essence, an event's bonus
   const always = [], ap = o.ap || [0, 0], add = (l, lv) => (l || []).forEach((f) => { if (tnHere(f, fields, lv)) always.push(tnFx(f, lv, 0)); });
@@ -85,7 +85,9 @@ function tnPlay(T, P, roll, log) {
   const front = [0, 1, 2].filter((i) => i < N), back = []; for (let i = 3; i < N; i++) back.push(i);
   let t = 0, stars = 0, mused = 0, late = 0; // late: 1 while the turn is ending, so "1 turn" is the next one
   let wi = 0, foes = [], line = [], W = null, score = 0, worst = 9, ok = true, waste = 0;
-  const enter = () => { W = T.waves[wi]; line = W ? W.e.map((e) => ({e: e, hp: e.hp, bar: 0, b: [], all: e.hp + e.bars.reduce((a, b) => a + b, 0), done: 0})) : []; foes = line.splice(0, W ? W.fp : 3); };
+  const enter = () => { W = T.waves[wi]; line = W ? W.e.map((e) => ({e: e, hp: e.hp, bar: 0, b: [], all: e.hp + e.bars.reduce((a, b) => a + b, 0), done: 0})) : []; foes = line.splice(0, W ? W.fp : 3); foes.forEach((e, i) => { e.at3 = i; }); };
+  // (only for the log: which place the enemy stands in that something for one enemy is for, when there's a choice)
+  const aim = (fx) => foes.length > 1 && fx.some((f) => f.g === "e") ? foes.reduce((a, b) => b.hp > a.hp ? b : a).at3 : -1;
   const live = (b) => b.till >= t && (!b.f.fl || front.includes(b.src));
   const hasBt = (bs, k) => { for (const b of bs) if (live(b) && b.f.bt && b.f.bt.includes(k)) return true; return false; };
   const trait = (x, k) => { const not = k.charCodeAt(0) === 33, w = not ? k.slice(1) : k, v = x.u.tr.has(w) || (w === "buffPositiveEffect" ? false : hasBt(x.b, w)); return not ? !v : v; };
@@ -165,7 +167,7 @@ function tnPlay(T, P, roll, log) {
     if (np.by) for (const b of x.b) if (b.f.k === "npcard" && live(b)) np = b.f.v === u.np.c && !np.by[b.f.v] ? u.np : np.by[b.f.v] || np;
     for (const b of x.b) if (b.f.k === "seal" && live(b)) return false;
     let oc = Math.floor(x.g / 100) + sum(x, "oc", np.c, null, np); oc = Math.max(1, Math.min(5, oc)) - 1;
-    const from = x.g; x.g = 0; x.now = -1; let gain = 0; const hit = [];
+    const from = x.g; x.g = 0; x.now = -1; let gain = 0; const hit = [], e1 = log ? aim(np.fx) : -1;
     for (const f of np.fx) {
       if (f.k !== "dmg") { apply(f, x, null, oc, -1); continue; }
       const l = f.g === "E" ? foes.slice() : foes.length ? [foes.reduce((a, b) => b.hp > a.hp ? b : a)] : [];
@@ -182,7 +184,7 @@ function tnPlay(T, P, roll, log) {
     }
     charge(x, gain);
     for (const b of x.b) if (b.use) { b.use = false; if (--b.n <= 0) b.till = -1; }
-    if (log) log.push({t: t, k: "np", u: x.i, from: from, oc: oc + 1, back: x.g, hit: hit, c: np.c, n: np.n});
+    if (log) log.push({t: t, k: "np", u: x.i, from: from, oc: oc + 1, back: x.g, hit: hit, c: np.c, n: np.n, e: e1});
     return true;
   }
   const need = function () { return this.bar ? this.e.bars[this.bar - 1] : this.e.hp; };
@@ -196,14 +198,14 @@ function tnPlay(T, P, roll, log) {
     const A = P.acts, later = [], sw = P.sw && P.sw.t === t && T.mc && T.mc.swap != null && front.includes(P.sw.out) && back.includes(P.sw.in) && !st[P.sw.out].out ? P.sw : null;
     const use = (a) => {
       if (a.u < 0) { const k = T.mc && T.mc.sk[a.s]; if (!k || k.swap || mused & 1 << a.s) return 0; if (k.one && !front.includes(a.o)) return sw && a.o === sw.in ? 2 : 0; mused |= 1 << a.s; for (const f of k.fx) apply(f, null, a.o, -1, -1); if (log) log.push({t: t, k: "mc", s: a.s, o: k.one ? a.o : -1}); return 1; }
-      const x = st[a.u], k = x.u.sk[a.s]; if (!k || x.out) return 0;
+      const x = st[a.u], k = x.u.sk[a.s]; if (!k || x.out || (k.other && a.o === a.u)) return 0;
       if (!front.includes(a.u)) return sw && a.u === sw.in ? 2 : 0;
       if (k.one && !front.includes(a.o)) return sw && a.o === sw.in && a.u !== sw.out ? 2 : 0;
       if (x.cd[a.s] > 0 || (k.need && x.g < k.need) || stars < k.stars || asleep(x)) return 0;
       if (a.alt > 0 && k.fx.some((f) => f.k === "star" && f.v < 0 && f.alt === a.alt && stars < -f.v)) return 0;
-      x.cd[a.s] = k.cd; x.now = a.s;
+      x.cd[a.s] = k.cd; x.now = a.s; const e1 = log ? aim(k.fx) : -1;
       for (const f of k.fx) apply(f, x, a.o, -1, a.alt || 0);
-      if (log) log.push({t: t, k: "sk", u: a.u, s: a.s, o: k.one ? a.o : -1, alt: k.alts ? a.alt || 0 : -1});
+      if (log) log.push({t: t, k: "sk", u: a.u, s: a.s, o: k.one ? a.o : -1, alt: k.alts ? a.alt || 0 : -1, e: e1});
       return 1;
     };
     for (const a of A) if (a.t === t) { const r = use(a); if (r === 2) later.push(a); else if (!r) waste++; }
@@ -229,7 +231,7 @@ function tnPlay(T, P, roll, log) {
     }
     const turnsLeft = turns - t - 1, wavesLeft = T.waves.length - wi - 1;
     if (W && !left) { score += 1; if (log) log.push({t: t, k: "clear", w: wi}); wi++; enter(); arm(); }
-    else if (W && turnsLeft > wavesLeft) { foes = foes.concat(line.splice(0, Math.max(0, W.fp - foes.length))); if (log) log.push({t: t, k: "stay", w: wi, left: foes.length + line.length}); }
+    else if (W && turnsLeft > wavesLeft) { line.splice(0, Math.max(0, W.fp - foes.length)).forEach((e) => { e.at3 = [0, 1, 2, 3, 4, 5].find((i) => !foes.some((y) => y.at3 === i)); foes.push(e); }); if (log) log.push({t: t, k: "stay", w: wi, left: foes.length + line.length}); }
     else if (W) { // it can't be done in time any more: see how the rest goes, so that a near miss counts for more than a far one
       ok = false; score += 0.5 * r + 0.35 * part; if (r < worst) worst = r;
       if (log) log.push({t: t, k: "fail", w: wi, r: r, foes: foes.map((e) => ({n: e.e.n, hp: e.hp, of: e.all}))});
@@ -250,7 +252,7 @@ function tnPlay(T, P, roll, log) {
     late = 0;
     st.forEach((x) => { for (let i = 0; i < 3; i++) if (x.cd[i] > 0) x.cd[i]--; });
     // who fell or left: the next one behind takes the place
-    for (let s = 0; s < front.length; s++) { const x = st[front[s]]; if (x.out === "die" || x.out === "out") { const nx = back.find((i) => !st[i].out); if (nx == null) { front.splice(s, 1); s--; } else { back.splice(back.indexOf(nx), 1); front[s] = nx; } } }
+    for (let s = 0; s < front.length; s++) { const x = st[front[s]]; if (x.out === "die" || x.out === "out") { const nx = back.find((i) => !st[i].out); if (log) log.push({t: t, k: "gone", u: x.i, in: nx == null ? -1 : nx}); if (nx == null) { front.splice(s, 1); s--; } else { back.splice(back.indexOf(nx), 1); front[s] = nx; } } }
   }
   if (wi < T.waves.length) ok = false;
   const cleared = ok && wi >= T.waves.length;

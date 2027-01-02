@@ -138,6 +138,7 @@ jobs:
           python tests/api/test_hosted_limits.py
           python tests/api/test_hosted_space.py
           python tests/api/test_hosted_librorum.py
+          python tests/api/test_hosted_reading.py
           python tests/api/test_hosted_bazaar.py
 
       - name: The site in a browser

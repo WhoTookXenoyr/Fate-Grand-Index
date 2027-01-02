@@ -343,6 +343,12 @@ main:has(.map.qm){max-width:1840px}.sheet:has(.map.qm){padding-inline:clamp(12px
 .day>span{display:flex;flex-direction:column;gap:8px;padding:22px 22px 22px 0;align-self:center}.day b,.day2 b{font-size:25px;font-weight:650;line-height:1.15}.day .k{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14.5px}.day .k img{width:24px;height:24px}
 .day .why{color:var(--muted);font-size:15px}.wday{grid-column:1/-1;display:grid;gap:5px;text-decoration:none}.wday:hover{border-color:var(--gold)}.wday b{font-size:25px;font-weight:650;line-height:1.2}.wday span:last-child{color:color-mix(in srgb,var(--ink) 86%,transparent);max-width:92ch}
 .wd dd.more{color:color-mix(in srgb,var(--ink) 80%,transparent)}.wd .who{margin-top:9px}.wd .hit{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--panel))}
+/* the race: everyone's way through the chapters */
+.race{list-style:none;margin:0;padding:6px 20px}.race li{display:grid;grid-template-columns:44px minmax(90px,190px) minmax(0,1fr) minmax(0,15.5em);align-items:center;gap:4px 16px;padding:12px 0}.race li+li{border-top:1px solid var(--line)}
+.race b{font-size:17px;font-weight:650;overflow-wrap:anywhere}.race+.src,.race~.src{margin:12px 0 0}.race small{color:var(--gold);font-weight:550}.rat{color:var(--muted);font-size:14.5px}
+.rpic{position:relative;display:grid;place-items:center;width:44px;height:44px;overflow:hidden;border-radius:50%;background:var(--sunken);border:1px solid var(--line)}.rpic i{font-style:normal;font-weight:650;color:var(--muted)}.rpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.you .rpic{border-color:var(--gold)}
+.rway{position:relative;height:8px;border-radius:4px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line)}.rway i{position:absolute;inset:0 auto 0 0;width:max(8px,var(--v));border-radius:4px;background:color-mix(in srgb,var(--muted) 70%,transparent)}.you .rway i{background:var(--gold)}
+@media (max-width:760px){.race{padding:4px 16px}.race li{grid-template-columns:44px minmax(0,1fr)}.rpic{grid-row:1/4}.rway,.rat{grid-column:2}}
 /* the collection and its player */
 .hd a+a{margin-left:0}
 .walk{color:var(--muted);font-size:14.5px;margin:0}.seg small{font-size:12.5px;opacity:.75;margin-left:3px}

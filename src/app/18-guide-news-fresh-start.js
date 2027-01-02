@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.3-beta";
+const APP_VER = "0.99.4-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,11 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.4-beta", d: "2 Jan 2027", t: "Librorum remembers, on every device", i: [
+    "<b>Your reading progress in Fate/Grand Librorum is on your account</b> now. Stop on your computer and go on at the same line on your phone. What you've read so far comes along by itself the first time you open Librorum on each device.",
+    "<b>The race</b>, on Librorum's home page: how far you and your friends are in the story, in chapters and percent. It never says what happens there.",
+    "Friends don't see you in the race if your roster is set to <b>Only me</b>, or if you switch it off in Librorum's Settings. The <b>Privacy Policy</b> says what's kept.",
+  ]},
   {v: "0.99.3-beta", d: "2 Jan 2027", t: "Fuyuki as a novel", i: [
     "Fate/Grand Librorum: <b>read Fuyuki as a novel</b>, for when you don't want a visual novel. Its button is on Fuyuki's page under Story. The characters say what they say in the game; the prose around them is new, and you're the one telling it.",
     "It keeps your place, the letters can be made bigger or smaller, and a chapter you finish in the book counts as read in the story reader too.",

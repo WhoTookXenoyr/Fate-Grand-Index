@@ -14,6 +14,7 @@ import * as sync from "./sync.js";
 import * as fr from "./friends.js";
 import * as up from "./upcoming.js";
 import * as ga from "./gacha.js";
+import * as rd from "./reading.js";
 import * as bz from "./bazaar.js";
 
 const ROUTES = [
@@ -48,6 +49,10 @@ const ROUTES = [
   ["GET", /^u\/([a-z0-9]{16})\/roster$/, (c, m) => fr.roster(c, m[1])],
   ["GET", /^share\/([A-Za-z0-9_-]{8,60})$/, (c, m) => fr.shared(c, m[1])],
   ["GET", /^upcoming$/, up.list],
+  // Librorum's reading progress and race board (reading.js)
+  ["GET", /^reading$/, rd.load],
+  ["POST", /^reading$/, rd.save],
+  ["GET", /^reading\/friends$/, rd.friends],
   // 0.99.2: JP's Angel's Bazaar (bazaar.js)
   ["GET", /^bazaar$/, bz.list],
   // 0.69.0: the Packs (gacha.js)

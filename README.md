@@ -269,6 +269,16 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.99.4-beta: Librorum's progress on the account, and the race (2 Jan 2027)
+
+- **Noyr (2 Jan 2027)** approved items 35 and 36 of the plan for 1.0: reading progress on the account, and a race board that shows only how far everyone is.
+- **Data**: `librorum/src/sync.js` cuts what there is to read off `fgl:v1` into small keys (`read/100/1000001`, `spot/…`, `ways/…`, `mark/…`, your name in the story). A new kind of progress in `S` needs a line there and in `KEY` in `server/reading.js`. Volume, look, letters and "Show all spoilers" stay with the device.
+- **Merging**: one row an account (`reading`, schema step 8), `{key: [when, value]}`. Per key the newest wins; `null` means taken back, so starting over reaches the other devices. Times are corrected by the device's own clock. What isn't sent yet waits in `S.sync.p`, inside `fgl:v1`, so tabs can't get it out of step.
+- **When**: 2 seconds after something you did, at most every 20 seconds for where you are, when the tab is left, and when you come back to it. Nothing comes in while the reader is open; that waits until you close it.
+- **Another account on the same browser** gets its own progress; the first one's is put away in `fgl:of:<id>`.
+- **The race**: `GET /api/reading/friends` gives accepted friends' `far` (chapters finished, the chapter they're in by number, percent of its scenes) and nothing else. Not for friends whose roster is private or who switched it off (`hide`). The page never names a chapter there.
+- `tests/api/test_hosted_reading.py`.
+
 ## 0.99.3-beta: Fuyuki as a novel (2 Jan 2027)
 
 - **Noyr (2 Jan 2027)**, on item 46 of the plan for 1.0: "we'd have to change some narration prose like they'd be reading an actual novel and not written as-is". Fuyuki is the test of the style; no other chapter gets a book before Noyr has judged it.

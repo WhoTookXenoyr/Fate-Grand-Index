@@ -1,4 +1,4 @@
-"""0.98.3: Angel's Bazaar's trades (server/bazaar.js) in a local copy of Cloudflare, with a stand-in for the game's official
+"""0.99.2: Angel's Bazaar's trades (server/bazaar.js) in a local copy of Cloudflare, with a stand-in for the game's official
 site (BAZAAR_MOCK).
 
 - The month's page is read: a date over several rows, full-width digits, pictures and arrows, a new material's name.

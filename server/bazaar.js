@@ -1,4 +1,4 @@
-/* Angel's Bazaar (0.98.3): JP's daily material trades, for the page's Bazaar (src/app/93-bazaar.js).
+/* Angel's Bazaar (0.99.2): JP's daily material trades, for the page's Bazaar (src/app/93-bazaar.js).
 
    Atlas Academy only has the list of materials that can come up. Which six trades a day gets is on the game's official
    site: a page per month (news.fate-go.jp/<year>/<month>/angelic_bazaar/), where every Wednesday adds the next Thursday

@@ -1,4 +1,4 @@
-/* ================= 0.98.3: Angel's Bazaar (93-bazaar.js) ================= */
+/* ================= 0.99.2: Angel's Bazaar (93-bazaar.js) ================= */
 .bz, .bz-hint { --dawn: #96620d; --dawn-bg: #fbf1dc; }
 .bz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 :root[data-theme="dark"] .bz, :root[data-theme="dark"] .bz-hint { --dawn: #edc273; --dawn-bg: #33291a; }

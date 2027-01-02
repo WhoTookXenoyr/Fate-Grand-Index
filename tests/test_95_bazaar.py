@@ -1,5 +1,5 @@
 import os
-# 0.98.3: Angel's Bazaar in the JP Chaldea (93-bazaar.js).
+# 0.99.2: Angel's Bazaar in the JP Chaldea (93-bazaar.js).
 # - Only the JP Chaldea has the page.
 # - Today's six trades in Japan's day, and the days to come; a trade helps when you're short on what you get and have
 #   what you give to spare after your own needs; nothing is counted twice over the days.

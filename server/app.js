@@ -48,7 +48,7 @@ const ROUTES = [
   ["GET", /^u\/([a-z0-9]{16})\/roster$/, (c, m) => fr.roster(c, m[1])],
   ["GET", /^share\/([A-Za-z0-9_-]{8,60})$/, (c, m) => fr.shared(c, m[1])],
   ["GET", /^upcoming$/, up.list],
-  // 0.98.3: JP's Angel's Bazaar (bazaar.js)
+  // 0.99.2: JP's Angel's Bazaar (bazaar.js)
   ["GET", /^bazaar$/, bz.list],
   // 0.69.0: the Packs (gacha.js)
   ["GET", /^gacha$/, ga.home],

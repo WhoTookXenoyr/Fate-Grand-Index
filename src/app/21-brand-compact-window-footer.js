@@ -61,6 +61,7 @@ function footHTML() {
       <div class="sf-col"><h2>Help</h2><ul>
         <li><button type="button" data-action="tour">Guide</button></li>
         <li><button type="button" data-action="news">What's new</button></li>
+        <li><a href="${LIB_URL}">Fate/Grand Librorum</a></li>
         <li><button type="button" data-action="fonts">Fonts</button></li>
         <li><button type="button" data-action="theme">Light / dark</button></li>
         <li><button type="button" data-action="layout">Modern / Compact layout</button></li>

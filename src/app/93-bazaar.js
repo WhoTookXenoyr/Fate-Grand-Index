@@ -1,4 +1,4 @@
-/* ================= 0.98.3: Angel's Bazaar, in the JP Chaldea =================
+/* ================= 0.99.2: Angel's Bazaar, in the JP Chaldea =================
    Item 8 of the road to 1.0 (Noyr approved the plan on 2 Jan 2027: "the daily material exchange, tied to your Materials
    page: trade these, you're short on those"). JP opened the Bazaar on 2 Aug 2026 with Azrael's Mausoleum: six trades a
    day, one material for another of the same rarity, one for one, each up to 5 times, new at 0:00 in Japan.

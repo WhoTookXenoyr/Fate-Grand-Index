@@ -3,6 +3,7 @@
     python3 tests/run.py                 build, then run every suite
     python3 tests/run.py craft fill      only the suites whose file name contains "craft" or "fill"
     python3 tests/run.py -j 2            run two suites at the same time (default 1; worth it with 4 or more cores)
+    python3 tests/run.py --shard 2/6     only the second of six parts (GitHub runs the six side by side)
     python3 tests/run.py --no-build      test the build that is already there
     python3 tests/run.py --retries 0     a suite that fails is not run a second time
     python3 tests/run.py --ci-fonts      with the fonts GitHub's machines fall back to (DejaVu instead of Inter, when
@@ -109,8 +110,21 @@ def report(name, tries):
         if t["code"] or not t["passed"]: print("       " + "\n       ".join(t["out"].strip().splitlines()[-25:]))
 
 
+def every_suite():
+    return sorted(os.path.join(HERE, n) for n in os.listdir(HERE) if n.startswith("test_") and n.endswith(".py"))
+
+
+def shard(suites, i, n):
+    """Part i of n (from 1): every n-th suite, so neighbours, which are often about the same thing and as slow, spread out."""
+    if not 1 <= i <= n: raise SystemExit("--shard wants a part from 1 to %d, like 1/%d" % (n, n))
+    return suites[i - 1::n]
+
+
 def main():
     args = sys.argv[1:]
+    part = None
+    if "--shard" in args:
+        i = args.index("--shard"); part = [int(x) for x in args[i + 1].split("/")]; del args[i:i + 2]
     opt = {"-j": 1, "--retries": 1}
     for k in opt:
         if k in args: i = args.index(k); opt[k] = int(args[i + 1]); del args[i:i + 2]
@@ -118,7 +132,7 @@ def main():
         args.remove("--ci-fonts"); os.environ["FONTCONFIG_FILE"] = os.path.join(HERE, "fixtures", "fonts-like-ci.conf")
     if "--no-build" in args: args.remove("--no-build")
     else: subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py")], check=True)
-    suites = sorted(os.path.join(HERE, n) for n in os.listdir(HERE) if n.startswith("test_") and n.endswith(".py"))
+    suites = shard(every_suite(), *part) if part else every_suite()
     if args: suites = [s for s in suites if any(a in os.path.basename(s) for a in args)]
     if not suites: raise SystemExit("no suite matches " + " ".join(args))
     prepare()

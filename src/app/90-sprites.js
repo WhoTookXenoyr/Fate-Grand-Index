@@ -26,7 +26,7 @@ function sprHTML(a, where, at) {
   const own = L.findIndex((x) => x.k.includes(Number(at)) || "c" + x.c === at), i = sprAsk[where] && L[sprAsk[where].i] ? sprAsk[where].i : Math.max(0, own), x = L[i];
   return `<section class="d-sec spr-sec" data-spr="${esc(x.f)}"><div class="sec-head"><h3>Battle sprite <small>${esc(x.t)}</small></h3><div class="sec-btns"><button type="button" class="btn ghost sm" data-action="spr-turn">Turn around</button><button type="button" class="btn ghost sm" data-action="spr-play"></button></div></div>
     <div class="spr-stage" role="img" aria-label="${esc(a.n)}'s battle sprite, ${esc(x.t)}"><p class="spr-say" aria-live="polite"></p></div>
-    ${L.length > 1 ? `<div class="pcd-stages spr-looks" role="group" aria-label="Looks of the sprite">${L.map((q, j) => `<button type="button" data-action="spr-look" data-where="${where}" data-id="${esc(id)}" data-at="${esc(String(at))}" data-i="${j}" aria-pressed="${j === i}">${esc(q.t)}</button>`).join("")}</div>` : ""}</section>`;
+    ${L.length > 1 ? `<div class="spr-looks" role="group" aria-label="Looks of the sprite">${L.map((q, j) => `<button type="button" data-action="spr-look" data-where="${where}" data-id="${esc(id)}" data-at="${esc(String(at))}" data-i="${j}" aria-pressed="${j === i}">${esc(q.t)}</button>`).join("")}</div>` : ""}</section>`;
 }
 function sprSvHTML(s) {
   const a = atlasOf(s); if (!a || !a.sp) return "";

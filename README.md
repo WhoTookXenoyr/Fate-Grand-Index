@@ -266,7 +266,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
-## 0.99.1-beta: Fuyuki as a novel (3 Jan 2027)
+## 0.99.1-beta: Fuyuki as a novel (2 Jan 2027)
 
 - **Noyr (2 Jan 2027)**, on item 46 of the plan for 1.0: "we'd have to change some narration prose like they'd be reading an actual novel and not written as-is". Fuyuki is the test of the style; no other chapter gets a book before Noyr has judged it.
 - **The book** is `librorum/novel/<war>.txt`: our own narration, first person, past tense, with the hero never called he or she (the reader picks that, and the name). What the characters say isn't in it. `{12}` is line 12 of the scene named above it, and the format is explained at the top of the file.

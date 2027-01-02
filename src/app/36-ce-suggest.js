@@ -13,7 +13,7 @@ const CE_CARD = {Buster: "B", Arts: "A", Quick: "Q"};
 const ceFxCache = new Map();
 // what a Craft Essence always gives its holder, from its max limit break text
 function ceFx(c, cls) {
-  const key = c.no + "|" + (cls || ""); if (ceFxCache.has(key)) return ceFxCache.get(key);
+  const key = c.no + "|" + (cls || "") + (c.mine && !c.mine.mlb ? "|lb" : ""); // (your copy before its max limit break does less) if (ceFxCache.has(key)) return ceFxCache.get(key);
   const F = {start: 0, np: 0, card: {B: 0, A: 0, Q: 0}, atk: 0, gain: 0, turn: 0, crit: 0, stars: 0, sgen: 0, dp: 0};
   (c.x && c.x.length ? c.x : c.e).forEach((line) => {
     let l = String(line || "");
@@ -59,13 +59,15 @@ function ceWhy(F, card) {
   return w;
 }
 const ceSuggestCache = new Map();
-function ceSuggest(a, n) {
+// every Craft Essence worth something to this servant, the best first. mine: only yours, as good as your best copy is
+function ceSuggest(a, n, mine) {
   n = n || 5; if (!a) return [];
-  if (ceSuggestCache.has(a.no)) return ceSuggestCache.get(a.no).slice(0, n);
+  const key = a.no + "|" + (mine ? cesMineKey() : "");
+  if (a.no && ceSuggestCache.has(key)) return ceSuggestCache.get(key).slice(0, n);
   const np = a.np || {}, card = np.cd || "", dmg = np.tg && np.tg !== "Support" && (np.r || []).some((r) => /^\s*damage/i.test(r[0]));
   const aoe = np.tg === "AoE", svAtk = (a.atk && (a.atk[1] || a.atk[0])) || 10000;
   const rows = [];
-  ATLAS_C.forEach((c) => {
+  (mine ? cesMineList() : ATLAS_C).forEach((c) => {
     if (!CE_OK_KIND.has(c.f)) return;
     const F = ceFx(c, a.c), ceAtk = (c.atk && c.atk[1]) || 0, start = Math.min(100, F.start);
     let sc;
@@ -84,18 +86,21 @@ function ceSuggest(a, n) {
   rows.sort((x, y) => y.sc - x.sc || kindRank[x.c.f] - kindRank[y.c.f] || y.c.no - x.c.no);
   const seen = new Set(), out = [];
   for (const r of rows) { if (seen.has(r.sig)) continue; seen.add(r.sig); out.push(r); if (out.length >= 12) break; }
-  ceSuggestCache.set(a.no, out);
+  if (ceSuggestCache.size > 300) ceSuggestCache.clear();
+  if (a.no) ceSuggestCache.set(key, out);
   return out.slice(0, n);
 }
 function ceSuggestHTML(a, s) {
-  const list = ceSuggest(a, 5); if (!list.length) return "";
+  const all = ceSuggest(a, 12), own = ceSuggest(a, 5, true); if (!all.length) return "";
+  // yours first, then the best ones you don't have
+  const list = own.length ? own.concat(all.filter((r) => !cesCount(r.c.no)).slice(0, Math.max(3, 5 - own.length))) : all.slice(0, 5);
   const np = a.np || {}, dmg = np.tg && np.tg !== "Support";
   const add = s && !S.readOnly && favOf(s).some((v) => v == null);
   return `<section class="d-sec ces-sec"><div class="sec-head"><h3>Craft Essences that suit ${esc(a.n)}</h3></div>
-    <ol class="ces-list">${list.map((r, i) => `<li class="ces-row"><span class="ces-n">${i + 1}</span>
-      <button type="button" class="ces-ce r${r.c.r}" data-action="ce-open" data-no="${r.c.no}" data-from="${a.no}" title="${esc((r.c.x && r.c.x.length ? r.c.x : r.c.e).join("\n"))}"><img src="${esc(ceFace(r.c))}" alt="" loading="lazy" decoding="async"><span><b>${esc(r.c.n)}</b><small>${r.why.map(esc).join(" · ")}</small></span></button>
+    ${own.length ? `<p class="ces-h">In your collection</p>` : ""}<ol class="ces-list">${list.map((r, i) => `${own.length && i === own.length ? `</ol><p class="ces-h">Not in your collection</p><ol class="ces-list">` : ""}<li class="ces-row"><span class="ces-n">${i < own.length ? i + 1 : i - own.length + 1}</span>
+      <button type="button" class="ces-ce r${r.c.r}" data-action="ce-open" data-no="${r.c.no}" data-from="${a.no}" title="${esc((r.c.x && r.c.x.length ? r.c.x : r.c.e).join("\n"))}"><img src="${esc(ceFace(r.c))}" alt="" loading="lazy" decoding="async"><span><b>${esc(r.c.n)}</b><small>${r.c.mine ? cesMineWords(r.c) + " · " : ""}${r.why.map(esc).join(" · ")}</small></span></button>
       ${add && !favOf(s).includes(r.c.no) ? `<button type="button" class="btn ghost sm ces-fav" data-action="ces-fav" data-id="${esc(s.id)}" data-no="${r.c.no}" title="Keep it in ${esc(s.name)}'s favourite Craft Essences">+ Favourite</button>` : ""}</li>`).join("")}</ol>
-    <p class="ces-note">Worked out by this page from what each Craft Essence always does at max limit break, for ${dmg ? (np.tg === "AoE" ? "an AoE" : "a single-target") + " " + esc({B: "Buster", A: "Arts", Q: "Quick"}[np.cd] || "") + " NP: its first NP's damage, and how soon it's ready" : "a support: NP at the start, NP Gain and NP each turn"}. Players' own picks aren't published anywhere, so this isn't a usage chart.</p></section>`;
+    <p class="ces-note">Worked out by this page from what each Craft Essence always does ${own.length ? "(yours as they are now, the others at max limit break)" : "at max limit break"}, for ${dmg ? (np.tg === "AoE" ? "an AoE" : "a single-target") + " " + esc({B: "Buster", A: "Arts", Q: "Quick"}[np.cd] || "") + " NP: its first NP's damage, and how soon it's ready" : "a support: NP at the start, NP Gain and NP each turn"}. Players' own picks aren't published anywhere, so this isn't a usage chart.</p></section>`;
 }
 // in Past Chaldea, under the skills; a Craft Essence opened from here has a way back to the servant
 const pcDetailHTML25 = pcDetailHTML;

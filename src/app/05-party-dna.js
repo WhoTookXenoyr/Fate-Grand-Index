@@ -138,7 +138,7 @@ function soloOf(s) {
   const sus = mine.filter((e) => e.t === "heal" || e.t === "regen").reduce((a, e) => a + (e.t === "regen" ? upOf(e, 0) : perTurn(e, 0)), 0);
   const npT = mine.filter((e) => (e.t === "np" || e.t === "npTurn") && e.n).reduce((a, e) => a + (e.t === "npTurn" ? e.n * (e.s === "p" ? 1 : upOf(e, 0)) : e.n * perTurn(e, 0)), 0);
   const has = (t) => mine.some((e) => e.t === t);
-  const ce = [];
+  const ce = []; // (what it looks for in your collection: DNA_CE in 95-my-ces.js)
   if (!has("guts")) ce.push("Guts");
   if (!has("invuln") && !has("evade")) ce.push("Invincible or Evade");
   if (npT < 8) ce.push("NP charge at battle start");
@@ -197,7 +197,7 @@ function dnaBody() {
       <header><h3>${i === 0 ? "Best solo pick" : "#" + (i + 1)}</h3><span class="dna-score">${"★".repeat(clamp(num(x.s.rarity) || 0, 0, 5))}</span></header>
       <div class="dna-members">${dnaMember(x.s)}</div>
       ${barRow("Defense cover", x.cover, pct(x.cover))}${barRow("Healing", Math.min(1, x.sus * 2), x.sus ? "yes" : "none")}${barRow("NP each turn", x.npT / 30, x.npT.toFixed(1) + "%")}
-      <p class="dna-line"><b>Craft Essence to look for:</b> ${x.ce.length ? x.ce.map(esc).join(", ") : "anything that raises damage, the kit covers the rest"}.${x.used.length ? ` You've used: ${x.used.map(esc).join(", ")}.` : ""}</p>
+      <p class="dna-line"><b>Craft Essence to look for:</b> ${x.ce.length ? x.ce.map(esc).join(", ") : "anything that raises damage, the kit covers the rest"}.${dnaMineCe(x)}${x.used.length ? ` You've used: ${x.used.map(esc).join(", ")}.` : ""}</p>
     </article>`).join("") + (blank.length ? `<article class="dna-team solo blank"><header><h3>Not ranked yet</h3></header><div class="dna-members">${blank.map((x) => dnaMember(x.s)).join("")}</div><p class="dna-line">Fill in what their skills, NP and passives do (Edit details) and they'll be ranked here with the Craft Essence type each one needs.</p></article>` : "");
 }
 function dnaBodyCached() { dnaCache = {k: new Map(), t: new Map()}; try { return dnaBody(); } finally { dnaCache = null; } }

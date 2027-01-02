@@ -34,10 +34,13 @@ function npcNp(s) {
   return {card: card, dmg: dmg.vals.map(npcPct), se: se ? {vals: se.vals.map(npcPct), add: add, byOc: byOc, trait: tr ? tr[1] : ""} : null, name: npField(s, V, vi, "name")};
 }
 const r0 = (r) => r.vals.filter((v) => String(v).trim());
+// the Craft Essence it counts with: the one tried in the calculator (95-my-ces.js), else the equipped one
+let npcTry = null; // {id, c}
+const npcCe = (s) => npcTry && npcTry.id === s.id ? npcTry.c : typeof favOn === "function" ? favOn(s) : null;
 // what the class passives and the equipped Craft Essence add, always on
 function npcAuto(s) {
   const a = calcKitOf(s), pm = (a && a.pm) || [0, 0, 0, 0, 0], out = {card: {Buster: pm[0], Arts: pm[1], Quick: pm[2]}, np: pm[3], dp: pm[4], atk: 0, ce: null, from: []};
-  const c = typeof favOn === "function" ? favOn(s) : null;
+  const c = npcCe(s);
   if (c) {
     out.ce = c;
     const line = String(((c.x && c.x.length ? c.x : c.e) || [])[0] || "");
@@ -172,7 +175,7 @@ function npcInputs(s, np) {
 }
 function npcBaseAtk(s) {
   const t = total(s, "atk"); if (t == null) return null;
-  const c = typeof favOn === "function" ? favOn(s) : null;
+  const c = npcCe(s);
   return t + (c && c.atk ? (c.atk[1] || 0) : 0);
 }
 function npcCalc(s, np, I, ecls) {
@@ -218,6 +221,7 @@ function npcHTML(s) {
         <label class="npc-f"><span>Enemy HP</span><span class="npc-in"><input type="number" min="0" step="1" inputmode="numeric" data-npc="hp" value="${I.hp || ""}" placeholder="optional" aria-label="Enemy HP"></span></label>
       </div>
       ${np.se && !np.se.add ? `<label class="npc-chk"><input type="checkbox" data-npc="se"${I.se ? " checked" : ""}> The enemy is <b>${esc(np.se.trait || "the NP's target trait")}</b> <span data-npc-o="se">(Special damage ${fmtVal(np.se.vals[(np.se.byOc ? I.oc : I.lv) - 1] || 100, "%")})</span></label>` : ""}
+      <div class="npc-ces" data-npc-o="ce"></div>
       <h5 class="npc-th">Skills <small>the ticked ones are added up for you</small></h5>
       <div class="npc-team" data-npc-o="team"></div>
       <p class="npc-tsum" data-npc-o="tsum"></p>
@@ -243,6 +247,8 @@ function npcPaint(box, team) {
   // the skill lists are drawn when the calculator opens, and again when a support or the enemy changes
   if (o("team") && (team || !o("team").firstChild)) o("team").innerHTML = npcTeamHTML(s, np, I);
   if (!r) return;
+  if (o("auto")) o("auto").textContent = npcAutoText(s, np);
+  if (o("ce")) o("ce").innerHTML = npcCeHTML(s, np, I);
   if (o("tsum")) o("tsum").textContent = npcTeamText(r.team, np.card);
   const k = npcKill(r, I.hp);
   const kill = k == null ? "" : k >= 1 ? `<span class="npc-kill yes">Kills it every time</span>` : k <= 0 ? `<span class="npc-kill no">Leaves it at ${fmt(Math.round(I.hp - r.max))} HP or more</span>` : `<span class="npc-kill maybe">Kills it ${Math.round(k * 100)}% of the time</span>`;
@@ -251,7 +257,7 @@ function npcPaint(box, team) {
   if (o("cls")) o("cls").innerHTML = `<p>Against every class (${esc(I.eattr)}, same buffs):</p><div class="npc-cg">${AFF_CLASSES.map((c) => { const v = npcCalc(s, np, I, c); const f = aff(s.cls, c); return `<span class="npc-c ${affCls(f)}${c === I.ecls ? " on" : ""}" title="${esc(c)}: ${affTxt(f)}"><i>${esc(ABBR[c] || c.slice(0, 3))}</i><b>${v ? qpShort(Math.round(v.avg)) : "—"}</b></span>`; }).join("")}</div>`;
   if (o("sum")) o("sum").textContent = `NP${I.lv}${np.se && np.se.byOc ? " OC " + I.oc * 100 + "%" : ""} vs ${I.ecls}: about ${fmt(Math.round(r.avg))}`;
   if (o("se") && np.se) o("se").textContent = `(Special damage ${fmtVal(np.se.vals[(np.se.byOc ? I.oc : I.lv) - 1] || 100, "%")})`;
-  if (o("foot")) o("foot").textContent = `ATK ${fmt(r.atk)} (with Fou${typeof favOn === "function" && favOn(s) ? " and " + favOn(s).n : ""}) · ${np.card || "no card set"} · NP ${fmtVal(r.mult, "%")}${r.se !== 1 ? " · ×" + r.se : ""}. Random roll 0.9 to 1.099; class ATK, affinity and attribute included.`;
+  if (o("foot")) o("foot").textContent = `ATK ${fmt(r.atk)} (with Fou${npcCe(s) ? " and " + npcCe(s).n + (npcCe(s).mine && !ceFlat(npcCe(s)) ? " at your Lv " + npcCe(s).mine.lv : "") : ""}) · ${np.card || "no card set"} · NP ${fmtVal(r.mult, "%")}${r.se !== 1 ? " · ×" + r.se : ""}. Random roll 0.9 to 1.099; class ATK, affinity and attribute included.`;
 }
 
 const renderDossier24n = renderDossier;

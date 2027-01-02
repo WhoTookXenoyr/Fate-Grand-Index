@@ -6,14 +6,15 @@
    Kept apart from the roster, in spirit-origin-list:v1:ces = {c: {collection number: [[limit breaks, level, copies], …]}},
    strongest first; the JP Chaldea has its own (72-regions.js). Syncs as EXTRA_KEYS.ces, goes into backups as settings.ces.
    For other pages: cesOf(no) is the copies, cesBest(no) the strongest one with its HP and ATK at that level (null = not
-   owned), ceStatsAt(c, lv) any level. A servant's favourites and parties don't look at it yet.
+   owned), ceStatsAt(c, lv) any level. Where the rest of the page uses them: 95-my-ces.js.
    Left out: the EXP cards. Bond, Valentine and commemorative ones have one effect and the same HP and ATK at any level,
    so they only count copies (stored as fully limit broken). */
 const CES_KEY = "spirit-origin-list:v1:ces", CES_VIEW = "spirit-origin-list:v1:cesview", CES_MAX = 999;
 // the level cap after 0 to 4 limit breaks, by stars (mstSvtLimit in the game's data)
 const CE_CAP = {1: [10, 20, 30, 40, 50], 2: [15, 25, 35, 45, 55], 3: [20, 30, 40, 50, 60], 4: [20, 35, 50, 65, 80], 5: [20, 40, 60, 80, 100]};
 const ceCap = (c, lb) => (CE_CAP[c.r] || CE_CAP[5])[clamp(lb, 0, 4)];
-const ceFlat = (c) => !c.x && c.hp[0] === c.hp[1] && c.atk[0] === c.atk[1];
+// (c.mine: a copy of yours from 95-my-ces.js, whose numbers are its own level's)
+const ceFlat = (c) => { if (c.mine) c = CE_BY_NO.get(c.no); return !c.x && c.hp[0] === c.hp[1] && c.atk[0] === c.atk[1]; };
 const ceIsExp = (c) => c.f === "X" || (c.f === "R" && !c.hp[1] && !c.atk[1]);
 const CES_ALL = ATLAS_C.filter((c) => !ceIsExp(c));
 // HP and ATK at a level: base + floor((max − base) × curve ÷ 1000), and a Craft Essence's curve is a straight line
@@ -152,6 +153,7 @@ function cesPatch(no) {
 }
 // more than one changed, or something from elsewhere did
 function cesAfter() {
+  ceMineRedraw();
   if (S.tab === "ces") cesRender();
   if (S.tab === "past" && PC.view === "ces") pcResults();
   cesPaintMine();

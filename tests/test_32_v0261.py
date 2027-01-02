@@ -49,7 +49,7 @@ with sync_playwright() as p:
     check(f"Morgan is a Guest with NA's four stage pictures ({sorted((g or {}).get('art', {}))})", g and g.get("wish") and all(k in g["art"] for k in "1234"))
     st1 = g["art"]["1"]
     go_tab(pg, "servants"); pg.wait_for_timeout(500); pg.locator('#list [data-id="morgan"]').first.click(); pg.wait_for_timeout(800)
-    acts = pg.evaluate("[...document.querySelectorAll('#dossier .wish-banner button')].map(b => b.textContent.trim())")
+    acts = pg.evaluate("[...document.querySelectorAll('#dossier .wish-banner .wish-acts button')].map(b => b.textContent.trim())")
     check(f"the Guest's page has Remove from Guests next to Go to Summoning ({acts})", acts == ["Go to Summoning", "Remove from Guests"])
     pg.click('#dossier [data-action="stage"][data-slot="1"]'); pg.wait_for_timeout(300)
     check("the button under the picture says what it removes", pg.locator('#dossier [data-action="art-remove"]').inner_text().strip() == "Remove picture")

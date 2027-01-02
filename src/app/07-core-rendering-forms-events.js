@@ -413,7 +413,7 @@ function renderDossier(force) {
         <p class="d-meta"><span>${esc(s.cls || "No class")}</span><span class="stars">${"★".repeat(clamp(num(s.rarity) || 0, 0, 5))}</span>${grailIc(s)}${s.role ? `<span class="tag">${esc(s.role)}</span>` : ""}${rk ? `<button class="tag rank-chip" data-action="tab" data-tab="ranking" title="Open the ranking (${rk.sc.mode === "power" ? "Power: how strong they are" : "Raised: how far they are raised"})">Rank\u00a0#${rk.rank}\u00a0of\u00a0${rk.of}\u00a0· ${RANK_NAME[rk.sc.mode]}\u00a0${rk.sc.total.toFixed(1)}</button>` : s.custom && !s.wish && !rankCustom() ? `<button class="tag rank-chip off" data-action="tab" data-tab="ranking" title="Custom servants are left out of the ranking. Count them again on the Ranking page">Not ranked</button>` : ""}</p></div>
       <div class="d-head-actions"><button class="btn sm" data-action="vs-add" data-id="${esc(s.id)}" title="Compare in the Versus tab">Compare</button>${pcLinkHTML(s)}${S.readOnly ? "" : `<button class="btn sm" data-action="edit">Edit details</button>`}</div>
     </header>
-    ${s.wish ? `<div class="wish-banner"><p><b>Guest.</b> Not summoned yet. Add their stage pictures under Ascension art, and summon them on the Summoning page when they join you.</p>${S.readOnly ? "" : `<span class="wish-acts"><button class="btn sm summon-btn" data-action="to-summon" data-id="${esc(s.id)}">Go to Summoning</button><button class="btn ghost sm" data-action="wish-remove" data-id="${esc(s.id)}">Remove from Guests</button></span><div id="wish-confirm" class="wish-confirm"></div>`}</div>` : ""}
+    ${s.wish ? `<div class="wish-banner"><p><b>Guest.</b> Not summoned yet. Add their stage pictures under Ascension art, and summon them on the Summoning page when they join you.</p>${S.readOnly ? "" : `<span class="wish-acts"><button class="btn sm summon-btn" data-action="to-summon" data-id="${esc(s.id)}">Go to Summoning</button><button class="btn ghost sm" data-action="wish-remove" data-id="${esc(s.id)}">Remove from Guests</button></span><div id="wish-confirm" class="wish-confirm"></div>`}${bpNextHTML(s)}</div>` : ""}
 
     ${artHTML(s)}
 
@@ -897,7 +897,7 @@ async function exportBackup() {
   S.servants.forEach((s) => Object.values(s.art || {}).forEach((id) => { if (typeof id === "string") ids.add(id); }));
   const images = {};
   try { const all = await imgStore.all(); for (const id of ids) { const v = all[id]; if (v) images[id] = typeof v === "string" ? v : await blobToDataURL(v); } } catch (e) {}
-  const data = JSON.stringify({app: "spirit-origin-list", version: 1, region: RG.id, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have, icons: myIcons()}}, null, 1);
+  const data = JSON.stringify({app: "spirit-origin-list", version: 1, region: RG.id, exportedAt: new Date().toISOString(), servants: S.servants, parties: S.parties, guests: S.guests, images: images, settings: {fonts: fontPrefs(), affinity: affOverrides(), tiers: tierOverrides(), have: evPref.have, icons: myIcons(), ces: cesState().c}}, null, 1);
   await localDownloads.save({filename: "spirit-origin-list-" + (RG.id === "jp" ? "jp-" : "") + "backup-" + new Date().toISOString().slice(0, 10) + ".json", data: data});
   try { localStorage.setItem(LS_KEY + ":lastBackup", new Date().toISOString()); } catch (e) {}
   renderBackupNote();
@@ -983,6 +983,8 @@ async function importBackup(d, snap) {
   }
   // 0.80.0: icons of your own; the ones here stay
   if (d.settings && Array.isArray(d.settings.icons) && d.settings.icons.length) { const err = myIconsSet(myIcons().concat(d.settings.icons)); if (err) toast(err); }
+  // 0.99.5: your Craft Essences; the backup's copies win for the ones it lists
+  if (d.settings && d.settings.ces && typeof d.settings.ces === "object") { Object.assign(cesState().c, cesParse(JSON.stringify({c: d.settings.ces})).c); cesSave(); cesAfter(); }
   importDone(snap, "Imported " + plural(n, "entry", "entries") + (imgs ? " and " + plural(imgs, "image") : "") + ".");
 }
 
@@ -1000,7 +1002,7 @@ function importSnap() {
   Object.keys(timers).forEach((k) => { if (timers[k]) { clearTimeout(timers[k]); timers[k] = null; const o = dirty[k]; if (o) writeDoc(k.split("/")[0], o); } });
   let tiers = null, aff = null, fonts = null, have = null;
   try { tiers = JSON.parse(JSON.stringify(tierOverrides())); aff = JSON.parse(JSON.stringify(affOverrides())); fonts = JSON.parse(JSON.stringify(fontPrefs())); have = JSON.parse(JSON.stringify(evPref.have)); } catch (e) {}
-  return {cols: JSON.parse(JSON.stringify({servants: store.servants, parties: store.parties, guests: store.guests})), imgs: new Set(Object.keys(S.urlCache)), tiers: tiers, aff: aff, fonts: fonts, have: have, icons: myIcons()};
+  return {cols: JSON.parse(JSON.stringify({servants: store.servants, parties: store.parties, guests: store.guests})), imgs: new Set(Object.keys(S.urlCache)), tiers: tiers, aff: aff, fonts: fonts, have: have, icons: myIcons(), ces: JSON.stringify(cesState())};
 }
 function importDone(snap, msg) {
   S.importUndo = {snap: snap, msg: msg, later: false};
@@ -1022,6 +1024,7 @@ async function importUndo() {
   if (u.snap.fonts) { setFontPrefs(u.snap.fonts); initFonts(); }
   if (u.snap.have) { evPref.have = u.snap.have; evPrefSave(); }
   if (u.snap.icons && JSON.stringify(u.snap.icons) !== JSON.stringify(myIcons())) myIconsSet(u.snap.icons);
+  if (u.snap.ces && u.snap.ces !== JSON.stringify(cesState())) { cesObj = cesParse(u.snap.ces); cesSave(); }
   renderAll();
   toast(ok ? "Import undone: your list is back the way it was." : "Import undone on screen, but this browser couldn't save it.");
 }

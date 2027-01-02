@@ -18,7 +18,7 @@
              currency, packs since the pity tier (dry), album sizes for friends (score), showcase, version, (step 4)
              the daily streak and the rewards taken, and (step 5) today's missions (gacha_users); their cards (gacha_cards: one row a card, n copies; a Craft Essence is 100000 + its number);
              trades between friends (gacha_trades: a offers give for want, b answers) */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 const V1 = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS users (

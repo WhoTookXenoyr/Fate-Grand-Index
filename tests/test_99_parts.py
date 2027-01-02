@@ -50,6 +50,8 @@ with sync_playwright() as p:
         opens("workshop", "the Workshop", lambda: pg.click(".ws-newbtn"), "!document.getElementById('ws').hidden && document.querySelectorAll('#ws button').length > 5")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         check("and it closes again", pg.evaluate("document.getElementById('ws').hidden"))
+        opens("wall", "the wall of faces", lambda: pg.click('#view-servants [data-action="wl-open"]'), "document.querySelectorAll('#wall .wl-t').length > 300")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
         opens("news", "What's new", lambda: pg.evaluate("document.querySelector('[data-action=\"news\"]').click()"), "document.querySelectorAll('.news-panel .cl-v').length > 50")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
         opens("storm", "a summon", lambda: pg.evaluate("void playSummon({_item: true, k: 's', r: 5, name: 'X', sub: '', art: '', logo: '', mark: ''})"), "!document.getElementById('summon').hidden")

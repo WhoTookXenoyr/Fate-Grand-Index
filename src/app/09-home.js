@@ -76,16 +76,16 @@ function homeHeroHTML(own, guests) {
   const hand = order.length ? order.map((s, i) => homeCardHTML(s, i, order.length)).join("") : "";
   const lead = own.length
     ? `${plural(own.length, "servant")} in your Chaldea${grailed ? `, ${grailed} of them grailed (${plural(grailTotal(own), "grail")} in all)` : ""}, at an average of Lv ${avg.toFixed(1)}.${guests.length ? ` ${plural(guests.length, "Guest")} ${guests.length === 1 ? "is" : "are"} waiting to be summoned.` : ""}`
-    : "Your Chaldea is empty. Find the servants you own in Past Chaldea, summon them, and they'll gather here.";
+    : S.readOnly ? "This Chaldea is empty." : "Your Chaldea is empty. Tap the servants you own, and they'll gather here.";
   const centre = order.length ? order[Math.floor((order.length - 1) / 2)] : null;
   return `<section class="hm-hero">
     <div class="hm-intro">
       <h2 class="hm-hello">${esc(greeting())}</h2>
       <p class="hm-lead">${esc(lead)}</p>
       <div class="hm-actions">
-        ${own.length ? `<button type="button" class="btn primary" data-action="tab" data-tab="servants">Open your roster</button>` : `<button type="button" class="btn primary" data-action="tab" data-tab="past">Find them in Past Chaldea</button><button type="button" class="btn" data-action="tour">Guide</button>`}
+        ${own.length ? `<button type="button" class="btn primary" data-action="tab" data-tab="servants">Open your roster</button>` : `${S.readOnly ? "" : `<button type="button" class="btn primary" data-action="wl-open">Tap everyone you own</button>`}<button type="button" class="btn" data-action="tab" data-tab="past">Find them in Past Chaldea</button><button type="button" class="btn" data-action="tour">Guide</button>`}
         ${guests.length ? `<button type="button" class="btn" data-action="tab" data-tab="summon">Summoning</button>` : ""}
-        ${S.readOnly ? "" : `<button type="button" class="btn ghost" data-action="home-add">Add a servant</button>`}
+        ${S.readOnly ? "" : `<button type="button" class="btn ghost" data-action="home-add">Add a servant</button>${own.length && own.length < 20 ? `<button type="button" class="btn" data-action="wl-open">Tap everyone you own</button>` : ""}`}
       </div>
     </div>
     ${order.length ? `<div class="hm-table">

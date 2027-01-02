@@ -286,6 +286,14 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## The wall of faces (2 Jan 2027)
+
+- **Item 17 of the road to 1.0**: "A wall of faces: tap everyone you own, then set levels in bulk." `src/app/97-wall.js`, `src/styles/73-wall.css`. It opens over the page from **Add many** on Servants, from Home and the list while they're empty (or nearly), and from Mash's "I already have a list". It's a part of its own (`wall`).
+- **Who you have**: tap faces, Shift and a tap for a row, or a whole class or rarity at once. They join at Lv 1 (`freshServant` in `14-past-chaldea.js`); a Guest moves over the way a summon does it (`guestToRoster` in `08-…`). What's tapped but not added yet waits in `spirit-origin-list:v1:wall`, in this browser only.
+- **Levels**: level, NP, skills, appends, Bond and Fou for everyone tapped. HP and ATK follow the level. Servant Coins stay as they are, because this fills in what's already so in the game.
+- **A roster that's there is safe**: who's on it can't be tapped in the first step, "Only raise" is on, the button says how many change, and Undo goes back step by step but leaves anybody who was changed elsewhere since.
+- **One write** (`wlPut`): all of them are saved together, or none when the browser is full. It does what `writeDoc` does on the way (kit, sync marks, level and log notes), without the progress log. A new wrapper around `writeDoc` that has to see every save needs a line there too. `tests/test_99_wall.py`, `tests/api/test_hosted_wall.py`.
+
 ## 0.99.16-beta: the page in pieces (2 Jan 2027)
 
 - **Item 3 of the road to 1.0**: a lighter page. How it works, the marks and the tests are under [Building](#building), "The site's page in pieces".

@@ -66,7 +66,7 @@ function mtLine() {
   if (MG.step === 3) return mtGot
     ? ["happy", `It's ${mtGot.n}! From now on the simulator uses the game's real rates. Shall I add them to your list?`, [["Add to my list", "keep", 1], ["Not now", "safe"]]]
     : ["curious", "Now the exciting part. Press Summon! Just like in the game, your first one is a ★4 servant for sure.", [skip]];
-  if (MG.old) return ["smile", "Welcome back, then! How would you like to bring your servants in?", (HOSTED && API.on ? [["Sign in", "signin", 1]] : []).concat([["Import a file", "import", HOSTED && API.on ? 0 : 1], ["Go back", "start"]])];
+  if (MG.old) return ["smile", "Welcome back, then! How would you like to bring your servants in?", (HOSTED && API.on ? [["Sign in", "signin", 1]] : []).concat([["Import a file", "import", HOSTED && API.on ? 0 : 1], ["Tap who I have", "wall"], ["Go back", "start"]])];
   if (HOSTED && API.on && API.user) return ["smile", "You're signed in, so your list also syncs to your account. Your other devices will have it too.", [["Wonderful", "end", 1]]];
   if (HOSTED && API.on) return ["calm", "One last thing, Senpai: where should I keep your list? With an account it also syncs to your other devices. Without one it stays in this browser. You can still sign in later.", [["Sign in or make an account", "signin", 1], ["Keep it in this browser", "end"]]];
   return ["calm", "One last thing, Senpai. Your list stays in this browser, so please make a backup with Export now and then.", [["I will", "end", 1]]];
@@ -144,9 +144,7 @@ function mtEnd(quiet) {
 async function mtAdd(no) {
   const x = ATLAS_BY_NO.get(no); if (!x || S.readOnly) return null;
   const have = mineMap().get(no); if (have) return have;
-  const o = atlasToServant(x); delete o.wish;
-  Object.assign(o, {level: 1, npLevel: 1, skills: [1, "Locked", "Locked"], hp: x.hp[0], atk: x.atk[0], fouHp: 0, fouAtk: 0});
-  o.id = slug(x.n, S.servants); o.order = nextOrder(S.servants);
+  const o = freshServant(x); o.id = slug(x.n, S.servants); o.order = nextOrder(S.servants);
   if (!(await writeDoc("servants", o))) return null;
   if (!S.servants.some((v) => v.id === o.id)) S.servants.push(o);
   mineCache = null; return o;
@@ -173,6 +171,7 @@ async function mtDo(v) {
   else if (v === "safe") mtStep(4, {old: false});
   else if (v === "keep") { if (mtBusy || !mtGot) return; mtBusy = true; try { const o = await mtAdd(mtGot.no); if (o) { toast(nmText(o) + " joined your roster!"); renderAll(); mtStep(4, {old: false}); } } finally { mtBusy = false; } }
   else if (v === "import") { const f = document.getElementById("f-import"); if (f) f.click(); }
+  else if (v === "wall") wlOpen(); // (97-wall.js; the first servants added there end this step)
   else if (v === "signin") { acctOpen("signin"); ACCT.after = () => { if (API.user && MG.step === 4 && !MG.old) mtDo("end"); else mtSync(); }; }
 }
 document.addEventListener("click", async (e) => {

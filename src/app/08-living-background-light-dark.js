@@ -372,18 +372,22 @@ playSummon = function (s) {
   });
 };
 const STAT_KEYS = ["level", "npLevel", "skills", "hp", "atk", "fouHp", "fouAtk", "artStage"];
+// a Guest joins the roster as a fresh summon: Lv 1, NP1, skill 1 at Lv 1 and the other two still locked, no Fou, first
+// stage. What was filled in stays as a goal (true when there was something).
+function guestToRoster(cur) {
+  const filled = ["level", "npLevel", "hp", "atk", "fouHp", "fouAtk"].some((k) => (num(cur[k]) || 0) > 1) || (Array.isArray(cur.skills) && cur.skills.some((v) => typeof v === "number" && v > 1));
+  if (filled) cur.goal = {level: num(cur.level), skills: Array.isArray(cur.skills) ? cur.skills.slice() : null, hp: num(cur.hp), atk: num(cur.atk), fouHp: num(cur.fouHp), fouAtk: num(cur.fouAtk)};
+  cur.level = 1; cur.npLevel = 1; cur.skills = [1, "Locked", "Locked"]; cur.fouHp = 0; cur.fouAtk = 0; cur.hp = null; cur.atk = null;
+  if (artOf(cur, "1")) cur.artStage = "1";
+  delete cur.wish; return filled;
+}
 summonServant = async function (id) {
   const s = S.servants.find((x) => x.id === id); if (!s || !s.wish || S.readOnly) return;
   await playSummon(s);
   const cur = S.servants.find((x) => x.id === id) || s;
   if (S.editing) dropFormArt();
   const before = {}; STAT_KEYS.forEach((k) => { before[k] = cur[k] === undefined ? undefined : JSON.parse(JSON.stringify(cur[k])); });
-  const filled = ["level", "npLevel", "hp", "atk", "fouHp", "fouAtk"].some((k) => (num(cur[k]) || 0) > 1) || (Array.isArray(cur.skills) && cur.skills.some((v) => typeof v === "number" && v > 1));
-  if (filled) cur.goal = {level: num(cur.level), skills: Array.isArray(cur.skills) ? cur.skills.slice() : null, hp: num(cur.hp), atk: num(cur.atk), fouHp: num(cur.fouHp), fouAtk: num(cur.fouAtk)};
-  // a fresh summon: Lv 1, NP1, skill 1 at Lv 1 and the other two still locked, no Fou, first stage
-  cur.level = 1; cur.npLevel = 1; cur.skills = [1, "Locked", "Locked"]; cur.fouHp = 0; cur.fouAtk = 0; cur.hp = null; cur.atk = null;
-  if (artOf(cur, "1")) cur.artStage = "1";
-  delete cur.wish; S.tab = "servants"; S.selected = id; S.editing = null; S.justSummoned = id;
+  const filled = guestToRoster(cur); S.tab = "servants"; S.selected = id; S.editing = null; S.justSummoned = id;
   await writeDoc("servants", cur); renderAll(); window.scrollTo({top: 0});
   if (filled) toastAction(cur.name + " joined your roster at Lv 1. Their Guests stats are kept as a goal.", "Keep the old stats", async () => {
     STAT_KEYS.forEach((k) => { if (before[k] === undefined) delete cur[k]; else cur[k] = before[k]; }); delete cur.goal;

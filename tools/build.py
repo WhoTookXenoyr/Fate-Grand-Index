@@ -4,6 +4,9 @@
                                       and build/seeded.html (sample roster from tests/fixtures, for tests)
     python3 tools/build.py --check    builds in memory and fails if dist/ or site/ is not what src/ gives
 
+2 Jan 2027: nothing it makes is committed any more (.gitignore). Cloudflare Pages runs it as the site's build command, and
+the tests and the data jobs run it themselves.
+
 It also writes server/gacha_pool.js (0.69.0): every servant the Packs can give, for the server.
 
 It also writes site/, the folder Cloudflare Pages serves (0.26.0): the same page as index.html with the app's manifest
@@ -248,12 +251,12 @@ def main():
     syntax_check(app)
     if check:
         with open(DIST, encoding="utf-8", newline="") as f:
-            if f.read() != html: raise SystemExit("dist/Fate_Grand_Index.html is out of date: run python3 tools/build.py and commit it")
+            if f.read() != html: raise SystemExit("dist/Fate_Grand_Index.html is out of date: run python3 tools/build.py")
         for rel, data in site_files(html).items():
             path = os.path.join(SITE, *rel.split("/"))
-            if not os.path.exists(path) or open(path, "rb").read() != data: raise SystemExit("site/%s is out of date: run python3 tools/build.py and commit it" % rel)
-        if not os.path.exists(POOL) or open(POOL, encoding="utf-8").read() != gacha_pool(): raise SystemExit("server/gacha_pool.js is out of date: run python3 tools/build.py and commit it")
-        if not os.path.exists(LIBRORUM) or open(LIBRORUM, encoding="utf-8").read() != librorum_data(): raise SystemExit("server/librorum_data.js is out of date: run python3 tools/build.py and commit it")
+            if not os.path.exists(path) or open(path, "rb").read() != data: raise SystemExit("site/%s is out of date: run python3 tools/build.py" % rel)
+        if not os.path.exists(POOL) or open(POOL, encoding="utf-8").read() != gacha_pool(): raise SystemExit("server/gacha_pool.js is out of date: run python3 tools/build.py")
+        if not os.path.exists(LIBRORUM) or open(LIBRORUM, encoding="utf-8").read() != librorum_data(): raise SystemExit("server/librorum_data.js is out of date: run python3 tools/build.py")
         print("dist/Fate_Grand_Index.html, site/, server/gacha_pool.js and server/librorum_data.js match src/")
         return
     write(DIST, html)

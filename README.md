@@ -11,7 +11,7 @@ As of November 2026, the app will no longer be updated.
 
 | Path | What it is |
 |---|---|
-| `dist/Fate_Grand_Index.html` | The built page, the file you open in a browser. Built from `src/`, never edited by hand. |
+| `dist/Fate_Grand_Index.html` | The built page as one file you can open in a browser. Made by `tools/build.py`, not in the repo (2 Jan 2027). |
 | `src/page.html` | The page itself; `@@styles@@` and `@@app@@` mark where the style sheets and the script go. |
 | `src/styles/*.css` | The style sheets, joined in name order. |
 | `src/app/*.js` | The script, joined in name order into one script (the files share one scope; they are parts, not separate modules). |
@@ -21,7 +21,7 @@ As of November 2026, the app will no longer be updated.
 | `src/data/atlas_jp.json` | JP's data for the JP Chaldea (0.62.0), made by `tools/gen_atlas.py --region jp`; published as `site/data/jp-<hash>.json`. |
 | `src/boot.js` | Runs first and picks the region (0.62.0); the whole of `src/app` runs inside it. |
 | `tools/build.py` | Puts `src/` together into `dist/Fate_Grand_Index.html` and `site/`. |
-| `site/` | The hosted site (built): the page as `index.html` with the app's manifest, service worker (`sw.js`), icons and `_headers`. Cloudflare Pages serves this folder. |
+| `site/` | The hosted site (built, not in the repo): the page as `index.html` with the app's manifest, service worker (`sw.js`), icons and `_headers`. Cloudflare Pages builds and serves this folder. |
 | `src/site/` | What `site/` is made from: `head.html` (added to the page's head), `sw.js`, `manifest.webmanifest`, `_headers`, the icons. |
 | `functions/`, `server/` | The hosted site's `/api/` (Cloudflare Pages Functions): accounts, sync, pictures, friends. `server/app.js` lists every address. |
 | `docs/hosting.md` | Putting the site online on Cloudflare, step by step. |
@@ -35,12 +35,12 @@ Needs Python 3 (standard library only). Node is used for a syntax check when it 
 
 ```sh
 python3 tools/build.py           # writes dist/Fate_Grand_Index.html and build/seeded.html (sample roster, for tests)
-python3 tools/build.py --check   # fails if dist/ is not what src/ builds
+python3 tools/build.py --check   # fails if what's built is not what src/ gives
 ```
 
-Commit `dist/Fate_Grand_Index.html` together with the `src/` change that produced it.
+**Nothing it builds is committed** (2 Jan 2027): `dist/`, `site/`, `server/gacha_pool.js` and `server/librorum_data.js` are in `.gitignore`. Cloudflare Pages runs `python3 tools/build.py` as its build command, and the tests and the data jobs run it themselves. Before, every pull request changed these files, so any two were in conflict. A branch from before then conflicts once: merge `main` into it and keep the files deleted (`git rm -r --cached site dist server/gacha_pool.js server/librorum_data.js`). Without Python, the newest page as one file is under **Actions → Build and test**, in a run on `main`: the artifact `Fate_Grand_Index`.
 
-When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-data.yml`) does this by itself: every three days (the 1st, 4th, … 28th of the month at 16:23 UTC; every four hours until 22 Nov 2026, when each update came to need an approval click) it asks Atlas Academy whether NA's data changed, and when it did it downloads it, rebuilds the page and opens a pull request from `na-data` into `main` (one, rebuilt on top of `main` whenever NA's data changes again until it's merged). Servants NA has now leave `data/atlas/upcoming.json`, so their pages use NA's own text. By hand, on a machine that can reach Atlas Academy:
+When the Atlas Academy data changes, the **NA data** job (`.github/workflows/na-data.yml`) does this by itself: every three days (the 1st, 4th, … 28th of the month at 16:23 UTC; every four hours until 22 Nov 2026, when each update came to need an approval click) it asks Atlas Academy whether NA's data changed, and when it did it downloads it, rebuilds the page and opens a pull request from `na-data` into `main` (one, rebuilt on top of `main` whenever NA's data changes again, or when a merge puts it in conflict (`na-data-follow.yml`), until it's merged). Servants NA has now leave `data/atlas/upcoming.json`, so their pages use NA's own text. By hand, on a machine that can reach Atlas Academy:
 
 ```sh
 python3 tools/fetch_na.py        # downloads NA's exports into data/atlas/ when they changed (--force: anyway)
@@ -111,7 +111,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 
 ## The hosted site: app, accounts, sync and friends (0.26.0)
 
-- **Hosting**: Cloudflare Pages serves `site/` and runs `functions/` (which hands every `/api/` request to `server/app.js`) with a D1 database bound as `DB`, an optional R2 bucket `PICS` for uploaded pictures (else they're kept in D1), and the secrets `PEPPER`, `DISCORD_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`. The tables are made by the first request (`server/schema.js`). `docs/hosting.md` has the setup.
+- **Hosting**: Cloudflare Pages builds `site/` (build command `python3 tools/build.py`), serves it and runs `functions/` (which hands every `/api/` request to `server/app.js`) with a D1 database bound as `DB`, an optional R2 bucket `PICS` for uploaded pictures (else they're kept in D1), and the secrets `PEPPER`, `DISCORD_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`. The tables are made by the first request (`server/schema.js`). `docs/hosting.md` has the setup.
 - **The app** (`src/app/40-app.js`, `src/site/sw.js`): the service worker keeps the page and icons, so the app opens offline; a new build has a new `sw.js` (named after the page's hash), and the page offers to reload into it. Install buttons appear where the browser allows it.
 - **Accounts** (`41-account.js`, `server/auth.js`): the password is turned into a key in the browser (PBKDF2-SHA256, 600,000 rounds, salted with the email) and only the key is sent; the server keeps an HMAC of it with `PEPPER` (the free Workers plan's 10 ms of CPU can't hash passwords itself). No emails: recovery codes. Discord and Google with PKCE. Sessions in an HttpOnly, SameSite=Lax cookie; every change needs the `X-FGI` header.
 - **Sync** (`42-sync.js`, `server/sync.js`): local-first. Saves through `localDb` and the remembered keys (`EXTRA_KEYS`) are noted in `spirit-origin-list:v1:sync` and sent; the server numbers every change, so pulling is "since N". Last save wins per entry; a change waiting to go out is never overwritten. Uploaded pictures go up once; other devices show them from `/api/pics/<owner>/<id>` and copy them into IndexedDB. Since 0.54.1 a roster has a share of the database (`users.docs_bytes`, 20 MB or `DOC_QUOTA_MB`; an entry counts 64 + its id + its text, a deleted one 64 + its id) and a pace (6000 entries an hour). Past either, the server answers 507 or 429; the page keeps the changes, pauses sending (until the server's time, or ten minutes) and still pulls.
@@ -611,7 +611,7 @@ Noyr (29 Dec 2026): "the quiet paper can have a bit of gold after all". In the P
   - **Every change is one D1 batch** that first moves the player's `ver` from the value read; every other statement acts only if that happened, so two requests at once can't spend the same packs or move the same card. CHECK constraints are the backstop.
   - **Limits:** 600 packs opened an hour, 300 other changes, 40 offers and 10 open at once, 60 config saves; reads count like a roster's; new rows check and count toward the space ceiling.
   - **The owner** (`OWNER`, `isOwner`): `PUT gacha/cfg` (`cfgClean` checks everything and says what's wrong, e.g. a pack that can't give anything) and `GET gacha/stats`.
-  - `server/gacha_pool.js` is generated by `tools/build.py` from the page's data (every servant and Craft Essence with rarity, class or kind; JP's own with names and faces), checked by `--check`, and committed by the data job.
+  - `server/gacha_pool.js` is generated by `tools/build.py` from the page's data (every servant and Craft Essence with rarity, class or kind; JP's own with names and faces), and made with every build (not committed since 2 Jan 2027).
 - **The page** (`81-packs.js`, `54-packs.css`):
   - **Open:** your packs, the timer, Fragments, the pity count, today's packs (with the streak) and a gift; each pack type with its cover, countdown, featured cards and chances.
   - **The stage** (`#pk-stage`, a dialog): the pack, torn by hand (a drag across its top edge lifts 12 pieces from the side you start, `--tp`; a tap still opens it), a fake-out when something big is inside (`cfg.fake`%: an Epic cracks, a Legendary catches fire, a god pack glitches), the cards face down (a corner drags back to show the tier's colour, `--s`), turned one at a time or all at once; the top two tiers dim the room with light from behind, the top one rises. Transform and opacity only; no text selection or picture drag on the stage (either cancels a drag); with reduced motion the cards come out turned over.

@@ -18,7 +18,7 @@ You need:
 
 ## 0. Before you start
 
-Merge the pull requests in order: #11 (0.24.0), #12 (0.25.0), then #13 (0.26.0). The site is built from what's on `main`, and the `site/` folder it serves only exists from 0.26.0 on.
+Merge the pull requests in order: #11 (0.24.0), #12 (0.25.0), then #13 (0.26.0). The site is built from what's on `main`, and the site only exists from 0.26.0 on.
 
 To try it before merging, skip ahead. Cloudflare also builds every branch as a *preview* (see step 7).
 
@@ -32,7 +32,7 @@ To try it before merging, skip ahead. Cloudflare also builds every branch as a *
 5. **Production branch:** `main`.
 6. **Build settings:**
    - Framework preset: **None**
-   - Build command: *(leave empty)*
+   - Build command: **`python3 tools/build.py`** (empty until 2 Jan 2027, when the built site was still in the repo)
    - Build output directory: **`site`**
    - Root directory: *(leave empty)*
 7. Click **Save and Deploy**. The first deploy works, but signing in won't until steps 2–4 are done.

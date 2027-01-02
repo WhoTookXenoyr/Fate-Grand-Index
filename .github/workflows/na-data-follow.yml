@@ -1,19 +1,22 @@
 name: NA data follows main
 
-# 11 Dec 2026, Noyr: the NA data pull request (branch na-data, from na-data.yml) kept falling into conflicts with main,
-# since feature pull requests and the data job both change the built files (dist, site, src/data/...). Rebasing those
-# by git can't work, so after every push to main (a merge) while that pull request is open, this starts the NA data
-# job on main with "force": it downloads NA's and JP's data again, rebuilds the page on top of the new main and
-# force-pushes na-data (tools/bot_commit.sh), so the pull request stays mergeable without anyone's help.
-# It does nothing when no NA data pull request is open (the merge of na-data itself closes it first).
+# 11 Dec 2026, Noyr: the NA data pull request (branch na-data, from na-data.yml) kept falling into conflicts with main.
+# Rebasing generated data by git can't work, so this starts the NA data job on main with "force": it downloads NA's and
+# JP's data again, rebuilds it on top of the new main and force-pushes na-data (tools/bot_commit.sh), so the pull request
+# stays mergeable without anyone's help.
 # Each rebuild is a new push from the bot, so the pull request needs the "Approve workflows to run" click again
 # before it can merge (see tools/bot_commit.sh).
+# 2 Jan 2027: it used to do this after every merge, since every pull request changed the built files (dist, site). Those
+# aren't committed any more, so now it's only when a rebuild is needed: the pull request is in conflict with the new main, or
+# main changed the scripts that make the data. Any other merge leaves the pull request, and its approval, alone.
+# It does nothing when no NA data pull request is open (the merge of na-data itself closes it first).
 on:
   push:
     branches: [main]
 
 permissions:
   actions: write # to start na-data.yml
+  contents: read
   pull-requests: read
 
 # a burst of merges only needs the last one's rebuild (na-data.yml queues its own runs on main)
@@ -24,17 +27,35 @@ concurrency:
 jobs:
   rebuild:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Rebuild the NA data pull request on the new main
+      - name: Is the NA data pull request open?
+        id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           open=$(gh api "repos/$GH_REPO/pulls?state=open&base=main&head=${GITHUB_REPOSITORY_OWNER}:na-data" --jq '.[0].number // empty')
-          if [ -z "$open" ]; then
-            echo "No NA data pull request is open: nothing to rebuild." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "open=$open" >> "$GITHUB_OUTPUT"
+          [ -n "$open" ] || echo "No NA data pull request is open: nothing to rebuild." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.open != ''
+        with:
+          fetch-depth: 0 # the merge below needs the commit the two branches share
+          filter: blob:none
+
+      - name: Rebuild it on the new main, if it needs that
+        if: steps.pr.outputs.open != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ steps.pr.outputs.open }}
+        run: |
+          why=$(tools/data_pr_stale.sh HEAD origin/na-data)
+          if [ -z "$why" ]; then
+            echo "Pull request #$PR still fits on ${GITHUB_SHA::7}: left alone." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           gh workflow run na-data.yml --ref main -f force=true
-          echo "Started the NA data job on main to rebuild pull request #$open on top of ${GITHUB_SHA::7}." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Started the NA data job on main to rebuild pull request #$PR on top of ${GITHUB_SHA::7}: $why." | tee -a "$GITHUB_STEP_SUMMARY"

@@ -35,6 +35,8 @@ with sync_playwright() as p:
             shown = "[...document.querySelectorAll('#dossier .sp-fou')].map((x) => getComputedStyle(x).visibility === 'visible')"
             r1 = pg.evaluate(fou); pg.mouse.move(2, 2); pg.wait_for_timeout(300); off = pg.evaluate(shown); pg.locator("#dossier .has-fou").nth(2).hover(); pg.wait_for_timeout(400); on = pg.evaluate(shown)
             check(f"ATK and HP with 1,000 and 2,000 Fou, one row at a time on hover ({r1}, {on})", len(r1) == 6 and r1[0] == ["ATK", "Lv 90 with Fou +1,00012,556 +2,00013,556"] and r1[2] == ["Lv 100 Grail ATK", "Lv 100 with Fou +1,00013,650 +2,00014,650"] and not any(off) and on == [False, False, True, False, False, False])
+            lib = pg.evaluate("[document.querySelector('#dossier .sp-lib a').href, document.querySelector('.side-sis').href, [...document.querySelectorAll('.site-foot a')].filter((a) => /librorum/.test(a.href)).length]")
+            check(f"the way to Fate/Grand Librorum: their page there, and the site in the menu and the footer ({lib})", lib == ["https://fategrandindex.com/librorum/#/servant/353", "https://fategrandindex.com/librorum/", 1])
             check(f"the hits of every card ({r['sh']})", [x[-1] for x in r["sh"]] == list("4345"))
             st = pg.evaluate("[...document.querySelectorAll('.sp-params > div')].map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent, x.querySelectorAll('.on').length])")
             check(f"Stats: a bar for each rank ({st})", st[0] == ["Strength", "E", 1] and st[2] == ["Agility", "C", 3] and st[3] == ["Mana", "A++", 5] and len(st) == 6)
@@ -53,7 +55,7 @@ with sync_playwright() as p:
             pg.click(".ws-rail [data-i='1']"); pg.wait_for_timeout(250); pg.fill("#ws-name", "Nobody Anyone Knows"); pg.wait_for_timeout(300); pg.click(".ws-rail [data-i='8']"); pg.wait_for_timeout(250); pg.click('[data-ws="save"]'); pg.wait_for_timeout(1200)
             pg.evaluate("location.hash = '#servants'"); pg.wait_for_timeout(500); pg.evaluate("[...document.querySelectorAll('#list .row[data-id]')].find((x) => x.textContent.includes('Nobody Anyone')).click()"); pg.wait_for_timeout(900)
             n = pg.evaluate("""(() => { const d = document.getElementById('dossier'); return [d.querySelector('h2').textContent, d.querySelectorAll('.sp-info').length, d.querySelectorAll('.mt-asc, .sp-avail, .sp-stats').length, /undefined|NaN/.test(d.textContent)]; })()""")
-            check(f"a servant of your own: the usual numbers, and no materials or summons ({n})", n[0].startswith("Nobody Anyone Knows") and n[1] == 1 and n[2] == 0 and not n[3])
+            check(f"a servant of your own: the usual numbers, and no materials or summons ({n})", n[0].startswith("Nobody Anyone Knows") and n[1] == 1 and n[2] == 0 and not n[3] and not pg.locator("#dossier .sp-lib").count())
         pg.context.close()
     # 0.96.0: what you have of each material, under what a step takes
     for w in (1280, 390):
@@ -84,6 +86,22 @@ with sync_playwright() as p:
         r = typed("qp", r["qp"] - 1); check(f"{w}px: QP one short isn't rounded up to enough ({r['q']})", "enough" not in r["q"] and r["q"].split("/")[0] != r["q"].split("/")[1])
         r = typed("qp", 2123456789); check(f"{w}px: plenty of QP, in short, and nothing wider than the page ({r['q']}, {r['over']}, {r['pl']})", r["q"].startswith("2.12B/") and r["over"] <= 0 and all(x == "2123456789" for x in r["pl"]))
         pg.evaluate("document.querySelector('#dossier .mt-asc').scrollIntoView()"); pg.wait_for_timeout(300); pg.screenshot(path=f"{sp}/have_{w}.png"); pg.context.close()
+    # Past Chaldea's page says the same: every fact of hers, the hits and the parameters as on your own page
+    for look, w in (("beta", 1280), ("paper", 390)):
+        pg = page(b, look, "modern", w); OWN = """(q) => { const d = document.querySelector(q), t = (s) => [...d.querySelectorAll(s)].map((x) => x.textContent.replace(/\\s+/g, ' ').trim()); return {f: t('.sp-f:not(.tags)'), tr: t('.sp-f.tags .tr-tag').sort(), h: t('.sp-hits li'), p: t('.sp-params > div'), over: d.scrollWidth - d.clientWidth}; }"""
+        own = pg.evaluate(OWN, "#dossier"); pg.evaluate("location.hash = '#past/353'"); pg.wait_for_selector("#pc-dlg .sp-info"); pg.wait_for_timeout(500); pc = pg.evaluate(OWN, "#pc-dlg .pcd-panel")
+        check(f"{look}, {w}px: Past Chaldea has the same Servant info, hits and Stats, not wider than the page ({len(pc['f'])}, {[x for x in zip(own['f'], pc['f']) if x[0] != x[1]]}, {pc['over']})", len(pc["f"]) > 15 and pc["f"] == own["f"] and len(pc["tr"]) == 5 and pc["tr"] == own["tr"] and pc["h"] == own["h"] and len(pc["p"]) == 6 and pc["p"] == own["p"] and pc["over"] <= 0)
+        # and the materials, Bond Level and Availability: all of it still to come, though she's on your list at Lv 90
+        m = pg.evaluate("(() => { const d = document.getElementById('pc-dlg'), n = (s) => d.querySelectorAll(s).length; return [n('.mt-asc li'), n('.mt-skill > .sp-ml-list li'), n('.sp-ap li'), n('.sp-mats li.done'), n('.sp-bond > li'), n('.sp-bond > .got'), n('.sp-av li'), /undefined|NaN/.test(d.textContent)]; })()")
+        check(f"{look}, {w}px: what she costs from the start, her bond levels and summons ({m})", m[:6] == [4, 9, 9, 0, 15, 0] and m[6] > 0 and not m[7])
+        q = "(() => { const d = document.querySelector('#pc-dlg .mt-skill'); return [+d.querySelector('.sp-item b').textContent, d.getBoundingClientRect().top]; })()"
+        pg.evaluate("document.querySelector('#pc-dlg .mt-skill').scrollIntoView()"); a = pg.evaluate(q); pg.click('#pc-dlg [data-action="sp-all3"][data-v="1"]'); pg.wait_for_timeout(300); c = pg.evaluate(q)
+        check(f"{look}, {w}px: All 3 skills works there and the page stays put ({a}, {c})", c[0] == 3 * a[0] and abs(a[1] - c[1]) < 40)
+        pg.screenshot(path=f"{sp}/pcmats_{w}.png"); pg.evaluate("document.querySelector('#pc-dlg .sp-bondsec').scrollIntoView()"); pg.wait_for_timeout(200); pg.screenshot(path=f"{sp}/pcbond_{w}.png")
+        pg.click("#pc-dlg .sp-bce-p"); pg.wait_for_timeout(300); ce = pg.locator("#pcd-title").inner_text(); pg.click("#pc-dlg .pcd-back button"); pg.wait_for_timeout(300)
+        check(f"{look}, {w}px: her Bond CE opens and leads back to her ({ce})", "The Color White" in ce and pg.locator("#pcd-title").inner_text() == "Lady Avalon")
+        pg.click('#pc-dlg .sp-f.tags [data-v="Round Table Knight"]'); pg.wait_for_timeout(400)
+        check(f"{look}, {w}px: a trait there lists everyone with it", pg.locator("#pc-dlg").is_hidden() and pg.locator('[data-pc-f="tr"]').input_value() == "Round Table Knight"); pg.context.close()
     check(f"Paper's picture is at least as big as the others' ({art})", art["paper", "modern", 1280] >= art["beta", "modern", 1280] and art["paper", "compact", 1280] >= art["beta", "compact", 1280])
     b.close()
 check(f"no page errors ({errs[:3]})", not errs)

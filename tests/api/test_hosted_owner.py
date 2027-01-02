@@ -82,7 +82,7 @@ def run(base):
         u = a.evaluate(UP + ".all()")
         check(f"signed out: all {N} locked", len(u) == N and not any(x["open"] for x in u) and a.evaluate(UP + ".owner()") is False)
         a.click(f'.up-card[data-no="{FIRST["no"]}"]'); a.wait_for_timeout(400)
-        check(f"{FIRST['n']}'s page is the locked one", a.locator("#pc-dlg .up-lockpage").count() == 1 and a.locator("#pc-dlg .pcd-stats").count() == 0)
+        check(f"{FIRST['n']}'s page is the locked one", a.locator("#pc-dlg .up-lockpage").count() == 1 and a.locator("#pc-dlg .sp-facts").count() == 0)
         a.keyboard.press("Escape"); a.wait_for_timeout(200)
         # ---------- another account ----------
         sign_in(a, "someone@example.test", PW); a.wait_for_timeout(6000)
@@ -98,7 +98,7 @@ def run(base):
         check("their cards have no lock, and the row says why", o.locator(".up-card .up-lock").count() == 0 and "You're the owner" in o.locator(".up-row").inner_text())
         o.click(f'.up-card[data-no="{LAST["no"]}"]'); o.wait_for_timeout(500)
         d = o.locator("#pc-dlg")
-        check(f"{LAST['n']}'s full page, marked as only theirs", d.locator(".pcd-stats").count() == 1 and "Only you can see this page" in d.locator(".up-note").inner_text())
+        check(f"{LAST['n']}'s full page, marked as only theirs", d.locator(".sp-facts").count() == 1 and "Only you can see this page" in d.locator(".up-note").inner_text())
         o.click('#pc-dlg [data-action="pc-summon"]'); o.wait_for_timeout(1500)
         for _ in range(6):
             sk = o.get_by_role("button", name="Skip")

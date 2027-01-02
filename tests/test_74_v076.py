@@ -52,7 +52,7 @@ with sync_playwright() as p:
     check("a Past Chaldea button beside Compare", pc.count() == 1 and pg.evaluate("document.querySelector('#dossier .d-head-actions .pc-link').previousElementSibling.dataset.action") == "vs-add")
     pc.click(); pg.wait_for_timeout(600)
     check("it opens the same servant in Past Chaldea", pg.locator("#pc-dlg .pcd-name, .pcd-name").first.is_visible() and CU["n"] in pg.locator(".pcd-name").first.inner_text())
-    check("Past Chaldea's facts list NP Charge too", "NP Charge ATK 0.69%" in pg.locator(".pcd-facts").first.inner_text())
+    check("Past Chaldea's facts list NP Charge too", pg.locator(".pcd-info .bs-na dd").inner_text() == "0.69%")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
 
     # ---------- Versus: a colour for each group ----------

@@ -1054,6 +1054,33 @@ if JPR:
                   "t": int(w.get("opened") or 0), "q": int(w.get("quests") or 0)}
                  for w in (json.load(_open(_sp)) if _has(_sp) else []) if isinstance(w, dict) and isinstance(w.get("id"), int) and 100 <= w["id"] < 1000]
     data["W"].sort(key=lambda w: (w["t"], w["id"]))
+    # 0.98.2: Azrael's Mausoleum (tools/fetch_hell_trials.py): the Hell Trials with their foes and missions, the Blue
+    # Flame shop, and the items' names and pictures, in our own English (data/hell_trials_en.json). A month we haven't
+    # written yet keeps Atlas Academy's text, mostly Japanese, with the game's hints, and the page says so.
+    _hp, _he = os.path.join(SRC, "hell_trials.json"), os.path.join(ROOT, "data", "hell_trials_en.json")
+    data["HT"] = None
+    if _has(_hp):
+        ht, en = json.load(_open(_hp)), json.load(open(_he, encoding="utf-8")) if os.path.exists(_he) else {}
+        ht_cls = lambda c: CLS.get(c) or next((v for k, v in CLS.items() if c.startswith(k)), "")
+        for t in ht["trials"]:
+            e = en.get("trials", {}).get(str(t["id"]))
+            t["jn"] = re.sub(r"^【.*?】", "", t.pop("n")).strip()
+            if e: t.pop("hint"); t.update(t=e["t"], src=e["src"], rules=e["rules"], acts=e["acts"])
+            foes = (e or {}).get("foes", {})
+            # (several of one kind are lettered: 野良犬 A)
+            name = lambda n: re.sub(r"^(.*?)( [A-Z])?$", lambda m: foes.get(m.group(1), m.group(1)) + (m.group(2) or ""), n)
+            for w in t["waves"]:
+                for f in w:
+                    f["n"] = name(f["n"]); f["c"] = ht_cls(f["c"]); f["a"] = ATTR.get(f["a"], "")
+                    if f.get("forms"): f["forms"] = [[name(n), ht_cls(c)] for n, c in f["forms"]]
+            for m in t["ms"]:
+                if e and len(e["m"]) == len(t["ms"]):
+                    m["n"] = e["m"][m["k"] - 1]
+                    if str(m["k"]) in e.get("who", {}): m["w"] = e["who"][str(m["k"])]
+                else: m["n"] = re.sub(r"^【.*?】", "", m["n"]).strip()
+        for k, n in en.get("items", {}).items():
+            if k in ht["items"]: ht["items"][k][0] = n
+        data["HT"] = ht
     out_path = os.path.join(ROOT, "src", "data", "atlas_jp.json")
     # (like tools/check_data.py for NA: a partial export from Atlas Academy mustn't take servants, Craft Essences or
     # Command Codes away from the JP Chaldea; the job then keeps the JP data the page had)

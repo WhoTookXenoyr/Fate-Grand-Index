@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.98.1-beta";
+const APP_VER = "0.98.2-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.98.2-beta", d: "2 Jan 2027", t: "Azrael's Mausoleum", i: [
+    "JP Chaldea: a new page, <b>Mausoleum</b>, for the monthly <b>Hell Trials</b>. Every trial since August 2026 is there in English: the enemies with each HP bar, the special rules, what the first clear gives and all 15 missions.",
+    "<b>Tick the missions</b> you've cleared and it counts your <b>Blue Flames</b>, and how far you are from the Holy Grails at 90 and 180 missions.",
+    "Some missions ask for a trait, a class or a certain skill. Those show <b>which of your servants fit</b>.",
+    "The <b>Blue Flame shop</b>: mark what you bought, and it says if you can still get the rest before it restocks.",
+  ]},
   {v: "0.98.1-beta", d: "2 Jan 2027", t: "Fate/Grand Librorum opens", i: [
     "<b>Fate/Grand Librorum</b>, the sister site, is open to everyone with an account here: who every servant is and why they're that class, their skills explained, and the story to read from the start, with its pictures, music and voices.",
     "You get there from the <b>menu</b>, beside the NA and JP switch, and from the bottom of every page. Librorum has a button back.",

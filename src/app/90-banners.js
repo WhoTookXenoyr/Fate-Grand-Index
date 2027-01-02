@@ -92,6 +92,7 @@ function bnCardHTML(x, want) {
     ${hits.length ? `<p class="bn-hit">${hits.slice(0, 4).map((y) => `<b>${esc(y.n)}</b> ${w.sure ? "from" : "around"} ${esc(bnDate(first(y)))}`).join(" · ")}${hits.length > 4 ? " · and " + (hits.length - 4) + " more" : ""}</p>` : ""}
     ${open ? `<div class="bn-o">${c.i ? `<img class="bn-pic" src="https://static.atlasacademy.io/JP/SummonBanners/img_summon_${c.i}.png" alt="JP's banner" width="1344" height="576" loading="lazy" decoding="async">` : ""}
       <p class="bn-jp">On JP it ran from ${esc(bnDate(c.s * BN_DAY, true))} to ${esc(bnDate(c.e * BN_DAY, true))}${c.j && c.j !== c.n ? `: <span lang="ja">${esc(c.j)}</span>` : ""}.${c.gs ? ` It also had ${plural(c.gs, "guaranteed summon")} for paid Saint Quartz.` : ""}${c.k === "jp" ? " It went with something in Japan, and NA has skipped most of those." : ""}</p>
+      ${S.readOnly ? "" : `<p class="bn-acts"><button type="button" class="btn sm" data-action="bp-plan" data-k="${esc(bpKey(c))}"${hits.length ? ` data-no="${hits[0].no}"` : ""}>Plan quartz for this</button><button type="button" class="btn ghost sm" data-action="bp-cal" data-k="${esc(bpKey(c))}">Add to calendar</button></p>`}
       ${bnDaysHTML(x, want)}</div>` : ""}</li>`;
 }
 function bnResultsHTML() {

@@ -77,7 +77,7 @@ def data():
     ids = {str(c["id"]) for c in chapters}
     for n, (l, _) in locks.items():
         if l != "other" and l not in ids: raise SystemExit("notes/locks.txt: no chapter %s (servant %d)" % (l, n))
-    return {"servants": out, "chapters": chapters, "names": jpnames(), "tl": tl_names(), "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
+    return {"servants": out, "chapters": chapters, "names": jpnames(), "tl": tl_names(), "novels": novels(ids), "world": world(out, chapters, set(place.values())), "classes": [dict(zip(("c", "nm", "sub", "w", "y"), r)) for r in rows("classes.txt", 5)],
             "skills": dict(rows("skills.txt", 2)), "words": words(ids), "ces": essences({s["id"]: s["collectionNo"] for s in raw if s["collectionNo"]})}
 
 def tl_names():
@@ -85,6 +85,13 @@ def tl_names():
     d = os.path.join(HERE, "tl")
     if not os.path.isdir(d): return []
     return sorted(n for n in os.listdir(d) if n.endswith(".txt") and os.path.isfile(os.path.join(d, n)))
+
+def novels(chapters):
+    """The chapters that can be read as a novel (novel/<war>.txt: our own narration; what the characters say is fetched from Atlas Academy by src/novel.js)."""
+    out = sorted(int(n[:-4]) for n in os.listdir(os.path.join(HERE, "novel")) if n.endswith(".txt"))
+    for n in out:
+        if str(n) not in chapters: raise SystemExit("novel/%d.txt: no such chapter" % n)
+    return out
 
 def jpnames():
     """Who is speaking, in English, for the chapters that are only in Japanese: every servant's full name, and the short ones in notes/names.txt."""
@@ -145,7 +152,7 @@ def files():
     names = re.findall(r"@keyframes ([\w-]+)", text("src", "app.css") + text("src", "paper.css"))
     if twice := sorted({n for n in names if names.count(n) > 1}): raise SystemExit("two animations share a name in the CSS, and the last one wins everywhere: " + ", ".join(twice))
     out = {"index.html": text("src", "index.html").encode(), "app.css": (text("src", "app.css") + text("src", "paper.css")).encode(), "data.js": data_js().encode()}
-    for n in ("app.js", "well.js", "map.js", "earth.js", "world.js", "reader.js", "stage.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "own.js", "own2.js"): out[n] = text("src", n).encode()
+    for n in ("app.js", "well.js", "map.js", "earth.js", "world.js", "reader.js", "novel.js", "stage.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "own.js", "own2.js"): out[n] = text("src", n).encode()
     for n in ("logo.webp", "logo-dark.webp"):
         with open(os.path.join(HERE, "src", n), "rb") as f: out[n] = f.read()
     for n in sorted(os.listdir(os.path.join(HERE, "fonts"))):
@@ -161,6 +168,7 @@ def files():
     tl_dir = os.path.join(HERE, "tl")
     for n in tl_names():
         with open(os.path.join(tl_dir, n), "rb") as f: out["tl/" + n] = f.read()
+    for n in sorted(os.listdir(os.path.join(HERE, "novel"))): out["novel/" + n] = text("novel", n).encode()
     return out
 
 MIME = {"webp": "image/webp", "mp3": "audio/mpeg", "wav": "audio/wav", "txt": "text/plain;charset=utf-8"}
@@ -168,10 +176,12 @@ def single():
     f = files(); html = f["index.html"].decode()
     f["own.js"] = re.sub(r'"(own/[\w./-]+)"', lambda m: '"data:%s;base64,%s"' % (MIME[m.group(1).rsplit(".", 1)[1]], base64.b64encode(f[m.group(1)]).decode()), f["own.js"].decode()).encode()
     css = re.sub(r"url\((fonts/[\w.-]+)\)", lambda m: "url(data:font/woff2;base64,%s)" % base64.b64encode(f[m.group(1)]).decode(), f["app.css"].decode())
+    # a page opened from your own computer can't fetch the file beside it
+    f["data.js"] += ("window.FGL_NOVELS=" + json.dumps({n[6:-4]: f[n].decode() for n in f if n.startswith("novel/")}, ensure_ascii=False).replace("</", "<\\/") + ";\n").encode()
     html = html.replace('<link rel="icon" href="logo.webp" type="image/webp">\n', "")
     html = html.replace('<link rel="stylesheet" href="app.css">', "<style>" + css + "</style>")
     for n in ("logo.webp", "logo-dark.webp"): html = html.replace('src="%s"' % n, 'src="data:image/webp;base64,%s"' % base64.b64encode(f[n]).decode())
-    for n in ("data.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "own.js", "own2.js", "stage.js", "reader.js", "well.js", "map.js", "earth.js", "world.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
+    for n in ("data.js", "effects.js", "clock.js", "moments.js", "cards.js", "rare.js", "chimes.js", "enhance.js", "own.js", "own2.js", "stage.js", "reader.js", "novel.js", "well.js", "map.js", "earth.js", "world.js", "app.js"): html = html.replace('<script src="%s"></script>' % n, "<script>" + f[n].decode() + "</script>")
     return html
 
 if __name__ == "__main__":

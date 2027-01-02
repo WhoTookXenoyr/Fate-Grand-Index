@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.98.0-beta";
+const APP_VER = "0.99.3-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,10 +176,41 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.3-beta", d: "2 Jan 2027", t: "Fuyuki as a novel", i: [
+    "Fate/Grand Librorum: <b>read Fuyuki as a novel</b>, for when you don't want a visual novel. Its button is on Fuyuki's page under Story. The characters say what they say in the game; the prose around them is new, and you're the one telling it.",
+    "It keeps your place, the letters can be made bigger or smaller, and a chapter you finish in the book counts as read in the story reader too.",
+  ]},
+  {v: "0.99.2-beta", d: "2 Jan 2027", t: "Angel's Bazaar", i: [
+    "JP Chaldea: a new page, <b>Bazaar</b>, with the <b>six material trades of the day</b> and every day the official site has announced.",
+    "It knows your <b>Materials</b>: a trade lights up when you're short on what you get and have what you give to spare. Your own needs come first, so it never offers up something you need.",
+    "Press <b>I traded</b> and both materials change in your Materials. The Materials page also tells you when one of today's trades helps.",
+  ]},
+  {v: "0.99.1-beta", d: "2 Jan 2027", t: "Upcoming banners", i: [
+    "<b>Upcoming banners</b>, on the Summoning page: every summoning campaign JP has had that NA hasn't, with the date NA should get it. Open one to see who's on rate-up on which days. Search for a servant to see all their chances, or show only the campaigns with new servants or with your Guests.",
+    "The dates are estimates until NA announces them. They follow what NA did around the same time of year before, since it runs ahead of the two-year gap in summer and level with it in winter. Half of them should be within about 4 days, nearly all within two weeks. An announced date replaces the estimate when live updates are on."
+  ]},
+  {v: "0.99.0-beta", d: "2 Jan 2027", t: "Battle sprites", i: [
+    "<b>Every servant's battle sprite is on their page</b>, moving as it does in the game: on your own page before the skills, and in Past Chaldea.",
+    "It follows the <b>stage or costume</b> you're looking at. The buttons under it show the others, costumes included.",
+    "<b>Turn around</b> makes them face the other way, and <b>Pause</b> stops them. They're all at the same scale, so you can see who's tall.",
+  ]},
+  {v: "0.98.2-beta", d: "2 Jan 2027", t: "Azrael's Mausoleum", i: [
+    "JP Chaldea: a new page, <b>Mausoleum</b>, for the monthly <b>Hell Trials</b>. Every trial since August 2026 is there in English: the enemies with each HP bar, the special rules, what the first clear gives and all 15 missions.",
+    "<b>Tick the missions</b> you've cleared and it counts your <b>Blue Flames</b>, and how far you are from the Holy Grails at 90 and 180 missions.",
+    "Some missions ask for a trait, a class or a certain skill. Those show <b>which of your servants fit</b>.",
+    "The <b>Blue Flame shop</b>: mark what you bought, and it says if you can still get the rest before it restocks.",
+  ]},
+  {v: "0.98.1-beta", d: "2 Jan 2027", t: "Fate/Grand Librorum opens", i: [
+    "<b>Fate/Grand Librorum</b>, the sister site, is open to everyone with an account here: who every servant is and why they're that class, their skills explained, and the story to read from the start, with its pictures, music and voices.",
+    "You get there from the <b>menu</b>, beside the NA and JP switch, and from the bottom of every page. Librorum has a button back.",
+    "<b>Servant pages lead there too</b>: under Servant info on your own page, and beside Atlas Academy and the wiki in Past Chaldea. Names and chapters that would spoil the story stay sealed there until you've read that far.",
+  ]},
   {v: "0.98.0-beta", d: "2 Jan 2027", t: "Jekyll and Hyde", i: [
     "<b>Henry Jekyll & Hyde turns into Hyde</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. Press <b>Hyde</b> over the picture, the skills or the Noble Phantasm.",
     "Hyde is a <b>Berserker</b>: his class, HP, ATK, passive, stats, alignment and traits change, and so does the background of your own page. On JP his first skill's upgrade is different too.",
     "As in the game, Hyde can't use Dangerous Game again. You can give him a picture of your own.",
+    "<b>Past Chaldea's servant pages</b> have the Servant info and Stats of your own servants' pages: voice actor, illustrator, growth curve, hits, the six parameters and the rest. Press a trait to see everyone who has it.",
+    "They also have the <b>Ascension and Skill Reinforcement Materials</b>, <b>Bond Level</b> and <b>Availability</b>, so you can see what someone costs before you summon them, and if you have enough.",
   ]},
   {v: "0.97.0-beta", d: "1 Jan 2027", t: "Super Aoko", i: [
     "<b>Aozaki Aoko turns into Super Aoko</b>, in Past Chaldea and on your own page. Press <b>Super Aoko</b> over the picture, the skills or the Noble Phantasm to see her skills, Noble Phantasm, HP, ATK, cards, passives, stats, traits and looks.",

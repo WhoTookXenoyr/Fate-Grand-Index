@@ -32,7 +32,7 @@ on:
         default: false
   push:
     branches-ignore: [main, na-data]
-    paths: [tools/fetch_na.py, tools/fetch_jp.py, tools/fetch_jp_story.py, .github/workflows/na-data.yml]
+    paths: [tools/fetch_na.py, tools/fetch_jp.py, tools/fetch_jp_story.py, tools/fetch_hell_trials.py, .github/workflows/na-data.yml]
 
 permissions:
   contents: write
@@ -75,13 +75,24 @@ jobs:
         continue-on-error: true
         run: python tools/fetch_jp_story.py
 
+      # 0.98.2: Azrael's Mausoleum (tools/fetch_hell_trials.py): a new Hell Trial on the 1st of every month, and a new
+      # shop every three. It asks only about the trials that aren't over; a failure keeps the ones the page had.
+      - name: Download JP's Hell Trials if they changed
+        id: fetchtrials
+        continue-on-error: true
+        run: python tools/fetch_hell_trials.py
+
       - name: Rebuild the page
         id: rebuild
-        if: steps.fetch.outputs.changed == 'true' || steps.fetchjp.outputs.jp_changed == 'true' || steps.fetchstory.outputs.story_changed == 'true'
+        if: steps.fetch.outputs.changed == 'true' || steps.fetchjp.outputs.jp_changed == 'true' || steps.fetchstory.outputs.story_changed == 'true' || steps.fetchtrials.outputs.trials_changed == 'true'
         run: |
           cp src/data/atlas_data.js /tmp/atlas_data_before.js
           # 0.90.0: the servant page's extras (voice actor, parameters, hits, rate-ups); a failure keeps the ones it had
           python tools/fetch_pages.py || echo "::warning::The servant pages' extras (tools/fetch_pages.py) couldn't be downloaded: the page keeps the ones it had."
+          # JP's summoning campaigns and when NA should get them, for the Upcoming banners; a failure keeps the list it had
+          python tools/fetch_banners.py || echo "::warning::JP's summoning campaigns (tools/fetch_banners.py) couldn't be downloaded: the page keeps the ones it had."
+          # 0.99.0: the battle sprites of new servants and costumes; a failure leaves them without one until the next run
+          (pip install --quiet UnityPy==1.26.3 numpy==2.5.3 && python tools/fetch_sprites.py) || echo "::warning::The new battle sprites (tools/fetch_sprites.py) couldn't be made: those servants have none for now."
           python tools/gen_atlas.py
           # (JP's page data failing to build keeps the JP data the page had, and doesn't hold up NA's)
           if [ -f src/data/atlas_jp.json ]; then cp src/data/atlas_jp.json /tmp/atlas_jp_before.json; fi
@@ -103,7 +114,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # on main, a pull request only when the page's data changed; on another branch, the downloaded files too
-          if git diff --quiet -- src/data/atlas_data.js server/upcoming_data.js && [ -z "$(git status --porcelain -- src/data/atlas_jp.json)" ]; then
+          if git diff --quiet -- src/data/atlas_data.js src/data/banners.json server/upcoming_data.js && [ -z "$(git status --porcelain -- src/data/atlas_jp.json)" ]; then
             if [ "$GITHUB_REF_NAME" = "main" ] || [ -z "$(git status --porcelain -- data/atlas)" ]; then
               echo "The page's data came out the same: nothing to commit." | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -126,7 +137,7 @@ jobs:
           { echo "NA data: $(date -u +'%d %b %Y') (tools/fetch_na.py)"; echo; cat na_summary.md; } > /tmp/na_msg.txt
           { cat na_summary.md; echo; echo "Data only, made by the NA data job (.github/workflows/na-data.yml) from Atlas Academy's NA export. It's rebuilt on top of main whenever NA's data changes again, or when a merge into main gets in its way (na-data-follow.yml), until it's merged. The version isn't changed: that's yours to decide when you release."; echo; echo "**To merge it:** GitHub holds the tests on a pull request from the bot until someone with write access approves them. Click **Awaiting approval** (top right), then **Approve workflows to run**. It merges itself once the tests pass. Each time the job updates it, it needs that click again. (The job also starts a test run by itself, under Actions → Build and test, for a quick result; GitHub doesn't count that one for the merge.)"; } > /tmp/na_body.md
           cat na_summary.md >> "$GITHUB_STEP_SUMMARY"
-          tools/bot_commit.sh na-data "NA data: $(date -u +'%d %b %Y')" /tmp/na_msg.txt /tmp/na_body.md data/atlas src/data/atlas_data.js $(ls src/data/atlas_jp.json 2>/dev/null) server/upcoming_data.js
+          tools/bot_commit.sh na-data "NA data: $(date -u +'%d %b %Y')" /tmp/na_msg.txt /tmp/na_body.md data/atlas data/sprites src/data/atlas_data.js src/data/banners.json $(ls src/data/atlas_jp.json 2>/dev/null) server/upcoming_data.js
 
       # 22 Nov 2026: a heartbeat that can be read without GitHub's API (git ls-remote / git fetch origin bot-status), for
       # the daily security check, which can't see the Actions tab: the branch bot-status holds a single commit with

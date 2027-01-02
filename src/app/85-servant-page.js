@@ -51,7 +51,7 @@ function spInfoHTML(s) {
   (f.base || []).forEach((o) => R.push(row(esc(o.t), esc(o.v), {ic: SP_FACT_IC[o.k], h: o.h, cls: "bs-" + o.k})));
   R.push(row("Basic traits", chips(info.traits.filter((t) => !sex.includes(t)).map((v) => "trait:" + v)), {cls: "wide tags"}));
   return `<section class="d-sec sp-info"><div class="sec-head"><h3>Servant info</h3>${S.readOnly || s.asForm ? "" : `<button type="button" class="btn ghost sm" data-action="edit-traits">${infoTags(info).length ? "Edit traits" : "Add traits"}</button>`}</div>
-    <dl class="sp-facts">${R.join("")}</dl></section>`;
+    <dl class="sp-facts">${R.join("")}</dl>${libLink(f.no) ? `<p class="sp-foot sp-lib"><a href="${libLink(f.no)}" target="_blank" rel="noopener">Read about them on Fate/Grand Librorum ↗</a></p>` : ""}</section>`;
 }
 // under the five cards: how often each one hits; a support Noble Phantasm hits nobody
 function spHitsHTML(s) {

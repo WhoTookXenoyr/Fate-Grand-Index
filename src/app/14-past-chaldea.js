@@ -10,6 +10,12 @@ const aimg = (p) => p ? (/^(?:https?|data):/.test(p) ? p : ATLAS_IMG + p) : "";
 // the F/GO wiki's page for a servant (data/wiki_pages.txt): the name alone led Gilles de Rais (Saber) to the Caster's
 const WIKI_PAGE = @@wikipages@@;
 const servantWiki = (x) => "https://fategrandorder.fandom.com/wiki/" + encodeURIComponent(WIKI_PAGE[x.no] || x.n.replace(/ /g, "_")).replace(/%2F/g, "/");
+// 0.98.0: Fate/Grand Librorum, the sister site: who they are, why they're that class, their skills explained. It has a page for
+// every NA servant (their numbers come from tools/build.py), so a JP-only one gets no link. Anyone with an account can
+// read there. On the hosted site it's the same address; the page opened as a file goes to the real one.
+const LIB_URL = (document.querySelector('meta[name="fgi-hosted"]') && /^https?:$/.test(location.protocol) ? "" : "https://fategrandindex.com") + "/librorum/";
+const LIB_NO = new Set(@@librorum@@);
+const libLink = (no) => LIB_NO.has(Number(no)) ? LIB_URL + "#/servant/" + Number(no) : "";
 const CARD_OF = {Q: "Quick", A: "Arts", B: "Buster"};
 TABS.push("past");
 // #past/417 opens that servant's page (0.88.0: Fate/Grand Librorum links here). The address goes back to #past at once, so
@@ -353,7 +359,7 @@ function pcDetailHTML(x) {
         <h2 id="pcd-title" class="pcd-name">${CLASS_LOGO[x.c] ? `<img src="${CLASS_LOGO[x.c]}" alt="">` : ""}${esc(x.n)}</h2>
         <p class="pcd-stars" aria-label="${x.r} stars">${stars(x.r)}</p>
         ${x.tf ? tfBarHTML(x, !!x.base, k < 4 ? k + 1 : 1, "pc-tf") : ""}
-        <div class="pcd-act">${action}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x.base || x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
+        <div class="pcd-act">${action}${libLink(x.no) ? `<a class="btn ghost sm" href="${libLink(x.no)}" target="_blank" rel="noopener" title="Their story, why they're this class and their skills explained">Librorum ↗</a>` : ""}<a class="btn ghost sm" href="https://apps.atlasacademy.io/db/${RGN}/servant/${x.no}" target="_blank" rel="noopener">Atlas Academy ↗</a><a class="btn ghost sm" href="${esc(servantWiki(x.base || x))}" target="_blank" rel="noopener">FGO wiki ↗</a></div>
         <table class="pcd-stats"><thead><tr><th></th><th>Lv 1</th><th>Lv ${x.lv}</th><th>Lv 100</th><th>Lv 120</th></tr></thead><tbody>${stat("HP", x.hp)}${stat("ATK", x.atk)}</tbody></table>
         <div class="pcd-deck"><span class="lbl">Deck</span><span class="pcd-cards">${deck}</span></div>
         <p class="pcd-facts">${baseStatsOf(x).map((o) => esc(o.t + " " + o.v)).join(" · ")}</p>

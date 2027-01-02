@@ -263,6 +263,14 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
   - **Fresh copies**: `syncApply` and `evPrefSave` are wrapped. A pull that brings `extras/event` reloads `evPref` (`evPrefFresh`, compared against the last raw string written or read), and the page reloads it before drawing or saving, so an old in-memory copy is never saved over a newer synced one.
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
+## 0.98.0-beta: Fate/Grand Librorum opens (2 Jan 2027)
+
+- **Noyr (30 Dec 2026)**: Librorum is a proper sister site before 1.0, without a domain of its own, and open to anyone with an F/GI account.
+- **Who gets in**: `mayRead` in `server/librorum.js`, now everyone signed in. Before, it was `OWNER` and that account's friends. Signed-out visitors get a page asking them to sign in, for every file with something to read.
+- **The way there and back**: `.side-sis` in the menu (`51-ui.js`; on the NA/JP switch's line in the sidebar, the phone's sliding menu and the bar across the top, so it's always in sight and takes no room from the pages) and a link in the footer, which Classic on a computer has as its only one. Librorum has F/GI's diamond beside its theme button.
+- **Servant pages**: `libLink(no)` (`14-past-chaldea.js`) for Past Chaldea and for Servant info on your own page. Librorum has a page for every servant in NA's data, so `tools/build.py` puts their numbers in the page (`@@librorum@@`), and a JP-only servant or one of your own gets no link.
+- `tests/api/test_hosted_librorum.py`, `tests/test_09_past_chaldea.py`, `tests/test_88_servant_page.py`.
+
 ## 0.97.0-beta: Super Aoko (1 Jan 2027)
 
 - **Noyr (1 Jan 2027)**: "Aozaki Aoko needs a special treatment for Past Chaldea and my own. Her skills change as she becomes Super Aoko and so does her HP and ATK and how she looks like".

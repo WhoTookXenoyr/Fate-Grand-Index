@@ -121,7 +121,7 @@ function uiSideHTML() {
       <div class="side-top"><a class="side-gem" href="#home" data-action="go-home" aria-label="Fate/Grand Index, Home" title="Home"><svg viewBox="118 50 276 412" aria-hidden="true" focusable="false">
         <defs><linearGradient id="sd-gem-au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset=".45" stop-color="#d9a640"/><stop offset="1" stop-color="#8c5c12"/></linearGradient></defs>
         <g fill="none" stroke="url(#sd-gem-au)" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M256 66 L374 256 L256 446 L138 256 Z" stroke-width="28"/><path d="M256 150 L322 256 L256 362 L190 256 Z" stroke-width="20"/></g>
-        <path d="M256 214 L282 256 L256 298 L230 256 Z" fill="url(#sd-gem-au)"/></svg></a></div>
+        <path d="M256 214 L282 256 L256 298 L230 256 Z" fill="url(#sd-gem-au)"/></svg></a><a class="side-sis" href="${LIB_URL}" title="Fate/Grand Librorum: the servants' stories, their skills explained and the story to read"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h3.5v15H5zM8.500 4.500H12v15H8.500z"/><path d="M13.200 5.400l3.300-.9 3.700 14.300-3.300.9z"/><path d="M5 8h7M5 16h7"/></svg><span>Librorum</span></a></div>
       <div class="side-nav"><i class="side-mark" aria-hidden="true"></i></div>
       <div class="side-tools"><button type="button" class="side-cog" data-action="tab" data-tab="settings" title="Settings" aria-label="Settings">${UI_COG}<span class="side-cog-t">Settings</span><i class="side-cog-dot" aria-hidden="true" hidden></i></button></div>
     </aside><div id="side-scrim" class="side-scrim" data-action="ui-close" aria-hidden="true"></div>`;

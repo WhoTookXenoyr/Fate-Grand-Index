@@ -8,7 +8,7 @@
 
 Which quests: the ones open now that can be done again: free quests, daily quests, Advanced Quests, the repeatable quests of
 an event that's on, memorial battles. Every other battle in the game (story, Interludes, old events) isn't here: the page
-asks Atlas Academy for it when you open it (qpSmall in src/app/95-quests.js makes the same record from the same answer, and
+asks Atlas Academy for it when you open it (qstSmall in src/app/95-quests.js makes the same record from the same answer, and
 tests/test_97_quests.py holds the two against each other).
 
 Writes data/atlas/quests.json.gz and data/atlas/jp/quests.json.gz; tools/build.py publishes each as a file of its own next to
@@ -77,7 +77,7 @@ def foe(e, later):
 
 
 def small(d):
-    """Atlas Academy's answer for one phase of a quest, as our record (the same as qpSmall in src/app/95-quests.js)"""
+    """Atlas Academy's answer for one phase of a quest, as our record (the same as qstSmall in src/app/95-quests.js)"""
     waves = []
     for st in d.get("stages") or []:
         es = st.get("enemies") or []

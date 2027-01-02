@@ -75,9 +75,9 @@ with sync_playwright() as p:
     check(f"Clear filters shows everyone again ({NS})", pg.locator(".pc-count").inner_text().startswith(str(NS)) and pg.locator('[data-pc-f="attr"]').input_value() == "")
     pg.fill('[data-pc-q="q"]', "morgan"); pg.wait_for_timeout(300)
     pg.click('.pc-card[data-no="309"]'); pg.wait_for_timeout(400)
-    tags = pg.locator(".pcd-tags button").all_inner_texts()
-    check(f"Morgan's page shows Lawful and Evil as tags ({tags[:5]})", "Lawful" in tags and "Evil" in tags and "Attribute: Earth" in tags)
-    pg.click('.pcd-tags button[data-v="Fae"]'); pg.wait_for_timeout(400)
+    tags = pg.locator(".pcd-info .tr-tag").all_inner_texts()
+    check(f"Morgan's page shows Lawful and Evil as tags ({tags[:5]})", "Lawful" in tags and "Evil" in tags and "Earth" in tags)
+    pg.click('.pcd-info .tr-tag[data-v="Fae"]'); pg.wait_for_timeout(400)
     hits = sorted(int(x) for x in pg.evaluate("Array.from(document.querySelectorAll('.pc-card')).map(b => b.dataset.no)"))
     check(f"pressing the Fae tag lists every Fae ({len(hits)})", pg.locator("#pc-dlg").is_hidden() and pg.locator('[data-pc-f="tr"]').input_value() == "Fae" and hits == sorted(x["no"] for x in ATL if "Fae" in x["t"]))
 

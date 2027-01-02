@@ -185,6 +185,8 @@ const CHANGES = [
     "<b>Henry Jekyll & Hyde turns into Hyde</b>, in Past Chaldea and on your own page, the way Aozaki Aoko turns into Super Aoko. Press <b>Hyde</b> over the picture, the skills or the Noble Phantasm.",
     "Hyde is a <b>Berserker</b>: his class, HP, ATK, passive, stats, alignment and traits change, and so does the background of your own page. On JP his first skill's upgrade is different too.",
     "As in the game, Hyde can't use Dangerous Game again. You can give him a picture of your own.",
+    "<b>Past Chaldea's servant pages</b> have the Servant info and Stats of your own servants' pages: voice actor, illustrator, growth curve, hits, the six parameters and the rest. Press a trait to see everyone who has it.",
+    "They also have the <b>Ascension and Skill Reinforcement Materials</b>, <b>Bond Level</b> and <b>Availability</b>, so you can see what someone costs before you summon them, and if you have enough.",
   ]},
   {v: "0.97.0-beta", d: "1 Jan 2027", t: "Super Aoko", i: [
     "<b>Aozaki Aoko turns into Super Aoko</b>, in Past Chaldea and on your own page. Press <b>Super Aoko</b> over the picture, the skills or the Noble Phantasm to see her skills, Noble Phantasm, HP, ATK, cards, passives, stats, traits and looks.",

@@ -282,6 +282,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Noble Phantasm**: Hyde's has no functions ("Not Usable" in the game). A form keeps such an NP, for its rank and NP charge, with a line that says so. Its version follows the one you're on.
 - **Picture**: Atlas Academy's links for his stage pictures are 404s as well. `hyde.webp` is the game's Stage 4 picture of Jekyll & Hyde turned upside down. His JP costume isn't shown.
 - Not counted: the max HP and Buster boost that Dangerous Game gives.
+- **Servant info in Past Chaldea**: Noyr (2 Jan 2027): "For Past Chaldea servant pages, can you add the servant information there too?" `pcInfoHTML` in `85-servant-page.js` makes the same rows from the game's record (`recFacts`, `spFactRows`, shared with your own page), with the hits and the six parameters. They replace the small HP/ATK table, the line of base stats and the tags. A trait there is a `pc-tag` button, so it still filters Past Chaldea. Under the Noble Phantasm come the materials, Bond Level and Availability (`pcMoreHTML`), drawn for a stand-in at Lv 1 (`pcStand`), so they show the whole cost even for a servant you have; what you have of each material counts.
 - `tests/test_92_transform.py`.
 
 ## 0.97.0-beta: Super Aoko (1 Jan 2027)

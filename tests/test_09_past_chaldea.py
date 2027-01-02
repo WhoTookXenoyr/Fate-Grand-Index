@@ -75,7 +75,7 @@ with sync_playwright() as p:
     check("three skills with icons and values", pg.locator(".pcd-skills .skill").count() == 3 and pg.locator(".pcd-skills .lv-table .lab .ic").count() >= 3 and pg.locator(".pcd-skills .effect .ln-i").count() == 0 and "Cooldown" in pg.locator(".pcd-skills .lv-table").first.inner_text())
     check("the game's skill icon sits by each skill's name", pg.locator(".pcd-skills .skill header img.sk-ic").count() == 3)
     check("passive and NP table", pg.locator(".pcd-panel .ps-row").count() >= 1 and pg.locator(".pcd-panel .npt").count() == 1 and "450%" in pg.locator(".pcd-panel .npt").inner_text())
-    check("stats at Lv 1 / cap / 100 / 120", pg.locator(".pcd-stats tbody tr").count() == 2 and "Lv 120" in pg.locator(".pcd-stats thead").inner_text())
+    check("stats at Lv 1 / cap / 100 / 120", pg.locator(".pcd-info .has-fou").count() == 6 and "Lv 120 Grail HP" in pg.locator(".pcd-info .sp-facts").inner_text())
     check("stage and costume pictures", pg.locator(".pcd-stages button").count() == 5)
     pg.click('.pcd-stages [data-k="3"]'); pg.wait_for_timeout(300)
     check("picking Stage 4 shows it", "800" not in pg.locator(".pcd-frame img").get_attribute("src") and pg.locator('.pcd-stages [data-k="3"]').get_attribute("aria-pressed") == "true")

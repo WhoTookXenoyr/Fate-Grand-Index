@@ -81,9 +81,6 @@ html.pcd-on, html.pcd-on body { overflow: hidden; }
 .pcd-cards { display: flex; gap: 4px; }
 .pcd-cards img { width: 36px; height: 36px; }
 .pcd-facts { margin: 0; font-size: 12.5px; color: var(--muted); }
-.pcd-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.pcd-tags .chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
-.pcd-tags .chip.t { background: transparent; font-weight: 500; color: var(--muted); }
 .pcd-link summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .pcd-link div { padding-top: 8px; }
 .pcd-link select { min-height: 36px; max-width: 100%; }

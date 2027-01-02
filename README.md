@@ -286,7 +286,7 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
-## The wall of faces (2 Jan 2027)
+## 0.99.17-beta: the wall of faces (2 Jan 2027)
 
 - **Item 17 of the road to 1.0**: "A wall of faces: tap everyone you own, then set levels in bulk." `src/app/97-wall.js`, `src/styles/73-wall.css`. It opens over the page from **Add many** on Servants, from Home and the list while they're empty (or nearly), and from Mash's "I already have a list". It's a part of its own (`wall`).
 - **Who you have**: tap faces, Shift and a tap for a row, or a whole class or rarity at once. They join at Lv 1 (`freshServant` in `14-past-chaldea.js`); a Guest moves over the way a summon does it (`guestToRoster` in `08-…`). What's tapped but not added yet waits in `spirit-origin-list:v1:wall`, in this browser only.

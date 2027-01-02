@@ -415,8 +415,8 @@ main:has(.map.qm){max-width:1840px}.sheet:has(.map.qm){padding-inline:clamp(12px
 @media (prefers-reduced-motion:reduce){.plate.ceart{transition:none}.plate.ceart:hover{transform:none}}
 @media (max-width:900px){.essence .plate.ceart{max-width:300px;margin-inline:auto}.tools .seg{max-width:100%;overflow-x:auto}.tools .seg button{white-space:nowrap}}
 @media (max-width:760px){.eday{grid-template-columns:72px minmax(0,1fr);gap:16px}.eday img{width:72px;height:104px}}
-@media (min-width:761px) and (max-width:1080px){.tab svg{display:none}.top nav{gap:0}.tab{padding-inline:11px}}
-@media (min-width:761px) and (max-width:860px){.tab{padding-inline:7px}}
+@media (min-width:761px) and (max-width:1140px){.tab svg{display:none}.top nav{gap:0}.tab{padding-inline:11px}}
+@media (min-width:761px) and (max-width:860px){.top{gap:10px;padding-inline:14px}.tab{padding-inline:5px;font-size:14.5px}.top .end{gap:4px}.icb{width:38px;height:38px}}
 /* chapters that are only in Japanese: letters every device has, and who's speaking in English beside the name */
 #reader:lang(ja) :is(.dlg,.nm,.leaf,.pick button,.back){font-family:Marmelad,"Hiragino Maru Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP","Noto Sans JP",sans-serif}
 .nm small{margin-left:.7em;font-size:max(12px,.62em);opacity:.85;-webkit-text-stroke:0}
@@ -539,3 +539,4 @@ main:has(.map.qm){max-width:1840px}.sheet:has(.map.qm){padding-inline:clamp(12px
 @media (max-width:1180px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:76px}.top nav{gap:0}.tab{padding-inline:8px}}}
 @media (max-width:900px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.tab{padding:10px 6px;font-size:18px}.spread{grid-template-columns:1fr}.spread>.pl{box-shadow:none}.gl{gap:0}}}
 @media (max-width:760px){[data-look=paper] body>:where(:not(#reader)){.logo img{height:64px}.top nav{margin:0 -16px;width:calc(100% + 32px)}.tab{padding:10px 6px;font-size:18px}.first1{grid-template-columns:110px minmax(0,1fr)}.first1 div{padding:16px}.first1 b{font-size:27px}.first1 img{min-height:200px}.on>span:last-child>b,.day b,.day2 b{font-size:24px}.faces a{font-size:13px}.chs .now{box-shadow:none;padding-inline:12px}.cg b{font-size:18px}.secs li{padding-right:8px}}}
+@media (min-width:761px) and (max-width:860px){[data-look=paper] body>:where(:not(#reader)){.top{gap:4px 10px;padding-inline:14px}.tab{padding-inline:4px;font-size:17px}}}

@@ -28,3 +28,9 @@
 /* Hyde: the red and the potion's green of his Stage 4 picture */
 .tf-bar[data-tf="600710"] { --tf: #c8283c; }
 .tf-flash[data-tf="600710"] { --tf-a: #ffc9c4; --tf-b: rgba(200, 32, 52, .78); --tf-s: #a6e22e; }
+
+/* Flora: the violet of her shawl and the green of the buds in her hair; Francesca: the blue of Stage 1's confetti and the red of Stage 4 */
+.tf-bar[data-tf="1002100"] { --tf: #7a4fd0; }
+.tf-flash[data-tf="1002100"] { --tf-a: #e2d2ff; --tf-b: rgba(92, 44, 176, .8); --tf-s: #b6f04a; }
+.tf-bar[data-tf="505700"] { --tf: #d83a62; }
+.tf-flash[data-tf="505700"] { --tf-a: #ffd3de; --tf-b: rgba(222, 52, 96, .75); --tf-s: #2fd8d4; }

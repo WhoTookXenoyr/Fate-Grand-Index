@@ -35,3 +35,4 @@ button.cst-n:focus-visible { outline: 2px solid var(--focus); outline-offset: 2p
 .cc-mine .ces-step b { text-align: center; color: var(--ink); }
 .cc-mine button:disabled { opacity: .4; cursor: default; border-color: var(--line); }
 .cc-yours { font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--gold) 20%, transparent); color: var(--ink); }
+@media (max-width: 600px) { .cc-head .cc-ctl .cc-f:not(.grow) { flex: 1 1 8.5rem; min-width: 0; } .cc-head .cc-ctl select { width: 100%; } }

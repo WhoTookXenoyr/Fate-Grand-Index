@@ -20,7 +20,13 @@ bot="$1"; title="$2"; msg="$3"; body="$4"; shift 4
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add -- "$@"
+# 2 Jan 2027: what tools/build.py makes (site/, dist/, ...) isn't in the repo any more (.gitignore), and "git add" stops at an
+# ignored path. A job may still name one (translate-jp.yml does): it's skipped.
+keep=()
+for p in "$@"; do
+  if git check-ignore -q -- "$p"; then echo "Not committed (built, see .gitignore): $p"; else keep+=("$p"); fi
+done
+git add -- "${keep[@]}"
 if git diff --cached --quiet; then
   echo "Nothing changed: nothing to commit." | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
   exit 0

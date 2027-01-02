@@ -111,6 +111,17 @@ def quest_files():
     return out
 
 
+def team_files():
+    """What skills, Noble Phantasms and Craft Essences do in numbers (tools/team_data.py), for the turn finder on a quest's
+    page: {region: (published path, bytes)}, like quest_files()."""
+    import hashlib, team_data
+    out = {}
+    for r in ("na", "jp"):
+        data = team_data.text(r)
+        if data: out[r] = ("data/teams/%s-%s.json" % (r, hashlib.sha256(data).hexdigest()[:12]), data)
+    return out
+
+
 def page(seed):
     styles, app = joined("styles", ".css"), joined("app", ".js")
     # 0.66.0: every file in src/app shares one scope, so a second top-level function or const of the same name quietly
@@ -135,6 +146,8 @@ def page(seed):
     app = app.replace("@@grandfiles@@", json.dumps({k: v[0] for k, v in grand_files().items()}, sort_keys=True))
     if app.count("@@questfiles@@") != 1: raise SystemExit("src/app must have exactly one @@questfiles@@")
     app = app.replace("@@questfiles@@", json.dumps({k: v[0] for k, v in quest_files().items()}, sort_keys=True))
+    if app.count("@@teamfiles@@") != 1: raise SystemExit("src/app must have exactly one @@teamfiles@@")
+    app = app.replace("@@teamfiles@@", json.dumps({k: v[0] for k, v in team_files().items()}, sort_keys=True))
     # 0.88.0: the wiki's page names (data/wiki_pages.txt), as {number: name}
     if app.count("@@wikipages@@") != 1: raise SystemExit("src/app must have exactly one @@wikipages@@")
     with open(os.path.join(ROOT, "data", "wiki_pages.txt"), encoding="utf-8") as f: wiki = dict(l.strip().split("|", 1) for l in f if l.strip() and l[0] != "#")
@@ -246,6 +259,7 @@ def site_files(html):
     out.update(sprite_files())
     # (also under a name that stays the same, for the downloaded page, like data/jp.json)
     for r, (path, data) in quest_files().items(): out[path] = data; out["data/quests-%s.json" % r] = data
+    for r, (path, data) in team_files().items(): out[path] = data; out["data/teams-%s.json" % r] = data
     for name in ("manifest.webmanifest", "icon.svg", "robots.txt", "404.html", "terms.html"): out[name] = read("site", name).encode()
     # the page's two scripts are allowed by their hashes, and nothing else runs: a name or note from someone else's
     # roster can't carry a script (friends' rosters and shared links show other people's data on this page)

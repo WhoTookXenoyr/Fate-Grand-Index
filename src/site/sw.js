@@ -5,7 +5,7 @@
    0.62.0: JP's data (data/jp-<hash>.json, only fetched by a browser that opens the JP Chaldea) is kept with it, and a
    new version that finds it in the old one's cache fetches its own JP data before it takes over, so the JP Chaldea
    still opens offline after an update. 0.64.0: a Grand Servant's card and icon (data/grand/…), once shown, are kept too, and so
-   are the quests (data/quests/…) once the page asked for them. */
+   are the quests (data/quests/…) and the turn finder's numbers (data/teams/…) once the page asked for them. */
 const V = "fgi-@@version@@", JP = "@@jpdata@@";
 const SHELL = ["./", "manifest.webmanifest", "icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const usedJP = async () => {
@@ -42,7 +42,7 @@ self.addEventListener("fetch", (e) => {
     if (hit) return hit;
     try {
       const res = await fetch(r);
-      if (res.ok && !page && (SHELL.some((s) => u.pathname.endsWith(s.replace(/^\.\//, "/"))) || /\/data\/(jp-[0-9a-f]+\.json|quests\/(?:na|jp)-[0-9a-f]+\.json|grand\/[\w-]+\.webp)$/.test(u.pathname))) c.put(r, res.clone());
+      if (res.ok && !page && (SHELL.some((s) => u.pathname.endsWith(s.replace(/^\.\//, "/"))) || /\/data\/(jp-[0-9a-f]+\.json|(?:quests|teams)\/(?:na|jp)-[0-9a-f]+\.json|grand\/[\w-]+\.webp)$/.test(u.pathname))) c.put(r, res.clone());
       return res;
     } catch (err) {
       return page ? (await c.match("./", {ignoreSearch: true})) || Response.error() : Response.error();

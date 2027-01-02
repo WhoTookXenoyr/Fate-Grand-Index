@@ -18,9 +18,10 @@ the page (site/data/quests-<region>-<hash>.json), which the page fetches when so
   quest: id; w, wn its war and the war's name; ev the event; n its name; sp the place; ap; pod Storm Pods; lv the
     recommended level; bond; exp; ph the phase this is (the last one, which repeats); from, to (seconds; to only when it
     closes soon enough to matter); day the weekdays it's open (0 Sunday); once 1 when only the first clear drops; cls classes;
-    fld field traits; nv how many line-ups of enemies were seen (more than 1: this is one of them); hint the game's own;
+    fld field traits, and fi the numbers of those Atlas Academy has no name for (an event's own: its bonuses ask for them); nv how many line-ups of enemies were seen (more than 1: this is one of them); hint the game's own;
     runs how many runs the drops are from, and d the drops: [item id, how many at a time, times a run on average];
-    st the waves, each {"e": the enemies on the field and behind them, "call": ones an enemy calls in}
+    st the waves, each {"e": the enemies on the field and behind them, "call": ones an enemy calls in, "fp": how many can
+    stand on the field at once, when it isn't the usual three}
   enemy: n name; c class and a attribute (Atlas Academy's words); hp, and bars with the HP of each bar after a break; atk; lv;
     ct charge turns; td what it does to the NP you gain (1 is normal); role; sid servant id; f picture; tr traits
 On any failure a quest keeps the record it had, and a region the file it had. Python's standard library only.
@@ -85,17 +86,22 @@ def small(d):
         on = lambda deck: [foe(e, later) for e in sorted((e for e in es if e.get("deck") == deck), key=lambda e: e.get("deckId") or 0)]
         w = {"e": on("enemy")}
         if on("call"): w["call"] = on("call")
+        if st.get("enemyFieldPosCount"): w["fp"] = st["enemyFieldPosCount"]
         if w["e"] or "call" in w: waves.append(w)
     drops = sorted((x for x in d.get("drops") or [] if x.get("dropCount") and x.get("runs")), key=lambda x: (x["objectId"], x["num"]))
+    # (an event marks its battles on the phase, not on the quest)
+    field = list({t["id"]: t for t in (d.get("individuality") or []) + (d.get("phaseIndividuality") or [])}.values())
     o = {"id": d["id"], "w": d.get("warId") or 0, "wn": line(d.get("warLongName")), "n": line(d.get("name")), "sp": line(d.get("spotName")), "ap": d.get("consume") or 0,
          "lv": str(d.get("recommendLv") or ""), "bond": d.get("bond") or 0, "exp": d.get("exp") or 0, "ph": d.get("phase") or 1, "from": d.get("openedAt") or 0,
-         "cls": d.get("className") or [], "fld": names(d.get("individuality")), "nv": max(1, len(d.get("availableEnemyHashes") or [])),
+         "cls": d.get("className") or [], "fld": names(field), "nv": max(1, len(d.get("availableEnemyHashes") or [])),
          "runs": max([x["runs"] for x in drops] or [0]), "d": [[x["objectId"], x["num"], round(x["dropCount"] / x["runs"], 4)] for x in drops], "st": waves}
     pod = sum(x.get("amount") or 0 for x in d.get("consumeItem") or [] if (x.get("item") or {}).get("id") == 49)
     if pod: o["pod"] = pod
     if "dropFirstTimeOnly" in (d.get("flags") or []): o["once"] = 1
     day = [c["targetId"] for c in d.get("releaseConditions") or [] if c.get("type") == "weekdays"]
     if day: o["day"] = [i for i in range(7) if day[0] >> (i + 1) & 1]
+    fi = [t["id"] for t in field if t.get("name") == "unknown"]
+    if fi: o["fi"] = fi
     hint = "\n".join((h.get("message") or "").strip() for h in d.get("hints") or []).strip()
     if hint: o["hint"] = hint
     return o

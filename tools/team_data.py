@@ -9,7 +9,9 @@ tools/fetch_later_skills.py), so nothing it makes is in the repo. src/app/96-tur
 {"v": 1, "sv": {collection number: servant}, "ce": {collection number: [effects without limit breaks, at max limit break]},
  "rel": {class: {enemy's class: multiplier}} where it isn't 1, as the game has it}
   servant: a attribute, t its traits (only the ones an effect somewhere asks for), co its cost,
-    sk [skill 1, 2, 3], each its versions, oldest first: {n name, cd [cooldown at Lv 1 … 10], fx, alt [what you can pick], hp, st}
+    sk [skill 1, 2, 3], each its versions, oldest first: {n name, cd [cooldown at Lv 1 … 10], fx, alt [what you can pick], hp, st,
+      and for the command of a team card (98b-team-cards.js): tg the game asks for an ally though nothing in fx is for one, ot it can't
+      be the one who uses it, td [how many kinds of Noble Phantasm it lets you pick from, which of them is the usual one]}
     np its versions, each {cd card, tg "AoE" "ST" "S", h hits' shares, g NP per hit, t traits of the card, fx, by {card: another one}}
     ps class passives, ap [append 2, append 3] with values at Lv 1 … 10, ev [[event, effects]] the bonus events give it
   effect: k what it is (KINDS below), g who gets it (s itself, a the front three, o one of them, x the others in front, f the
@@ -172,6 +174,10 @@ class Maker:
         s = k.get("script") or {}
         if s.get("SelectAddInfo"): o["alt"] = [b.get("name") or "Option %d" % (i + 1) for i, b in enumerate(s["SelectAddInfo"][0].get("btn") or [])] or ["Option 1", "Option 2", "Option 3"]
         elif any(f["k"] == "npcard" for f in o["fx"]): o["alt"] = [{"A": "Arts NP", "B": "Buster NP", "Q": "Quick NP"}[f["v"]] for f in o["fx"] if f["k"] == "npcard"]
+        tg = {f["funcTargetType"] for f in k["functions"] if f["funcTargetTeam"] != "enemy"}
+        if tg & {"ptOne", "ptOneOther"}: o["tg"] = 1   # (slim takes it off again where an effect says so)
+        if "ptOneOther" in tg and "ptOne" not in tg: o["ot"] = 1
+        if "commandTypeSelfTreasureDevice" in tg: o["td"] = []
         if s.get("NP_HIGHER"): o["np"] = s["NP_HIGHER"][-1]
         if s.get("STAR_HIGHER"): o["st"] = s["STAR_HIGHER"][-1]
         if s.get("HP_PER_LOWER") or s.get("battleStartRemainingTurn"): o["no"] = 1   # can't be used (yet)
@@ -221,6 +227,10 @@ def team_data(region="na", only=None):
         o = {"a": x["attribute"], "c": x["className"], "t": [tname(t) for t in x["traits"]] + ["#%d" % x["id"]], "ti": [t["id"] for t in x["traits"]], "co": x.get("cost") or 0, "sk": sk, "np": M.nps(x),
              "ps": [f for k in x["classPassive"] for f in M.effects(k)], "ap": [M.effects(ap[i]) if i in ap else [] for i in (101, 102)]}
         if ev: o["ev"] = ev
+        for k in (k for v in sk for k in v if "td" in k):
+            n = max((n for n in x["noblePhantasms"] if n.get("functions")), key=lambda n: (n.get("priority", 0), n["id"])); ids = (n.get("script") or {}).get("tdTypeChangeIDs") or []
+            if n["id"] in ids: k["td"] = [len(ids), ids.index(n["id"])]
+            else: del k["td"]
         sv[x["collectionNo"]] = o
     for x in read(region, "ces") or []:
         if not x["collectionNo"] or (only and x["collectionNo"] not in only): continue
@@ -282,7 +292,9 @@ def slim(sv, ce, region):
             for v in [n] + list(n.get("by", {}).values()): v["t"] = [t for t in v["t"] if t in asked and not t.startswith("card")]
         drop = lambda l: [f for f in l if not (f["g"] in ("E", "e") and f["k"] in ("loss", "gain+", "cd", "star")) and not (f["k"] in ("is", "trait") and not f.get("bt") and not (f["k"] == "trait" and asked & set(f["v"]))) and not (f["k"] == "off" and not f["by"])]
         s["ps"] = drop(s["ps"]); s["ap"] = [drop(l) for l in s["ap"]]
-        for k in [k for v in s["sk"] for k in v] + [x for n in s["np"] for x in [n] + list(n.get("by", {}).values())]: k["fx"] = drop(k["fx"])
+        for k in [k for v in s["sk"] for k in v] + [x for n in s["np"] for x in [n] + list(n.get("by", {}).values())]: 
+            k["fx"] = drop(k["fx"])
+            if "tg" in k and any(f["g"] == "o" for f in k["fx"]): del k["tg"]
 
 
 def text(region): return json.dumps(team_data(region)[0], ensure_ascii=False, separators=(",", ":")).encode()

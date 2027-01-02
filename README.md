@@ -276,6 +276,14 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.15-beta: team cards (2 Jan 2027)
+
+- **Item 27 of the road to 1.0**: "Save a team, share it, and copy its FGA command." `src/app/98b-team-cards.js`, `src/styles/72-team-cards.css`. Cards are on their quest's page and in a list on Quests; Parties has a line that points there.
+- **A card is only numbers** (quest, units, Mystic Code, plan), played again by the turn finder's engine every time it's shown. `spirit-origin-list:v1:teams`, at most 60 per Chaldea, synced and in backups.
+- **A link** is `?team=<code>#quests`. The team is in the code itself; nothing is stored on the server. `tcMine` plays the same plan with your own levels and Craft Essences, or names who you miss.
+- **The FGA command** (`tcFga`) follows FGA's own Skill Command rules. Two guesses, both said on the card: the first enemy stands on the right, and the order of Space Ishtar's Noble Phantasm menu.
+- **The engine** (`96-turns-engine.js`) now knows who a skill asks for, which enemy it picks, and that some skills can't target their own user (`tg`, `ot`, `td` from `tools/team_data.py`). `tests/test_98b_team_cards.py`.
+
 ## 0.99.14-beta: where to farm (2 Jan 2027)
 
 - **Item 16 of the road to 1.0**: "The Planner says what you're short on. This says which free quest to run, how many times and for how much AP." `src/app/96-farm.js`, `src/styles/71-farm.css`: a panel (`data-farm="one"`, `"all"` or `"mat"`) in the Planner, its All plans and the Materials page, counting the same "short" numbers as the page around it.

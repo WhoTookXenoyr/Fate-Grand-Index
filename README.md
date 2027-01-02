@@ -276,6 +276,13 @@ The calculator uses each servant's ascension and skill materials (`ma`/`ms` in `
 - **Class Score**: `csCostHTML(list, have)` adds "have N" (red when short) once anything's filled in; the side panel links to the page; `spend` in its state ("Take what I open out of my materials") makes `csChange` take the new squares' cost out of the things you've filled in (never below 0), with Undo.
 - The Planner's foot and the Event calculator's note link to the page. `window.__fgiMaterials` for the tests; `tests/test_57_v057.py`. The tab counts in four older suites include Materials.
 
+## 0.99.13-beta: the menu in groups (2 Jan 2027)
+
+- **Item 4 of the road to 1.0.** `src/app/98-menu-groups.js`, `src/styles/72-menu-groups.css`. `MENU_GROUPS` says which page is in which group: Chaldea, Archive, Play. Home is above them; the link to Librorum is in the menu's foot (`51-ui.js`).
+- **A new page** adds its tab as before, and its id to `MENU_GROUPS`. One that isn't listed goes to the end of Archive, and `tests/test_98_menu_groups.py` fails. The footer's list is sorted the same way.
+- **Folding** is kept in `spirit-origin-list:v1:ui` as `shut` (group ids). It only counts in the full sidebar and the phone's menu: folded to icons there's a line between the groups, and the More menu of the bar across the top has their names. Classic only gets the order.
+- The sidebar's foot is sticky, and the menu scrolls to the page you're on when that changes.
+
 ## 0.99.12-beta: Berserkers hit for 1.5x (2 Jan 2027)
 
 - `AFF_BASE` (`00-core.js`) had a Berserker at 2x against eleven classes; the game's chart (Atlas Academy's `NiceClassRelation`, the same for NA and JP) has 1.5x. Everything else in it matches; its one Beast follows Space Ereshkigal's row.

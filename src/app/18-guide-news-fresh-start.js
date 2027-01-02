@@ -1,7 +1,7 @@
 /* ================= v15: fresh start, a short guide, What's new, grails counted, quick set, trait check ================= */
 // Everything here is drawn once and left still: no blur, no looping animation, nothing that repaints on its own.
 // alpha until 0.50.0, beta from there until the full website and app: 1.0.0
-const APP_VER = "0.99.12-beta";
+const APP_VER = "0.99.13-beta";
 const APP_STAGE = /-beta\b/.test(APP_VER) ? "beta" : "alpha", APP_NUM = APP_VER.replace(/-.*$/, "");
 const INTRO_KEY = "spirit-origin-list:v1:intro", NEWS_KEY = "spirit-origin-list:v1:news";
 const TRK_KEY = "spirit-origin-list:v1:traitkeep", TRN_KEY = "spirit-origin-list:v1:traitnote";
@@ -176,6 +176,12 @@ function traitPanelHTML() {
 // MAJOR.MINOR.PATCH: still alpha (0.x) until the full website and app, which will be 1.0.0.
 // A release with new features moves MINOR, a release with only fixes moves PATCH.
 const CHANGES = [
+  {v: "0.99.13-beta", d: "2 Jan 2027", t: "The menu in groups", i: [
+    "<b>The menu has groups now</b>: <b>Chaldea</b> is what you have, <b>Archive</b> is what you look up, and <b>Play</b> is what you try out. Home is still on top.",
+    "<b>Press a group's name to fold it</b>. It stays that way in this browser, and a folded group still shows the page you're on.",
+    "<b>Librorum</b>, your account and Settings stay in sight at the bottom, however long the menu gets.",
+    "With the menu across the top, <b>More</b> has the same groups.",
+  ]},
   {v: "0.99.12-beta", d: "2 Jan 2027", t: "Berserkers hit for 1.5×", i: [
     "Fixed: the class chart had <b>Berserkers</b> attacking for 2×, where the game gives them 1.5×. The NP damage calculator, Battle, Versus and Up against on Home showed them too strong. They still take 2× from the other classes. The rest of the chart was compared with the game's and is right."
   ]},

@@ -36,7 +36,7 @@ with sync_playwright() as p:
     check(f"Top: a bar across the top of the screen ({r})", "side-top" in r["cls"] and r["x"] == 0 and r["y"] == 0 and r["w"] == 1280 and r["h"] == 60 and r["pad"] == "60px" and r["padL"] == "0px")
     check("kept with the look, with an Undo", json.loads(pg.evaluate(f"localStorage.getItem('{KEY}:ui')")).get("nav") == "top" and "across the top" in pg.locator("#toast").inner_text())
     check("the sidebar's own choice (names or icons) waits", pg.locator(".set-row.set-menu").is_hidden())
-    check(f"at 1280 px the pages that don't fit are in More ({r['over']})", r["more"] and len(r["over"]) >= 3 and r["over"][-1] == "past")
+    check(f"at 1280 px the pages that don't fit are in More ({r['over']})", r["more"] and len(r["over"]) >= 3 and r["over"][-1] == "battle" and "past" in r["over"])
     # nothing sticks out of the bar: the last page in it ends before More, More before the account and cog
     last = pg.evaluate("(() => { const v = Array.from(document.querySelectorAll('nav.tabs .tab')).filter((t) => t.offsetWidth); return Math.round(v[v.length - 1].getBoundingClientRect().right); })()")
     mo, tools = box(pg, ".side-more-btn"), box(pg, "#side .side-tools")

@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg = open_(b, region="na"); check("the NA Chaldea has no Bazaar tab", not pg.query_selector("#tab-bazaar") and not pg.evaluate("window.__fgiBazaar.on()")); pg.close()
 
     pg = open_(b)
-    check("JP's menu has Bazaar before Materials, and its address opens it", pg.evaluate("!document.getElementById('view-bazaar').hidden && document.getElementById('tab-bazaar').nextElementSibling.id") == "tab-materials")
+    check("JP's menu has Bazaar, in Archive, and its address opens it", pg.evaluate("!document.getElementById('view-bazaar').hidden && document.getElementById('tab-bazaar').closest('.mg').dataset.mg") == "archive")
     check("today in Japan has six trades", len(pg.query_selector_all(".bz-card")) == 6 and "Saturday 2 January" in T(pg, "#bazaar .sec-head h3 small") and "Reactor Core of Dawn" in T(pg, ".bz-card:nth-child(2)"))
     check("yesterday's are gone, and the next days follow", pg.evaluate("[...document.querySelectorAll('.bz-day h4')].map(x => x.textContent)") == ["Sunday 3 January", "Monday 4 January"])
     check(f"how long until new trades ({T(pg, '.bz-left b')})", T(pg, ".bz-left b") == "12 hours 30 min")

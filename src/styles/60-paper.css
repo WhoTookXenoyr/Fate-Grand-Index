@@ -63,7 +63,7 @@ html[data-skin="paper"] .theme-tgl { border-radius: 999px; }
 html[data-skin="paper"] .side::after { display: none; }
 html[data-skin="paper"] .side .tab { font-family: var(--f-display); font-size: 18px; font-weight: 400; }
 html[data-skin="paper"] .side .tab[aria-selected="true"], html[data-skin="paper"] .side-more-btn.has-cur { background: none; }
-html[data-skin="paper"] .side-sis { font-family: var(--f-display); font-size: 16px; font-weight: 400; border-radius: 0; }
+html[data-skin="paper"] .side-sis { font-family: var(--f-display); font-size: 18px; font-weight: 400; border-radius: 0; }
 html[data-skin="paper"] .side-sis:hover { background: var(--sd-sunken); }
 html[data-skin="paper"] .side .tab:hover { background: var(--sd-sunken); }
 html[data-skin="paper"] .side-mark { box-shadow: none; background: var(--rule); }
